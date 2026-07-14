@@ -1,0 +1,44 @@
+x-redis-cluster-node-base: &redis-cluster-node-base
+  image: redis:7.2
+  container_name: drizzlepal-redis-cluster-node-${ENV_NAME}-${HOST_NAME}
+  command: >
+    redis-server
+      --port ${REDIS_NODE_PORT}
+      --cluster-enabled yes
+      --cluster-config-file nodes.conf
+      --cluster-node-timeout 5000
+      --cluster-require-full-coverage no
+      --cluster-announce-ip ${NODE_HOST_IP}
+      --cluster-announce-port ${REDIS_NODE_PORT}
+      --cluster-announce-hostname ${HOST_NAME}
+      --cluster-preferred-endpoint-type hostname
+      --requirepass ${REDIS_PASSWORD}
+      --masterauth ${REDIS_PASSWORD}
+      --appendonly yes
+      --appendfsync everysec
+      --dir /data
+      --bind 0.0.0.0
+  restart: no
+  networks:
+    drizzlepal-network:
+      ipv4_address: ${NODE_HOST_IP}
+  ports:
+    - ${REDIS_NODE_PORT}:${REDIS_NODE_PORT}
+  volumes:
+    - ./temp_data/${ENV_NAME}/${HOST_NAME}/72/:/data
+    - /etc/localtime:/etc/localtime:ro
+    - /etc/timezone:/etc/timezone:ro
+  healthcheck:
+    test: [ "CMD", "redis-cli", "-p", "${REDIS_NODE_PORT}", "-a", "${REDIS_PASSWORD}", "ping" ]
+    interval: 10s
+    timeout: 5s
+    retries: 10
+
+services:
+  drizzlepal-redis-cluster-node:
+    <<: *redis-cluster-node-base
+
+networks:
+  drizzlepal-network:
+    name: drizzlepal-${ENV_NAME}
+    external: true
