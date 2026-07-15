@@ -11,7 +11,7 @@ echo "环境目录: $ENV_DIR"
 ENV_NAME="$(basename "$(dirname "$HOST_DIR")")"
 echo "环境名: $ENV_NAME"
 HOST_NAME="$(basename "$HOST_DIR")"
-HOST_NAME=$ENV_NAME-$HOST_NAME
+HOST_NAME=$ENV_NAME-node99
 echo "主机名: $HOST_NAME"
 HOST_NO=$(extract_trailing_number $HOST_NAME)
 echo "主机编号: $HOST_NO"
@@ -28,7 +28,7 @@ load_path_env_file $COMMON_DIR
 
 ensure_normal_network
 
-NODE_HOST_IP=$(get_host_ip_with_host_no 99)
+NODE_HOST_IP=$(get_host_ip_with_host_no $HOST_NO)
 echo "当前主机 IP: $NODE_HOST_IP"
 
 PROJECT_NAME=$(get_compose_project_name)
