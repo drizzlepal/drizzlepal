@@ -1,38 +1,31 @@
 services:
   redis-cluster-init:
     image: redis:7.2
-    container_name: drizzlepal-redis-cluster-init
+    container_name: drizzlepal-redis-cluster-${ENV_NAME}-init
     networks:
       - drizzlepal-network
     command: >
       sh -c '
         echo "等待所有节点就绪...";
-        for i in 1 2 3 4 5 6; do
-          host_var="NODE${i}_HOST_IP";
-          port_var="REDIS_NODE${i}_PORT";
-          eval host=\$$host_var;
-          eval port=\$$port_var;
-          echo "检测节点 $i ($host:$port) ...";
-          until redis-cli -h "$host" -p "$port" -a "${REDIS_PASSWORD}" ping 2>/dev/null | grep -q PONG; do
-            echo "节点 $i 未就绪，5秒后重试...";
+        for i in ${REDIS_CLUSTER_NODES}; do
+          CURRENT_REDIS_IP=$${i%%:*};
+          CURRENT_REDIS_PORT=$${i#*:};
+          echo "检测节点 $$i ($$CURRENT_REDIS_IP:$$CURRENT_REDIS_PORT) ...";
+          until redis-cli -h "$$CURRENT_REDIS_IP" -p "$$CURRENT_REDIS_PORT" -a "${REDIS_PASSWORD}" ping 2>/dev/null | grep -q PONG; do
+            echo "节点 $$i 未就绪，5秒后重试...";
             sleep 5;
           done;
-          echo "节点 $i 已就绪";
+          echo "节点 $$i 已就绪";
         done;
 
-        if redis-cli -a "${REDIS_PASSWORD}" -c -p "${REDIS_NODE1_PORT}" -h "${NODE1_HOST_IP}" cluster info 2>/dev/null | grep -q "cluster_state:ok"; then
+        if redis-cli -a "${REDIS_PASSWORD}" -c -p "${NODE01_REDIS_PORT}" -h "${NODE01_REDIS_IP}" cluster info 2>/dev/null | grep -q "cluster_state:ok"; then
           echo "Cluster already OK, skip init";
           exit 0;
         fi;
 
         echo "Creating Redis cluster...";
-        redis-cli -a "${REDIS_PASSWORD}" --cluster create
-          ${NODE1_HOST_IP}:${REDIS_NODE1_PORT}
-          ${NODE2_HOST_IP}:${REDIS_NODE2_PORT}
-          ${NODE3_HOST_IP}:${REDIS_NODE3_PORT}
-          ${NODE4_HOST_IP}:${REDIS_NODE4_PORT}
-          ${NODE5_HOST_IP}:${REDIS_NODE5_PORT}
-          ${NODE6_HOST_IP}:${REDIS_NODE6_PORT}
+        redis-cli -a "${REDIS_PASSWORD}" --cluster create \
+          ${REDIS_CLUSTER_NODES} \
           --cluster-replicas 1 --cluster-yes;
         echo "Cluster init done";
         exit 0;

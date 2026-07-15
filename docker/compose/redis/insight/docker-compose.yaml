@@ -1,0 +1,20 @@
+services:
+  drizzlepal-redis-insight:
+    image: redis/redisinsight:latest
+    container_name: drizzlepal-redis-insight-${ENV_NAME}
+    restart: no
+    user: "0:0"
+    ports:
+      - "${REDISINSIGHT_PORT}:5540"
+    networks:
+      drizzlepal-network:
+        ipv4_address: ${NODE_HOST_IP}
+    volumes:
+      - ./temp_data/${ENV_NAME}/${HOST_NAME}/redis/insight/:/data
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+
+networks:
+  drizzlepal-network:
+    name: drizzlepal-${ENV_NAME}
+    external: true

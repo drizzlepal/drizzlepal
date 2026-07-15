@@ -29,3 +29,52 @@ to_upper() {
 to_lower() {
 	echo "$1" | tr '[:upper:]' '[:lower:]'
 }
+
+# 接收一个父路径目录，返回该目录下的所有子目录名称数组
+list_child_dir_names() {
+	local parent_dir="$1"
+	local child_dir_names=()
+	for child_dir in "$parent_dir"/*; do
+		if [ -d "$child_dir" ]; then
+			child_dir_names+=("$(basename "$child_dir")")
+		fi
+	done
+	echo "${child_dir_names[@]}"
+}
+
+show_loaded_file() {
+	local path="$1"
+	echo "加载 $path
+$(cat "$path")"
+}
+
+load_file() {
+	local path="$1"
+	source "$path"
+}
+
+load_path_env_file() {
+	local path="$1"
+	load_file "$path/.env"
+	show_loaded_file "$path/.env"
+	load_file "$path/.env.local"
+	show_loaded_file "$path/.env.local"
+}
+
+confirm_message() {
+	local message="$1"
+	read -p "$message [Y/n, q/Q退出] " confirm
+	if [ -z "$confirm" ] || [ "$confirm" = "Y" ] || [ "$confirm" = "y" ]; then
+		return 0
+	else
+		if [ "$confirm" = "Q" ] || [ "$confirm" = "q" ]; then
+			echo "已退出"
+			exit 1
+		fi
+		if [ "$confirm" != "N" ] && [ "$confirm" != "n" ]; then
+			echo "无效的输入: $confirm 请输入 Y/n"
+			confirm_message "$message"
+		fi
+		return 1
+	fi
+}

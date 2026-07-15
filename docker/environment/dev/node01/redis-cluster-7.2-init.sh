@@ -2,8 +2,7 @@
 
 echo "========================================================================================================================"
 HOST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source $HOST_DIR/../../../scripts/docker-functions.sh
-source $HOST_DIR/../../../../bash/shell-common.sh
+source $HOST_DIR/../../../scripts/docker-common.sh
 echo "主机目录: $HOST_DIR"
 HOST_NAME="$(basename "$HOST_DIR")"
 echo "主机名: $HOST_NAME"
@@ -16,23 +15,45 @@ ENV_NAME="$(basename "$(dirname "$HOST_DIR")")"
 echo "环境名: $ENV_NAME"
 CONFIG_DIR="$(cd "$HOST_DIR/../../../compose/redis/cluster" && pwd)"
 echo "配置数据目录：$CONFIG_DIR"
-CONFIG_FILE="docker-compose-7.2.yaml"
+CONFIG_FILE="docker-compose-7.2-init.yaml"
 CONFIG_PATH="$CONFIG_DIR/$CONFIG_FILE"
 echo "配置文件路径: $CONFIG_PATH"
 echo "========================================================================================================================"
 
-source $ENV_DIR/.env
-echo "加载$ENV_DIR/.env：
-$(cat $ENV_DIR/.env)"
+load_path_env_file $ENV_DIR
 
-source $ENV_DIR/.env.local
-echo "加载$ENV_DIR/.env.local：
-$(cat $ENV_DIR/.env.local)"
+load_path_env_file $COMMON_DIR
 
-source $COMMON_DIR/.env
-echo "加载$COMMON_DIR/.env：
-$(cat $COMMON_DIR/.env)"
+HOST_NAMES=$(list_child_dir_names "$ENV_DIR")
 
-source $COMMON_DIR/.env.local
-echo "加载$COMMON_DIR/.env.local：
-$(cat $COMMON_DIR/.env.local)"
+echo "子主机名: $HOST_NAMES"
+
+REDIS_CLUSTER_NODES=""
+
+for HOST_NAME in $HOST_NAMES; do
+	CURRENT_HOST_NO=$(extract_trailing_number $HOST_NAME)
+	CURRENT_HOST_IP=$(get_host_ip_with_host_no $CURRENT_HOST_NO)
+	CURRENT_REDIS_NODE_PORT=$(get_redis_node_port_with_host_no $CURRENT_HOST_NO)
+	REDIS_CLUSTER_NODES="$REDIS_CLUSTER_NODES $CURRENT_HOST_IP:$CURRENT_REDIS_NODE_PORT"
+done
+
+PROJECT_NAME=$(get_compose_project_name)
+
+NODE01_REDIS_PORT=$(get_redis_node_port_with_host_no 1)
+NODE01_REDIS_IP=$(get_host_ip_with_host_no 1)
+
+docker_compose_run() {
+	ENV_NAME=$ENV_NAME HOST_NAME=$HOST_NAME NODE_HOST_IP=$NODE_HOST_IP REDIS_NODE_PORT=$REDIS_NODE_PORT REDIS_CLUSTER_NODES=$REDIS_CLUSTER_NODES NODE01_REDIS_PORT=$NODE01_REDIS_PORT NODE01_REDIS_IP=$NODE01_REDIS_IP \
+		docker compose \
+		-p $PROJECT_NAME \
+		-f $CONFIG_PATH \
+		--env-file $COMMON_DIR/.env \
+		--env-file $COMMON_DIR/.env.local \
+		--env-file $ENV_DIR/.env \
+		--env-file $ENV_DIR/.env.local \
+		"$@"
+}
+
+docker_compose_run config
+
+docker_compose_run down && docker_compose_run up -d && docker_compose_run logs -f --tail 100
