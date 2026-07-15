@@ -30,7 +30,7 @@ get_redis_node_port_with_host_no() {
 }
 
 get_compose_project_name() {
-	PROJECT_NAME="$ENV_NAME-$HOST_NAME-$(to_lower $(echo "$CONFIG_PATH" | base64))"
+	PROJECT_NAME="$HOST_NAME-$(to_lower $(echo "$CONFIG_PATH" | base64))"
 	echo "docker compose 项目名: $PROJECT_NAME" >&2
 	echo "$PROJECT_NAME"
 }

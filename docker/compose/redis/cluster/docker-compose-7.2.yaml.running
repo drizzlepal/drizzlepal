@@ -1,6 +1,6 @@
 x-redis-cluster-node-base: &redis-cluster-node-base
   image: redis:7.2
-  container_name: drizzlepal-redis-cluster-node-${ENV_NAME}-${HOST_NAME}
+  container_name: drizzlepal-redis-cluster-node-${HOST_NAME}
   hostname: ${HOST_NAME}
   command: >
     redis-server
@@ -34,7 +34,7 @@ x-redis-cluster-node-base: &redis-cluster-node-base
   ports:
     - ${REDIS_NODE_PORT}:${REDIS_NODE_PORT}
   volumes:
-    - ./temp_data/${ENV_NAME}/${HOST_NAME}/redis/cluster/72/:/data
+    - ./temp_data/${HOST_NAME}/redis/cluster/72/:/data
     - /etc/localtime:/etc/localtime:ro
     - /etc/timezone:/etc/timezone:ro
   healthcheck:
