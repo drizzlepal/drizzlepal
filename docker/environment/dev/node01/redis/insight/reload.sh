@@ -7,7 +7,7 @@ CONFIRMED=$1
 bash ./docker-compose.sh config
 # 判断是否已确认如果CONFIRMED是-y或者-Y，则不提示直接重新加载否则提示确认
 if [[ "$CONFIRMED" != "-y" && "$CONFIRMED" != "-Y" ]]; then
-	confirm_message "确定要重新加载redis集群节点吗？(这将会重新创建redis节点容器)" && bash ./docker-compose.sh down && bash ./docker-compose.sh up -d && bash ./docker-compose.sh logs -f --tail 100
+	confirm_message "确定要重新加载redis集群节点吗？(这将会重新创建redis节点容器)" && bash ./docker-compose.sh down && bash ./docker-compose.sh up -d
 else
-	bash ./docker-compose.sh down && bash ./docker-compose.sh up -d && bash ./docker-compose.sh logs -f --tail 100
+	bash ./docker-compose.sh down && bash ./docker-compose.sh up -d
 fi
