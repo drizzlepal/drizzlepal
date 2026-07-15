@@ -24,12 +24,12 @@ x-redis-cluster-node-base: &redis-cluster-node-base
     drizzlepal-network:
       ipv4_address: ${NODE_HOST_IP}
   extra_hosts:
-    - "dev-node01:133.194.233.11"
-    - "dev-node02:133.194.233.12"
-    - "dev-node03:133.194.233.13"
-    - "dev-node04:133.194.233.14"
-    - "dev-node05:133.194.233.15"
-    - "dev-node06:133.194.233.16"
+    - "dev-node01:133.194.233.101"
+    - "dev-node02:133.194.233.102"
+    - "dev-node03:133.194.233.103"
+    - "dev-node04:133.194.233.104"
+    - "dev-node05:133.194.233.105"
+    - "dev-node06:133.194.233.106"
 
   ports:
     - ${REDIS_NODE_PORT}:${REDIS_NODE_PORT}

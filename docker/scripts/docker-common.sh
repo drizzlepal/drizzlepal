@@ -21,7 +21,8 @@ ensure_normal_network() {
 
 get_host_ip_with_host_no() {
 	local host_no="$1"
-	echo "$DOCKER_SUBNET_PREFIX.1${host_no}"
+	host_no=$(expr $host_no + 100)
+	echo "$DOCKER_SUBNET_PREFIX.${host_no}"
 }
 
 get_redis_node_port_with_host_no() {
