@@ -7,6 +7,7 @@ HOST_DIR="$(dirname $(dirname $(dirname "$SCRIPT_DIR")))"
 DOCKER_SUBNET_PREFIX=133.194.1
 COMPOSE_DIR="redis/cluster/6.2"
 HOSTS_FILE=$HOST_DIR/../hosts
+CONFIG_FILE="docker-compose.yaml"
 #!!!!需要根据当前脚本和主机目录实际修改!!!!!
 source $HOST_DIR/../../../scripts/docker-common.sh
 echo "主机目录: $HOST_DIR"
@@ -41,7 +42,6 @@ echo "EXTRA_HOSTS:
 $EXTRA_HOSTS"
 CONFIG_DIR="$(cd "$HOST_DIR/../../../compose/$COMPOSE_DIR" && pwd)"
 echo "配置数据目录：$CONFIG_DIR"
-CONFIG_FILE="docker-compose.yaml"
 CONFIG_PATH="$CONFIG_DIR/$CONFIG_FILE"
 COMPILATION_CONFIG_FILE=compilation.$ENV_NAME.$HOST_NAME.$CONFIG_FILE""
 COMPILATION_CONFIG_PATH="$CONFIG_DIR/$COMPILATION_CONFIG_FILE"
@@ -65,7 +65,7 @@ echo "==========================================================================
 
 REDIS_NODE_PORT=$(get_redis_node_port_with_host_no $HOST_NO)
 echo "当前节点端口: $REDIS_NODE_PORT"
-REDIS_NODE_BUS_PORT=$(get_redis_node_port_with_host_no $(expr $HOST_NO + $HOST_TOTAL))
+REDIS_NODE_BUS_PORT=$(get_redis_node_port_with_host_no $(expr $HOST_NO + 10000))
 echo "当前节点BUS端口: $REDIS_NODE_BUS_PORT"
 REDIS_ANNOUNCE_IP=$(get_ip_by_hostname $HOSTS_FILE $HOST_NAME)
 echo "当前主机 IP: $REDIS_ANNOUNCE_IP"

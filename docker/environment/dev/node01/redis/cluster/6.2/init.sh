@@ -4,12 +4,11 @@ echo "==========================================================================
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 #!!!!需要根据当前脚本和主机目录实际修改!!!!!
 HOST_DIR="$(dirname $(dirname $(dirname "$SCRIPT_DIR")))"
-#!!!!每个docker compose项目，需要修改DOCKER_SUBNET_PREFIX!!!!!
 DOCKER_SUBNET_PREFIX=133.194.1
-#!!!!!!需要根据当前脚本和主机目录实际修改!!!!!
 COMPOSE_DIR="redis/cluster/6.2"
-#!!!需要根据当前脚本和主机目录实际修改!!!!!
+HOSTS_FILE=$HOST_DIR/../hosts
 CONFIG_FILE="docker-compose-init.yaml"
+#!!!!需要根据当前脚本和主机目录实际修改!!!!!
 source $HOST_DIR/../../../scripts/docker-common.sh
 echo "主机目录: $HOST_DIR"
 ENV_DIR="$(dirname "$HOST_DIR")"
@@ -25,11 +24,18 @@ HOST_NAME="$(basename "$HOST_DIR")"
 echo "主机名: $HOST_NAME"
 HOST_NO=$(extract_trailing_number $HOST_NAME)
 echo "主机编号: $HOST_NO"
-EXTRA_HOSTS=""
+arr=($HOST_NAMES)
+HOST_TOTAL=${#arr[@]}
+echo "主机总数: $HOST_TOTAL"
+REAL_HOSTS=$(hosts_to_compose $HOSTS_FILE)
+echo "主机文件: 
+$REAL_HOSTS"
+EXTRA_HOSTS="$REAL_HOSTS
+"
 for CURRENT_HOST_NAME in $HOST_NAMES; do
 	CURRENT_HOST_NO=$(extract_trailing_number $CURRENT_HOST_NAME)
 	CURRENT_HOST_IP=$(get_host_ip_with_host_no $CURRENT_HOST_NO)
-	KEY_VALUE=$'"'$CURRENT_HOST_NAME:$CURRENT_HOST_IP$'"'
+	KEY_VALUE=$'"'$CURRENT_HOST_NAME-contained:$CURRENT_HOST_IP$'"'
 	EXTRA_HOSTS="$EXTRA_HOSTS    - $KEY_VALUE"$'\n'
 done
 echo "EXTRA_HOSTS: 
@@ -54,19 +60,19 @@ echo "docker compose 项目名: $DOCKER_COMPOSE_PROJECT_NAME"
 NETWORK_NAME=drizzlepal-$ENV_NAME-$PROJECT_NAME
 ensure_normal_network
 NODE_HOST_IP=$(get_host_ip_with_host_no $HOST_NO)
-echo "当前主机 IP: $NODE_HOST_IP"
+echo "当前节点 IP: $NODE_HOST_IP"
 echo "========================================================================================================================"
 
+NODE01_REDIS_PORT=$(get_redis_node_port_with_host_no 1)
+NODE01_REDIS_IP=$(get_ip_by_hostname $HOSTS_FILE $HOST_NAME)
+
 REDIS_CLUSTER_NODES=""
-for HOST_NAME in $HOST_NAMES; do
-	CURRENT_HOST_NO=$(extract_trailing_number $HOST_NAME)
-	CURRENT_HOST_IP=$(get_host_ip_with_host_no $CURRENT_HOST_NO)
+for HOST_NAME_I in $HOST_NAMES; do
+	CURRENT_HOST_NO=$(extract_trailing_number $HOST_NAME_I)
+	CURRENT_HOST_IP=$(get_ip_by_hostname $HOSTS_FILE $HOST_NAME_I)
 	CURRENT_REDIS_NODE_PORT=$(get_redis_node_port_with_host_no $CURRENT_HOST_NO)
 	REDIS_CLUSTER_NODES="$REDIS_CLUSTER_NODES $CURRENT_HOST_IP:$CURRENT_REDIS_NODE_PORT"
 done
-
-NODE01_REDIS_PORT=$(get_redis_node_port_with_host_no 1)
-NODE01_REDIS_IP=$(get_host_ip_with_host_no 1)
 
 docker_compose() {
 	ENV_NAME=$ENV_NAME HOST_NAME=$HOST_NAME NETWORK_NAME=$NETWORK_NAME NODE_HOST_IP=$NODE_HOST_IP REDIS_NODE_PORT=$REDIS_NODE_PORT REDIS_CLUSTER_NODES=$REDIS_CLUSTER_NODES NODE01_REDIS_PORT=$NODE01_REDIS_PORT NODE01_REDIS_IP=$NODE01_REDIS_IP \
