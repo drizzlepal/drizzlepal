@@ -23,6 +23,9 @@ try_exec() {
 			if [ "$command" = "up-d" ]; then
 				echo "启动 Etcd 集群"
 				./up-d.sh
+			elif [ "$command" = "init" ]; then
+				echo "初始化 Etcd 集群认证"
+				./init.sh
 			elif [ "$command" = "down" ]; then
 				echo "停止 Etcd 集群"
 				./down.sh -y
