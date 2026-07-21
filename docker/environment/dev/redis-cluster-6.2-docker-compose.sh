@@ -16,7 +16,7 @@ try_exec() {
 	for HOST_NAME in $HOST_NAMES; do
 		HOST_DIR="$ENV_DIR/$HOST_NAME"
 		echo "主机目录: $HOST_DIR"
-		REDIS_CLUSTER_PATH="$HOST_DIR/redis/cluster/62"
+		REDIS_CLUSTER_PATH="$HOST_DIR/redis/cluster/6.2"
 		if [ -d "$REDIS_CLUSTER_PATH" ]; then
 			cd "$REDIS_CLUSTER_PATH"
 			echo "切换到 Redis 集群目录: $REDIS_CLUSTER_PATH"

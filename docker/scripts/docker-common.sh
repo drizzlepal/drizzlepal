@@ -16,7 +16,7 @@ ensure_network() {
 }
 
 ensure_normal_network() {
-	ensure_network drizzlepal-$ENV_NAME "$DOCKER_SUBNET_PREFIX.0/24" $DOCKER_SUBNET_PREFIX.1
+	ensure_network $NETWORK_NAME "$DOCKER_SUBNET_PREFIX.0/24" $DOCKER_SUBNET_PREFIX.1
 }
 
 get_host_ip_with_host_no() {

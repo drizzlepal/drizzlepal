@@ -16,5 +16,5 @@ services:
 
 networks:
   drizzlepal-network:
-    name: drizzlepal-${ENV_NAME}
+    name: drizzlepal-${PROJECT_NAME}-${ENV_NAME}
     external: true

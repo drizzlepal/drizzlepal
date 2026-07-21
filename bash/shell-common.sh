@@ -44,8 +44,7 @@ list_child_dir_names() {
 
 show_loaded_file() {
 	local path="$1"
-	echo "加载 $path
-$(cat "$path")"
+	echo "加载上下文文件${path}内容如下：$(cat "$path")"
 }
 
 load_file() {
@@ -77,4 +76,52 @@ confirm_message() {
 		fi
 		return 1
 	fi
+}
+
+hosts_to_compose() {
+	hosts_file="$1"
+	filter="$2"
+	if [ -z "$hosts_file" ]; then
+		echo "用法: hosts_to_compose <hosts文件路径> [过滤关键字]" >&2
+		return 1
+	fi
+	if [ ! -f "$hosts_file" ]; then
+		echo "错误: 找不到文件 $hosts_file" >&2
+		return 1
+	fi
+	grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$hosts_file" | while read -r ip rest; do
+		if [ -n "$filter" ]; then
+			case "$rest" in
+			*"$filter"*) ;;
+			*) continue ;;
+			esac
+		fi
+		for hostname in $rest; do
+			printf '    - "%s:%s"\n' "$hostname" "$ip"
+		done
+	done
+}
+
+get_ip_by_hostname() {
+	hosts_file="$1"
+	hostname="$2"
+
+	if [ -z "$hosts_file" ] || [ -z "$hostname" ]; then
+		echo "用法: get_ip_by_hostname <hosts文件路径> <域名>" >&2
+		return 1
+	fi
+
+	if [ ! -f "$hosts_file" ]; then
+		echo "错误: 找不到文件 $hosts_file" >&2
+		return 1
+	fi
+
+	grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$hosts_file" | while read -r ip rest; do
+		for h in $rest; do
+			if [ "$h" = "$hostname" ]; then
+				echo "$ip"
+				return 0
+			fi
+		done
+	done
 }

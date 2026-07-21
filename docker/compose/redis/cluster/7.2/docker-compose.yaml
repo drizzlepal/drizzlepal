@@ -1,5 +1,5 @@
 x-redis-cluster-node-base: &redis-cluster-node-base
-  image: redis:6.2
+  image: redis:7.2
   container_name: drizzlepal-redis-cluster-node-${HOST_NAME}
   hostname: ${HOST_NAME}
   command: >
@@ -11,6 +11,8 @@ x-redis-cluster-node-base: &redis-cluster-node-base
       --cluster-require-full-coverage no
       --cluster-announce-ip ${NODE_HOST_IP}
       --cluster-announce-port ${REDIS_NODE_PORT}
+      --cluster-announce-hostname ${HOST_NAME}
+      --cluster-preferred-endpoint-type hostname
       --requirepass ${REDIS_PASSWORD}
       --masterauth ${REDIS_PASSWORD}
       --appendonly yes
@@ -22,17 +24,11 @@ x-redis-cluster-node-base: &redis-cluster-node-base
     drizzlepal-network:
       ipv4_address: ${NODE_HOST_IP}
   extra_hosts:
-    - "dev-62-node01:133.194.233.107"
-    - "dev-62-node02:133.194.233.108"
-    - "dev-62-node03:133.194.233.109"
-    - "dev-62-node04:133.194.233.110"
-    - "dev-62-node05:133.194.233.111"
-    - "dev-62-node06:133.194.233.112"
-
+    {EXTRA_HOSTS}
   ports:
     - ${REDIS_NODE_PORT}:${REDIS_NODE_PORT}
   volumes:
-    - ./temp_data/${HOST_NAME}/redis/cluster/62/:/data
+    - ./temp_data/${HOST_NAME}/redis/cluster/72/:/data
     - /etc/localtime:/etc/localtime:ro
     - /etc/timezone:/etc/timezone:ro
   healthcheck:
@@ -47,5 +43,5 @@ services:
 
 networks:
   drizzlepal-network:
-    name: drizzlepal-${ENV_NAME}
+    name: ${NETWORK_NAME}
     external: true

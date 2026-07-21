@@ -2,7 +2,7 @@
 
 echo "========================================================================================================================"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HOST_DIR="$(dirname $(dirname $(dirname "$SCRIPT_DIR")))"
+HOST_DIR="$(dirname "$SCRIPT_DIR")"
 source $HOST_DIR/../../../scripts/docker-common.sh
 echo "主机目录: $HOST_DIR"
 ENV_DIR="$(dirname "$HOST_DIR")"
@@ -28,9 +28,9 @@ for CURRENT_HOST_NAME in $HOST_NAMES; do
 	EXTRA_HOSTS="$EXTRA_HOSTS    - $KEY_VALUE"$'\n'
 done
 echo "EXTRA_HOSTS: $EXTRA_HOSTS"
-CONFIG_DIR="$(cd "$HOST_DIR/../../../compose/redis/cluster" && pwd)"
+CONFIG_DIR="$(cd "$HOST_DIR/../../../compose/etcd" && pwd)"
 echo "配置数据目录：$CONFIG_DIR"
-CONFIG_FILE="docker-compose-7.2.yaml"
+CONFIG_FILE="docker-compose.yaml"
 CONFIG_PATH="$CONFIG_DIR/$CONFIG_FILE"
 RUNNING_CONFIG_FILE=$CONFIG_FILE".running"
 RUNNING_CONFIG_PATH="$CONFIG_DIR/$RUNNING_CONFIG_FILE"
@@ -39,16 +39,14 @@ awk -v repl="$EXTRA_HOSTS" '
 {print}
 ' $CONFIG_PATH >$RUNNING_CONFIG_PATH
 echo "配置文件路径: $RUNNING_CONFIG_PATH"
-echo "========================================================================================================================"
-
 ensure_normal_network
+PROJECT_NAME=$(get_compose_project_name)
+echo "========================================================================================================================"
 
 NODE_HOST_IP=$(get_host_ip_with_host_no $HOST_NO)
 echo "当前主机 IP: $NODE_HOST_IP"
 REDIS_NODE_PORT=$(get_redis_node_port_with_host_no $HOST_NO)
 echo "当前节点端口: $REDIS_NODE_PORT"
-
-PROJECT_NAME=$(get_compose_project_name)
 
 ENV_NAME=$ENV_NAME HOST_NAME=$HOST_NAME NODE_HOST_IP=$NODE_HOST_IP REDIS_NODE_PORT=$REDIS_NODE_PORT EXTRA_HOSTS=$EXTRA_HOSTS \
 	docker compose \

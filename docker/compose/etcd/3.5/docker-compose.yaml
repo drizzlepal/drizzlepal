@@ -1,0 +1,26 @@
+services:
+  etcd:
+    image: bitnami/etcd:3.5
+    container_name: drizzlepal-etcd-cluster-node-${HOST_NAME}
+    restart: no
+    environment:
+      # 关闭匿名访问
+      ALLOW_NONE_AUTHENTICATION: "no"
+      # Bitnami 镜像提供的初始化 root 密码，首次启动时会自动创建 root 用户并开启 auth
+      ETCD_ROOT_PASSWORD: ${ETCD_ROOT_PASSWORD}
+      ETCD_NAME: etcd-${HOST_NAME}
+      ETCD_DATA_DIR: /bitnami/etcd/data
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:${ETCD_NODE_PORT:2379}
+      ETCD_ADVERTISE_CLIENT_URLS: http://${NODE_HOST_IP}:${ETCD_NODE_PORT:2379}
+      ETCD_LISTEN_PEER_URLS: http://0.0.0.0:2380
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://${NODE_HOST_IP}:${ETCD_NODE_INITIAL_PORT:2380}
+      ETCD_INITIAL_CLUSTER_TOKEN: etcd-cluster-${ENV_NAME}
+      ETCD_INITIAL_CLUSTER: ${ETCD_INITIAL_CLUSTER}
+      ETCD_INITIAL_CLUSTER_STATE: new
+    volumes:
+      - ./temp_data/etcd:/bitnami/etcd/data
+
+networks:
+  drizzlepal-network:
+    name: drizzlepal-${PROJECT_NAME}-${ENV_NAME}
+    external: true
