@@ -44,7 +44,7 @@ try_exec() {
 				return 1
 			fi
 		else
-			echo "未发现 Redis 集群初始化脚本"
+			echo "未发现 Redis 集群初始化脚本$REDIS_CLUSTER_PATH"
 			try_exec "$message"
 			return 1
 		fi

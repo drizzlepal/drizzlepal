@@ -1,7 +1,7 @@
 services:
   redis-cluster-init:
     image: redis:6.2
-    container_name: drizzlepal-redis-cluster-${ENV_NAME}-init
+    container_name: drizzlepal-${PROJECT_NAME}-${ENV_NAME}-${HOST_NAME}-init
     networks:
       - drizzlepal-network
     command: >
