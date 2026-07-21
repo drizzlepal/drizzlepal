@@ -125,3 +125,29 @@ get_ip_by_hostname() {
 		done
 	done
 }
+
+max_odd() {
+	local n="$1"
+	# 校验输入是否为合法整数（允许负号）
+	if ! [[ "$n" =~ ^-?[0-9]+$ ]]; then
+		echo "错误: 请输入一个合法的整数" >&2
+		return 1
+	fi
+	if [ "$n" -eq 0 ]; then
+		echo "错误: 0 范围内没有奇数" >&2
+		return 1
+	fi
+	local max_odd_val
+	if [ $((n % 2)) -ne 0 ]; then
+		# n 本身是奇数
+		max_odd_val=$n
+	else
+		if [ "$n" -gt 0 ]; then
+			max_odd_val=$((n - 1))
+		else
+			max_odd_val=$((n + 1))
+		fi
+	fi
+	echo "$max_odd_val"
+	return 0
+}

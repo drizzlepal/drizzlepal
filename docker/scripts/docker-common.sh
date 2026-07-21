@@ -25,9 +25,14 @@ get_host_ip_with_host_no() {
 	echo "$DOCKER_SUBNET_PREFIX.${host_no}"
 }
 
-get_redis_node_port_with_host_no() {
+get_etcd_3_5_node_port_with_host_no() {
 	local host_no="$1"
-	echo $(expr $REDIS_PORT_BASE + $host_no)
+	echo $(expr $ETCD_3_5_PORT_BASE + $host_no)
+}
+
+get_redis_6_2_node_port_with_host_no() {
+	local host_no="$1"
+	echo $(expr $REDIS_6_2_PORT_BASE + $host_no)
 }
 
 get_redis_7_2_node_port_with_host_no() {

@@ -6,7 +6,7 @@ services:
     hostname: ${HOST_NAME}
     command: >
       redis-server
-        --port ${REDIS_STANDALONE_PORT}
+        --port ${REDIS_7_2_STANDALONE_PORT}
         --requirepass ${REDIS_PASSWORD}
         --appendonly yes
         --appendfsync everysec
@@ -16,7 +16,7 @@ services:
       drizzlepal-network:
         ipv4_address: ${NODE_HOST_IP}
     ports:
-      - "${REDIS_STANDALONE_PORT}:${REDIS_STANDALONE_PORT}"
+      - "${REDIS_7_2_STANDALONE_PORT}:${REDIS_7_2_STANDALONE_PORT}"
     extra_hosts:
       {EXTRA_HOSTS}
     volumes:

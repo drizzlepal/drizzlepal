@@ -63,14 +63,14 @@ NODE_HOST_IP=$(get_host_ip_with_host_no $HOST_NO)
 echo "当前节点 IP: $NODE_HOST_IP"
 echo "========================================================================================================================"
 
-NODE01_REDIS_PORT=$(get_redis_node_port_with_host_no 1)
+NODE01_REDIS_PORT=$(get_redis_6_2_node_port_with_host_no 1)
 NODE01_REDIS_IP=$(get_ip_by_hostname $HOSTS_FILE $HOST_NAME)
 
 REDIS_CLUSTER_NODES=""
 for HOST_NAME_I in $HOST_NAMES; do
 	CURRENT_HOST_NO=$(extract_trailing_number $HOST_NAME_I)
 	CURRENT_HOST_IP=$(get_ip_by_hostname $HOSTS_FILE $HOST_NAME_I)
-	CURRENT_REDIS_NODE_PORT=$(get_redis_node_port_with_host_no $CURRENT_HOST_NO)
+	CURRENT_REDIS_NODE_PORT=$(get_redis_6_2_node_port_with_host_no $CURRENT_HOST_NO)
 	REDIS_CLUSTER_NODES="$REDIS_CLUSTER_NODES $CURRENT_HOST_IP:$CURRENT_REDIS_NODE_PORT"
 done
 

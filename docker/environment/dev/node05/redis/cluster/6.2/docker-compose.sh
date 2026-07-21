@@ -63,9 +63,9 @@ NODE_HOST_IP=$(get_host_ip_with_host_no $HOST_NO)
 echo "当前节点 IP: $NODE_HOST_IP"
 echo "========================================================================================================================"
 
-REDIS_NODE_PORT=$(get_redis_node_port_with_host_no $HOST_NO)
+REDIS_NODE_PORT=$(get_redis_6_2_node_port_with_host_no $HOST_NO)
 echo "当前节点端口: $REDIS_NODE_PORT"
-REDIS_NODE_BUS_PORT=$(get_redis_node_port_with_host_no $(expr $HOST_NO + 10000))
+REDIS_NODE_BUS_PORT=$(get_redis_6_2_node_port_with_host_no $(expr $HOST_NO + 10000))
 echo "当前节点BUS端口: $REDIS_NODE_BUS_PORT"
 REDIS_ANNOUNCE_IP=$(get_ip_by_hostname $HOSTS_FILE $HOST_NAME)
 echo "当前主机 IP: $REDIS_ANNOUNCE_IP"
