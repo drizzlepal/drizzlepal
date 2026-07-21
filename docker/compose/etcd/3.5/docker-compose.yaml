@@ -1,20 +1,20 @@
 services:
   etcd:
-    image: docker.io/bitnami/etcd:3.5
+    image: quay.io/coreos/etcd:v3.5.32
     container_name: drizzlepal-${PROJECT_NAME}-${ENV_NAME}-${HOST_NAME}
     restart: no
     hostname: ${HOST_NAME}
     environment:
-      # 关闭匿名访问
-      ALLOW_NONE_AUTHENTICATION: "no"
-      # Bitnami 镜像提供的初始化 root 密码，首次启动时会自动创建 root 用户并开启 auth
-      ETCD_ROOT_PASSWORD: ${ETCD_ROOT_PASSWORD}
+      # # 关闭匿名访问
+      # ALLOW_NONE_AUTHENTICATION: "no"
+      # # Bitnami 镜像提供的初始化 root 密码，首次启动时会自动创建 root 用户并开启 auth
+      # ETCD_ROOT_PASSWORD: ${ETCD_ROOT_PASSWORD}
       ETCD_NAME: ${ETCD_NAME}
-      ETCD_DATA_DIR: /bitnami/etcd/data
+      ETCD_DATA_DIR: /etcd-data
       ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:${ETCD_NODE_PORT}
-      ETCD_ADVERTISE_CLIENT_URLS: http://${ETCD_HOST_IP}:${ETCD_NODE_PORT}
       ETCD_LISTEN_PEER_URLS: http://0.0.0.0:${ETCD_NODE_INITIAL_PORT}
-      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://${ETCD_HOST_IP}:${ETCD_NODE_INITIAL_PORT}
+      ETCD_ADVERTISE_CLIENT_URLS: http://${ETCD_HOST_IP}:${ETCD_NODE_PORT}
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://${NODE_HOST_IP}:${ETCD_NODE_INITIAL_PORT}
       ETCD_INITIAL_CLUSTER_TOKEN: etcd-${ENV_NAME}
       ETCD_INITIAL_CLUSTER: ${ETCD_INITIAL_CLUSTER}
       ETCD_INITIAL_CLUSTER_STATE: new
@@ -27,7 +27,7 @@ services:
     extra_hosts:
       {EXTRA_HOSTS}
     volumes:
-      - ./temp_data/${ENV_NAME}/${HOST_NAME}/:/bitnami/etcd/data
+      - ./temp_data/${ENV_NAME}/${HOST_NAME}/:/etcd-data
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
 

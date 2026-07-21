@@ -82,9 +82,9 @@ for CURRENT_HOST_NAME in $HOST_NAMES; do
 	#判断当前节点编号是否小于最大节点数
 	if [ $CURRENT_HOST_NO -le $MAX_NODE_COUNT ]; then
 		# 根据当前主机名获取当前节点 IP
-		CURRENT_HOST_IP=$(get_ip_by_hostname $HOSTS_FILE $CURRENT_HOST_NAME)
+		CURRENT_HOST_IP=$(get_host_ip_with_host_no $CURRENT_HOST_NO)
 		# 获取当前节点端口
-		CURRENT_HOST_PORT=$(get_etcd_3_5_node_port_with_host_no $CURRENT_HOST_NO)
+		CURRENT_HOST_PORT=$(get_etcd_3_5_node_port_with_host_no $(expr $CURRENT_HOST_NO + 10000))
 		# 拼接当前 ETCD 名
 		CURRENT_ETCD_NAME=etcd-${ENV_NAME}-${CURRENT_HOST_NAME}
 		# 拼接 ETCD_INITIAL_CLUSTER etcd1=http://192.168.1.11:2380,etcd2=http://192.168.1.12:2380,etcd3=http://192.168.1.13:2380
