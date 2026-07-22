@@ -48,6 +48,7 @@ get_compose_project_name() {
 
 prepare_common() {
 	HOST_DIR=$1
+	echo "========================================================================================================================"
 	echo "主机目录: $HOST_DIR"
 	ENV_DIR="$(dirname "$HOST_DIR")"
 	load_path_env_file $ENV_DIR
@@ -99,4 +100,5 @@ $EXTRA_HOSTS"
 	ensure_normal_network
 	NODE_HOST_IP=$(get_host_ip_with_host_no $HOST_NO)
 	echo "当前节点 IP: $NODE_HOST_IP"
+	echo "========================================================================================================================"
 }
