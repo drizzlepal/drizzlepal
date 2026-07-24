@@ -1,0 +1,52 @@
+echo "========================================================================================================================"
+ENV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source $ENV_DIR/../../scripts/docker-common.sh
+echo "环境目录: $ENV_DIR"
+HOST_NAMES=$(list_child_dir_names "$ENV_DIR")
+echo "子主机名: $HOST_NAMES"
+echo "========================================================================================================================"
+
+try_exec() {
+	message="$1"
+	read -p "$message [q/Q退出] " command
+	if [ "$command" = "q" ] || [ "$command" = "Q" ]; then
+		echo "已退出"
+		exit 1
+	fi
+	for HOST_NAME in $HOST_NAMES; do
+		HOST_DIR="$ENV_DIR/$HOST_NAME"
+		echo "主机目录: $HOST_DIR"
+		POSTGRES_CLUSTER_PATH="$HOST_DIR/postgres/cluster/16"
+		if [ -d "$POSTGRES_CLUSTER_PATH" ]; then
+			cd "$POSTGRES_CLUSTER_PATH"
+			echo "切换到 POSTGRES 集群目录: $POSTGRES_CLUSTER_PATH"
+			if [ "$command" = "up-d" ]; then
+				echo "启动 POSTGRES 集群"
+				./up-d.sh
+			elif [ "$command" = "down" ]; then
+				echo "停止 POSTGRES 集群"
+				./down.sh -y
+			elif [ "$command" = "logs" ]; then
+				echo "查看 POSTGRES 集群日志"
+				./logs.sh
+			elif [ "$command" = "restart" ]; then
+				echo "重启 POSTGRES 集群"
+				./restart.sh
+			elif [ "$command" = "reload" ]; then
+				echo "清理 POSTGRES 集群"
+				./reload.sh -y
+			else
+				echo "未知命令: $command"
+				try_exec "$message"
+				return 1
+			fi
+		else
+			echo "未发现 POSTGRES 集群初始化脚本$POSTGRES_CLUSTER_PATH"
+			try_exec "$message"
+			return 1
+		fi
+	done
+	try_exec "$message"
+}
+
+try_exec "请输入 init/up-d/down/logs/restart/reload"

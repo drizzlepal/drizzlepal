@@ -1,158 +1,110 @@
 # ============================================================
-# 顶层标识：这三项共同决定了这个节点在 etcd DCS 里的"身份"
+# Global / Universal
+# 这些字段定义 Patroni 节点在 DCS 中的基础身份。
 # ============================================================
-# 集群作用域名称，同一套 Patroni 集群的所有节点必须完全一致
-# 对应 etcd 里的 key 结构会是 ${namespace}${scope}/...
-# 如果同一个 etcd 集群上要跑多套独立的 PG 集群，靠这个字段区分
 scope: ${PATRONI_SCOPE}
-thread_pool_size: 5
-# etcd 里存放这个集群所有元数据的 key 前缀
-# 对应你之前 etcd 权限初始化脚本里 grant-permission 的那个 prefix
-# 必须和该 patroni 账号被授权的 --prefix 范围完全匹配，否则会因权限不足写入失败
 namespace: ${ETCD_PATRONI_PREFIX}
-# 当前节点在集群里的唯一名字，三个节点必须各不相同
-# 这个名字会出现在 etcd 的 members 列表、patronictl list 输出、
-# 以及日后做 switchover 时 patronictl switchover --candidate <name> 指定候选节点
 name: ${PATRONI_NODE_NAME}
+
+# Patroni 4.1+ 的线程池相关参数；这里显式写出，便于后续维护。
+thread_pool_size: 5
+
 # ============================================================
-# restapi：Patroni 自身的管理接口，不是数据库端口
+# Log
+# 使用 Patroni 默认 plain 日志格式，只显式约束级别。
+# ============================================================
+log:
+  level: INFO
+
+# ============================================================
+# REST API
+# 集群成员互探、patronictl、负载均衡健康检查都依赖这里。
 # ============================================================
 restapi:
-  # Patroni REST API 监听地址，0.0.0.0 表示容器内不做地址限制
-  # 用途：patronictl 操作、HAProxy 健康检查探测 /primary /replica、
-  # 手动 curl 查看节点状态都是打这个端口
   listen: 0.0.0.0:${PATRONI_PORT}
-  # 发布给其他节点/etcd 的"我在哪"地址，其他节点通过 etcd 读到这个地址来连接本节点
-  # 必须是真实可达的 IP:端口，不能写 0.0.0.0（0.0.0.0 只能用于 listen，不能用于 connect_address）
   connect_address: ${PATRONI_HOST_IP}:${PATRONI_PORT}
-  # Patroni 4.1+ 已改为启动时预建线程池，显式保留默认值，避免后续升级时行为不清晰
   thread_pool_size: 5
-  # 降低响应头暴露的信息量；Patroni 4.1 支持该选项
   server_tokens: ProductOnly
+
 # ============================================================
-# etcd3：DCS（分布式配置存储）连接配置，Patroni 选主/协调全靠这里
+# DCS: etcd v3
+# Patroni 通过 etcd3 做 leader election 和动态配置存储。
 # ============================================================
 etcd3:
-  # etcd 集群端点列表，逗号分隔，Patroni 会自动发现集群拓扑并处理故障切换重连
   hosts: ${ETCD_PATRONI_ENDPOINTS}
-  # 认证账号，对应你之前初始化的受限权限用户（非 root）
-  # 该账号只应拥有 namespace 对应前缀下的 readwrite 权限，最小权限原则
   username: ${ETCD_PATRONI_USER}
   password: ${ETCD_PATRONI_PASSWORD}
-  # 如果你的 etcd 开了 TLS，加上：
   # protocol: https
   # cacert: /etc/patroni/certs/ca.crt
   # cert: /etc/patroni/certs/client.crt
   # key: /etc/patroni/certs/client.key
+
 # ============================================================
-# bootstrap：仅在集群首次初始化（第一个节点抢到锁执行 initdb）时生效
-# 一旦集群已存在，这些参数的"当前值"改由 DCS 里的动态配置接管，
-# 后续想改要用 patronictl edit-config，而不是改这个文件重启
+# Bootstrap
+# 仅在集群第一次初始化时使用；之后应通过 patronictl edit-config
+# 或 REST API 修改动态配置。
 # ============================================================
 bootstrap:
   dcs:
-    # leader 租约的 TTL（秒）。如果 leader 超过这个时间没有续约（比如宕机、
-    # 网络分区），DCS 判定 leader 失效，触发新一轮选举
-    # 太短容易误判（网络抖动就切主），太长故障切换恢复慢，30 是常见折中值
     ttl: 30
-    # Patroni 主循环检查/上报状态的间隔（秒），影响状态感知的灵敏度和 etcd 负载
     loop_wait: 10
-    # DCS 操作（读写 etcd）的超时时间，超时会重试而不是直接判定节点异常
     retry_timeout: 10
-    # 允许 replica 落后 leader 的最大字节数（WAL 位点差），超过这个值的 replica
-    # 不会被选为 failover 候选者，避免选出数据差太多的节点当新主导致数据丢失过多
     maximum_lag_on_failover: 1048576
-    # 是否开启同步复制。false 表示异步复制（默认），
-    # 优点是写入延迟低，代价是主库故障时最后几笔事务可能丢失
-    # 如果对数据零丢失要求严格，需要改成 true 并配合 synchronous_node_count
-    synchronous_mode: false
+    synchronous_mode: off
+
     postgresql:
-      # 开启 pg_rewind：节点从故障中恢复重新加入集群时（比如旧主降级为从库），
-      # 用 pg_rewind 只回滚差异部分而不用整个重新 basebackup，大幅加快恢复速度
       use_pg_rewind: true
-      # 使用复制槽（replication slots），保证 leader 不会因为 replica 暂时断开
-      # 就把 replica 还没消费的 WAL 回收掉，避免 replica 重连后需要重新全量同步
-      # 代价：如果某个 replica 长期离线，WAL 会在 leader 上堆积占用磁盘，需要监控
       use_slots: true
-      # 这里的 parameters 会写入 postgresql.conf，是初始化时的默认值
-      # 集群建成后，同样要通过 patronictl edit-config 修改，而不是改这个文件
+      pg_hba:
+        - local all ${PATRONI_POSTGRES_SUPERUSER} scram-sha-256
+        - local replication ${PATRONI_POSTGRES_REPLICATOR} scram-sha-256
+        - local all all trust
+        - host replication ${PATRONI_POSTGRES_REPLICATOR} 0.0.0.0/0 scram-sha-256
+        - host all all 0.0.0.0/0 scram-sha-256
       parameters:
-        # WAL 级别：replica 是支持流复制的最低要求（logical 支持逻辑复制但开销更大）
         wal_level: replica
-        # 允许 standby 节点在恢复模式下也能处理只读查询（这才是"热备"，
-        # 不开这个的话 replica 只能同步数据不能接客户端查询）
         hot_standby: "on"
-        # 允许同时连接的 WAL 发送进程数上限，也就是最多支持几个 replica 同时流复制
-        # 加上 patronictl 手动 basebackup、pg_rewind 等场景也会占用，建议留有余量
         max_wal_senders: 10
-        # 复制槽数量上限，需要 >= 实际 replica 数量 + 预留（比如临时的 basebackup 槽）
         max_replication_slots: 10
-        # WAL 保留的最小容量，即使没用复制槽，也至少保留这么多 WAL 给落后的 replica追赶
-        # 与 use_slots 是两种不同的保底机制，这里设的是磁盘空间上限式的兜底
         wal_keep_size: 1024MB
-        # 最大连接数，需要结合业务并发量和内存来定，Patroni/patronictl 自身也会占用几个连接
         max_connections: 200
-        # 共享内存缓冲区大小，官方建议起始值为物理内存的 25% 左右，需按主机实际内存调整
         shared_buffers: 1GB
-    # initdb 阶段的参数，只在集群第一次创建时执行一次
-    initdb:
-      - encoding: UTF8 # 数据库字符编码
-      - data-checksums # 开启数据页校验和，能检测磁盘/内存损坏导致的数据错误，
-        # 代价是略微的写入性能开销，生产环境建议开启
-    # 初始化时写入 pg_hba.conf 的访问控制规则，按顺序匹配，第一条匹配的规则生效
-    pg_hba:
-      # 允许任意来源 IP 以 replicator 账号做流复制连接（scram-sha-256 是密码加密方式）
-      # 生产环境建议把 0.0.0.0/0 收紧为实际的集群内网段，比如 192.168.1.0/24
-      - host replication replicator 0.0.0.0/0 scram-sha-256
-      # 允许任意来源 IP、任意数据库、任意账号的普通连接（同样建议收紧网段）
-      - host all all 0.0.0.0/0 scram-sha-256
+
+  initdb:
+    - encoding: UTF8
+    - data-checksums
+    - auth-local: scram-sha-256
+    - auth-host: scram-sha-256
+
 # ============================================================
-# postgresql：Patroni 管理这个 PG 实例本身的运行时配置
-# 跟上面 bootstrap.dcs.postgresql 的区别：这里是"怎么启动/连接这个进程"，
-# 上面那个是"进程内部的运行参数"
+# PostgreSQL
+# 这里定义本节点如何启动和连接 PostgreSQL 实例。
 # ============================================================
 postgresql:
-  # PG 实际监听的地址和端口
   listen: 0.0.0.0:${POSTGRES_PORT}
-  # 发布给其他节点（做流复制连接）、HAProxy（做流量转发）使用的可达地址
-  # 同样不能写 0.0.0.0，必须是真实 IP
   connect_address: ${POSTGRES_HOST_IP}:${POSTGRES_PORT}
-  # 数据目录，注意这里刻意加了 /patroni 子目录而不是直接用 PG 默认路径，
-  # 是 Patroni 官方推荐做法，便于以后同一个挂载点下做数据目录切换/清理而不影响其他文件
   data_dir: /var/lib/postgresql/data/patroni
-  # PG 可执行文件所在目录，必须跟镜像里实际安装的 PG 大版本一致（这里是 16）
   bin_dir: /usr/lib/postgresql/16/bin
+  pgpass: /tmp/patroni.pgpass
+  use_unix_socket: true
+
   authentication:
-    # 流复制专用账号，replica 拉取 leader 的 WAL 就是用这个账号连接
-    # 这个账号由 Patroni 自动创建，不需要你手动 CREATE USER
     replication:
       username: ${PATRONI_POSTGRES_REPLICATOR}
       password: ${PATRONI_POSTGRES_REPLICATOR_PASSWORD}
-    # 超级用户账号，Patroni 用它做健康检查、执行管理操作（比如触发 checkpoint）
-    # 应用连接一般不建议直接用这个账号，应该单独建业务账号
     superuser:
       username: ${PATRONI_POSTGRES_SUPERUSER}
       password: ${PATRONI_POSTGRES_SUPERUSER_PASSWORD}
+
   parameters:
-    # Unix domain socket 文件存放目录，本地连接（同主机上的其他进程）
-    # 走 socket 而不是 TCP 回环，性能更好，这个路径要跟容器里实际权限匹配
     unix_socket_directories: /var/run/postgresql
+
 # ============================================================
-# tags：控制这个节点在集群里能扮演的角色，四个开关都是"禁止"语义
-# （false = 不禁止 = 允许，命名上容易搞反，注意这一点）
+# Tags
+# false 表示允许承担对应角色；如需摘除节点角色再改为 true。
 # ============================================================
 tags:
-  # false 表示"不禁止 failover"，也就是这个节点允许被选为新 leader
-  # 如果某个节点性能弱、或者是专门留给报表查询的，可以设成 true 把它排除在候选之外
   nofailover: false
-  # false 表示"不禁止负载均衡"，也就是这个节点允许被 HAProxy 之类的组件
-  # 纳入只读流量的分发目标。设成 true 可以把某节点从只读流量池里摘除
-  # （比如做维护、或者留作纯灾备节点不承接业务查询）
   noloadbalance: false
-  # false 表示"不禁止作为 clone 源"，也就是允许其他新节点从这个节点做 basebackup
-  # 设成 true 通常用在你不希望某个节点（比如网络带宽有限的异地节点）
-  # 承担给别的节点提供全量数据拷贝的任务时
   clonefrom: false
-  # false 表示"不禁止同步复制候选"，配合上面 synchronous_mode 使用
-  # 只有在 synchronous_mode: true 时才有实际意义，标记这个节点是否可以被选为同步副本
   nosync: false
