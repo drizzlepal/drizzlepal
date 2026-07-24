@@ -1,4 +1,6 @@
 #!/bin/bash
 
-bash ./docker-compose.sh config
-bash ./docker-compose.sh logs -f --tail 100
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+bash $SCRIPT_DIR/docker-compose.sh config
+bash $SCRIPT_DIR/docker-compose.sh logs -f --tail 100

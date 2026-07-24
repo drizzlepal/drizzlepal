@@ -1,6 +1,8 @@
 FROM postgres:16-bookworm
 
-ENV PATRONI_VERSION=3.3.1
+ENV PATRONI_VERSION=4.1.4 \
+    MALLOC_ARENA_MAX=1 \
+    PG_MALLOC_ARENA_MAX=
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip python3-venv gettext-base curl \

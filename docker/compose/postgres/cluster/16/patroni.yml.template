@@ -5,6 +5,7 @@
 # 对应 etcd 里的 key 结构会是 ${namespace}${scope}/...
 # 如果同一个 etcd 集群上要跑多套独立的 PG 集群，靠这个字段区分
 scope: ${PATRONI_SCOPE}
+thread_pool_size: 5
 # etcd 里存放这个集群所有元数据的 key 前缀
 # 对应你之前 etcd 权限初始化脚本里 grant-permission 的那个 prefix
 # 必须和该 patroni 账号被授权的 --prefix 范围完全匹配，否则会因权限不足写入失败
@@ -18,27 +19,26 @@ name: ${PATRONI_NODE_NAME}
 # ============================================================
 restapi:
   # Patroni REST API 监听地址，0.0.0.0 表示容器内不做地址限制
-  # 用途：patronictl 操作、HAProxy 健康检查探测 /master /replica、
+  # 用途：patronictl 操作、HAProxy 健康检查探测 /primary /replica、
   # 手动 curl 查看节点状态都是打这个端口
   listen: 0.0.0.0:${PATRONI_PORT}
   # 发布给其他节点/etcd 的"我在哪"地址，其他节点通过 etcd 读到这个地址来连接本节点
   # 必须是真实可达的 IP:端口，不能写 0.0.0.0（0.0.0.0 只能用于 listen，不能用于 connect_address）
   connect_address: ${PATRONI_HOST_IP}:${PATRONI_PORT}
+  # Patroni 4.1+ 已改为启动时预建线程池，显式保留默认值，避免后续升级时行为不清晰
+  thread_pool_size: 5
+  # 降低响应头暴露的信息量；Patroni 4.1 支持该选项
+  server_tokens: ProductOnly
 # ============================================================
 # etcd3：DCS（分布式配置存储）连接配置，Patroni 选主/协调全靠这里
 # ============================================================
 etcd3:
   # etcd 集群端点列表，逗号分隔，Patroni 会自动发现集群拓扑并处理故障切换重连
-  hosts: 
-    - 10.10.10.1:20501
-    - 10.10.10.1:20502
-    - 10.10.10.1:20503
-    - 10.10.10.1:20504
-    - 10.10.10.1:20505
+  hosts: ${ETCD_PATRONI_ENDPOINTS}
   # 认证账号，对应你之前初始化的受限权限用户（非 root）
   # 该账号只应拥有 namespace 对应前缀下的 readwrite 权限，最小权限原则
-  username: patroni
-  password: "dev@node@01"
+  username: ${ETCD_PATRONI_USER}
+  password: ${ETCD_PATRONI_PASSWORD}
   # 如果你的 etcd 开了 TLS，加上：
   # protocol: https
   # cacert: /etc/patroni/certs/ca.crt
