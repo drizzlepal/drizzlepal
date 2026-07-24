@@ -1,5 +1,5 @@
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source $SCRIPT_DIR/../../bash/shell-common.sh
+DOCKER_COMMON_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source $DOCKER_COMMON_SCRIPT_DIR/../../bash/shell-common.sh
 ensure_network() {
 	local net_name="$1"
 	local subnet="$2"
