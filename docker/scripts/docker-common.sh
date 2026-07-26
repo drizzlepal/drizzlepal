@@ -1,5 +1,6 @@
 DOCKER_COMMON_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source $DOCKER_COMMON_SCRIPT_DIR/../../bash/shell-common.sh
+source $DOCKER_COMMON_SCRIPT_DIR/../../bash/setup-static-ip.sh
 ensure_network() {
 	local net_name="$1"
 	local subnet="$2"

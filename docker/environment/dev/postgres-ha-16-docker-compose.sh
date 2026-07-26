@@ -1,0 +1,48 @@
+echo "========================================================================================================================"
+ENV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source $ENV_DIR/../../scripts/docker-common.sh
+echo "环境目录: $ENV_DIR"
+HOST_NAMES=$(list_child_dir_names "$ENV_DIR")
+echo "子主机名: $HOST_NAMES"
+echo "========================================================================================================================"
+
+try_exec() {
+	message="$1"
+	read -p "$message [q/Q退出] " command
+	if [ "$command" = "q" ] || [ "$command" = "Q" ]; then
+		echo "已退出"
+		exit 1
+	fi
+	for HOST_NAME in $HOST_NAMES; do
+		HOST_DIR="$ENV_DIR/$HOST_NAME"
+		echo "主机目录: $HOST_DIR"
+		POSTGRES_HA_PATH="$HOST_DIR/postgres/ha/16"
+		if [ -d "$POSTGRES_HA_PATH" ]; then
+			cd "$POSTGRES_HA_PATH"
+			echo "切换到 POSTGRES HA 目录: $POSTGRES_HA_PATH"
+			if [ "$command" = "up-d" ]; then
+				echo "启动 POSTGRES HA"
+				./up-d.sh
+			elif [ "$command" = "down" ]; then
+				echo "停止 POSTGRES HA"
+				./down.sh -y
+			elif [ "$command" = "logs" ]; then
+				echo "查看 POSTGRES HA 日志"
+				./logs.sh
+			elif [ "$command" = "restart" ]; then
+				echo "重启 POSTGRES HA"
+				./restart.sh
+			elif [ "$command" = "reload" ]; then
+				echo "清理 POSTGRES HA"
+				./reload.sh -y
+			else
+				echo "未知命令: $command"
+				try_exec "$message"
+				return 1
+			fi
+		fi
+		done
+	try_exec "$message"
+}
+
+try_exec "请输入 up-d/down/logs/restart/reload"

@@ -3,3 +3,7 @@ docker/compose/**/temp_data/
 .env.local
 running.*.docker-compose*.yaml
 compilation.*.docker-compose*.yaml
+docker/compose/**/haproxy.cfg
+docker/compose/**/haproxy.dev.node*.cfg
+docker/compose/**/keepalived.conf
+docker/compose/**/keepalived.dev.node*.conf

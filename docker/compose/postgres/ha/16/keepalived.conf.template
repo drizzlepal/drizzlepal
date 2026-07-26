@@ -1,0 +1,30 @@
+vrrp_script chk_haproxy {
+    script "/check_haproxy.sh"
+    interval 2
+    weight 10
+    fall 2
+    rise 2
+}
+
+vrrp_instance VI_POSTGRES_16 {
+    state ${KEEPALIVED_STATE}
+    interface ${KEEPALIVED_INTERFACE}
+    virtual_router_id ${KEEPALIVED_VRID}
+    priority ${KEEPALIVED_PRIORITY}
+    advert_int 1
+
+${KEEPALIVED_UNICAST_BLOCK}
+
+    authentication {
+        auth_type PASS
+        auth_pass ${KEEPALIVED_AUTH_PASS}
+    }
+
+    virtual_ipaddress {
+        ${POSTGRES_HA_VIP}/${POSTGRES_HA_VIP_CIDR}
+    }
+
+    track_script {
+        chk_haproxy
+    }
+}
