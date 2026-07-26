@@ -106,43 +106,43 @@ render_haproxy_template() {
 		}' "$TEMPLATE_PATH" >"$OUTPUT_PATH"
 	printf '\n' >>"$OUTPUT_PATH"
 }
+if [ "$KEEPALIVED_USE_UNICAST" = true ]; then
+	KEEPALIVED_UNICAST_CONFIG="unicast_src_ip ${KEEPALIVED_UNICAST_SRC_IP}
+    unicast_peer {
+${KEEPALIVED_UNIQUE_PEERS}    }"
+else
+	KEEPALIVED_UNICAST_CONFIG="# 组播模式: VRRP 通过组播地址 224.0.0.18 通信，无需 unicast 配置"
+fi
+
 render_keepalived_config() {
-	{
-		printf 'vrrp_script chk_haproxy {\n'
-		printf '    script "/check_haproxy.sh"\n'
-		printf '    interval 2\n'
-		printf '    weight 10\n'
-		printf '    fall 2\n'
-		printf '    rise 2\n'
-		printf '}\n\n'
-		printf 'vrrp_instance VI_POSTGRES_16 {\n'
-		printf '    state %s\n' "$KEEPALIVED_STATE"
-		printf '    interface %s\n' "$KEEPALIVED_INTERFACE"
-		printf '    virtual_router_id %s\n' "$KEEPALIVED_VRID"
-		printf '    priority %s\n' "$KEEPALIVED_PRIORITY"
-		printf '    advert_int 1\n\n'
-		if [ "$KEEPALIVED_USE_UNICAST" = true ]; then
-			printf '    unicast_src_ip %s\n' "$KEEPALIVED_UNICAST_SRC_IP"
-			printf '    unicast_peer {\n'
-			printf '%s' "$KEEPALIVED_UNIQUE_PEERS"
-			printf '    }\n\n'
-		fi
-		printf '    authentication {\n'
-		printf '        auth_type PASS\n'
-		printf '        auth_pass %s\n' "$KEEPALIVED_AUTH_PASS"
-		printf '    }\n\n'
-		printf '    virtual_ipaddress {\n'
-		printf '        %s/%s\n' "$POSTGRES_HA_VIP" "$POSTGRES_HA_VIP_CIDR"
-		printf '    }\n\n'
-		printf '    track_script {\n'
-		printf '        chk_haproxy\n'
-		printf '    }\n'
-		printf '}\n'
-		printf '\n'
-	} >"$KEEPALIVED_CFG_PATH"
+	TEMPLATE_PATH="$1"
+	OUTPUT_PATH="$2"
+	awk \
+		-v keepalived_state="$KEEPALIVED_STATE" \
+		-v keepalived_interface="$KEEPALIVED_INTERFACE" \
+		-v keepalived_vrid="$KEEPALIVED_VRID" \
+		-v keepalived_priority="$KEEPALIVED_PRIORITY" \
+		-v keepalived_auth_pass="$KEEPALIVED_AUTH_PASS" \
+		-v keepalived_unicast_config="$KEEPALIVED_UNICAST_CONFIG" \
+		-v postgres_ha_vip="$POSTGRES_HA_VIP" \
+		-v postgres_ha_vip_cidr="$POSTGRES_HA_VIP_CIDR" \
+		'{
+			gsub(/\$\{KEEPALIVED_STATE\}/, keepalived_state)
+			gsub(/\$\{KEEPALIVED_INTERFACE\}/, keepalived_interface)
+			gsub(/\$\{KEEPALIVED_VRID\}/, keepalived_vrid)
+			gsub(/\$\{KEEPALIVED_PRIORITY\}/, keepalived_priority)
+			gsub(/\$\{KEEPALIVED_AUTH_PASS\}/, keepalived_auth_pass)
+			gsub(/\$\{POSTGRES_HA_VIP\}/, postgres_ha_vip)
+			gsub(/\$\{POSTGRES_HA_VIP_CIDR\}/, postgres_ha_vip_cidr)
+			if ($0 ~ /\$\{KEEPALIVED_UNICAST_CONFIG\}/) {
+				printf "%s\n", keepalived_unicast_config
+			} else {
+				print
+			}
+		}' "$TEMPLATE_PATH" >"$OUTPUT_PATH"
 }
 render_haproxy_template "$CONFIG_DIR/haproxy.cfg.template" "$HAPROXY_CFG_PATH"
-render_keepalived_config
+render_keepalived_config "$CONFIG_DIR/keepalived.conf.template" "$KEEPALIVED_CFG_PATH"
 
 docker_compose() {
 	PROJECT_NAME=$PROJECT_NAME \
