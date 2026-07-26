@@ -16,7 +16,7 @@ try_exec() {
 	for HOST_NAME in $HOST_NAMES; do
 		HOST_DIR="$ENV_DIR/$HOST_NAME"
 		echo "主机目录: $HOST_DIR"
-		POSTGRES_CLUSTER_PATH="$HOST_DIR/postgres/cluster/16"
+		POSTGRES_CLUSTER_PATH="$HOST_DIR/postgres/cluster/18"
 		if [ -d "$POSTGRES_CLUSTER_PATH" ]; then
 			cd "$POSTGRES_CLUSTER_PATH"
 			echo "切换到 POSTGRES 集群目录: $POSTGRES_CLUSTER_PATH"

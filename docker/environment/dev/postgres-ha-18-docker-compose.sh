@@ -16,7 +16,7 @@ try_exec() {
 	for HOST_NAME in $HOST_NAMES; do
 		HOST_DIR="$ENV_DIR/$HOST_NAME"
 		echo "主机目录: $HOST_DIR"
-		POSTGRES_HA_PATH="$HOST_DIR/postgres/ha/16"
+		POSTGRES_HA_PATH="$HOST_DIR/postgres/ha/18"
 		if [ -d "$POSTGRES_HA_PATH" ]; then
 			cd "$POSTGRES_HA_PATH"
 			echo "切换到 POSTGRES HA 目录: $POSTGRES_HA_PATH"

@@ -41,9 +41,9 @@ get_redis_7_2_node_port_with_host_no() {
 	echo $(expr $REDIS_7_2_PORT_BASE + $host_no)
 }
 
-get_postgres_16_node_port_with_host_no() {
+get_postgres_18_node_port_with_host_no() {
 	local host_no="$1"
-	echo $(expr $POSTGRES_16_PORT_BASE + $host_no)
+	echo $(expr $POSTGRES_18_PORT_BASE + $host_no)
 }
 
 get_compose_project_name() {

@@ -1,6 +1,6 @@
 services:
   patroni:
-    image: drizzlepal/patroni-pg16:1.0.0
+    image: drizzlepal/patroni-pg18:1.0.0
     container_name: drizzlepal-${PROJECT_NAME}-${ENV_NAME}-${HOST_NAME}
     restart: no
     hostname: ${HOST_NAME}
@@ -21,6 +21,7 @@ services:
       - PATRONI_POSTGRES_SUPERUSER_PASSWORD=${PATRONI_POSTGRES_SUPERUSER_PASSWORD}
     volumes:
       - ./patroni.yml.template:/etc/patroni/patroni.yml.template:ro
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./temp_data/${ENV_NAME}/${HOST_NAME}/:/var/lib/postgresql/data
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro

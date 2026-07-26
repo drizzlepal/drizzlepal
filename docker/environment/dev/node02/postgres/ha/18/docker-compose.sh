@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOST_DIR="$(dirname $(dirname $(dirname "$SCRIPT_DIR")))"
 source $HOST_DIR/../../../scripts/docker-common.sh
 DOCKER_SUBNET_PREFIX=133.194.7
-COMPOSE_DIR="postgres/ha/16"
+COMPOSE_DIR="postgres/ha/18"
 HOSTS_FILE=$HOST_DIR/../hosts
 CONFIG_FILE="docker-compose.yaml"
 prepare_common $HOST_DIR
@@ -33,7 +33,7 @@ KEEPALIVED_UNICAST_PEERS=""
 KEEPALIVED_UNIQUE_PEERS=""
 HA_NODE_COUNT=0
 for CURRENT_HOST_NAME in $HOST_NAMES; do
-	if [ -d "$ENV_DIR/$CURRENT_HOST_NAME/postgres/ha/16" ]; then
+	if [ -d "$ENV_DIR/$CURRENT_HOST_NAME/postgres/ha/18" ]; then
 		HA_NODE_COUNT=$(expr $HA_NODE_COUNT + 1)
 		CURRENT_HA_HOST_IP=$(get_ip_by_hostname $HOSTS_FILE $CURRENT_HOST_NAME)
 		if [ "$CURRENT_HOST_NAME" != "$HOST_NAME" ]; then
@@ -65,8 +65,8 @@ for CURRENT_HOST_NAME in $HOST_NAMES; do
 	CURRENT_HOST_NO=$(extract_trailing_number $CURRENT_HOST_NAME)
 	if [ $CURRENT_HOST_NO -le $MAX_NODE_COUNT ]; then
 		CURRENT_HOST_IP=$(get_ip_by_hostname $HOSTS_FILE $CURRENT_HOST_NAME)
-		CURRENT_POSTGRES_PORT=$(get_postgres_16_node_port_with_host_no $CURRENT_HOST_NO)
-		CURRENT_PATRONI_PORT=$(get_postgres_16_node_port_with_host_no $(expr $CURRENT_HOST_NO + $MAX_NODE_COUNT))
+		CURRENT_POSTGRES_PORT=$(get_postgres_18_node_port_with_host_no $CURRENT_HOST_NO)
+		CURRENT_PATRONI_PORT=$(get_postgres_18_node_port_with_host_no $(expr $CURRENT_HOST_NO + $MAX_NODE_COUNT))
 		HAPROXY_BACKEND_SERVERS="${HAPROXY_BACKEND_SERVERS}    server ${CURRENT_HOST_NAME} ${CURRENT_HOST_IP}:${CURRENT_POSTGRES_PORT} check port ${CURRENT_PATRONI_PORT} inter 2s fall 3 rise 2\n"
 	fi
 done
