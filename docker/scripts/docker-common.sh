@@ -46,6 +46,11 @@ get_postgres_18_node_port_with_host_no() {
 	echo $(expr $POSTGRES_18_PORT_BASE + $host_no)
 }
 
+get_gitea_node_port_with_host_no() {
+	local host_no="$1"
+	echo $(expr $GITEA_PORT_BASE + $host_no)
+}
+
 get_compose_project_name() {
 	PROJECT_NAME="$HOST_NAME-$(to_lower $(echo "$CONFIG_PATH" | base64))"
 	echo "docker compose 项目名: $PROJECT_NAME" >&2

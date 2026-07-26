@@ -27,6 +27,21 @@ if [ "$(id -u)" = '0' ]; then
             sleep 1
         done
 
+        # 等待 Patroni 提升为 leader（可写模式）
+        echo "等待 leader 可写..."
+        for i in $(seq 1 60); do
+            IN_RECOVERY=$(PGPASSWORD="${PATRONI_POSTGRES_SUPERUSER_PASSWORD}" psql -h 127.0.0.1 -p "${POSTGRES_PORT}" -U "${PATRONI_POSTGRES_SUPERUSER}" -d postgres -tAc "SELECT pg_is_in_recovery();" 2>/dev/null || echo "t")
+            if [ "$IN_RECOVERY" = "f" ]; then
+                echo "leader 可写 (${i}s)"
+                break
+            fi
+            if [ "$i" -eq 60 ]; then
+                echo "错误: 等待 leader 超时"
+                exit 1
+            fi
+            sleep 1
+        done
+
         # 执行 docker-entrypoint-initdb.d/ 中的初始化脚本（仅首次）
         INIT_FLAG="/var/lib/postgresql/data/.init_done"
         if [ ! -f "$INIT_FLAG" ] && [ -d /docker-entrypoint-initdb.d ]; then

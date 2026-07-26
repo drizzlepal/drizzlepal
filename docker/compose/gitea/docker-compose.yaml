@@ -1,0 +1,24 @@
+services:
+  gitea:
+    image: docker.gitea.com/gitea:1.25.4-rootless
+    container_name: drizzlepal-${PROJECT_NAME}-${ENV_NAME}-${HOST_NAME}
+    network_mode: host
+    restart: no
+    environment:
+      - GITEA__database__DB_TYPE=postgres
+      - GITEA__database__HOST=127.0.0.1:${POSTGRES_HA_PORT}
+      - GITEA__database__NAME=${GITEA_DB_NAME}
+      - GITEA__database__USER=${GITEA_DB_USER}
+      - GITEA__database__PASSWD=${GITEA_DB_PASSWORD}
+      - GITEA__database__SCHEMA=gitea
+      - GITEA__server__ROOT_URL=http://localhost:${GITEA_PORT}/
+      - GITEA__server__HTTP_PORT=${GITEA_PORT}
+      - GITEA__server__DOMAIN=localhost
+      - GITEA__server__DISABLE_SSH=true
+      - GITEA__service__DISABLE_REGISTRATION=false
+      - USER_UID=1000
+      - USER_GID=1000
+    volumes:
+      - ./temp_data/${ENV_NAME}/${HOST_NAME}/:/var/lib/gitea
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro

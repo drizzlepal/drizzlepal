@@ -49,3 +49,20 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA domain_b TO domain_
 -- CREATE USER app_user_b WITH PASSWORD '${DOMAIN_B_USER_PASSWORD}';
 -- GRANT domain_a_owner TO app_user_a;
 -- GRANT domain_b_owner TO app_user_b;
+
+-- ============================================================
+-- Gitea
+-- ============================================================
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'gitea') THEN
+        CREATE USER gitea WITH PASSWORD 'dev@node@01';
+    END IF;
+END
+$$;
+
+SELECT 'CREATE DATABASE gitea OWNER gitea'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gitea')\gexec
+
+GRANT ALL PRIVILEGES ON DATABASE gitea TO gitea;
+ALTER DATABASE gitea OWNER TO gitea;
