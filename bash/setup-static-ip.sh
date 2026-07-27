@@ -1,14 +1,5 @@
 #!/bin/sh
 
-# 无需手动加sudo运行,脚本内部会自动用sudo执行需要权限的命令
-
-_setup_static_ip_sourced=0
-(return 0 2>/dev/null) && _setup_static_ip_sourced=1
-
-if [ "$_setup_static_ip_sourced" -eq 1 ]; then
-	return 0
-fi
-
 DUMMY_IFACE="dummy0"
 DUMMY_IP="10.10.10.1/24"
 

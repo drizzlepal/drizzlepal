@@ -1,7 +1,6 @@
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT_DIR="$(dirname $(dirname $(dirname "$SCRIPT_DIR")))"
-source $SCRIPT_DIR/../../../scripts/docker-common.sh
+source $SCRIPT_DIR/../../../../../scripts/docker-common.sh
 
 CONFIRMED=$1
 bash $SCRIPT_DIR/docker-compose.sh config

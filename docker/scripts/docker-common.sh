@@ -1,5 +1,7 @@
 DOCKER_COMMON_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+echo "加载 通用 脚本..."
 source $DOCKER_COMMON_SCRIPT_DIR/../../bash/shell-common.sh
+echo "加载 静态 IP 脚本..."
 source $DOCKER_COMMON_SCRIPT_DIR/../../bash/setup-static-ip.sh
 ensure_network() {
 	local net_name="$1"
