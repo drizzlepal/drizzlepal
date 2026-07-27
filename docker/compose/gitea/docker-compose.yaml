@@ -20,5 +20,6 @@ services:
       - USER_GID=1000
     volumes:
       - ./temp_data/${ENV_NAME}/${HOST_NAME}/:/var/lib/gitea
+      - ./temp_data/${ENV_NAME}/${HOST_NAME}/config:/etc/gitea
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
