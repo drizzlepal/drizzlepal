@@ -1,3 +1,4 @@
 target
 .flattened-pom.xml
 .vscode/tasks.json
+dependency-reduced-pom.xml

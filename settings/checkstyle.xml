@@ -76,5 +76,10 @@
 
         <!-- 未使用的局部变量 -->
         <module name="UnusedLocalVariable" />
+
+        <!-- 导入限制 -->
+        <module name="ImportControl">
+            <property name="file" value="settings/import-control.xml" />
+        </module>
     </module>
 </module>
