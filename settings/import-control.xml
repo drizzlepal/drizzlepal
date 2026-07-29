@@ -4,7 +4,16 @@
 <import-control pkg="com.drizzlepal">
     <allow pkg="java" />
     <allow pkg="javax" />
+    <allow pkg="jakarta" />
     <allow pkg="com.drizzlepal" />
+    <allow pkg="org.springframework" />
+    <allow pkg="org.apache.dubbo" />
+    <allow pkg="org.apache.ibatis" />
+    <allow pkg="org.mybatis" />
+    <allow pkg="com.baomidou" />
+    <allow pkg="com.fasterxml.jackson" />
+    <allow pkg="lombok" />
+    <allow pkg="io.swagger.v3.oas.annotations" />
     <disallow pkg="cn.hutool" />
 
     <subpackage name="commons.utils">

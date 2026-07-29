@@ -1,0 +1,32 @@
+package com.drizzlepal.domains.auth.infrastructure.persistence.assembler;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.drizzlepal.domains.auth.domain.model.Permission;
+import com.drizzlepal.domains.auth.domain.model.PermissionId;
+import com.drizzlepal.domains.auth.domain.model.ResourceId;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
+
+public final class PermissionAssembler {
+
+    private PermissionAssembler() {
+    }
+
+    public static PermissionDO toDO(Permission permission) {
+        PermissionDO permissionDO = new PermissionDO();
+        permissionDO.setId(permission.getId().getValue());
+        permissionDO.setName(permission.getName());
+        return permissionDO;
+    }
+
+    public static Permission toDomain(PermissionDO permissionDO, List<String> resourceIds) {
+        Set<ResourceId> resources = new LinkedHashSet<>();
+        for (String resourceId : resourceIds) {
+            resources.add(new ResourceId(resourceId));
+        }
+        return new Permission(new PermissionId(permissionDO.getId()), permissionDO.getName(), resources);
+    }
+
+}

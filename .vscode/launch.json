@@ -6,13 +6,11 @@
     "configurations": [
         {
             "type": "java",
-            "name": "Main",
+            "name": "DrizzlepalDomainsAuthBootstrap",
             "request": "launch",
-            "mainClass": "com.drizzlepal.Main",
-            "projectName": "jdbc",
-            "env": {
-                "IDE_DEBUG": true
-            }
+            "mainClass": "com.drizzlepal.domains.auth.bootstrap.DrizzlepalDomainsAuthBootstrap",
+            "projectName": "com.drizzlepal.domains.auth-bootstrap",
+            "envFile": "${workspaceFolder}/../infrastructure/.env"
         }
     ]
 }

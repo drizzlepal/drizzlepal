@@ -1,0 +1,37 @@
+package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
+
+import java.time.LocalDateTime;
+
+public class RolePermissionRelationDO {
+
+    private String roleId;
+
+    private String permissionId;
+
+    private LocalDateTime createdAt;
+
+    public String getRoleId() {
+        return roleId;
+    }
+
+    public void setRoleId(String roleId) {
+        this.roleId = roleId;
+    }
+
+    public String getPermissionId() {
+        return permissionId;
+    }
+
+    public void setPermissionId(String permissionId) {
+        this.permissionId = permissionId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+}

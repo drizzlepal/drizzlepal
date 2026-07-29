@@ -1,0 +1,53 @@
+package com.drizzlepal.domains.auth.domain.application.result;
+
+import java.time.LocalDateTime;
+
+public class AuthTokenResult {
+
+    private final String userId;
+
+    private final String sessionId;
+
+    private final String accessToken;
+
+    private final LocalDateTime accessTokenExpiresAt;
+
+    private final String refreshToken;
+
+    private final LocalDateTime refreshTokenExpiresAt;
+
+    public AuthTokenResult(String userId, String sessionId, String accessToken, LocalDateTime accessTokenExpiresAt,
+            String refreshToken, LocalDateTime refreshTokenExpiresAt) {
+        this.userId = userId;
+        this.sessionId = sessionId;
+        this.accessToken = accessToken;
+        this.accessTokenExpiresAt = accessTokenExpiresAt;
+        this.refreshToken = refreshToken;
+        this.refreshTokenExpiresAt = refreshTokenExpiresAt;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public String getSessionId() {
+        return sessionId;
+    }
+
+    public String getAccessToken() {
+        return accessToken;
+    }
+
+    public LocalDateTime getAccessTokenExpiresAt() {
+        return accessTokenExpiresAt;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+
+    public LocalDateTime getRefreshTokenExpiresAt() {
+        return refreshTokenExpiresAt;
+    }
+
+}

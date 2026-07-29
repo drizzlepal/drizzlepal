@@ -14,4 +14,12 @@
     <name>Drizzlepal Domains Auth Bootstrap</name>
     <description>drizzlepal 认证启动编排</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+    </dependencies>
+
 </project>
