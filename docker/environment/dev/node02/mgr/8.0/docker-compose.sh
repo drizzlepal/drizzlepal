@@ -14,6 +14,11 @@ prepare_common $HOST_DIR
 MAX_NODE_COUNT=$(max_odd $HOST_TOTAL)
 echo "最大 MGR 节点数: $MAX_NODE_COUNT"
 
+if [ "$HOST_NO" -gt "$MAX_NODE_COUNT" ]; then
+	echo "当前节点 ${HOST_NAME} (HOST_NO=${HOST_NO}) 超出有效 MGR 节点范围 1..${MAX_NODE_COUNT}，跳过执行"
+	exit 0
+fi
+
 MYSQL_NODE_PORT=$(get_mgr_8_0_mysql_port_with_host_no $HOST_NO)
 echo "当前节点 MySQL 端口: $MYSQL_NODE_PORT"
 MYSQL_MGR_NODE_PORT=$(get_mgr_8_0_mgr_port_with_host_no $HOST_NO)
