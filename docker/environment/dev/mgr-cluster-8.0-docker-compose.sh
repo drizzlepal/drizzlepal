@@ -56,6 +56,7 @@ try_exec() {
 				./init.sh
 			elif [ "$command" = "up-d" ]; then
 				echo "启动 MGR 节点"
+				./init.sh
 				./up-d.sh
 			elif [ "$command" = "down" ]; then
 				echo "停止 MGR 节点"
