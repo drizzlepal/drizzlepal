@@ -5,6 +5,7 @@ services:
     restart: no
     hostname: ${HOST_NAME}
     environment:
+      - HOST_NO=${HOST_NO}
       - PATRONI_SCOPE=${PATRONI_SCOPE}
       - ETCD_PATRONI_PREFIX=${ETCD_PATRONI_PREFIX}
       - PATRONI_NODE_NAME=${PATRONI_NODE_NAME}
