@@ -27,6 +27,7 @@ component_action_up_d() {
 	component_prepare_up
 	component_run_config
 	bash "$SCRIPT_DIR/docker-compose.sh" up -d
+	bash "$COMPONENT_MANAGE_SCRIPT_DIR/export-project-env.sh"
 }
 
 component_action_down() {
@@ -49,6 +50,11 @@ component_action_reload() {
 	local confirmed="$1"
 	component_run_config
 	component_confirm_or_run "$confirmed" "$CONFIRM_RELOAD_MESSAGE" bash -lc "bash \"$SCRIPT_DIR/docker-compose.sh\" down && bash \"$SCRIPT_DIR/docker-compose.sh\" up -d"
+	bash "$COMPONENT_MANAGE_SCRIPT_DIR/export-project-env.sh"
+}
+
+component_action_env() {
+	bash "$COMPONENT_MANAGE_SCRIPT_DIR/export-project-env.sh"
 }
 
 component_dispatch_action() {
@@ -70,6 +76,9 @@ component_dispatch_action() {
 	reload)
 		component_action_reload "$@"
 		;;
+	env)
+		component_action_env "$@"
+		;;
 	*)
 		echo "未知命令: $action" >&2
 		return 1
@@ -85,6 +94,7 @@ component_interactive_menu() {
 		echo "3) logs"
 		echo "4) restart"
 		echo "5) reload"
+		echo "6) env"
 		echo "q) quit"
 		read -p "> " selection
 		case "$selection" in
@@ -102,6 +112,9 @@ component_interactive_menu() {
 			;;
 		5 | reload)
 			component_action_reload
+			;;
+		6 | env)
+			component_action_env
 			;;
 		q | Q | quit)
 			return 0
