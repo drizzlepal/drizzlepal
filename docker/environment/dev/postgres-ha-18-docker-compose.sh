@@ -22,19 +22,19 @@ try_exec() {
 			echo "切换到 POSTGRES HA 目录: $POSTGRES_HA_PATH"
 			if [ "$command" = "up-d" ]; then
 				echo "启动 POSTGRES HA"
-				./up-d.sh
+				./manage.sh up-d
 			elif [ "$command" = "down" ]; then
 				echo "停止 POSTGRES HA"
-				./down.sh -y
+				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
 				echo "查看 POSTGRES HA 日志"
-				./logs.sh
+				./manage.sh logs
 			elif [ "$command" = "restart" ]; then
 				echo "重启 POSTGRES HA"
-				./restart.sh
+				./manage.sh restart
 			elif [ "$command" = "reload" ]; then
 				echo "清理 POSTGRES HA"
-				./reload.sh -y
+				./manage.sh reload -y
 			else
 				echo "未知命令: $command"
 				try_exec "$message"

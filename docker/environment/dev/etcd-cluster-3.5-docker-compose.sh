@@ -22,22 +22,22 @@ try_exec() {
 			echo "切换到 Etcd 集群目录: $ETCD_CLUSTER_PATH"
 			if [ "$command" = "up-d" ]; then
 				echo "启动 Etcd 集群"
-				./up-d.sh
+				./manage.sh up-d
 			elif [ "$command" = "init" ]; then
 				echo "初始化 Etcd 集群认证"
 				./init.sh
 			elif [ "$command" = "down" ]; then
 				echo "停止 Etcd 集群"
-				./down.sh -y
+				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
 				echo "查看 Etcd 集群日志"
-				./logs.sh
+				./manage.sh logs
 			elif [ "$command" = "restart" ]; then
 				echo "重启 Etcd 集群"
-				./restart.sh
+				./manage.sh restart
 			elif [ "$command" = "reload" ]; then
 				echo "清理 Etcd 集群"
-				./reload.sh -y
+				./manage.sh reload -y
 			else
 				echo "未知命令: $command"
 				try_exec "$message"

@@ -19,7 +19,7 @@
 - Default ports and credentials come from `docker/environment/.env`; `docker/environment/dev/.env` is currently empty.
 
 ## How to run things
-- For one node/service, use the local wrapper in that directory, e.g. `bash docker/environment/dev/node02/postgres/cluster/16/up-d.sh` or `.../docker-compose.sh config`.
+- For one node/service, use the local wrapper in that directory, e.g. `bash docker/environment/dev/node02/postgres/cluster/18/manage.sh up-d` or `.../docker-compose.sh config`.
 - For whole-env orchestration, use the interactive root scripts in `docker/environment/dev/`: `etcd-cluster-3.5-docker-compose.sh`, `redis-cluster-6.2-docker-compose.sh`, `redis-cluster-7.2-docker-compose.sh`, `postgres-cluster-16-docker-compose.sh`, `redis-insight.sh`.
 - The interactive env-level scripts prompt on stdin and loop forever; they are poor choices for automated verification unless you deliberately drive the prompt.
 
@@ -30,8 +30,8 @@
 
 ## Verification and destructive actions
 - There is no repo-level test, lint, or CI config in this checkout. Verification is usually `docker-compose.sh config` for render checks, then targeted `up -d`, `logs -f --tail 100`, or container health checks.
-- `up-d.sh` always runs `docker-compose.sh config` first, then `up -d`; use that same order when reproducing wrapper behavior.
-- `down.sh` and `reload.sh` are destructive. They prompt unless passed `-y`, and the env-level orchestrators pass `-y` automatically.
+- `manage.sh up-d` always runs `docker-compose.sh config` first, then `up -d`; use that same order when reproducing wrapper behavior.
+- `manage.sh down` and `manage.sh reload` are destructive. They prompt unless passed `-y`, and the env-level orchestrators pass `-y` automatically.
 
 ## Editing conventions
 - Shell formatting is expected: `.vscode/settings.json` points shell scripts at the vendored formatter `vscode-plugin/shfmt_v3.13.0_linux_amd64`.

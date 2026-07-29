@@ -22,19 +22,19 @@ try_exec() {
 			echo "切换到 POSTGRES 集群目录: $POSTGRES_CLUSTER_PATH"
 			if [ "$command" = "up-d" ]; then
 				echo "启动 POSTGRES 集群"
-				./up-d.sh
+				./manage.sh up-d
 			elif [ "$command" = "down" ]; then
 				echo "停止 POSTGRES 集群"
-				./down.sh -y
+				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
 				echo "查看 POSTGRES 集群日志"
-				./logs.sh
+				./manage.sh logs
 			elif [ "$command" = "restart" ]; then
 				echo "重启 POSTGRES 集群"
-				./restart.sh
+				./manage.sh restart
 			elif [ "$command" = "reload" ]; then
 				echo "清理 POSTGRES 集群"
-				./reload.sh -y
+				./manage.sh reload -y
 			else
 				echo "未知命令: $command"
 				try_exec "$message"

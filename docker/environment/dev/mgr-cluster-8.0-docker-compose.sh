@@ -22,19 +22,19 @@ try_exec() {
 			cd "$MGR_PROXYSQL_PATH"
 			if [ "$command" = "proxysql-up-d" ]; then
 				echo "启动 ProxySQL"
-				./up-d.sh
+				./manage.sh up-d
 			elif [ "$command" = "proxysql-down" ]; then
 				echo "停止 ProxySQL"
-				./down.sh -y
+				./manage.sh down -y
 			elif [ "$command" = "proxysql-logs" ]; then
 				echo "查看 ProxySQL 日志"
-				./logs.sh
+				./manage.sh logs
 			elif [ "$command" = "proxysql-restart" ]; then
 				echo "重启 ProxySQL"
-				./restart.sh
+				./manage.sh restart
 			elif [ "$command" = "proxysql-reload" ]; then
 				echo "重载 ProxySQL"
-				./reload.sh -y
+				./manage.sh reload -y
 			fi
 		fi
 		try_exec "$message"
@@ -57,19 +57,19 @@ try_exec() {
 			elif [ "$command" = "up-d" ]; then
 				echo "启动 MGR 节点"
 				./init.sh
-				./up-d.sh
+				./manage.sh up-d
 			elif [ "$command" = "down" ]; then
 				echo "停止 MGR 节点"
-				./down.sh -y
+				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
 				echo "查看 MGR 节点日志"
-				./logs.sh
+				./manage.sh logs
 			elif [ "$command" = "restart" ]; then
 				echo "重启 MGR 节点"
-				./restart.sh
+				./manage.sh restart
 			elif [ "$command" = "reload" ]; then
 				echo "清理 MGR 节点"
-				./reload.sh -y
+				./manage.sh reload -y
 			else
 				echo "未知命令: $command"
 				try_exec "$message"
