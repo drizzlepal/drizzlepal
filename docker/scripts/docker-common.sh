@@ -63,6 +63,31 @@ get_mgr_8_0_mgr_port_with_host_no() {
 	echo $(expr $MYSQL_MGR_INTERNAL_PORT_BASE + $host_no)
 }
 
+get_nacos_3_1_port_with_host_no() {
+	local host_no="$1"
+	echo $((NACOS_3_1_PORT_BASE + host_no))
+}
+
+get_nacos_3_1_console_port_with_host_no() {
+	local host_no="$1"
+	echo $((NACOS_3_1_CONSOLE_PORT_BASE + host_no))
+}
+
+get_nacos_3_1_grpc_port_with_host_no() {
+	local host_no="$1"
+	echo $((NACOS_3_1_GRPC_PORT_BASE + host_no))
+}
+
+get_nacos_3_1_grpc_tls_port_with_host_no() {
+	local host_no="$1"
+	echo $((NACOS_3_1_GRPC_TLS_PORT_BASE + host_no))
+}
+
+get_nacos_3_1_raft_port_with_host_no() {
+	local host_no="$1"
+	echo $((NACOS_3_1_RAFT_PORT_BASE + host_no))
+}
+
 get_compose_project_name() {
 	PROJECT_NAME="$HOST_NAME-$(to_lower $(echo "$CONFIG_PATH" | base64))"
 	echo "docker compose 项目名: $PROJECT_NAME" >&2
