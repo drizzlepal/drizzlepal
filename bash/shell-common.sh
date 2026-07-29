@@ -42,6 +42,46 @@ list_child_dir_names() {
 	echo "${child_dir_names[@]}"
 }
 
+list_host_names_from_hosts_file() {
+	local hosts_file="$1"
+	local filter="$2"
+	local hostname_pattern="${3:-*}"
+	local host_names=()
+	local seen=" "
+
+	if [ -z "$hosts_file" ]; then
+		echo "用法: list_host_names_from_hosts_file <hosts文件路径> [过滤关键字] [主机名pattern]" >&2
+		return 1
+	fi
+
+	if [ ! -f "$hosts_file" ]; then
+		echo "错误: 找不到文件 $hosts_file" >&2
+		return 1
+	fi
+
+	while read -r ip rest; do
+		if [ -n "$filter" ]; then
+			case "$rest" in
+			*"$filter"*) ;;
+			*) continue ;;
+			esac
+		fi
+
+		for hostname in $rest; do
+			case "$hostname" in
+			$hostname_pattern)
+				if [[ "$seen" != *" $hostname "* ]]; then
+					host_names+=("$hostname")
+					seen="$seen$hostname "
+				fi
+				;;
+			esac
+		done
+	done < <(grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$hosts_file")
+
+	echo "${host_names[@]}"
+}
+
 show_loaded_file() {
 	local path="$1"
 	echo "加载上下文文件${path}内容如下：$(cat "$path")"

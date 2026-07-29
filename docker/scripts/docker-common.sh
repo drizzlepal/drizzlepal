@@ -80,7 +80,8 @@ prepare_common() {
 	echo "环境目录: $ENV_DIR"
 	ENV_NAME="$(basename "$(dirname "$HOST_DIR")")"
 	echo "环境名: $ENV_NAME"
-	HOST_NAMES=$(list_child_dir_names "$ENV_DIR")
+	HOST_NAME_PATTERN="${HOST_NAME_PATTERN:-node[0-9]*}"
+	HOST_NAMES=$(list_host_names_from_hosts_file "$HOSTS_FILE" "" "$HOST_NAME_PATTERN")
 	echo "子主机列表: $HOST_NAMES"
 	HOST_NAME="$(basename "$HOST_DIR")"
 	echo "主机名: $HOST_NAME"

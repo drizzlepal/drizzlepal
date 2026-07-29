@@ -35,12 +35,7 @@ mysql_variables=
 
 mysql_servers=
 (
-    { hostname="${NODE1_HOST_IP}", port=${NODE1_MYSQL_PORT}, hostgroup=10, max_connections=200, weight=1 },
-    { hostname="${NODE1_HOST_IP}", port=${NODE1_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
-    { hostname="${NODE2_HOST_IP}", port=${NODE2_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
-    { hostname="${NODE3_HOST_IP}", port=${NODE3_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
-    { hostname="${NODE4_HOST_IP}", port=${NODE4_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
-    { hostname="${NODE5_HOST_IP}", port=${NODE5_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 }
+${MYSQL_SERVERS_BLOCK}
 )
 
 mysql_users=

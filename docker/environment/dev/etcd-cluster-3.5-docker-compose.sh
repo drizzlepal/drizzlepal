@@ -2,7 +2,7 @@ echo "==========================================================================
 ENV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source $ENV_DIR/../../scripts/docker-common.sh
 echo "环境目录: $ENV_DIR"
-HOST_NAMES=$(list_child_dir_names "$ENV_DIR")
+HOST_NAMES=$(list_host_names_from_hosts_file "$ENV_DIR/hosts" "" "node[0-9]*")
 echo "子主机名: $HOST_NAMES"
 echo "========================================================================================================================"
 

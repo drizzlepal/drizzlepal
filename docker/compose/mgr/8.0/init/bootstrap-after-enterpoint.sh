@@ -8,7 +8,6 @@ fi
 
 PORT="${NODE1_MYSQL_PORT}"
 ROOT_PASS="${MYSQL_ROOT_PASSWORD}"
-PEERS="2 3 4 5"
 
 echo "[mgr-bootstrap] 等待正式服务器 TCP 就绪 (127.0.0.1:${PORT})..."
 for i in $(seq 1 60); do
@@ -30,11 +29,29 @@ if [ "${MEMBER_COUNT}" -gt 0 ]; then
 fi
 
 EXISTING_PRIMARY=""
-for peer_no in ${PEERS}; do
-	peer_host_var="NODE${peer_no}_HOST_IP"
-	peer_port_var="NODE${peer_no}_MYSQL_PORT"
-	peer_host="${!peer_host_var}"
-	peer_port="${!peer_port_var}"
+OLD_IFS="$IFS"
+IFS=','
+for node_spec in ${MGR_NODE_HOSTS}; do
+	IFS=':' read -r peer_no peer_name peer_real_ip peer_container_ip <<-EOF
+${node_spec}
+EOF
+	IFS=','
+
+	if [ "${peer_no}" = "1" ]; then
+		continue
+	fi
+
+	peer_port=""
+	for port_spec in $(printf '%s' "${MGR_NODE_PORTS}" | tr ',' ' '); do
+		IFS=':' read -r port_no peer_mysql_port peer_mgr_port <<-EOF
+${port_spec}
+EOF
+		if [ "${port_no}" = "${peer_no}" ]; then
+			peer_port="${peer_mysql_port}"
+			break
+		fi
+	done
+	peer_host="${peer_container_ip}"
 
 	if [ -z "${peer_host}" ] || [ -z "${peer_port}" ]; then
 		continue
@@ -49,6 +66,7 @@ for peer_no in ${PEERS}; do
 		break
 	fi
 done
+IFS="$OLD_IFS"
 
 if [ -n "${EXISTING_PRIMARY}" ]; then
 	echo "[mgr-bootstrap] node01 作为普通成员重新加入 MGR..."

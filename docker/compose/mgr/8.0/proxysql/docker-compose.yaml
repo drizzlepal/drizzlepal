@@ -12,11 +12,7 @@ services:
     hostname: ${HOST_NAME}
     entrypoint: [ "/init/00-proxysql-wrapper.sh" ]
     environment:
-      NODE1_HOST_IP: ${NODE1_HOST_IP}
-      NODE2_HOST_IP: ${NODE2_HOST_IP}
-      NODE3_HOST_IP: ${NODE3_HOST_IP}
-      NODE4_HOST_IP: ${NODE4_HOST_IP}
-      NODE5_HOST_IP: ${NODE5_HOST_IP}
+      PROXYSQL_BACKEND_SERVERS: ${PROXYSQL_BACKEND_SERVERS}
       NODE1_MYSQL_PORT: ${NODE1_MYSQL_PORT}
       NODE2_MYSQL_PORT: ${NODE2_MYSQL_PORT}
       NODE3_MYSQL_PORT: ${NODE3_MYSQL_PORT}
