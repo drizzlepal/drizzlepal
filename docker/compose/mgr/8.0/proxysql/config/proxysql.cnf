@@ -1,0 +1,64 @@
+##############################################################
+# ProxySQL 2.x 配置 —— MGR 单主模式读写分离
+# 端口由启动脚本从环境变量渲染后生效
+##############################################################
+
+datadir="/var/lib/proxysql"
+errorlog="/var/lib/proxysql/proxysql.log"
+
+admin_variables=
+{
+    admin_credentials  = "${PROXYSQL_MGR_ADMIN_USER}:${PROXYSQL_MGR_ADMIN_PASSWORD}"
+    mysql_ifaces       = "0.0.0.0:${PROXYSQL_ADMIN_PORT}"
+    refresh_interval   = 2000
+}
+
+mysql_variables=
+{
+    threads                    = 4
+    max_connections            = 2048
+    interfaces                 = "0.0.0.0:${PROXYSQL_PORT}"
+    default_schema             = "${MYSQL_DATABASE}"
+    server_version             = "8.0.36"
+    connect_timeout_server     = 3000
+    monitor_username           = "${PROXYSQL_MONITOR_USER}"
+    monitor_password           = "${MYSQL_MGR_MONITOR_PASSWORD}"
+    monitor_history            = 600000
+    monitor_connect_interval   = 60000
+    monitor_ping_interval      = 10000
+    monitor_read_only_interval = 1500
+    monitor_read_only_timeout  = 500
+    ping_interval_server_msec  = 120000
+    ping_timeout_server        = 500
+    connect_retries_on_failure = 10
+}
+
+mysql_servers=
+(
+    { hostname="${NODE1_HOST_IP}", port=${NODE1_MYSQL_PORT}, hostgroup=10, max_connections=200, weight=1 },
+    { hostname="${NODE1_HOST_IP}", port=${NODE1_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
+    { hostname="${NODE2_HOST_IP}", port=${NODE2_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
+    { hostname="${NODE3_HOST_IP}", port=${NODE3_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
+    { hostname="${NODE4_HOST_IP}", port=${NODE4_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 },
+    { hostname="${NODE5_HOST_IP}", port=${NODE5_MYSQL_PORT}, hostgroup=20, max_connections=200, weight=1 }
+)
+
+mysql_users=
+(
+    {
+        username="${MYSQL_MGR_APP_USER}", password="${MYSQL_MGR_APP_PASSWORD}",
+        default_hostgroup=10, max_connections=1000,
+        default_schema="${MYSQL_DATABASE}", active=1, transaction_persistent=1
+    }
+)
+
+mysql_query_rules=
+(
+    { rule_id=1, active=1, match_pattern="^SELECT .* FOR UPDATE", destination_hostgroup=10, apply=1 },
+    { rule_id=2, active=1, match_pattern="^SELECT", destination_hostgroup=20, apply=1 }
+)
+
+mysql_replication_hostgroups=
+(
+    { writer_hostgroup=10, reader_hostgroup=20, comment="MGR单主集群" }
+)

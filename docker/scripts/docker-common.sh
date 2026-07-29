@@ -53,6 +53,16 @@ get_gitea_node_port_with_host_no() {
 	echo $(expr $GITEA_PORT_BASE + $host_no)
 }
 
+get_mgr_8_0_mysql_port_with_host_no() {
+	local host_no="$1"
+	echo $(expr $MYSQL_MGR_PORT_BASE + $host_no)
+}
+
+get_mgr_8_0_mgr_port_with_host_no() {
+	local host_no="$1"
+	echo $(expr $MYSQL_MGR_INTERNAL_PORT_BASE + $host_no)
+}
+
 get_compose_project_name() {
 	PROJECT_NAME="$HOST_NAME-$(to_lower $(echo "$CONFIG_PATH" | base64))"
 	echo "docker compose 项目名: $PROJECT_NAME" >&2
