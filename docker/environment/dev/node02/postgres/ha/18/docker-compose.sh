@@ -29,6 +29,11 @@ fi
 MAX_NODE_COUNT=$(max_odd $HOST_TOTAL)
 echo "最大 postgres 节点数: $MAX_NODE_COUNT"
 
+if [ "$HOST_NO" -gt "$MAX_NODE_COUNT" ]; then
+	echo "当前节点 ${HOST_NAME} (HOST_NO=${HOST_NO}) 超出有效 postgres HA 节点范围 1..${MAX_NODE_COUNT}，跳过执行"
+	exit 0
+fi
+
 KEEPALIVED_UNICAST_PEERS=""
 KEEPALIVED_UNIQUE_PEERS=""
 HA_NODE_COUNT=0

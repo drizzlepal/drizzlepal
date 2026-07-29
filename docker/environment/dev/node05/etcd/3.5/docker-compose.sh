@@ -14,6 +14,11 @@ prepare_common $HOST_DIR
 MAX_NODE_COUNT=$(max_odd $HOST_TOTAL)
 echo "最大 ETCD 节点数: $MAX_NODE_COUNT"
 
+if [ "$HOST_NO" -gt "$MAX_NODE_COUNT" ]; then
+	echo "当前节点 ${HOST_NAME} (HOST_NO=${HOST_NO}) 超出有效 ETCD 节点范围 1..${MAX_NODE_COUNT}，跳过执行"
+	exit 0
+fi
+
 ETCD_NODE_PORT=$(get_etcd_3_5_node_port_with_host_no $HOST_NO)
 echo "当前节点客户端端口: $ETCD_NODE_PORT"
 ETCD_NODE_INITIAL_PORT=$(get_etcd_3_5_node_port_with_host_no $(expr $HOST_NO + 10000))
