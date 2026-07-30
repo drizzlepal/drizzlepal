@@ -23,10 +23,10 @@ if [ -z "$PG_CLIENT_CONTAINER" ]; then
 	exit 1
 fi
 
-docker exec -e PGPASSWORD="$SUPERPASS" -i "$PG_CLIENT_CONTAINER" sh -lc '
+docker exec -e PGPASSWORD="$SUPERPASS" -e NACOS_PASS="$NACOS_PASS" -i "$PG_CLIENT_CONTAINER" sh -lc '
 set -e
 psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = '\''nacos'\''" | grep -q 1 || psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d postgres -c "CREATE ROLE nacos WITH LOGIN;"
-psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d postgres -c "ALTER ROLE nacos WITH LOGIN PASSWORD '\''"$NACOS_PASS"'\'';"
+psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d postgres -c "ALTER ROLE nacos WITH LOGIN PASSWORD '\''${NACOS_PASS}'\'';"
 psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '\''nacos'\''" | grep -q 1 || psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d postgres -c "CREATE DATABASE nacos OWNER nacos;"
 psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d nacos -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO nacos;"
 psql -h'"$POSTGRES_HA_HOST"' -p'"$POSTGRES_HA_PORT"' -U '"$SUPERUSER"' -d nacos -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON SEQUENCES TO nacos;"
