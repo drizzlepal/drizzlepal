@@ -13,11 +13,14 @@ import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.SessionAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapper;
 
 @Repository
+@ConditionalOnAuthTokenStoreProvider(value = Provider.DB, matchIfMissing = true)
 public class SessionRepositoryImpl implements SessionRepository {
 
     private final SessionMapper sessionMapper;

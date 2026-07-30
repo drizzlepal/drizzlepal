@@ -16,7 +16,6 @@ import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
-import com.drizzlepal.domains.auth.infrastructure.security.AuthTokenProperties;
 
 @Configuration
 public class AuthApplicationConfig {
@@ -27,9 +26,9 @@ public class AuthApplicationConfig {
     }
 
     @Bean
-    public AuthTokenPolicy authTokenPolicy(AuthTokenProperties authTokenProperties) {
-        return new AuthTokenPolicy(authTokenProperties.getAccessTokenTtl(), authTokenProperties.getRefreshTokenTtl(),
-                authTokenProperties.getSessionTtl());
+    public AuthTokenPolicy authTokenPolicy(AuthProperties authProperties) {
+        return new AuthTokenPolicy(authProperties.getToken().getAccessTokenTtl(),
+                authProperties.getToken().getRefreshTokenTtl(), authProperties.getToken().getSessionTtl());
     }
 
     @Bean

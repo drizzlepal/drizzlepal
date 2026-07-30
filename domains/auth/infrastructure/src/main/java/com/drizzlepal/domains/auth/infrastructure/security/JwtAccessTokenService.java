@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
 import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
+import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,11 +28,11 @@ public class JwtAccessTokenService implements AccessTokenCodec {
 
     private final ObjectMapper objectMapper;
 
-    private final AuthTokenProperties authTokenProperties;
+    private final AuthProperties authProperties;
 
-    public JwtAccessTokenService(ObjectMapper objectMapper, AuthTokenProperties authTokenProperties) {
+    public JwtAccessTokenService(ObjectMapper objectMapper, AuthProperties authProperties) {
         this.objectMapper = objectMapper;
-        this.authTokenProperties = authTokenProperties;
+        this.authProperties = authProperties;
     }
 
     @Override
@@ -104,7 +105,7 @@ public class JwtAccessTokenService implements AccessTokenCodec {
         try {
             Mac mac = Mac.getInstance(HMAC_ALGORITHM);
             SecretKeySpec secretKeySpec = new SecretKeySpec(
-                    authTokenProperties.getAccessTokenSecret().getBytes(StandardCharsets.UTF_8), HMAC_ALGORITHM);
+                    authProperties.getToken().getAccessTokenSecret().getBytes(StandardCharsets.UTF_8), HMAC_ALGORITHM);
             mac.init(secretKeySpec);
             return Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(mac.doFinal(content.getBytes(StandardCharsets.UTF_8)));

@@ -11,11 +11,14 @@ import com.drizzlepal.domains.auth.application.model.RefreshToken;
 import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
+import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RefreshTokenAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshTokenMapper;
 
 @Repository
+@ConditionalOnAuthTokenStoreProvider(value = Provider.DB, matchIfMissing = true)
 public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     private final RefreshTokenMapper refreshTokenMapper;
