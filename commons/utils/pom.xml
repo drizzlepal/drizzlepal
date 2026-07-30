@@ -11,7 +11,7 @@
 
     <groupId>com.drizzlepal.commons</groupId>
     <artifactId>utils</artifactId>
-    <name>drizzlepal commons utils</name>
+    <name>Drizzlepal Commons Utils</name>
     <description>drizzlepal 公共工具包</description>
 
     <properties>

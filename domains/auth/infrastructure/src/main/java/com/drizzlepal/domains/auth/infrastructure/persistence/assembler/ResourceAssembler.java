@@ -1,14 +1,13 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.assembler;
 
-import com.drizzlepal.domains.auth.domain.model.Resource;
-import com.drizzlepal.domains.auth.domain.model.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.ResourceType;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 
 public final class ResourceAssembler {
 
-    private ResourceAssembler() {
-    }
+    private ResourceAssembler() {}
 
     public static ResourceDO toDO(Resource resource) {
         ResourceDO resourceDO = new ResourceDO();

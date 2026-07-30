@@ -6,5 +6,4 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 
 @Mapper
-public interface RefreshTokenMapper extends BaseMapper<RefreshTokenDO> {
-}
+public interface RefreshTokenMapper extends BaseMapper<RefreshTokenDO> { }

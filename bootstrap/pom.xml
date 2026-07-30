@@ -11,7 +11,7 @@
 
     <groupId>com.drizzlepal</groupId>
     <artifactId>bootstrap</artifactId>
-    <name>drizzlepal commons</name>
+    <name>Drizzlepal Bootstrap</name>
     <description>drizzlepal 启动编排模块</description>
 
 

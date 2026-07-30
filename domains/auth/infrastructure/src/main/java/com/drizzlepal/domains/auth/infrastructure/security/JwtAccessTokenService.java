@@ -14,11 +14,11 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
+import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.drizzlepal.domains.auth.domain.model.AccessTokenPayload;
-import com.drizzlepal.domains.auth.domain.port.AccessTokenCodec;
 
 @Component
 public class JwtAccessTokenService implements AccessTokenCodec {
@@ -80,8 +80,7 @@ public class JwtAccessTokenService implements AccessTokenCodec {
     }
 
     private String encodeJson(Map<String, Object> value) throws JsonProcessingException {
-        return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(objectMapper.writeValueAsBytes(value));
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(objectMapper.writeValueAsBytes(value));
     }
 
     private Map<String, Object> decodePayload(String payload) throws IOException {
@@ -94,10 +93,10 @@ public class JwtAccessTokenService implements AccessTokenCodec {
         String userId = String.valueOf(payload.get("sub"));
         String sessionId = String.valueOf(payload.get("sid"));
         String username = String.valueOf(payload.get("uname"));
-        LocalDateTime issuedAt = LocalDateTime.ofInstant(
-                Instant.ofEpochSecond(((Number) payload.get("iat")).longValue()), ZoneOffset.UTC);
-        LocalDateTime expiresAt = LocalDateTime.ofInstant(
-                Instant.ofEpochSecond(((Number) payload.get("exp")).longValue()), ZoneOffset.UTC);
+        LocalDateTime issuedAt = LocalDateTime
+                .ofInstant(Instant.ofEpochSecond(((Number) payload.get("iat")).longValue()), ZoneOffset.UTC);
+        LocalDateTime expiresAt = LocalDateTime
+                .ofInstant(Instant.ofEpochSecond(((Number) payload.get("exp")).longValue()), ZoneOffset.UTC);
         return new AccessTokenPayload(userId, sessionId, username, issuedAt, expiresAt);
     }
 

@@ -1,0 +1,114 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.admin;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
+import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
+import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
+import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationCreateRequest;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationPageResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationTreeNodeResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationUpdateRequest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@Tag(name = "组织管理")
+@RestController
+@RequestMapping("/api/admin/organizations")
+public class OrganizationAdminController {
+
+    private final OrganizationAdminService organizationAdminService;
+
+    public OrganizationAdminController(OrganizationAdminService organizationAdminService) {
+        this.organizationAdminService = organizationAdminService;
+    }
+
+    @Operation(summary = "创建组织")
+    @PostMapping
+    public ResponseEntity<OrganizationResponse> create(@Valid @RequestBody OrganizationCreateRequest request) {
+        OrganizationResult result = organizationAdminService
+                .create(new CreateOrganizationCommand(request.getId(), request.getName(), request.getParentId(),
+                        request.getSort(), toStatus(request.getStatus()), request.getDescription()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "更新组织")
+    @PutMapping("/{id}")
+    public ResponseEntity<OrganizationResponse> update(@PathVariable String id,
+            @Valid @RequestBody OrganizationUpdateRequest request) {
+        OrganizationResult result = organizationAdminService.update(new UpdateOrganizationCommand(id, request.getName(),
+                request.getParentId(), request.getSort(), toStatus(request.getStatus()), request.getDescription()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询组织详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<OrganizationResponse> findById(@PathVariable String id) {
+        OrganizationResult result = organizationAdminService.findById(id);
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询组织树")
+    @GetMapping("/tree")
+    public ResponseEntity<List<OrganizationTreeNodeResponse>> findTree() {
+        List<OrganizationTreeNode> tree = organizationAdminService.findTree();
+        return ResponseEntity.ok(tree.stream().map(this::toTreeResponse).toList());
+    }
+
+    @Operation(summary = "分页查询组织")
+    @GetMapping
+    public ResponseEntity<OrganizationPageResponse> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        DomainApplicationPage<OrganizationResult> resultPage = organizationAdminService.page(new Pageable(page, size),
+                keyword);
+        List<OrganizationResponse> records = resultPage.getRecords().stream()
+                .map(OrganizationAdminController::toResponse).toList();
+        return ResponseEntity.ok(new OrganizationPageResponse(records, resultPage.getTotal(), resultPage.getPage(),
+                resultPage.getSize()));
+    }
+
+    @Operation(summary = "删除组织")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        organizationAdminService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static OrganizationStatus toStatus(String status) {
+        if (status == null) {
+            return OrganizationStatus.ACTIVE;
+        }
+        return OrganizationStatus.valueOf(status);
+    }
+
+    private static OrganizationResponse toResponse(OrganizationResult result) {
+        return new OrganizationResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
+                result.getStatus().name(), result.getDescription());
+    }
+
+    private OrganizationTreeNodeResponse toTreeResponse(OrganizationTreeNode node) {
+        List<OrganizationTreeNodeResponse> children = node.getChildren().stream().map(this::toTreeResponse).toList();
+        return new OrganizationTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+                node.getStatus().name(), node.getDescription(), children);
+    }
+
+}

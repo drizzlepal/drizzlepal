@@ -6,5 +6,4 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 
 @Mapper
-public interface ResourceMapper extends BaseMapper<ResourceDO> {
-}
+public interface ResourceMapper extends BaseMapper<ResourceDO> { }

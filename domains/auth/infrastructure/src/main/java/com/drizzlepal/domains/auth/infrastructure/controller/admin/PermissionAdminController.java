@@ -1,0 +1,96 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.admin;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
+import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
+import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionCreateRequest;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionPageResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionUpdateRequest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@Tag(name = "权限管理")
+@RestController
+@RequestMapping("/api/admin/permissions")
+public class PermissionAdminController {
+
+    private final PermissionAdminService permissionAdminService;
+
+    public PermissionAdminController(PermissionAdminService permissionAdminService) {
+        this.permissionAdminService = permissionAdminService;
+    }
+
+    @Operation(summary = "创建权限")
+    @PostMapping
+    public ResponseEntity<PermissionResponse> create(@Valid @RequestBody PermissionCreateRequest request) {
+        PermissionResult result = permissionAdminService
+                .create(new CreatePermissionCommand(request.getId(), request.getName(), request.getResourceIds()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "更新权限")
+    @PutMapping("/{id}")
+    public ResponseEntity<PermissionResponse> update(@PathVariable String id,
+            @Valid @RequestBody PermissionUpdateRequest request) {
+        PermissionResult result = permissionAdminService
+                .update(new UpdatePermissionCommand(id, request.getName(), request.getResourceIds()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询权限详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<PermissionResponse> findById(@PathVariable String id) {
+        PermissionResult result = permissionAdminService.findById(id);
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询所有权限")
+    @GetMapping("/all")
+    public ResponseEntity<List<PermissionResponse>> findAll() {
+        List<PermissionResult> results = permissionAdminService.findAll();
+        return ResponseEntity.ok(results.stream().map(PermissionAdminController::toResponse).toList());
+    }
+
+    @Operation(summary = "分页查询权限")
+    @GetMapping
+    public ResponseEntity<PermissionPageResponse> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        DomainApplicationPage<PermissionResult> resultPage = permissionAdminService.page(new Pageable(page, size),
+                keyword);
+        List<PermissionResponse> records = resultPage.getRecords().stream().map(PermissionAdminController::toResponse)
+                .toList();
+        return ResponseEntity.ok(
+                new PermissionPageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
+    }
+
+    @Operation(summary = "删除权限")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        permissionAdminService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static PermissionResponse toResponse(PermissionResult result) {
+        return new PermissionResponse(result.getId(), result.getName(), result.getResourceIds());
+    }
+
+}

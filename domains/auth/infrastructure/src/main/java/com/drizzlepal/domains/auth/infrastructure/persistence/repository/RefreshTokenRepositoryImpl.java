@@ -7,13 +7,13 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.drizzlepal.domains.auth.domain.model.RefreshToken;
-import com.drizzlepal.domains.auth.domain.model.RefreshTokenId;
-import com.drizzlepal.domains.auth.domain.model.SessionId;
+import com.drizzlepal.domains.auth.application.model.RefreshToken;
+import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
+import com.drizzlepal.domains.auth.application.model.SessionId;
+import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RefreshTokenAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshTokenMapper;
-import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
 
 @Repository
 public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
@@ -50,9 +50,9 @@ public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     @Override
     public Optional<RefreshToken> findActiveByTokenHash(String tokenHash) {
-        RefreshTokenDO refreshTokenDO = refreshTokenMapper.selectOne(new LambdaQueryWrapper<RefreshTokenDO>()
-                .eq(RefreshTokenDO::getTokenHash, tokenHash).isNull(RefreshTokenDO::getRevokedAt)
-                .gt(RefreshTokenDO::getExpiresAt, LocalDateTime.now()));
+        RefreshTokenDO refreshTokenDO = refreshTokenMapper
+                .selectOne(new LambdaQueryWrapper<RefreshTokenDO>().eq(s -> s.getTokenHash(), tokenHash)
+                        .isNull(s -> s.getRevokedAt()).gt(s -> s.getExpiresAt(), LocalDateTime.now()));
         if (refreshTokenDO == null) {
             return Optional.empty();
         }
@@ -61,9 +61,9 @@ public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     @Override
     public Optional<RefreshToken> findActiveBySessionId(SessionId sessionId) {
-        RefreshTokenDO refreshTokenDO = refreshTokenMapper.selectOne(new LambdaQueryWrapper<RefreshTokenDO>()
-                .eq(RefreshTokenDO::getSessionId, sessionId.getValue()).isNull(RefreshTokenDO::getRevokedAt)
-                .gt(RefreshTokenDO::getExpiresAt, LocalDateTime.now()));
+        RefreshTokenDO refreshTokenDO = refreshTokenMapper
+                .selectOne(new LambdaQueryWrapper<RefreshTokenDO>().eq(s -> s.getSessionId(), sessionId.getValue())
+                        .isNull(s -> s.getRevokedAt()).gt(s -> s.getExpiresAt(), LocalDateTime.now()));
         if (refreshTokenDO == null) {
             return Optional.empty();
         }
@@ -72,15 +72,14 @@ public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     @Override
     public void revokeById(RefreshTokenId refreshTokenId) {
-        refreshTokenMapper.update(null, new LambdaUpdateWrapper<RefreshTokenDO>().eq(RefreshTokenDO::getId,
-                refreshTokenId.getValue()).set(RefreshTokenDO::getRevokedAt, LocalDateTime.now()));
+        refreshTokenMapper.update(null, new LambdaUpdateWrapper<RefreshTokenDO>()
+                .eq(s -> s.getId(), refreshTokenId.getValue()).set(s -> s.getRevokedAt(), LocalDateTime.now()));
     }
 
     @Override
     public void revokeBySessionId(SessionId sessionId) {
         refreshTokenMapper.update(null, new LambdaUpdateWrapper<RefreshTokenDO>()
-                .eq(RefreshTokenDO::getSessionId, sessionId.getValue())
-                .set(RefreshTokenDO::getRevokedAt, LocalDateTime.now()));
+                .eq(s -> s.getSessionId(), sessionId.getValue()).set(s -> s.getRevokedAt(), LocalDateTime.now()));
     }
 
 }

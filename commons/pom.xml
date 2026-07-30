@@ -16,7 +16,7 @@
         <module>utils</module>
         <module>jdbc</module>
     </modules>
-    <name>drizzlepal commons</name>
+    <name>Drizzlepal Commons</name>
     <description>drizzlepal 公共包</description>
 
 </project>

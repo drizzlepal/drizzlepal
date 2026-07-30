@@ -4,15 +4,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.domain.model.Permission;
-import com.drizzlepal.domains.auth.domain.model.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.ResourceId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
 
 public final class PermissionAssembler {
 
-    private PermissionAssembler() {
-    }
+    private PermissionAssembler() {}
 
     public static PermissionDO toDO(Permission permission) {
         PermissionDO permissionDO = new PermissionDO();

@@ -5,7 +5,7 @@ import java.util.Base64;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.domain.port.RefreshTokenGenerator;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 
 @Component
 public class RandomRefreshTokenGenerator implements RefreshTokenGenerator {

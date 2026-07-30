@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -8,9 +9,10 @@ import java.util.Set;
 
 import org.springframework.stereotype.Repository;
 
-import com.drizzlepal.domains.auth.domain.model.Permission;
-import com.drizzlepal.domains.auth.domain.model.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.ResourceId;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.PermissionAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
@@ -48,7 +50,8 @@ public class PermissionRepositoryImpl implements PermissionRepository {
             permissionMapper.updateById(permissionDO);
         }
         permissionResourceMapper.deleteByPermissionId(permissionDO.getId());
-        Set<ResourceId> resourceIds = permission.getResourceIds() == null ? new LinkedHashSet<>()
+        Set<ResourceId> resourceIds = permission.getResourceIds() == null
+                ? new LinkedHashSet<>()
                 : permission.getResourceIds();
         for (ResourceId resourceId : resourceIds) {
             PermissionResourceRelationDO relationDO = new PermissionResourceRelationDO();
@@ -68,6 +71,27 @@ public class PermissionRepositoryImpl implements PermissionRepository {
         }
         List<String> resourceIds = permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId());
         return Optional.of(PermissionAssembler.toDomain(permissionDO, resourceIds));
+    }
+
+    @Override
+    public List<Permission> findAll() {
+        List<PermissionDO> permissionDOs = permissionMapper
+                .selectList(new QueryWrapper<PermissionDO>().eq("deleted", Boolean.FALSE));
+        List<Permission> permissions = new ArrayList<>();
+        for (PermissionDO permissionDO : permissionDOs) {
+            List<String> resourceIds = permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId());
+            permissions.add(PermissionAssembler.toDomain(permissionDO, resourceIds));
+        }
+        return permissions;
+    }
+
+    @Override
+    public void deleteById(PermissionId permissionId) {
+        PermissionDO permissionDO = new PermissionDO();
+        permissionDO.setId(permissionId.getValue());
+        permissionDO.setDeleted(Boolean.TRUE);
+        permissionDO.setUpdatedAt(LocalDateTime.now());
+        permissionMapper.updateById(permissionDO);
     }
 
 }

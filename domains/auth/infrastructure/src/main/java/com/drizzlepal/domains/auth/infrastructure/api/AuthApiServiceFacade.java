@@ -5,9 +5,9 @@ import org.springframework.stereotype.Service;
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
-import com.drizzlepal.domains.auth.domain.application.command.GetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.domain.application.result.AuthenticationInfoResult;
-import com.drizzlepal.domains.auth.domain.application.service.AuthApplicationService;
+import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
+import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
 
 @Service
 public class AuthApiServiceFacade implements AuthApiService {

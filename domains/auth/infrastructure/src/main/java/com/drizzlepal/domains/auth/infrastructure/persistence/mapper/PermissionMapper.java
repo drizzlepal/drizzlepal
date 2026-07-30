@@ -6,5 +6,4 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
 
 @Mapper
-public interface PermissionMapper extends BaseMapper<PermissionDO> {
-}
+public interface PermissionMapper extends BaseMapper<PermissionDO> { }

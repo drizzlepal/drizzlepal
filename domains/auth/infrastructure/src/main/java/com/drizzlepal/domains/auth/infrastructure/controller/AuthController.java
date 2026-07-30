@@ -1,13 +1,13 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
-import com.drizzlepal.domains.auth.domain.application.command.LoginCommand;
-import com.drizzlepal.domains.auth.domain.application.command.LogoutAllCommand;
-import com.drizzlepal.domains.auth.domain.application.command.LogoutCommand;
-import com.drizzlepal.domains.auth.domain.application.command.RefreshAccessTokenCommand;
-import com.drizzlepal.domains.auth.domain.application.result.AuthTokenResult;
-import com.drizzlepal.domains.auth.domain.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.domain.model.AccessTokenPayload;
-import com.drizzlepal.domains.auth.domain.port.AccessTokenCodec;
+import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
+import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
+import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
+import com.drizzlepal.domains.auth.application.service.command.LoginCommand;
+import com.drizzlepal.domains.auth.application.service.command.LogoutAllCommand;
+import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
+import com.drizzlepal.domains.auth.application.service.command.RefreshAccessTokenCommand;
+import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthTokenResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.LoginRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.RefreshTokenRequest;
@@ -43,8 +43,7 @@ public class AuthController {
             HttpServletRequest servletRequest) {
         AuthTokenResult result = authApplicationService
                 .login(new LoginCommand(request.getUsername(), request.getPassword(), request.getDeviceType(),
-                        request.getDeviceId(), servletRequest.getRemoteAddr(),
-                        servletRequest.getHeader("User-Agent")));
+                        request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("User-Agent")));
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -58,10 +57,8 @@ public class AuthController {
 
     @Operation(summary = "登出", description = "从 Authorization header（Bearer token）中解析 session 并吊销")
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(
-            @Parameter(in = ParameterIn.HEADER, name = "Authorization",
-                    description = "Bearer 访问令牌", required = true)
-            HttpServletRequest servletRequest) {
+    public ResponseEntity<Void> logout(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
+            description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
         String accessToken = extractToken(servletRequest);
         AccessTokenPayload payload = accessTokenCodec.decode(accessToken);
         authApplicationService.logout(new LogoutCommand(payload.getSessionId()));
@@ -70,10 +67,8 @@ public class AuthController {
 
     @Operation(summary = "全员登出", description = "吊销该用户所有 session")
     @PostMapping("/logout-all")
-    public ResponseEntity<Void> logoutAll(
-            @Parameter(in = ParameterIn.HEADER, name = "Authorization",
-                    description = "Bearer 访问令牌", required = true)
-            HttpServletRequest servletRequest) {
+    public ResponseEntity<Void> logoutAll(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
+            description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
         String accessToken = extractToken(servletRequest);
         AccessTokenPayload payload = accessTokenCodec.decode(accessToken);
         authApplicationService.logoutAll(new LogoutAllCommand(payload.getUserId()));

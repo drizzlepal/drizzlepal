@@ -1,0 +1,36 @@
+package com.drizzlepal.domains.auth.infrastructure.persistence.assembler;
+
+import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
+import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
+import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
+
+public class OrganizationAssembler {
+
+    private OrganizationAssembler() {}
+
+    public static OrganizationDO toDO(Organization organization) {
+        if (organization == null) {
+            return null;
+        }
+        OrganizationDO organizationDO = new OrganizationDO();
+        organizationDO.setId(organization.getId().getValue());
+        organizationDO.setName(organization.getName());
+        organizationDO.setParentId(organization.getParentId() == null ? null : organization.getParentId().getValue());
+        organizationDO.setSort(organization.getSort());
+        organizationDO.setStatus(organization.getStatus().name());
+        organizationDO.setDescription(organization.getDescription());
+        return organizationDO;
+    }
+
+    public static Organization toDomain(OrganizationDO organizationDO) {
+        if (organizationDO == null) {
+            return null;
+        }
+        return new Organization(new OrganizationId(organizationDO.getId()), organizationDO.getName(),
+                organizationDO.getParentId() == null ? null : new OrganizationId(organizationDO.getParentId()),
+                organizationDO.getSort(), OrganizationStatus.valueOf(organizationDO.getStatus()),
+                organizationDO.getDescription());
+    }
+
+}

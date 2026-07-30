@@ -17,6 +17,7 @@
         <module>bootstrap</module>
         <module>infrastructure</module>
         <module>domain</module>
+        <module>application</module>
     </modules>
     <name>Drizzlepal Domains Auth</name>
     <description>drizzlepal 认证</description>

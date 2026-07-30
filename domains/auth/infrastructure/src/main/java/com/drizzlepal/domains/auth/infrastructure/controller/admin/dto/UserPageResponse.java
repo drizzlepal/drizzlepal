@@ -1,0 +1,63 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.admin.dto;
+
+import java.util.List;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "用户分页响应")
+public class UserPageResponse {
+
+    @Schema(description = "数据列表")
+    private List<UserResponse> records;
+
+    @Schema(description = "总记录数")
+    private long total;
+
+    @Schema(description = "当前页码")
+    private int page;
+
+    @Schema(description = "每页大小")
+    private int size;
+
+    public UserPageResponse() {}
+
+    public UserPageResponse(List<UserResponse> records, long total, int page, int size) {
+        this.records = records;
+        this.total = total;
+        this.page = page;
+        this.size = size;
+    }
+
+    public List<UserResponse> getRecords() {
+        return records;
+    }
+
+    public void setRecords(List<UserResponse> records) {
+        this.records = records;
+    }
+
+    public long getTotal() {
+        return total;
+    }
+
+    public void setTotal(long total) {
+        this.total = total;
+    }
+
+    public int getPage() {
+        return page;
+    }
+
+    public void setPage(int page) {
+        this.page = page;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public void setSize(int size) {
+        this.size = size;
+    }
+
+}

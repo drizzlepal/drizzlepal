@@ -4,17 +4,16 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.domain.model.Password;
-import com.drizzlepal.domains.auth.domain.model.RoleId;
-import com.drizzlepal.domains.auth.domain.model.User;
-import com.drizzlepal.domains.auth.domain.model.UserId;
-import com.drizzlepal.domains.auth.domain.model.UserStatus;
+import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.User;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 
 public final class UserAssembler {
 
-    private UserAssembler() {
-    }
+    private UserAssembler() {}
 
     public static UserDO toDO(User user) {
         UserDO userDO = new UserDO();

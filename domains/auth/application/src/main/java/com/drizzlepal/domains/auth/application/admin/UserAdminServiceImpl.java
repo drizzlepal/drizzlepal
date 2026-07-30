@@ -1,0 +1,95 @@
+package com.drizzlepal.domains.auth.application.admin;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
+import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.domains.auth.application.query.UserQuery;
+import com.drizzlepal.domains.auth.domain.model.aggregate.User;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+
+public class UserAdminServiceImpl implements UserAdminService {
+
+    private final UserRepository userRepository;
+
+    private final UserQuery userQuery;
+
+    private final PasswordEncoder passwordEncoder;
+
+    public UserAdminServiceImpl(UserRepository userRepository, UserQuery userQuery, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.userQuery = userQuery;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    public UserResult create(CreateUserCommand command) {
+        UserId id = new UserId(command.getId());
+        Password password = Password.fromPlainText(command.getPassword(), passwordEncoder);
+        Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());
+        User user = new User(id, command.getUsername(), password, command.getEmail(), command.getMobile(), roleIds,
+                UserStatus.valueOf(command.getStatus()));
+        userRepository.save(user);
+        return toResult(user);
+    }
+
+    @Override
+    public UserResult update(UpdateUserCommand command) {
+        UserId id = new UserId(command.getId());
+        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("用户不存在"));
+        Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());
+        user = new User(id, user.getUsername(), user.getPassword(), command.getEmail(), command.getMobile(), roleIds,
+                UserStatus.valueOf(command.getStatus()));
+        userRepository.save(user);
+        return toResult(user);
+    }
+
+    @Override
+    public UserResult findById(String id) {
+        User user = userRepository.findById(new UserId(id)).orElseThrow(() -> new IllegalArgumentException("用户不存在"));
+        return toResult(user);
+    }
+
+    @Override
+    public DomainApplicationPage<UserResult> page(Pageable pageable, String keyword) {
+        DomainApplicationPage<User> userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
+        List<UserResult> records = userPage.getRecords().stream().map(this::toResult).toList();
+        return new DomainApplicationPage<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
+    }
+
+    @Override
+    public void delete(String id) {
+        userRepository.deleteById(new UserId(id));
+    }
+
+    private static Set<RoleId> mapRoleIds(Set<String> ids) {
+        if (ids == null) {
+            return new LinkedHashSet<>();
+        }
+        Set<RoleId> result = new LinkedHashSet<>();
+        for (String id : ids) {
+            result.add(new RoleId(id));
+        }
+        return result;
+    }
+
+    private UserResult toResult(User user) {
+        Set<String> roleIds = new LinkedHashSet<>();
+        for (RoleId rid : user.getRoleIds()) {
+            roleIds.add(rid.getValue());
+        }
+        return new UserResult(user.getId().getValue(), user.getUsername(), user.getEmail(), user.getMobile(),
+                user.getStatus().name(), roleIds);
+    }
+
+}

@@ -24,8 +24,7 @@ public class AuthTokenResponse {
     @Schema(description = "刷新令牌过期时间")
     private LocalDateTime refreshTokenExpiresAt;
 
-    public AuthTokenResponse() {
-    }
+    public AuthTokenResponse() {}
 
     public AuthTokenResponse(String userId, String sessionId, String accessToken, LocalDateTime accessTokenExpiresAt,
             String refreshToken, LocalDateTime refreshTokenExpiresAt) {

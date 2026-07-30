@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -8,9 +9,10 @@ import java.util.Set;
 
 import org.springframework.stereotype.Repository;
 
-import com.drizzlepal.domains.auth.domain.model.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.Role;
-import com.drizzlepal.domains.auth.domain.model.RoleId;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RoleAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RolePermissionRelationDO;
@@ -47,7 +49,8 @@ public class RoleRepositoryImpl implements RoleRepository {
             roleMapper.updateById(roleDO);
         }
         rolePermissionMapper.deleteByRoleId(roleDO.getId());
-        Set<PermissionId> permissionIds = role.getPermissionIds() == null ? new LinkedHashSet<>()
+        Set<PermissionId> permissionIds = role.getPermissionIds() == null
+                ? new LinkedHashSet<>()
                 : role.getPermissionIds();
         for (PermissionId permissionId : permissionIds) {
             RolePermissionRelationDO relationDO = new RolePermissionRelationDO();
@@ -67,6 +70,26 @@ public class RoleRepositoryImpl implements RoleRepository {
         }
         List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
         return Optional.of(RoleAssembler.toDomain(roleDO, permissionIds));
+    }
+
+    @Override
+    public List<Role> findAll() {
+        List<RoleDO> roleDOs = roleMapper.selectList(new QueryWrapper<RoleDO>().eq("deleted", Boolean.FALSE));
+        List<Role> roles = new ArrayList<>();
+        for (RoleDO roleDO : roleDOs) {
+            List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
+            roles.add(RoleAssembler.toDomain(roleDO, permissionIds));
+        }
+        return roles;
+    }
+
+    @Override
+    public void deleteById(RoleId roleId) {
+        RoleDO roleDO = new RoleDO();
+        roleDO.setId(roleId.getValue());
+        roleDO.setDeleted(Boolean.TRUE);
+        roleDO.setUpdatedAt(LocalDateTime.now());
+        roleMapper.updateById(roleDO);
     }
 
 }

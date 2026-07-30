@@ -1,0 +1,88 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.admin;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.domains.auth.application.admin.UserAdminService;
+import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
+import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserCreateRequest;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserPageResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserUpdateRequest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@Tag(name = "用户管理")
+@RestController
+@RequestMapping("/api/admin/users")
+public class UserAdminController {
+
+    private final UserAdminService userAdminService;
+
+    public UserAdminController(UserAdminService userAdminService) {
+        this.userAdminService = userAdminService;
+    }
+
+    @Operation(summary = "创建用户")
+    @PostMapping
+    public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
+        UserResult result = userAdminService
+                .create(new CreateUserCommand(request.getId(), request.getUsername(), request.getPassword(),
+                        request.getEmail(), request.getMobile(), request.getStatus(), request.getRoleIds()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "更新用户")
+    @PutMapping("/{id}")
+    public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserUpdateRequest request) {
+        UserResult result = userAdminService.update(new UpdateUserCommand(id, request.getEmail(), request.getMobile(),
+                request.getStatus(), request.getRoleIds()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询用户详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> findById(@PathVariable String id) {
+        UserResult result = userAdminService.findById(id);
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "分页查询用户")
+    @GetMapping
+    public ResponseEntity<UserPageResponse> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        DomainApplicationPage<UserResult> resultPage = userAdminService.page(new Pageable(page, size), keyword);
+        List<UserResponse> records = resultPage.getRecords().stream().map(UserAdminController::toResponse).toList();
+        return ResponseEntity
+                .ok(new UserPageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
+    }
+
+    @Operation(summary = "删除用户")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        userAdminService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static UserResponse toResponse(UserResult result) {
+        return new UserResponse(result.getId(), result.getUsername(), result.getEmail(), result.getMobile(),
+                result.getStatus(), result.getRoleIds());
+    }
+
+}

@@ -11,7 +11,7 @@
 
     <groupId>com.drizzlepal.commons</groupId>
     <artifactId>jdbc</artifactId>
-    <name>drizzlepal commons jdbc</name>
+    <name>Drizzlepal Commons Jdbc</name>
     <description>drizzlepal 公共JDBC包</description>
 
     <dependencies>

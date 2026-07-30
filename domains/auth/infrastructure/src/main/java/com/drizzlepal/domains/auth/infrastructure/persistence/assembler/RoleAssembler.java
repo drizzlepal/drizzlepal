@@ -4,16 +4,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.domain.model.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.Role;
-import com.drizzlepal.domains.auth.domain.model.RoleId;
-import com.drizzlepal.domains.auth.domain.model.RoleStatus;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 
 public final class RoleAssembler {
 
-    private RoleAssembler() {
-    }
+    private RoleAssembler() {}
 
     public static RoleDO toDO(Role role) {
         RoleDO roleDO = new RoleDO();

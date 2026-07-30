@@ -1,12 +1,14 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 
-import com.drizzlepal.domains.auth.domain.model.Resource;
-import com.drizzlepal.domains.auth.domain.model.ResourceId;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.ResourceAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
@@ -47,6 +49,21 @@ public class ResourceRepositoryImpl implements ResourceRepository {
             return Optional.empty();
         }
         return Optional.of(ResourceAssembler.toDomain(resourceDO));
+    }
+
+    @Override
+    public List<Resource> findAll() {
+        return resourceMapper.selectList(new QueryWrapper<ResourceDO>().eq("deleted", Boolean.FALSE)).stream()
+                .map(ResourceAssembler::toDomain).toList();
+    }
+
+    @Override
+    public void deleteById(ResourceId resourceId) {
+        ResourceDO resourceDO = new ResourceDO();
+        resourceDO.setId(resourceId.getValue());
+        resourceDO.setDeleted(Boolean.TRUE);
+        resourceDO.setUpdatedAt(LocalDateTime.now());
+        resourceMapper.updateById(resourceDO);
     }
 
 }

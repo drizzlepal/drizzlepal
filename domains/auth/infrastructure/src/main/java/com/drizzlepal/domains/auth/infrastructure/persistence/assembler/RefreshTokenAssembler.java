@@ -1,14 +1,13 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.assembler;
 
-import com.drizzlepal.domains.auth.domain.model.RefreshToken;
-import com.drizzlepal.domains.auth.domain.model.RefreshTokenId;
-import com.drizzlepal.domains.auth.domain.model.SessionId;
+import com.drizzlepal.domains.auth.application.model.RefreshToken;
+import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
+import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 
 public final class RefreshTokenAssembler {
 
-    private RefreshTokenAssembler() {
-    }
+    private RefreshTokenAssembler() {}
 
     public static RefreshTokenDO toDO(RefreshToken refreshToken) {
         RefreshTokenDO refreshTokenDO = new RefreshTokenDO();
@@ -24,9 +23,10 @@ public final class RefreshTokenAssembler {
 
     public static RefreshToken toDomain(RefreshTokenDO refreshTokenDO) {
         return new RefreshToken(new RefreshTokenId(refreshTokenDO.getId()),
-                new SessionId(refreshTokenDO.getSessionId()),
-                refreshTokenDO.getTokenHash(), refreshTokenDO.getExpiresAt(),
-                refreshTokenDO.getRotatedFromId() == null ? null
+                new SessionId(refreshTokenDO.getSessionId()), refreshTokenDO.getTokenHash(),
+                refreshTokenDO.getExpiresAt(),
+                refreshTokenDO.getRotatedFromId() == null
+                        ? null
                         : new RefreshTokenId(refreshTokenDO.getRotatedFromId()),
                 refreshTokenDO.getRevokedAt());
     }

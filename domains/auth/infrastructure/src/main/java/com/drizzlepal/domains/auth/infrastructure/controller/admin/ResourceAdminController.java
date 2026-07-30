@@ -1,0 +1,95 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.admin;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
+import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
+import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceCreateRequest;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourcePageResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceUpdateRequest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@Tag(name = "资源管理")
+@RestController
+@RequestMapping("/api/admin/resources")
+public class ResourceAdminController {
+
+    private final ResourceAdminService resourceAdminService;
+
+    public ResourceAdminController(ResourceAdminService resourceAdminService) {
+        this.resourceAdminService = resourceAdminService;
+    }
+
+    @Operation(summary = "创建资源")
+    @PostMapping
+    public ResponseEntity<ResourceResponse> create(@Valid @RequestBody ResourceCreateRequest request) {
+        ResourceResult result = resourceAdminService
+                .create(new CreateResourceCommand(request.getId(), request.getType(), request.getName()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "更新资源")
+    @PutMapping("/{id}")
+    public ResponseEntity<ResourceResponse> update(@PathVariable String id,
+            @Valid @RequestBody ResourceUpdateRequest request) {
+        ResourceResult result = resourceAdminService
+                .update(new UpdateResourceCommand(id, request.getType(), request.getName()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询资源详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<ResourceResponse> findById(@PathVariable String id) {
+        ResourceResult result = resourceAdminService.findById(id);
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询所有资源")
+    @GetMapping("/all")
+    public ResponseEntity<List<ResourceResponse>> findAll() {
+        List<ResourceResult> results = resourceAdminService.findAll();
+        return ResponseEntity.ok(results.stream().map(ResourceAdminController::toResponse).toList());
+    }
+
+    @Operation(summary = "分页查询资源")
+    @GetMapping
+    public ResponseEntity<ResourcePageResponse> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        DomainApplicationPage<ResourceResult> resultPage = resourceAdminService.page(new Pageable(page, size), keyword);
+        List<ResourceResponse> records = resultPage.getRecords().stream().map(ResourceAdminController::toResponse)
+                .toList();
+        return ResponseEntity.ok(
+                new ResourcePageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
+    }
+
+    @Operation(summary = "删除资源")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        resourceAdminService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static ResourceResponse toResponse(ResourceResult result) {
+        return new ResourceResponse(result.getId(), result.getType(), result.getName());
+    }
+
+}

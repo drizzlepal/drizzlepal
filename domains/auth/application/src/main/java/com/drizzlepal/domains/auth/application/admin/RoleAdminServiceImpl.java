@@ -1,0 +1,91 @@
+package com.drizzlepal.domains.auth.application.admin;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
+import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.domains.auth.application.query.RoleQuery;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
+import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
+
+public class RoleAdminServiceImpl implements RoleAdminService {
+
+    private final RoleRepository roleRepository;
+
+    private final RoleQuery roleQuery;
+
+    public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery) {
+        this.roleRepository = roleRepository;
+        this.roleQuery = roleQuery;
+    }
+
+    @Override
+    public RoleResult create(CreateRoleCommand command) {
+        RoleId id = new RoleId(command.getId());
+        Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
+        Role role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
+        roleRepository.save(role);
+        return toResult(role);
+    }
+
+    @Override
+    public RoleResult update(UpdateRoleCommand command) {
+        RoleId id = new RoleId(command.getId());
+        Role role = roleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("角色不存在"));
+        Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
+        role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
+        roleRepository.save(role);
+        return toResult(role);
+    }
+
+    @Override
+    public RoleResult findById(String id) {
+        Role role = roleRepository.findById(new RoleId(id)).orElseThrow(() -> new IllegalArgumentException("角色不存在"));
+        return toResult(role);
+    }
+
+    @Override
+    public List<RoleResult> findAll() {
+        return roleRepository.findAll().stream().map(this::toResult).toList();
+    }
+
+    @Override
+    public DomainApplicationPage<RoleResult> page(Pageable pageable, String keyword) {
+        DomainApplicationPage<Role> rolePage = roleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
+        List<RoleResult> records = rolePage.getRecords().stream().map(this::toResult).toList();
+        return new DomainApplicationPage<>(records, rolePage.getTotal(), rolePage.getPage(), rolePage.getSize());
+    }
+
+    @Override
+    public void delete(String id) {
+        roleRepository.deleteById(new RoleId(id));
+    }
+
+    private static Set<PermissionId> mapPermissionIds(Set<String> ids) {
+        if (ids == null) {
+            return new LinkedHashSet<>();
+        }
+        Set<PermissionId> result = new LinkedHashSet<>();
+        for (String id : ids) {
+            result.add(new PermissionId(id));
+        }
+        return result;
+    }
+
+    private RoleResult toResult(Role role) {
+        Set<String> permissionIds = new LinkedHashSet<>();
+        for (PermissionId pid : role.getPermissionIds()) {
+            permissionIds.add(pid.getValue());
+        }
+        return new RoleResult(role.getId().getValue(), role.getName(), role.getStatus().name(), permissionIds);
+    }
+
+}

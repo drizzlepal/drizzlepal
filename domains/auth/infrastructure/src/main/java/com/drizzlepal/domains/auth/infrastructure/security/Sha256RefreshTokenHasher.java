@@ -6,7 +6,7 @@ import java.security.NoSuchAlgorithmException;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.domain.port.RefreshTokenHasher;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 
 @Component
 public class Sha256RefreshTokenHasher implements RefreshTokenHasher {

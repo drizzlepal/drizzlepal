@@ -9,9 +9,9 @@ import java.util.Set;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.drizzlepal.domains.auth.domain.model.RoleId;
-import com.drizzlepal.domains.auth.domain.model.User;
-import com.drizzlepal.domains.auth.domain.model.UserId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.User;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.UserAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserRoleRelationDO;
@@ -81,8 +81,17 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public boolean existsByUsername(String username) {
-        return userMapper.selectCount(new LambdaQueryWrapper<UserDO>().eq(UserDO::getUsername, username)
-                .eq(UserDO::getDeleted, Boolean.FALSE)) > 0;
+        return userMapper.selectCount(new LambdaQueryWrapper<UserDO>().eq(s -> s.getUsername(), username)
+                .eq(s -> s.getDeleted(), Boolean.FALSE)) > 0;
+    }
+
+    @Override
+    public void deleteById(UserId userId) {
+        UserDO userDO = new UserDO();
+        userDO.setId(userId.getValue());
+        userDO.setDeleted(Boolean.TRUE);
+        userDO.setUpdatedAt(LocalDateTime.now());
+        userMapper.updateById(userDO);
     }
 
 }

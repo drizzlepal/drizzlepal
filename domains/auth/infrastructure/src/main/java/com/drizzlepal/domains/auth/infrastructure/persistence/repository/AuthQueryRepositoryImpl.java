@@ -6,13 +6,13 @@ import java.util.Set;
 
 import org.springframework.stereotype.Repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.drizzlepal.domains.auth.domain.model.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.SessionId;
-import com.drizzlepal.domains.auth.domain.model.SessionStatus;
-import com.drizzlepal.domains.auth.domain.model.UserId;
-import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.drizzlepal.domains.auth.application.model.SessionId;
+import com.drizzlepal.domains.auth.application.model.SessionStatus;
+import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionMapper;
@@ -53,8 +53,8 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
     public Set<ResourceId> findResourceIdsByUserId(UserId userId) {
         Set<ResourceId> resourceIds = new LinkedHashSet<>();
         for (PermissionId permissionId : findPermissionIdsByUserId(userId)) {
-            for (String resourceId
-                    : permissionResourceMapper.selectResourceIdsByPermissionId(permissionId.getValue())) {
+            for (String resourceId : permissionResourceMapper
+                    .selectResourceIdsByPermissionId(permissionId.getValue())) {
                 resourceIds.add(new ResourceId(resourceId));
             }
         }
@@ -63,10 +63,9 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
 
     @Override
     public boolean existsActiveSession(SessionId sessionId) {
-        SessionDO sessionDO = sessionMapper.selectOne(new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getId, sessionId.getValue()).eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
-                .gt(SessionDO::getExpiresAt, LocalDateTime.now()));
-        return sessionDO != null;
+        return sessionMapper.selectCount(Wrappers.lambdaQuery(SessionDO.class).eq(s -> s.getId(), sessionId.getValue())
+                .eq(s -> s.getStatus(), SessionStatus.ACTIVE.name())
+                .gt(s -> s.getExpiresAt(), LocalDateTime.now())) > 0;
     }
 
 }
