@@ -1,0 +1,76 @@
+package com.drizzlepal.domains.auth.domain.model.aggregate;
+
+import java.util.Set;
+
+import com.drizzlepal.domains.auth.domain.exception.InvalidPasswordException;
+import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
+import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class UserTest {
+
+    private final PasswordEncoder encoder = mock(PasswordEncoder.class);
+
+    private Password password;
+
+    private User user;
+
+    @BeforeEach
+    void setUp() {
+        password = new Password("encoded-password");
+        UserId userId = new UserId("user-1");
+        Set<RoleId> roles = Set.of(new RoleId("role-1"), new RoleId("role-2"));
+        user = new User(userId, "testuser", password, "test@example.com", "13800138000", roles, UserStatus.ACTIVE);
+    }
+
+    @Test
+    void shouldReturnCorrectGetters() {
+        assertEquals(new UserId("user-1"), user.getId());
+        assertEquals("testuser", user.getUsername());
+        assertEquals(password, user.getPassword());
+        assertEquals("test@example.com", user.getEmail());
+        assertEquals("13800138000", user.getMobile());
+        assertEquals(Set.of(new RoleId("role-1"), new RoleId("role-2")), user.getRoleIds());
+        assertEquals(UserStatus.ACTIVE, user.getStatus());
+    }
+
+    @Test
+    void shouldVerifyCorrectPassword() {
+        when(encoder.matches("correct-password", "encoded-password")).thenReturn(true);
+        assertTrue(user.verifyPassword("correct-password", encoder));
+    }
+
+    @Test
+    void shouldRejectIncorrectPassword() {
+        when(encoder.matches("wrong-password", "encoded-password")).thenReturn(false);
+        assertFalse(user.verifyPassword("wrong-password", encoder));
+    }
+
+    @Test
+    void shouldChangePasswordWhenOldPasswordIsCorrect() {
+        when(encoder.matches("old-password", "encoded-password")).thenReturn(true);
+        when(encoder.encode("new-password")).thenReturn("encoded-new-password");
+        user.changePassword("old-password", "new-password", encoder);
+        assertEquals("encoded-new-password", user.getPassword().getValue());
+        verify(encoder).matches("old-password", "encoded-password");
+        verify(encoder).encode("new-password");
+    }
+
+    @Test
+    void shouldThrowWhenChangePasswordWithWrongOldPassword() {
+        when(encoder.matches("wrong-old", "encoded-password")).thenReturn(false);
+        InvalidPasswordException ex = assertThrows(InvalidPasswordException.class,
+                () -> user.changePassword("wrong-old", "new-password", encoder));
+        assertEquals("原密码不正确", ex.getMessage());
+    }
+
+}

@@ -1,0 +1,139 @@
+package com.drizzlepal.domains.auth.application.admin;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
+import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.domains.auth.application.query.UserQuery;
+import com.drizzlepal.domains.auth.domain.model.aggregate.User;
+import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
+import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+class UserAdminServiceImplTest {
+
+    private UserRepository userRepository;
+    private UserQuery userQuery;
+    private PasswordEncoder passwordEncoder;
+    private UserAdminServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        userRepository = mock(UserRepository.class);
+        userQuery = mock(UserQuery.class);
+        passwordEncoder = mock(PasswordEncoder.class);
+        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder);
+    }
+
+    @Test
+    void createSavesUserAndReturnsResult() {
+        Set<String> roleIds = new LinkedHashSet<>();
+        roleIds.add("r1");
+        CreateUserCommand command = new CreateUserCommand("u1", "testuser", "plain-pwd", "t@t.com", "123456", "ACTIVE",
+                roleIds);
+        when(passwordEncoder.encode("plain-pwd")).thenReturn("encoded-pwd");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        UserResult result = service.create(command);
+
+        assertNotNull(result);
+        assertEquals("u1", result.getId());
+        assertEquals("testuser", result.getUsername());
+        assertEquals("t@t.com", result.getEmail());
+        assertEquals("123456", result.getMobile());
+        assertEquals("ACTIVE", result.getStatus());
+        assertTrue(result.getRoleIds().contains("r1"));
+        verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    void updateFindsThenSavesUser() {
+        Set<String> roleIds = new LinkedHashSet<>();
+        roleIds.add("r2");
+        UpdateUserCommand command = new UpdateUserCommand("u1", "new@t.com", "999", "ACTIVE", roleIds);
+        UserId userId = new UserId("u1");
+        Set<RoleId> existingRoles = new LinkedHashSet<>();
+        existingRoles.add(new RoleId("r1"));
+        User existingUser = new User(userId, "testuser", new Password("old-pwd"), "old@t.com", "111", existingRoles,
+                UserStatus.ACTIVE);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        UserResult result = service.update(command);
+
+        assertNotNull(result);
+        assertEquals("u1", result.getId());
+        assertEquals("testuser", result.getUsername());
+        assertEquals("new@t.com", result.getEmail());
+        assertEquals("999", result.getMobile());
+        assertEquals("ACTIVE", result.getStatus());
+        assertTrue(result.getRoleIds().contains("r2"));
+        verify(userRepository).findById(userId);
+        verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    void findByIdReturnsUser() {
+        UserId userId = new UserId("u1");
+        Set<RoleId> roleIds = new LinkedHashSet<>();
+        roleIds.add(new RoleId("r1"));
+        User user = new User(userId, "testuser", new Password("pwd"), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        UserResult result = service.findById("u1");
+
+        assertNotNull(result);
+        assertEquals("u1", result.getId());
+        assertEquals("testuser", result.getUsername());
+        verify(userRepository).findById(userId);
+    }
+
+    @Test
+    void findByIdThrowsWhenUserNotFound() {
+        when(userRepository.findById(any(UserId.class))).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> service.findById("nonexistent"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void pageDelegatesToQueryAndConverts() {
+        Pageable pageable = new Pageable(1, 10);
+        Set<RoleId> roleIds = new LinkedHashSet<>();
+        roleIds.add(new RoleId("r1"));
+        User user = new User(new UserId("u1"), "testuser", new Password("pwd"), "t@t.com", "123", roleIds,
+                UserStatus.ACTIVE);
+        DomainApplicationPage<User> userPage = new DomainApplicationPage<>(List.of(user), 1L, 1, 10);
+        when(userQuery.findPage(1, 10, "test")).thenReturn(userPage);
+
+        DomainApplicationPage<UserResult> resultPage = service.page(pageable, "test");
+
+        assertNotNull(resultPage);
+        assertEquals(1L, resultPage.getTotal());
+        assertEquals(1, resultPage.getRecords().size());
+        assertEquals("u1", resultPage.getRecords().get(0).getId());
+        verify(userQuery).findPage(1, 10, "test");
+    }
+
+    @Test
+    void deleteById() {
+        service.delete("u1");
+        verify(userRepository).deleteById(new UserId("u1"));
+    }
+
+}

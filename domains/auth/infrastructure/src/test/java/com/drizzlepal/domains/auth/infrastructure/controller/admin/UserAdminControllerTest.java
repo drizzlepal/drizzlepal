@@ -1,0 +1,95 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.admin;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.drizzlepal.domains.auth.application.admin.UserAdminService;
+import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+@WebMvcTest(UserAdminController.class)
+class UserAdminControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private UserAdminService userAdminService;
+
+    @Test
+    void create_shouldReturn200() throws Exception {
+        UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+                Set.of("role-1"));
+        when(userAdminService.create(any())).thenReturn(result);
+
+        String body = objectMapper
+                .writeValueAsString(Map.of("id", "user-1", "username", "testuser", "password", "pass123", "email",
+                        "test@example.com", "mobile", "13800138000", "status", "ACTIVE", "roleIds", List.of("role-1")));
+
+        mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("user-1"))
+                .andExpect(jsonPath("$.username").value("testuser"));
+    }
+
+    @Test
+    void update_shouldReturn200() throws Exception {
+        UserResult result = new UserResult("user-1", "testuser", "updated@example.com", "13800138000", "ACTIVE",
+                Set.of("role-1"));
+        when(userAdminService.update(any())).thenReturn(result);
+
+        String body = objectMapper.writeValueAsString(Map.of("email", "updated@example.com", "mobile", "13800138000",
+                "status", "ACTIVE", "roleIds", List.of("role-1")));
+
+        mockMvc.perform(put("/api/admin/users/user-1").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("updated@example.com"));
+    }
+
+    @Test
+    void findById_shouldReturn200() throws Exception {
+        UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+                Set.of("role-1"));
+        when(userAdminService.findById("user-1")).thenReturn(result);
+
+        mockMvc.perform(get("/api/admin/users/user-1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("user-1")).andExpect(jsonPath("$.username").value("testuser"));
+    }
+
+    @Test
+    void page_shouldReturn200() throws Exception {
+        UserResult userResult = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+                Set.of("role-1"));
+        DomainApplicationPage<UserResult> page = new DomainApplicationPage<>(List.of(userResult), 1L, 1, 20);
+        when(userAdminService.page(any(Pageable.class), any())).thenReturn(page);
+
+        mockMvc.perform(get("/api/admin/users").param("page", "1").param("size", "20")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.records[0].id").value("user-1"));
+    }
+
+    @Test
+    void delete_shouldReturn204() throws Exception {
+        doNothing().when(userAdminService).delete("user-1");
+
+        mockMvc.perform(delete("/api/admin/users/user-1")).andExpect(status().isNoContent());
+
+        verify(userAdminService).delete("user-1");
+    }
+
+}

@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: drizzlepal-domains-auth
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_CLUSTER_ADDRS}/${MYSQL_DATABASE:drizzlepal}
+    username: ${PATRONI_POSTGRES_SUPERUSER:postgres}
+    password: ${PATRONI_POSTGRES_SUPERUSER_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  data:
+    redis:
+      password: ${REDIS_PASSWORD:}
+      timeout: 5s
+      cluster:
+        nodes: ${REDIS_7_2_ADDRS:${REDIS_6_2_ADDRS:}}
+  liquibase:
+    enabled: true
+
+dubbo:
+  application:
+    name: ${spring.application.name}
+  registry:
+    address: nacos://${NACOS_SERVER_ADDRS}
+
+drizzlepal:
+  auth:
+    token:
+      accessTokenSecret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+      accessTokenTtl: 15m
+      refreshTokenTtl: 30d
+      sessionTtl: 30d
+    tokenStore:
+      provider: REDIS

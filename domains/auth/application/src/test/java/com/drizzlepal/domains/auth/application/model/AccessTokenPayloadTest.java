@@ -1,0 +1,23 @@
+package com.drizzlepal.domains.auth.application.model;
+
+import java.time.LocalDateTime;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AccessTokenPayloadTest {
+
+    @Test
+    void constructorAndGetters() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime expiresAt = now.plusHours(1);
+        AccessTokenPayload payload = new AccessTokenPayload("u1", "s1", "testuser", now, expiresAt);
+        assertEquals("u1", payload.getUserId());
+        assertEquals("s1", payload.getSessionId());
+        assertEquals("testuser", payload.getUsername());
+        assertEquals(now, payload.getIssuedAt());
+        assertEquals(expiresAt, payload.getExpiresAt());
+    }
+
+}
