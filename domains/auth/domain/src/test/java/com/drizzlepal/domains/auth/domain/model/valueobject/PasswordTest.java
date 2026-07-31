@@ -28,8 +28,9 @@ class PasswordTest {
         when(encoder.matches("plain", "encoded-secret")).thenReturn(true);
         TestIo.input("plainText", "plain");
         TestIo.input("encoded", "encoded-secret");
-        TestIo.output("matches", password.matches("plain", encoder));
-        assertTrue(password.matches("plain", encoder));
+        boolean matches = password.matches("plain", encoder);
+        TestIo.output("matches", matches);
+        assertTrue(matches);
         verify(encoder).matches("plain", "encoded-secret");
     }
 
@@ -39,8 +40,9 @@ class PasswordTest {
         when(encoder.matches("wrong", "encoded-secret")).thenReturn(false);
         TestIo.input("plainText", "wrong");
         TestIo.input("encoded", "encoded-secret");
-        TestIo.output("matches", password.matches("wrong", encoder));
-        assertFalse(password.matches("wrong", encoder));
+        boolean matches = password.matches("wrong", encoder);
+        TestIo.output("matches", matches);
+        assertFalse(matches);
     }
 
     @Test
