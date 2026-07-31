@@ -1,11 +1,11 @@
 ---
-name: confirm-commit-message
-description: git commit with detailed multiline commit message, conventional commit body, auto commit staged changes. Use ONLY when the user asks the agent to create a git commit and wants the agent to choose the final detailed commit message and commit directly.
+name: git-commit
+description: 提交, commit, git commit, 提交代码, 提交改动. Use ONLY when the user asks to commit staged git changes. Must never auto-stage files. If nothing is staged, stop and tell the user there is nothing staged to commit.
 ---
 
-# Auto Commit With Detailed Message
+# Git Commit
 
-When the user asks for a git commit and wants the agent to handle the final commit message:
+When the user asks to commit code, for example by saying "提交", "commit", or "git commit":
 
 1. Inspect `git status --short`, `git diff --cached --stat`, `git diff --cached --name-only`, and `git log --oneline -10`.
 2. Commit only staged changes. Never auto-stage unstaged or untracked files unless the user explicitly asks for that.
@@ -20,11 +20,11 @@ When the user asks for a git commit and wants the agent to handle the final comm
 Preferred format:
 
 ```text
-type(scope): short summary
+type(scope): 简短总结
 
-- detail one
-- detail two
-- detail three
+- 细节一
+- 细节二
+- 细节三
 ```
 
 After committing:
