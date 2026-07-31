@@ -20,10 +20,10 @@ try_exec() {
 		if [ -d "$REDIS_CLUSTER_PATH" ]; then
 			cd "$REDIS_CLUSTER_PATH"
 			echo "切换到 Redis 集群目录: $REDIS_CLUSTER_PATH"
-			if [ "$command" = "up-d" ]; then
+			if [ "$command" = "up-d" ] || [ "$command" = "start" ]; then
 				echo "启动 Redis 集群"
 				./manage.sh up-d
-			elif [ "$command" = "down" ]; then
+			elif [ "$command" = "down" ] || [ "$command" = "stop" ]; then
 				echo "停止 Redis 集群"
 				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
@@ -49,4 +49,4 @@ try_exec() {
 	try_exec "$message"
 }
 
-try_exec "请输入 up-d/down/logs/restart/reload"
+try_exec "请输入 up-d/start/down/stop/logs/restart/reload"

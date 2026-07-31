@@ -20,10 +20,10 @@ try_exec() {
 		if [ -d "$POSTGRES_CLUSTER_PATH" ]; then
 			cd "$POSTGRES_CLUSTER_PATH"
 			echo "切换到 POSTGRES 集群目录: $POSTGRES_CLUSTER_PATH"
-			if [ "$command" = "up-d" ]; then
+			if [ "$command" = "up-d" ] || [ "$command" = "start" ]; then
 				echo "启动 POSTGRES 集群"
 				./manage.sh up-d
-			elif [ "$command" = "down" ]; then
+			elif [ "$command" = "down" ] || [ "$command" = "stop" ]; then
 				echo "停止 POSTGRES 集群"
 				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
@@ -49,4 +49,4 @@ try_exec() {
 	try_exec "$message"
 }
 
-try_exec "请输入 init/up-d/down/logs/restart/reload"
+try_exec "请输入 init/up-d/start/down/stop/logs/restart/reload"

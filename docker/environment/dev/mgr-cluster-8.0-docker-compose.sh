@@ -14,16 +14,16 @@ try_exec() {
 		exit 1
 	fi
 
-	if [ "$command" = "proxysql-up-d" ] || [ "$command" = "proxysql-down" ] || [ "$command" = "proxysql-logs" ] || [ "$command" = "proxysql-restart" ] || [ "$command" = "proxysql-reload" ]; then
+	if [ "$command" = "proxysql-up-d" ] || [ "$command" = "proxysql-start" ] || [ "$command" = "proxysql-down" ] || [ "$command" = "proxysql-stop" ] || [ "$command" = "proxysql-logs" ] || [ "$command" = "proxysql-restart" ] || [ "$command" = "proxysql-reload" ]; then
 		HOST_NAME="node01"
 		HOST_DIR="$ENV_DIR/$HOST_NAME"
 		MGR_PROXYSQL_PATH="$HOST_DIR/mgr/8.0/proxysql"
 		if [ -d "$MGR_PROXYSQL_PATH" ]; then
 			cd "$MGR_PROXYSQL_PATH"
-			if [ "$command" = "proxysql-up-d" ]; then
+			if [ "$command" = "proxysql-up-d" ] || [ "$command" = "proxysql-start" ]; then
 				echo "启动 ProxySQL"
 				./manage.sh up-d
-			elif [ "$command" = "proxysql-down" ]; then
+			elif [ "$command" = "proxysql-down" ] || [ "$command" = "proxysql-stop" ]; then
 				echo "停止 ProxySQL"
 				./manage.sh down -y
 			elif [ "$command" = "proxysql-logs" ]; then
@@ -54,11 +54,11 @@ try_exec() {
 				fi
 				echo "初始化 MGR 数据目录"
 				./init.sh
-			elif [ "$command" = "up-d" ]; then
+			elif [ "$command" = "up-d" ] || [ "$command" = "start" ]; then
 				echo "启动 MGR 节点"
 				./init.sh
 				./manage.sh up-d
-			elif [ "$command" = "down" ]; then
+			elif [ "$command" = "down" ] || [ "$command" = "stop" ]; then
 				echo "停止 MGR 节点"
 				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
@@ -82,4 +82,4 @@ try_exec() {
 	try_exec "$message"
 }
 
-try_exec "请输入 init/up-d/down/logs/restart/reload/proxysql-up-d/proxysql-down/proxysql-logs/proxysql-restart/proxysql-reload"
+try_exec "请输入 init/up-d/start/down/stop/logs/restart/reload/proxysql-up-d/proxysql-start/proxysql-down/proxysql-stop/proxysql-logs/proxysql-restart/proxysql-reload"

@@ -13,14 +13,15 @@ if [ "$(id -u)" = '0' ]; then
         patroni /etc/patroni/patroni.yml &
         PATRONI_PID=$!
 
-        # 等待 primary 就绪
-        echo "等待 primary 就绪..."
-        for i in $(seq 1 60); do
+        # 等待本地 PostgreSQL 实例就绪。
+        # fresh replica 可能需要更久时间从 leader bootstrap/clone，60s 不够。
+        echo "等待本地 PostgreSQL 实例就绪..."
+        for i in $(seq 1 300); do
             if pg_isready -h 127.0.0.1 -p "${POSTGRES_PORT}" >/dev/null 2>&1; then
-                echo "primary 就绪 (${i}s)"
+                echo "本地 PostgreSQL 实例就绪 (${i}s)"
                 break
             fi
-            if [ "$i" -eq 60 ]; then
+            if [ "$i" -eq 300 ]; then
                 echo "错误: 等待超时"
                 exit 1
             fi

@@ -46,12 +46,12 @@ format_value() {
     printf '""'
     return
   fi
-  if [[ "$value" =~ [[:space:]#] ]]; then
+  if [[ "$value" =~ ^[0-9]+$ ]]; then
+    printf '%s' "$value"
+  else
     value=${value//\\/\\\\}
     value=${value//"/\\"}
     printf '"%s"' "$value"
-  else
-    printf '%s' "$value"
   fi
 }
 
@@ -148,6 +148,17 @@ emit_category() {
       printf '\n# %s\n' "$category" >> "$TMP_OUTPUT_FILE"
       wrote=1
     fi
+    case "$category|$key" in
+      'SHARED|POSTGRES_DOMAIN_MANAGER_PASSWORD')
+        printf '# password for the current environment manager role, e.g. dev-manager\n' >> "$TMP_OUTPUT_FILE"
+        ;;
+      'SHARED|POSTGRES_DOMAIN_USER_PASSWORD')
+        printf '# password for the current environment app role, e.g. dev-user\n' >> "$TMP_OUTPUT_FILE"
+        ;;
+      'DEV|DOMAINS_WITH_ENV')
+        printf '# comma-separated domain schema list to create inside the current environment database\n' >> "$TMP_OUTPUT_FILE"
+        ;;
+    esac
     printf '%s=%s\n' "$key" "$(format_value "${ENV_VALUES[$key]}")" >> "$TMP_OUTPUT_FILE"
   done
 }
@@ -179,9 +190,9 @@ emit_runtime_connection_info() {
   container_ip=$(awk '/ipv4_address:/ {print $2; exit}' "$file")
 
   printf '\n# %s_%s_RUNTIME\n' "$category" "$(printf '%s' "$host_name" | tr '[:lower:]' '[:upper:]')" >> "$TMP_OUTPUT_FILE"
-  [ -n "$host_name" ] && printf '%s__%s__HOST_NAME=%s\n' "$category" "$host_name" "$host_name" >> "$TMP_OUTPUT_FILE"
-  [ -n "$host_ip" ] && printf '%s__%s__HOST_IP=%s\n' "$category" "$host_name" "$host_ip" >> "$TMP_OUTPUT_FILE"
-  [ -n "$container_ip" ] && printf '%s__%s__CONTAINER_IP=%s\n' "$category" "$host_name" "$container_ip" >> "$TMP_OUTPUT_FILE"
+  [ -n "$host_name" ] && printf '%s__%s__HOST_NAME=%s\n' "$category" "$host_name" "$(format_value "$host_name")" >> "$TMP_OUTPUT_FILE"
+  [ -n "$host_ip" ] && printf '%s__%s__HOST_IP=%s\n' "$category" "$host_name" "$(format_value "$host_ip")" >> "$TMP_OUTPUT_FILE"
+  [ -n "$container_ip" ] && printf '%s__%s__CONTAINER_IP=%s\n' "$category" "$host_name" "$(format_value "$container_ip")" >> "$TMP_OUTPUT_FILE"
 
   awk '/target:/ {target=$2} /published:/ {pub=$2; gsub(/"/, "", pub); print target "\t" pub}' "$file" |
   while IFS=$'\t' read -r target published; do
@@ -218,7 +229,7 @@ emit_addr_list_for_published_regex() {
       printf '\n# %s_AGGREGATES\n' "$category" >> "$TMP_OUTPUT_FILE"
       AGGREGATE_HEADER_WRITTEN[$category]=1
     fi
-    printf '%s=%s\n' "$var_name" "$addr_list" >> "$TMP_OUTPUT_FILE"
+    printf '%s=%s\n' "$var_name" "$(format_value "$addr_list")" >> "$TMP_OUTPUT_FILE"
   fi
 }
 
@@ -234,8 +245,53 @@ emit_single_addr_from_value() {
       printf '\n# %s_AGGREGATES\n' "$category" >> "$TMP_OUTPUT_FILE"
       AGGREGATE_HEADER_WRITTEN[$category]=1
     fi
-    printf '%s=%s:%s\n' "$var_name" "$host_ip" "$port_value" >> "$TMP_OUTPUT_FILE"
+    printf '%s=%s\n' "$var_name" "$(format_value "${host_ip}:${port_value}")" >> "$TMP_OUTPUT_FILE"
   fi
+}
+
+emit_postgres_env_schema_connection_vars() {
+  local env_name host_ip ha_port manager_user user_name manager_password user_password domains_raw jdbc_base domain domain_upper
+  env_name=$(basename "$ROOT_DIR/docker/environment/dev")
+  host_ip=$(get_ip_by_hostname "$ROOT_DIR/docker/environment/dev/hosts" node01 2>/dev/null || true)
+  ha_port="${ENV_VALUES[POSTGRES_HA_PORT]-25432}"
+  manager_user="${env_name}-manager"
+  user_name="${env_name}-user"
+  manager_password="${ENV_VALUES[POSTGRES_DOMAIN_MANAGER_PASSWORD]-}"
+  user_password="${ENV_VALUES[POSTGRES_DOMAIN_USER_PASSWORD]-}"
+
+  if [ -n "${ENV_VALUES[DOMAINS_WITH_ENV]+x}" ]; then
+    domains_raw="${ENV_VALUES[DOMAINS_WITH_ENV]}"
+  else
+    domains_raw="auth,schedule,tag"
+  fi
+
+  [ -n "$host_ip" ] || return 0
+  [ -n "$ha_port" ] || return 0
+
+  if [ -z "${AGGREGATE_HEADER_WRITTEN[POSTGRES_CLUSTER_18]+x}" ]; then
+    printf '\n# %s_AGGREGATES\n' "POSTGRES_CLUSTER_18" >> "$TMP_OUTPUT_FILE"
+    AGGREGATE_HEADER_WRITTEN[POSTGRES_CLUSTER_18]=1
+  fi
+
+  printf '# connection info for the current environment database created from ENV_NAME\n' >> "$TMP_OUTPUT_FILE"
+  printf '# POSTGRES_ENV_* exposes shared database, user, password, schema list, and JDBC URL\n' >> "$TMP_OUTPUT_FILE"
+  jdbc_base="jdbc:postgresql://${host_ip}:${ha_port}/${env_name}"
+  printf 'POSTGRES_ENV_ADDR=%s\n' "$(format_value "${host_ip}:${ha_port}")" >> "$TMP_OUTPUT_FILE"
+  printf 'POSTGRES_ENV_DATABASE=%s\n' "$(format_value "$env_name")" >> "$TMP_OUTPUT_FILE"
+  printf 'POSTGRES_ENV_MANAGER_USER=%s\n' "$(format_value "$manager_user")" >> "$TMP_OUTPUT_FILE"
+  printf 'POSTGRES_ENV_MANAGER_PASSWORD=%s\n' "$(format_value "$manager_password")" >> "$TMP_OUTPUT_FILE"
+  printf 'POSTGRES_ENV_USER=%s\n' "$(format_value "$user_name")" >> "$TMP_OUTPUT_FILE"
+  printf 'POSTGRES_ENV_USER_PASSWORD=%s\n' "$(format_value "$user_password")" >> "$TMP_OUTPUT_FILE"
+  printf 'POSTGRES_ENV_SCHEMAS=%s\n' "$(format_value "$domains_raw")" >> "$TMP_OUTPUT_FILE"
+  printf 'POSTGRES_ENV_JDBC_URL=%s\n' "$(format_value "$jdbc_base")" >> "$TMP_OUTPUT_FILE"
+
+  printf '# per-domain schema name and JDBC URL with currentSchema preset\n' >> "$TMP_OUTPUT_FILE"
+  while IFS= read -r domain; do
+    [ -n "$domain" ] || continue
+    domain_upper=$(printf '%s' "$domain" | tr '[:lower:]-' '[:upper:]_')
+    printf 'POSTGRES_DOMAIN_%s_SCHEMA=%s\n' "$domain_upper" "$(format_value "$domain")" >> "$TMP_OUTPUT_FILE"
+    printf 'POSTGRES_DOMAIN_%s_JDBC_URL=%s\n' "$domain_upper" "$(format_value "${jdbc_base}?currentSchema=${domain}")" >> "$TMP_OUTPUT_FILE"
+  done < <(printf '%s\n' "$domains_raw" | tr ',[:space:]' '\n' | awk 'NF && !seen[$0]++')
 }
 
 emit_cluster_aggregate_vars() {
@@ -255,6 +311,7 @@ emit_cluster_aggregate_vars() {
   emit_addr_list_for_published_regex "REDIS_STANDALONE_7_2" "REDIS_7_2_STANDALONE_ADDRS" '^20098$'
   emit_addr_list_for_published_regex "POSTGRES_CLUSTER_18" "POSTGRES_CLUSTER_ADDRS" '^1000[1-5]$'
   emit_addr_list_for_published_regex "POSTGRES_CLUSTER_18" "POSTGRES_CLUSTER_PATRONI_ADDRS" '^1000[6-9]$|^10010$'
+  emit_postgres_env_schema_connection_vars
 
   if [ -n "${ENV_VALUES[POSTGRES_HA_PORT]+x}" ]; then
     emit_single_addr_from_value "POSTGRES_HA_18" "POSTGRES_HA_ADDR" "node01" "${ENV_VALUES[POSTGRES_HA_PORT]}"

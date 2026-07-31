@@ -61,10 +61,10 @@ component_dispatch_action() {
 	local action="$1"
 	shift || true
 	case "$action" in
-	up-d)
+	up-d | start)
 		component_action_up_d "$@"
 		;;
-	down)
+	down | stop)
 		component_action_down "$@"
 		;;
 	logs)
@@ -89,8 +89,8 @@ component_dispatch_action() {
 component_interactive_menu() {
 	while true; do
 		echo "请选择 ${COMPONENT_NAME} 操作:"
-		echo "1) up-d"
-		echo "2) down"
+		echo "1) up-d/start"
+		echo "2) down/stop"
 		echo "3) logs"
 		echo "4) restart"
 		echo "5) reload"
@@ -98,10 +98,10 @@ component_interactive_menu() {
 		echo "q) quit"
 		read -p "> " selection
 		case "$selection" in
-		1 | up-d)
+		1 | up-d | start)
 			component_action_up_d
 			;;
-		2 | down)
+		2 | down | stop)
 			component_action_down
 			;;
 		3 | logs)

@@ -20,10 +20,10 @@ try_exec() {
 		if [ -d "$POSTGRES_HA_PATH" ]; then
 			cd "$POSTGRES_HA_PATH"
 			echo "切换到 POSTGRES HA 目录: $POSTGRES_HA_PATH"
-			if [ "$command" = "up-d" ]; then
+			if [ "$command" = "up-d" ] || [ "$command" = "start" ]; then
 				echo "启动 POSTGRES HA"
 				./manage.sh up-d
-			elif [ "$command" = "down" ]; then
+			elif [ "$command" = "down" ] || [ "$command" = "stop" ]; then
 				echo "停止 POSTGRES HA"
 				./manage.sh down -y
 			elif [ "$command" = "logs" ]; then
@@ -45,4 +45,4 @@ try_exec() {
 	try_exec "$message"
 }
 
-try_exec "请输入 up-d/down/logs/restart/reload"
+try_exec "请输入 up-d/start/down/stop/logs/restart/reload"

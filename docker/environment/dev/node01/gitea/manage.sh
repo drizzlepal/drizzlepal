@@ -16,4 +16,9 @@ fi
 COMPONENT_NAME="Gitea"
 CONFIRM_DOWN_MESSAGE="确定要停止 Gitea 吗？(这将会删除 Gitea 容器)"
 CONFIRM_RELOAD_MESSAGE="确定要重新加载 Gitea 吗？(这将会重新创建 Gitea 容器)"
+
+if [ "${1:-}" = "up-d" ]; then
+  bash "$SCRIPT_DIR/init.sh"
+fi
+
 component_manage_main "$@"

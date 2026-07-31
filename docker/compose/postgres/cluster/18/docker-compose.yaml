@@ -5,6 +5,7 @@ services:
     restart: no
     hostname: ${HOST_NAME}
     environment:
+      - ENV_NAME=${ENV_NAME}
       - HOST_NO=${HOST_NO}
       - PATRONI_SCOPE=${PATRONI_SCOPE}
       - ETCD_PATRONI_PREFIX=${ETCD_PATRONI_PREFIX}
@@ -20,6 +21,9 @@ services:
       - PATRONI_POSTGRES_REPLICATOR_PASSWORD=${PATRONI_POSTGRES_REPLICATOR_PASSWORD}
       - PATRONI_POSTGRES_SUPERUSER=${PATRONI_POSTGRES_SUPERUSER}
       - PATRONI_POSTGRES_SUPERUSER_PASSWORD=${PATRONI_POSTGRES_SUPERUSER_PASSWORD}
+      - POSTGRES_DOMAIN_MANAGER_PASSWORD=${POSTGRES_DOMAIN_MANAGER_PASSWORD}
+      - POSTGRES_DOMAIN_USER_PASSWORD=${POSTGRES_DOMAIN_USER_PASSWORD}
+      - DOMAINS_WITH_ENV=${DOMAINS_WITH_ENV}
     volumes:
       - ./patroni.yml.template:/etc/patroni/patroni.yml.template:ro
       - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
