@@ -2,9 +2,9 @@ spring:
   application:
     name: drizzlepal-domains-auth
   datasource:
-    url: jdbc:postgresql://${POSTGRES_CLUSTER_ADDRS}/${MYSQL_DATABASE:drizzlepal}
-    username: ${PATRONI_POSTGRES_SUPERUSER:postgres}
-    password: ${PATRONI_POSTGRES_SUPERUSER_PASSWORD:postgres}
+    url: ${POSTGRES_DOMAIN_AUTH_JDBC_URL}
+    username: ${POSTGRES_ENV_MANAGER_USER}
+    password: ${POSTGRES_ENV_MANAGER_PASSWORD}
     driver-class-name: org.postgresql.Driver
   data:
     redis:

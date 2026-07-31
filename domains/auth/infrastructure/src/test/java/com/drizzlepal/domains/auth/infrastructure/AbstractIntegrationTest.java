@@ -14,7 +14,8 @@ public abstract class AbstractIntegrationTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("drizzlepal").withUsername("postgres").withPassword("postgres");
+            .withDatabaseName("drizzlepal").withUsername("postgres").withPassword("postgres")
+            .withInitScript("db/test-init/create-auth-schema.sql").withUrlParam("currentSchema", "auth");
 
     @Container
     static GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
@@ -25,6 +26,7 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
+        registry.add("spring.liquibase.default-schema", () -> "auth");
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379).toString());
         registry.add("spring.data.redis.password", () -> "");

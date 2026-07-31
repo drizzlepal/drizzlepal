@@ -85,6 +85,7 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 ## Module structure
 
 - **Hexagonal architecture** in `domains/auth`: `api` (Dubbo facade) -> `infrastructure` (Spring/MyBatis/Redis) -> `application` (app services) -> `domain` (pure model).
+- Database connections must use environment/domain JDBC variables with explicit schema selection (for example `POSTGRES_DOMAIN_AUTH_JDBC_URL` with `currentSchema=auth`); do not add database-level fallback URLs back into application config.
 - `commons/utils` shades `cn.hutool:hutool-core` → `com.drizzlepal.shaded.hutool`. Import hutool only in `com.drizzlepal.commons.utils`; blocked elsewhere by `settings/import-control.xml`.
 - `commons/test` 是测试基础设施（`TestIo`/`TestIoExtension`，main 源码），包 `com.drizzlepal.commons.test`；`settings/import-control.xml` 仅在该包放行 `org.junit`。
 - `domains/tag` and `domains/schedule` are skeletons (no deps yet).
