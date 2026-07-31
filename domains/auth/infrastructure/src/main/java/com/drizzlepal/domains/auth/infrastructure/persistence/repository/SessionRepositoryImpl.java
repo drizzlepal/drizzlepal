@@ -58,8 +58,8 @@ public class SessionRepositoryImpl implements SessionRepository {
     @Override
     public Optional<Session> findActiveById(SessionId sessionId) {
         SessionDO sessionDO = sessionMapper.selectOne(new LambdaQueryWrapper<SessionDO>()
-                .eq(s -> s.getId(), sessionId.getValue()).eq(s -> s.getStatus(), SessionStatus.ACTIVE.name())
-                .gt(s -> s.getExpiresAt(), LocalDateTime.now()));
+                .eq(SessionDO::getId, sessionId.getValue()).eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
+                .gt(SessionDO::getExpiresAt, LocalDateTime.now()));
         if (sessionDO == null) {
             return Optional.empty();
         }
@@ -69,24 +69,24 @@ public class SessionRepositoryImpl implements SessionRepository {
     @Override
     public List<Session> findActiveByUserId(UserId userId) {
         List<SessionDO> sessionDOS = sessionMapper.selectList(new LambdaQueryWrapper<SessionDO>()
-                .eq(s -> s.getUserId(), userId.getValue()).eq(s -> s.getStatus(), SessionStatus.ACTIVE.name())
-                .gt(s -> s.getExpiresAt(), LocalDateTime.now()));
+                .eq(SessionDO::getUserId, userId.getValue()).eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
+                .gt(SessionDO::getExpiresAt, LocalDateTime.now()));
         return sessionDOS.stream().map(SessionAssembler::toDomain).toList();
     }
 
     @Override
     public void revokeById(SessionId sessionId) {
-        sessionMapper.update(null, new LambdaUpdateWrapper<SessionDO>().eq(s -> s.getId(), sessionId.getValue())
-                .set(s -> s.getStatus(), SessionStatus.REVOKED.name()).set(s -> s.getRevokedAt(), LocalDateTime.now())
-                .set(s -> s.getUpdatedAt(), LocalDateTime.now()));
+        sessionMapper.update(null, new LambdaUpdateWrapper<SessionDO>().eq(SessionDO::getId, sessionId.getValue())
+                .set(SessionDO::getStatus, SessionStatus.REVOKED.name())
+                .set(SessionDO::getRevokedAt, LocalDateTime.now()).set(SessionDO::getUpdatedAt, LocalDateTime.now()));
     }
 
     @Override
     public void revokeByUserId(UserId userId) {
-        sessionMapper.update(null, new LambdaUpdateWrapper<SessionDO>().eq(s -> s.getUserId(), userId.getValue())
-                .eq(s -> s.getStatus(), SessionStatus.ACTIVE.name())
-                .set(s -> s.getStatus(), SessionStatus.REVOKED.name()).set(s -> s.getRevokedAt(), LocalDateTime.now())
-                .set(s -> s.getUpdatedAt(), LocalDateTime.now()));
+        sessionMapper.update(null, new LambdaUpdateWrapper<SessionDO>().eq(SessionDO::getUserId, userId.getValue())
+                .eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
+                .set(SessionDO::getStatus, SessionStatus.REVOKED.name())
+                .set(SessionDO::getRevokedAt, LocalDateTime.now()).set(SessionDO::getUpdatedAt, LocalDateTime.now()));
     }
 
 }

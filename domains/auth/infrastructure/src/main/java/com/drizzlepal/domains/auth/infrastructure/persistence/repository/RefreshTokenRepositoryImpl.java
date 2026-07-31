@@ -54,8 +54,8 @@ public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
     @Override
     public Optional<RefreshToken> findActiveByTokenHash(String tokenHash) {
         RefreshTokenDO refreshTokenDO = refreshTokenMapper
-                .selectOne(new LambdaQueryWrapper<RefreshTokenDO>().eq(s -> s.getTokenHash(), tokenHash)
-                        .isNull(s -> s.getRevokedAt()).gt(s -> s.getExpiresAt(), LocalDateTime.now()));
+                .selectOne(new LambdaQueryWrapper<RefreshTokenDO>().eq(RefreshTokenDO::getTokenHash, tokenHash)
+                        .isNull(RefreshTokenDO::getRevokedAt).gt(RefreshTokenDO::getExpiresAt, LocalDateTime.now()));
         if (refreshTokenDO == null) {
             return Optional.empty();
         }
@@ -64,9 +64,9 @@ public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     @Override
     public Optional<RefreshToken> findActiveBySessionId(SessionId sessionId) {
-        RefreshTokenDO refreshTokenDO = refreshTokenMapper
-                .selectOne(new LambdaQueryWrapper<RefreshTokenDO>().eq(s -> s.getSessionId(), sessionId.getValue())
-                        .isNull(s -> s.getRevokedAt()).gt(s -> s.getExpiresAt(), LocalDateTime.now()));
+        RefreshTokenDO refreshTokenDO = refreshTokenMapper.selectOne(
+                new LambdaQueryWrapper<RefreshTokenDO>().eq(RefreshTokenDO::getSessionId, sessionId.getValue())
+                        .isNull(RefreshTokenDO::getRevokedAt).gt(RefreshTokenDO::getExpiresAt, LocalDateTime.now()));
         if (refreshTokenDO == null) {
             return Optional.empty();
         }
@@ -75,14 +75,16 @@ public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     @Override
     public void revokeById(RefreshTokenId refreshTokenId) {
-        refreshTokenMapper.update(null, new LambdaUpdateWrapper<RefreshTokenDO>()
-                .eq(s -> s.getId(), refreshTokenId.getValue()).set(s -> s.getRevokedAt(), LocalDateTime.now()));
+        refreshTokenMapper.update(null,
+                new LambdaUpdateWrapper<RefreshTokenDO>().eq(RefreshTokenDO::getId, refreshTokenId.getValue())
+                        .set(RefreshTokenDO::getRevokedAt, LocalDateTime.now()));
     }
 
     @Override
     public void revokeBySessionId(SessionId sessionId) {
-        refreshTokenMapper.update(null, new LambdaUpdateWrapper<RefreshTokenDO>()
-                .eq(s -> s.getSessionId(), sessionId.getValue()).set(s -> s.getRevokedAt(), LocalDateTime.now()));
+        refreshTokenMapper.update(null,
+                new LambdaUpdateWrapper<RefreshTokenDO>().eq(RefreshTokenDO::getSessionId, sessionId.getValue())
+                        .set(RefreshTokenDO::getRevokedAt, LocalDateTime.now()));
     }
 
 }

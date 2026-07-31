@@ -1,0 +1,192 @@
+package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+import com.drizzlepal.domains.auth.application.model.Session;
+import com.drizzlepal.domains.auth.application.model.SessionId;
+import com.drizzlepal.domains.auth.application.model.SessionStatus;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+
+@SpringBootTest(classes = RedisSessionRepositoryImplIntegrationTest.TestConfig.class,
+        properties = { "drizzlepal.auth.tokenStore.provider=REDIS" })
+@Testcontainers(disabledWithoutDocker = true)
+class RedisSessionRepositoryImplIntegrationTest {
+
+    @SpringBootConfiguration
+    @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
+            org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
+            org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,
+            org.apache.dubbo.spring.boot.autoconfigure.DubboTripleAutoConfiguration.class, })
+    @ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure",
+            excludeFilters = @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.REGEX,
+                    pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.controller\\..*"))
+    static class TestConfig { }
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
+            .withUsername("test").withPassword("test");
+
+    @Container
+    static GenericContainer<?> redis = new GenericContainer<>("redis:7").withExposedPorts(6379);
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+        registry.add("spring.data.redis.host", redis::getHost);
+        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
+        registry.add("liquibase.enabled", () -> "true");
+        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/db.changelog-master.xml");
+    }
+
+    @Autowired
+    private RedisSessionRepositoryImpl repository;
+
+    private UserId userId;
+    private SessionId sessionId;
+    private Session session;
+
+    @BeforeEach
+    void setUp() {
+        userId = new UserId("test-user-" + System.nanoTime());
+        sessionId = new SessionId("test-session-" + System.nanoTime());
+        LocalDateTime now = LocalDateTime.now();
+        session = new Session(sessionId, userId, "WEB", null, "127.0.0.1", "test-agent", SessionStatus.ACTIVE, now, now,
+                now.plusDays(30), null);
+    }
+
+    @Test
+    void saveAndFindById_shouldReturnSavedSession() {
+        repository.save(session);
+
+        Optional<Session> found = repository.findById(sessionId);
+
+        assertTrue(found.isPresent());
+        assertEquals(sessionId.getValue(), found.get().getId().getValue());
+        assertEquals(userId.getValue(), found.get().getUserId().getValue());
+        assertEquals(SessionStatus.ACTIVE, found.get().getStatus());
+        assertEquals("WEB", found.get().getDeviceType());
+        assertEquals("127.0.0.1", found.get().getClientIp());
+    }
+
+    @Test
+    void findById_shouldReturnEmptyWhenNotFound() {
+        Optional<Session> found = repository.findById(new SessionId("non-existent-id"));
+
+        assertTrue(found.isEmpty());
+    }
+
+    @Test
+    void findActiveById_shouldReturnActiveSession() {
+        repository.save(session);
+
+        Optional<Session> active = repository.findActiveById(sessionId);
+
+        assertTrue(active.isPresent());
+        assertEquals(sessionId.getValue(), active.get().getId().getValue());
+    }
+
+    @Test
+    void findActiveById_shouldReturnEmptyForRevokedSession() {
+        repository.save(session);
+        repository.revokeById(sessionId);
+
+        Optional<Session> active = repository.findActiveById(sessionId);
+
+        assertTrue(active.isEmpty());
+    }
+
+    @Test
+    void findActiveById_shouldReturnEmptyForExpiredSession() {
+        LocalDateTime past = LocalDateTime.now().minusDays(1);
+        Session expired = new Session(sessionId, userId, "WEB", null, "127.0.0.1", "test-agent", SessionStatus.ACTIVE,
+                past, past, past, null);
+        repository.save(expired);
+
+        Optional<Session> active = repository.findActiveById(sessionId);
+
+        assertTrue(active.isEmpty());
+    }
+
+    @Test
+    void revokeById_shouldMarkSessionRevoked() {
+        repository.save(session);
+        repository.revokeById(sessionId);
+
+        Optional<Session> found = repository.findById(sessionId);
+
+        assertTrue(found.isPresent());
+        assertNotNull(found.get().getRevokedAt());
+    }
+
+    @Test
+    void findActiveByUserId_shouldReturnUserSessions() {
+        repository.save(session);
+        SessionId sessionId2 = new SessionId("test-session-" + System.nanoTime());
+        Session session2 = new Session(sessionId2, userId, "MOBILE", null, "10.0.0.1", "mobile-agent",
+                SessionStatus.ACTIVE, LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(30), null);
+        repository.save(session2);
+
+        List<Session> sessions = repository.findActiveByUserId(userId);
+
+        assertEquals(2, sessions.size());
+    }
+
+    @Test
+    void findActiveByUserId_shouldExcludeRevokedSessions() {
+        repository.save(session);
+        repository.revokeById(sessionId);
+
+        List<Session> sessions = repository.findActiveByUserId(userId);
+
+        assertTrue(sessions.isEmpty());
+    }
+
+    @Test
+    void revokeByUserId_shouldRevokeAllUserSessions() {
+        repository.save(session);
+        SessionId sessionId2 = new SessionId("test-session-" + System.nanoTime());
+        Session session2 = new Session(sessionId2, userId, "MOBILE", null, "10.0.0.1", "mobile-agent",
+                SessionStatus.ACTIVE, LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(30), null);
+        repository.save(session2);
+
+        repository.revokeByUserId(userId);
+
+        assertTrue(repository.findActiveByUserId(userId).isEmpty());
+    }
+
+    @Test
+    void save_shouldUpdateExistingSession() {
+        repository.save(session);
+        Session updated = new Session(sessionId, userId, "UPDATED_DEVICE", null, "192.168.1.1", "updated-agent",
+                SessionStatus.ACTIVE, session.getIssuedAt(), LocalDateTime.now(), LocalDateTime.now().plusDays(30),
+                null);
+        repository.save(updated);
+
+        Optional<Session> found = repository.findById(sessionId);
+
+        assertTrue(found.isPresent());
+        assertEquals("UPDATED_DEVICE", found.get().getDeviceType());
+        assertEquals("192.168.1.1", found.get().getClientIp());
+    }
+
+}

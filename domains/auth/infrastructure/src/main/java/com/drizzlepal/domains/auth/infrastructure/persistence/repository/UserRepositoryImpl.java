@@ -81,8 +81,8 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public boolean existsByUsername(String username) {
-        return userMapper.selectCount(new LambdaQueryWrapper<UserDO>().eq(s -> s.getUsername(), username)
-                .eq(s -> s.getDeleted(), Boolean.FALSE)) > 0;
+        return userMapper.selectCount(new LambdaQueryWrapper<UserDO>().eq(UserDO::getUsername, username)
+                .eq(UserDO::getDeleted, Boolean.FALSE)) > 0;
     }
 
     @Override

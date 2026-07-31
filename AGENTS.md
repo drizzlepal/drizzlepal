@@ -2,7 +2,7 @@
 
 ## Build
 
-Use `mvnd` (Maven Daemon), not `mvn`. Always pass `-s settings/settings.xml` and skip tests during compile:
+Use `mvnd` (Maven Daemon), not `mvn`. Always pass `-s settings/settings.xml`.
 
 ```bash
 JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
@@ -11,47 +11,63 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
   '-Dmaven.test.skip=true' clean compile
 ```
 
-For faster iteration on a single module, use its own `pom.xml` path (e.g. `-f commons/utils/pom.xml`).
+For a single module, target its own `pom.xml` (e.g. `-f commons/utils/pom.xml`).
 
-**Module dependency order**: `commons/utils` -> `commons/jdbc` -> `commons` -> root. Always build dependencies before dependents.
+**Dependency order** (build dependents after deps): `commons/utils` - `commons/jdbc` — then any `domains/*` submodule — then `bootstrap`.
 
 ## Java version trap
 
-The root and `commons/jdbc` target **Java 17**. The `commons/utils` module targets **Java 8** (`maven.compiler.source/target=8`). Do not use Java 11+ APIs in `commons/utils`.
+`mise where java` returns `26.0.1`. The project uses **Java 17** everywhere except `commons/utils` which targets **Java 8**. Always hardcode:
 
-## Versioning
+```bash
+JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12
+```
 
-Uses `${revision}` property with `flatten-maven-plugin` for CI-friendly versions. Do not hardcode versions in module POMs; always reference `${revision}`.
+Using Java 26 breaks MyBatis-Plus lambda serialization (`OgnlException` on `s -> s.getXxx()`).
 
-## Shading
+## Testing
 
-`commons/utils` shades `cn.hutool:hutool-core` and relocates it to `com.drizzlepal.shaded.hutool`. Import `cn.hutool` only inside `com.drizzlepal.commons.utils`. All other packages must use the relocated path or avoid hutool entirely (enforced by `settings/import-control.xml`).
+All tests are in `domains/auth/infrastructure`. Run them with:
 
-## Checkstyle (runs at compile phase, fails the build)
+```bash
+JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
+/home/songyu/data/mise/installs/mvnd/1.0.6/maven-mvnd-1.0.6-linux-amd64/bin/mvnd \
+  -e -s settings/settings.xml \
+  -f domains/auth/infrastructure/pom.xml \
+  '-Dapi.version=1.44' \
+  '-Dtest=<TestClassName>' \
+  '-DfailIfNoTests=false' \
+  clean test
+```
 
-Config: `settings/checkstyle.xml`
+- `-Dapi.version=1.44` fixes Docker API incompatibility (Testcontainers 1.20.4 shades docker-java 3.4.0 which defaults to API 1.32; Docker 29.5.2 requires ≥1.40). Also persisted in `~/.testcontainers.properties`.
+- Integration tests (8 classes, ~53 tests) use Testcontainers (PostgreSQL + Redis). **Run one at a time** — container ports conflict in parallel:
+  `UserRepositoryImplIntegrationTest`, `UserQueryImplIntegrationTest`, `RedisSessionRepositoryImplIntegrationTest`, `RedisRefreshTokenRepositoryImplIntegrationTest`, `AuthApplicationServiceIntegrationTest`, `RefreshTokenRepositoryImplIntegrationTest`, `SessionRepositoryImplIntegrationTest`, `AuthQueryRepositoryImplIntegrationTest`
+- Unit tests (36 tests, no containers) can run together:
+  `AuthControllerTest,RandomRefreshTokenGeneratorTest,BcryptPasswordEncoderAdapterTest,JwtAccessTokenServiceTest,UuidIdentifierGeneratorTest,Sha256RefreshTokenHasherTest,UserAdminControllerTest,AuthTokenStoreProviderConditionTest,AuthApiServiceFacadeTest`
 
-- Max line length: 120 chars (imports, comments, package declarations ignored)
-- 4-space indentation, no tabs
-- Max method length: 80 lines
-- Max file length: 2000 lines
-- Braces required on all blocks (if/else/for/while/do)
-- Left curly on same line; right curly on same line
-- No unused imports or unused local variables
+### MyBatis-Plus lambda caveat
 
-## Formatter
+Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapper`. Java 17+ generates synthetic names (`lambda$method$n`) that serialization fails to parse. Always use method references:
 
-Eclipse formatter profile: `settings/java-formatter.xml`. Key points:
-- Continuation indent: 2 units (8 spaces)
-- `else` on same line as closing brace (no newline before `else`)
-- `catch`/`finally` on same line as closing brace
+```java
+// WRONG — OgnlException at runtime
+.eq(s -> s.getUsername(), username)
+// CORRECT
+.eq(UserDO::getUsername, username)
+```
 
-## Repository
+## Module structure
 
-All artifacts resolve through a local Nexus mirror (`localhost:28081`). If dependency resolution fails, verify Nexus is running.
+- **Hexagonal architecture** in `domains/auth`: `api` (Dubbo facade) -> `infrastructure` (Spring/MyBatis/Redis) -> `application` (app services) -> `domain` (pure model).
+- `commons/utils` shades `cn.hutool:hutool-core` → `com.drizzlepal.shaded.hutool`. Import hutool only in `com.drizzlepal.commons.utils`; blocked elsewhere by `settings/import-control.xml`.
+- `domains/tag` and `domains/schedule` are skeletons (no deps yet).
+- `bootstrap` is a placeholder; real entrypoint is `domains/auth/bootstrap/DrizzlepalDomainsAuthBootstrap`.
 
-## Code style
+## Formatting & checks
 
-- Javadoc in Chinese (this is the team convention)
-- Utility classes use static methods only, no instantiation
-- Class layout: constants first, then public methods, then private methods
+- Checkstyle (`settings/checkstyle.xml`, runs at `compile`): 120-char lines (excl. imports/comments/packages), 4-space indent, no tabs, max method 80 lines, max file 2000 lines, braces everywhere.
+- Eclipse formatter (`settings/java-formatter.xml`, runs at `process-sources`): continuation indent 8 spaces, `else`/`catch`/`finally` on same line as closing brace.
+- All artifacts resolve through local Nexus (`localhost:28081`). If deps fail, check Nexus is up.
+- Javadoc in Chinese; utility classes are static-only (no instantiation).
+- Uses `${revision}` + `flatten-maven-plugin` — never hardcode versions in module POMs.

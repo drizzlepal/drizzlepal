@@ -50,9 +50,17 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
         } else {
             refreshTokenDO.setCreatedAt(existed.getCreatedAt());
         }
+        Duration remaining = ttl(refreshTokenDO.getExpiresAt());
+        if (remaining.isZero()) {
+            stringRedisTemplate.delete(refreshTokenKey(refreshTokenDO.getId()));
+            stringRedisTemplate.delete(refreshTokenHashKey(refreshTokenDO.getTokenHash()));
+            stringRedisTemplate.opsForSet().remove(refreshTokenSessionKey(refreshTokenDO.getSessionId()),
+                    refreshTokenDO.getId());
+            return refreshToken;
+        }
         writeRefreshToken(refreshTokenDO);
         stringRedisTemplate.opsForValue().set(refreshTokenHashKey(refreshTokenDO.getTokenHash()),
-                refreshTokenDO.getId(), ttl(refreshTokenDO.getExpiresAt()));
+                refreshTokenDO.getId(), remaining);
         stringRedisTemplate.opsForSet().add(refreshTokenSessionKey(refreshTokenDO.getSessionId()),
                 refreshTokenDO.getId());
         return refreshToken;

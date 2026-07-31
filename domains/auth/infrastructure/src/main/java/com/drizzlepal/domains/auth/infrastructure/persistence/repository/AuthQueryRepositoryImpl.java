@@ -63,9 +63,9 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
 
     @Override
     public boolean existsActiveSession(SessionId sessionId) {
-        return sessionMapper.selectCount(Wrappers.lambdaQuery(SessionDO.class).eq(s -> s.getId(), sessionId.getValue())
-                .eq(s -> s.getStatus(), SessionStatus.ACTIVE.name())
-                .gt(s -> s.getExpiresAt(), LocalDateTime.now())) > 0;
+        return sessionMapper.selectCount(Wrappers.lambdaQuery(SessionDO.class)
+                .eq(SessionDO::getId, sessionId.getValue()).eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
+                .gt(SessionDO::getExpiresAt, LocalDateTime.now())) > 0;
     }
 
 }
