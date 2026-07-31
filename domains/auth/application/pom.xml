@@ -22,8 +22,9 @@
         </dependency>
         <!-- 测试 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>test</artifactId>
+            <version>${revision}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

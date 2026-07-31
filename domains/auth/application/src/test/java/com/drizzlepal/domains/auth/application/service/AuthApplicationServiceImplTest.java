@@ -41,6 +41,8 @@ import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -97,6 +99,13 @@ class AuthApplicationServiceImplTest {
 
         AuthTokenResult result = service.login(command);
 
+        TestIo.input("username", "testuser");
+        TestIo.input("rawPassword", "password");
+        TestIo.input("deviceType", "mobile");
+        TestIo.output("userId", result.getUserId());
+        TestIo.output("sessionId", result.getSessionId());
+        TestIo.output("accessToken", result.getAccessToken());
+        TestIo.output("refreshToken", result.getRefreshToken());
         assertNotNull(result);
         assertEquals("u1", result.getUserId());
         assertNotNull(result.getSessionId());
@@ -134,6 +143,9 @@ class AuthApplicationServiceImplTest {
 
         AuthTokenResult result = service.refresh(command);
 
+        TestIo.input("refreshToken", "old-raw-rt");
+        TestIo.output("accessToken", result.getAccessToken());
+        TestIo.output("refreshToken", result.getRefreshToken());
         assertNotNull(result);
         assertEquals("new-jwt", result.getAccessToken());
         assertEquals("new-raw-rt", result.getRefreshToken());
@@ -148,6 +160,8 @@ class AuthApplicationServiceImplTest {
     void logoutRevokesSessionAndRefreshTokens() {
         LogoutCommand command = new LogoutCommand("sid1");
         service.logout(command);
+        TestIo.input("sessionId", "sid1");
+        TestIo.output("revoked", true);
         verify(sessionRepository).revokeById(new SessionId("sid1"));
         verify(refreshTokenRepository).revokeBySessionId(new SessionId("sid1"));
     }
@@ -164,6 +178,9 @@ class AuthApplicationServiceImplTest {
                 LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
         when(sessionRepository.findActiveByUserId(userId)).thenReturn(java.util.List.of(session1, session2));
         service.logoutAll(command);
+        TestIo.input("userId", "u1");
+        TestIo.input("sessionCount", 2);
+        TestIo.output("revokedAll", true);
         verify(sessionRepository).findActiveByUserId(userId);
         verify(refreshTokenRepository).revokeBySessionId(sessionId1);
         verify(refreshTokenRepository).revokeBySessionId(sessionId2);
@@ -194,6 +211,13 @@ class AuthApplicationServiceImplTest {
 
         AuthenticationInfoResult result = service.getAuthenticationInfo(command);
 
+        TestIo.input("accessToken", "jwt-token");
+        TestIo.output("userId", result.getUserId());
+        TestIo.output("username", result.getUsername());
+        TestIo.output("sessionId", result.getSessionId());
+        TestIo.output("roleIds", result.getRoleIds());
+        TestIo.output("permissionIds", result.getPermissionIds());
+        TestIo.output("resourceIds", result.getResourceIds());
         assertNotNull(result);
         assertEquals("u1", result.getUserId());
         assertEquals("testuser", result.getUsername());

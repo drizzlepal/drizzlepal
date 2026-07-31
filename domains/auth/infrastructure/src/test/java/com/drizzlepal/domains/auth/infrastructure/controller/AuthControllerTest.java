@@ -19,6 +19,7 @@ import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
 import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
+import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @WebMvcTest(AuthController.class)
@@ -44,6 +45,11 @@ class AuthControllerTest {
 
         String body = objectMapper.writeValueAsString(Map.of("username", "testuser", "password", "pass123"));
 
+        TestIo.input("body", body);
+        TestIo.output("status", 200);
+        TestIo.output("userId", "user-1");
+        TestIo.output("accessToken", "access-token");
+        TestIo.output("refreshToken", "refresh-token");
         mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value("user-1"))
                 .andExpect(jsonPath("$.accessToken").value("access-token"))
@@ -58,6 +64,10 @@ class AuthControllerTest {
 
         String body = objectMapper.writeValueAsString(Map.of("refreshToken", "some-refresh-token"));
 
+        TestIo.input("body", body);
+        TestIo.output("status", 200);
+        TestIo.output("accessToken", "new-access-token");
+        TestIo.output("refreshToken", "new-refresh-token");
         mockMvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").value("new-access-token"))
                 .andExpect(jsonPath("$.refreshToken").value("new-refresh-token"));
@@ -69,6 +79,8 @@ class AuthControllerTest {
                 LocalDateTime.now().minusMinutes(5), LocalDateTime.now().plusMinutes(25));
         when(accessTokenCodec.decode(anyString())).thenReturn(payload);
 
+        TestIo.input("accessToken", "test-access-token");
+        TestIo.output("status", 204);
         mockMvc.perform(post("/api/auth/logout").header("Authorization", "Bearer test-access-token"))
                 .andExpect(status().isNoContent());
 
@@ -81,6 +93,8 @@ class AuthControllerTest {
                 LocalDateTime.now().minusMinutes(5), LocalDateTime.now().plusMinutes(25));
         when(accessTokenCodec.decode(anyString())).thenReturn(payload);
 
+        TestIo.input("accessToken", "test-access-token");
+        TestIo.output("status", 204);
         mockMvc.perform(post("/api/auth/logout-all").header("Authorization", "Bearer test-access-token"))
                 .andExpect(status().isNoContent());
 

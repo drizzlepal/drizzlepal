@@ -19,4 +19,8 @@
     <subpackage name="commons.utils">
         <allow pkg="cn.hutool" />
     </subpackage>
+
+    <subpackage name="commons.test">
+        <allow pkg="org.junit" />
+    </subpackage>
 </import-control>

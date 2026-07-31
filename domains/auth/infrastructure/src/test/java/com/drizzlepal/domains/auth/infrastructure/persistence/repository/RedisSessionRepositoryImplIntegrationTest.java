@@ -24,6 +24,7 @@ import com.drizzlepal.domains.auth.application.model.Session;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = RedisSessionRepositoryImplIntegrationTest.TestConfig.class,
         properties = { "drizzlepal.auth.tokenStore.provider=REDIS" })
@@ -80,6 +81,12 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         Optional<Session> found = repository.findById(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("isPresent", found.isPresent());
+        TestIo.output("userId", found.map(s -> s.getUserId().getValue()).orElse(null));
+        TestIo.output("status", found.map(Session::getStatus).orElse(null));
+        TestIo.output("deviceType", found.map(Session::getDeviceType).orElse(null));
+        TestIo.output("clientIp", found.map(Session::getClientIp).orElse(null));
         assertTrue(found.isPresent());
         assertEquals(sessionId.getValue(), found.get().getId().getValue());
         assertEquals(userId.getValue(), found.get().getUserId().getValue());
@@ -92,6 +99,8 @@ class RedisSessionRepositoryImplIntegrationTest {
     void findById_shouldReturnEmptyWhenNotFound() {
         Optional<Session> found = repository.findById(new SessionId("non-existent-id"));
 
+        TestIo.input("sessionId", "non-existent-id");
+        TestIo.output("isEmpty", found.isEmpty());
         assertTrue(found.isEmpty());
     }
 
@@ -101,6 +110,9 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         Optional<Session> active = repository.findActiveById(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("isPresent", active.isPresent());
+        TestIo.output("sessionId", active.map(s -> s.getId().getValue()).orElse(null));
         assertTrue(active.isPresent());
         assertEquals(sessionId.getValue(), active.get().getId().getValue());
     }
@@ -112,6 +124,8 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         Optional<Session> active = repository.findActiveById(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("isEmpty", active.isEmpty());
         assertTrue(active.isEmpty());
     }
 
@@ -124,6 +138,8 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         Optional<Session> active = repository.findActiveById(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("isEmpty", active.isEmpty());
         assertTrue(active.isEmpty());
     }
 
@@ -134,6 +150,8 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         Optional<Session> found = repository.findById(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("revokedAt", found.map(Session::getRevokedAt).orElse(null));
         assertTrue(found.isPresent());
         assertNotNull(found.get().getRevokedAt());
     }
@@ -148,6 +166,8 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         List<Session> sessions = repository.findActiveByUserId(userId);
 
+        TestIo.input("userId", userId.getValue());
+        TestIo.output("sessionCount", sessions.size());
         assertEquals(2, sessions.size());
     }
 
@@ -158,6 +178,8 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         List<Session> sessions = repository.findActiveByUserId(userId);
 
+        TestIo.input("userId", userId.getValue());
+        TestIo.output("isEmpty", sessions.isEmpty());
         assertTrue(sessions.isEmpty());
     }
 
@@ -171,6 +193,8 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         repository.revokeByUserId(userId);
 
+        TestIo.input("userId", userId.getValue());
+        TestIo.output("isEmpty", repository.findActiveByUserId(userId).isEmpty());
         assertTrue(repository.findActiveByUserId(userId).isEmpty());
     }
 
@@ -184,6 +208,9 @@ class RedisSessionRepositoryImplIntegrationTest {
 
         Optional<Session> found = repository.findById(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("deviceType", found.map(Session::getDeviceType).orElse(null));
+        TestIo.output("clientIp", found.map(Session::getClientIp).orElse(null));
         assertTrue(found.isPresent());
         assertEquals("UPDATED_DEVICE", found.get().getDeviceType());
         assertEquals("192.168.1.1", found.get().getClientIp());

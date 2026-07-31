@@ -42,11 +42,13 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 
 ### 生成 HTML 测试报告（每个测试类一份，含输入输出）
 
-报告输出到 `domains/auth/infrastructure/doc/test-reports/<类名>.html`，每个 testcase 展示「输入 / 输出 / 状态 / 耗时」。推荐用一键脚本：
+报告输出到项目根目录 `doc/test-report/<模块路径>/<类名>.html`，每个 testcase 展示「输入 / 输出 / 状态 / 耗时」。推荐用一键脚本：
 
 ```bash
 ./scripts/test-report.sh AuthControllerTest          # 单测
 ./scripts/test-report.sh UserRepositoryImplIntegrationTest   # 集成测试（一次只传一个类）
+
+脚本会自动定位测试类所属模块；若一次传多个类，必须都在同一个模块。
 ```
 
 脚本 = `-Dtest=<类> clean test`（生成 surefire XML + test-io.json）+ `node scripts/render-test-io-report.mjs`（渲染含 I/O 的 HTML）。等价手动命令：
@@ -55,14 +57,21 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 # 1. 跑测试（clean 清掉旧 XML，保证报告只含本次类）
 mvnd ... '-Dtest=AuthControllerTest' '-DfailIfNoTests=false' clean test
 # 2. 渲染该类 HTML
-node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-reports
+node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-report
 ```
 
 **输入/输出记录机制**：
-- `TestIoExtension`（`src/test/java/com/drizzlepal/testio/`）通过 `META-INF/services/org.junit.jupiter.api.extension.Extension` + `junit-platform.properties` 自动注册（`junit.jupiter.extensions.autodetection.enabled=true`），无需 `@ExtendWith`
+- 记录器与 JUnit 扩展在 `commons/test` 模块（`com.drizzlepal.commons.test.TestIo` / `TestIoExtension`），通过 jar 内 `META-INF/services/org.junit.jupiter.api.extension.Extension` + `junit-platform.properties` 自动注册（`junit.jupiter.extensions.autodetection.enabled=true`），无需 `@ExtendWith`
 - 每个 testcase 落一行 JSON 到 `target/test-io/test-io.json`（类名、方法、参数、耗时、状态、失败信息 + inputs/outputs）
-- 测试方法内调用 `TestIo.input("key", value)` / `TestIo.output("key", value)` 记录输入输出；只加了纯单测埋点，其他类仅状态/耗时
-- 新测试想带 I/O，直接在方法里调用 `TestIo.input/output` 即可，无需注册
+- 测试方法内调用 `TestIo.input("key", value)` / `TestIo.output("key", value)` 记录输入输出
+- **必写（MUST）**：**所有测试方法都必须埋点** `TestIo.input`/`TestIo.output`——任何测试类都不允许只靠扩展自动记录状态/耗时，否则视为漏埋。埋点要求：
+  - 每个测试方法至少要有 `TestIo.input(...)` 与 `TestIo.output(...)` 各一次（构造型/纯断言用例若确无输入，则至少写 `output`，并在注释或 key 上说明）
+  - key 用简洁英文，如 `username`/`rawPassword`/`result`/`token`；value 直接用被测对象（`TestIo` 内部转字符串）
+  - 断言前把被测结果记入 `output`（如 `TestIo.output("page", page)`），这样即使断言失败报告里也能看到实际值
+  - 同一测试类多个用例复用同一 key 时使用 `@ParameterizedTest` 的 `@CsvSource`/`@MethodSource` 参数或方法内唯一变量名区分
+- 编写/修改任何测试后，必须用 `./scripts/test-report.sh <类名>` 验证报告里出现该用例的「输入 / 输出」列
+
+**测试模块依赖**：所有带测试的模块 POM 必须加 `com.drizzlepal.commons:test`（test scope），否则 `TestIo` 无法引入、扩展也不会自动注册。
 
 ## 编写测试的约定
 

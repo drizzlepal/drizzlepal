@@ -14,6 +14,7 @@ import com.drizzlepal.domains.auth.application.model.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapper;
+import com.drizzlepal.commons.test.TestIo;
 
 class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -42,6 +43,9 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         sessionRepository.save(session);
 
         Session found = sessionRepository.findById(new SessionId("session-1")).orElseThrow();
+        TestIo.input("sessionId", "session-1");
+        TestIo.output("userId", found.getUserId().getValue());
+        TestIo.output("status", found.getStatus());
         assertEquals("user-1", found.getUserId().getValue());
         assertEquals(SessionStatus.ACTIVE, found.getStatus());
     }
@@ -53,6 +57,8 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         sessionRepository.save(session);
 
         Session found = sessionRepository.findActiveById(new SessionId("session-active-1")).orElseThrow();
+        TestIo.input("sessionId", "session-active-1");
+        TestIo.output("userId", found.getUserId().getValue());
         assertEquals("user-2", found.getUserId().getValue());
     }
 
@@ -62,6 +68,8 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 LocalDateTime.now().plusDays(30), LocalDateTime.now());
         sessionRepository.save(session);
 
+        TestIo.input("sessionId", "session-revoked");
+        TestIo.output("isEmpty", sessionRepository.findActiveById(new SessionId("session-revoked")).isEmpty());
         assertTrue(sessionRepository.findActiveById(new SessionId("session-revoked")).isEmpty());
     }
 
@@ -76,6 +84,8 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 LocalDateTime.now()));
 
         var sessions = sessionRepository.findActiveByUserId(new UserId(userId));
+        TestIo.input("userId", userId);
+        TestIo.output("sessionCount", sessions.size());
         assertEquals(2, sessions.size());
     }
 
@@ -87,6 +97,8 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         sessionRepository.revokeById(new SessionId("session-to-revoke"));
 
+        TestIo.input("sessionId", "session-to-revoke");
+        TestIo.output("isEmpty", sessionRepository.findActiveById(new SessionId("session-to-revoke")).isEmpty());
         assertTrue(sessionRepository.findActiveById(new SessionId("session-to-revoke")).isEmpty());
     }
 
@@ -100,6 +112,8 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         sessionRepository.revokeByUserId(new UserId(userId));
 
+        TestIo.input("userId", userId);
+        TestIo.output("isEmpty", sessionRepository.findActiveByUserId(new UserId(userId)).isEmpty());
         assertTrue(sessionRepository.findActiveByUserId(new UserId(userId)).isEmpty());
     }
 

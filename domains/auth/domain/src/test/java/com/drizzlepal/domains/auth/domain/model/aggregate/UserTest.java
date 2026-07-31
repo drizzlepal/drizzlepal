@@ -11,6 +11,8 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -34,6 +36,13 @@ class UserTest {
 
     @Test
     void shouldReturnCorrectGetters() {
+        TestIo.input("username", "testuser");
+        TestIo.output("id", user.getId().getValue());
+        TestIo.output("username", user.getUsername());
+        TestIo.output("email", user.getEmail());
+        TestIo.output("mobile", user.getMobile());
+        TestIo.output("roleCount", user.getRoleIds().size());
+        TestIo.output("status", user.getStatus());
         assertEquals(new UserId("user-1"), user.getId());
         assertEquals("testuser", user.getUsername());
         assertEquals(password, user.getPassword());
@@ -46,12 +55,16 @@ class UserTest {
     @Test
     void shouldVerifyCorrectPassword() {
         when(encoder.matches("correct-password", "encoded-password")).thenReturn(true);
+        TestIo.input("rawPassword", "correct-password");
+        TestIo.output("verified", user.verifyPassword("correct-password", encoder));
         assertTrue(user.verifyPassword("correct-password", encoder));
     }
 
     @Test
     void shouldRejectIncorrectPassword() {
         when(encoder.matches("wrong-password", "encoded-password")).thenReturn(false);
+        TestIo.input("rawPassword", "wrong-password");
+        TestIo.output("verified", user.verifyPassword("wrong-password", encoder));
         assertFalse(user.verifyPassword("wrong-password", encoder));
     }
 
@@ -60,6 +73,9 @@ class UserTest {
         when(encoder.matches("old-password", "encoded-password")).thenReturn(true);
         when(encoder.encode("new-password")).thenReturn("encoded-new-password");
         user.changePassword("old-password", "new-password", encoder);
+        TestIo.input("oldPassword", "old-password");
+        TestIo.input("newPassword", "new-password");
+        TestIo.output("encoded", user.getPassword().getValue());
         assertEquals("encoded-new-password", user.getPassword().getValue());
         verify(encoder).matches("old-password", "encoded-password");
         verify(encoder).encode("new-password");
@@ -70,6 +86,9 @@ class UserTest {
         when(encoder.matches("wrong-old", "encoded-password")).thenReturn(false);
         InvalidPasswordException ex = assertThrows(InvalidPasswordException.class,
                 () -> user.changePassword("wrong-old", "new-password", encoder));
+        TestIo.input("oldPassword", "wrong-old");
+        TestIo.output("errorCode", ex.getErrorCode());
+        TestIo.output("message", ex.getMessage());
         assertEquals("原密码不正确", ex.getMessage());
     }
 

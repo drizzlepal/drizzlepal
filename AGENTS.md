@@ -42,11 +42,13 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 
 ### HTML test reports (one per test class)
 
-**每个测试类一份独立报告**，输出到 `doc/test-reports/<类名>.html`。推荐用一键脚本：
+**每个测试类一份独立报告**，输出到项目根目录 `doc/test-report/<模块路径>/<类名>.html`。推荐用一键脚本：
 
 ```bash
 ./scripts/test-report.sh AuthControllerTest          # 单测
 ./scripts/test-report.sh UserRepositoryImplIntegrationTest   # 集成测试（一次只传一个类）
+
+脚本会自动定位测试类所属模块；若一次传多个类，必须都在同一个模块。
 ```
 
 脚本 = `-Dtest=<类> clean test`（生成 surefire XML + test-io.json）+ `node scripts/render-test-io-report.mjs`（渲染含 I/O 的 HTML）。等价手动命令：
@@ -55,12 +57,12 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 # 1. 跑测试（clean 清掉旧 XML，保证报告只含本次类）
 mvnd ... '-Dtest=AuthControllerTest' '-DfailIfNoTests=false' clean test
 # 2. 渲染该类 HTML（读 target/surefire-reports/*.xml + target/test-io/test-io.json）
-node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-reports
+node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-report
 ```
 
 **输入/输出记录机制**：
-- `TestIoExtension`（`src/test/java/com/drizzlepal/testio/`）通过 `META-INF/services/org.junit.jupiter.api.extension.Extension` + `junit-platform.properties` 的 `junit.jupiter.extensions.autodetection.enabled=true` 全量自动注册，每个 testcase 落一行 JSON 到 `target/test-io/test-io.json`（类名、方法、参数、耗时、状态、失败信息 + inputs/outputs）
-- 测试方法内调用 `TestIo.input("key", value)` / `TestIo.output("key", value)` 记录明细；纯单测（JWT/BCrypt/SHA256/UUID/随机 token）已埋点，其他类仅记录状态/耗时
+- 记录器与 JUnit 扩展在 `commons/test` 模块（`com.drizzlepal.commons.test.TestIo` / `TestIoExtension`），通过 jar 内 `META-INF/services/org.junit.jupiter.api.extension.Extension` + `junit-platform.properties` 的 `junit.jupiter.extensions.autodetection.enabled=true` 全量自动注册，每个 testcase 落一行 JSON 到 `target/test-io/test-io.json`（类名、方法、参数、耗时、状态、失败信息 + inputs/outputs）；使用方只需在 POM 加 `com.drizzlepal.commons:test`（test scope）
+- **必写（MUST）**：所有测试方法都必须埋点 `TestIo.input(...)` / `TestIo.output(...)`——每个测试方法至少 input 与 output 各一次（纯断言/构造型用例确无输入时至少写 output 并在注释或 key 上说明）；key 用简洁英文，断言前把被测结果记入 `output`。全部 41 个测试类已埋点（`commons/utils` 4 + 根 `bootstrap` 1 + `domains/auth/{domain,application,bootstrap}` 19 + infrastructure 17）
 - 渲染器自包含 HTML（无外部 css/images），surefire-report 插件已不再使用
 
 - `-Dapi.version=1.44` fixes Docker API incompatibility (Testcontainers 1.20.4 shades docker-java 3.4.0 which defaults to API 1.32; Docker 29.5.2 requires ≥1.40). Also persisted in `~/.testcontainers.properties`.
@@ -84,6 +86,7 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 
 - **Hexagonal architecture** in `domains/auth`: `api` (Dubbo facade) -> `infrastructure` (Spring/MyBatis/Redis) -> `application` (app services) -> `domain` (pure model).
 - `commons/utils` shades `cn.hutool:hutool-core` → `com.drizzlepal.shaded.hutool`. Import hutool only in `com.drizzlepal.commons.utils`; blocked elsewhere by `settings/import-control.xml`.
+- `commons/test` 是测试基础设施（`TestIo`/`TestIoExtension`，main 源码），包 `com.drizzlepal.commons.test`；`settings/import-control.xml` 仅在该包放行 `org.junit`。
 - `domains/tag` and `domains/schedule` are skeletons (no deps yet).
 - `bootstrap` is a placeholder; real entrypoint is `domains/auth/bootstrap/DrizzlepalDomainsAuthBootstrap`.
 

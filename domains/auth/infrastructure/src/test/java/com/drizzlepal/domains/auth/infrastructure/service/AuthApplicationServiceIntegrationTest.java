@@ -30,6 +30,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.infrastructure.TestAuthInfrastructureApplication;
+import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = TestAuthInfrastructureApplication.class)
 @Testcontainers(disabledWithoutDocker = true)
@@ -80,6 +81,14 @@ class AuthApplicationServiceIntegrationTest {
 
         AuthTokenResult result = authApplicationService.login(command);
 
+        TestIo.input("username", username);
+        TestIo.input("rawPassword", rawPassword);
+        TestIo.output("userId", result.getUserId());
+        TestIo.output("sessionId", result.getSessionId());
+        TestIo.output("hasAccessToken", result.getAccessToken() != null);
+        TestIo.output("hasRefreshToken", result.getRefreshToken() != null);
+        TestIo.output("accessTokenExpiresAt", result.getAccessTokenExpiresAt());
+        TestIo.output("refreshTokenExpiresAt", result.getRefreshTokenExpiresAt());
         assertNotNull(result);
         assertEquals(testUser.getId().getValue(), result.getUserId());
         assertNotNull(result.getSessionId());
@@ -98,6 +107,12 @@ class AuthApplicationServiceIntegrationTest {
         AuthTokenResult result = authApplicationService.login(command);
 
         AccessTokenPayload payload = accessTokenCodec.decode(result.getAccessToken());
+        TestIo.input("username", username);
+        TestIo.output("payloadUserId", payload.getUserId());
+        TestIo.output("payloadSessionId", payload.getSessionId());
+        TestIo.output("payloadUsername", payload.getUsername());
+        TestIo.output("issuedAt", payload.getIssuedAt());
+        TestIo.output("expiresAt", payload.getExpiresAt());
         assertEquals(testUser.getId().getValue(), payload.getUserId());
         assertEquals(result.getSessionId(), payload.getSessionId());
         assertEquals(username, payload.getUsername());
@@ -109,6 +124,9 @@ class AuthApplicationServiceIntegrationTest {
     void login_shouldFailWithIncorrectPassword() {
         LoginCommand command = new LoginCommand(username, "WrongPass!", "WEB", null, "127.0.0.1", "test-agent");
 
+        TestIo.input("username", username);
+        TestIo.input("rawPassword", "WrongPass!");
+        TestIo.output("exception", RuntimeException.class.getSimpleName());
         assertThrows(RuntimeException.class, () -> authApplicationService.login(command));
     }
 
@@ -121,6 +139,12 @@ class AuthApplicationServiceIntegrationTest {
         RefreshAccessTokenCommand refreshCommand = new RefreshAccessTokenCommand(loginResult.getRefreshToken());
         AuthTokenResult refreshResult = authApplicationService.refresh(refreshCommand);
 
+        TestIo.input("refreshToken", loginResult.getRefreshToken());
+        TestIo.output("userId", refreshResult.getUserId());
+        TestIo.output("hasAccessToken", refreshResult.getAccessToken() != null);
+        TestIo.output("hasRefreshToken", refreshResult.getRefreshToken() != null);
+        TestIo.output("accessTokenRotated", !loginResult.getAccessToken().equals(refreshResult.getAccessToken()));
+        TestIo.output("refreshTokenRotated", !loginResult.getRefreshToken().equals(refreshResult.getRefreshToken()));
         assertNotNull(refreshResult);
         assertEquals(testUser.getId().getValue(), refreshResult.getUserId());
         assertNotNull(refreshResult.getAccessToken());
@@ -138,6 +162,9 @@ class AuthApplicationServiceIntegrationTest {
         authApplicationService.logout(logoutCommand);
 
         RefreshAccessTokenCommand refreshCommand = new RefreshAccessTokenCommand(loginResult.getRefreshToken());
+        TestIo.input("sessionId", loginResult.getSessionId());
+        TestIo.input("refreshToken", loginResult.getRefreshToken());
+        TestIo.output("exception", InvalidRefreshTokenException.class.getSimpleName());
         assertThrows(InvalidRefreshTokenException.class, () -> authApplicationService.refresh(refreshCommand));
     }
 
@@ -151,6 +178,12 @@ class AuthApplicationServiceIntegrationTest {
 
         AuthTokenResult secondLogin = authApplicationService.login(loginCommand);
 
+        TestIo.input("username", username);
+        TestIo.output("firstSessionId", firstLogin.getSessionId());
+        TestIo.output("secondSessionId", secondLogin.getSessionId());
+        TestIo.output("sessionRotated", !firstLogin.getSessionId().equals(secondLogin.getSessionId()));
+        TestIo.output("accessTokenRotated", !firstLogin.getAccessToken().equals(secondLogin.getAccessToken()));
+        TestIo.output("refreshTokenRotated", !firstLogin.getRefreshToken().equals(secondLogin.getRefreshToken()));
         assertNotNull(secondLogin);
         assertNotEquals(firstLogin.getSessionId(), secondLogin.getSessionId());
         assertNotEquals(firstLogin.getAccessToken(), secondLogin.getAccessToken());

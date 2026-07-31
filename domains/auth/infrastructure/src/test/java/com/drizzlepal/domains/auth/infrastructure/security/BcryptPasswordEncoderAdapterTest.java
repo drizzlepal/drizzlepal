@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import com.drizzlepal.testio.TestIo;
+import com.drizzlepal.commons.test.TestIo;
 
 class BcryptPasswordEncoderAdapterTest {
 

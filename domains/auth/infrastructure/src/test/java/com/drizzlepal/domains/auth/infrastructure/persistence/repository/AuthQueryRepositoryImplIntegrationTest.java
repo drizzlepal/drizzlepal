@@ -29,6 +29,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RoleMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
+import com.drizzlepal.commons.test.TestIo;
 
 class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -96,6 +97,9 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         Set<PermissionId> permissionIds = authQueryRepository.findPermissionIdsByUserId(new UserId("rbac-user-1"));
 
+        TestIo.input("userId", "rbac-user-1");
+        TestIo.output("permissionCount", permissionIds.size());
+        TestIo.output("hasPerm1", permissionIds.contains(new PermissionId("rbac-perm-1")));
         assertEquals(1, permissionIds.size());
         assertTrue(permissionIds.contains(new PermissionId("rbac-perm-1")));
     }
@@ -114,6 +118,10 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         Set<ResourceId> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserId("rbac-user-1"));
 
+        TestIo.input("userId", "rbac-user-1");
+        TestIo.output("resourceCount", resourceIds.size());
+        TestIo.output("hasRes1", resourceIds.contains(new ResourceId("rbac-res-1")));
+        TestIo.output("hasRes2", resourceIds.contains(new ResourceId("rbac-res-2")));
         assertEquals(2, resourceIds.size());
         assertTrue(resourceIds.contains(new ResourceId("rbac-res-1")));
         assertTrue(resourceIds.contains(new ResourceId("rbac-res-2")));
@@ -127,6 +135,8 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         Set<PermissionId> permissionIds = authQueryRepository.findPermissionIdsByUserId(new UserId("rbac-user-1"));
 
+        TestIo.input("userId", "rbac-user-1");
+        TestIo.output("isEmpty", permissionIds.isEmpty());
         assertTrue(permissionIds.isEmpty());
     }
 
@@ -142,6 +152,8 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         Set<ResourceId> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserId("rbac-user-1"));
 
+        TestIo.input("userId", "rbac-user-1");
+        TestIo.output("isEmpty", resourceIds.isEmpty());
         assertTrue(resourceIds.isEmpty());
     }
 

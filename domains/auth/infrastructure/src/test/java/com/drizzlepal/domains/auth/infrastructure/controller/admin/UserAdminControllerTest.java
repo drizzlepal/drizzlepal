@@ -20,6 +20,7 @@ import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
 import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @WebMvcTest(UserAdminController.class)
@@ -44,6 +45,10 @@ class UserAdminControllerTest {
                 .writeValueAsString(Map.of("id", "user-1", "username", "testuser", "password", "pass123", "email",
                         "test@example.com", "mobile", "13800138000", "status", "ACTIVE", "roleIds", List.of("role-1")));
 
+        TestIo.input("body", body);
+        TestIo.output("status", 200);
+        TestIo.output("id", "user-1");
+        TestIo.output("username", "testuser");
         mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("user-1"))
                 .andExpect(jsonPath("$.username").value("testuser"));
@@ -58,6 +63,10 @@ class UserAdminControllerTest {
         String body = objectMapper.writeValueAsString(Map.of("email", "updated@example.com", "mobile", "13800138000",
                 "status", "ACTIVE", "roleIds", List.of("role-1")));
 
+        TestIo.input("userId", "user-1");
+        TestIo.input("body", body);
+        TestIo.output("status", 200);
+        TestIo.output("email", "updated@example.com");
         mockMvc.perform(put("/api/admin/users/user-1").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("updated@example.com"));
     }
@@ -68,6 +77,10 @@ class UserAdminControllerTest {
                 Set.of("role-1"));
         when(userAdminService.findById("user-1")).thenReturn(result);
 
+        TestIo.input("userId", "user-1");
+        TestIo.output("status", 200);
+        TestIo.output("id", "user-1");
+        TestIo.output("username", "testuser");
         mockMvc.perform(get("/api/admin/users/user-1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("user-1")).andExpect(jsonPath("$.username").value("testuser"));
     }
@@ -79,6 +92,11 @@ class UserAdminControllerTest {
         DomainApplicationPage<UserResult> page = new DomainApplicationPage<>(List.of(userResult), 1L, 1, 20);
         when(userAdminService.page(any(Pageable.class), any())).thenReturn(page);
 
+        TestIo.input("page", 1);
+        TestIo.input("size", 20);
+        TestIo.output("status", 200);
+        TestIo.output("total", 1);
+        TestIo.output("firstRecordId", "user-1");
         mockMvc.perform(get("/api/admin/users").param("page", "1").param("size", "20")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.records[0].id").value("user-1"));
     }
@@ -87,6 +105,8 @@ class UserAdminControllerTest {
     void delete_shouldReturn204() throws Exception {
         doNothing().when(userAdminService).delete("user-1");
 
+        TestIo.input("userId", "user-1");
+        TestIo.output("status", 204);
         mockMvc.perform(delete("/api/admin/users/user-1")).andExpect(status().isNoContent());
 
         verify(userAdminService).delete("user-1");

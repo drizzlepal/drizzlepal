@@ -17,6 +17,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshTokenMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapper;
+import com.drizzlepal.commons.test.TestIo;
 
 class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -54,6 +55,9 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
         refreshTokenRepository.save(rt);
 
         RefreshToken found = refreshTokenRepository.findById(new RefreshTokenId("rt-1")).orElseThrow();
+        TestIo.input("refreshTokenId", "rt-1");
+        TestIo.output("tokenHash", found.getTokenHash());
+        TestIo.output("sessionId", found.getSessionId().getValue());
         assertEquals("hash-abc-123", found.getTokenHash());
         assertEquals("rt-session-1", found.getSessionId().getValue());
     }
@@ -66,6 +70,8 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
         refreshTokenRepository.save(rt);
 
         RefreshToken found = refreshTokenRepository.findActiveByTokenHash("hash-find-by-token-hash").orElseThrow();
+        TestIo.input("tokenHash", "hash-find-by-token-hash");
+        TestIo.output("refreshTokenId", found.getId().getValue());
         assertEquals("rt-2", found.getId().getValue());
     }
 
@@ -76,6 +82,8 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
                 "hash-revoked-token", LocalDateTime.now().plusDays(30), null, LocalDateTime.now());
         refreshTokenRepository.save(rt);
 
+        TestIo.input("tokenHash", "hash-revoked-token");
+        TestIo.output("isEmpty", refreshTokenRepository.findActiveByTokenHash("hash-revoked-token").isEmpty());
         assertTrue(refreshTokenRepository.findActiveByTokenHash("hash-revoked-token").isEmpty());
     }
 
@@ -87,6 +95,8 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
         refreshTokenRepository.save(rt);
 
         RefreshToken found = refreshTokenRepository.findActiveBySessionId(new SessionId("rt-session-3")).orElseThrow();
+        TestIo.input("sessionId", "rt-session-3");
+        TestIo.output("refreshTokenId", found.getId().getValue());
         assertEquals("rt-3", found.getId().getValue());
     }
 
@@ -100,6 +110,8 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
 
         refreshTokenRepository.revokeById(new RefreshTokenId("rt-revoke-by-id"));
 
+        TestIo.input("refreshTokenId", "rt-revoke-by-id");
+        TestIo.output("isEmpty", refreshTokenRepository.findActiveByTokenHash("hash-revoke-by-id").isEmpty());
         assertTrue(refreshTokenRepository.findActiveByTokenHash("hash-revoke-by-id").isEmpty());
     }
 
@@ -113,6 +125,9 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
 
         refreshTokenRepository.revokeBySessionId(new SessionId("rt-session-bulk"));
 
+        TestIo.input("sessionId", "rt-session-bulk");
+        TestIo.output("bulk1Empty", refreshTokenRepository.findActiveByTokenHash("hash-bulk-1").isEmpty());
+        TestIo.output("bulk2Empty", refreshTokenRepository.findActiveByTokenHash("hash-bulk-2").isEmpty());
         assertTrue(refreshTokenRepository.findActiveByTokenHash("hash-bulk-1").isEmpty());
         assertTrue(refreshTokenRepository.findActiveByTokenHash("hash-bulk-2").isEmpty());
     }

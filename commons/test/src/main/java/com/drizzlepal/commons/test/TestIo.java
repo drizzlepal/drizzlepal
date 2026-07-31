@@ -1,4 +1,4 @@
-package com.drizzlepal.testio;
+package com.drizzlepal.commons.test;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

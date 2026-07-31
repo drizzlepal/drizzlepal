@@ -1,4 +1,4 @@
-package com.drizzlepal.testio;
+package com.drizzlepal.commons.test;
 
 import java.io.IOException;
 import java.lang.reflect.Method;

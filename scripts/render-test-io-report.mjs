@@ -4,13 +4,13 @@
  *
  * 用法:
  *   node scripts/render-test-io-report.mjs [模块目录] [报告目录]
- *   默认: node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-reports
+ *   默认: node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-report
  *
  * 数据源:
  *   <模块>/target/surefire-reports/TEST-*.xml    —— 测试类汇总 + 每个 testcase 的状态/耗时/失败信息
  *   <模块>/target/test-io/test-io.json           —— TestIoExtension 记录的输入输出（JSON Lines，可缺失）
  *
- * 输出: <报告目录>/<简单类名>.html（自包含 HTML，无外部资源依赖）
+ * 输出: <项目根>/doc/test-report/<模块路径>/<简单类名>.html（自包含 HTML，无外部资源依赖）
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -18,7 +18,9 @@ import { fileURLToPath } from "node:url";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const moduleDir = path.resolve(rootDir, process.argv[2] || "domains/auth/infrastructure");
-const reportDir = path.resolve(moduleDir, process.argv[3] || "doc/test-reports");
+const reportBaseDir = path.resolve(rootDir, process.argv[3] || "doc/test-report");
+const moduleRelativePath = path.relative(rootDir, moduleDir);
+const reportDir = path.join(reportBaseDir, moduleRelativePath);
 
 const xmlDir = path.join(moduleDir, "target", "surefire-reports");
 const ioFile = path.join(moduleDir, "target", "test-io", "test-io.json");

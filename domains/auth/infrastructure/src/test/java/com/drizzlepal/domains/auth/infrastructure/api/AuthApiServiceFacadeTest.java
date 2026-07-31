@@ -16,6 +16,7 @@ import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.commons.test.TestIo;
 
 @ExtendWith(MockitoExtension.class)
 class AuthApiServiceFacadeTest {
@@ -43,6 +44,13 @@ class AuthApiServiceFacadeTest {
 
         ApiAuthenticationInfoResult result = facade.getAuthenticationInfo(command);
 
+        TestIo.input("accessToken", accessToken);
+        TestIo.output("userId", result.getUserId());
+        TestIo.output("username", result.getUsername());
+        TestIo.output("sessionId", result.getSessionId());
+        TestIo.output("roleIds", result.getRoleIds());
+        TestIo.output("permissionIds", result.getPermissionIds());
+        TestIo.output("resourceIds", result.getResourceIds());
         assertNotNull(result);
         assertEquals("user-1", result.getUserId());
         assertEquals("testuser", result.getUsername());

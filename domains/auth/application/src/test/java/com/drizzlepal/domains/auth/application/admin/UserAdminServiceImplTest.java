@@ -22,6 +22,8 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -52,6 +54,14 @@ class UserAdminServiceImplTest {
 
         UserResult result = service.create(command);
 
+        TestIo.input("username", "testuser");
+        TestIo.input("status", "ACTIVE");
+        TestIo.output("id", result.getId());
+        TestIo.output("username", result.getUsername());
+        TestIo.output("email", result.getEmail());
+        TestIo.output("mobile", result.getMobile());
+        TestIo.output("status", result.getStatus());
+        TestIo.output("roleIds", result.getRoleIds());
         assertNotNull(result);
         assertEquals("u1", result.getId());
         assertEquals("testuser", result.getUsername());
@@ -77,6 +87,15 @@ class UserAdminServiceImplTest {
 
         UserResult result = service.update(command);
 
+        TestIo.input("userId", "u1");
+        TestIo.input("newEmail", "new@t.com");
+        TestIo.input("newMobile", "999");
+        TestIo.input("newStatus", "ACTIVE");
+        TestIo.output("id", result.getId());
+        TestIo.output("email", result.getEmail());
+        TestIo.output("mobile", result.getMobile());
+        TestIo.output("status", result.getStatus());
+        TestIo.output("roleIds", result.getRoleIds());
         assertNotNull(result);
         assertEquals("u1", result.getId());
         assertEquals("testuser", result.getUsername());
@@ -98,6 +117,9 @@ class UserAdminServiceImplTest {
 
         UserResult result = service.findById("u1");
 
+        TestIo.input("userId", "u1");
+        TestIo.output("id", result.getId());
+        TestIo.output("username", result.getUsername());
         assertNotNull(result);
         assertEquals("u1", result.getId());
         assertEquals("testuser", result.getUsername());
@@ -107,6 +129,8 @@ class UserAdminServiceImplTest {
     @Test
     void findByIdThrowsWhenUserNotFound() {
         when(userRepository.findById(any(UserId.class))).thenReturn(Optional.empty());
+        TestIo.input("userId", "nonexistent");
+        TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
         assertThrows(IllegalArgumentException.class, () -> service.findById("nonexistent"));
     }
 
@@ -123,6 +147,12 @@ class UserAdminServiceImplTest {
 
         DomainApplicationPage<UserResult> resultPage = service.page(pageable, "test");
 
+        TestIo.input("page", 1);
+        TestIo.input("size", 10);
+        TestIo.input("keyword", "test");
+        TestIo.output("total", resultPage.getTotal());
+        TestIo.output("recordCount", resultPage.getRecords().size());
+        TestIo.output("firstRecordId", resultPage.getRecords().get(0).getId());
         assertNotNull(resultPage);
         assertEquals(1L, resultPage.getTotal());
         assertEquals(1, resultPage.getRecords().size());
@@ -133,6 +163,8 @@ class UserAdminServiceImplTest {
     @Test
     void deleteById() {
         service.delete("u1");
+        TestIo.input("userId", "u1");
+        TestIo.output("deleted", true);
         verify(userRepository).deleteById(new UserId("u1"));
     }
 

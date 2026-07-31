@@ -4,6 +4,8 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class AuthTokenPolicyTest {
@@ -14,6 +16,12 @@ class AuthTokenPolicyTest {
         Duration refreshTtl = Duration.ofDays(7);
         Duration sessionTtl = Duration.ofDays(30);
         AuthTokenPolicy policy = new AuthTokenPolicy(accessTtl, refreshTtl, sessionTtl);
+        TestIo.input("accessTtl", accessTtl);
+        TestIo.input("refreshTtl", refreshTtl);
+        TestIo.input("sessionTtl", sessionTtl);
+        TestIo.output("accessTokenTtl", policy.getAccessTokenTtl());
+        TestIo.output("refreshTokenTtl", policy.getRefreshTokenTtl());
+        TestIo.output("sessionTtl", policy.getSessionTtl());
         assertEquals(accessTtl, policy.getAccessTokenTtl());
         assertEquals(refreshTtl, policy.getRefreshTokenTtl());
         assertEquals(sessionTtl, policy.getSessionTtl());

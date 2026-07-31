@@ -17,6 +17,7 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
+import com.drizzlepal.commons.test.TestIo;
 
 class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -54,6 +55,10 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         userRepository.save(user);
 
         User found = userRepository.findById(userId).orElseThrow();
+        TestIo.input("userId", "test-user-1");
+        TestIo.output("username", found.getUsername());
+        TestIo.output("email", found.getEmail());
+        TestIo.output("passwordVerified", found.verifyPassword("password", passwordEncoder));
         assertEquals("testuser1", found.getUsername());
         assertEquals("test1@example.com", found.getEmail());
         assertTrue(found.verifyPassword("password", passwordEncoder));
@@ -67,6 +72,8 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         userRepository.save(user);
 
         User found = userRepository.findByUsername("findbyusername").orElseThrow();
+        TestIo.input("username", "findbyusername");
+        TestIo.output("userId", found.getId().getValue());
         assertEquals(userId.getValue(), found.getId().getValue());
     }
 
@@ -77,11 +84,15 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 null, Set.of(), UserStatus.ACTIVE);
         userRepository.save(user);
 
+        TestIo.input("username", "existuser");
+        TestIo.output("exists", userRepository.existsByUsername("existuser"));
         assertTrue(userRepository.existsByUsername("existuser"));
     }
 
     @Test
     void existsByUsername_shouldReturnFalseForNonExisting() {
+        TestIo.input("username", "nonexistent");
+        TestIo.output("exists", userRepository.existsByUsername("nonexistent"));
         assertFalse(userRepository.existsByUsername("nonexistent"));
     }
 
@@ -92,9 +103,12 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 null, Set.of(), UserStatus.ACTIVE);
         userRepository.save(user);
 
+        TestIo.input("userId", "test-deletable");
+        TestIo.output("foundBeforeDelete", userRepository.findById(userId).isPresent());
         assertTrue(userRepository.findById(userId).isPresent());
 
         userRepository.deleteById(userId);
+        TestIo.output("foundAfterDelete", userRepository.findById(userId).isPresent());
         assertTrue(userRepository.findById(userId).isEmpty());
     }
 

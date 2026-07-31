@@ -22,6 +22,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import com.drizzlepal.domains.auth.application.model.RefreshToken;
 import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.SessionId;
+import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = RedisRefreshTokenRepositoryImplIntegrationTest.TestConfig.class,
         properties = { "drizzlepal.auth.tokenStore.provider=REDIS" })
@@ -80,6 +81,10 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findById(refreshTokenId);
 
+        TestIo.input("refreshTokenId", refreshTokenId.getValue());
+        TestIo.output("isPresent", found.isPresent());
+        TestIo.output("tokenHash", found.map(RefreshToken::getTokenHash).orElse(null));
+        TestIo.output("sessionId", found.map(t -> t.getSessionId().getValue()).orElse(null));
         assertTrue(found.isPresent());
         assertEquals(refreshTokenId.getValue(), found.get().getId().getValue());
         assertEquals(sessionId.getValue(), found.get().getSessionId().getValue());
@@ -90,6 +95,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
     void findById_shouldReturnEmptyWhenNotFound() {
         Optional<RefreshToken> found = repository.findById(new RefreshTokenId("non-existent"));
 
+        TestIo.input("refreshTokenId", "non-existent");
+        TestIo.output("isEmpty", found.isEmpty());
         assertTrue(found.isEmpty());
     }
 
@@ -99,6 +106,9 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findActiveByTokenHash(tokenHash);
 
+        TestIo.input("tokenHash", tokenHash);
+        TestIo.output("isPresent", found.isPresent());
+        TestIo.output("refreshTokenId", found.map(t -> t.getId().getValue()).orElse(null));
         assertTrue(found.isPresent());
         assertEquals(refreshTokenId.getValue(), found.get().getId().getValue());
     }
@@ -107,6 +117,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
     void findActiveByTokenHash_shouldReturnEmptyForUnknownHash() {
         Optional<RefreshToken> found = repository.findActiveByTokenHash("unknown-hash");
 
+        TestIo.input("tokenHash", "unknown-hash");
+        TestIo.output("isEmpty", found.isEmpty());
         assertTrue(found.isEmpty());
     }
 
@@ -117,6 +129,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findById(refreshTokenId);
 
+        TestIo.input("refreshTokenId", refreshTokenId.getValue());
+        TestIo.output("revokedAt", found.map(RefreshToken::getRevokedAt).orElse(null));
         assertTrue(found.isPresent());
         assertNotNull(found.get().getRevokedAt());
     }
@@ -128,6 +142,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findActiveByTokenHash(tokenHash);
 
+        TestIo.input("tokenHash", tokenHash);
+        TestIo.output("isEmpty", found.isEmpty());
         assertTrue(found.isEmpty());
     }
 
@@ -139,6 +155,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findActiveByTokenHash(tokenHash);
 
+        TestIo.input("tokenHash", tokenHash);
+        TestIo.output("isEmpty", found.isEmpty());
         assertTrue(found.isEmpty());
     }
 
@@ -148,6 +166,9 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findActiveBySessionId(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("isPresent", found.isPresent());
+        TestIo.output("refreshTokenId", found.map(t -> t.getId().getValue()).orElse(null));
         assertTrue(found.isPresent());
         assertEquals(refreshTokenId.getValue(), found.get().getId().getValue());
     }
@@ -159,6 +180,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findActiveBySessionId(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("isEmpty", found.isEmpty());
         assertTrue(found.isEmpty());
     }
 
@@ -171,6 +194,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
         repository.save(another);
         repository.revokeBySessionId(sessionId);
 
+        TestIo.input("sessionId", sessionId.getValue());
+        TestIo.output("isEmpty", repository.findActiveBySessionId(sessionId).isEmpty());
         assertTrue(repository.findActiveBySessionId(sessionId).isEmpty());
     }
 
@@ -183,6 +208,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTest {
 
         Optional<RefreshToken> found = repository.findById(refreshTokenId);
 
+        TestIo.input("refreshTokenId", refreshTokenId.getValue());
+        TestIo.output("tokenHash", found.map(RefreshToken::getTokenHash).orElse(null));
         assertTrue(found.isPresent());
         assertEquals("updated-hash", found.get().getTokenHash());
     }

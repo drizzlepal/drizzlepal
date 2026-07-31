@@ -16,6 +16,7 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.AuthTokenStoreProviderCondition;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
+import com.drizzlepal.commons.test.TestIo;
 
 @ExtendWith(MockitoExtension.class)
 class AuthTokenStoreProviderConditionTest {
@@ -45,6 +46,9 @@ class AuthTokenStoreProviderConditionTest {
         org.mockito.Mockito.when(environment.getProperty("drizzlepal.auth.tokenStore.provider")).thenReturn("DB");
         org.mockito.Mockito.when(context.getEnvironment()).thenReturn(environment);
 
+        TestIo.input("provider", "DB");
+        TestIo.input("matchIfMissing", false);
+        TestIo.output("matches", condition.matches(context, metadata));
         assertTrue(condition.matches(context, metadata));
     }
 
@@ -57,6 +61,9 @@ class AuthTokenStoreProviderConditionTest {
         org.mockito.Mockito.when(environment.getProperty("drizzlepal.auth.tokenStore.provider")).thenReturn("REDIS");
         org.mockito.Mockito.when(context.getEnvironment()).thenReturn(environment);
 
+        TestIo.input("provider", "REDIS");
+        TestIo.input("matchIfMissing", false);
+        TestIo.output("matches", condition.matches(context, metadata));
         assertFalse(condition.matches(context, metadata));
     }
 
@@ -69,6 +76,9 @@ class AuthTokenStoreProviderConditionTest {
         org.mockito.Mockito.when(environment.getProperty("drizzlepal.auth.tokenStore.provider")).thenReturn(null);
         org.mockito.Mockito.when(context.getEnvironment()).thenReturn(environment);
 
+        TestIo.input("provider", (Object) null);
+        TestIo.input("matchIfMissing", true);
+        TestIo.output("matches", condition.matches(context, metadata));
         assertTrue(condition.matches(context, metadata));
     }
 
@@ -81,6 +91,9 @@ class AuthTokenStoreProviderConditionTest {
         org.mockito.Mockito.when(environment.getProperty("drizzlepal.auth.tokenStore.provider")).thenReturn("REDIS");
         org.mockito.Mockito.when(context.getEnvironment()).thenReturn(environment);
 
+        TestIo.input("provider", "REDIS");
+        TestIo.input("matchIfMissing", true);
+        TestIo.output("matches", condition.matches(context, metadata));
         assertFalse(condition.matches(context, metadata));
     }
 
@@ -89,6 +102,8 @@ class AuthTokenStoreProviderConditionTest {
         org.mockito.Mockito.when(metadata.getAnnotationAttributes(ConditionalOnAuthTokenStoreProvider.class.getName()))
                 .thenReturn(null);
 
+        TestIo.input("annotationAttributes", (Object) null);
+        TestIo.output("matches", condition.matches(context, metadata));
         assertFalse(condition.matches(context, metadata));
     }
 

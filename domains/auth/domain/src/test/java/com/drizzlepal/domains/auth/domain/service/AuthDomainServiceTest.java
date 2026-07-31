@@ -14,6 +14,8 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -37,6 +39,9 @@ class AuthDomainServiceTest {
     void shouldAuthenticateWhenUserPresentActiveAndPasswordMatches() {
         when(encoder.matches("correct-pw", "encoded-pw")).thenReturn(true);
         User result = service.authenticate(Optional.of(activeUser), "correct-pw", encoder);
+        TestIo.input("username", activeUser.getUsername());
+        TestIo.input("rawPassword", "correct-pw");
+        TestIo.output("user", result.getId().getValue());
         assertEquals(activeUser, result);
     }
 
@@ -44,6 +49,10 @@ class AuthDomainServiceTest {
     void shouldThrowWhenUserIsAbsent() {
         AuthenticationFailedException ex = assertThrows(AuthenticationFailedException.class,
                 () -> service.authenticate(Optional.empty(), "any-pw", encoder));
+        TestIo.input("username", "unknown");
+        TestIo.input("rawPassword", "any-pw");
+        TestIo.output("errorCode", ex.getErrorCode());
+        TestIo.output("message", ex.getMessage());
         assertEquals("用户名或密码错误", ex.getMessage());
     }
 
@@ -51,6 +60,8 @@ class AuthDomainServiceTest {
     void shouldThrowWhenUserIsInactive() {
         User inactiveUser = new User(new UserId("u1"), "u", new Password("e"), "e@m.com", "138", Set.of(),
                 UserStatus.INACTIVE);
+        TestIo.input("userStatus", inactiveUser.getStatus());
+        TestIo.output("exception", InactiveUserException.class.getSimpleName());
         assertThrows(InactiveUserException.class, () -> service.authenticate(Optional.of(inactiveUser), "pw", encoder));
     }
 
@@ -58,6 +69,8 @@ class AuthDomainServiceTest {
     void shouldThrowWhenUserIsLocked() {
         User lockedUser = new User(new UserId("u1"), "u", new Password("e"), "e@m.com", "138", Set.of(),
                 UserStatus.LOCKED);
+        TestIo.input("userStatus", lockedUser.getStatus());
+        TestIo.output("exception", InactiveUserException.class.getSimpleName());
         assertThrows(InactiveUserException.class, () -> service.authenticate(Optional.of(lockedUser), "pw", encoder));
     }
 
@@ -65,6 +78,8 @@ class AuthDomainServiceTest {
     void shouldThrowWhenUserIsDeleted() {
         User deletedUser = new User(new UserId("u1"), "u", new Password("e"), "e@m.com", "138", Set.of(),
                 UserStatus.DELETED);
+        TestIo.input("userStatus", deletedUser.getStatus());
+        TestIo.output("exception", InactiveUserException.class.getSimpleName());
         assertThrows(InactiveUserException.class, () -> service.authenticate(Optional.of(deletedUser), "pw", encoder));
     }
 
@@ -73,11 +88,16 @@ class AuthDomainServiceTest {
         when(encoder.matches("wrong-pw", "encoded-pw")).thenReturn(false);
         AuthenticationFailedException ex = assertThrows(AuthenticationFailedException.class,
                 () -> service.authenticate(Optional.of(activeUser), "wrong-pw", encoder));
+        TestIo.input("rawPassword", "wrong-pw");
+        TestIo.output("errorCode", ex.getErrorCode());
+        TestIo.output("message", ex.getMessage());
         assertEquals("用户名或密码错误", ex.getMessage());
     }
 
     @Test
     void ensureUserActiveShouldPassWhenActive() {
+        TestIo.input("userStatus", activeUser.getStatus());
+        TestIo.output("noException", true);
         assertDoesNotThrow(() -> service.ensureUserActive(activeUser));
     }
 
@@ -85,6 +105,8 @@ class AuthDomainServiceTest {
     void ensureUserActiveShouldThrowWhenInactive() {
         User inactiveUser = new User(new UserId("u1"), "u", new Password("e"), "e@m.com", "138", Set.of(),
                 UserStatus.INACTIVE);
+        TestIo.input("userStatus", inactiveUser.getStatus());
+        TestIo.output("exception", InactiveUserException.class.getSimpleName());
         assertThrows(InactiveUserException.class, () -> service.ensureUserActive(inactiveUser));
     }
 
@@ -92,6 +114,8 @@ class AuthDomainServiceTest {
     void ensureUserActiveShouldThrowWhenLocked() {
         User lockedUser = new User(new UserId("u1"), "u", new Password("e"), "e@m.com", "138", Set.of(),
                 UserStatus.LOCKED);
+        TestIo.input("userStatus", lockedUser.getStatus());
+        TestIo.output("exception", InactiveUserException.class.getSimpleName());
         assertThrows(InactiveUserException.class, () -> service.ensureUserActive(lockedUser));
     }
 
@@ -99,6 +123,8 @@ class AuthDomainServiceTest {
     void ensureUserActiveShouldThrowWhenDeleted() {
         User deletedUser = new User(new UserId("u1"), "u", new Password("e"), "e@m.com", "138", Set.of(),
                 UserStatus.DELETED);
+        TestIo.input("userStatus", deletedUser.getStatus());
+        TestIo.output("exception", InactiveUserException.class.getSimpleName());
         assertThrows(InactiveUserException.class, () -> service.ensureUserActive(deletedUser));
     }
 

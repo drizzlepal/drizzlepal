@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
-import com.drizzlepal.testio.TestIo;
+import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
