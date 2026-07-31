@@ -6,6 +6,8 @@ import java.util.Base64;
 
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.testio.TestIo;
+
 class RandomRefreshTokenGeneratorTest {
 
     private final RandomRefreshTokenGenerator generator = new RandomRefreshTokenGenerator();
@@ -13,6 +15,7 @@ class RandomRefreshTokenGeneratorTest {
     @Test
     void generate_shouldReturnNonEmptyString() {
         String token = generator.generate();
+        TestIo.output("token", token);
         assertNotNull(token);
         assertFalse(token.isEmpty());
     }
@@ -20,12 +23,14 @@ class RandomRefreshTokenGeneratorTest {
     @Test
     void generate_shouldReturnBase64UrlString() {
         String token = generator.generate();
+        TestIo.output("token", token);
         assertDoesNotThrow(() -> Base64.getUrlDecoder().decode(token));
     }
 
     @Test
     void generate_shouldReturnStringWithoutPadding() {
         String token = generator.generate();
+        TestIo.output("token", token);
         assertFalse(token.contains("="));
     }
 
@@ -33,6 +38,8 @@ class RandomRefreshTokenGeneratorTest {
     void generate_shouldReturnUniqueValues() {
         String token1 = generator.generate();
         String token2 = generator.generate();
+        TestIo.output("token1", token1);
+        TestIo.output("token2", token2);
         assertNotEquals(token1, token2);
     }
 

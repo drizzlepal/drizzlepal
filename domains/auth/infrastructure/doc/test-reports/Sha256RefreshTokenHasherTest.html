@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sha256RefreshTokenHasherTest 测试报告</title>
+<style>
+body{font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;margin:24px;color:#24292f}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;color:#57606a;font-weight:400;margin:0 0 16px}
+.stats{display:flex;gap:24px;flex-wrap:wrap;background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 16px;margin-bottom:20px}
+.stat .label{color:#57606a;margin-right:6px;font-size:12px}
+.stat .value{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #d0d7de;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;white-space:nowrap}
+td.num{text-align:center;white-space:nowrap}
+.row-fail{background:#fff5f5}
+.status{font-weight:600;white-space:nowrap}
+.status.pass{color:#1a7f37}
+.status.fail{color:#cf222e}
+.kv{display:flex;gap:6px;margin:2px 0}
+.kv .k{color:#57606a;font-size:12px;white-space:nowrap}
+.kv .v{word-break:break-all}
+.muted{color:#8c959f}
+.tc-name{word-break:break-all}
+pre{white-space:pre-wrap;word-break:break-all;margin:0;font-size:12px;color:#cf222e}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Sha256RefreshTokenHasherTest 测试报告</h1>
+<h2>com.drizzlepal.domains.auth.infrastructure.security.Sha256RefreshTokenHasherTest</h2>
+<div class="stats"><div class="stat"><span class="label">Tests</span><span class="value">4</span></div><div class="stat"><span class="label">Errors</span><span class="value">0</span></div><div class="stat"><span class="label">Failures</span><span class="value">0</span></div><div class="stat"><span class="label">Skipped</span><span class="value">0</span></div><div class="stat"><span class="label">Success Rate</span><span class="value">100.0%</span></div><div class="stat"><span class="label">Time</span><span class="value">0.027 s</span></div></div>
+<table>
+<tr><th>#</th><th>用例</th><th>参数</th><th>输入</th><th>输出</th><th>状态</th><th>耗时(s)</th><th>失败信息</th></tr>
+<tr class="">
+<td class="num">1</td>
+<td><code class="tc-name">hash_shouldHandleEmptyString</code></td>
+<td><span class="muted">—</span></td>
+<td><div class="kv"><span class="k">rawToken</span><span class="v"></span></div></td>
+<td><div class="kv"><span class="k">hash</span><span class="v">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span></div></td>
+<td class="status pass">PASSED</td>
+<td class="num">0.005</td>
+<td class="err"></td>
+</tr>
+<tr class="">
+<td class="num">2</td>
+<td><code class="tc-name">hash_shouldReturn64CharacterHexString</code></td>
+<td><span class="muted">—</span></td>
+<td><div class="kv"><span class="k">rawToken</span><span class="v">test-token</span></div></td>
+<td><div class="kv"><span class="k">hash</span><span class="v">4c5dc9b7708905f77f5e5d16316b5dfb425e68cb326dcd55a860e90a7707031e</span></div></td>
+<td class="status pass">PASSED</td>
+<td class="num">0.008</td>
+<td class="err"></td>
+</tr>
+<tr class="">
+<td class="num">3</td>
+<td><code class="tc-name">hash_shouldReturnDifferentOutputForDifferentInputs</code></td>
+<td><span class="muted">—</span></td>
+<td><div class="kv"><span class="k">rawTokenA</span><span class="v">token-a</span></div><div class="kv"><span class="k">rawTokenB</span><span class="v">token-b</span></div></td>
+<td><div class="kv"><span class="k">hashA</span><span class="v">a70bf50e531ce1a817561f2f5d5b6645d4e806becf58ccc5e8cf6b8045a090a8</span></div><div class="kv"><span class="k">hashB</span><span class="v">49e2bb7eab54cf09b409ffafd3fa8a8a955a60eb972faacaefbed3dbd3207132</span></div></td>
+<td class="status pass">PASSED</td>
+<td class="num">0.004</td>
+<td class="err"></td>
+</tr>
+<tr class="">
+<td class="num">4</td>
+<td><code class="tc-name">hash_shouldReturnSameOutputForSameInput</code></td>
+<td><span class="muted">—</span></td>
+<td><div class="kv"><span class="k">rawToken</span><span class="v">my-refresh-token-123</span></div></td>
+<td><div class="kv"><span class="k">hash1</span><span class="v">3b4477dc8332606142ff8512afbc97111882c55a60b39ca271d5b9118a021aa7</span></div><div class="kv"><span class="k">hash2</span><span class="v">3b4477dc8332606142ff8512afbc97111882c55a60b39ca271d5b9118a021aa7</span></div></td>
+<td class="status pass">PASSED</td>
+<td class="num">0.003</td>
+<td class="err"></td>
+</tr>
+</table>
+</body>
+</html>

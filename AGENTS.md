@@ -40,6 +40,29 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
   clean test
 ```
 
+### HTML test reports (one per test class)
+
+**每个测试类一份独立报告**，输出到 `doc/test-reports/<类名>.html`。推荐用一键脚本：
+
+```bash
+./scripts/test-report.sh AuthControllerTest          # 单测
+./scripts/test-report.sh UserRepositoryImplIntegrationTest   # 集成测试（一次只传一个类）
+```
+
+脚本 = `-Dtest=<类> clean test`（生成 surefire XML + test-io.json）+ `node scripts/render-test-io-report.mjs`（渲染含 I/O 的 HTML）。等价手动命令：
+
+```bash
+# 1. 跑测试（clean 清掉旧 XML，保证报告只含本次类）
+mvnd ... '-Dtest=AuthControllerTest' '-DfailIfNoTests=false' clean test
+# 2. 渲染该类 HTML（读 target/surefire-reports/*.xml + target/test-io/test-io.json）
+node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-reports
+```
+
+**输入/输出记录机制**：
+- `TestIoExtension`（`src/test/java/com/drizzlepal/testio/`）通过 `META-INF/services/org.junit.jupiter.api.extension.Extension` + `junit-platform.properties` 的 `junit.jupiter.extensions.autodetection.enabled=true` 全量自动注册，每个 testcase 落一行 JSON 到 `target/test-io/test-io.json`（类名、方法、参数、耗时、状态、失败信息 + inputs/outputs）
+- 测试方法内调用 `TestIo.input("key", value)` / `TestIo.output("key", value)` 记录明细；纯单测（JWT/BCrypt/SHA256/UUID/随机 token）已埋点，其他类仅记录状态/耗时
+- 渲染器自包含 HTML（无外部 css/images），surefire-report 插件已不再使用
+
 - `-Dapi.version=1.44` fixes Docker API incompatibility (Testcontainers 1.20.4 shades docker-java 3.4.0 which defaults to API 1.32; Docker 29.5.2 requires ≥1.40). Also persisted in `~/.testcontainers.properties`.
 - Integration tests (8 classes, ~53 tests) use Testcontainers (PostgreSQL + Redis). **Run one at a time** — container ports conflict in parallel:
   `UserRepositoryImplIntegrationTest`, `UserQueryImplIntegrationTest`, `RedisSessionRepositoryImplIntegrationTest`, `RedisRefreshTokenRepositoryImplIntegrationTest`, `AuthApplicationServiceIntegrationTest`, `RefreshTokenRepositoryImplIntegrationTest`, `SessionRepositoryImplIntegrationTest`, `AuthQueryRepositoryImplIntegrationTest`

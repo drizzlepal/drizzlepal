@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
+import com.drizzlepal.testio.TestIo;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -44,6 +45,8 @@ class JwtAccessTokenServiceTest {
 
         String token = service.issue(payload);
 
+        TestIo.input("payload", payload);
+        TestIo.output("token", token);
         assertNotNull(token);
         String[] parts = token.split("\\.");
         assertEquals(3, parts.length);
@@ -61,6 +64,8 @@ class JwtAccessTokenServiceTest {
         String token = service.issue(payload);
         AccessTokenPayload decoded = service.decode(token);
 
+        TestIo.input("token", token);
+        TestIo.output("decoded", decoded);
         assertEquals(payload.getUserId(), decoded.getUserId());
         assertEquals(payload.getSessionId(), decoded.getSessionId());
         assertEquals(payload.getUsername(), decoded.getUsername());
@@ -74,6 +79,8 @@ class JwtAccessTokenServiceTest {
 
         String token = service.issue(payload);
 
+        TestIo.input("token", token);
+        TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
         assertThrows(IllegalArgumentException.class, () -> service.decode(token));
     }
 
@@ -87,6 +94,8 @@ class JwtAccessTokenServiceTest {
         String[] parts = token.split("\\.");
         String tampered = parts[0] + "." + "injected" + "." + parts[2];
 
+        TestIo.input("tamperedToken", tampered);
+        TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
         assertThrows(IllegalArgumentException.class, () -> service.decode(tampered));
     }
 
@@ -108,11 +117,17 @@ class JwtAccessTokenServiceTest {
                 .encodeToString(mac.doFinal(content.getBytes(StandardCharsets.UTF_8)));
         String forgedToken = content + "." + signature;
 
+        TestIo.input("forgedToken", forgedToken);
+        TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
         assertThrows(IllegalArgumentException.class, () -> service.decode(forgedToken));
     }
 
     @Test
     void decode_shouldRejectMalformedToken() {
+        TestIo.input("invalidToken", "invalid-token");
+        TestIo.input("twoPartToken", "part1.part2");
+        TestIo.input("emptyToken", "");
+        TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
         assertThrows(IllegalArgumentException.class, () -> service.decode("invalid-token"));
         assertThrows(IllegalArgumentException.class, () -> service.decode("part1.part2"));
         assertThrows(IllegalArgumentException.class, () -> service.decode(""));
