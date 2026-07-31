@@ -8,11 +8,13 @@ description: git commit with detailed multiline commit message, conventional com
 When the user asks for a git commit and wants the agent to handle the final commit message:
 
 1. Inspect `git status --short`, `git diff --cached --stat`, `git diff --cached --name-only`, and `git log --oneline -10`.
-2. Summarize the staged change scope in plain language for yourself.
-3. Write a conventional-commit subject line that matches recent repo style.
-4. The entire commit message must be written in Chinese.
-5. Add a multiline body with specific bullets describing the main change areas.
-6. Commit directly without asking the user for message confirmation.
+2. Commit only staged changes. Never auto-stage unstaged or untracked files unless the user explicitly asks for that.
+3. If nothing is staged, stop and tell the user there is nothing staged to commit.
+4. Summarize the staged change scope in plain language for yourself.
+5. Write a conventional-commit subject line that matches recent repo style.
+6. The entire commit message must be written in Chinese.
+7. Add a multiline body with specific bullets describing the main change areas.
+8. Commit directly without asking the user for message confirmation.
 
 Preferred format:
 
@@ -29,4 +31,4 @@ After committing:
 1. Report the created commit hash and subject.
 2. Include the final multiline commit message in the response.
 
-If the staged diff contains generated files mixed with hand-written changes, call that out before asking for confirmation.
+If the staged diff contains generated files mixed with hand-written changes, call that out in the final response.
