@@ -9,12 +9,13 @@ When the user asks for a git commit and wants the agent to handle the final comm
 
 1. Inspect `git status --short`, `git diff --cached --stat`, `git diff --cached --name-only`, and `git log --oneline -10`.
 2. Commit only staged changes. Never auto-stage unstaged or untracked files unless the user explicitly asks for that.
-3. If nothing is staged, stop and tell the user there is nothing staged to commit.
-4. Summarize the staged change scope in plain language for yourself.
-5. Write a conventional-commit subject line that matches recent repo style.
-6. The entire commit message must be written in Chinese.
-7. Add a multiline body with specific bullets describing the main change areas.
-8. Commit directly without asking the user for message confirmation.
+3. If nothing is staged, do not commit under any circumstance.
+4. If nothing is staged, stop and tell the user there is nothing staged to commit.
+5. Summarize the staged change scope in plain language for yourself.
+6. Write a conventional-commit subject line that matches recent repo style.
+7. The entire commit message must be written in Chinese.
+8. Add a multiline body with specific bullets describing the main change areas.
+9. Commit directly without asking the user for message confirmation.
 
 Preferred format:
 
