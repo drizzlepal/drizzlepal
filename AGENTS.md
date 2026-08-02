@@ -86,6 +86,8 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 
 - **Hexagonal architecture** in `domains/auth`: `api` (Dubbo facade) -> `infrastructure` (Spring/MyBatis/Redis) -> `application` (app services) -> `domain` (pure model).
 - Database connections must use environment/domain JDBC variables with explicit schema selection (for example `POSTGRES_DOMAIN_AUTH_JDBC_URL` with `currentSchema=auth`); do not add database-level fallback URLs back into application config.
+- **Liquibase changelog 按域命名**：各域 changelog 放本域 infrastructure 的 `db/changelog/<domain>/` 下（如 `db/changelog/auth/db.changelog-master.xml`），应用配置 `spring.liquibase.change-log` 指向本域文件，多域整合时 classpath 不冲突。
+- **OpenAPI 分组按域注册**：不用 yaml `group-configs`，各域在 infrastructure 的 config 里定义一个 `GroupedOpenApi` `@Bean`（`.group("<域>").packagesToScan("com.drizzlepal.domains.<域>")`，见 `SpringDocConfig`），springdoc 自动发现所有分组 bean，整合时零配置合并。
 - `commons/utils` shades `cn.hutool:hutool-core` → `com.drizzlepal.shaded.hutool`. Import hutool only in `com.drizzlepal.commons.utils`; blocked elsewhere by `settings/import-control.xml`.
 - `commons/test` 是测试基础设施（`TestIo`/`TestIoExtension`，main 源码），包 `com.drizzlepal.commons.test`；`settings/import-control.xml` 仅在该包放行 `org.junit`。
 - `domains/tag` and `domains/schedule` are skeletons (no deps yet).

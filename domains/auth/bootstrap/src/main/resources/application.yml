@@ -16,6 +16,12 @@ spring:
     enabled: true
     change-log: classpath:/db/changelog/auth/db.changelog-master.xml
 
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
 dubbo:
   application:
     name: ${spring.application.name}

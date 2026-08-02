@@ -7,6 +7,7 @@
     <allow pkg="jakarta" />
     <allow pkg="com.drizzlepal" />
     <allow pkg="org.springframework" />
+    <allow pkg="org.springdoc" />
     <allow pkg="org.apache.dubbo" />
     <allow pkg="org.apache.ibatis" />
     <allow pkg="org.mybatis" />
