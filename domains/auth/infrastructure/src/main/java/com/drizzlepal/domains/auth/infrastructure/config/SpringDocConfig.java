@@ -28,7 +28,7 @@ public class SpringDocConfig {
 
     @EventListener
     public void printOpenApiUrls(ApplicationReadyEvent event) {
-        if (!(event.getSource() instanceof WebServerApplicationContext context)) {
+        if (!(event.getApplicationContext() instanceof WebServerApplicationContext context)) {
             return;
         }
         WebServer webServer = context.getWebServer();
