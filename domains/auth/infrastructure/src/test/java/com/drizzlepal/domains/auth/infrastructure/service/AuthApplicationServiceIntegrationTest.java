@@ -46,7 +46,7 @@ class AuthApplicationServiceIntegrationTest {
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("liquibase.enabled", () -> "true");
-        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/db.changelog-master.xml");
+        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/auth/db.changelog-master.xml");
         registry.add("drizzlepal.auth.tokenStore.provider", () -> "DB");
     }
 

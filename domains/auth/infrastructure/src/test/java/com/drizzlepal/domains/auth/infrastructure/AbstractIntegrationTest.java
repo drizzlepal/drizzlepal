@@ -35,7 +35,7 @@ public abstract class AbstractIntegrationTest {
         registry.add("drizzlepal.auth.token.refreshTokenTtl", () -> "30d");
         registry.add("drizzlepal.auth.token.sessionTtl", () -> "30d");
         registry.add("liquibase.enabled", () -> "true");
-        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/db.changelog-master.xml");
+        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/auth/db.changelog-master.xml");
         registry.add("drizzlepal.auth.tokenStore.provider", () -> "DB");
     }
 

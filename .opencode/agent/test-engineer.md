@@ -83,8 +83,8 @@ node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-repo
   .eq(UserDO::getUsername, username)
   ```
 - 测试类命名：单元测试 `XxxTest`；集成测试 `XxxIntegrationTest`。
-- 集成测试若连 PostgreSQL/Redis，优先继承 `AbstractIntegrationTest`（已配好 Testcontainers 容器、动态属性、liquibase changelog 路径）；若用独立 `@SpringBootConfiguration`，必须在 `@DynamicPropertySource` 中补 `spring.liquibase.change-log=classpath:/db/changelog/db.changelog-master.xml`，并使用显式 schema 连接（如 `currentSchema=auth`），不要回退到数据库级 URL。
-- `@SpringBootTest` 用 `TestAuthInfrastructureApplication`（全量扫描 + Dubbo 排除 + 5 个 admin service mock）；`@WebMvcTest` 用 `TestWebMvcApplication`（排除 DataSource/MyBatis，mock repository 与 admin service）。
+- 集成测试若连 PostgreSQL/Redis，优先继承 `AbstractIntegrationTest`（已配好 Testcontainers 容器、动态属性、liquibase changelog 路径）；若用独立 `@SpringBootConfiguration`，必须在 `@DynamicPropertySource` 中补 `spring.liquibase.change-log=classpath:/db/changelog/<domain>/db.changelog-master.xml`（如 `classpath:/db/changelog/auth/db.changelog-master.xml`），并使用显式 schema 连接（如 `currentSchema=auth`），不要回退到数据库级 URL。
+- `@SpringBootTest` 用 `TestAuthInfrastructureApplication`（全量扫描 + Dubbo 排除，admin service 由 `AdminApplicationConfig` 提供真实 bean）；`@WebMvcTest` 用 `TestWebMvcApplication`（排除 DataSource/MyBatis 与 `AdminApplicationConfig`，mock repository 与 admin service）。
 - Javadoc 用中文；遵循 checkstyle（120 字符行宽、4 空格缩进、无 tab、方法 ≤80 行）。
 - 修改被测主代码时，先确认不会破坏 checkstyle（`compile` 阶段强制执行）。
 

@@ -10,6 +10,7 @@ import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.FilterType;
 
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
+import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
 import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
 import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
 import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
@@ -26,8 +27,10 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 @SpringBootConfiguration
 @ComponentScan(basePackages = { "com.drizzlepal.domains.auth.infrastructure.controller",
         "com.drizzlepal.domains.auth.infrastructure.security", "com.drizzlepal.domains.auth.infrastructure.config" },
-        excludeFilters = { @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusConfig.class) })
+        excludeFilters = {
+                @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                        classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusConfig.class),
+                @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AdminApplicationConfig.class) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,
