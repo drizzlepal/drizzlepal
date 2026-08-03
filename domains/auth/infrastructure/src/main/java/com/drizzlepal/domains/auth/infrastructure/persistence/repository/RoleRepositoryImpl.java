@@ -11,45 +11,33 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RoleAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RolePermissionRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RoleMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionMapper;
-import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class RoleRepositoryImpl implements RoleRepository {
-
-    private final RoleMapper roleMapper;
+public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, RoleDO> implements RoleRepository {
 
     private final RolePermissionMapper rolePermissionMapper;
 
     public RoleRepositoryImpl(RoleMapper roleMapper, RolePermissionMapper rolePermissionMapper) {
-        this.roleMapper = roleMapper;
+        super(roleMapper);
         this.rolePermissionMapper = rolePermissionMapper;
     }
 
     @Override
     public Role save(Role role) {
         RoleDO roleDO = RoleAssembler.toDO(role);
-        RoleDO existed = roleMapper.selectById(roleDO.getId());
-        LocalDateTime now = LocalDateTime.now();
-        if (existed == null) {
-            roleDO.setCreatedAt(now);
-            roleDO.setUpdatedAt(now);
-            roleDO.setDeleted(Boolean.FALSE);
-            roleMapper.insert(roleDO);
-        } else {
-            roleDO.setCreatedAt(existed.getCreatedAt());
-            roleDO.setUpdatedAt(now);
-            roleDO.setDeleted(existed.getDeleted());
-            roleMapper.updateById(roleDO);
-        }
+        saveOrUpdate(roleDO);
         rolePermissionMapper.deleteByRoleId(roleDO.getId());
+        LocalDateTime now = LocalDateTime.now();
         Set<PermissionId> permissionIds = role.getPermissionIds() == null
                 ? new LinkedHashSet<>()
                 : role.getPermissionIds();
@@ -65,17 +53,13 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public Optional<Role> findById(RoleId roleId) {
-        RoleDO roleDO = roleMapper.selectById(roleId.getValue());
-        if (roleDO == null || Boolean.TRUE.equals(roleDO.getDeleted())) {
-            return Optional.empty();
-        }
-        List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
-        return Optional.of(RoleAssembler.toDomain(roleDO, permissionIds));
+        return findActiveById(roleId.getValue()).map(roleDO -> RoleAssembler.toDomain(roleDO,
+                rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId())));
     }
 
     @Override
     public List<Role> findAll() {
-        List<RoleDO> roleDOs = roleMapper.selectList(new QueryWrapper<RoleDO>().eq("deleted", Boolean.FALSE));
+        List<RoleDO> roleDOs = mapper.selectList(new QueryWrapper<RoleDO>().eq("deleted", Boolean.FALSE));
         List<Role> roles = new ArrayList<>();
         for (RoleDO roleDO : roleDOs) {
             List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
@@ -91,16 +75,14 @@ public class RoleRepositoryImpl implements RoleRepository {
         if (id != null) {
             wrapper.ne(RoleDO::getId, id.getValue());
         }
-        return roleMapper.selectCount(wrapper) > 0;
+        return mapper.selectCount(wrapper) > 0;
     }
 
     @Override
     public void deleteById(RoleId roleId) {
         RoleDO roleDO = new RoleDO();
         roleDO.setId(roleId.getValue());
-        roleDO.setDeleted(Boolean.TRUE);
-        roleDO.setUpdatedAt(LocalDateTime.now());
-        roleMapper.updateById(roleDO);
+        softDeleteById(roleDO);
     }
 
 }

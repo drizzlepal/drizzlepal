@@ -20,37 +20,27 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Permiss
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionResourceRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceMapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class PermissionRepositoryImpl implements PermissionRepository {
-
-    private final PermissionMapper permissionMapper;
+public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<PermissionMapper, PermissionDO>
+        implements
+            PermissionRepository {
 
     private final PermissionResourceMapper permissionResourceMapper;
 
     public PermissionRepositoryImpl(PermissionMapper permissionMapper,
             PermissionResourceMapper permissionResourceMapper) {
-        this.permissionMapper = permissionMapper;
+        super(permissionMapper);
         this.permissionResourceMapper = permissionResourceMapper;
     }
 
     @Override
     public Permission save(Permission permission) {
         PermissionDO permissionDO = PermissionAssembler.toDO(permission);
-        PermissionDO existed = permissionMapper.selectById(permissionDO.getId());
-        LocalDateTime now = LocalDateTime.now();
-        if (existed == null) {
-            permissionDO.setCreatedAt(now);
-            permissionDO.setUpdatedAt(now);
-            permissionDO.setDeleted(Boolean.FALSE);
-            permissionMapper.insert(permissionDO);
-        } else {
-            permissionDO.setCreatedAt(existed.getCreatedAt());
-            permissionDO.setUpdatedAt(now);
-            permissionDO.setDeleted(existed.getDeleted());
-            permissionMapper.updateById(permissionDO);
-        }
+        saveOrUpdate(permissionDO);
         permissionResourceMapper.deleteByPermissionId(permissionDO.getId());
+        LocalDateTime now = LocalDateTime.now();
         Set<ResourceId> resourceIds = permission.getResourceIds() == null
                 ? new LinkedHashSet<>()
                 : permission.getResourceIds();
@@ -66,17 +56,13 @@ public class PermissionRepositoryImpl implements PermissionRepository {
 
     @Override
     public Optional<Permission> findById(PermissionId permissionId) {
-        PermissionDO permissionDO = permissionMapper.selectById(permissionId.getValue());
-        if (permissionDO == null || Boolean.TRUE.equals(permissionDO.getDeleted())) {
-            return Optional.empty();
-        }
-        List<String> resourceIds = permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId());
-        return Optional.of(PermissionAssembler.toDomain(permissionDO, resourceIds));
+        return findActiveById(permissionId.getValue()).map(permissionDO -> PermissionAssembler.toDomain(permissionDO,
+                permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId())));
     }
 
     @Override
     public List<Permission> findAll() {
-        List<PermissionDO> permissionDOs = permissionMapper
+        List<PermissionDO> permissionDOs = mapper
                 .selectList(new QueryWrapper<PermissionDO>().eq("deleted", Boolean.FALSE));
         List<Permission> permissions = new ArrayList<>();
         for (PermissionDO permissionDO : permissionDOs) {
@@ -93,16 +79,14 @@ public class PermissionRepositoryImpl implements PermissionRepository {
         if (id != null) {
             wrapper.ne(PermissionDO::getId, id.getValue());
         }
-        return permissionMapper.selectCount(wrapper) > 0;
+        return mapper.selectCount(wrapper) > 0;
     }
 
     @Override
     public void deleteById(PermissionId permissionId) {
         PermissionDO permissionDO = new PermissionDO();
         permissionDO.setId(permissionId.getValue());
-        permissionDO.setDeleted(Boolean.TRUE);
-        permissionDO.setUpdatedAt(LocalDateTime.now());
-        permissionMapper.updateById(permissionDO);
+        softDeleteById(permissionDO);
     }
 
 }

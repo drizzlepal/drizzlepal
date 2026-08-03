@@ -1,34 +1,14 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 
-import java.time.LocalDateTime;
-
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
 @TableName("roles")
-public class RoleDO {
-
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+public class RoleDO extends BaseDO {
 
     private String name;
 
     private String status;
-
-    private Boolean deleted;
-
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
 
     public String getName() {
         return name;
@@ -44,30 +24,6 @@ public class RoleDO {
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
 }

@@ -9,45 +9,33 @@ import java.util.Set;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.UserAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserRoleRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class UserRepositoryImpl implements UserRepository {
-
-    private final UserMapper userMapper;
+public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, UserDO> implements UserRepository {
 
     private final UserRoleMapper userRoleMapper;
 
     public UserRepositoryImpl(UserMapper userMapper, UserRoleMapper userRoleMapper) {
-        this.userMapper = userMapper;
+        super(userMapper);
         this.userRoleMapper = userRoleMapper;
     }
 
     @Override
     public User save(User user) {
         UserDO userDO = UserAssembler.toDO(user);
-        UserDO existed = userMapper.selectById(userDO.getId());
-        LocalDateTime now = LocalDateTime.now();
-        if (existed == null) {
-            userDO.setCreatedAt(now);
-            userDO.setUpdatedAt(now);
-            userDO.setDeleted(Boolean.FALSE);
-            userMapper.insert(userDO);
-        } else {
-            userDO.setCreatedAt(existed.getCreatedAt());
-            userDO.setUpdatedAt(now);
-            userDO.setDeleted(existed.getDeleted());
-            userMapper.updateById(userDO);
-        }
+        saveOrUpdate(userDO);
         userRoleMapper.deleteByUserId(userDO.getId());
+        LocalDateTime now = LocalDateTime.now();
         Set<RoleId> roleIds = user.getRoleIds() == null ? new LinkedHashSet<>() : user.getRoleIds();
         for (RoleId roleId : roleIds) {
             UserRoleRelationDO relationDO = new UserRoleRelationDO();
@@ -61,17 +49,13 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<User> findById(UserId userId) {
-        UserDO userDO = userMapper.selectById(userId.getValue());
-        if (userDO == null || Boolean.TRUE.equals(userDO.getDeleted())) {
-            return Optional.empty();
-        }
-        List<String> roleIds = userRoleMapper.selectRoleIdsByUserId(userDO.getId());
-        return Optional.of(UserAssembler.toDomain(userDO, roleIds));
+        return findActiveById(userId.getValue())
+                .map(userDO -> UserAssembler.toDomain(userDO, userRoleMapper.selectRoleIdsByUserId(userDO.getId())));
     }
 
     @Override
     public Optional<User> findByUsername(String username) {
-        UserDO userDO = userMapper.selectByUsername(username);
+        UserDO userDO = mapper.selectByUsername(username);
         if (userDO == null || Boolean.TRUE.equals(userDO.getDeleted())) {
             return Optional.empty();
         }
@@ -81,7 +65,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public boolean existsByUsername(String username) {
-        return userMapper.selectCount(new LambdaQueryWrapper<UserDO>().eq(UserDO::getUsername, username)
+        return mapper.selectCount(new LambdaQueryWrapper<UserDO>().eq(UserDO::getUsername, username)
                 .eq(UserDO::getDeleted, Boolean.FALSE)) > 0;
     }
 
@@ -89,9 +73,7 @@ public class UserRepositoryImpl implements UserRepository {
     public void deleteById(UserId userId) {
         UserDO userDO = new UserDO();
         userDO.setId(userId.getValue());
-        userDO.setDeleted(Boolean.TRUE);
-        userDO.setUpdatedAt(LocalDateTime.now());
-        userMapper.updateById(userDO);
+        softDeleteById(userDO);
     }
 
 }

@@ -16,54 +16,30 @@ import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.infrastructure.persistence.assembler.TagAssembler;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class TagRepositoryImpl implements TagRepository {
+public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagDO> implements TagRepository {
 
-    private final TagMapper tagMapper;
     private final TagAssembler tagAssembler;
     private final TokenContextProvider tokenContextProvider;
 
     public TagRepositoryImpl(TagMapper tagMapper, TagAssembler tagAssembler,
             TokenContextProvider tokenContextProvider) {
-        this.tagMapper = tagMapper;
+        super(tagMapper);
         this.tagAssembler = tagAssembler;
         this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
     public Tag save(Tag tag) {
-        var dataObject = tagAssembler.toDataObject(tag);
-        var existed = tagMapper.selectById(dataObject.getId());
-        LocalDateTime now = LocalDateTime.now();
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
-        if (existed == null) {
-            dataObject.setDeleted(Boolean.FALSE);
-            dataObject.setCreatedBy(operatorId);
-            dataObject.setCreatedAt(now);
-            dataObject.setUpdatedBy(operatorId);
-            dataObject.setUpdatedAt(now);
-            tagMapper.insert(dataObject);
-        } else {
-            dataObject.setDeleted(existed.getDeleted());
-            dataObject.setCreatedBy(existed.getCreatedBy());
-            dataObject.setCreatedAt(existed.getCreatedAt());
-            dataObject.setUpdatedBy(operatorId);
-            dataObject.setUpdatedAt(now);
-            dataObject.setDeletedBy(existed.getDeletedBy());
-            dataObject.setDeletedAt(existed.getDeletedAt());
-            tagMapper.updateById(dataObject);
-        }
+        saveOrUpdate(tagAssembler.toDataObject(tag));
         return tag;
     }
 
     @Override
     public Optional<Tag> findById(TagId id) {
-        var dataObject = tagMapper.selectById(id.getValue());
-        if (dataObject == null || Boolean.TRUE.equals(dataObject.getDeleted())) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(tagAssembler.toDomain(dataObject));
+        return findActiveById(id.getValue()).map(tagAssembler::toDomain);
     }
 
     @Override
@@ -71,7 +47,7 @@ public class TagRepositoryImpl implements TagRepository {
         QueryWrapper<TagDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("created_at");
-        return tagMapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
     }
 
     @Override
@@ -80,7 +56,7 @@ public class TagRepositoryImpl implements TagRepository {
         wrapper.eq("category_id", categoryId.getValue());
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("created_at");
-        return tagMapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
     }
 
     @Override
@@ -90,18 +66,31 @@ public class TagRepositoryImpl implements TagRepository {
         if (id != null) {
             wrapper.ne(TagDO::getId, id.getValue());
         }
-        return tagMapper.selectCount(wrapper) > 0;
+        return mapper.selectCount(wrapper) > 0;
     }
 
     @Override
     public void deleteById(TagId id) {
-        var dataObject = new TagDO();
+        TagDO dataObject = new TagDO();
         dataObject.setId(id.getValue());
-        dataObject.setDeleted(Boolean.TRUE);
         dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
         dataObject.setDeletedAt(LocalDateTime.now());
-        dataObject.setUpdatedAt(LocalDateTime.now());
-        tagMapper.updateById(dataObject);
+        softDeleteById(dataObject);
+    }
+
+    @Override
+    protected void beforeCreate(TagDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(TagDO existed, TagDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
     }
 
 }

@@ -1,6 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,42 +13,26 @@ import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.OrganizationAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationMapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class OrganizationRepositoryImpl implements OrganizationRepository {
-
-    private final OrganizationMapper organizationMapper;
+public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<OrganizationMapper, OrganizationDO>
+        implements
+            OrganizationRepository {
 
     public OrganizationRepositoryImpl(OrganizationMapper organizationMapper) {
-        this.organizationMapper = organizationMapper;
+        super(organizationMapper);
     }
 
     @Override
     public Organization save(Organization organization) {
-        OrganizationDO organizationDO = OrganizationAssembler.toDO(organization);
-        OrganizationDO existed = organizationMapper.selectById(organizationDO.getId());
-        LocalDateTime now = LocalDateTime.now();
-        if (existed == null) {
-            organizationDO.setCreatedAt(now);
-            organizationDO.setUpdatedAt(now);
-            organizationDO.setDeleted(Boolean.FALSE);
-            organizationMapper.insert(organizationDO);
-        } else {
-            organizationDO.setCreatedAt(existed.getCreatedAt());
-            organizationDO.setUpdatedAt(now);
-            organizationDO.setDeleted(existed.getDeleted());
-            organizationMapper.updateById(organizationDO);
-        }
+        saveOrUpdate(OrganizationAssembler.toDO(organization));
         return organization;
     }
 
     @Override
     public Optional<Organization> findById(OrganizationId organizationId) {
-        OrganizationDO organizationDO = organizationMapper.selectById(organizationId.getValue());
-        if (organizationDO == null || Boolean.TRUE.equals(organizationDO.getDeleted())) {
-            return Optional.empty();
-        }
-        return Optional.of(OrganizationAssembler.toDomain(organizationDO));
+        return findActiveById(organizationId.getValue()).map(OrganizationAssembler::toDomain);
     }
 
     @Override
@@ -57,7 +40,7 @@ public class OrganizationRepositoryImpl implements OrganizationRepository {
         QueryWrapper<OrganizationDO> wrapper = new QueryWrapper<OrganizationDO>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
-        return organizationMapper.selectList(wrapper).stream().map(OrganizationAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(OrganizationAssembler::toDomain).toList();
     }
 
     @Override
@@ -66,12 +49,12 @@ public class OrganizationRepositoryImpl implements OrganizationRepository {
         wrapper.eq("parent_id", parentId.getValue());
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
-        return organizationMapper.selectList(wrapper).stream().map(OrganizationAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(OrganizationAssembler::toDomain).toList();
     }
 
     @Override
     public boolean existsById(OrganizationId organizationId) {
-        return organizationMapper.selectById(organizationId.getValue()) != null;
+        return mapper.selectById(organizationId.getValue()) != null;
     }
 
     @Override
@@ -81,16 +64,14 @@ public class OrganizationRepositoryImpl implements OrganizationRepository {
         if (id != null) {
             wrapper.ne(OrganizationDO::getId, id.getValue());
         }
-        return organizationMapper.selectCount(wrapper) > 0;
+        return mapper.selectCount(wrapper) > 0;
     }
 
     @Override
     public void deleteById(OrganizationId organizationId) {
         OrganizationDO organizationDO = new OrganizationDO();
         organizationDO.setId(organizationId.getValue());
-        organizationDO.setDeleted(Boolean.TRUE);
-        organizationDO.setUpdatedAt(LocalDateTime.now());
-        organizationMapper.updateById(organizationDO);
+        softDeleteById(organizationDO);
     }
 
 }
