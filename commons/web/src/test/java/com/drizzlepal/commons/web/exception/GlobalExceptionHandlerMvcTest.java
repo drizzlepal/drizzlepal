@@ -12,10 +12,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.emptyString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -60,9 +64,9 @@ class GlobalExceptionHandlerMvcTest {
         TestIo.input("path", "/stub/domain-error");
         TestIo.output("expect", "400 DOMAIN StubDomain");
         mockMvc.perform(get("/stub/domain-error").accept(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400)).andExpect(jsonPath("$.code").value("StubDomain"))
-                .andExpect(jsonPath("$.type").value("DOMAIN")).andExpect(jsonPath("$.message").value("业务校验失败"))
-                .andExpect(jsonPath("$.traceId").isNotEmpty());
+                .andExpect(header().string(TraceId.HTTP_HEADER, not(emptyString())))
+                .andExpect(jsonPath("$.code").value("StubDomain")).andExpect(jsonPath("$.type").value("DOMAIN"))
+                .andExpect(jsonPath("$.message").value("业务校验失败"));
     }
 
     @Test
@@ -70,9 +74,8 @@ class GlobalExceptionHandlerMvcTest {
         TestIo.input("path", "/stub/unknown-error");
         TestIo.output("expect", "500 SYSTEM INTERNAL_ERROR");
         mockMvc.perform(get("/stub/unknown-error").accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.status").value(500))
-                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR")).andExpect(jsonPath("$.type").value("SYSTEM"))
-                .andExpect(jsonPath("$.message").value("服务器内部错误"));
+                .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.type").value("SYSTEM")).andExpect(jsonPath("$.message").value("服务器内部错误"));
     }
 
 }

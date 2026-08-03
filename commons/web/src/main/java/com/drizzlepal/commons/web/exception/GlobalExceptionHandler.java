@@ -1,10 +1,8 @@
 package com.drizzlepal.commons.web.exception;
 
-import java.time.Instant;
 import java.util.stream.Collectors;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.domains.common.application.exception.ApplicationException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
@@ -105,8 +103,7 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String type, String code, String message) {
-        ErrorResponse body = new ErrorResponse(status.value(), code, type,
-                message == null ? status.getReasonPhrase() : message, TraceId.getOrCreate(), Instant.now());
+        ErrorResponse body = new ErrorResponse(code, type, message == null ? status.getReasonPhrase() : message);
         return ResponseEntity.status(status).body(body);
     }
 

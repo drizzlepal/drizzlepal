@@ -208,13 +208,4 @@ class GlobalExceptionHandlerTest {
         assertFalse(response.getBody().message().contains("secret db detail"));
     }
 
-    @Test
-    void carriesTraceIdInErrorResponse() {
-        ResponseEntity<ErrorResponse> response = handler.handleDomainException(new TestDomainException("msg"));
-        TestIo.input("exception", "DomainException");
-        TestIo.output("traceId", response.getBody().traceId());
-        TestIo.output("timestamp", response.getBody().timestamp());
-        assertFalse(response.getBody().traceId().isBlank());
-    }
-
 }
