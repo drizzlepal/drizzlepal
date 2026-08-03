@@ -20,6 +20,11 @@
             <artifactId>domain</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>structure</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>

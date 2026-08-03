@@ -5,12 +5,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+import com.drizzlepal.commons.structure.TreeBuilder;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.model.DomainApplicationPage;
-import com.drizzlepal.domains.tag.application.model.Pageable;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.commons.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
@@ -104,19 +105,10 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
     }
 
     private List<TagCategoryTreeNode> buildTree(List<TagCategory> all, TagCategoryId parentId) {
-        List<TagCategoryTreeNode> nodes = new ArrayList<>();
-        for (TagCategory category : all) {
-            if (sameParent(parentId, category.getParentId())) {
-                nodes.add(new TagCategoryTreeNode(category.getId().getValue(), category.getName(),
-                        category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
-                        category.getDescription(), buildTree(all, category.getId())));
-            }
-        }
-        return nodes;
-    }
-
-    private boolean sameParent(TagCategoryId expectedParentId, TagCategoryId actualParentId) {
-        return expectedParentId == null ? actualParentId == null : expectedParentId.equals(actualParentId);
+        return TreeBuilder.build(all, parentId, TagCategory::getParentId, TagCategory::getId,
+                (category, children) -> new TagCategoryTreeNode(category.getId().getValue(), category.getName(),
+                        category.getParentId() == null ? null : category.getParentId().getValue(),
+                        category.getSort(), category.getDescription(), children));
     }
 
     private TagCategoryResult toResult(TagCategory category) {

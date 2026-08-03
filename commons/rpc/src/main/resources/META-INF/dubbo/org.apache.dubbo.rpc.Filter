@@ -1,0 +1,2 @@
+contextPropagationDubboConsumerFilter=com.drizzlepal.commons.rpc.dubbo.ContextPropagationDubboConsumerFilter
+contextPropagationDubboProviderFilter=com.drizzlepal.commons.rpc.dubbo.ContextPropagationDubboProviderFilter

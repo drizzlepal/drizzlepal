@@ -18,8 +18,8 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationC
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
-import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
-import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.commons.structure.Pageable;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationPageResponse;

@@ -6,8 +6,8 @@ import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCom
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.model.DomainApplicationPage;
-import com.drizzlepal.domains.tag.application.model.Pageable;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.commons.structure.Pageable;
 
 public interface TagCategoryAdminService {
 

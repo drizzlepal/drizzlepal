@@ -18,8 +18,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
-import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
-import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.commons.structure.Pageable;
 import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

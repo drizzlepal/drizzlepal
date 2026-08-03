@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RoleAssembler;

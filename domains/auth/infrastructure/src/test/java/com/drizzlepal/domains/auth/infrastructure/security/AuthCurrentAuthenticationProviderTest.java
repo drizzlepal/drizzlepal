@@ -5,10 +5,13 @@ import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
-import com.drizzlepal.commons.filter.auth.CurrentAuthentication;
-import com.drizzlepal.commons.filter.auth.CurrentAuthenticationContext;
-import com.drizzlepal.commons.filter.web.AuthorizationHeaderContext;
+import com.drizzlepal.commons.security.AuthorizationHeaderUtils;
+import com.drizzlepal.commons.security.CurrentAuthentication;
+import com.drizzlepal.commons.security.CurrentAuthenticationContext;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
 import com.drizzlepal.commons.test.TestIo;
@@ -24,8 +27,8 @@ class AuthCurrentAuthenticationProviderTest {
 
     @AfterEach
     void tearDown() {
-        AuthorizationHeaderContext.clear();
         CurrentAuthenticationContext.clear();
+        RequestContextHolder.resetRequestAttributes();
     }
 
     @Test
@@ -33,8 +36,11 @@ class AuthCurrentAuthenticationProviderTest {
         AuthApplicationService authApplicationService = mock(AuthApplicationService.class);
         when(authApplicationService.getAuthenticationInfo(any())).thenReturn(
                 new AuthenticationInfoResult("u1", "tester", "s1", Set.of("r1"), Set.of("p1"), Set.of("res1")));
-        AuthorizationHeaderContext.put("Bearer jwt-token-1");
-        AuthCurrentAuthenticationProvider provider = new AuthCurrentAuthenticationProvider(authApplicationService);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(AuthorizationHeaderUtils.HTTP_HEADER, "Bearer jwt-token-1");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        AuthCurrentAuthenticationProvider provider = new AuthCurrentAuthenticationProvider(authApplicationService,
+                () -> "Bearer jwt-token-1");
 
         Optional<CurrentAuthentication> result = provider.getCurrentAuthentication();
 
@@ -51,8 +57,11 @@ class AuthCurrentAuthenticationProviderTest {
     void shouldReturnCachedAuthenticationWithoutReDecoding() {
         AuthApplicationService authApplicationService = mock(AuthApplicationService.class);
         CurrentAuthenticationContext.put(new CurrentAuthentication("u2", "cached", "s2", Set.of(), Set.of(), Set.of()));
-        AuthorizationHeaderContext.put("Bearer jwt-token-2");
-        AuthCurrentAuthenticationProvider provider = new AuthCurrentAuthenticationProvider(authApplicationService);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(AuthorizationHeaderUtils.HTTP_HEADER, "Bearer jwt-token-2");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        AuthCurrentAuthenticationProvider provider = new AuthCurrentAuthenticationProvider(authApplicationService,
+                () -> "Bearer jwt-token-2");
 
         Optional<CurrentAuthentication> result = provider.getCurrentAuthentication();
 
@@ -66,7 +75,8 @@ class AuthCurrentAuthenticationProviderTest {
     @Test
     void shouldReturnEmptyWhenAuthorizationMissing() {
         AuthApplicationService authApplicationService = mock(AuthApplicationService.class);
-        AuthCurrentAuthenticationProvider provider = new AuthCurrentAuthenticationProvider(authApplicationService);
+        AuthCurrentAuthenticationProvider provider = new AuthCurrentAuthenticationProvider(authApplicationService,
+                () -> null);
 
         Optional<CurrentAuthentication> result = provider.getCurrentAuthentication();
 

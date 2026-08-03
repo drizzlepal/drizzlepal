@@ -5,8 +5,8 @@ import java.util.List;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
-import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
-import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.commons.structure.Pageable;
 
 public interface PermissionAdminService {
 

@@ -4,10 +4,10 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.commons.filter.auth.CurrentAuthentication;
-import com.drizzlepal.commons.filter.auth.CurrentAuthenticationContext;
-import com.drizzlepal.commons.filter.auth.CurrentAuthenticationProvider;
-import com.drizzlepal.commons.filter.web.AuthorizationHeaderContext;
+import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
+import com.drizzlepal.commons.security.CurrentAuthentication;
+import com.drizzlepal.commons.security.CurrentAuthenticationContext;
+import com.drizzlepal.commons.security.CurrentAuthenticationProvider;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
@@ -18,12 +18,14 @@ import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfo
 @Component
 public class AuthCurrentAuthenticationProvider implements CurrentAuthenticationProvider {
 
-    private static final String BEARER_PREFIX = "Bearer ";
-
     private final AuthApplicationService authApplicationService;
 
-    public AuthCurrentAuthenticationProvider(AuthApplicationService authApplicationService) {
+    private final CurrentAccessTokenProvider currentAccessTokenProvider;
+
+    public AuthCurrentAuthenticationProvider(AuthApplicationService authApplicationService,
+            CurrentAccessTokenProvider currentAccessTokenProvider) {
         this.authApplicationService = authApplicationService;
+        this.currentAccessTokenProvider = currentAccessTokenProvider;
     }
 
     @Override
@@ -32,7 +34,7 @@ public class AuthCurrentAuthenticationProvider implements CurrentAuthenticationP
         if (existing != null) {
             return Optional.of(existing);
         }
-        String accessToken = extractBearerToken(AuthorizationHeaderContext.get());
+        String accessToken = currentAccessTokenProvider.getAccessToken();
         if (accessToken == null) {
             return Optional.empty();
         }
@@ -46,14 +48,6 @@ public class AuthCurrentAuthenticationProvider implements CurrentAuthenticationP
     private CurrentAuthentication map(AuthenticationInfoResult result) {
         return new CurrentAuthentication(result.getUserId(), result.getUsername(), result.getSessionId(),
                 result.getRoleIds(), result.getPermissionIds(), result.getResourceIds());
-    }
-
-    private String extractBearerToken(String authorization) {
-        if (authorization == null || !authorization.startsWith(BEARER_PREFIX)) {
-            return null;
-        }
-        String token = authorization.substring(BEARER_PREFIX.length()).trim();
-        return token.isEmpty() ? null : token;
     }
 
 }

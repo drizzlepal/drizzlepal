@@ -5,8 +5,8 @@ import java.util.List;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
-import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
-import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.commons.structure.Pageable;
 
 public interface RoleAdminService {
 

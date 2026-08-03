@@ -1,14 +1,14 @@
 package com.drizzlepal.domains.auth.application.admin;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import com.drizzlepal.commons.structure.TreeBuilder;
 import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
-import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
-import com.drizzlepal.domains.auth.application.model.Pageable;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.commons.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
@@ -87,16 +87,10 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     }
 
     private List<OrganizationTreeNode> buildTree(List<Organization> all, OrganizationId parentId) {
-        List<OrganizationTreeNode> nodes = new ArrayList<>();
-        for (Organization org : all) {
-            if (parentId == null && org.getParentId() == null
-                    || parentId != null && parentId.equals(org.getParentId())) {
-                nodes.add(new OrganizationTreeNode(org.getId().getValue(), org.getName(),
+        return TreeBuilder.build(all, parentId, Organization::getParentId, Organization::getId,
+                (org, children) -> new OrganizationTreeNode(org.getId().getValue(), org.getName(),
                         org.getParentId() != null ? org.getParentId().getValue() : null, org.getSort(), org.getStatus(),
-                        org.getDescription(), buildTree(all, org.getId())));
-            }
-        }
-        return nodes;
+                        org.getDescription(), children));
     }
 
     private OrganizationResult toResult(Organization organization) {

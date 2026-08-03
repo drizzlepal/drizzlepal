@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.auth.application.query;
 
-import com.drizzlepal.domains.auth.application.model.DomainApplicationPage;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 
 public interface RoleQuery {

@@ -7,9 +7,12 @@ import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
-import com.drizzlepal.commons.filter.web.AuthorizationHeaderContext;
 import com.drizzlepal.commons.logging.TraceId;
+import com.drizzlepal.commons.security.AuthorizationHeaderUtils;
 import com.drizzlepal.commons.test.TestIo;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,14 +27,16 @@ class ContextPropagationDubboConsumerFilterTest {
     @AfterEach
     void tearDown() {
         TraceId.clear();
-        AuthorizationHeaderContext.clear();
+        RequestContextHolder.resetRequestAttributes();
         RpcContext.removeClientAttachment();
     }
 
     @Test
     void shouldPropagateTraceIdAndAuthorization() {
         TraceId.put("trace-1");
-        AuthorizationHeaderContext.put("Bearer token-1");
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(AuthorizationHeaderUtils.HTTP_HEADER, "Bearer token-1");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
         ContextPropagationDubboConsumerFilter filter = new ContextPropagationDubboConsumerFilter();
 
         @SuppressWarnings("unchecked")
@@ -40,7 +45,7 @@ class ContextPropagationDubboConsumerFilterTest {
         when(invoker.invoke(invocation)).thenAnswer(invocationOnMock -> {
             TestIo.output("traceAttachmentInside", RpcContext.getClientAttachment().getAttachment(TraceId.HTTP_HEADER));
             TestIo.output("authorizationInside",
-                    RpcContext.getClientAttachment().getAttachment(AuthorizationHeaderContext.HTTP_HEADER));
+                    RpcContext.getClientAttachment().getAttachment(AuthorizationHeaderUtils.HTTP_HEADER));
             return new AppResponse("ok");
         });
 
@@ -51,10 +56,10 @@ class ContextPropagationDubboConsumerFilterTest {
         TestIo.output("result", result.getValue());
         TestIo.output("traceAttachmentAfter", RpcContext.getClientAttachment().getAttachment(TraceId.HTTP_HEADER));
         TestIo.output("authorizationAfter",
-                RpcContext.getClientAttachment().getAttachment(AuthorizationHeaderContext.HTTP_HEADER));
+                RpcContext.getClientAttachment().getAttachment(AuthorizationHeaderUtils.HTTP_HEADER));
         assertEquals("ok", result.getValue());
         assertNull(RpcContext.getClientAttachment().getAttachment(TraceId.HTTP_HEADER));
-        assertNull(RpcContext.getClientAttachment().getAttachment(AuthorizationHeaderContext.HTTP_HEADER));
+        assertNull(RpcContext.getClientAttachment().getAttachment(AuthorizationHeaderUtils.HTTP_HEADER));
     }
 
     @Test

@@ -13,7 +13,7 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
-import com.drizzlepal.domains.tag.application.model.DomainApplicationPage;
+import com.drizzlepal.commons.structure.DomainApplicationPage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.mockito.ArgumentMatchers.any;
