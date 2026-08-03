@@ -3,6 +3,7 @@ package com.drizzlepal.domains.auth.domain.exception;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.domain.exception.DomainException;
 
 import static org.junit.jupiter.api.Assertions.*;
 

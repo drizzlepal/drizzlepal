@@ -9,6 +9,7 @@ import org.springframework.core.annotation.Order;
 import com.drizzlepal.commons.security.AuthorizationHeaderProvider;
 import com.drizzlepal.commons.web.ServletCurrentAccessTokenProvider;
 import com.drizzlepal.commons.web.TraceIdFilter;
+import com.drizzlepal.commons.web.exception.GlobalExceptionHandler;
 
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
@@ -29,6 +30,11 @@ public class WebAutoConfiguration {
     public AuthorizationHeaderProvider servletAuthorizationHeaderProvider(
             ServletCurrentAccessTokenProvider servletCurrentAccessTokenProvider) {
         return servletCurrentAccessTokenProvider;
+    }
+
+    @Bean
+    public GlobalExceptionHandler globalExceptionHandler() {
+        return new GlobalExceptionHandler();
     }
 
 }

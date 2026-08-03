@@ -1,0 +1,78 @@
+package com.drizzlepal.commons.web.exception;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.domain.exception.DomainException;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** 验证 GlobalExceptionHandler 在 Spring MVC 链路上将异常统一序列化为 ErrorResponse。 */
+@SpringBootTest(classes = GlobalExceptionHandlerMvcTest.TestWebApplication.class)
+@AutoConfigureMockMvc
+class GlobalExceptionHandlerMvcTest {
+
+    @SpringBootApplication
+    @Import(StubController.class)
+    static class TestWebApplication { }
+
+    @RestController
+    @RequestMapping("/stub")
+    static class StubController {
+
+        @GetMapping("/domain-error")
+        public void domainError() {
+            throw new StubDomainException("业务校验失败");
+        }
+
+        @GetMapping("/unknown-error")
+        public void unknownError() {
+            throw new IllegalStateException("db exploded");
+        }
+
+    }
+
+    private static final class StubDomainException extends DomainException {
+
+        private StubDomainException(String message) {
+            super(message);
+        }
+
+    }
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void serializesDomainExceptionAsUnifiedErrorResponse() throws Exception {
+        TestIo.input("path", "/stub/domain-error");
+        TestIo.output("expect", "400 DOMAIN StubDomain");
+        mockMvc.perform(get("/stub/domain-error").accept(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400)).andExpect(jsonPath("$.code").value("StubDomain"))
+                .andExpect(jsonPath("$.type").value("DOMAIN")).andExpect(jsonPath("$.message").value("业务校验失败"))
+                .andExpect(jsonPath("$.traceId").isNotEmpty());
+    }
+
+    @Test
+    void serializesUnknownExceptionAsUnifiedInternalError() throws Exception {
+        TestIo.input("path", "/stub/unknown-error");
+        TestIo.output("expect", "500 SYSTEM INTERNAL_ERROR");
+        mockMvc.perform(get("/stub/unknown-error").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR")).andExpect(jsonPath("$.type").value("SYSTEM"))
+                .andExpect(jsonPath("$.message").value("服务器内部错误"));
+    }
+
+}

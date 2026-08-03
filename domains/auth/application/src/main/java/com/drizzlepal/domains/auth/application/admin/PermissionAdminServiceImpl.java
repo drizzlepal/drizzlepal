@@ -7,6 +7,7 @@ import java.util.Set;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
@@ -45,7 +46,7 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     public PermissionResult update(UpdatePermissionCommand command) {
         PermissionId id = new PermissionId(command.getId());
         Permission permission = permissionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("权限不存在"));
+                .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
         permission = new Permission(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
@@ -57,7 +58,7 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     public PermissionResult findById(String id) {
         PermissionId permissionId = new PermissionId(id);
         Permission permission = permissionRepository.findById(permissionId)
-                .orElseThrow(() -> new IllegalArgumentException("权限不存在"));
+                .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
         return toResult(permission);
     }
 

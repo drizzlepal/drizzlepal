@@ -13,7 +13,7 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 
 For a single module, target its own `pom.xml` (e.g. `-f commons/security/pom.xml`). A single-module build resolves sibling modules from local Nexus, so build/install its dependencies first.
 
-**Dependency order** (build dependents after deps): `commons/utils` → `commons/{jdbc,test,logging,security}` → `commons/{web,rpc}` → then any `domains/*` submodule → then `bootstrap`.
+**Dependency order** (build dependents after deps): `commons/utils` → `commons/{jdbc,test,logging,security}` → `domains/common/domain`（无主依赖；`commons/web` 引用其分层异常，故须先构建）→ `commons/{web,rpc}` → then any `domains/*` submodule → then `bootstrap`.
 
 ## Java version trap
 
@@ -62,7 +62,7 @@ node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-repo
 
 **输入/输出记录机制**：
 - 记录器与 JUnit 扩展在 `commons/test` 模块（`com.drizzlepal.commons.test.TestIo` / `TestIoExtension`），通过 jar 内 `META-INF/services/org.junit.jupiter.api.extension.Extension` + `junit-platform.properties` 的 `junit.jupiter.extensions.autodetection.enabled=true` 全量自动注册，每个 testcase 落一行 JSON 到 `target/test-io/test-io.json`（类名、方法、参数、耗时、状态、失败信息 + inputs/outputs）；使用方只需在 POM 加 `com.drizzlepal.commons:test`（test scope）
-- **必写（MUST）**：所有测试方法都必须埋点 `TestIo.input(...)` / `TestIo.output(...)`——每个测试方法至少 input 与 output 各一次（纯断言/构造型用例确无输入时至少写 output 并在注释或 key 上说明）；key 用简洁英文，断言前把被测结果记入 `output`。全部测试类已埋点（`commons/utils` 4 + `commons/security` 4 + `commons/logging` 2 + 根 `bootstrap` 1 + `domains/auth` 33 + `domains/tag/infrastructure` 7）
+- **必写（MUST）**：所有测试方法都必须埋点 `TestIo.input(...)` / `TestIo.output(...)`——每个测试方法至少 input 与 output 各一次（纯断言/构造型用例确无输入时至少写 output 并在注释或 key 上说明）；key 用简洁英文，断言前把被测结果记入 `output`。全部测试类已埋点（`commons/utils` 4 + `commons/security` 4 + `commons/logging` 2 + `commons/web` 2 + 根 `bootstrap` 1 + `domains/common/domain` 4 + `domains/auth` 34 + `domains/tag/infrastructure` 7）
 - 渲染器自包含 HTML（无外部 css/images），surefire-report 插件已不再使用
 
 - `-Dapi.version=1.44` fixes Docker API incompatibility (Testcontainers 1.20.4 shades docker-java 3.4.0 which defaults to API 1.32; Docker 29.5.2 requires ≥1.40). Also persisted in `~/.testcontainers.properties`.
@@ -74,6 +74,8 @@ node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-repo
   - auth/infrastructure (30): `AuthControllerTest,RandomRefreshTokenGeneratorTest,BcryptPasswordEncoderAdapterTest,UuidIdentifierGeneratorTest,Sha256RefreshTokenHasherTest,UserAdminControllerTest,AuthTokenStoreProviderConditionTest,AuthApiServiceFacadeTest`
   - tag/infrastructure (7): `TagApiServiceFacadeTest,SpringDocLogPrintTest,TagAdminControllerTest,TagCategoryAdminControllerTest`
   - commons/security (15): `AuthorizationHeaderUtilsTest,JwtTokenCodecTest,AccessTokenTest,TokenContextProviderTest`
+  - commons/web (15): `GlobalExceptionHandlerTest,GlobalExceptionHandlerMvcTest`
+  - domains/common/domain (9): `LayeredExceptionTest,PageableTest,PageResultTest,TreeBuilderTest`
 
 ### MyBatis-Plus lambda caveat
 
@@ -90,6 +92,7 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 
 - **Hexagonal architecture** in `domains/auth`: `api` (Dubbo facade) -> `infrastructure` (Spring/MyBatis/Redis) -> `application` (app services) -> `domain` (pure model).
 - `domains/common/domain` 是共享通用域抽象模块（`com.drizzlepal.domains.common.domain`）：只放可被各业务领域依赖的纯抽象（如领域端口/值对象约定），不放 Spring、Dubbo、MyBatis、Logback 等基础设施实现。跨领域复用的领域端口优先放这里，不直接放到基础设施公共模块。
+- **分层异常按包分离**：`domains/common/domain` 提供三层异常基类并**分包**——`com.drizzlepal.domains.common.domain.exception.DomainException`、`com.drizzlepal.domains.common.application.exception.ApplicationException`、`com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException`。三者均为抽象 `RuntimeException`，`getErrorCode()` 由具体子类类名派生（去 `Exception` 后缀，如 `AuthenticationFailedException` → `AuthenticationFailed`）。各业务域在对应层包里定义具体子类（如 auth 域的 5 个领域异常继承 `DomainException`、`EntityNotFoundException` 继承 `ApplicationException`、`RedisAccessException` 继承 `InfrastructureException`）。
 - 依赖接入口径：某能力若已在职责正确的下层模块声明依赖并通过传递依赖在上层运行时生效，则视为**已接入**；不要仅为“显式声明”在上层模块重复添加同一依赖，除非功能边界或装配责任明确要求上层直接声明。
 - Database connections must use environment/domain JDBC variables with explicit schema selection (for example `POSTGRES_DOMAIN_AUTH_JDBC_URL` with `currentSchema=auth`); do not add database-level fallback URLs back into application config.
 - **Liquibase changelog 按域命名**：各域 changelog 放本域 infrastructure 的 `db/changelog/<domain>/` 下（如 `db/changelog/auth/db.changelog-master.xml`），应用配置 `spring.liquibase.change-log` 指向本域文件，多域整合时 classpath 不冲突。
@@ -98,7 +101,7 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 - `commons/test` 是测试基础设施（`TestIo`/`TestIoExtension`，main 源码），包 `com.drizzlepal.commons.test`；`settings/import-control.xml` 仅在该包放行 `org.junit`。
 - `commons/logging` 是日志体系封装（`com.drizzlepal.commons.logging`）：`AsyncLogAppender`（有界队列 + 后台 worker，日志先入队再投递），`FileLogOutputStrategy`（默认策略，按域滚动文件，按 `Marker` 拆分到与标记同名的小写文件，如 `OPERATION` → `operation.log`，可用 `markerFileNames` 映射覆盖），`LogOutputStrategy`/`LogOutputStrategies`（输出策略 SPI + 静态注册表，非 file 策略按 1 秒节流重试解析），`LogMarkers`/`LogUtils`（操作/接口/审计分类 Marker 封装）。`LogUtils` 依赖 logback classic `Logger` 的 `log(Marker, FQCN, int, String, Object[], Throwable)`（slf4j-api 2.0.9 无 `log(Marker, Level, ...)` 重载，级别整数用 `Level.toLocationAwareLoggerInteger`）。`settings/import-control.xml` 仅在该包放行 `org.slf4j`；`ch.qos.logback` 根级放行。
 - `commons/structure` 已被移除（历史迁移来源），其中分页与树构建能力已迁入 `domains/common/domain` 的共享抽象口径，后续新增同类能力优先放共享通用域而不是业务域。
-- `commons/web` 是 Web 基础组件模块（`com.drizzlepal.commons.web`）：包含 Web 侧 `TraceIdFilter`、Servlet 当前 token 来源 `ServletCurrentAccessTokenProvider`，以及对应的自动装配 `WebAutoConfiguration`。
+- `commons/web` 是 Web 基础组件模块（`com.drizzlepal.commons.web`）：包含 Web 侧 `TraceIdFilter`、Servlet 当前 token 来源 `ServletCurrentAccessTokenProvider`，以及对应的自动装配 `WebAutoConfiguration`。**MVC 全局异常处理**：`exception/GlobalExceptionHandler`（`@RestControllerAdvice`，经 `WebAutoConfiguration` 注册）将三层业务异常（`DomainException`/`ApplicationException` → 400，`InfrastructureException` → 500）与框架异常（参数校验 `INVALID_PARAMETER`、请求体 `INVALID_REQUEST_BODY`、405/415、`NoResourceFoundException` → 404、兜底 `INTERNAL_ERROR` 500）统一序列化为 `ErrorResponse`（`status/code/type/message/traceId/timestamp`），未知异常不泄露内部消息。
 - `commons/rpc` 是 RPC 基础组件模块（`com.drizzlepal.commons.rpc`）：包含 Dubbo consumer/provider 透传过滤器 `ContextPropagationDubboConsumerFilter` / `ContextPropagationDubboProviderFilter`，以及 Dubbo 当前 token 来源 `DubboCurrentAccessTokenProvider` 与自动装配 `RpcAutoConfiguration`。
 - `commons/security` 是公共安全能力模块（`com.drizzlepal.commons.security`）：包含 `AuthorizationHeaderUtils`、`AuthorizationHeaderProvider`、`CurrentAccessTokenProvider` 等令牌取件/解析抽象，访问令牌编解码 `AccessToken`/`TokenCodec`/`JwtTokenCodec`（HS256，载荷 sub/sid/uname/iat/exp），以及 `TokenContext`/`TokenContextProvider`（懒加载解析请求或 RPC 上下文的令牌并在线程级缓存载荷，同线程只解析一次）与 `SecurityAutoConfiguration`（`@ConditionalOnMissingBean` 提供默认 `TokenCodec`/`CurrentAccessTokenProvider`，密钥 `drizzlepal.security.token-secret`）。token 相关能力优先放该模块，不放 `filter`；auth/tag 两个应用均绑定同一 `AUTH_ACCESS_TOKEN_SECRET` 环境变量。tag 基础设施通过 `TokenContextProvider` 本地解 token 拿用户身份写审计字段，不再跨 Dubbo 调 auth API；`domains/auth/api` 的 `AuthApiService` 仅作为授权信息查询的 Dubbo 门面，不用于获取当前用户身份。
 - **通用 traceId**：`TraceId`（`com.drizzlepal.commons.logging`）基于 MDC 维护当前线程 traceId（键 `traceId`），提供 `get/put/clear/getOrCreate/generate/withTraceId`；Web 环境下由 `commons/web` 的 `TraceIdFilter` 自动装配并处理 `X-Trace-Id` 请求头，响应头回写，`finally` 清理；Dubbo 环境下由 `commons/rpc` 的 consumer/provider 过滤器透传并恢复 traceId。文件策略默认 pattern 与 `logback-spring.xml` 控制台 pattern 均含 `%X{traceId:-}`。日志事件在调用线程捕获 MDC 快照，故异步 Appender 输出时仍能带上 traceId。非 Web 场景（消息消费/定时任务）用 `TraceId.withTraceId` 包裹即可。

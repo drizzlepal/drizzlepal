@@ -5,6 +5,7 @@ import java.util.List;
 import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.ResourceQuery;
@@ -42,7 +43,7 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
     @Override
     public ResourceResult update(UpdateResourceCommand command) {
         ResourceId id = new ResourceId(command.getId());
-        Resource resource = resourceRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("资源不存在"));
+        Resource resource = resourceRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("资源不存在"));
         resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
         resourceRepository.save(resource);
         domainLogger.operation("更新资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
@@ -54,7 +55,7 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
     public ResourceResult findById(String id) {
         ResourceId resourceId = new ResourceId(id);
         Resource resource = resourceRepository.findById(resourceId)
-                .orElseThrow(() -> new IllegalArgumentException("资源不存在"));
+                .orElseThrow(() -> new EntityNotFoundException("资源不存在"));
         return toResult(resource);
     }
 

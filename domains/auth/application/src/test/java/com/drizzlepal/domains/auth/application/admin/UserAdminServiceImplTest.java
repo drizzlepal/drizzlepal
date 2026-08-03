@@ -8,6 +8,7 @@ import java.util.Set;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
@@ -131,8 +132,8 @@ class UserAdminServiceImplTest {
     void findByIdThrowsWhenUserNotFound() {
         when(userRepository.findById(any(UserId.class))).thenReturn(Optional.empty());
         TestIo.input("userId", "nonexistent");
-        TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
-        assertThrows(IllegalArgumentException.class, () -> service.findById("nonexistent"));
+        TestIo.output("exception", EntityNotFoundException.class.getSimpleName());
+        assertThrows(EntityNotFoundException.class, () -> service.findById("nonexistent"));
     }
 
     @Test

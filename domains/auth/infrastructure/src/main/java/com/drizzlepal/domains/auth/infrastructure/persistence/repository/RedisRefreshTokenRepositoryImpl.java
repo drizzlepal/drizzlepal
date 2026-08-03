@@ -20,6 +20,7 @@ import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
+import com.drizzlepal.domains.auth.infrastructure.exception.RedisAccessException;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RefreshTokenAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 
@@ -120,7 +121,7 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
         try {
             return Optional.of(objectMapper.readValue(value, RefreshTokenDO.class));
         } catch (IOException e) {
-            throw new IllegalStateException("读取 Redis 刷新令牌失败", e);
+            throw new RedisAccessException("读取 Redis 刷新令牌失败", e);
         }
     }
 
@@ -135,7 +136,7 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
             stringRedisTemplate.opsForValue().set(refreshTokenKey(new RefreshTokenId(refreshTokenDO.getId())), value,
                     ttl);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("写入 Redis 刷新令牌失败", e);
+            throw new RedisAccessException("写入 Redis 刷新令牌失败", e);
         }
     }
 

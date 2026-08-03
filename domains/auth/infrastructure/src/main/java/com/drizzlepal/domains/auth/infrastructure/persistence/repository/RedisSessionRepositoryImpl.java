@@ -20,6 +20,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
+import com.drizzlepal.domains.auth.infrastructure.exception.RedisAccessException;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.SessionAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 
@@ -106,7 +107,7 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
         try {
             return Optional.of(objectMapper.readValue(value, SessionDO.class));
         } catch (IOException e) {
-            throw new IllegalStateException("读取 Redis 会话失败", e);
+            throw new RedisAccessException("读取 Redis 会话失败", e);
         }
     }
 
@@ -120,7 +121,7 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
             }
             stringRedisTemplate.opsForValue().set(sessionKey(new SessionId(sessionDO.getId())), value, ttl);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("写入 Redis 会话失败", e);
+            throw new RedisAccessException("写入 Redis 会话失败", e);
         }
     }
 

@@ -9,6 +9,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
@@ -53,7 +54,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     @Override
     public UserResult update(UpdateUserCommand command) {
         UserId id = new UserId(command.getId());
-        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("用户不存在"));
+        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
         Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());
         user = new User(id, user.getUsername(), user.getPassword(), command.getEmail(), command.getMobile(), roleIds,
                 UserStatus.valueOf(command.getStatus()));
@@ -65,7 +66,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     @Override
     public UserResult findById(String id) {
         UserId userId = new UserId(id);
-        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("用户不存在"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
         return toResult(user);
     }
 

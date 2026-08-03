@@ -8,6 +8,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
@@ -45,7 +46,7 @@ public class RoleAdminServiceImpl implements RoleAdminService {
     @Override
     public RoleResult update(UpdateRoleCommand command) {
         RoleId id = new RoleId(command.getId());
-        Role role = roleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("角色不存在"));
+        Role role = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
         role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
         roleRepository.save(role);
@@ -57,7 +58,7 @@ public class RoleAdminServiceImpl implements RoleAdminService {
     @Override
     public RoleResult findById(String id) {
         RoleId roleId = new RoleId(id);
-        Role role = roleRepository.findById(roleId).orElseThrow(() -> new IllegalArgumentException("角色不存在"));
+        Role role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
         return toResult(role);
     }
 

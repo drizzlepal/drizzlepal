@@ -1,0 +1,113 @@
+package com.drizzlepal.commons.web.exception;
+
+import java.time.Instant;
+import java.util.stream.Collectors;
+
+import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.TraceId;
+import com.drizzlepal.domains.common.application.exception.ApplicationException;
+import com.drizzlepal.domains.common.domain.exception.DomainException;
+import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
+import jakarta.validation.ConstraintViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+/**
+ * MVC 全局异常处理器，将分层异常与框架异常统一转换为 {@link ErrorResponse}。
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<ErrorResponse> handleDomainException(DomainException ex) {
+        LogUtils.warn("领域异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
+        return build(HttpStatus.BAD_REQUEST, "DOMAIN", ex.getErrorCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(ApplicationException.class)
+    public ResponseEntity<ErrorResponse> handleApplicationException(ApplicationException ex) {
+        LogUtils.warn("应用异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
+        return build(HttpStatus.BAD_REQUEST, "APPLICATION", ex.getErrorCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(InfrastructureException.class)
+    public ResponseEntity<ErrorResponse> handleInfrastructureException(InfrastructureException ex) {
+        LogUtils.error(ex, "基础设施异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "INFRASTRUCTURE", ex.getErrorCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage()).collect(Collectors.joining("; "));
+        LogUtils.warn("参数校验失败 message={}", message);
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_PARAMETER", message);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
+        String message = ex.getConstraintViolations().stream()
+                .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+                .collect(Collectors.joining("; "));
+        LogUtils.warn("参数约束校验失败 message={}", message);
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_PARAMETER", message);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        LogUtils.warn("请求体解析失败 message={}", ex.getMessage());
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_REQUEST_BODY", "请求体解析失败");
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingParameter(MissingServletRequestParameterException ex) {
+        LogUtils.warn("缺少请求参数 name={}", ex.getParameterName());
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION", "MISSING_PARAMETER", "缺少请求参数: " + ex.getParameterName());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        LogUtils.warn("请求参数类型不匹配 name={}", ex.getName());
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION", "TYPE_MISMATCH", "请求参数类型不匹配: " + ex.getName());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        LogUtils.warn("请求方法不支持 method={}", ex.getMethod());
+        return build(HttpStatus.METHOD_NOT_ALLOWED, "REQUEST", "METHOD_NOT_ALLOWED", "请求方法不支持: " + ex.getMethod());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+        LogUtils.warn("请求媒体类型不支持 contentType={}", ex.getContentType());
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "REQUEST", "UNSUPPORTED_MEDIA_TYPE", "请求媒体类型不支持");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
+        LogUtils.warn("请求资源不存在 resourcePath={}", ex.getResourcePath());
+        return build(HttpStatus.NOT_FOUND, "REQUEST", "NOT_FOUND", "请求资源不存在: " + ex.getResourcePath());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleException(Exception ex) {
+        LogUtils.error(ex, "未预期异常");
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "SYSTEM", "INTERNAL_ERROR", "服务器内部错误");
+    }
+
+    private ResponseEntity<ErrorResponse> build(HttpStatus status, String type, String code, String message) {
+        ErrorResponse body = new ErrorResponse(status.value(), code, type,
+                message == null ? status.getReasonPhrase() : message, TraceId.getOrCreate(), Instant.now());
+        return ResponseEntity.status(status).body(body);
+    }
+
+}

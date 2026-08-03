@@ -7,6 +7,7 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationC
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
@@ -45,7 +46,7 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     public OrganizationResult update(UpdateOrganizationCommand command) {
         OrganizationId id = new OrganizationId(command.getId());
         Organization organization = organizationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("组织不存在"));
+                .orElseThrow(() -> new EntityNotFoundException("组织不存在"));
         organization.setName(command.getName());
         organization.setParentId(command.getParentId() != null ? new OrganizationId(command.getParentId()) : null);
         organization.setSort(command.getSort());
@@ -60,7 +61,7 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     public OrganizationResult findById(String id) {
         OrganizationId organizationId = new OrganizationId(id);
         Organization organization = organizationRepository.findById(organizationId)
-                .orElseThrow(() -> new IllegalArgumentException("组织不存在"));
+                .orElseThrow(() -> new EntityNotFoundException("组织不存在"));
         return toResult(organization);
     }
 
