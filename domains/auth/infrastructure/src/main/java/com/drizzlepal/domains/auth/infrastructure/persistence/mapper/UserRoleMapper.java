@@ -14,15 +14,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserRol
 public interface UserRoleMapper {
 
     @Insert("""
-            insert into auth_user_role(user_id, role_id, created_at)
+            insert into user_roles(user_id, role_id, created_at)
             values (#{relation.userId}, #{relation.roleId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") UserRoleRelationDO relation);
 
-    @Delete("delete from auth_user_role where user_id = #{userId}")
+    @Delete("delete from user_roles where user_id = #{userId}")
     int deleteByUserId(@Param("userId") String userId);
 
-    @Select("select role_id from auth_user_role where user_id = #{userId}")
+    @Select("select role_id from user_roles where user_id = #{userId}")
     List<String> selectRoleIdsByUserId(@Param("userId") String userId);
 
 }

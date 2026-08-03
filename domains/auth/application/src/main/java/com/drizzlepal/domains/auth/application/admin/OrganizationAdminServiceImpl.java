@@ -58,7 +58,8 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
 
     @Override
     public OrganizationResult findById(String id) {
-        Organization organization = organizationRepository.findById(new OrganizationId(id))
+        OrganizationId organizationId = new OrganizationId(id);
+        Organization organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new IllegalArgumentException("组织不存在"));
         return toResult(organization);
     }
@@ -80,8 +81,9 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
 
     @Override
     public void delete(String id) {
-        organizationRepository.deleteById(new OrganizationId(id));
-        domainLogger.operation("删除组织 organizationId={}", id);
+        OrganizationId organizationId = new OrganizationId(id);
+        organizationRepository.deleteById(organizationId);
+        domainLogger.operation("删除组织 organizationId={}", organizationId.getValue());
     }
 
     private List<OrganizationTreeNode> buildTree(List<Organization> all, OrganizationId parentId) {

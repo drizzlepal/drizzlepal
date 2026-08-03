@@ -14,15 +14,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Permiss
 public interface PermissionResourceMapper {
 
     @Insert("""
-            insert into auth_permission_resource(permission_id, resource_id, created_at)
+            insert into permission_resources(permission_id, resource_id, created_at)
             values (#{relation.permissionId}, #{relation.resourceId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") PermissionResourceRelationDO relation);
 
-    @Delete("delete from auth_permission_resource where permission_id = #{permissionId}")
+    @Delete("delete from permission_resources where permission_id = #{permissionId}")
     int deleteByPermissionId(@Param("permissionId") String permissionId);
 
-    @Select("select resource_id from auth_permission_resource where permission_id = #{permissionId}")
+    @Select("select resource_id from permission_resources where permission_id = #{permissionId}")
     List<String> selectResourceIdsByPermissionId(@Param("permissionId") String permissionId);
 
 }

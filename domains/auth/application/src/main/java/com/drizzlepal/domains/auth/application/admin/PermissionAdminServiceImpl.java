@@ -55,7 +55,8 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
 
     @Override
     public PermissionResult findById(String id) {
-        Permission permission = permissionRepository.findById(new PermissionId(id))
+        PermissionId permissionId = new PermissionId(id);
+        Permission permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new IllegalArgumentException("权限不存在"));
         return toResult(permission);
     }
@@ -76,8 +77,9 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
 
     @Override
     public void delete(String id) {
-        permissionRepository.deleteById(new PermissionId(id));
-        domainLogger.operation("删除权限 permissionId={}", id);
+        PermissionId permissionId = new PermissionId(id);
+        permissionRepository.deleteById(permissionId);
+        domainLogger.operation("删除权限 permissionId={}", permissionId.getValue());
     }
 
     private static Set<ResourceId> mapResourceIds(Set<String> ids) {

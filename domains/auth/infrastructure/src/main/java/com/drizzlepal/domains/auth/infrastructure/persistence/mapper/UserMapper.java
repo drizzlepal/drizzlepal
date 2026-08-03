@@ -12,7 +12,7 @@ public interface UserMapper extends BaseMapper<UserDO> {
     @Select("""
             select id, username, password_hash as passwordHash, email, mobile, status,
                    deleted, created_at as createdAt, updated_at as updatedAt
-            from auth_user
+            from users
             where username = #{username} and deleted = false
             limit 1
             """)

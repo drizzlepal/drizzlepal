@@ -1,0 +1,31 @@
+package com.drizzlepal.domains.tag.infrastructure.persistence.assembler;
+
+import org.springframework.stereotype.Component;
+
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
+import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryDO;
+
+@Component
+public class TagCategoryAssembler {
+
+    public TagCategory toDomain(TagCategoryDO dataObject) {
+        if (dataObject == null) {
+            return null;
+        }
+        TagCategoryId parentId = dataObject.getParentId() == null ? null : new TagCategoryId(dataObject.getParentId());
+        return new TagCategory(new TagCategoryId(dataObject.getId()), dataObject.getName(), parentId,
+                dataObject.getSort(), dataObject.getDescription());
+    }
+
+    public TagCategoryDO toDataObject(TagCategory category) {
+        TagCategoryDO dataObject = new TagCategoryDO();
+        dataObject.setId(category.getId().getValue());
+        dataObject.setName(category.getName());
+        dataObject.setParentId(category.getParentId() == null ? null : category.getParentId().getValue());
+        dataObject.setSort(category.getSort());
+        dataObject.setDescription(category.getDescription());
+        return dataObject;
+    }
+
+}

@@ -14,4 +14,13 @@
     <name>Drizzlepal Domains Tag Domain</name>
     <description>drizzlepal 标签领域核心</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
 </project>

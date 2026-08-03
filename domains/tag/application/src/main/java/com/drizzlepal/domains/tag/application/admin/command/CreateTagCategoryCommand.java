@@ -1,0 +1,36 @@
+package com.drizzlepal.domains.tag.application.admin.command;
+
+public class CreateTagCategoryCommand {
+
+    private final String name;
+
+    private final String parentId;
+
+    private final int sort;
+
+    private final String description;
+
+    public CreateTagCategoryCommand(String name, String parentId, int sort, String description) {
+        this.name = name;
+        this.parentId = parentId;
+        this.sort = sort;
+        this.description = description;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getParentId() {
+        return parentId;
+    }
+
+    public int getSort() {
+        return sort;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+}

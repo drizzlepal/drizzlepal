@@ -56,7 +56,8 @@ public class RoleAdminServiceImpl implements RoleAdminService {
 
     @Override
     public RoleResult findById(String id) {
-        Role role = roleRepository.findById(new RoleId(id)).orElseThrow(() -> new IllegalArgumentException("角色不存在"));
+        RoleId roleId = new RoleId(id);
+        Role role = roleRepository.findById(roleId).orElseThrow(() -> new IllegalArgumentException("角色不存在"));
         return toResult(role);
     }
 
@@ -74,8 +75,9 @@ public class RoleAdminServiceImpl implements RoleAdminService {
 
     @Override
     public void delete(String id) {
-        roleRepository.deleteById(new RoleId(id));
-        domainLogger.operation("删除角色 roleId={}", id);
+        RoleId roleId = new RoleId(id);
+        roleRepository.deleteById(roleId);
+        domainLogger.operation("删除角色 roleId={}", roleId.getValue());
     }
 
     private static Set<PermissionId> mapPermissionIds(Set<String> ids) {

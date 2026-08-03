@@ -1,0 +1,90 @@
+package com.drizzlepal.domains.tag.infrastructure.controller.admin;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.domains.tag.application.admin.TagAdminService;
+import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.result.TagResult;
+import com.drizzlepal.domains.tag.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.tag.application.model.Pageable;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCreateRequest;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagPageResponse;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagResponse;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagUpdateRequest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@Tag(name = "标签管理")
+@RestController
+@RequestMapping("/api/admin/tags")
+public class TagAdminController {
+
+    private final TagAdminService tagAdminService;
+
+    public TagAdminController(TagAdminService tagAdminService) {
+        this.tagAdminService = tagAdminService;
+    }
+
+    @Operation(summary = "创建标签")
+    @PostMapping
+    public ResponseEntity<TagResponse> create(@Valid @RequestBody TagCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} categoryId={}", request.getName(),
+                request.getCategoryId());
+        return ResponseEntity.ok(toResponse(tagAdminService.create(new CreateTagCommand(request.getName(),
+                request.getCategoryId(), request.getColor(), request.getDescription()))));
+    }
+
+    @Operation(summary = "更新标签")
+    @PutMapping("/{id}")
+    public ResponseEntity<TagResponse> update(@PathVariable String id, @Valid @RequestBody TagUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/tags/{id} update id={}", id);
+        return ResponseEntity.ok(toResponse(tagAdminService.update(new UpdateTagCommand(id, request.getName(),
+                request.getCategoryId(), request.getColor(), request.getDescription()))));
+    }
+
+    @Operation(summary = "查询标签详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<TagResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/tags/{id} findById id={}", id);
+        return ResponseEntity.ok(toResponse(tagAdminService.findById(id)));
+    }
+
+    @Operation(summary = "分页查询标签")
+    @GetMapping
+    public ResponseEntity<TagPageResponse> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String categoryId) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/tags page page={} size={} keyword={} categoryId={}", page, size,
+                keyword, categoryId);
+        DomainApplicationPage<TagResult> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId);
+        return ResponseEntity.ok(new TagPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
+                result.getTotal(), result.getPage(), result.getSize()));
+    }
+
+    @Operation(summary = "删除标签")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/tags/{id} delete id={}", id);
+        tagAdminService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private TagResponse toResponse(TagResult result) {
+        return new TagResponse(result.getId(), result.getName(), result.getCategoryId(), result.getColor(),
+                result.getDescription());
+    }
+
+}

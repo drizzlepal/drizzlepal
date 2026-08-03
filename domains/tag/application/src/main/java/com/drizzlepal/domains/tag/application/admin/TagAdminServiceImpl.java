@@ -1,0 +1,94 @@
+package com.drizzlepal.domains.tag.application.admin;
+
+import java.util.UUID;
+
+import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.result.TagResult;
+import com.drizzlepal.domains.tag.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.tag.application.model.Pageable;
+import com.drizzlepal.domains.tag.application.query.TagQuery;
+import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
+import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
+import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
+import com.drizzlepal.domains.tag.domain.port.DomainLogger;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.repository.TagRepository;
+
+public class TagAdminServiceImpl implements TagAdminService {
+
+    private final TagRepository tagRepository;
+    private final TagCategoryRepository tagCategoryRepository;
+    private final TagQuery tagQuery;
+    private final DomainLogger domainLogger;
+
+    public TagAdminServiceImpl(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
+            TagQuery tagQuery, DomainLogger domainLogger) {
+        this.tagRepository = tagRepository;
+        this.tagCategoryRepository = tagCategoryRepository;
+        this.tagQuery = tagQuery;
+        this.domainLogger = domainLogger;
+    }
+
+    @Override
+    public TagResult create(CreateTagCommand command) {
+        TagCategoryId categoryId = new TagCategoryId(command.getCategoryId());
+        ensureCategoryExists(categoryId);
+        Tag tag = new Tag(new TagId(UUID.randomUUID().toString()), command.getName(), categoryId, command.getColor(),
+                command.getDescription());
+        tag = tagRepository.save(tag);
+        domainLogger.operation("创建标签 tagId={} name={} categoryId={}", tag.getId().getValue(), tag.getName(),
+                categoryId.getValue());
+        return toResult(tag);
+    }
+
+    @Override
+    public TagResult update(UpdateTagCommand command) {
+        TagId tagId = new TagId(command.getId());
+        TagCategoryId categoryId = new TagCategoryId(command.getCategoryId());
+        ensureCategoryExists(categoryId);
+        Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(command.getId()));
+        tag.setName(command.getName());
+        tag.setCategoryId(categoryId);
+        tag.setColor(command.getColor());
+        tag.setDescription(command.getDescription());
+        tag = tagRepository.save(tag);
+        domainLogger.operation("更新标签 tagId={} name={} categoryId={}", tag.getId().getValue(), tag.getName(),
+                categoryId.getValue());
+        return toResult(tag);
+    }
+
+    @Override
+    public TagResult findById(String id) {
+        return toResult(tagQuery.findById(new TagId(id)));
+    }
+
+    @Override
+    public DomainApplicationPage<TagResult> page(Pageable pageable, String keyword, String categoryId) {
+        TagCategoryId tagCategoryId = categoryId == null || categoryId.isBlank() ? null : new TagCategoryId(categoryId);
+        DomainApplicationPage<Tag> tagPage = tagQuery.findPage(pageable.getPage(), pageable.getSize(), keyword,
+                tagCategoryId);
+        return new DomainApplicationPage<>(tagPage.getRecords().stream().map(this::toResult).toList(),
+                tagPage.getTotal(), tagPage.getPage(), tagPage.getSize());
+    }
+
+    @Override
+    public void delete(String id) {
+        TagId tagId = new TagId(id);
+        tagRepository.deleteById(tagId);
+        domainLogger.operation("删除标签 tagId={}", tagId.getValue());
+    }
+
+    private void ensureCategoryExists(TagCategoryId categoryId) {
+        tagCategoryRepository.findById(categoryId)
+                .orElseThrow(() -> new TagCategoryNotFoundException(categoryId.getValue()));
+    }
+
+    private TagResult toResult(Tag tag) {
+        return new TagResult(tag.getId().getValue(), tag.getName(), tag.getCategoryId().getValue(), tag.getColor(),
+                tag.getDescription());
+    }
+
+}

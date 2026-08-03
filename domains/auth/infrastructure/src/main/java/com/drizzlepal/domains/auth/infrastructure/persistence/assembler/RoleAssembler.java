@@ -23,12 +23,17 @@ public final class RoleAssembler {
     }
 
     public static Role toDomain(RoleDO roleDO, List<String> permissionIds) {
+        Set<PermissionId> permissions = toPermissionIds(permissionIds);
+        return new Role(new RoleId(roleDO.getId()), roleDO.getName(), RoleStatus.valueOf(roleDO.getStatus()),
+                permissions);
+    }
+
+    private static Set<PermissionId> toPermissionIds(List<String> permissionIds) {
         Set<PermissionId> permissions = new LinkedHashSet<>();
         for (String permissionId : permissionIds) {
             permissions.add(new PermissionId(permissionId));
         }
-        return new Role(new RoleId(roleDO.getId()), roleDO.getName(), RoleStatus.valueOf(roleDO.getStatus()),
-                permissions);
+        return permissions;
     }
 
 }

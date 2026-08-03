@@ -41,9 +41,9 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
     @Override
     public Set<PermissionId> findPermissionIdsByUserId(UserId userId) {
         Set<PermissionId> permissionIds = new LinkedHashSet<>();
-        for (String roleId : userRoleMapper.selectRoleIdsByUserId(userId.getValue())) {
-            for (String permissionId : rolePermissionMapper.selectPermissionIdsByRoleId(roleId)) {
-                permissionIds.add(new PermissionId(permissionId));
+        for (String roleIdValue : userRoleMapper.selectRoleIdsByUserId(userId.getValue())) {
+            for (String permissionIdValue : rolePermissionMapper.selectPermissionIdsByRoleId(roleIdValue)) {
+                permissionIds.add(new PermissionId(permissionIdValue));
             }
         }
         return permissionIds;
@@ -53,9 +53,9 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
     public Set<ResourceId> findResourceIdsByUserId(UserId userId) {
         Set<ResourceId> resourceIds = new LinkedHashSet<>();
         for (PermissionId permissionId : findPermissionIdsByUserId(userId)) {
-            for (String resourceId : permissionResourceMapper
+            for (String resourceIdValue : permissionResourceMapper
                     .selectResourceIdsByPermissionId(permissionId.getValue())) {
-                resourceIds.add(new ResourceId(resourceId));
+                resourceIds.add(new ResourceId(resourceIdValue));
             }
         }
         return resourceIds;

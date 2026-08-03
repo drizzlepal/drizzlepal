@@ -43,7 +43,7 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
     @Override
     public RefreshToken save(RefreshToken refreshToken) {
         RefreshTokenDO refreshTokenDO = RefreshTokenAssembler.toDO(refreshToken);
-        RefreshTokenDO existed = readRefreshToken(refreshTokenDO.getId()).orElse(null);
+        RefreshTokenDO existed = readRefreshToken(new RefreshTokenId(refreshTokenDO.getId())).orElse(null);
         LocalDateTime now = LocalDateTime.now();
         if (existed == null) {
             refreshTokenDO.setCreatedAt(now);
@@ -52,23 +52,23 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
         }
         Duration remaining = ttl(refreshTokenDO.getExpiresAt());
         if (remaining.isZero()) {
-            stringRedisTemplate.delete(refreshTokenKey(refreshTokenDO.getId()));
+            stringRedisTemplate.delete(refreshTokenKey(new RefreshTokenId(refreshTokenDO.getId())));
             stringRedisTemplate.delete(refreshTokenHashKey(refreshTokenDO.getTokenHash()));
-            stringRedisTemplate.opsForSet().remove(refreshTokenSessionKey(refreshTokenDO.getSessionId()),
+            stringRedisTemplate.opsForSet().remove(refreshTokenSessionKey(new SessionId(refreshTokenDO.getSessionId())),
                     refreshTokenDO.getId());
             return refreshToken;
         }
         writeRefreshToken(refreshTokenDO);
         stringRedisTemplate.opsForValue().set(refreshTokenHashKey(refreshTokenDO.getTokenHash()),
                 refreshTokenDO.getId(), remaining);
-        stringRedisTemplate.opsForSet().add(refreshTokenSessionKey(refreshTokenDO.getSessionId()),
+        stringRedisTemplate.opsForSet().add(refreshTokenSessionKey(new SessionId(refreshTokenDO.getSessionId())),
                 refreshTokenDO.getId());
         return refreshToken;
     }
 
     @Override
     public Optional<RefreshToken> findById(RefreshTokenId refreshTokenId) {
-        return readRefreshToken(refreshTokenId.getValue()).map(RefreshTokenAssembler::toDomain);
+        return readRefreshToken(refreshTokenId).map(RefreshTokenAssembler::toDomain);
     }
 
     @Override
@@ -82,13 +82,13 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     @Override
     public Optional<RefreshToken> findActiveBySessionId(SessionId sessionId) {
-        List<RefreshToken> tokens = loadBySessionId(sessionId.getValue());
+        List<RefreshToken> tokens = loadBySessionId(sessionId);
         return tokens.stream().filter(this::isActive).max(Comparator.comparing(RefreshToken::getExpiresAt));
     }
 
     @Override
     public void revokeById(RefreshTokenId refreshTokenId) {
-        readRefreshToken(refreshTokenId.getValue()).ifPresent(refreshTokenDO -> {
+        readRefreshToken(refreshTokenId).ifPresent(refreshTokenDO -> {
             refreshTokenDO.setRevokedAt(LocalDateTime.now());
             writeRefreshToken(refreshTokenDO);
         });
@@ -96,12 +96,12 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     @Override
     public void revokeBySessionId(SessionId sessionId) {
-        for (RefreshToken refreshToken : loadBySessionId(sessionId.getValue())) {
+        for (RefreshToken refreshToken : loadBySessionId(sessionId)) {
             revokeById(refreshToken.getId());
         }
     }
 
-    private List<RefreshToken> loadBySessionId(String sessionId) {
+    private List<RefreshToken> loadBySessionId(SessionId sessionId) {
         List<String> refreshTokenIds = new ArrayList<>();
         Optional.ofNullable(stringRedisTemplate.opsForSet().members(refreshTokenSessionKey(sessionId)))
                 .ifPresent(refreshTokenIds::addAll);
@@ -112,7 +112,7 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
         return tokens;
     }
 
-    private Optional<RefreshTokenDO> readRefreshToken(String refreshTokenId) {
+    private Optional<RefreshTokenDO> readRefreshToken(RefreshTokenId refreshTokenId) {
         String value = stringRedisTemplate.opsForValue().get(refreshTokenKey(refreshTokenId));
         if (value == null || value.isBlank()) {
             return Optional.empty();
@@ -129,10 +129,11 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
             String value = objectMapper.writeValueAsString(refreshTokenDO);
             Duration ttl = ttl(refreshTokenDO.getExpiresAt());
             if (ttl.isNegative() || ttl.isZero()) {
-                stringRedisTemplate.delete(refreshTokenKey(refreshTokenDO.getId()));
+                stringRedisTemplate.delete(refreshTokenKey(new RefreshTokenId(refreshTokenDO.getId())));
                 return;
             }
-            stringRedisTemplate.opsForValue().set(refreshTokenKey(refreshTokenDO.getId()), value, ttl);
+            stringRedisTemplate.opsForValue().set(refreshTokenKey(new RefreshTokenId(refreshTokenDO.getId())), value,
+                    ttl);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("写入 Redis 刷新令牌失败", e);
         }
@@ -147,15 +148,15 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
         return ttl.isNegative() ? Duration.ZERO : ttl;
     }
 
-    private String refreshTokenKey(String refreshTokenId) {
-        return authProperties.getTokenStore().getRefreshTokenKeyPrefix() + refreshTokenId;
+    private String refreshTokenKey(RefreshTokenId refreshTokenId) {
+        return authProperties.getTokenStore().getRefreshTokenKeyPrefix() + refreshTokenId.getValue();
     }
 
     private String refreshTokenHashKey(String tokenHash) {
         return authProperties.getTokenStore().getRefreshTokenHashPrefix() + tokenHash;
     }
 
-    private String refreshTokenSessionKey(String sessionId) {
-        return authProperties.getTokenStore().getRefreshTokenSessionSetPrefix() + sessionId;
+    private String refreshTokenSessionKey(SessionId sessionId) {
+        return authProperties.getTokenStore().getRefreshTokenSessionSetPrefix() + sessionId.getValue();
     }
 }

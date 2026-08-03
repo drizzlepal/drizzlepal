@@ -21,11 +21,16 @@ public final class PermissionAssembler {
     }
 
     public static Permission toDomain(PermissionDO permissionDO, List<String> resourceIds) {
+        Set<ResourceId> resources = toResourceIds(resourceIds);
+        return new Permission(new PermissionId(permissionDO.getId()), permissionDO.getName(), resources);
+    }
+
+    private static Set<ResourceId> toResourceIds(List<String> resourceIds) {
         Set<ResourceId> resources = new LinkedHashSet<>();
         for (String resourceId : resourceIds) {
             resources.add(new ResourceId(resourceId));
         }
-        return new Permission(new PermissionId(permissionDO.getId()), permissionDO.getName(), resources);
+        return resources;
     }
 
 }

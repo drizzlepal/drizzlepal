@@ -5,7 +5,7 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <changeSet id="0007-auth-organization" author="codex">
-        <createTable tableName="auth_organization">
+        <createTable tableName="organizations">
             <column name="id" type="varchar(64)">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -31,7 +31,7 @@
             </column>
         </createTable>
 
-        <createTable tableName="auth_user_organization">
+        <createTable tableName="user_organizations">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -49,17 +49,17 @@
             </column>
         </createTable>
 
-        <addForeignKeyConstraint baseTableName="auth_user_organization"
+        <addForeignKeyConstraint baseTableName="user_organizations"
             baseColumnNames="organization_id"
-            referencedTableName="auth_organization"
+            referencedTableName="organizations"
             referencedColumnNames="id"
             constraintName="fk_user_org_organization"/>
 
-        <createIndex tableName="auth_user_organization" indexName="idx_user_org_user_id">
+        <createIndex tableName="user_organizations" indexName="idx_user_org_user_id">
             <column name="user_id"/>
         </createIndex>
 
-        <createIndex tableName="auth_user_organization" indexName="idx_user_org_org_id">
+        <createIndex tableName="user_organizations" indexName="idx_user_org_org_id">
             <column name="organization_id"/>
         </createIndex>
     </changeSet>

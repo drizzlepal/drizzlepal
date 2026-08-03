@@ -43,7 +43,7 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
     @Override
     public Session save(Session session) {
         SessionDO sessionDO = SessionAssembler.toDO(session);
-        SessionDO existed = readSession(sessionDO.getId()).orElse(null);
+        SessionDO existed = readSession(new SessionId(sessionDO.getId())).orElse(null);
         LocalDateTime now = LocalDateTime.now();
         if (existed == null) {
             sessionDO.setCreatedAt(now);
@@ -52,24 +52,24 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
         }
         sessionDO.setUpdatedAt(now);
         writeSession(sessionDO);
-        stringRedisTemplate.opsForSet().add(userSessionsKey(sessionDO.getUserId()), sessionDO.getId());
+        stringRedisTemplate.opsForSet().add(userSessionsKey(new UserId(sessionDO.getUserId())), sessionDO.getId());
         return session;
     }
 
     @Override
     public Optional<Session> findById(SessionId sessionId) {
-        return readSession(sessionId.getValue()).map(SessionAssembler::toDomain);
+        return readSession(sessionId).map(SessionAssembler::toDomain);
     }
 
     @Override
     public Optional<Session> findActiveById(SessionId sessionId) {
-        return readSession(sessionId.getValue()).map(SessionAssembler::toDomain).filter(this::isActive);
+        return readSession(sessionId).map(SessionAssembler::toDomain).filter(this::isActive);
     }
 
     @Override
     public List<Session> findActiveByUserId(UserId userId) {
         List<String> sessionIds = new ArrayList<>();
-        Optional.ofNullable(stringRedisTemplate.opsForSet().members(userSessionsKey(userId.getValue())))
+        Optional.ofNullable(stringRedisTemplate.opsForSet().members(userSessionsKey(userId)))
                 .ifPresent(sessionIds::addAll);
         List<Session> sessions = new ArrayList<>();
         for (String sessionId : sessionIds) {
@@ -80,7 +80,7 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
 
     @Override
     public void revokeById(SessionId sessionId) {
-        readSession(sessionId.getValue()).ifPresent(sessionDO -> {
+        readSession(sessionId).ifPresent(sessionDO -> {
             sessionDO.setStatus(SessionStatus.REVOKED.name());
             sessionDO.setRevokedAt(LocalDateTime.now());
             sessionDO.setUpdatedAt(LocalDateTime.now());
@@ -91,14 +91,14 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
     @Override
     public void revokeByUserId(UserId userId) {
         List<String> sessionIds = new ArrayList<>();
-        Optional.ofNullable(stringRedisTemplate.opsForSet().members(userSessionsKey(userId.getValue())))
+        Optional.ofNullable(stringRedisTemplate.opsForSet().members(userSessionsKey(userId)))
                 .ifPresent(sessionIds::addAll);
         for (String sessionId : sessionIds) {
             revokeById(new SessionId(sessionId));
         }
     }
 
-    private Optional<SessionDO> readSession(String sessionId) {
+    private Optional<SessionDO> readSession(SessionId sessionId) {
         String value = stringRedisTemplate.opsForValue().get(sessionKey(sessionId));
         if (value == null || value.isBlank()) {
             return Optional.empty();
@@ -115,10 +115,10 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
             String value = objectMapper.writeValueAsString(sessionDO);
             Duration ttl = Duration.between(LocalDateTime.now(), sessionDO.getExpiresAt());
             if (ttl.isNegative() || ttl.isZero()) {
-                stringRedisTemplate.delete(sessionKey(sessionDO.getId()));
+                stringRedisTemplate.delete(sessionKey(new SessionId(sessionDO.getId())));
                 return;
             }
-            stringRedisTemplate.opsForValue().set(sessionKey(sessionDO.getId()), value, ttl);
+            stringRedisTemplate.opsForValue().set(sessionKey(new SessionId(sessionDO.getId())), value, ttl);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("写入 Redis 会话失败", e);
         }
@@ -129,11 +129,11 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
                 && session.getExpiresAt().isAfter(LocalDateTime.now());
     }
 
-    private String sessionKey(String sessionId) {
-        return authProperties.getTokenStore().getSessionKeyPrefix() + sessionId;
+    private String sessionKey(SessionId sessionId) {
+        return authProperties.getTokenStore().getSessionKeyPrefix() + sessionId.getValue();
     }
 
-    private String userSessionsKey(String userId) {
-        return authProperties.getTokenStore().getUserSessionSetPrefix() + userId;
+    private String userSessionsKey(UserId userId) {
+        return authProperties.getTokenStore().getUserSessionSetPrefix() + userId.getValue();
     }
 }

@@ -1,0 +1,109 @@
+package com.drizzlepal.domains.tag.infrastructure.controller.admin;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
+import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
+import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
+import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
+import com.drizzlepal.domains.tag.application.model.DomainApplicationPage;
+import com.drizzlepal.domains.tag.application.model.Pageable;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryCreateRequest;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryPageResponse;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryResponse;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryTreeNodeResponse;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryUpdateRequest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@Tag(name = "标签类别管理")
+@RestController
+@RequestMapping("/api/admin/tag-categories")
+public class TagCategoryAdminController {
+
+    private final TagCategoryAdminService tagCategoryAdminService;
+
+    public TagCategoryAdminController(TagCategoryAdminService tagCategoryAdminService) {
+        this.tagCategoryAdminService = tagCategoryAdminService;
+    }
+
+    @Operation(summary = "创建标签类别")
+    @PostMapping
+    public ResponseEntity<TagCategoryResponse> create(@Valid @RequestBody TagCategoryCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/tag-categories create name={}", request.getName());
+        TagCategoryResult result = tagCategoryAdminService.create(new CreateTagCategoryCommand(request.getName(),
+                request.getParentId(), request.getSort(), request.getDescription()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "更新标签类别")
+    @PutMapping("/{id}")
+    public ResponseEntity<TagCategoryResponse> update(@PathVariable String id,
+            @Valid @RequestBody TagCategoryUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/tag-categories/{id} update id={}", id);
+        TagCategoryResult result = tagCategoryAdminService.update(new UpdateTagCategoryCommand(id, request.getName(),
+                request.getParentId(), request.getSort(), request.getDescription()));
+        return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "查询标签类别详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<TagCategoryResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/{id} findById id={}", id);
+        return ResponseEntity.ok(toResponse(tagCategoryAdminService.findById(id)));
+    }
+
+    @Operation(summary = "查询标签类别树")
+    @GetMapping("/tree")
+    public ResponseEntity<List<TagCategoryTreeNodeResponse>> findTree() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/tree findTree");
+        return ResponseEntity.ok(tagCategoryAdminService.findTree().stream().map(this::toTreeResponse).toList());
+    }
+
+    @Operation(summary = "分页查询标签类别")
+    @GetMapping
+    public ResponseEntity<TagCategoryPageResponse> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories page page={} size={} keyword={}", page, size,
+                keyword);
+        DomainApplicationPage<TagCategoryResult> result = tagCategoryAdminService.page(new Pageable(page, size),
+                keyword);
+        return ResponseEntity
+                .ok(new TagCategoryPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
+                        result.getTotal(), result.getPage(), result.getSize()));
+    }
+
+    @Operation(summary = "删除标签类别")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/tag-categories/{id} delete id={}", id);
+        tagCategoryAdminService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private TagCategoryResponse toResponse(TagCategoryResult result) {
+        return new TagCategoryResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
+                result.getDescription());
+    }
+
+    private TagCategoryTreeNodeResponse toTreeResponse(TagCategoryTreeNode node) {
+        return new TagCategoryTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+                node.getDescription(), node.getChildren().stream().map(this::toTreeResponse).toList());
+    }
+
+}

@@ -1,0 +1,39 @@
+package com.drizzlepal.domains.tag.infrastructure.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.drizzlepal.domains.tag.application.admin.TagAdminService;
+import com.drizzlepal.domains.tag.application.admin.TagAdminServiceImpl;
+import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminServiceImpl;
+import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
+import com.drizzlepal.domains.tag.application.query.TagQuery;
+import com.drizzlepal.domains.tag.domain.port.DomainLogger;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.repository.TagRepository;
+import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
+
+@Configuration
+public class TagApplicationConfig {
+
+    @Bean
+    public TagCategoryDomainService tagCategoryDomainService(TagCategoryRepository tagCategoryRepository) {
+        return new TagCategoryDomainService(tagCategoryRepository);
+    }
+
+    @Bean
+    public TagCategoryAdminService tagCategoryAdminService(TagCategoryRepository tagCategoryRepository,
+            TagRepository tagRepository, TagCategoryDomainService tagCategoryDomainService,
+            TagCategoryQuery tagCategoryQuery, DomainLogger domainLogger) {
+        return new TagCategoryAdminServiceImpl(tagCategoryRepository, tagRepository, tagCategoryDomainService,
+                tagCategoryQuery, domainLogger);
+    }
+
+    @Bean
+    public TagAdminService tagAdminService(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
+            TagQuery tagQuery, DomainLogger domainLogger) {
+        return new TagAdminServiceImpl(tagRepository, tagCategoryRepository, tagQuery, domainLogger);
+    }
+
+}

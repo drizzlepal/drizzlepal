@@ -27,12 +27,17 @@ public final class UserAssembler {
     }
 
     public static User toDomain(UserDO userDO, List<String> roleIds) {
+        Set<RoleId> roles = toRoleIds(roleIds);
+        return new User(new UserId(userDO.getId()), userDO.getUsername(), new Password(userDO.getPasswordHash()),
+                userDO.getEmail(), userDO.getMobile(), roles, UserStatus.valueOf(userDO.getStatus()));
+    }
+
+    private static Set<RoleId> toRoleIds(List<String> roleIds) {
         Set<RoleId> roles = new LinkedHashSet<>();
         for (String roleId : roleIds) {
             roles.add(new RoleId(roleId));
         }
-        return new User(new UserId(userDO.getId()), userDO.getUsername(), new Password(userDO.getPasswordHash()),
-                userDO.getEmail(), userDO.getMobile(), roles, UserStatus.valueOf(userDO.getStatus()));
+        return roles;
     }
 
 }

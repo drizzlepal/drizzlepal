@@ -14,4 +14,18 @@
     <name>Drizzlepal Domains Tag Bootstrap</name>
     <description>drizzlepal 标签启动编排</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.tag</groupId>
+            <artifactId>infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
 </project>

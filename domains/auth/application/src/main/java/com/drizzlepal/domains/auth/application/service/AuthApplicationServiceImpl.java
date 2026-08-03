@@ -88,12 +88,14 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
     @Override
     public AuthenticationInfoResult getAuthenticationInfo(GetAuthenticationInfoCommand command) {
         AccessTokenPayload payload = accessTokenCodec.decode(command.getAccessToken());
-        Session session = loadSession(new SessionId(payload.getSessionId()), LocalDateTime.now());
-        User user = loadUser(new UserId(payload.getUserId()));
+        SessionId sessionId = new SessionId(payload.getSessionId());
+        UserId userId = new UserId(payload.getUserId());
+        Session session = loadSession(sessionId, LocalDateTime.now());
+        User user = loadUser(userId);
         authDomainService.ensureUserActive(user);
         Set<String> roleIds = mapRoleIds(user);
-        Set<String> permissionIds = mapPermissionIds(user.getId());
-        Set<String> resourceIds = mapResourceIds(user.getId());
+        Set<String> permissionIds = mapPermissionIds(userId);
+        Set<String> resourceIds = mapResourceIds(userId);
         domainLogger.info("获取认证信息 userId={} sessionId={}", user.getId().getValue(), session.getId().getValue());
         return new AuthenticationInfoResult(user.getId().getValue(), user.getUsername(), session.getId().getValue(),
                 roleIds, permissionIds, resourceIds);

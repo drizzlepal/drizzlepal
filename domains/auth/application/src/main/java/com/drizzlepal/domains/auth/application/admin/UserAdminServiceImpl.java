@@ -64,7 +64,8 @@ public class UserAdminServiceImpl implements UserAdminService {
 
     @Override
     public UserResult findById(String id) {
-        User user = userRepository.findById(new UserId(id)).orElseThrow(() -> new IllegalArgumentException("用户不存在"));
+        UserId userId = new UserId(id);
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("用户不存在"));
         return toResult(user);
     }
 
@@ -77,8 +78,9 @@ public class UserAdminServiceImpl implements UserAdminService {
 
     @Override
     public void delete(String id) {
-        userRepository.deleteById(new UserId(id));
-        domainLogger.operation("删除用户 userId={}", id);
+        UserId userId = new UserId(id);
+        userRepository.deleteById(userId);
+        domainLogger.operation("删除用户 userId={}", userId.getValue());
     }
 
     private static Set<RoleId> mapRoleIds(Set<String> ids) {

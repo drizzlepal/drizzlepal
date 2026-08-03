@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
-@TableName("auth_refresh_token")
+@TableName("refresh_tokens")
 public class RefreshTokenDO {
 
     @TableId(value = "id", type = IdType.INPUT)

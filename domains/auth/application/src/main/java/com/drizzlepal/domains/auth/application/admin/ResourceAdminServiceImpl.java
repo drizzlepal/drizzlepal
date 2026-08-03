@@ -52,7 +52,8 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
 
     @Override
     public ResourceResult findById(String id) {
-        Resource resource = resourceRepository.findById(new ResourceId(id))
+        ResourceId resourceId = new ResourceId(id);
+        Resource resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new IllegalArgumentException("资源不存在"));
         return toResult(resource);
     }
@@ -73,8 +74,9 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
 
     @Override
     public void delete(String id) {
-        resourceRepository.deleteById(new ResourceId(id));
-        domainLogger.operation("删除资源 resourceId={}", id);
+        ResourceId resourceId = new ResourceId(id);
+        resourceRepository.deleteById(resourceId);
+        domainLogger.operation("删除资源 resourceId={}", resourceId.getValue());
     }
 
     private ResourceResult toResult(Resource resource) {
