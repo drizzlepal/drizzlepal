@@ -10,6 +10,9 @@ import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.FilterType;
 
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
+import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
+import com.drizzlepal.commons.security.JwtTokenCodec;
+import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
 import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
 import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
@@ -83,6 +86,16 @@ public class TestWebMvcApplication {
     @Bean
     public AuthQueryRepository authQueryRepository() {
         return org.mockito.Mockito.mock(AuthQueryRepository.class);
+    }
+
+    @Bean
+    public CurrentAccessTokenProvider currentAccessTokenProvider() {
+        return org.mockito.Mockito.mock(CurrentAccessTokenProvider.class);
+    }
+
+    @Bean
+    public TokenCodec tokenCodec() {
+        return new JwtTokenCodec(new com.fasterxml.jackson.databind.ObjectMapper(), "test-secret");
     }
 
 }

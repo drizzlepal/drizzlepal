@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
-import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
-import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
+import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.LoginCommand;
 import com.drizzlepal.domains.auth.application.service.command.LogoutAllCommand;
@@ -31,11 +31,11 @@ public class AuthController {
 
     private final AuthApplicationService authApplicationService;
 
-    private final AccessTokenCodec accessTokenCodec;
+    private final TokenCodec tokenCodec;
 
-    public AuthController(AuthApplicationService authApplicationService, AccessTokenCodec accessTokenCodec) {
+    public AuthController(AuthApplicationService authApplicationService, TokenCodec tokenCodec) {
         this.authApplicationService = authApplicationService;
-        this.accessTokenCodec = accessTokenCodec;
+        this.tokenCodec = tokenCodec;
     }
 
     @Operation(summary = "用户登录")
@@ -64,7 +64,7 @@ public class AuthController {
     public ResponseEntity<Void> logout(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
             description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
         String accessToken = extractToken(servletRequest);
-        AccessTokenPayload payload = accessTokenCodec.decode(accessToken);
+        AccessToken payload = tokenCodec.decode(accessToken);
         LogUtils.interfaceLog("接口调用 POST /api/auth/logout sessionId={}", payload.getSessionId());
         authApplicationService.logout(new LogoutCommand(payload.getSessionId()));
         return ResponseEntity.noContent().build();
@@ -75,7 +75,7 @@ public class AuthController {
     public ResponseEntity<Void> logoutAll(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
             description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
         String accessToken = extractToken(servletRequest);
-        AccessTokenPayload payload = accessTokenCodec.decode(accessToken);
+        AccessToken payload = tokenCodec.decode(accessToken);
         LogUtils.interfaceLog("接口调用 POST /api/auth/logout-all userId={}", payload.getUserId());
         authApplicationService.logoutAll(new LogoutAllCommand(payload.getUserId()));
         return ResponseEntity.noContent().build();

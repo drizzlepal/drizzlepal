@@ -1,8 +1,11 @@
-package com.drizzlepal.domains.auth.application.model;
+package com.drizzlepal.commons.security;
 
 import java.time.LocalDateTime;
 
-public class AccessTokenPayload {
+/**
+ * 访问令牌载荷：仅承载用户身份信息，不包含授权信息（角色/权限/资源）。
+ */
+public class AccessToken {
 
     private final String userId;
 
@@ -14,7 +17,7 @@ public class AccessTokenPayload {
 
     private final LocalDateTime expiresAt;
 
-    public AccessTokenPayload(String userId, String sessionId, String username, LocalDateTime issuedAt,
+    public AccessToken(String userId, String sessionId, String username, LocalDateTime issuedAt,
             LocalDateTime expiresAt) {
         this.userId = userId;
         this.sessionId = sessionId;

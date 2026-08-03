@@ -35,8 +35,8 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 
 ### 测试类型
 
-- **单元测试（36 个，无容器，可批量跑）**：
-  `AuthControllerTest,RandomRefreshTokenGeneratorTest,BcryptPasswordEncoderAdapterTest,JwtAccessTokenServiceTest,UuidIdentifierGeneratorTest,Sha256RefreshTokenHasherTest,UserAdminControllerTest,AuthTokenStoreProviderConditionTest,AuthApiServiceFacadeTest`
+- **单元测试（30 个，无容器，可批量跑）**：
+  `AuthControllerTest,RandomRefreshTokenGeneratorTest,BcryptPasswordEncoderAdapterTest,JwtTokenCodecTest,UuidIdentifierGeneratorTest,Sha256RefreshTokenHasherTest,UserAdminControllerTest,AuthTokenStoreProviderConditionTest,AuthApiServiceFacadeTest`
 - **集成测试（8 个类，~53 个，Testcontainers 起 PostgreSQL + Redis）**：**必须逐个运行**，并行会因容器端口冲突失败：
   `UserRepositoryImplIntegrationTest`, `UserQueryImplIntegrationTest`, `RedisSessionRepositoryImplIntegrationTest`, `RedisRefreshTokenRepositoryImplIntegrationTest`, `AuthApplicationServiceIntegrationTest`, `RefreshTokenRepositoryImplIntegrationTest`, `SessionRepositoryImplIntegrationTest`, `AuthQueryRepositoryImplIntegrationTest`
 

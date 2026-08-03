@@ -15,8 +15,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
-import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
+import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
 import com.drizzlepal.commons.test.TestIo;
@@ -35,7 +35,7 @@ class AuthControllerTest {
     private AuthApplicationService authApplicationService;
 
     @MockitoBean
-    private AccessTokenCodec accessTokenCodec;
+    private TokenCodec tokenCodec;
 
     @Test
     void login_shouldReturn200() throws Exception {
@@ -75,9 +75,9 @@ class AuthControllerTest {
 
     @Test
     void logout_shouldReturn204() throws Exception {
-        AccessTokenPayload payload = new AccessTokenPayload("user-1", "session-1", "testuser",
-                LocalDateTime.now().minusMinutes(5), LocalDateTime.now().plusMinutes(25));
-        when(accessTokenCodec.decode(anyString())).thenReturn(payload);
+        AccessToken payload = new AccessToken("user-1", "session-1", "testuser", LocalDateTime.now().minusMinutes(5),
+                LocalDateTime.now().plusMinutes(25));
+        when(tokenCodec.decode(anyString())).thenReturn(payload);
 
         TestIo.input("accessToken", "test-access-token");
         TestIo.output("status", 204);
@@ -89,9 +89,9 @@ class AuthControllerTest {
 
     @Test
     void logoutAll_shouldReturn204() throws Exception {
-        AccessTokenPayload payload = new AccessTokenPayload("user-1", "session-1", "testuser",
-                LocalDateTime.now().minusMinutes(5), LocalDateTime.now().plusMinutes(25));
-        when(accessTokenCodec.decode(anyString())).thenReturn(payload);
+        AccessToken payload = new AccessToken("user-1", "session-1", "testuser", LocalDateTime.now().minusMinutes(5),
+                LocalDateTime.now().plusMinutes(25));
+        when(tokenCodec.decode(anyString())).thenReturn(payload);
 
         TestIo.input("accessToken", "test-access-token");
         TestIo.output("status", 204);

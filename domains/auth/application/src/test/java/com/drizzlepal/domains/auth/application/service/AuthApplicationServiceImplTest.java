@@ -6,14 +6,14 @@ import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
+import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.model.RefreshToken;
 import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.Session;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
-import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
@@ -58,7 +58,7 @@ class AuthApplicationServiceImplTest {
     private IdentifierGenerator identifierGenerator;
     private RefreshTokenGenerator refreshTokenGenerator;
     private RefreshTokenHasher refreshTokenHasher;
-    private AccessTokenCodec accessTokenCodec;
+    private TokenCodec tokenCodec;
     private AuthTokenPolicy authTokenPolicy;
     private AuthDomainService authDomainService;
     private DomainLogger domainLogger;
@@ -74,13 +74,13 @@ class AuthApplicationServiceImplTest {
         identifierGenerator = mock(IdentifierGenerator.class);
         refreshTokenGenerator = mock(RefreshTokenGenerator.class);
         refreshTokenHasher = mock(RefreshTokenHasher.class);
-        accessTokenCodec = mock(AccessTokenCodec.class);
+        tokenCodec = mock(TokenCodec.class);
         authTokenPolicy = mock(AuthTokenPolicy.class);
         authDomainService = mock(AuthDomainService.class);
         domainLogger = mock(DomainLogger.class);
         service = new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                accessTokenCodec, authTokenPolicy, authDomainService, domainLogger);
+                tokenCodec, authTokenPolicy, authDomainService, domainLogger);
     }
 
     @Test
@@ -98,7 +98,7 @@ class AuthApplicationServiceImplTest {
         when(authTokenPolicy.getSessionTtl()).thenReturn(Duration.ofDays(30));
         when(authTokenPolicy.getRefreshTokenTtl()).thenReturn(Duration.ofDays(7));
         when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
-        when(accessTokenCodec.issue(any(AccessTokenPayload.class))).thenReturn("jwt-token");
+        when(tokenCodec.issue(any(AccessToken.class))).thenReturn("jwt-token");
 
         AuthTokenResult result = service.login(command);
 
@@ -142,7 +142,7 @@ class AuthApplicationServiceImplTest {
         when(refreshTokenHasher.hash("new-raw-rt")).thenReturn("hashed-new-rt");
         when(authTokenPolicy.getRefreshTokenTtl()).thenReturn(Duration.ofDays(7));
         when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
-        when(accessTokenCodec.issue(any(AccessTokenPayload.class))).thenReturn("new-jwt");
+        when(tokenCodec.issue(any(AccessToken.class))).thenReturn("new-jwt");
 
         AuthTokenResult result = service.refresh(command);
 
@@ -198,11 +198,11 @@ class AuthApplicationServiceImplTest {
         Set<RoleId> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleId("r1"));
         User user = new User(userId, "testuser", mock(Password.class), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
-        AccessTokenPayload payload = new AccessTokenPayload("u1", "sid1", "testuser", LocalDateTime.now(),
+        AccessToken payload = new AccessToken("u1", "sid1", "testuser", LocalDateTime.now(),
                 LocalDateTime.now().plusMinutes(30));
         Session session = new Session(sessionId, userId, "mobile", "d1", "127.0.0.1", "Mozilla", SessionStatus.ACTIVE,
                 LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
-        when(accessTokenCodec.decode("jwt-token")).thenReturn(payload);
+        when(tokenCodec.decode("jwt-token")).thenReturn(payload);
         when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         Set<PermissionId> permIds = new LinkedHashSet<>();
@@ -228,7 +228,7 @@ class AuthApplicationServiceImplTest {
         assertTrue(result.getRoleIds().contains("r1"));
         assertTrue(result.getPermissionIds().contains("p1"));
         assertTrue(result.getResourceIds().contains("res1"));
-        verify(accessTokenCodec).decode("jwt-token");
+        verify(tokenCodec).decode("jwt-token");
         verify(sessionRepository).findById(sessionId);
         verify(userRepository).findById(userId);
         verify(authDomainService).ensureUserActive(user);

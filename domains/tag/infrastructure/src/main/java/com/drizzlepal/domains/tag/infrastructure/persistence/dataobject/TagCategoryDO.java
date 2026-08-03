@@ -16,8 +16,12 @@ public class TagCategoryDO {
     private int sort;
     private String description;
     private Boolean deleted;
+    private String createdBy;
     private LocalDateTime createdAt;
+    private String updatedBy;
     private LocalDateTime updatedAt;
+    private String deletedBy;
+    private LocalDateTime deletedAt;
 
     public String getId() {
         return id;
@@ -67,6 +71,14 @@ public class TagCategoryDO {
         this.deleted = deleted;
     }
 
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -75,12 +87,36 @@ public class TagCategoryDO {
         this.createdAt = createdAt;
     }
 
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getDeletedBy() {
+        return deletedBy;
+    }
+
+    public void setDeletedBy(String deletedBy) {
+        this.deletedBy = deletedBy;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
 }

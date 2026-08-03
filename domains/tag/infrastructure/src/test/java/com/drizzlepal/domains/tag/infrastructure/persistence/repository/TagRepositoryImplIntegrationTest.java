@@ -15,6 +15,8 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.infrastructure.AbstractIntegrationTest;
+import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,6 +27,9 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private TagCategoryRepository tagCategoryRepository;
+
+    @Autowired
+    private TagMapper tagMapper;
 
     @BeforeEach
     void setUpCategory() {
@@ -42,6 +47,36 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("found", found.isPresent());
         assertTrue(found.isPresent());
         assertEquals("Java", found.get().getName());
+    }
+
+    @Test
+    void save_shouldPersistOperatorAuditFields() {
+        Tag tag = new Tag(new TagId("tag-audit"), "Audit", new TagCategoryId("cat-tag"), "#00ff00", null);
+        tagRepository.save(tag);
+
+        TagDO dataObject = tagMapper.selectById("tag-audit");
+
+        TestIo.input("operatorId", "operator-1");
+        TestIo.output("createdBy", dataObject.getCreatedBy());
+        assertNotNull(dataObject.getCreatedAt());
+        assertEquals("operator-1", dataObject.getCreatedBy());
+        assertEquals("operator-1", dataObject.getUpdatedBy());
+        assertNotNull(dataObject.getUpdatedAt());
+    }
+
+    @Test
+    void deleteById_shouldPersistDeletedBy() {
+        Tag tag = new Tag(new TagId("tag-delete"), "ToDelete", new TagCategoryId("cat-tag"), "#ff0000", null);
+        tagRepository.save(tag);
+        tagRepository.deleteById(new TagId("tag-delete"));
+
+        TagDO dataObject = tagMapper.selectById("tag-delete");
+
+        TestIo.input("tagId", "tag-delete");
+        TestIo.output("deleted", dataObject.getDeleted());
+        assertEquals(Boolean.TRUE, dataObject.getDeleted());
+        assertEquals("operator-1", dataObject.getDeletedBy());
+        assertNotNull(dataObject.getDeletedAt());
     }
 
     @Test

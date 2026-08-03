@@ -20,12 +20,16 @@
             <column name="deleted" type="boolean" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
+            <column name="created_by" type="varchar(64)"/>
             <column name="created_at" type="timestamp">
                 <constraints nullable="false"/>
             </column>
+            <column name="updated_by" type="varchar(64)"/>
             <column name="updated_at" type="timestamp">
                 <constraints nullable="false"/>
             </column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
         </createTable>
         <addForeignKeyConstraint baseTableName="tag" baseColumnNames="category_id"
             referencedTableName="tag_category" referencedColumnNames="id"

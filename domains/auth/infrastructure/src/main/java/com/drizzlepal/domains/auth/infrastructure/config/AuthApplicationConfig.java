@@ -3,8 +3,8 @@ package com.drizzlepal.domains.auth.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
-import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
@@ -37,11 +37,11 @@ public class AuthApplicationConfig {
             SessionRepository sessionRepository, RefreshTokenRepository refreshTokenRepository,
             AuthQueryRepository authQueryRepository, PasswordEncoder passwordEncoder,
             IdentifierGenerator identifierGenerator, RefreshTokenGenerator refreshTokenGenerator,
-            RefreshTokenHasher refreshTokenHasher, AccessTokenCodec accessTokenCodec, AuthTokenPolicy authTokenPolicy,
+            RefreshTokenHasher refreshTokenHasher, TokenCodec tokenCodec, AuthTokenPolicy authTokenPolicy,
             AuthDomainService authDomainService, DomainLogger domainLogger) {
         return new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                accessTokenCodec, authTokenPolicy, authDomainService, domainLogger);
+                tokenCodec, authTokenPolicy, authDomainService, domainLogger);
     }
 
 }

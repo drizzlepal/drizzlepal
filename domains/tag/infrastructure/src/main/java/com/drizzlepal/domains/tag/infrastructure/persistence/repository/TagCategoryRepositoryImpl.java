@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
@@ -19,10 +20,13 @@ public class TagCategoryRepositoryImpl implements TagCategoryRepository {
 
     private final TagCategoryMapper tagCategoryMapper;
     private final TagCategoryAssembler tagCategoryAssembler;
+    private final TokenContextProvider tokenContextProvider;
 
-    public TagCategoryRepositoryImpl(TagCategoryMapper tagCategoryMapper, TagCategoryAssembler tagCategoryAssembler) {
+    public TagCategoryRepositoryImpl(TagCategoryMapper tagCategoryMapper, TagCategoryAssembler tagCategoryAssembler,
+            TokenContextProvider tokenContextProvider) {
         this.tagCategoryMapper = tagCategoryMapper;
         this.tagCategoryAssembler = tagCategoryAssembler;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
@@ -30,15 +34,22 @@ public class TagCategoryRepositoryImpl implements TagCategoryRepository {
         var dataObject = tagCategoryAssembler.toDataObject(category);
         var existed = tagCategoryMapper.selectById(dataObject.getId());
         LocalDateTime now = LocalDateTime.now();
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
         if (existed == null) {
             dataObject.setDeleted(Boolean.FALSE);
+            dataObject.setCreatedBy(operatorId);
             dataObject.setCreatedAt(now);
+            dataObject.setUpdatedBy(operatorId);
             dataObject.setUpdatedAt(now);
             tagCategoryMapper.insert(dataObject);
         } else {
             dataObject.setDeleted(existed.getDeleted());
+            dataObject.setCreatedBy(existed.getCreatedBy());
             dataObject.setCreatedAt(existed.getCreatedAt());
+            dataObject.setUpdatedBy(operatorId);
             dataObject.setUpdatedAt(now);
+            dataObject.setDeletedBy(existed.getDeletedBy());
+            dataObject.setDeletedAt(existed.getDeletedAt());
             tagCategoryMapper.updateById(dataObject);
         }
         return category;
@@ -66,6 +77,8 @@ public class TagCategoryRepositoryImpl implements TagCategoryRepository {
         var dataObject = new TagCategoryDO();
         dataObject.setId(id.getValue());
         dataObject.setDeleted(Boolean.TRUE);
+        dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
+        dataObject.setDeletedAt(LocalDateTime.now());
         dataObject.setUpdatedAt(LocalDateTime.now());
         tagCategoryMapper.updateById(dataObject);
     }

@@ -15,8 +15,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
-import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
+import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.LoginCommand;
 import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
@@ -54,7 +54,7 @@ class AuthApplicationServiceIntegrationTest {
     private AuthApplicationService authApplicationService;
 
     @Autowired
-    private AccessTokenCodec accessTokenCodec;
+    private TokenCodec tokenCodec;
 
     @Autowired
     private UserRepository userRepository;
@@ -106,7 +106,7 @@ class AuthApplicationServiceIntegrationTest {
 
         AuthTokenResult result = authApplicationService.login(command);
 
-        AccessTokenPayload payload = accessTokenCodec.decode(result.getAccessToken());
+        AccessToken payload = tokenCodec.decode(result.getAccessToken());
         TestIo.input("username", username);
         TestIo.output("payloadUserId", payload.getUserId());
         TestIo.output("payloadSessionId", payload.getSessionId());

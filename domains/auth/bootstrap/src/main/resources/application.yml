@@ -32,9 +32,10 @@ dubbo:
     address: nacos://${NACOS_SERVER_ADDRS}
 
 drizzlepal:
+  security:
+    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
   auth:
     token:
-      accessTokenSecret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
       accessTokenTtl: 15m
       refreshTokenTtl: 30d
       sessionTtl: 30d

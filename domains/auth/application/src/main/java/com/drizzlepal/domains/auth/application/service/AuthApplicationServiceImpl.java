@@ -4,14 +4,14 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.application.model.AccessTokenPayload;
+import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.model.RefreshToken;
 import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.Session;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
-import com.drizzlepal.domains.auth.application.port.AccessTokenCodec;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
@@ -57,7 +57,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
 
     private final RefreshTokenHasher refreshTokenHasher;
 
-    private final AccessTokenCodec accessTokenCodec;
+    private final TokenCodec tokenCodec;
 
     private final AuthTokenPolicy authTokenPolicy;
 
@@ -68,9 +68,8 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
     public AuthApplicationServiceImpl(UserRepository userRepository, SessionRepository sessionRepository,
             RefreshTokenRepository refreshTokenRepository, AuthQueryRepository authQueryRepository,
             PasswordEncoder passwordEncoder, IdentifierGenerator identifierGenerator,
-            RefreshTokenGenerator refreshTokenGenerator, RefreshTokenHasher refreshTokenHasher,
-            AccessTokenCodec accessTokenCodec, AuthTokenPolicy authTokenPolicy, AuthDomainService authDomainService,
-            DomainLogger domainLogger) {
+            RefreshTokenGenerator refreshTokenGenerator, RefreshTokenHasher refreshTokenHasher, TokenCodec tokenCodec,
+            AuthTokenPolicy authTokenPolicy, AuthDomainService authDomainService, DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -79,7 +78,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
         this.identifierGenerator = identifierGenerator;
         this.refreshTokenGenerator = refreshTokenGenerator;
         this.refreshTokenHasher = refreshTokenHasher;
-        this.accessTokenCodec = accessTokenCodec;
+        this.tokenCodec = tokenCodec;
         this.authTokenPolicy = authTokenPolicy;
         this.authDomainService = authDomainService;
         this.domainLogger = domainLogger;
@@ -87,7 +86,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
 
     @Override
     public AuthenticationInfoResult getAuthenticationInfo(GetAuthenticationInfoCommand command) {
-        AccessTokenPayload payload = accessTokenCodec.decode(command.getAccessToken());
+        AccessToken payload = tokenCodec.decode(command.getAccessToken());
         SessionId sessionId = new SessionId(payload.getSessionId());
         UserId userId = new UserId(payload.getUserId());
         Session session = loadSession(sessionId, LocalDateTime.now());
@@ -177,9 +176,9 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
     private AuthTokenResult buildTokenResult(User user, Session session, String rawRefreshToken,
             LocalDateTime refreshTokenExpiresAt, LocalDateTime now) {
         LocalDateTime accessTokenExpiresAt = now.plus(authTokenPolicy.getAccessTokenTtl());
-        AccessTokenPayload payload = new AccessTokenPayload(user.getId().getValue(), session.getId().getValue(),
-                user.getUsername(), now, accessTokenExpiresAt);
-        String accessToken = accessTokenCodec.issue(payload);
+        AccessToken payload = new AccessToken(user.getId().getValue(), session.getId().getValue(), user.getUsername(),
+                now, accessTokenExpiresAt);
+        String accessToken = tokenCodec.issue(payload);
         return new AuthTokenResult(user.getId().getValue(), session.getId().getValue(), accessToken,
                 accessTokenExpiresAt, rawRefreshToken, refreshTokenExpiresAt);
     }

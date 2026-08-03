@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
@@ -20,10 +21,13 @@ public class TagRepositoryImpl implements TagRepository {
 
     private final TagMapper tagMapper;
     private final TagAssembler tagAssembler;
+    private final TokenContextProvider tokenContextProvider;
 
-    public TagRepositoryImpl(TagMapper tagMapper, TagAssembler tagAssembler) {
+    public TagRepositoryImpl(TagMapper tagMapper, TagAssembler tagAssembler,
+            TokenContextProvider tokenContextProvider) {
         this.tagMapper = tagMapper;
         this.tagAssembler = tagAssembler;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
@@ -31,15 +35,22 @@ public class TagRepositoryImpl implements TagRepository {
         var dataObject = tagAssembler.toDataObject(tag);
         var existed = tagMapper.selectById(dataObject.getId());
         LocalDateTime now = LocalDateTime.now();
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
         if (existed == null) {
             dataObject.setDeleted(Boolean.FALSE);
+            dataObject.setCreatedBy(operatorId);
             dataObject.setCreatedAt(now);
+            dataObject.setUpdatedBy(operatorId);
             dataObject.setUpdatedAt(now);
             tagMapper.insert(dataObject);
         } else {
             dataObject.setDeleted(existed.getDeleted());
+            dataObject.setCreatedBy(existed.getCreatedBy());
             dataObject.setCreatedAt(existed.getCreatedAt());
+            dataObject.setUpdatedBy(operatorId);
             dataObject.setUpdatedAt(now);
+            dataObject.setDeletedBy(existed.getDeletedBy());
+            dataObject.setDeletedAt(existed.getDeletedAt());
             tagMapper.updateById(dataObject);
         }
         return tag;
@@ -76,6 +87,8 @@ public class TagRepositoryImpl implements TagRepository {
         var dataObject = new TagDO();
         dataObject.setId(id.getValue());
         dataObject.setDeleted(Boolean.TRUE);
+        dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
+        dataObject.setDeletedAt(LocalDateTime.now());
         dataObject.setUpdatedAt(LocalDateTime.now());
         tagMapper.updateById(dataObject);
     }

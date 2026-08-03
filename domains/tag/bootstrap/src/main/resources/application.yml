@@ -19,6 +19,10 @@ springdoc:
   swagger-ui:
     enabled: true
 
+drizzlepal:
+  security:
+    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+
 dubbo:
   application:
     name: ${spring.application.name}
