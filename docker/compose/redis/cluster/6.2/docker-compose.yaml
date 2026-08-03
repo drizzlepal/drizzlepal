@@ -11,6 +11,7 @@ x-redis-cluster-node-base: &redis-cluster-node-base
       --cluster-require-full-coverage no
       --cluster-announce-ip ${REDIS_ANNOUNCE_IP}
       --cluster-announce-port ${REDIS_NODE_PORT}
+      --cluster-announce-bus-port ${REDIS_NODE_BUS_PORT}
       --requirepass ${REDIS_PASSWORD}
       --masterauth ${REDIS_PASSWORD}
       --appendonly yes
