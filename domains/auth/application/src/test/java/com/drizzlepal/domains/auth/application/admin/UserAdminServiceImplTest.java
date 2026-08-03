@@ -9,6 +9,7 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
+import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
@@ -72,6 +73,18 @@ class UserAdminServiceImplTest {
         assertEquals("ACTIVE", result.getStatus());
         assertTrue(result.getRoleIds().contains("r1"));
         verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    void createThrowsWhenUsernameTaken() {
+        CreateUserCommand command = new CreateUserCommand("u2", "taken", "plain-pwd", "t@t.com", "123456", "ACTIVE",
+                new LinkedHashSet<>());
+        when(userRepository.existsByUsername("taken")).thenReturn(true);
+
+        TestIo.input("username", "taken");
+        TestIo.output("exception", UsernameDuplicateException.class.getSimpleName());
+        assertThrows(UsernameDuplicateException.class, () -> service.create(command));
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test

@@ -14,6 +14,7 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
+import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -98,6 +99,40 @@ class TagCategoryAdminServiceImplTest {
     }
 
     @Test
+    void create_shouldRejectDuplicateName() {
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
+
+        TestIo.input("name", "Backend");
+        TestIo.output("exception", TagCategoryNameDuplicateException.class.getSimpleName());
+        assertThrows(TagCategoryNameDuplicateException.class,
+                () -> service.create(new CreateTagCategoryCommand("Backend", null, 2, null)));
+    }
+
+    @Test
+    void update_shouldRejectNameTakenByAnotherCategory() {
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Frontend", null, 2, null));
+
+        TestIo.input("categoryId", "c2");
+        TestIo.input("name", "Backend");
+        TestIo.output("exception", TagCategoryNameDuplicateException.class.getSimpleName());
+        assertThrows(TagCategoryNameDuplicateException.class,
+                () -> service.update(new UpdateTagCategoryCommand("c2", "Backend", null, 2, null)));
+    }
+
+    @Test
+    void update_shouldAllowKeepingOwnName() {
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
+
+        var result = service.update(new UpdateTagCategoryCommand("c1", "Backend", null, 1, "unchanged"));
+
+        TestIo.input("categoryId", "c1");
+        TestIo.input("name", "Backend");
+        TestIo.output("name", result.getName());
+        assertEquals("Backend", result.getName());
+    }
+
+    @Test
     void page_shouldFilterByKeyword() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Frontend", null, 2, null));
@@ -133,6 +168,10 @@ class TagCategoryAdminServiceImplTest {
             return new ArrayList<>(store);
         }
 
+        public boolean existsByNameAndIdNot(String name, TagCategoryId id) {
+            return store.stream().anyMatch(it -> it.getName().equals(name) && (id == null || !id.equals(it.getId())));
+        }
+
         public void deleteById(TagCategoryId id) {
             store.removeIf(it -> it.getId().equals(id));
         }
@@ -156,6 +195,11 @@ class TagCategoryAdminServiceImplTest {
 
         public List<Tag> findByCategoryId(TagCategoryId categoryId) {
             return store.stream().filter(it -> categoryId.equals(it.getCategoryId())).toList();
+        }
+
+        public boolean existsByNameAndCategoryIdAndIdNot(String name, TagCategoryId categoryId, TagId id) {
+            return store.stream().anyMatch(it -> it.getName().equals(name) && categoryId.equals(it.getCategoryId())
+                    && (id == null || !id.equals(it.getId())));
         }
 
         public void deleteById(TagId id) {

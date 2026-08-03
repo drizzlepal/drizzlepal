@@ -14,6 +14,8 @@ public interface RoleRepository {
 
     List<Role> findAll();
 
+    boolean existsByNameAndIdNot(String name, RoleId id);
+
     void deleteById(RoleId roleId);
 
 }

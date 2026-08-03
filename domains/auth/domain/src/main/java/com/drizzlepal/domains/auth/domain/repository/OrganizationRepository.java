@@ -18,6 +18,8 @@ public interface OrganizationRepository {
 
     boolean existsById(OrganizationId organizationId);
 
+    boolean existsByNameAndIdNot(String name, OrganizationId id);
+
     void deleteById(OrganizationId organizationId);
 
 }

@@ -75,6 +75,12 @@ class TagCategoryDomainServiceTest {
         }
 
         @Override
+        public boolean existsByNameAndIdNot(String name, TagCategoryId id) {
+            return store.values().stream().anyMatch(
+                    category -> name.equals(category.getName()) && (id == null || !id.equals(category.getId())));
+        }
+
+        @Override
         public void deleteById(TagCategoryId id) {
             store.remove(id);
         }

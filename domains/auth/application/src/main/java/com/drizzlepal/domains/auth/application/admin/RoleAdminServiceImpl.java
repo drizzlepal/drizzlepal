@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
@@ -34,6 +35,7 @@ public class RoleAdminServiceImpl implements RoleAdminService {
 
     @Override
     public RoleResult create(CreateRoleCommand command) {
+        ensureNameUnique(null, command.getName());
         RoleId id = new RoleId(command.getId());
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
         Role role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
@@ -47,6 +49,7 @@ public class RoleAdminServiceImpl implements RoleAdminService {
     public RoleResult update(UpdateRoleCommand command) {
         RoleId id = new RoleId(command.getId());
         Role role = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
+        ensureNameUnique(id, command.getName());
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
         role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
         roleRepository.save(role);
@@ -79,6 +82,12 @@ public class RoleAdminServiceImpl implements RoleAdminService {
         RoleId roleId = new RoleId(id);
         roleRepository.deleteById(roleId);
         domainLogger.operation("删除角色 roleId={}", roleId.getValue());
+    }
+
+    private void ensureNameUnique(RoleId id, String name) {
+        if (roleRepository.existsByNameAndIdNot(name, id)) {
+            throw new RoleNameDuplicateException(name);
+        }
     }
 
     private static Set<PermissionId> mapPermissionIds(Set<String> ids) {

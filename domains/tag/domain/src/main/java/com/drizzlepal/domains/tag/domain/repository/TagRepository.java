@@ -17,6 +17,8 @@ public interface TagRepository {
 
     List<Tag> findByCategoryId(TagCategoryId categoryId);
 
+    boolean existsByNameAndCategoryIdAndIdNot(String name, TagCategoryId categoryId, TagId id);
+
     void deleteById(TagId id);
 
 }

@@ -11,6 +11,7 @@ import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
+import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
@@ -34,6 +35,7 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
 
     @Override
     public PermissionResult create(CreatePermissionCommand command) {
+        ensureNameUnique(null, command.getName());
         PermissionId id = new PermissionId(command.getId());
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
         Permission permission = new Permission(id, command.getName(), resourceIds);
@@ -47,6 +49,7 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
         PermissionId id = new PermissionId(command.getId());
         Permission permission = permissionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
+        ensureNameUnique(id, command.getName());
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
         permission = new Permission(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
@@ -80,6 +83,12 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
         PermissionId permissionId = new PermissionId(id);
         permissionRepository.deleteById(permissionId);
         domainLogger.operation("删除权限 permissionId={}", permissionId.getValue());
+    }
+
+    private void ensureNameUnique(PermissionId id, String name) {
+        if (permissionRepository.existsByNameAndIdNot(name, id)) {
+            throw new PermissionNameDuplicateException(name);
+        }
     }
 
     private static Set<ResourceId> mapResourceIds(Set<String> ids) {

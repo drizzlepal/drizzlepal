@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
@@ -70,6 +71,16 @@ public class TagCategoryRepositoryImpl implements TagCategoryRepository {
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
         return tagCategoryMapper.selectList(wrapper).stream().map(tagCategoryAssembler::toDomain).toList();
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String name, TagCategoryId id) {
+        LambdaQueryWrapper<TagCategoryDO> wrapper = new LambdaQueryWrapper<TagCategoryDO>()
+                .eq(TagCategoryDO::getName, name).eq(TagCategoryDO::getDeleted, Boolean.FALSE);
+        if (id != null) {
+            wrapper.ne(TagCategoryDO::getId, id.getValue());
+        }
+        return tagCategoryMapper.selectCount(wrapper) > 0;
     }
 
     @Override

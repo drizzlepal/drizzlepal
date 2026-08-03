@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
@@ -71,6 +72,16 @@ public class OrganizationRepositoryImpl implements OrganizationRepository {
     @Override
     public boolean existsById(OrganizationId organizationId) {
         return organizationMapper.selectById(organizationId.getValue()) != null;
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String name, OrganizationId id) {
+        LambdaQueryWrapper<OrganizationDO> wrapper = new LambdaQueryWrapper<OrganizationDO>()
+                .eq(OrganizationDO::getName, name).eq(OrganizationDO::getDeleted, Boolean.FALSE);
+        if (id != null) {
+            wrapper.ne(OrganizationDO::getId, id.getValue());
+        }
+        return organizationMapper.selectCount(wrapper) > 0;
     }
 
     @Override

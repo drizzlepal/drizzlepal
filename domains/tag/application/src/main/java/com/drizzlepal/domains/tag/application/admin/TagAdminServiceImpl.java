@@ -9,6 +9,7 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
+import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -36,6 +37,7 @@ public class TagAdminServiceImpl implements TagAdminService {
     public TagResult create(CreateTagCommand command) {
         TagCategoryId categoryId = new TagCategoryId(command.getCategoryId());
         ensureCategoryExists(categoryId);
+        ensureNameUnique(null, command.getName(), categoryId);
         Tag tag = new Tag(new TagId(UUID.randomUUID().toString()), command.getName(), categoryId, command.getColor(),
                 command.getDescription());
         tag = tagRepository.save(tag);
@@ -50,6 +52,7 @@ public class TagAdminServiceImpl implements TagAdminService {
         TagCategoryId categoryId = new TagCategoryId(command.getCategoryId());
         ensureCategoryExists(categoryId);
         Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(command.getId()));
+        ensureNameUnique(tagId, command.getName(), categoryId);
         tag.setName(command.getName());
         tag.setCategoryId(categoryId);
         tag.setColor(command.getColor());
@@ -78,6 +81,12 @@ public class TagAdminServiceImpl implements TagAdminService {
         TagId tagId = new TagId(id);
         tagRepository.deleteById(tagId);
         domainLogger.operation("删除标签 tagId={}", tagId.getValue());
+    }
+
+    private void ensureNameUnique(TagId id, String name, TagCategoryId categoryId) {
+        if (tagRepository.existsByNameAndCategoryIdAndIdNot(name, categoryId, id)) {
+            throw new TagNameDuplicateException(name);
+        }
     }
 
     private void ensureCategoryExists(TagCategoryId categoryId) {

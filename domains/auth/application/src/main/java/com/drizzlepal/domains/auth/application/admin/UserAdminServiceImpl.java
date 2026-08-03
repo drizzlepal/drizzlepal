@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
@@ -40,6 +41,9 @@ public class UserAdminServiceImpl implements UserAdminService {
 
     @Override
     public UserResult create(CreateUserCommand command) {
+        if (userRepository.existsByUsername(command.getUsername())) {
+            throw new UsernameDuplicateException(command.getUsername());
+        }
         UserId id = new UserId(command.getId());
         Password password = Password.fromPlainText(command.getPassword(), passwordEncoder);
         Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());

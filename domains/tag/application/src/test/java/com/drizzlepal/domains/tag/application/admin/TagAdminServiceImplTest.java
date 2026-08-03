@@ -14,6 +14,7 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
+import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -92,6 +93,53 @@ class TagAdminServiceImplTest {
                 () -> service.create(new CreateTagCommand("Java", "missing", "#fff", null)));
     }
 
+    @Test
+    void create_shouldRejectDuplicateNameInCategory() {
+        tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#111", null));
+
+        TestIo.input("name", "Java");
+        TestIo.input("categoryId", "c1");
+        TestIo.output("exception", TagNameDuplicateException.class.getSimpleName());
+        assertThrows(TagNameDuplicateException.class,
+                () -> service.create(new CreateTagCommand("Java", "c1", "#222", null)));
+    }
+
+    @Test
+    void update_shouldRejectNameTakenInSameCategory() {
+        tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#111", null));
+        tagRepository.save(new Tag(new TagId("t2"), "Ops", new TagCategoryId("c1"), "#222", null));
+
+        TestIo.input("tagId", "t2");
+        TestIo.input("name", "Java");
+        TestIo.output("exception", TagNameDuplicateException.class.getSimpleName());
+        assertThrows(TagNameDuplicateException.class,
+                () -> service.update(new UpdateTagCommand("t2", "Java", "c1", "#222", null)));
+    }
+
+    @Test
+    void update_shouldAllowKeepingOwnName() {
+        tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#111", null));
+
+        var result = service.update(new UpdateTagCommand("t1", "Java", "c1", "#111", null));
+
+        TestIo.input("tagId", "t1");
+        TestIo.input("name", "Java");
+        TestIo.output("name", result.getName());
+        assertEquals("Java", result.getName());
+    }
+
+    @Test
+    void create_shouldAllowSameNameInDifferentCategory() {
+        tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#111", null));
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null));
+
+        var result = service.create(new CreateTagCommand("Java", "c2", "#111", null));
+
+        TestIo.input("categoryId", "c2");
+        TestIo.output("name", result.getName());
+        assertEquals("Java", result.getName());
+    }
+
     private PageResult<Tag> page(List<Tag> all, int page, int size, String keyword, TagCategoryId categoryId) {
         List<Tag> filtered = all.stream()
                 .filter(tag -> keyword == null || keyword.isBlank() || tag.getName().contains(keyword))
@@ -113,6 +161,10 @@ class TagAdminServiceImplTest {
 
         public List<TagCategory> findAll() {
             return new ArrayList<>(store);
+        }
+
+        public boolean existsByNameAndIdNot(String name, TagCategoryId id) {
+            return store.stream().anyMatch(it -> it.getName().equals(name) && (id == null || !id.equals(it.getId())));
         }
 
         public void deleteById(TagCategoryId id) {
@@ -138,6 +190,11 @@ class TagAdminServiceImplTest {
 
         public List<Tag> findByCategoryId(TagCategoryId categoryId) {
             return store.stream().filter(it -> categoryId.equals(it.getCategoryId())).toList();
+        }
+
+        public boolean existsByNameAndCategoryIdAndIdNot(String name, TagCategoryId categoryId, TagId id) {
+            return store.stream().anyMatch(it -> it.getName().equals(name) && categoryId.equals(it.getCategoryId())
+                    && (id == null || !id.equals(it.getId())));
         }
 
         public void deleteById(TagId id) {

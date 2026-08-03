@@ -1,0 +1,79 @@
+package com.drizzlepal.domains.auth.application.admin;
+
+import java.util.LinkedHashSet;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
+import com.drizzlepal.domains.auth.application.query.PermissionQuery;
+import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class PermissionAdminServiceImplTest {
+
+    private PermissionRepository permissionRepository;
+
+    private PermissionAdminServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        permissionRepository = mock(PermissionRepository.class);
+        service = new PermissionAdminServiceImpl(permissionRepository, mock(PermissionQuery.class),
+                mock(DomainLogger.class));
+    }
+
+    @Test
+    void createRejectsDuplicateName() {
+        when(permissionRepository.existsByNameAndIdNot("用户管理", null)).thenReturn(true);
+
+        TestIo.input("name", "用户管理");
+        TestIo.output("exception", PermissionNameDuplicateException.class.getSimpleName());
+        assertThrows(PermissionNameDuplicateException.class,
+                () -> service.create(new CreatePermissionCommand("p1", "用户管理", new LinkedHashSet<>())));
+        verify(permissionRepository, never()).save(any(Permission.class));
+    }
+
+    @Test
+    void updateRejectsNameTakenByAnotherPermission() {
+        Permission existing = new Permission(new PermissionId("p1"), "角色管理", new LinkedHashSet<>());
+        when(permissionRepository.findById(new PermissionId("p1"))).thenReturn(Optional.of(existing));
+        when(permissionRepository.existsByNameAndIdNot("用户管理", new PermissionId("p1"))).thenReturn(true);
+
+        TestIo.input("permissionId", "p1");
+        TestIo.input("name", "用户管理");
+        TestIo.output("exception", PermissionNameDuplicateException.class.getSimpleName());
+        assertThrows(PermissionNameDuplicateException.class,
+                () -> service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>())));
+    }
+
+    @Test
+    void updateAllowsKeepingOwnName() {
+        Permission existing = new Permission(new PermissionId("p1"), "用户管理", new LinkedHashSet<>());
+        when(permissionRepository.findById(new PermissionId("p1"))).thenReturn(Optional.of(existing));
+        when(permissionRepository.existsByNameAndIdNot("用户管理", new PermissionId("p1"))).thenReturn(false);
+        when(permissionRepository.save(any(Permission.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()));
+
+        TestIo.input("permissionId", "p1");
+        TestIo.input("name", "用户管理");
+        TestIo.output("name", result.getName());
+        assertEquals("用户管理", result.getName());
+    }
+
+}

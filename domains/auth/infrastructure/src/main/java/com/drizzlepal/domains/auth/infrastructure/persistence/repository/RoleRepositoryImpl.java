@@ -9,6 +9,7 @@ import java.util.Set;
 
 import org.springframework.stereotype.Repository;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
@@ -81,6 +82,16 @@ public class RoleRepositoryImpl implements RoleRepository {
             roles.add(RoleAssembler.toDomain(roleDO, permissionIds));
         }
         return roles;
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String name, RoleId id) {
+        LambdaQueryWrapper<RoleDO> wrapper = new LambdaQueryWrapper<RoleDO>().eq(RoleDO::getName, name)
+                .eq(RoleDO::getDeleted, Boolean.FALSE);
+        if (id != null) {
+            wrapper.ne(RoleDO::getId, id.getValue());
+        }
+        return roleMapper.selectCount(wrapper) > 0;
     }
 
     @Override

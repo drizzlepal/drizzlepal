@@ -13,6 +13,7 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
+import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -41,6 +42,7 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
 
     @Override
     public TagCategoryResult create(CreateTagCategoryCommand command) {
+        ensureNameUnique(null, command.getName());
         TagCategoryId id = new TagCategoryId(UUID.randomUUID().toString());
         TagCategoryId parentId = toTagCategoryId(blankToNull(command.getParentId()));
         tagCategoryDomainService.validateParent(id, parentId);
@@ -58,6 +60,7 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
         TagCategoryId parentId = toTagCategoryId(blankToNull(command.getParentId()));
         TagCategory category = tagCategoryRepository.findById(id)
                 .orElseThrow(() -> new TagCategoryNotFoundException(command.getId()));
+        ensureNameUnique(id, command.getName());
         tagCategoryDomainService.validateParent(id, parentId);
         category.setName(command.getName());
         category.setParentId(parentId);
@@ -108,6 +111,12 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
                 (category, children) -> new TagCategoryTreeNode(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
                         category.getDescription(), children));
+    }
+
+    private void ensureNameUnique(TagCategoryId id, String name) {
+        if (tagCategoryRepository.existsByNameAndIdNot(name, id)) {
+            throw new TagCategoryNameDuplicateException(name);
+        }
     }
 
     private TagCategoryResult toResult(TagCategory category) {

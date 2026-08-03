@@ -1,0 +1,79 @@
+package com.drizzlepal.domains.auth.application.admin;
+
+import java.util.LinkedHashSet;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
+import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
+import com.drizzlepal.domains.auth.application.query.RoleQuery;
+import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
+import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class RoleAdminServiceImplTest {
+
+    private RoleRepository roleRepository;
+
+    private RoleAdminServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        roleRepository = mock(RoleRepository.class);
+        service = new RoleAdminServiceImpl(roleRepository, mock(RoleQuery.class), mock(DomainLogger.class));
+    }
+
+    @Test
+    void createRejectsDuplicateName() {
+        when(roleRepository.existsByNameAndIdNot("管理员", null)).thenReturn(true);
+
+        TestIo.input("name", "管理员");
+        TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
+        assertThrows(RoleNameDuplicateException.class,
+                () -> service.create(new CreateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>())));
+        verify(roleRepository, never()).save(any(Role.class));
+    }
+
+    @Test
+    void updateRejectsNameTakenByAnotherRole() {
+        Role existing = new Role(new RoleId("r1"), "普通用户", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.existsByNameAndIdNot("管理员", new RoleId("r1"))).thenReturn(true);
+
+        TestIo.input("roleId", "r1");
+        TestIo.input("name", "管理员");
+        TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
+        assertThrows(RoleNameDuplicateException.class,
+                () -> service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>())));
+    }
+
+    @Test
+    void updateAllowsKeepingOwnName() {
+        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.existsByNameAndIdNot("管理员", new RoleId("r1"))).thenReturn(false);
+        when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()));
+
+        TestIo.input("roleId", "r1");
+        TestIo.input("name", "管理员");
+        TestIo.output("name", result.getName());
+        assertEquals("管理员", result.getName());
+    }
+
+}

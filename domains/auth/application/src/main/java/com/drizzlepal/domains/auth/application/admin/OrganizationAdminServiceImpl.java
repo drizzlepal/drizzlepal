@@ -11,6 +11,7 @@ import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
+import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -33,6 +34,7 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
 
     @Override
     public OrganizationResult create(CreateOrganizationCommand command) {
+        ensureNameUnique(null, command.getName());
         OrganizationId id = new OrganizationId(command.getId());
         OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
         Organization organization = new Organization(id, command.getName(), parentId, command.getSort(),
@@ -47,6 +49,7 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         OrganizationId id = new OrganizationId(command.getId());
         Organization organization = organizationRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("组织不存在"));
+        ensureNameUnique(id, command.getName());
         organization.setName(command.getName());
         organization.setParentId(command.getParentId() != null ? new OrganizationId(command.getParentId()) : null);
         organization.setSort(command.getSort());
@@ -85,6 +88,12 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         OrganizationId organizationId = new OrganizationId(id);
         organizationRepository.deleteById(organizationId);
         domainLogger.operation("删除组织 organizationId={}", organizationId.getValue());
+    }
+
+    private void ensureNameUnique(OrganizationId id, String name) {
+        if (organizationRepository.existsByNameAndIdNot(name, id)) {
+            throw new OrganizationNameDuplicateException(name);
+        }
     }
 
     private List<OrganizationTreeNode> buildTree(List<Organization> all, OrganizationId parentId) {

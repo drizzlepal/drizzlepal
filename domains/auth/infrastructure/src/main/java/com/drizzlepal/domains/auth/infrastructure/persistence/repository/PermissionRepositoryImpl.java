@@ -9,6 +9,7 @@ import java.util.Set;
 
 import org.springframework.stereotype.Repository;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
@@ -83,6 +84,16 @@ public class PermissionRepositoryImpl implements PermissionRepository {
             permissions.add(PermissionAssembler.toDomain(permissionDO, resourceIds));
         }
         return permissions;
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String name, PermissionId id) {
+        LambdaQueryWrapper<PermissionDO> wrapper = new LambdaQueryWrapper<PermissionDO>()
+                .eq(PermissionDO::getName, name).eq(PermissionDO::getDeleted, Boolean.FALSE);
+        if (id != null) {
+            wrapper.ne(PermissionDO::getId, id.getValue());
+        }
+        return permissionMapper.selectCount(wrapper) > 0;
     }
 
     @Override

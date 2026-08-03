@@ -14,6 +14,8 @@ public interface PermissionRepository {
 
     List<Permission> findAll();
 
+    boolean existsByNameAndIdNot(String name, PermissionId id);
+
     void deleteById(PermissionId permissionId);
 
 }
