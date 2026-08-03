@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.query;
 
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 
 public interface ResourceQuery {
 
-    DomainApplicationPage<Resource> findPage(int page, int size, String keyword);
+    PageResult<Resource> findPage(int page, int size, String keyword);
 
 }

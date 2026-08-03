@@ -16,8 +16,8 @@ import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCreateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagPageResponse;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagResponse;
@@ -69,7 +69,7 @@ public class TagAdminController {
             @RequestParam(required = false) String categoryId) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tags page page={} size={} keyword={} categoryId={}", page, size,
                 keyword, categoryId);
-        DomainApplicationPage<TagResult> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId);
+        PageResult<TagResult> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId);
         return ResponseEntity.ok(new TagPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }

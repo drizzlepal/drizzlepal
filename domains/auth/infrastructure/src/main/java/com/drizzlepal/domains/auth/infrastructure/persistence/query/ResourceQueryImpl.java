@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.ResourceAssembler;
@@ -23,7 +23,7 @@ public class ResourceQueryImpl implements ResourceQuery {
     }
 
     @Override
-    public DomainApplicationPage<Resource> findPage(int page, int size, String keyword) {
+    public PageResult<Resource> findPage(int page, int size, String keyword) {
         Page<ResourceDO> mpPage = new Page<>(page, size);
         QueryWrapper<ResourceDO> wrapper = new QueryWrapper<ResourceDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -33,7 +33,7 @@ public class ResourceQueryImpl implements ResourceQuery {
         wrapper.orderByAsc("created_at");
         mpPage = resourceMapper.selectPage(mpPage, wrapper);
         List<Resource> records = mpPage.getRecords().stream().map(ResourceAssembler::toDomain).toList();
-        return new DomainApplicationPage<>(records, mpPage.getTotal(), page, size);
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

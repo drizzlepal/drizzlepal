@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.OrganizationAssembler;
@@ -23,7 +23,7 @@ public class OrganizationQueryImpl implements OrganizationQuery {
     }
 
     @Override
-    public DomainApplicationPage<Organization> findPage(int page, int size, String keyword) {
+    public PageResult<Organization> findPage(int page, int size, String keyword) {
         Page<OrganizationDO> mpPage = new Page<>(page, size);
         QueryWrapper<OrganizationDO> wrapper = new QueryWrapper<OrganizationDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -33,7 +33,7 @@ public class OrganizationQueryImpl implements OrganizationQuery {
         wrapper.orderByAsc("sort");
         mpPage = organizationMapper.selectPage(mpPage, wrapper);
         List<Organization> records = mpPage.getRecords().stream().map(OrganizationAssembler::toDomain).toList();
-        return new DomainApplicationPage<>(records, mpPage.getTotal(), page, size);
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

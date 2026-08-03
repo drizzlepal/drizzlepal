@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.query;
 
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 
 public interface PermissionQuery {
 
-    DomainApplicationPage<Permission> findPage(int page, int size, String keyword);
+    PageResult<Permission> findPage(int page, int size, String keyword);
 
 }

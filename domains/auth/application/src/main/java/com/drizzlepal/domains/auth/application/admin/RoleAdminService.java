@@ -5,8 +5,8 @@ import java.util.List;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface RoleAdminService {
 
@@ -18,7 +18,7 @@ public interface RoleAdminService {
 
     List<RoleResult> findAll();
 
-    DomainApplicationPage<RoleResult> page(Pageable pageable, String keyword);
+    PageResult<RoleResult> page(Pageable pageable, String keyword);
 
     void delete(String id);
 

@@ -13,7 +13,7 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -52,8 +52,8 @@ class TagAdminControllerTest {
 
     @Test
     void page_shouldReturnPagedResult() throws Exception {
-        when(tagAdminService.page(any(), any(), any())).thenReturn(
-                new DomainApplicationPage<>(List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc")), 1, 1, 20));
+        when(tagAdminService.page(any(), any(), any()))
+                .thenReturn(new PageResult<>(List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc")), 1, 1, 20));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/tags")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))

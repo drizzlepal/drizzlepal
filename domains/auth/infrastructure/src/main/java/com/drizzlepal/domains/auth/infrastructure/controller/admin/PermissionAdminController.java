@@ -17,8 +17,8 @@ import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionResponse;
@@ -80,8 +80,7 @@ public class PermissionAdminController {
     public ResponseEntity<PermissionPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions page page={} size={} keyword={}", page, size, keyword);
-        DomainApplicationPage<PermissionResult> resultPage = permissionAdminService.page(new Pageable(page, size),
-                keyword);
+        PageResult<PermissionResult> resultPage = permissionAdminService.page(new Pageable(page, size), keyword);
         List<PermissionResponse> records = resultPage.getRecords().stream().map(PermissionAdminController::toResponse)
                 .toList();
         return ResponseEntity.ok(

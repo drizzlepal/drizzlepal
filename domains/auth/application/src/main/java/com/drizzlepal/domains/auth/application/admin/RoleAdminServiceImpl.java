@@ -8,13 +8,13 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 
 public class RoleAdminServiceImpl implements RoleAdminService {
@@ -67,10 +67,10 @@ public class RoleAdminServiceImpl implements RoleAdminService {
     }
 
     @Override
-    public DomainApplicationPage<RoleResult> page(Pageable pageable, String keyword) {
-        DomainApplicationPage<Role> rolePage = roleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
+    public PageResult<RoleResult> page(Pageable pageable, String keyword) {
+        PageResult<Role> rolePage = roleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
         List<RoleResult> records = rolePage.getRecords().stream().map(this::toResult).toList();
-        return new DomainApplicationPage<>(records, rolePage.getTotal(), rolePage.getPage(), rolePage.getSize());
+        return new PageResult<>(records, rolePage.getTotal(), rolePage.getPage(), rolePage.getSize());
     }
 
     @Override

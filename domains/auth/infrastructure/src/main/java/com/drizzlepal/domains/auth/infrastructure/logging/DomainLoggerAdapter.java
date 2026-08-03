@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.logging;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 /**
  * {@link DomainLogger} 端口适配实现：委托 {@link LogUtils} 写入分类日志（操作/审计/常规）， 由日志体系（异步

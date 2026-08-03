@@ -8,15 +8,15 @@ import java.util.Set;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
@@ -143,10 +143,10 @@ class UserAdminServiceImplTest {
         roleIds.add(new RoleId("r1"));
         User user = new User(new UserId("u1"), "testuser", new Password("pwd"), "t@t.com", "123", roleIds,
                 UserStatus.ACTIVE);
-        DomainApplicationPage<User> userPage = new DomainApplicationPage<>(List.of(user), 1L, 1, 10);
+        PageResult<User> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
         when(userQuery.findPage(1, 10, "test")).thenReturn(userPage);
 
-        DomainApplicationPage<UserResult> resultPage = service.page(pageable, "test");
+        PageResult<UserResult> resultPage = service.page(pageable, "test");
 
         TestIo.input("page", 1);
         TestIo.input("size", 10);

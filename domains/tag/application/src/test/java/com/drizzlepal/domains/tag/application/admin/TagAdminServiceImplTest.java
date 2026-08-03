@@ -10,15 +10,15 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
-import com.drizzlepal.domains.tag.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 
@@ -38,7 +38,7 @@ class TagAdminServiceImplTest {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Category", null, 1, null));
         service = new TagAdminServiceImpl(tagRepository, tagCategoryRepository, new TagQuery() {
             @Override
-            public DomainApplicationPage<Tag> findPage(int page, int size, String keyword, TagCategoryId categoryId) {
+            public PageResult<Tag> findPage(int page, int size, String keyword, TagCategoryId categoryId) {
                 return page(tagRepository.findAll(), page, size, keyword, categoryId);
             }
 
@@ -92,12 +92,11 @@ class TagAdminServiceImplTest {
                 () -> service.create(new CreateTagCommand("Java", "missing", "#fff", null)));
     }
 
-    private DomainApplicationPage<Tag> page(List<Tag> all, int page, int size, String keyword,
-            TagCategoryId categoryId) {
+    private PageResult<Tag> page(List<Tag> all, int page, int size, String keyword, TagCategoryId categoryId) {
         List<Tag> filtered = all.stream()
                 .filter(tag -> keyword == null || keyword.isBlank() || tag.getName().contains(keyword))
                 .filter(tag -> categoryId == null || categoryId.equals(tag.getCategoryId())).toList();
-        return new DomainApplicationPage<>(filtered, filtered.size(), page, size);
+        return new PageResult<>(filtered, filtered.size(), page, size);
     }
 
     private static class InMemoryTagCategoryRepository implements TagCategoryRepository {

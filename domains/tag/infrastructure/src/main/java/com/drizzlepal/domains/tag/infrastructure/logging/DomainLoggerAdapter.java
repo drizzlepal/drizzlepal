@@ -3,7 +3,7 @@ package com.drizzlepal.domains.tag.infrastructure.logging;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.tag.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 @Component
 public class DomainLoggerAdapter implements DomainLogger {

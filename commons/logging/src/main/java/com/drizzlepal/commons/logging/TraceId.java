@@ -11,8 +11,8 @@ import org.slf4j.MDC;
  * <p>
  * 典型用法：
  * <ul>
- * <li>Web 请求：由 {@code com.drizzlepal.commons.web.TraceIdFilter}
- * 自动接管，读取请求头 {@code X-Trace-Id}（缺省自动生成），请求结束自动清理；</li>
+ * <li>Web 请求：由 {@code com.drizzlepal.commons.web.TraceIdFilter} 自动接管，读取请求头
+ * {@code X-Trace-Id}（缺省自动生成），请求结束自动清理；</li>
  * <li>消息消费、定时任务等非 Web 场景：先用 {@link #getOrCreate()} 或 {@link #put(String)} 设置，
  * 结束后调用 {@link #clear()}；也可用 {@link #withTraceId(String, Runnable)}
  * 包裹执行并在结束后自动恢复；</li>

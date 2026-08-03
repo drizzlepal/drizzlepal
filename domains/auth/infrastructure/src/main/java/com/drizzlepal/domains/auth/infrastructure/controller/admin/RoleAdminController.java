@@ -17,8 +17,8 @@ import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RolePageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleResponse;
@@ -79,7 +79,7 @@ public class RoleAdminController {
     public ResponseEntity<RolePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles page page={} size={} keyword={}", page, size, keyword);
-        DomainApplicationPage<RoleResult> resultPage = roleAdminService.page(new Pageable(page, size), keyword);
+        PageResult<RoleResult> resultPage = roleAdminService.page(new Pageable(page, size), keyword);
         List<RoleResponse> records = resultPage.getRecords().stream().map(RoleAdminController::toResponse).toList();
         return ResponseEntity
                 .ok(new RolePageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));

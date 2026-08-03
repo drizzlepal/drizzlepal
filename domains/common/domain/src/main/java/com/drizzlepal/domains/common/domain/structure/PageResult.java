@@ -1,8 +1,8 @@
-package com.drizzlepal.commons.structure;
+package com.drizzlepal.domains.common.domain.structure;
 
 import java.util.List;
 
-public class DomainApplicationPage<T> {
+public class PageResult<T> {
 
     private final List<T> records;
 
@@ -12,7 +12,7 @@ public class DomainApplicationPage<T> {
 
     private final int size;
 
-    public DomainApplicationPage(List<T> records, long total, int page, int size) {
+    public PageResult(List<T> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

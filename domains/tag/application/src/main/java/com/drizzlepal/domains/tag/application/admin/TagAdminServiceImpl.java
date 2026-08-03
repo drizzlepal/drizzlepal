@@ -5,15 +5,15 @@ import java.util.UUID;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
-import com.drizzlepal.domains.tag.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 
@@ -66,12 +66,11 @@ public class TagAdminServiceImpl implements TagAdminService {
     }
 
     @Override
-    public DomainApplicationPage<TagResult> page(Pageable pageable, String keyword, String categoryId) {
+    public PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId) {
         TagCategoryId tagCategoryId = categoryId == null || categoryId.isBlank() ? null : new TagCategoryId(categoryId);
-        DomainApplicationPage<Tag> tagPage = tagQuery.findPage(pageable.getPage(), pageable.getSize(), keyword,
-                tagCategoryId);
-        return new DomainApplicationPage<>(tagPage.getRecords().stream().map(this::toResult).toList(),
-                tagPage.getTotal(), tagPage.getPage(), tagPage.getSize());
+        PageResult<Tag> tagPage = tagQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId);
+        return new PageResult<>(tagPage.getRecords().stream().map(this::toResult).toList(), tagPage.getTotal(),
+                tagPage.getPage(), tagPage.getSize());
     }
 
     @Override

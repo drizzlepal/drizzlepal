@@ -17,8 +17,8 @@ import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserResponse;
@@ -72,7 +72,7 @@ public class UserAdminController {
     public ResponseEntity<UserPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/users page page={} size={} keyword={}", page, size, keyword);
-        DomainApplicationPage<UserResult> resultPage = userAdminService.page(new Pageable(page, size), keyword);
+        PageResult<UserResult> resultPage = userAdminService.page(new Pageable(page, size), keyword);
         List<UserResponse> records = resultPage.getRecords().stream().map(UserAdminController::toResponse).toList();
         return ResponseEntity
                 .ok(new UserPageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));

@@ -5,8 +5,8 @@ import java.util.List;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface PermissionAdminService {
 
@@ -18,7 +18,7 @@ public interface PermissionAdminService {
 
     List<PermissionResult> findAll();
 
-    DomainApplicationPage<PermissionResult> page(Pageable pageable, String keyword);
+    PageResult<PermissionResult> page(Pageable pageable, String keyword);
 
     void delete(String id);
 

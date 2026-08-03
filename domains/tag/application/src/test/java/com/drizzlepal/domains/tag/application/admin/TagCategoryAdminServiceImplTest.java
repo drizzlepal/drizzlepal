@@ -10,15 +10,15 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
-import com.drizzlepal.domains.tag.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
@@ -39,7 +39,7 @@ class TagCategoryAdminServiceImplTest {
         service = new TagCategoryAdminServiceImpl(tagCategoryRepository, tagRepository,
                 new TagCategoryDomainService(tagCategoryRepository), new TagCategoryQuery() {
                     @Override
-                    public DomainApplicationPage<TagCategory> findPage(int page, int size, String keyword) {
+                    public PageResult<TagCategory> findPage(int page, int size, String keyword) {
                         return page(tagCategoryRepository.findAll(), page, size, keyword);
                     }
 
@@ -110,11 +110,11 @@ class TagCategoryAdminServiceImplTest {
         assertEquals("Backend", page.getRecords().get(0).getName());
     }
 
-    private DomainApplicationPage<TagCategory> page(List<TagCategory> all, int page, int size, String keyword) {
+    private PageResult<TagCategory> page(List<TagCategory> all, int page, int size, String keyword) {
         List<TagCategory> filtered = all.stream()
                 .filter(category -> keyword == null || keyword.isBlank() || category.getName().contains(keyword))
                 .toList();
-        return new DomainApplicationPage<>(filtered, filtered.size(), page, size);
+        return new PageResult<>(filtered, filtered.size(), page, size);
     }
 
     private static class InMemoryTagCategoryRepository implements TagCategoryRepository {

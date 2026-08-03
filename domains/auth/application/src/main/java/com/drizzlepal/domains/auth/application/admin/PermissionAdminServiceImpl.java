@@ -7,13 +7,13 @@ import java.util.Set;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 
 public class PermissionAdminServiceImpl implements PermissionAdminService {
@@ -67,12 +67,11 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     }
 
     @Override
-    public DomainApplicationPage<PermissionResult> page(Pageable pageable, String keyword) {
-        DomainApplicationPage<Permission> permissionPage = permissionQuery.findPage(pageable.getPage(),
-                pageable.getSize(), keyword);
+    public PageResult<PermissionResult> page(Pageable pageable, String keyword) {
+        PageResult<Permission> permissionPage = permissionQuery.findPage(pageable.getPage(), pageable.getSize(),
+                keyword);
         List<PermissionResult> records = permissionPage.getRecords().stream().map(this::toResult).toList();
-        return new DomainApplicationPage<>(records, permissionPage.getTotal(), permissionPage.getPage(),
-                permissionPage.getSize());
+        return new PageResult<>(records, permissionPage.getTotal(), permissionPage.getPage(), permissionPage.getSize());
     }
 
     @Override

@@ -86,6 +86,7 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 ## Module structure
 
 - **Hexagonal architecture** in `domains/auth`: `api` (Dubbo facade) -> `infrastructure` (Spring/MyBatis/Redis) -> `application` (app services) -> `domain` (pure model).
+- `domains/common/domain` 是共享通用域抽象模块（`com.drizzlepal.domains.common.domain`）：只放可被各业务领域依赖的纯抽象（如领域端口/值对象约定），不放 Spring、Dubbo、MyBatis、Logback 等基础设施实现。跨领域复用的领域端口优先放这里，不直接放到基础设施公共模块。
 - 依赖接入口径：某能力若已在职责正确的下层模块声明依赖并通过传递依赖在上层运行时生效，则视为**已接入**；不要仅为“显式声明”在上层模块重复添加同一依赖，除非功能边界或装配责任明确要求上层直接声明。
 - Database connections must use environment/domain JDBC variables with explicit schema selection (for example `POSTGRES_DOMAIN_AUTH_JDBC_URL` with `currentSchema=auth`); do not add database-level fallback URLs back into application config.
 - **Liquibase changelog 按域命名**：各域 changelog 放本域 infrastructure 的 `db/changelog/<domain>/` 下（如 `db/changelog/auth/db.changelog-master.xml`），应用配置 `spring.liquibase.change-log` 指向本域文件，多域整合时 classpath 不冲突。
@@ -93,7 +94,8 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 - `commons/utils` shades `cn.hutool:hutool-core` → `com.drizzlepal.shaded.hutool`. Import hutool only in `com.drizzlepal.commons.utils`; blocked elsewhere by `settings/import-control.xml`.
 - `commons/test` 是测试基础设施（`TestIo`/`TestIoExtension`，main 源码），包 `com.drizzlepal.commons.test`；`settings/import-control.xml` 仅在该包放行 `org.junit`。
 - `commons/logging` 是日志体系封装（`com.drizzlepal.commons.logging`）：`AsyncLogAppender`（有界队列 + 后台 worker，日志先入队再投递），`FileLogOutputStrategy`（默认策略，按域滚动文件，按 `Marker` 拆分到与标记同名的小写文件，如 `OPERATION` → `operation.log`，可用 `markerFileNames` 映射覆盖），`LogOutputStrategy`/`LogOutputStrategies`（输出策略 SPI + 静态注册表，非 file 策略按 1 秒节流重试解析），`LogMarkers`/`LogUtils`（操作/接口/审计分类 Marker 封装）。`LogUtils` 依赖 logback classic `Logger` 的 `log(Marker, FQCN, int, String, Object[], Throwable)`（slf4j-api 2.0.9 无 `log(Marker, Level, ...)` 重载，级别整数用 `Level.toLocationAwareLoggerInteger`）。`settings/import-control.xml` 仅在该包放行 `org.slf4j`；`ch.qos.logback` 根级放行。
-- `commons/structure` 是通用数据结构与算法模块（`com.drizzlepal.commons.structure`）：提供共享分页模型 `Pageable` / `DomainApplicationPage`，以及树构建算法 `TreeBuilder`。这类纯结构/算法能力优先放该模块，不放具体业务域；各业务域只保留自己的树约束、过滤、排序和删除规则。
+- `domains/common/domain` 是共享通用域抽象模块（`com.drizzlepal.domains.common.domain`）：只放可被各业务领域依赖的纯抽象（如领域端口/值对象约定），不放 Spring、Dubbo、MyBatis、Logback 等基础设施实现。跨领域复用的领域端口优先放这里，不直接放到基础设施公共模块。
+- `commons/structure` 已收敛为通用结构与算法实现模块（历史迁移来源）：其中分页与树构建能力已迁入 `domains/common/domain` 的共享抽象口径，后续新增同类能力优先放共享通用域而不是业务域。
 - `commons/web` 是 Web 基础组件模块（`com.drizzlepal.commons.web`）：包含 Web 侧 `TraceIdFilter`、Servlet 当前 token 来源 `ServletCurrentAccessTokenProvider`，以及对应的自动装配 `WebAutoConfiguration`。
 - `commons/rpc` 是 RPC 基础组件模块（`com.drizzlepal.commons.rpc`）：包含 Dubbo consumer/provider 透传过滤器 `ContextPropagationDubboConsumerFilter` / `ContextPropagationDubboProviderFilter`，以及 Dubbo 当前 token 来源 `DubboCurrentAccessTokenProvider` 与自动装配 `RpcAutoConfiguration`。
 - `commons/security` 是公共安全能力模块（`com.drizzlepal.commons.security`）：包含 `AuthorizationHeaderUtils`、`CurrentAccessTokenProvider`、`CurrentAuthentication`、`CurrentAuthenticationContext`、`CurrentAuthenticationProvider` 等认证抽象；token 相关能力优先放该模块，不放 `filter`。

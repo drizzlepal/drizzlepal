@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
@@ -28,7 +28,7 @@ public class TagCategoryQueryImpl implements TagCategoryQuery {
     }
 
     @Override
-    public DomainApplicationPage<TagCategory> findPage(int page, int size, String keyword) {
+    public PageResult<TagCategory> findPage(int page, int size, String keyword) {
         Page<TagCategoryDO> mpPage = new Page<>(page, size);
         QueryWrapper<TagCategoryDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -39,7 +39,7 @@ public class TagCategoryQueryImpl implements TagCategoryQuery {
         mpPage = tagCategoryMapper.selectPage(mpPage, wrapper);
         List<TagCategory> records = mpPage.getRecords().stream().map(tagCategoryAssembler::toDomain)
                 .sorted(Comparator.comparingInt(TagCategory::getSort).thenComparing(TagCategory::getName)).toList();
-        return new DomainApplicationPage<>(records, mpPage.getTotal(), page, size);
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
     @Override

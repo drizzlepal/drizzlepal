@@ -21,8 +21,8 @@
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>structure</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

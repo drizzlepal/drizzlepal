@@ -1,23 +1,22 @@
 package com.drizzlepal.domains.tag.application.admin;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-import com.drizzlepal.commons.structure.TreeBuilder;
+import com.drizzlepal.domains.common.domain.structure.TreeBuilder;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
@@ -82,10 +81,10 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
     }
 
     @Override
-    public DomainApplicationPage<TagCategoryResult> page(Pageable pageable, String keyword) {
-        DomainApplicationPage<TagCategory> categoryPage = tagCategoryQuery.findPage(pageable.getPage(),
-                pageable.getSize(), keyword);
-        return new DomainApplicationPage<>(categoryPage.getRecords().stream().map(this::toResult).toList(),
+    public PageResult<TagCategoryResult> page(Pageable pageable, String keyword) {
+        PageResult<TagCategory> categoryPage = tagCategoryQuery.findPage(pageable.getPage(), pageable.getSize(),
+                keyword);
+        return new PageResult<>(categoryPage.getRecords().stream().map(this::toResult).toList(),
                 categoryPage.getTotal(), categoryPage.getPage(), categoryPage.getSize());
     }
 
@@ -107,8 +106,8 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
     private List<TagCategoryTreeNode> buildTree(List<TagCategory> all, TagCategoryId parentId) {
         return TreeBuilder.build(all, parentId, TagCategory::getParentId, TagCategory::getId,
                 (category, children) -> new TagCategoryTreeNode(category.getId().getValue(), category.getName(),
-                        category.getParentId() == null ? null : category.getParentId().getValue(),
-                        category.getSort(), category.getDescription(), children));
+                        category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
+                        category.getDescription(), children));
     }
 
     private TagCategoryResult toResult(TagCategory category) {

@@ -19,8 +19,8 @@ import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCom
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryCreateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryPageResponse;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryResponse;
@@ -81,8 +81,7 @@ public class TagCategoryAdminController {
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories page page={} size={} keyword={}", page, size,
                 keyword);
-        DomainApplicationPage<TagCategoryResult> result = tagCategoryAdminService.page(new Pageable(page, size),
-                keyword);
+        PageResult<TagCategoryResult> result = tagCategoryAdminService.page(new Pageable(page, size), keyword);
         return ResponseEntity
                 .ok(new TagCategoryPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                         result.getTotal(), result.getPage(), result.getSize()));

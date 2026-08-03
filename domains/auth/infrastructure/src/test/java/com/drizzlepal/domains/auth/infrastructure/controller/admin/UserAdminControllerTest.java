@@ -18,8 +18,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -89,7 +89,7 @@ class UserAdminControllerTest {
     void page_shouldReturn200() throws Exception {
         UserResult userResult = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"));
-        DomainApplicationPage<UserResult> page = new DomainApplicationPage<>(List.of(userResult), 1L, 1, 20);
+        PageResult<UserResult> page = new PageResult<>(List.of(userResult), 1L, 1, 20);
         when(userAdminService.page(any(Pageable.class), any())).thenReturn(page);
 
         TestIo.input("page", 1);

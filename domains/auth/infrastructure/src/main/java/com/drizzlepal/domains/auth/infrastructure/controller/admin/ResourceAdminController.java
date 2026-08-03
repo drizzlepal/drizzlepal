@@ -17,8 +17,8 @@ import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourcePageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceResponse;
@@ -81,7 +81,7 @@ public class ResourceAdminController {
     public ResponseEntity<ResourcePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources page page={} size={} keyword={}", page, size, keyword);
-        DomainApplicationPage<ResourceResult> resultPage = resourceAdminService.page(new Pageable(page, size), keyword);
+        PageResult<ResourceResult> resultPage = resourceAdminService.page(new Pageable(page, size), keyword);
         List<ResourceResponse> records = resultPage.getRecords().stream().map(ResourceAdminController::toResponse)
                 .toList();
         return ResponseEntity.ok(

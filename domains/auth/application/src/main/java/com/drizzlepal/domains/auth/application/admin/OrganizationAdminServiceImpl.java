@@ -2,17 +2,17 @@ package com.drizzlepal.domains.auth.application.admin;
 
 import java.util.List;
 
-import com.drizzlepal.commons.structure.TreeBuilder;
+import com.drizzlepal.domains.common.domain.structure.TreeBuilder;
 import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 
 public class OrganizationAdminServiceImpl implements OrganizationAdminService {
@@ -71,11 +71,11 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     }
 
     @Override
-    public DomainApplicationPage<OrganizationResult> page(Pageable pageable, String keyword) {
-        DomainApplicationPage<Organization> organizationPage = organizationQuery.findPage(pageable.getPage(),
-                pageable.getSize(), keyword);
+    public PageResult<OrganizationResult> page(Pageable pageable, String keyword) {
+        PageResult<Organization> organizationPage = organizationQuery.findPage(pageable.getPage(), pageable.getSize(),
+                keyword);
         List<OrganizationResult> records = organizationPage.getRecords().stream().map(this::toResult).toList();
-        return new DomainApplicationPage<>(records, organizationPage.getTotal(), organizationPage.getPage(),
+        return new PageResult<>(records, organizationPage.getTotal(), organizationPage.getPage(),
                 organizationPage.getSize());
     }
 

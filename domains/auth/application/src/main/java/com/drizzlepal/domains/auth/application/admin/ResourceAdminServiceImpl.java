@@ -5,13 +5,13 @@ import java.util.List;
 import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 
 public class ResourceAdminServiceImpl implements ResourceAdminService {
@@ -64,12 +64,10 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
     }
 
     @Override
-    public DomainApplicationPage<ResourceResult> page(Pageable pageable, String keyword) {
-        DomainApplicationPage<Resource> resourcePage = resourceQuery.findPage(pageable.getPage(), pageable.getSize(),
-                keyword);
+    public PageResult<ResourceResult> page(Pageable pageable, String keyword) {
+        PageResult<Resource> resourcePage = resourceQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
         List<ResourceResult> records = resourcePage.getRecords().stream().map(this::toResult).toList();
-        return new DomainApplicationPage<>(records, resourcePage.getTotal(), resourcePage.getPage(),
-                resourcePage.getSize());
+        return new PageResult<>(records, resourcePage.getTotal(), resourcePage.getPage(), resourcePage.getSize());
     }
 
     @Override

@@ -16,6 +16,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>domain</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>com.drizzlepal.commons</groupId>
             <artifactId>test</artifactId>
             <version>${revision}</version>

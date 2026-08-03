@@ -18,8 +18,8 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationC
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationPageResponse;
@@ -84,8 +84,7 @@ public class OrganizationAdminController {
     public ResponseEntity<OrganizationPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations page page={} size={} keyword={}", page, size, keyword);
-        DomainApplicationPage<OrganizationResult> resultPage = organizationAdminService.page(new Pageable(page, size),
-                keyword);
+        PageResult<OrganizationResult> resultPage = organizationAdminService.page(new Pageable(page, size), keyword);
         List<OrganizationResponse> records = resultPage.getRecords().stream()
                 .map(OrganizationAdminController::toResponse).toList();
         return ResponseEntity.ok(new OrganizationPageResponse(records, resultPage.getTotal(), resultPage.getPage(),

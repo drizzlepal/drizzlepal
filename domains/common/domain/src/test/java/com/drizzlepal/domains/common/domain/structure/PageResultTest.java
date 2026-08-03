@@ -1,4 +1,4 @@
-package com.drizzlepal.commons.structure;
+package com.drizzlepal.domains.common.domain.structure;
 
 import java.util.List;
 
@@ -8,11 +8,11 @@ import com.drizzlepal.commons.test.TestIo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class DomainApplicationPageTest {
+class PageResultTest {
 
     @Test
     void storesRecordsAndPagingFields() {
-        DomainApplicationPage<String> page = new DomainApplicationPage<>(List.of("a", "b"), 2L, 1, 20);
+        PageResult<String> page = new PageResult<>(List.of("a", "b"), 2L, 1, 20);
         TestIo.input("records", List.of("a", "b"));
         TestIo.output("total", page.getTotal());
         TestIo.output("page", page.getPage());

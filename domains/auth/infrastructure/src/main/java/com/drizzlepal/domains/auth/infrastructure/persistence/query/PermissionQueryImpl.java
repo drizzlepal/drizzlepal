@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.PermissionAssembler;
@@ -28,7 +28,7 @@ public class PermissionQueryImpl implements PermissionQuery {
     }
 
     @Override
-    public DomainApplicationPage<Permission> findPage(int page, int size, String keyword) {
+    public PageResult<Permission> findPage(int page, int size, String keyword) {
         Page<PermissionDO> mpPage = new Page<>(page, size);
         QueryWrapper<PermissionDO> wrapper = new QueryWrapper<PermissionDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -42,7 +42,7 @@ public class PermissionQueryImpl implements PermissionQuery {
             List<String> resourceIds = permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId());
             records.add(PermissionAssembler.toDomain(permissionDO, resourceIds));
         }
-        return new DomainApplicationPage<>(records, mpPage.getTotal(), page, size);
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

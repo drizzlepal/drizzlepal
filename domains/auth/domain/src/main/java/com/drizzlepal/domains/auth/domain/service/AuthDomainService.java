@@ -6,7 +6,7 @@ import com.drizzlepal.domains.auth.domain.exception.AuthenticationFailedExceptio
 import com.drizzlepal.domains.auth.domain.exception.InactiveUserException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 
 public class AuthDomainService {

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.UserAssembler;
@@ -28,7 +28,7 @@ public class UserQueryImpl implements UserQuery {
     }
 
     @Override
-    public DomainApplicationPage<User> findPage(int page, int size, String keyword) {
+    public PageResult<User> findPage(int page, int size, String keyword) {
         Page<UserDO> mpPage = new Page<>(page, size);
         QueryWrapper<UserDO> wrapper = new QueryWrapper<UserDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -42,7 +42,7 @@ public class UserQueryImpl implements UserQuery {
             List<String> roleIds = userRoleMapper.selectRoleIdsByUserId(userDO.getId());
             records.add(UserAssembler.toDomain(userDO, roleIds));
         }
-        return new DomainApplicationPage<>(records, mpPage.getTotal(), page, size);
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

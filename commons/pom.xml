@@ -21,7 +21,6 @@
         <module>filter</module>
         <module>logging</module>
         <module>security</module>
-        <module>structure</module>
     </modules>
     <name>Drizzlepal Commons</name>
     <description>drizzlepal 公共包</description>

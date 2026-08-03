@@ -1,6 +1,5 @@
-package com.drizzlepal.domains.tag.domain.port;
+package com.drizzlepal.domains.common.domain.port;
 
-/** 标签领域日志端口。 */
 public interface DomainLogger {
 
     void operation(String format, Object... args);

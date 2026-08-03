@@ -5,8 +5,8 @@ import java.util.List;
 import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface ResourceAdminService {
 
@@ -18,7 +18,7 @@ public interface ResourceAdminService {
 
     List<ResourceResult> findAll();
 
-    DomainApplicationPage<ResourceResult> page(Pageable pageable, String keyword);
+    PageResult<ResourceResult> page(Pageable pageable, String keyword);
 
     void delete(String id);
 

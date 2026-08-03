@@ -1,4 +1,4 @@
-package com.drizzlepal.commons.structure;
+package com.drizzlepal.domains.common.domain.structure;
 
 import org.junit.jupiter.api.Test;
 

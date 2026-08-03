@@ -9,13 +9,13 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
-import com.drizzlepal.commons.structure.DomainApplicationPage;
-import com.drizzlepal.commons.structure.Pageable;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
-import com.drizzlepal.domains.auth.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
@@ -70,10 +70,10 @@ public class UserAdminServiceImpl implements UserAdminService {
     }
 
     @Override
-    public DomainApplicationPage<UserResult> page(Pageable pageable, String keyword) {
-        DomainApplicationPage<User> userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
+    public PageResult<UserResult> page(Pageable pageable, String keyword) {
+        PageResult<User> userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
         List<UserResult> records = userPage.getRecords().stream().map(this::toResult).toList();
-        return new DomainApplicationPage<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
+        return new PageResult<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
     }
 
     @Override

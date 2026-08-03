@@ -4,15 +4,15 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.drizzlepal</groupId>
-        <artifactId>commons</artifactId>
+        <groupId>com.drizzlepal.domains</groupId>
+        <artifactId>common</artifactId>
         <version>${revision}</version>
     </parent>
 
-    <groupId>com.drizzlepal.commons</groupId>
-    <artifactId>structure</artifactId>
-    <name>Drizzlepal Commons Structure</name>
-    <description>drizzlepal 通用数据结构与算法</description>
+    <groupId>com.drizzlepal.domains.common</groupId>
+    <artifactId>domain</artifactId>
+    <name>Drizzlepal Domains Common Domain</name>
+    <description>drizzlepal 通用领域抽象</description>
 
     <dependencies>
         <dependency>
