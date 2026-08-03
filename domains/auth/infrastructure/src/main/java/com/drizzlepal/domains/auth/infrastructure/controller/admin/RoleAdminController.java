@@ -23,6 +23,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleCreat
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RolePageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleUpdateRequest;
+import com.drizzlepal.commons.logging.LogUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,6 +43,7 @@ public class RoleAdminController {
     @Operation(summary = "创建角色")
     @PostMapping
     public ResponseEntity<RoleResponse> create(@Valid @RequestBody RoleCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/roles create name={}", request.getName());
         RoleResult result = roleAdminService.create(new CreateRoleCommand(request.getId(), request.getName(),
                 request.getStatus(), request.getPermissionIds()));
         return ResponseEntity.ok(toResponse(result));
@@ -50,6 +52,7 @@ public class RoleAdminController {
     @Operation(summary = "更新角色")
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(@PathVariable String id, @Valid @RequestBody RoleUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/roles/{id} update id={}", id);
         RoleResult result = roleAdminService
                 .update(new UpdateRoleCommand(id, request.getName(), request.getStatus(), request.getPermissionIds()));
         return ResponseEntity.ok(toResponse(result));
@@ -58,6 +61,7 @@ public class RoleAdminController {
     @Operation(summary = "查询角色详情")
     @GetMapping("/{id}")
     public ResponseEntity<RoleResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/roles/{id} findById id={}", id);
         RoleResult result = roleAdminService.findById(id);
         return ResponseEntity.ok(toResponse(result));
     }
@@ -65,6 +69,7 @@ public class RoleAdminController {
     @Operation(summary = "查询所有角色")
     @GetMapping("/all")
     public ResponseEntity<List<RoleResponse>> findAll() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/roles/all findAll");
         List<RoleResult> results = roleAdminService.findAll();
         return ResponseEntity.ok(results.stream().map(RoleAdminController::toResponse).toList());
     }
@@ -73,6 +78,7 @@ public class RoleAdminController {
     @GetMapping
     public ResponseEntity<RolePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/roles page page={} size={} keyword={}", page, size, keyword);
         DomainApplicationPage<RoleResult> resultPage = roleAdminService.page(new Pageable(page, size), keyword);
         List<RoleResponse> records = resultPage.getRecords().stream().map(RoleAdminController::toResponse).toList();
         return ResponseEntity
@@ -82,6 +88,7 @@ public class RoleAdminController {
     @Operation(summary = "删除角色")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/roles/{id} delete id={}", id);
         roleAdminService.delete(id);
         return ResponseEntity.noContent().build();
     }

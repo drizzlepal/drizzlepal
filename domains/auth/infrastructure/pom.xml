@@ -25,6 +25,16 @@
             <artifactId>api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>logging</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>filter</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>

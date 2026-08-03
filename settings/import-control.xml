@@ -14,6 +14,7 @@
     <allow pkg="com.baomidou" />
     <allow pkg="com.fasterxml.jackson" />
     <allow pkg="lombok" />
+    <allow pkg="ch.qos.logback" />
     <allow pkg="io.swagger.v3.oas.annotations" />
     <disallow pkg="cn.hutool" />
 
@@ -23,5 +24,9 @@
 
     <subpackage name="commons.test">
         <allow pkg="org.junit" />
+    </subpackage>
+
+    <subpackage name="commons.logging">
+        <allow pkg="org.slf4j" />
     </subpackage>
 </import-control>

@@ -16,6 +16,8 @@
         <module>utils</module>
         <module>jdbc</module>
         <module>test</module>
+        <module>filter</module>
+        <module>logging</module>
     </modules>
     <name>Drizzlepal Commons</name>
     <description>drizzlepal 公共包</description>

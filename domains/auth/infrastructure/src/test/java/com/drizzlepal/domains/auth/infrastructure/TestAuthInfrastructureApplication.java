@@ -11,9 +11,11 @@ import org.springframework.context.annotation.FilterType;
  *                 infrastructure 下所有 bean（controller、persistence 等）。
  */
 @SpringBootConfiguration
-@ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure",
-        excludeFilters = { @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                classes = com.drizzlepal.domains.auth.infrastructure.controller.TestWebMvcApplication.class) })
+@ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure", excludeFilters = {
+        @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                classes = com.drizzlepal.domains.auth.infrastructure.controller.TestWebMvcApplication.class),
+        @Filter(type = FilterType.REGEX,
+                pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*") })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

@@ -11,6 +11,7 @@ import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 
 public class ResourceAdminServiceImpl implements ResourceAdminService {
@@ -19,9 +20,13 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
 
     private final ResourceQuery resourceQuery;
 
-    public ResourceAdminServiceImpl(ResourceRepository resourceRepository, ResourceQuery resourceQuery) {
+    private final DomainLogger domainLogger;
+
+    public ResourceAdminServiceImpl(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
+            DomainLogger domainLogger) {
         this.resourceRepository = resourceRepository;
         this.resourceQuery = resourceQuery;
+        this.domainLogger = domainLogger;
     }
 
     @Override
@@ -29,6 +34,8 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
         ResourceId id = new ResourceId(command.getId());
         Resource resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
         resourceRepository.save(resource);
+        domainLogger.operation("创建资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
+                command.getType());
         return toResult(resource);
     }
 
@@ -38,6 +45,8 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
         Resource resource = resourceRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("资源不存在"));
         resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
         resourceRepository.save(resource);
+        domainLogger.operation("更新资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
+                command.getType());
         return toResult(resource);
     }
 
@@ -65,6 +74,7 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
     @Override
     public void delete(String id) {
         resourceRepository.deleteById(new ResourceId(id));
+        domainLogger.operation("删除资源 resourceId={}", id);
     }
 
     private ResourceResult toResult(Resource resource) {

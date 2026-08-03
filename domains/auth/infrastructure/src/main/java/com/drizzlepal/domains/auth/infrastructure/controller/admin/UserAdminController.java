@@ -23,6 +23,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserCreat
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserUpdateRequest;
+import com.drizzlepal.commons.logging.LogUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,6 +43,7 @@ public class UserAdminController {
     @Operation(summary = "创建用户")
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/users create username={}", request.getUsername());
         UserResult result = userAdminService
                 .create(new CreateUserCommand(request.getId(), request.getUsername(), request.getPassword(),
                         request.getEmail(), request.getMobile(), request.getStatus(), request.getRoleIds()));
@@ -51,6 +53,7 @@ public class UserAdminController {
     @Operation(summary = "更新用户")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/users/{id} update id={}", id);
         UserResult result = userAdminService.update(new UpdateUserCommand(id, request.getEmail(), request.getMobile(),
                 request.getStatus(), request.getRoleIds()));
         return ResponseEntity.ok(toResponse(result));
@@ -59,6 +62,7 @@ public class UserAdminController {
     @Operation(summary = "查询用户详情")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/users/{id} findById id={}", id);
         UserResult result = userAdminService.findById(id);
         return ResponseEntity.ok(toResponse(result));
     }
@@ -67,6 +71,7 @@ public class UserAdminController {
     @GetMapping
     public ResponseEntity<UserPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/users page page={} size={} keyword={}", page, size, keyword);
         DomainApplicationPage<UserResult> resultPage = userAdminService.page(new Pageable(page, size), keyword);
         List<UserResponse> records = resultPage.getRecords().stream().map(UserAdminController::toResponse).toList();
         return ResponseEntity
@@ -76,6 +81,7 @@ public class UserAdminController {
     @Operation(summary = "删除用户")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/users/{id} delete id={}", id);
         userAdminService.delete(id);
         return ResponseEntity.noContent().build();
     }

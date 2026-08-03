@@ -11,6 +11,7 @@ import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthTokenResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.LoginRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.RefreshTokenRequest;
+import com.drizzlepal.commons.logging.LogUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -41,6 +42,8 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthTokenResponse> login(@Valid @RequestBody LoginRequest request,
             HttpServletRequest servletRequest) {
+        LogUtils.interfaceLog("接口调用 POST /api/auth/login username={} clientIp={}", request.getUsername(),
+                servletRequest.getRemoteAddr());
         AuthTokenResult result = authApplicationService
                 .login(new LoginCommand(request.getUsername(), request.getPassword(), request.getDeviceType(),
                         request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("User-Agent")));
@@ -50,6 +53,7 @@ public class AuthController {
     @Operation(summary = "刷新访问令牌")
     @PostMapping("/refresh")
     public ResponseEntity<AuthTokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/auth/refresh");
         AuthTokenResult result = authApplicationService
                 .refresh(new RefreshAccessTokenCommand(request.getRefreshToken()));
         return ResponseEntity.ok(toResponse(result));
@@ -61,6 +65,7 @@ public class AuthController {
             description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
         String accessToken = extractToken(servletRequest);
         AccessTokenPayload payload = accessTokenCodec.decode(accessToken);
+        LogUtils.interfaceLog("接口调用 POST /api/auth/logout sessionId={}", payload.getSessionId());
         authApplicationService.logout(new LogoutCommand(payload.getSessionId()));
         return ResponseEntity.noContent().build();
     }
@@ -71,6 +76,7 @@ public class AuthController {
             description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
         String accessToken = extractToken(servletRequest);
         AccessTokenPayload payload = accessTokenCodec.decode(accessToken);
+        LogUtils.interfaceLog("接口调用 POST /api/auth/logout-all userId={}", payload.getUserId());
         authApplicationService.logoutAll(new LogoutAllCommand(payload.getUserId()));
         return ResponseEntity.noContent().build();
     }

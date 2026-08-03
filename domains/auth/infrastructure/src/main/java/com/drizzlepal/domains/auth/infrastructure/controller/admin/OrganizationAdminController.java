@@ -26,6 +26,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.Organizat
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationTreeNodeResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationUpdateRequest;
+import com.drizzlepal.commons.logging.LogUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -45,6 +46,7 @@ public class OrganizationAdminController {
     @Operation(summary = "创建组织")
     @PostMapping
     public ResponseEntity<OrganizationResponse> create(@Valid @RequestBody OrganizationCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/organizations create name={}", request.getName());
         OrganizationResult result = organizationAdminService
                 .create(new CreateOrganizationCommand(request.getId(), request.getName(), request.getParentId(),
                         request.getSort(), toStatus(request.getStatus()), request.getDescription()));
@@ -55,6 +57,7 @@ public class OrganizationAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<OrganizationResponse> update(@PathVariable String id,
             @Valid @RequestBody OrganizationUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/organizations/{id} update id={}", id);
         OrganizationResult result = organizationAdminService.update(new UpdateOrganizationCommand(id, request.getName(),
                 request.getParentId(), request.getSort(), toStatus(request.getStatus()), request.getDescription()));
         return ResponseEntity.ok(toResponse(result));
@@ -63,6 +66,7 @@ public class OrganizationAdminController {
     @Operation(summary = "查询组织详情")
     @GetMapping("/{id}")
     public ResponseEntity<OrganizationResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/{id} findById id={}", id);
         OrganizationResult result = organizationAdminService.findById(id);
         return ResponseEntity.ok(toResponse(result));
     }
@@ -70,6 +74,7 @@ public class OrganizationAdminController {
     @Operation(summary = "查询组织树")
     @GetMapping("/tree")
     public ResponseEntity<List<OrganizationTreeNodeResponse>> findTree() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/tree findTree");
         List<OrganizationTreeNode> tree = organizationAdminService.findTree();
         return ResponseEntity.ok(tree.stream().map(this::toTreeResponse).toList());
     }
@@ -78,6 +83,7 @@ public class OrganizationAdminController {
     @GetMapping
     public ResponseEntity<OrganizationPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/organizations page page={} size={} keyword={}", page, size, keyword);
         DomainApplicationPage<OrganizationResult> resultPage = organizationAdminService.page(new Pageable(page, size),
                 keyword);
         List<OrganizationResponse> records = resultPage.getRecords().stream()
@@ -89,6 +95,7 @@ public class OrganizationAdminController {
     @Operation(summary = "删除组织")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/organizations/{id} delete id={}", id);
         organizationAdminService.delete(id);
         return ResponseEntity.noContent().build();
     }

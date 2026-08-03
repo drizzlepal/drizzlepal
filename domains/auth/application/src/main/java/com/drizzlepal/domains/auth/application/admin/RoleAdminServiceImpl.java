@@ -14,6 +14,7 @@ import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 
 public class RoleAdminServiceImpl implements RoleAdminService {
@@ -22,9 +23,12 @@ public class RoleAdminServiceImpl implements RoleAdminService {
 
     private final RoleQuery roleQuery;
 
-    public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery) {
+    private final DomainLogger domainLogger;
+
+    public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery, DomainLogger domainLogger) {
         this.roleRepository = roleRepository;
         this.roleQuery = roleQuery;
+        this.domainLogger = domainLogger;
     }
 
     @Override
@@ -33,6 +37,8 @@ public class RoleAdminServiceImpl implements RoleAdminService {
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
         Role role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
         roleRepository.save(role);
+        domainLogger.operation("创建角色 roleId={} name={} status={}", id.getValue(), command.getName(),
+                command.getStatus());
         return toResult(role);
     }
 
@@ -43,6 +49,8 @@ public class RoleAdminServiceImpl implements RoleAdminService {
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
         role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
         roleRepository.save(role);
+        domainLogger.operation("更新角色 roleId={} name={} status={}", id.getValue(), command.getName(),
+                command.getStatus());
         return toResult(role);
     }
 
@@ -67,6 +75,7 @@ public class RoleAdminServiceImpl implements RoleAdminService {
     @Override
     public void delete(String id) {
         roleRepository.deleteById(new RoleId(id));
+        domainLogger.operation("删除角色 roleId={}", id);
     }
 
     private static Set<PermissionId> mapPermissionIds(Set<String> ids) {

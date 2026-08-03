@@ -23,6 +23,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.Permissio
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionUpdateRequest;
+import com.drizzlepal.commons.logging.LogUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,6 +43,7 @@ public class PermissionAdminController {
     @Operation(summary = "创建权限")
     @PostMapping
     public ResponseEntity<PermissionResponse> create(@Valid @RequestBody PermissionCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/permissions create name={}", request.getName());
         PermissionResult result = permissionAdminService
                 .create(new CreatePermissionCommand(request.getId(), request.getName(), request.getResourceIds()));
         return ResponseEntity.ok(toResponse(result));
@@ -51,6 +53,7 @@ public class PermissionAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<PermissionResponse> update(@PathVariable String id,
             @Valid @RequestBody PermissionUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/permissions/{id} update id={}", id);
         PermissionResult result = permissionAdminService
                 .update(new UpdatePermissionCommand(id, request.getName(), request.getResourceIds()));
         return ResponseEntity.ok(toResponse(result));
@@ -59,6 +62,7 @@ public class PermissionAdminController {
     @Operation(summary = "查询权限详情")
     @GetMapping("/{id}")
     public ResponseEntity<PermissionResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/{id} findById id={}", id);
         PermissionResult result = permissionAdminService.findById(id);
         return ResponseEntity.ok(toResponse(result));
     }
@@ -66,6 +70,7 @@ public class PermissionAdminController {
     @Operation(summary = "查询所有权限")
     @GetMapping("/all")
     public ResponseEntity<List<PermissionResponse>> findAll() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/all findAll");
         List<PermissionResult> results = permissionAdminService.findAll();
         return ResponseEntity.ok(results.stream().map(PermissionAdminController::toResponse).toList());
     }
@@ -74,6 +79,7 @@ public class PermissionAdminController {
     @GetMapping
     public ResponseEntity<PermissionPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/permissions page page={} size={} keyword={}", page, size, keyword);
         DomainApplicationPage<PermissionResult> resultPage = permissionAdminService.page(new Pageable(page, size),
                 keyword);
         List<PermissionResponse> records = resultPage.getRecords().stream().map(PermissionAdminController::toResponse)
@@ -85,6 +91,7 @@ public class PermissionAdminController {
     @Operation(summary = "删除权限")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/permissions/{id} delete id={}", id);
         permissionAdminService.delete(id);
         return ResponseEntity.noContent().build();
     }

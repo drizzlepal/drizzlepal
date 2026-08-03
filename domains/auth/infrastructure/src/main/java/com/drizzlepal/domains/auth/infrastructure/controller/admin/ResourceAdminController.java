@@ -23,6 +23,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceC
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourcePageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceUpdateRequest;
+import com.drizzlepal.commons.logging.LogUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,6 +43,8 @@ public class ResourceAdminController {
     @Operation(summary = "创建资源")
     @PostMapping
     public ResponseEntity<ResourceResponse> create(@Valid @RequestBody ResourceCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/resources create type={} name={}", request.getType(),
+                request.getName());
         ResourceResult result = resourceAdminService
                 .create(new CreateResourceCommand(request.getId(), request.getType(), request.getName()));
         return ResponseEntity.ok(toResponse(result));
@@ -51,6 +54,7 @@ public class ResourceAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<ResourceResponse> update(@PathVariable String id,
             @Valid @RequestBody ResourceUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/resources/{id} update id={}", id);
         ResourceResult result = resourceAdminService
                 .update(new UpdateResourceCommand(id, request.getType(), request.getName()));
         return ResponseEntity.ok(toResponse(result));
@@ -59,6 +63,7 @@ public class ResourceAdminController {
     @Operation(summary = "查询资源详情")
     @GetMapping("/{id}")
     public ResponseEntity<ResourceResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/resources/{id} findById id={}", id);
         ResourceResult result = resourceAdminService.findById(id);
         return ResponseEntity.ok(toResponse(result));
     }
@@ -66,6 +71,7 @@ public class ResourceAdminController {
     @Operation(summary = "查询所有资源")
     @GetMapping("/all")
     public ResponseEntity<List<ResourceResponse>> findAll() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/resources/all findAll");
         List<ResourceResult> results = resourceAdminService.findAll();
         return ResponseEntity.ok(results.stream().map(ResourceAdminController::toResponse).toList());
     }
@@ -74,6 +80,7 @@ public class ResourceAdminController {
     @GetMapping
     public ResponseEntity<ResourcePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/resources page page={} size={} keyword={}", page, size, keyword);
         DomainApplicationPage<ResourceResult> resultPage = resourceAdminService.page(new Pageable(page, size), keyword);
         List<ResourceResponse> records = resultPage.getRecords().stream().map(ResourceAdminController::toResponse)
                 .toList();
@@ -84,6 +91,7 @@ public class ResourceAdminController {
     @Operation(summary = "删除资源")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/resources/{id} delete id={}", id);
         resourceAdminService.delete(id);
         return ResponseEntity.noContent().build();
     }

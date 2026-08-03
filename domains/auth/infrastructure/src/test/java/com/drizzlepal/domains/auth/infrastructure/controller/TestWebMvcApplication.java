@@ -26,7 +26,8 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepository;
  */
 @SpringBootConfiguration
 @ComponentScan(basePackages = { "com.drizzlepal.domains.auth.infrastructure.controller",
-        "com.drizzlepal.domains.auth.infrastructure.security", "com.drizzlepal.domains.auth.infrastructure.config" },
+        "com.drizzlepal.domains.auth.infrastructure.security", "com.drizzlepal.domains.auth.infrastructure.config",
+        "com.drizzlepal.domains.auth.infrastructure.logging" },
         excludeFilters = {
                 @Filter(type = FilterType.ASSIGNABLE_TYPE,
                         classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusConfig.class),

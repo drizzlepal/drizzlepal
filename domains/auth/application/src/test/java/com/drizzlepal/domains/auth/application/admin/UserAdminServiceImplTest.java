@@ -16,6 +16,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
@@ -40,7 +41,7 @@ class UserAdminServiceImplTest {
         userRepository = mock(UserRepository.class);
         userQuery = mock(UserQuery.class);
         passwordEncoder = mock(PasswordEncoder.class);
-        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder);
+        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, mock(DomainLogger.class));
     }
 
     @Test

@@ -25,6 +25,7 @@ import com.drizzlepal.domains.auth.application.service.command.RefreshAccessToke
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
 import com.drizzlepal.domains.auth.domain.exception.AuthenticationFailedException;
+import com.drizzlepal.domains.auth.domain.exception.InactiveUserException;
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
 import com.drizzlepal.domains.auth.domain.exception.InvalidSessionException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
@@ -32,6 +33,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
@@ -61,11 +63,14 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
 
     private final AuthDomainService authDomainService;
 
+    private final DomainLogger domainLogger;
+
     public AuthApplicationServiceImpl(UserRepository userRepository, SessionRepository sessionRepository,
             RefreshTokenRepository refreshTokenRepository, AuthQueryRepository authQueryRepository,
             PasswordEncoder passwordEncoder, IdentifierGenerator identifierGenerator,
             RefreshTokenGenerator refreshTokenGenerator, RefreshTokenHasher refreshTokenHasher,
-            AccessTokenCodec accessTokenCodec, AuthTokenPolicy authTokenPolicy, AuthDomainService authDomainService) {
+            AccessTokenCodec accessTokenCodec, AuthTokenPolicy authTokenPolicy, AuthDomainService authDomainService,
+            DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -77,6 +82,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
         this.accessTokenCodec = accessTokenCodec;
         this.authTokenPolicy = authTokenPolicy;
         this.authDomainService = authDomainService;
+        this.domainLogger = domainLogger;
     }
 
     @Override
@@ -88,20 +94,30 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
         Set<String> roleIds = mapRoleIds(user);
         Set<String> permissionIds = mapPermissionIds(user.getId());
         Set<String> resourceIds = mapResourceIds(user.getId());
+        domainLogger.info("获取认证信息 userId={} sessionId={}", user.getId().getValue(), session.getId().getValue());
         return new AuthenticationInfoResult(user.getId().getValue(), user.getUsername(), session.getId().getValue(),
                 roleIds, permissionIds, resourceIds);
     }
 
     @Override
     public AuthTokenResult login(LoginCommand command) {
-        User user = authDomainService.authenticate(userRepository.findByUsername(command.getUsername()),
-                command.getPassword(), passwordEncoder);
+        User user;
+        try {
+            user = authDomainService.authenticate(userRepository.findByUsername(command.getUsername()),
+                    command.getPassword(), passwordEncoder);
+        } catch (AuthenticationFailedException | InactiveUserException e) {
+            domainLogger.audit("登录失败 username={} clientIp={}", command.getUsername(), command.getClientIp());
+            throw e;
+        }
         LocalDateTime now = LocalDateTime.now();
         Session session = buildSession(user, command, now);
         String rawRefreshToken = refreshTokenGenerator.generate();
         RefreshToken refreshToken = buildRefreshToken(session.getId(), rawRefreshToken, null, now);
         sessionRepository.save(session);
         refreshTokenRepository.save(refreshToken);
+        domainLogger.operation("登录成功 userId={} sessionId={} username={} deviceType={} clientIp={}",
+                user.getId().getValue(), session.getId().getValue(), user.getUsername(), command.getDeviceType(),
+                command.getClientIp());
         return buildTokenResult(user, session, rawRefreshToken, refreshToken.getExpiresAt(), now);
     }
 
@@ -119,6 +135,8 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
         RefreshToken nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken, refreshToken.getId(),
                 now);
         refreshTokenRepository.save(nextRefreshToken);
+        domainLogger.operation("刷新令牌成功 userId={} sessionId={}", user.getId().getValue(),
+                updatedSession.getId().getValue());
         return buildTokenResult(user, updatedSession, nextRawRefreshToken, nextRefreshToken.getExpiresAt(), now);
     }
 
@@ -127,6 +145,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
         SessionId sessionId = new SessionId(command.getSessionId());
         sessionRepository.revokeById(sessionId);
         refreshTokenRepository.revokeBySessionId(sessionId);
+        domainLogger.operation("退出登录 sessionId={}", sessionId.getValue());
     }
 
     @Override
@@ -136,6 +155,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
             refreshTokenRepository.revokeBySessionId(session.getId());
         }
         sessionRepository.revokeByUserId(userId);
+        domainLogger.operation("退出全部登录 userId={}", userId.getValue());
     }
 
     private Session buildSession(User user, LoginCommand command, LocalDateTime now) {

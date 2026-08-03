@@ -15,6 +15,7 @@ import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
@@ -26,10 +27,14 @@ public class UserAdminServiceImpl implements UserAdminService {
 
     private final PasswordEncoder passwordEncoder;
 
-    public UserAdminServiceImpl(UserRepository userRepository, UserQuery userQuery, PasswordEncoder passwordEncoder) {
+    private final DomainLogger domainLogger;
+
+    public UserAdminServiceImpl(UserRepository userRepository, UserQuery userQuery, PasswordEncoder passwordEncoder,
+            DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.userQuery = userQuery;
         this.passwordEncoder = passwordEncoder;
+        this.domainLogger = domainLogger;
     }
 
     @Override
@@ -40,6 +45,8 @@ public class UserAdminServiceImpl implements UserAdminService {
         User user = new User(id, command.getUsername(), password, command.getEmail(), command.getMobile(), roleIds,
                 UserStatus.valueOf(command.getStatus()));
         userRepository.save(user);
+        domainLogger.operation("创建用户 userId={} username={} status={}", id.getValue(), command.getUsername(),
+                command.getStatus());
         return toResult(user);
     }
 
@@ -51,6 +58,7 @@ public class UserAdminServiceImpl implements UserAdminService {
         user = new User(id, user.getUsername(), user.getPassword(), command.getEmail(), command.getMobile(), roleIds,
                 UserStatus.valueOf(command.getStatus()));
         userRepository.save(user);
+        domainLogger.operation("更新用户 userId={} status={}", id.getValue(), command.getStatus());
         return toResult(user);
     }
 
@@ -70,6 +78,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     @Override
     public void delete(String id) {
         userRepository.deleteById(new UserId(id));
+        domainLogger.operation("删除用户 userId={}", id);
     }
 
     private static Set<RoleId> mapRoleIds(Set<String> ids) {

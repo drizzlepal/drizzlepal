@@ -13,6 +13,7 @@ import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 
 public class PermissionAdminServiceImpl implements PermissionAdminService {
@@ -21,9 +22,13 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
 
     private final PermissionQuery permissionQuery;
 
-    public PermissionAdminServiceImpl(PermissionRepository permissionRepository, PermissionQuery permissionQuery) {
+    private final DomainLogger domainLogger;
+
+    public PermissionAdminServiceImpl(PermissionRepository permissionRepository, PermissionQuery permissionQuery,
+            DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;
         this.permissionQuery = permissionQuery;
+        this.domainLogger = domainLogger;
     }
 
     @Override
@@ -32,6 +37,7 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
         Permission permission = new Permission(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
+        domainLogger.operation("创建权限 permissionId={} name={}", id.getValue(), command.getName());
         return toResult(permission);
     }
 
@@ -43,6 +49,7 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
         permission = new Permission(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
+        domainLogger.operation("更新权限 permissionId={} name={}", id.getValue(), command.getName());
         return toResult(permission);
     }
 
@@ -70,6 +77,7 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     @Override
     public void delete(String id) {
         permissionRepository.deleteById(new PermissionId(id));
+        domainLogger.operation("删除权限 permissionId={}", id);
     }
 
     private static Set<ResourceId> mapResourceIds(Set<String> ids) {

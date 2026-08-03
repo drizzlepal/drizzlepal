@@ -36,11 +36,12 @@ class RedisSessionRepositoryImplIntegrationTest {
             org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
             org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,
             org.apache.dubbo.spring.boot.autoconfigure.DubboTripleAutoConfiguration.class, })
-    @ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure",
-            excludeFilters = @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.REGEX,
-                    pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.controller\\..*"))
+    @ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure", excludeFilters = {
+            @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.REGEX,
+                    pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.controller\\..*"),
+            @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.REGEX,
+                    pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*") })
     static class TestConfig { }
-
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
             .withUsername("test").withPassword("test");

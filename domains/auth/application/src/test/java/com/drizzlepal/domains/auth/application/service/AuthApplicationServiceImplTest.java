@@ -33,6 +33,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
@@ -60,6 +61,7 @@ class AuthApplicationServiceImplTest {
     private AccessTokenCodec accessTokenCodec;
     private AuthTokenPolicy authTokenPolicy;
     private AuthDomainService authDomainService;
+    private DomainLogger domainLogger;
     private AuthApplicationServiceImpl service;
 
     @BeforeEach
@@ -75,9 +77,10 @@ class AuthApplicationServiceImplTest {
         accessTokenCodec = mock(AccessTokenCodec.class);
         authTokenPolicy = mock(AuthTokenPolicy.class);
         authDomainService = mock(AuthDomainService.class);
+        domainLogger = mock(DomainLogger.class);
         service = new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                accessTokenCodec, authTokenPolicy, authDomainService);
+                accessTokenCodec, authTokenPolicy, authDomainService, domainLogger);
     }
 
     @Test

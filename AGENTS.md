@@ -68,6 +68,7 @@ node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-repo
 - `-Dapi.version=1.44` fixes Docker API incompatibility (Testcontainers 1.20.4 shades docker-java 3.4.0 which defaults to API 1.32; Docker 29.5.2 requires ≥1.40). Also persisted in `~/.testcontainers.properties`.
 - Integration tests (8 classes, ~53 tests) use Testcontainers (PostgreSQL + Redis). **Run one at a time** — container ports conflict in parallel:
   `UserRepositoryImplIntegrationTest`, `UserQueryImplIntegrationTest`, `RedisSessionRepositoryImplIntegrationTest`, `RedisRefreshTokenRepositoryImplIntegrationTest`, `AuthApplicationServiceIntegrationTest`, `RefreshTokenRepositoryImplIntegrationTest`, `SessionRepositoryImplIntegrationTest`, `AuthQueryRepositoryImplIntegrationTest`
+- **集成测试 @ComponentScan 陷阱**：`TestAuthInfrastructureApplication` 与两个 Redis 集成测试的 `@ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure")` 会扫描 **test classpath** 上同包树里的所有 `@Configuration`/`@SpringBootConfiguration` 测试配置，其 `@EnableAutoConfiguration(exclude=...)` 会合并进集成上下文。`SpringDocLogPrintTest.MinimalWebApp` 曾因此把 `MybatisPlusAutoConfiguration`/`DataSourceAutoConfiguration`/Liquibase/Redis 排除，导致 `userMapper` 报 `Property 'sqlSessionFactory' or 'sqlSessionTemplate' are required`（上下文启动失败）。新增这类测试内嵌配置时必须同步加到三个扫描点的 `excludeFilters`（REGEX `...config\\.SpringDocLogPrintTest.*`）；`@TestConfiguration` 不会自动生效（手动 `@ComponentScan` 不注册 `TestTypeExcludeFilter`）。
 - Unit tests (36 tests, no containers) can run together:
   `AuthControllerTest,RandomRefreshTokenGeneratorTest,BcryptPasswordEncoderAdapterTest,JwtAccessTokenServiceTest,UuidIdentifierGeneratorTest,Sha256RefreshTokenHasherTest,UserAdminControllerTest,AuthTokenStoreProviderConditionTest,AuthApiServiceFacadeTest`
 
@@ -85,12 +86,17 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 ## Module structure
 
 - **Hexagonal architecture** in `domains/auth`: `api` (Dubbo facade) -> `infrastructure` (Spring/MyBatis/Redis) -> `application` (app services) -> `domain` (pure model).
+- 依赖接入口径：某能力若已在职责正确的下层模块声明依赖并通过传递依赖在上层运行时生效，则视为**已接入**；不要仅为“显式声明”在上层模块重复添加同一依赖，除非功能边界或装配责任明确要求上层直接声明。
 - Database connections must use environment/domain JDBC variables with explicit schema selection (for example `POSTGRES_DOMAIN_AUTH_JDBC_URL` with `currentSchema=auth`); do not add database-level fallback URLs back into application config.
 - **Liquibase changelog 按域命名**：各域 changelog 放本域 infrastructure 的 `db/changelog/<domain>/` 下（如 `db/changelog/auth/db.changelog-master.xml`），应用配置 `spring.liquibase.change-log` 指向本域文件，多域整合时 classpath 不冲突。
 - **OpenAPI 分组按域注册**：不用 yaml `group-configs`，各域在 infrastructure 的 config 里定义一个 `GroupedOpenApi` `@Bean`（`.group("<域>").packagesToScan("com.drizzlepal.domains.<域>")`，见 `SpringDocConfig`），springdoc 自动发现所有分组 bean，整合时零配置合并。
 - `commons/utils` shades `cn.hutool:hutool-core` → `com.drizzlepal.shaded.hutool`. Import hutool only in `com.drizzlepal.commons.utils`; blocked elsewhere by `settings/import-control.xml`.
 - `commons/test` 是测试基础设施（`TestIo`/`TestIoExtension`，main 源码），包 `com.drizzlepal.commons.test`；`settings/import-control.xml` 仅在该包放行 `org.junit`。
+- `commons/logging` 是日志体系封装（`com.drizzlepal.commons.logging`）：`AsyncLogAppender`（有界队列 + 后台 worker，日志先入队再投递），`FileLogOutputStrategy`（默认策略，按域滚动文件，按 `Marker` 拆分到与标记同名的小写文件，如 `OPERATION` → `operation.log`，可用 `markerFileNames` 映射覆盖），`LogOutputStrategy`/`LogOutputStrategies`（输出策略 SPI + 静态注册表，非 file 策略按 1 秒节流重试解析），`LogMarkers`/`LogUtils`（操作/接口/审计分类 Marker 封装）。`LogUtils` 依赖 logback classic `Logger` 的 `log(Marker, FQCN, int, String, Object[], Throwable)`（slf4j-api 2.0.9 无 `log(Marker, Level, ...)` 重载，级别整数用 `Level.toLocationAwareLoggerInteger`）。`settings/import-control.xml` 仅在该包放行 `org.slf4j`；`ch.qos.logback` 根级放行。
+- `commons/filter` 是公共过滤器与上下文透传模块（`com.drizzlepal.commons.filter`）：包含 Web 侧 `TraceIdFilter`/`AuthorizationHeaderFilter`、线程上下文 `AuthorizationHeaderContext`，以及 Dubbo consumer/provider 过滤器 `ContextPropagationDubboConsumerFilter` / `ContextPropagationDubboProviderFilter`，用于透传 `X-Trace-Id` 与 `Authorization` 附件。
+- **通用 traceId**：`TraceId`（`com.drizzlepal.commons.logging`）基于 MDC 维护当前线程 traceId（键 `traceId`），提供 `get/put/clear/getOrCreate/generate/withTraceId`；Web 环境下由 `commons/filter` 的 `TraceIdFilter` 自动装配并处理 `X-Trace-Id` 请求头，响应头回写，`finally` 清理；Dubbo 环境下由 `commons/filter` 的 consumer/provider 过滤器透传并恢复 traceId。文件策略默认 pattern 与 `logback-spring.xml` 控制台 pattern 均含 `%X{traceId:-}`。日志事件在调用线程捕获 MDC 快照，故异步 Appender 输出时仍能带上 traceId。非 Web 场景（消息消费/定时任务）用 `TraceId.withTraceId` 包裹即可。
 - `domains/tag` and `domains/schedule` are skeletons (no deps yet).
+- **auth 域日志**：领域层定义日志端口 `DomainLogger`（`com.drizzlepal.domains.auth.domain.port`，审计/操作/接口三类），基础设施层 `DomainLoggerAdapter`（`...infrastructure.logging`，`@Component`）适配到 `commons/logging` 的 `LogUtils`；`infrastructure/pom.xml` 已加 `com.drizzlepal.commons:logging` 依赖。`AuthDomainService`/`AuthApplicationServiceImpl`/5 个 admin 服务注入 `DomainLogger` 打操作/审计日志，控制器用 `LogUtils.interfaceLog` 打接口日志。
 - `bootstrap` is a placeholder; real entrypoint is `domains/auth/bootstrap/DrizzlepalDomainsAuthBootstrap`.
 
 ## Formatting & checks

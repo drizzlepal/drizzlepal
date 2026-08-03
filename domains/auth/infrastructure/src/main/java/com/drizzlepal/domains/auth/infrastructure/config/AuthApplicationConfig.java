@@ -12,6 +12,7 @@ import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
@@ -21,8 +22,8 @@ import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 public class AuthApplicationConfig {
 
     @Bean
-    public AuthDomainService authDomainService() {
-        return new AuthDomainService();
+    public AuthDomainService authDomainService(DomainLogger domainLogger) {
+        return new AuthDomainService(domainLogger);
     }
 
     @Bean
@@ -37,10 +38,10 @@ public class AuthApplicationConfig {
             AuthQueryRepository authQueryRepository, PasswordEncoder passwordEncoder,
             IdentifierGenerator identifierGenerator, RefreshTokenGenerator refreshTokenGenerator,
             RefreshTokenHasher refreshTokenHasher, AccessTokenCodec accessTokenCodec, AuthTokenPolicy authTokenPolicy,
-            AuthDomainService authDomainService) {
+            AuthDomainService authDomainService, DomainLogger domainLogger) {
         return new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                accessTokenCodec, authTokenPolicy, authDomainService);
+                accessTokenCodec, authTokenPolicy, authDomainService, domainLogger);
     }
 
 }

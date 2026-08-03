@@ -18,6 +18,7 @@ import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
@@ -30,31 +31,32 @@ public class AdminApplicationConfig {
 
     @Bean
     public UserAdminService userAdminService(UserRepository userRepository, UserQuery userQuery,
-            PasswordEncoder passwordEncoder) {
-        return new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder);
+            PasswordEncoder passwordEncoder, DomainLogger domainLogger) {
+        return new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, domainLogger);
     }
 
     @Bean
-    public RoleAdminService roleAdminService(RoleRepository roleRepository, RoleQuery roleQuery) {
-        return new RoleAdminServiceImpl(roleRepository, roleQuery);
+    public RoleAdminService roleAdminService(RoleRepository roleRepository, RoleQuery roleQuery,
+            DomainLogger domainLogger) {
+        return new RoleAdminServiceImpl(roleRepository, roleQuery, domainLogger);
     }
 
     @Bean
     public PermissionAdminService permissionAdminService(PermissionRepository permissionRepository,
-            PermissionQuery permissionQuery) {
-        return new PermissionAdminServiceImpl(permissionRepository, permissionQuery);
+            PermissionQuery permissionQuery, DomainLogger domainLogger) {
+        return new PermissionAdminServiceImpl(permissionRepository, permissionQuery, domainLogger);
     }
 
     @Bean
-    public ResourceAdminService resourceAdminService(ResourceRepository resourceRepository,
-            ResourceQuery resourceQuery) {
-        return new ResourceAdminServiceImpl(resourceRepository, resourceQuery);
+    public ResourceAdminService resourceAdminService(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
+            DomainLogger domainLogger) {
+        return new ResourceAdminServiceImpl(resourceRepository, resourceQuery, domainLogger);
     }
 
     @Bean
     public OrganizationAdminService organizationAdminService(OrganizationRepository organizationRepository,
-            OrganizationQuery organizationQuery) {
-        return new OrganizationAdminServiceImpl(organizationRepository, organizationQuery);
+            OrganizationQuery organizationQuery, DomainLogger domainLogger) {
+        return new OrganizationAdminServiceImpl(organizationRepository, organizationQuery, domainLogger);
     }
 
 }

@@ -12,6 +12,7 @@ import com.drizzlepal.domains.auth.application.model.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
+import com.drizzlepal.domains.auth.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 
 public class OrganizationAdminServiceImpl implements OrganizationAdminService {
@@ -20,10 +21,13 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
 
     private final OrganizationQuery organizationQuery;
 
+    private final DomainLogger domainLogger;
+
     public OrganizationAdminServiceImpl(OrganizationRepository organizationRepository,
-            OrganizationQuery organizationQuery) {
+            OrganizationQuery organizationQuery, DomainLogger domainLogger) {
         this.organizationRepository = organizationRepository;
         this.organizationQuery = organizationQuery;
+        this.domainLogger = domainLogger;
     }
 
     @Override
@@ -33,6 +37,7 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         Organization organization = new Organization(id, command.getName(), parentId, command.getSort(),
                 command.getStatus(), command.getDescription());
         organizationRepository.save(organization);
+        domainLogger.operation("创建组织 organizationId={} name={}", id.getValue(), command.getName());
         return toResult(organization);
     }
 
@@ -47,6 +52,7 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         organization.setStatus(command.getStatus());
         organization.setDescription(command.getDescription());
         organizationRepository.save(organization);
+        domainLogger.operation("更新组织 organizationId={} name={}", id.getValue(), command.getName());
         return toResult(organization);
     }
 
@@ -75,6 +81,7 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     @Override
     public void delete(String id) {
         organizationRepository.deleteById(new OrganizationId(id));
+        domainLogger.operation("删除组织 organizationId={}", id);
     }
 
     private List<OrganizationTreeNode> buildTree(List<Organization> all, OrganizationId parentId) {
