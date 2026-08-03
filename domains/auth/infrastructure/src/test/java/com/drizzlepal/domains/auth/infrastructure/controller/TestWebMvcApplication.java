@@ -13,6 +13,7 @@ import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
 import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
 import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
@@ -29,8 +30,7 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepository;
  */
 @SpringBootConfiguration
 @ComponentScan(basePackages = { "com.drizzlepal.domains.auth.infrastructure.controller",
-        "com.drizzlepal.domains.auth.infrastructure.security", "com.drizzlepal.domains.auth.infrastructure.config",
-        "com.drizzlepal.domains.auth.infrastructure.logging" },
+        "com.drizzlepal.domains.auth.infrastructure.security", "com.drizzlepal.domains.auth.infrastructure.config" },
         excludeFilters = {
                 @Filter(type = FilterType.ASSIGNABLE_TYPE,
                         classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusConfig.class),
@@ -91,6 +91,11 @@ public class TestWebMvcApplication {
     @Bean
     public CurrentAccessTokenProvider currentAccessTokenProvider() {
         return org.mockito.Mockito.mock(CurrentAccessTokenProvider.class);
+    }
+
+    @Bean
+    public DomainLogger domainLogger() {
+        return org.mockito.Mockito.mock(DomainLogger.class);
     }
 
     @Bean

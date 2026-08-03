@@ -1,15 +1,13 @@
-package com.drizzlepal.domains.auth.infrastructure.logging;
-
-import org.springframework.stereotype.Component;
+package com.drizzlepal.domains.common.infrastructure.logging;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 /**
  * {@link DomainLogger} 端口适配实现：委托 {@link LogUtils} 写入分类日志（操作/审计/常规）， 由日志体系（异步
- * Appender + 按 Marker 拆分文件）落地。
+ * Appender + 按 Marker 拆分文件）落地。由 {@code CommonInfrastructureAutoConfiguration} 以
+ * {@code @ConditionalOnMissingBean} 自动装配，各业务域无需重复实现。
  */
-@Component
 public class DomainLoggerAdapter implements DomainLogger {
 
     @Override

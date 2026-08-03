@@ -1,22 +1,14 @@
 package com.drizzlepal.domains.tag.infrastructure.config;
 
 import org.mybatis.spring.annotation.MapperScan;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.baomidou.mybatisplus.annotation.DbType;
-import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-
+/**
+ * MyBatis-Plus 配置：声明本域 Mapper 扫描包。共享的分页拦截器由通用基础设施模块
+ * {@code CommonInfrastructureAutoConfiguration} 自动装配（PostgreSQL 方言）。
+ */
 @Configuration
 @MapperScan("com.drizzlepal.domains.tag.infrastructure.persistence.mapper")
 public class TagMybatisPlusConfig {
-
-    @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor() {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.POSTGRE_SQL));
-        return interceptor;
-    }
 
 }
