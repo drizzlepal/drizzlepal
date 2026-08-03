@@ -20,7 +20,7 @@ mode: subagent
 
 ## 运行测试
 
-所有测试位于 `domains/auth/infrastructure` 模块。单个测试类：
+测试分布在各模块（`domains/auth/infrastructure`、`domains/auth/{domain,application}`、`domains/tag/*`、`commons/web`、`commons/security`、`domains/common/domain` 等），用 `./scripts/test-report.sh <类名>` 自动定位模块。单个测试类：
 
 ```bash
 JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
@@ -37,6 +37,7 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 
 - **单元测试（30 个，无容器，可批量跑）**：
   `AuthControllerTest,RandomRefreshTokenGeneratorTest,BcryptPasswordEncoderAdapterTest,JwtTokenCodecTest,UuidIdentifierGeneratorTest,Sha256RefreshTokenHasherTest,UserAdminControllerTest,AuthTokenStoreProviderConditionTest,AuthApiServiceFacadeTest`
+- 其他模块单元测试（同模块可批量）：`commons/web` `GlobalExceptionHandlerTest,GlobalExceptionHandlerMvcTest`；`domains/common/domain` `LayeredExceptionTest,PageableTest,PageResultTest,TreeBuilderTest`；`domains/auth/application` `UserAdminServiceImplTest`；`domains/tag/application` `TagApiServiceFacadeTest` 等。完整清单以 `AGENTS.md` 为准。
 - **集成测试（8 个类，~53 个，Testcontainers 起 PostgreSQL + Redis）**：**必须逐个运行**，并行会因容器端口冲突失败：
   `UserRepositoryImplIntegrationTest`, `UserQueryImplIntegrationTest`, `RedisSessionRepositoryImplIntegrationTest`, `RedisRefreshTokenRepositoryImplIntegrationTest`, `AuthApplicationServiceIntegrationTest`, `RefreshTokenRepositoryImplIntegrationTest`, `SessionRepositoryImplIntegrationTest`, `AuthQueryRepositoryImplIntegrationTest`
 

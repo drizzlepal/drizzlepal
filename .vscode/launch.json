@@ -11,6 +11,14 @@
             "mainClass": "com.drizzlepal.domains.auth.bootstrap.DrizzlepalDomainsAuthBootstrap",
             "projectName": "com.drizzlepal.domains.auth-bootstrap",
             "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsTagBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.tag.bootstrap.DrizzlepalDomainsTagBootstrap",
+            "projectName": "com.drizzlepal.domains.tag-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
         }
     ]
 }
