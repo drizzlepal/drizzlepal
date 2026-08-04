@@ -22,6 +22,9 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDRS}
+        token: ${NACOS_AUTH_TOKEN}
+        identity-key: ${NACOS_AUTH_IDENTITY_KEY}
+        identity-value: ${NACOS_AUTH_IDENTITY_VALUE}
 
 springdoc:
   api-docs:
