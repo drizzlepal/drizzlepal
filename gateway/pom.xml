@@ -18,7 +18,7 @@
         <!-- Spring Cloud Gateway（Reactive WebFlux 运行时） -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-gateway</artifactId>
+            <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
         </dependency>
         <!-- 网关横切能力（接口日志/流量统计/限流），Reactive 运行时自动装配 -->
         <dependency>

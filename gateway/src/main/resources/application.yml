@@ -12,15 +12,17 @@ spring:
         nodes: ${REDIS_7_2_ADDRS:${REDIS_6_2_ADDRS:}}
   cloud:
     gateway:
-      routes:
-        - id: auth
-          uri: ${AUTH_SERVER_URL:http://localhost:8080}
-          predicates:
-            - Path=/api/auth/**,/api/admin/users/**,/api/admin/roles/**,/api/admin/permissions/**,/api/admin/organizations/**,/api/admin/resources/**
-        - id: tag
-          uri: ${TAG_SERVER_URL:http://localhost:8081}
-          predicates:
-            - Path=/api/admin/tags/**,/api/admin/tag-categories/**
+      server:
+        webflux:
+          routes:
+            - id: auth
+              uri: ${AUTH_SERVER_URL:http://localhost:8080}
+              predicates:
+                - Path=/api/auth/**,/api/admin/users/**,/api/admin/roles/**,/api/admin/permissions/**,/api/admin/organizations/**,/api/admin/resources/**
+            - id: tag
+              uri: ${TAG_SERVER_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/admin/tags/**,/api/admin/tag-categories/**
 
 drizzlepal:
   gateway:
