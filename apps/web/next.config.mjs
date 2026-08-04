@@ -1,0 +1,66 @@
+/** @type {import('next').NextConfig} */
+
+const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || process.env.NEXT_PUBLIC_GATEWAY_BASE_URL
+
+const nextConfig = {
+  transpilePackages: ["@workspace/ui"],
+  output: "standalone",
+  async rewrites() {
+    return [
+      {
+        source: "/api/resources/:path*",
+        destination: `${GATEWAY_BASE_URL}/auth/resources/:path*`,
+      },
+      {
+        source: "/api/permissions/:path*",
+        destination: `${GATEWAY_BASE_URL}/auth/permissions/:path*`,
+      },
+      {
+        source: "/api/roles/:path*",
+        destination: `${GATEWAY_BASE_URL}/auth/roles/:path*`,
+      },
+      {
+        source: "/api/users/:path*",
+        destination: `${GATEWAY_BASE_URL}/auth/users/:path*`,
+      },
+      {
+        source: "/api/auth/:path*",
+        destination: `${GATEWAY_BASE_URL}/auth/:path*`,
+      },
+      {
+        source: "/api/tags/:path*",
+        destination: `${GATEWAY_BASE_URL}/tag/:path*`,
+      },
+      {
+        source: "/api/tag-categories/:path*",
+        destination: `${GATEWAY_BASE_URL}/tag/categories/:path*`,
+      },
+      {
+        source: "/api/settings/:path*",
+        destination: `${GATEWAY_BASE_URL}/auth/settings/:path*`,
+      },
+      {
+        source: "/api/schedules/:path*",
+        destination: `${GATEWAY_BASE_URL}/schedule/:path*`,
+      },
+      {
+        source: "/api/documents/:path*",
+        destination: `${GATEWAY_BASE_URL}/content/documents/:path*`,
+      },
+      {
+        source: "/api/files/:path*",
+        destination: `${GATEWAY_BASE_URL}/content/files/:path*`,
+      },
+      {
+        source: "/api/attachments/:path*",
+        destination: `${GATEWAY_BASE_URL}/content/attachments/:path*`,
+      },
+      {
+        source: "/tool/:path*",
+        destination: `${GATEWAY_BASE_URL}/tool/:path*`,
+      },
+    ];
+  },
+}
+
+export default nextConfig
