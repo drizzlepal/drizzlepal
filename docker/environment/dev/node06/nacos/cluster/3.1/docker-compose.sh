@@ -25,6 +25,8 @@ NACOS_NODE_CONSOLE_PORT=$(get_nacos_3_1_console_port_with_host_no $HOST_NO)
 echo "当前节点 Nacos 对外控制台端口: $NACOS_NODE_CONSOLE_PORT"
 NACOS_NODE_GRPC_TLS_PORT=$(get_nacos_3_1_grpc_tls_port_with_host_no $HOST_NO)
 echo "当前节点 Nacos 对外 gRPC TLS 端口: $NACOS_NODE_GRPC_TLS_PORT"
+NACOS_NODE_RAFT_PORT=$(get_nacos_3_1_raft_port_with_host_no $HOST_NO)
+echo "当前节点 Nacos 对外 raft 端口: $NACOS_NODE_RAFT_PORT"
 POSTGRES_HA_PORT=${POSTGRES_HA_PORT:-25432}
 POSTGRES_HA_HOST=$(get_ip_by_hostname $HOSTS_FILE node01)
 echo "当前节点 Postgres HA 地址: $POSTGRES_HA_HOST:$POSTGRES_HA_PORT"
