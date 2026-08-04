@@ -41,6 +41,12 @@
             <artifactId>rpc</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 网关横切能力（接口日志/流量统计/限流），随本模块透传给各业务域 -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>gateway</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
