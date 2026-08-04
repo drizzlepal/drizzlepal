@@ -19,6 +19,14 @@
             "mainClass": "com.drizzlepal.domains.tag.bootstrap.DrizzlepalDomainsTagBootstrap",
             "projectName": "com.drizzlepal.domains.tag-bootstrap",
             "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "GatewayBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",
+            "projectName": "com.drizzlepal.gateway-gateway",
+            "envFile": "${workspaceFolder}/.env"
         }
     ]
 }
