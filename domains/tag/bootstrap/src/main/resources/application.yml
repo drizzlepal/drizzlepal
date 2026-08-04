@@ -18,6 +18,8 @@ spring:
         server-addr: ${NACOS_SERVER_ADDRS}
         username: ${NACOS_USERNAME}
         password: ${NACOS_PASSWORD}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
 
 springdoc:
   api-docs:
@@ -36,3 +38,6 @@ dubbo:
     address: nacos://${NACOS_SERVER_ADDRS}
     username: ${NACOS_USERNAME}
     password: ${NACOS_PASSWORD}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}
+    parameters:
+      namespace: ${NACOS_NAMESPACE:}
