@@ -85,7 +85,7 @@ export function createFileRowActions(
   onDelete: (file: File) => void,
   onDownload: (file: File) => void,
 ) {
-  return (item: File) => (
+  const FileRowActions = (item: File) => (
     <div className="flex items-center gap-1">
       <TableRowAction
         icon={<Download className="size-3" />}
@@ -101,4 +101,8 @@ export function createFileRowActions(
       />
     </div>
   );
+
+  FileRowActions.displayName = "FileRowActions";
+
+  return FileRowActions;
 }

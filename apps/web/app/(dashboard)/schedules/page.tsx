@@ -4,9 +4,9 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSidebarContent } from "@/app/(dashboard)/layout";
 import { SidebarTagTree } from "@/components/sidebar-tag-tree";
 import { ScheduleForm } from "@/app/(dashboard)/schedules/components/schedule-form";
-import { fetchSchedules, createSchedule, updateSchedule, deleteSchedule, fetchScheduleDetails, createScheduleDetail, updateScheduleDetail, deleteScheduleDetail } from "@/lib/schedule-api";
+import { fetchSchedules, createSchedule, updateSchedule, fetchScheduleDetails, createScheduleDetail, updateScheduleDetail } from "@/lib/schedule-api";
 import { fetchTagCategories, fetchTags } from "@/lib/tag-api";
-import type { Schedule, ScheduleFilter, ScheduleDetail } from "@/lib/schedule-api";
+import type { Schedule, ScheduleDetail } from "@/lib/schedule-api";
 import type { Tag, TagCategory } from "@/lib/models";
 import { toast } from "@workspace/ui/lib/sonner";
 
@@ -94,8 +94,6 @@ export default function SchedulesPage() {
   }, [setSidebarContent]);
 
   const today = getTodayDate();
-  const mon = getMondayDate();
-
   const [viewCards, setViewCards] = useState<ViewCard[]>([]);
   const [view, setView] = useState<ViewType>("week");
   const [selDay, setSelDay] = useState(today);
@@ -192,7 +190,7 @@ export default function SchedulesPage() {
     loadData();
   }, [loadData]);
 
-  function toViewCard(s: Schedule): ViewCard {
+  const toViewCard = useCallback((s: Schedule): ViewCard => {
     const st = new Date(s.startTime);
     const et = new Date(s.endTime);
     return {
@@ -210,23 +208,7 @@ export default function SchedulesPage() {
       statusLabel: statusLabel(s.statusTagId, tagMap),
       detailCount: s.detailCount ?? 0,
     };
-  }
-
-  function toScheduleInput(vc: ViewCard): Omit<Schedule, "id" | "createdAt" | "updatedAt"> {
-    const now = new Date();
-    const st = new Date(now.getFullYear(), now.getMonth(), vc.day, ...vc.time.split(":").map(Number));
-    const et = new Date(now.getFullYear(), now.getMonth(), vc.day, ...vc.endTime.split(":").map(Number));
-    return {
-      title: vc.title,
-      description: vc.desc,
-      startTime: st,
-      endTime: et,
-      location: "",
-      statusTagId: vc.statusTagId,
-      priorityTagId: undefined,
-      tagIds: vc.tagIds,
-    };
-  }
+  }, [getTagColor, getTagName, tagMap]);
 
   const refreshCards = useCallback(async () => {
     try {
@@ -235,7 +217,7 @@ export default function SchedulesPage() {
     } catch {
       // silent
     }
-  }, [tagMap, categoryMap]);
+  }, [toViewCard]);
 
   const handleFormSubmit = async (data: Omit<Schedule, "id" | "createdAt" | "updatedAt">) => {
     try {
@@ -305,16 +287,6 @@ export default function SchedulesPage() {
       toast.success("已取消归档");
     } catch {
       toast.error("取消归档失败");
-    }
-  };
-
-  const handleDeleteCard = async (id: string) => {
-    try {
-      await deleteSchedule(id);
-      await refreshCards();
-      toast.success("已删除");
-    } catch {
-      toast.error("删除失败");
     }
   };
 
@@ -411,7 +383,6 @@ export default function SchedulesPage() {
         <ViewToolbar
           filterKw={filterKw}
           onFilterChange={setFilterKw}
-          showArchived={showArchived}
           onToggleArchived={() => setShowArchived((v) => !v)}
           onToday={() => setSelDay(today)}
           onRefresh={loadData}
@@ -424,12 +395,10 @@ export default function SchedulesPage() {
           <DayView
             selDay={selDay}
             cards={dayCards}
-            tagMap={tagMap}
             onAdvance={handleAdvanceStatus}
             onArchive={handleArchive}
             onUnarchive={handleUnarchive}
             onEdit={openEditForm}
-            onDelete={handleDeleteCard}
             onOpenDetails={openDetailsDrawer}
           />
         )}
@@ -439,19 +408,16 @@ export default function SchedulesPage() {
             onSelectDay={setSelDay}
             cards={visibleCards}
             weekDayCards={weekDayCards}
-            tagMap={tagMap}
             onAdvance={handleAdvanceStatus}
             onArchive={handleArchive}
             onUnarchive={handleUnarchive}
             onEdit={openEditForm}
-            onDelete={handleDeleteCard}
             onOpenDetails={openDetailsDrawer}
           />
         )}
         {view === "month" && (
           <MonthView
             cards={visibleCards}
-            tagMap={tagMap}
             onOpenDay={openMonthDayDrawer}
             onEdit={openEditForm}
           />
@@ -459,15 +425,10 @@ export default function SchedulesPage() {
         {view === "timeline" && (
           <TimelineView
             cards={visibleCards}
-            tagMap={tagMap}
-            filterKw={filterKw}
-            onFilterChange={setFilterKw}
-            showArchived={showArchived}
             onAdvance={handleAdvanceStatus}
             onArchive={handleArchive}
             onUnarchive={handleUnarchive}
             onEdit={openEditForm}
-            onDelete={handleDeleteCard}
             onOpenDetails={openDetailsDrawer}
           />
         )}
@@ -499,12 +460,10 @@ export default function SchedulesPage() {
         <DayDrawer
           day={monthDrawerDay}
           cards={visibleCards.filter((c) => c.day === monthDrawerDay)}
-          tagMap={tagMap}
           onClose={() => setMonthDrawerDay(null)}
           onAdvance={handleAdvanceStatus}
           onArchive={handleArchive}
           onEdit={openEditForm}
-          onDelete={handleDeleteCard}
           onOpenDetails={openDetailsDrawer}
         />
       )}
@@ -553,11 +512,11 @@ function ViewSwitcher({ view, onChange }: { view: ViewType; onChange: (v: ViewTy
 }
 
 function ViewToolbar({
-  filterKw, onFilterChange, showArchived, onToggleArchived,
+  filterKw, onFilterChange, onToggleArchived,
   onToday, onRefresh, onCreateNew, loading,
 }: {
   filterKw: string; onFilterChange: (v: string) => void;
-  showArchived: boolean; onToggleArchived: () => void;
+  onToggleArchived: () => void;
   onToday: () => void; onRefresh: () => void; onCreateNew: () => void;
   loading?: boolean;
 }) {
@@ -589,17 +548,16 @@ function ViewToolbar({
 }
 
 function ScheduleCardView({
-  card, tagMap, showGrabHandle = true, onAdvance, onArchive, onUnarchive,
-  onEdit, onDelete, onOpenDetails,
+  card, showGrabHandle = true, onAdvance, onArchive, onUnarchive,
+  onEdit, onOpenDetails,
 }: {
-  card: ViewCard; tagMap: Map<string, Tag>;
+  card: ViewCard;
   showGrabHandle?: boolean;
   onAdvance: (id: string) => void; onArchive: (id: string) => void;
   onUnarchive: (id: string) => void; onEdit: (card: ViewCard) => void;
-  onDelete: (id: string) => void; onOpenDetails: (card: ViewCard) => void;
+  onOpenDetails: (card: ViewCard) => void;
 }) {
   const isArchived = card.statusLabel === "archived";
-  const color = card.tagIds.length > 0 ? (card.tagColors[0] ?? "var(--text-muted)") : "var(--text-muted)";
 
   return (
     <div className={`sched-card${isArchived ? " archived-card" : ""}`} data-id={card.id} data-time={card.time}>
@@ -657,11 +615,11 @@ function ScheduleCardView({
 }
 
 function DayView({
-  selDay, cards, tagMap, onAdvance, onArchive, onUnarchive, onEdit, onDelete, onOpenDetails,
+  selDay, cards, onAdvance, onArchive, onUnarchive, onEdit, onOpenDetails,
 }: {
-  selDay: number; cards: ViewCard[]; tagMap: Map<string, Tag>;
+  selDay: number; cards: ViewCard[];
   onAdvance: (id: string) => void; onArchive: (id: string) => void; onUnarchive: (id: string) => void;
-  onEdit: (card: ViewCard) => void; onDelete: (id: string) => void; onOpenDetails: (card: ViewCard) => void;
+  onEdit: (card: ViewCard) => void; onOpenDetails: (card: ViewCard) => void;
 }) {
   const now = new Date();
   const currentHour = now.getHours();
@@ -688,7 +646,7 @@ function DayView({
                 </div>
               )}
               {hrCards.map((c) => (
-                <ScheduleCardView key={c.id} card={c} tagMap={tagMap} {...{ onAdvance, onArchive, onUnarchive, onEdit, onDelete, onOpenDetails }} />
+                <ScheduleCardView key={c.id} card={c} {...{ onAdvance, onArchive, onUnarchive, onEdit, onOpenDetails }} />
               ))}
             </div>
           </div>
@@ -699,13 +657,13 @@ function DayView({
 }
 
 function WeekView({
-  selDay, onSelectDay, cards, weekDayCards, tagMap,
-  onAdvance, onArchive, onUnarchive, onEdit, onDelete, onOpenDetails,
+  selDay, onSelectDay, cards, weekDayCards,
+  onAdvance, onArchive, onUnarchive, onEdit, onOpenDetails,
 }: {
   selDay: number; onSelectDay: (d: number) => void; cards: ViewCard[];
-  weekDayCards: (day: number) => ViewCard[]; tagMap: Map<string, Tag>;
+  weekDayCards: (day: number) => ViewCard[];
   onAdvance: (id: string) => void; onArchive: (id: string) => void; onUnarchive: (id: string) => void;
-  onEdit: (card: ViewCard) => void; onDelete: (id: string) => void; onOpenDetails: (card: ViewCard) => void;
+  onEdit: (card: ViewCard) => void; onOpenDetails: (card: ViewCard) => void;
 }) {
   const today = getTodayDate();
   const mon = getMondayDate();
@@ -754,7 +712,7 @@ function WeekView({
               <span className="time-label">{tm}</span>
               {isNow && <div className="slot-now-indicator" />}
               {timeCards.map((c) => (
-                <ScheduleCardView key={c.id} card={c} tagMap={tagMap} {...{ onAdvance, onArchive, onUnarchive, onEdit, onDelete, onOpenDetails }} />
+                <ScheduleCardView key={c.id} card={c} {...{ onAdvance, onArchive, onUnarchive, onEdit, onOpenDetails }} />
               ))}
             </div>
           );
@@ -765,9 +723,9 @@ function WeekView({
 }
 
 function MonthView({
-  cards, tagMap, onOpenDay, onEdit,
+  cards, onOpenDay, onEdit,
 }: {
-  cards: ViewCard[]; tagMap: Map<string, Tag>; onOpenDay: (day: number) => void; onEdit: (card: ViewCard) => void;
+  cards: ViewCard[]; onOpenDay: (day: number) => void; onEdit: (card: ViewCard) => void;
 }) {
   const now = new Date();
   const year = now.getFullYear();
@@ -827,14 +785,11 @@ function MonthView({
 }
 
 function TimelineView({
-  cards, tagMap, filterKw, onFilterChange, showArchived,
-  onAdvance, onArchive, onUnarchive, onEdit, onDelete, onOpenDetails,
+  cards, onAdvance, onArchive, onUnarchive, onEdit, onOpenDetails,
 }: {
-  cards: ViewCard[]; tagMap: Map<string, Tag>;
-  filterKw: string; onFilterChange: (v: string) => void;
-  showArchived: boolean;
+  cards: ViewCard[];
   onAdvance: (id: string) => void; onArchive: (id: string) => void; onUnarchive: (id: string) => void;
-  onEdit: (card: ViewCard) => void; onDelete: (id: string) => void; onOpenDetails: (card: ViewCard) => void;
+  onEdit: (card: ViewCard) => void; onOpenDetails: (card: ViewCard) => void;
 }) {
   const sorted = [...cards].sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
 
@@ -860,8 +815,8 @@ function TimelineView({
             <div className="timeline-dot" style={{ borderColor: color }} />
             <div className="timeline-card-wrap">
               <ScheduleCardView
-                card={s} tagMap={tagMap} showGrabHandle={false}
-                {...{ onAdvance, onArchive, onUnarchive, onEdit, onDelete, onOpenDetails }}
+                card={s} showGrabHandle={false}
+                {...{ onAdvance, onArchive, onUnarchive, onEdit, onOpenDetails }}
               />
             </div>
           </div>
@@ -943,12 +898,12 @@ function DetailsDrawer({
 }
 
 function DayDrawer({
-  day, cards, tagMap, onClose, onAdvance, onArchive, onEdit, onDelete, onOpenDetails,
+  day, cards, onClose, onAdvance, onArchive, onEdit, onOpenDetails,
 }: {
-  day: number; cards: ViewCard[]; tagMap: Map<string, Tag>;
+  day: number; cards: ViewCard[];
   onClose: () => void;
   onAdvance: (id: string) => void; onArchive: (id: string) => void;
-  onEdit: (card: ViewCard) => void; onDelete: (id: string) => void; onOpenDetails: (card: ViewCard) => void;
+  onEdit: (card: ViewCard) => void; onOpenDetails: (card: ViewCard) => void;
 }) {
   const nowHr = new Date().getHours();
   const labels = ["日", "一", "二", "三", "四", "五", "六"];
@@ -974,9 +929,9 @@ function DayDrawer({
                 {isNow && <div className="slot-now-indicator" />}
                 {hrCards.map((c) => (
                   <ScheduleCardView
-                    key={c.id} card={c} tagMap={tagMap} showGrabHandle={false}
+                    key={c.id} card={c} showGrabHandle={false}
                     onAdvance={onAdvance} onArchive={onArchive} onUnarchive={() => {}}
-                    onEdit={onEdit} onDelete={onDelete} onOpenDetails={onOpenDetails}
+                    onEdit={onEdit} onOpenDetails={onOpenDetails}
                   />
                 ))}
               </div>

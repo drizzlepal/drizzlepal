@@ -213,7 +213,7 @@ function RealPermissionForm(props: {
   );
 }
 
-function RealPermissionsPage() {
+export function LegacyPermissionsPage() {
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -456,7 +456,7 @@ function RealPermissionsPage() {
         open={deleteConfirmOpen}
         onOpenChange={(open) => !open && setDeleteConfirmOpen(false)}
         title="确认删除"
-        description={deletingPermission ? `确定要删除权限 \"${deletingPermission.name}\" 吗？此操作无法撤销。` : undefined}
+        description={deletingPermission ? `确定要删除权限 "${deletingPermission.name}" 吗？此操作无法撤销。` : undefined}
         confirmText={deleteConfirming ? "删除中..." : "删除"}
         confirmVariant="destructive"
         onConfirm={handleDeleteConfirm}
@@ -464,10 +464,6 @@ function RealPermissionsPage() {
       />
     </>
   );
-}
-
-function LegacyPermissionsPage() {
-  return <RealPermissionsPage />;
 }
 
 const DEFAULT_USERS: PMUser[] = [
@@ -529,12 +525,14 @@ const STATUS_LABELS: Record<string, string> = { on: "启用", off: "停用" };
 let _lastId = Date.now();
 function genId(): string { return `pm-${++_lastId}`; }
 
-function omit<T extends Record<string, unknown>>(obj: T, keys: string[]): Record<string, unknown> {
-  const r: Record<string, unknown> = {};
-  for (const k of Object.keys(obj)) {
-    if (!keys.includes(k)) r[k] = obj[k];
+function readStoredValue<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) as T : fallback;
+  } catch {
+    return fallback;
   }
-  return r;
 }
 
 
@@ -550,20 +548,20 @@ export default function PermissionsPage() {
   const [activeTab, setActiveTab] = useState<TabId>("users");
   const [filter, setFilter] = useState("");
 
-  const [users, setUsers] = useState<PMUser[]>(DEFAULT_USERS);
-  const [roles, setRoles] = useState<PMRole[]>(DEFAULT_ROLES);
-  const [perms, setPerms] = useState<PMPerm[]>(DEFAULT_PERMS);
-  const [resModules, setResModules] = useState<PMResourceNode[]>(DEFAULT_RESOURCES);
+  const [users, setUsers] = useState<PMUser[]>(() => readStoredValue("_pm_users", DEFAULT_USERS));
+  const [roles, setRoles] = useState<PMRole[]>(() => readStoredValue("_pm_roles", DEFAULT_ROLES));
+  const [perms, setPerms] = useState<PMPerm[]>(() => readStoredValue("_pm_perms", DEFAULT_PERMS));
+  const [resModules, setResModules] = useState<PMResourceNode[]>(() => readStoredValue("_pm_resources", DEFAULT_RESOURCES));
   const [resCollapsed, setResCollapsed] = useState<Set<string>>(new Set());
   const [resSubTab, setResSubTab] = useState<"modules" | "items">("modules");
   const [resFilter, setResFilter] = useState("");
 
-  const [itemCats, setItemCats] = useState<PMItemCategory[]>(DEFAULT_ITEM_CATS);
+  const [itemCats, setItemCats] = useState<PMItemCategory[]>(() => readStoredValue("_pm_item_cats", DEFAULT_ITEM_CATS));
   const [itemCatsCollapsed, setItemCatsCollapsed] = useState<Set<string>>(new Set());
   const [selItemCatId, setSelItemCatId] = useState<string | null>(null);
-  const [items, setItems] = useState<PMItem[]>(DEFAULT_ITEMS);
+  const [items, setItems] = useState<PMItem[]>(() => readStoredValue("_pm_items", DEFAULT_ITEMS));
 
-  const [orgNodes, setOrgNodes] = useState<PMOrgNode[]>(DEFAULT_ORG);
+  const [orgNodes, setOrgNodes] = useState<PMOrgNode[]>(() => readStoredValue("_pm_org", DEFAULT_ORG));
   const [orgCollapsed, setOrgCollapsed] = useState<Set<string>>(new Set());
 
   const [modal, setModal] = useState<Record<string, unknown> | null>(null);
@@ -573,14 +571,6 @@ export default function PermissionsPage() {
   const [resSelModCollapsed, setResSelModCollapsed] = useState<Set<string>>(new Set());
   const [resSelItemCollapsed, setResSelItemCollapsed] = useState<Set<string>>(new Set());
   const [resSelSearch, setResSelSearch] = useState("");
-
-  useEffect(() => { try { const v = localStorage.getItem("_pm_users"); if (v) setUsers(JSON.parse(v)); } catch { /* ignore */ } }, []);
-  useEffect(() => { try { const v = localStorage.getItem("_pm_roles"); if (v) setRoles(JSON.parse(v)); } catch { /* ignore */ } }, []);
-  useEffect(() => { try { const v = localStorage.getItem("_pm_perms"); if (v) setPerms(JSON.parse(v)); } catch { /* ignore */ } }, []);
-  useEffect(() => { try { const v = localStorage.getItem("_pm_resources"); if (v) setResModules(JSON.parse(v)); } catch { /* ignore */ } }, []);
-  useEffect(() => { try { const v = localStorage.getItem("_pm_item_cats"); if (v) setItemCats(JSON.parse(v)); } catch { /* ignore */ } }, []);
-  useEffect(() => { try { const v = localStorage.getItem("_pm_items"); if (v) setItems(JSON.parse(v)); } catch { /* ignore */ } }, []);
-  useEffect(() => { try { const v = localStorage.getItem("_pm_org"); if (v) setOrgNodes(JSON.parse(v)); } catch { /* ignore */ } }, []);
 
   useEffect(() => { try { localStorage.setItem("_pm_users", JSON.stringify(users)); } catch { /* ignore */ } }, [users]);
   useEffect(() => { try { localStorage.setItem("_pm_roles", JSON.stringify(roles)); } catch { /* ignore */ } }, [roles]);
@@ -609,7 +599,7 @@ export default function PermissionsPage() {
   const isRes = activeTab === "resources";
   const addBtnLabel = activeTab === "users" ? "新建用户" : activeTab === "roles" ? "新建角色" : activeTab === "perms" ? "新建权限" : activeTab === "org" ? "新建部门" : "";
 
-  function getCatPath(id: string): string {
+  const getCatPath = useCallback((id: string): string => {
     function find(list: PMItemCategory[], path: string[]): string[] | null {
       for (const c of list) {
         if (c.id === id) return [...path, c.name];
@@ -618,7 +608,7 @@ export default function PermissionsPage() {
       return null;
     }
     return find(itemCats, [])?.join(" > ") ?? "";
-  }
+  }, [itemCats]);
 
   const itemOptions = useMemo(() => {
     const opts: { value: string; label: string; key?: string; group: string }[] = [];
@@ -626,7 +616,7 @@ export default function PermissionsPage() {
       opts.push({ value: item.id, label: item.name, key: item.key, group: getCatPath(item.categoryId) });
     }
     return opts;
-  }, [items, itemCats]);
+  }, [items, getCatPath]);
 
   const itemResourceTree = useMemo((): TreeNode[] => {
     function build(list: PMItemCategory[]): TreeNode[] {
@@ -762,10 +752,20 @@ export default function PermissionsPage() {
   }
 
   // ===== Item Category CRUD =====
-  function findItemCat(list: PMItemCategory[], id: string): PMItemCategory | null {
-    for (const c of list) { if (c.id === id) return c; if (c.children) { const f = findItemCat(c.children, id); if (f) return f; } }
-    return null;
-  }
+  const findItemCat = useCallback((list: PMItemCategory[], id: string): PMItemCategory | null => {
+    function visit(nodes: PMItemCategory[]): PMItemCategory | null {
+      for (const c of nodes) {
+        if (c.id === id) return c;
+        if (c.children) {
+          const found = visit(c.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    return visit(list);
+  }, []);
   function removeItemCat(list: PMItemCategory[], id: string): boolean {
     for (let i = list.length - 1; i >= 0; i--) {
       if (list[i]!.id === id) { list.splice(i, 1); return true; }
@@ -773,11 +773,18 @@ export default function PermissionsPage() {
     }
     return false;
   }
-  function getAllDescCatIds(list: PMItemCategory[]): string[] {
-    const ids: string[] = [];
-    for (const c of list) { ids.push(c.id); if (c.children) ids.push(...getAllDescCatIds(c.children)); }
-    return ids;
-  }
+  const getAllDescCatIds = useCallback((list: PMItemCategory[]): string[] => {
+    function collect(nodes: PMItemCategory[]): string[] {
+      const ids: string[] = [];
+      for (const c of nodes) {
+        ids.push(c.id);
+        if (c.children) ids.push(...collect(c.children));
+      }
+      return ids;
+    }
+
+    return collect(list);
+  }, []);
   function getFlatCatList(): { id: string; name: string }[] {
     const out: { id: string; name: string }[] = [];
     function walk(list: PMItemCategory[]) { for (const c of list) { out.push({ id: c.id, name: c.name }); if (c.children) walk(c.children); } }
@@ -930,17 +937,24 @@ export default function PermissionsPage() {
   }, [orgNodes]);
 
   // Filtered module tree
-  function filterModuleTree(list: PMResourceNode[], q: string): PMResourceNode[] {
-    if (!q) return list;
-    const out: PMResourceNode[] = [];
-    for (const r of list) {
-      const match = r.name.toLowerCase().includes(q) || r.key.toLowerCase().includes(q) || (r.desc || "").toLowerCase().includes(q);
-      const children = r.children ? filterModuleTree(r.children, q) : [];
-      if (match || children.length > 0) out.push({ ...r, children: match ? (r.children || []) : children });
+  const filterModuleTree = useCallback((list: PMResourceNode[], q: string): PMResourceNode[] => {
+    function filterNodes(nodes: PMResourceNode[]): PMResourceNode[] {
+      if (!q) return nodes;
+
+      const out: PMResourceNode[] = [];
+      for (const r of nodes) {
+        const match = r.name.toLowerCase().includes(q) || r.key.toLowerCase().includes(q) || (r.desc || "").toLowerCase().includes(q);
+        const children = r.children ? filterNodes(r.children) : [];
+        if (match || children.length > 0) {
+          out.push({ ...r, children: match ? (r.children || []) : children });
+        }
+      }
+      return out;
     }
-    return out;
-  }
-  const filteredModules = useMemo(() => filterModuleTree(resModules, resFilter), [resModules, resFilter]);
+
+    return filterNodes(list);
+  }, []);
+  const filteredModules = useMemo(() => filterModuleTree(resModules, resFilter), [resModules, resFilter, filterModuleTree]);
 
   // Filtered items by category
   const filteredItems = useMemo(() => {
@@ -950,7 +964,7 @@ export default function PermissionsPage() {
     const catIds = [catId];
     if (cat?.children) catIds.push(...getAllDescCatIds(cat.children));
     return items.filter((i) => catIds.includes(i.categoryId));
-  }, [items, itemCats, selItemCatId]);
+  }, [items, itemCats, selItemCatId, findItemCat, getAllDescCatIds]);
 
   // ===== Modal Render =====
   function renderConfirm() {

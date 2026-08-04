@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
         "Connection": "keep-alive",
       },
     });
-  } catch (error) {
+  } catch {
     return new Response("data: [ERROR] Failed to send message\n\n", {
       headers: { "Content-Type": "text/event-stream" },
     });

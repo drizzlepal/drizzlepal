@@ -64,8 +64,11 @@ export function TagTreeSelect({
   // 使用 ref 存储允许/排除的分类 ID，避免因异步更新导致依赖项变化而重复请求
   const allowedCategoryIdsRef = useRef<string[] | undefined>(allowedCategoryIds);
   const excludedCategoryIdsRef = useRef<string[]>(excludedCategoryIds);
-  allowedCategoryIdsRef.current = allowedCategoryIds;
-  excludedCategoryIdsRef.current = excludedCategoryIds;
+
+  useEffect(() => {
+    allowedCategoryIdsRef.current = allowedCategoryIds;
+    excludedCategoryIdsRef.current = excludedCategoryIds;
+  }, [allowedCategoryIds, excludedCategoryIds]);
 
   const validateAndFilterTagIds = useCallback(
     async (tagIds: string[]): Promise<string[]> => {
@@ -154,46 +157,6 @@ export function TagTreeSelect({
       });
     }
   }, [categories, validateOnMount, value, validateAndFilterTagIds, onChange]);
-
-  // 辅助函数：使用缓存的分类数据加载标签
-  const loadTagsWithCache = useCallback(
-    (cachedCategories: TagCategory[]) => {
-      const currentAllowedIds = allowedCategoryIdsRef.current;
-      const currentExcludedIds = excludedCategoryIdsRef.current;
-
-      fetchTags({ pageSize: 500 })
-        .then((tagRes) => {
-          const map = new Map<string, Tag[]>();
-          const allTags = (tagRes.data || []) as Tag[];
-
-          // 优先使用 allowedCategoryIds 过滤
-          let filteredTags = allTags;
-          if (currentAllowedIds && currentAllowedIds.length > 0) {
-            const allowedSet = new Set(currentAllowedIds);
-            filteredTags = allTags.filter(
-              (tag) => allowedSet.has(tag.categoryId || ""),
-            );
-          } else if (currentExcludedIds && currentExcludedIds.length > 0) {
-            const excludedSet = new Set(currentExcludedIds);
-            filteredTags = allTags.filter(
-              (tag) => !excludedSet.has(tag.categoryId || ""),
-            );
-          }
-
-          filteredTags.forEach((tag) => {
-            const catId = tag.categoryId || "";
-            const existing = map.get(catId) || [];
-            map.set(catId, [...existing, tag]);
-          });
-
-          setTagsMap(map);
-        })
-        .catch((error: unknown) => {
-          console.error("Failed to load tags:", error);
-        });
-    },
-    [],
-  );
 
   // 优先使用 allowedCategoryIds，如果设置则只显示允许的分类
   // 否则使用 excludedCategoryIds 排除指定分类

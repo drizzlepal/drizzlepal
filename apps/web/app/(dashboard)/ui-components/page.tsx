@@ -122,7 +122,6 @@ export default function UiComponentsPage() {
   useEffect(() => {
     setSidebarContent(<SidebarNav activeSection={activeSection} onNavigate={scrollTo} />);
     return () => setSidebarContent(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setSidebarContent, activeSection]);
 
   useEffect(() => {

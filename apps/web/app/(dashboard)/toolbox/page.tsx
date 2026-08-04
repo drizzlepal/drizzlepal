@@ -93,8 +93,6 @@ function ToolPanel({ toolId }: { toolId: string }) {
 export default function ToolboxPage() {
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
 
-  const currentTool = selectedTool ? toolCategories.flatMap(c => c.tools).find(t => t.id === selectedTool) : null;
-
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-6">开发者工具箱</h1>

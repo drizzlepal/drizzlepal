@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import {
@@ -41,7 +41,7 @@ export function ScheduleDetailList({
   const [statusTags, setStatusTags] = useState<Tag[]>([]);
 
   // 使用从父组件传入的分类数据，如果没有则使用空的
-  const categories = propCategories || [];
+  const categories = useMemo(() => propCategories ?? [], [propCategories]);
 
   // Pagination state
   const [page, setPage] = useState(1);
@@ -67,11 +67,7 @@ export function ScheduleDetailList({
     }
   }, [categories, propTags]);
 
-  useEffect(() => {
-    loadDetails();
-  }, [scheduleId, page, pageSize]);
-
-  const loadDetails = async () => {
+  const loadDetails = useCallback(async () => {
     try {
       setLoading(true);
       const data = await fetchScheduleDetails(scheduleId);
@@ -82,7 +78,11 @@ export function ScheduleDetailList({
     } finally {
       setLoading(false);
     }
-  };
+  }, [scheduleId]);
+
+  useEffect(() => {
+    loadDetails();
+  }, [loadDetails, page, pageSize]);
 
   const handleSubmit = async () => {
     const newErrors: { title?: string; statusTagId?: string } = {};
@@ -118,7 +118,7 @@ export function ScheduleDetailList({
       setEditingDetail(null);
       setFormData({ title: "", description: "", statusTagId: "" });
       loadDetails();
-    } catch (error) {
+    } catch {
       toast.error("操作失败");
     }
   };
@@ -128,7 +128,7 @@ export function ScheduleDetailList({
       await deleteScheduleDetail(scheduleId, detailId);
       toast.success("日程明细已删除");
       loadDetails();
-    } catch (error) {
+    } catch {
       toast.error("删除失败");
     }
   };

@@ -399,16 +399,16 @@ function MCPTab() {
     env: "",
   });
 
-  useEffect(() => {
-    loadServers();
-  }, []);
-
   const loadServers = () => {
     listMCPServers()
       .then(setServers)
       .catch(console.error)
       .finally(() => setLoading(false));
   };
+
+  useEffect(() => {
+    loadServers();
+  }, []);
 
   const handleAdd = async () => {
     try {
@@ -571,16 +571,16 @@ function SkillTab() {
     description: "",
   });
 
-  useEffect(() => {
-    loadSkills();
-  }, []);
-
   const loadSkills = () => {
     listSkills()
       .then(setSkills)
       .catch(console.error)
       .finally(() => setLoading(false));
   };
+
+  useEffect(() => {
+    loadSkills();
+  }, []);
 
   const handleAdd = async () => {
     try {

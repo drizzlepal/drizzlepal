@@ -5,7 +5,7 @@ import { DataTable } from "@workspace/ui/components/data-table";
 import { Card, CardContent } from "@workspace/ui/components/card";
 import { Button } from "@workspace/ui/components/button";
 import { Confirm } from "@workspace/ui/components/confirm";
-import { LucideIcon, FileText, Plus, Pencil, Trash2, Send, FolderOpen, Files } from "lucide-react";
+import { LucideIcon, FileText, Plus, Files } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { toast } from "@workspace/ui/lib/sonner";
 import {
@@ -74,8 +74,6 @@ export default function ContentsPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingDocument, setEditingDocument] = useState<Document | null>(null);
-
-  const [selectedDocuments, setSelectedDocuments] = useState<Document[]>([]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingDocument, setDeletingDocument] = useState<Document | null>(null);
@@ -317,7 +315,6 @@ export default function ContentsPage() {
                       onPageSizeChange={setPageSize}
                       onRefresh={loadDocuments}
                       columns={createDocumentColumns()}
-                      onSelectionChange={setSelectedDocuments}
                       actions={
                         <div className="flex items-center gap-2">
                           <Button onClick={handleCreate}>

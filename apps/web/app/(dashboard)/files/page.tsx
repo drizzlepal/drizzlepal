@@ -5,8 +5,7 @@ import { DataTable } from "@workspace/ui/components/data-table";
 import { Card, CardContent } from "@workspace/ui/components/card";
 import { Button } from "@workspace/ui/components/button";
 import { Confirm } from "@workspace/ui/components/confirm";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@workspace/ui/components/tabs";
-import { Plus, Trash2, Download, Upload, FileIcon } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
 import {
   fetchFiles,
@@ -15,9 +14,6 @@ import {
   uploadFile,
   File,
   FileFilter,
-  formatFileSize,
-  getFileTypeLabel,
-  getFileTypeColor,
 } from "@/lib/file-api";
 import {
   createFileColumns,
@@ -27,7 +23,7 @@ import {
 export default function FilesPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState<FileFilter>({});
+  const [filters] = useState<FileFilter>({});
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [total, setTotal] = useState(0);

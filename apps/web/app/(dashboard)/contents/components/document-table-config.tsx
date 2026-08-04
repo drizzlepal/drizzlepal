@@ -19,14 +19,6 @@ export const typeStyles: Record<Document["type"], string> = {
   office: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
 };
 
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("zh-CN", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 function formatDateTime(date: Date): string {
   return date.toLocaleString("zh-CN", {
     year: "numeric",
@@ -84,7 +76,7 @@ export function createDocumentRowActions(
   onDelete: (document: Document) => void,
   onPublish: (document: Document) => void,
 ) {
-  return (item: Document) => (
+  const DocumentRowActions = (item: Document) => (
     <div className="flex items-center gap-1">
       {item.status === "draft" && (
         <TableRowAction
@@ -108,4 +100,8 @@ export function createDocumentRowActions(
       />
     </div>
   );
+
+  DocumentRowActions.displayName = "DocumentRowActions";
+
+  return DocumentRowActions;
 }

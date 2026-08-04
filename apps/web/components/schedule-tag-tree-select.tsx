@@ -39,7 +39,6 @@ export function ScheduleTagTreeSelect({
   placeholder = "选择标签或类别（可多选）",
   disabled = false,
   lazyLoad = true,
-  forceRefresh: _forceRefresh,
 }: ScheduleTagTreeSelectProps) {
   const [loading, setLoading] = useState(true);
   const [allowedCategoryIds, setAllowedCategoryIds] = useState<string[] | undefined>(undefined);

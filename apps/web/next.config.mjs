@@ -1,10 +1,21 @@
+import path from "node:path"
+import process from "node:process"
+import { fileURLToPath } from "node:url"
+
 /** @type {import('next').NextConfig} */
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+const workspaceRoot = path.resolve(__dirname, "../..")
 
 const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || process.env.NEXT_PUBLIC_GATEWAY_BASE_URL
 
 const nextConfig = {
   transpilePackages: ["@workspace/ui"],
   output: "standalone",
+  turbopack: {
+    root: workspaceRoot,
+  },
   async rewrites() {
     return [
       {

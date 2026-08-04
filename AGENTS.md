@@ -1,0 +1,46 @@
+## Workspace
+
+- Monorepo uses `pnpm` workspaces (`apps/*`, `packages/*`) plus Turborepo. Root scripts are only `build`, `dev`, `lint`, and `format`; there is no root `test` or `typecheck` script.
+- Runtime targets are `apps/web` (Next.js 16 App Router app) and `packages/ui` (shared React/Tailwind UI package). Shared lint/TS presets live in `packages/eslint-config` and `packages/typescript-config`.
+
+## Commands That Actually Exist
+
+- Tooling is managed with `mise`; root `mise.toml` pins `pnpm = "10.4.1"`, and `apps/web/mise.toml` pins `node = "22.21.1"`. Prefer `mise install` / `mise exec -- pnpm ...` if the active shell version is in doubt.
+- Install with `pnpm install`. Repo expects Node `>=20.9.0` and `pnpm@10.4.1`.
+- Start all workspace dev tasks with `pnpm dev`, or only the app with `pnpm --filter web dev`.
+- `pnpm --filter web dev` is a long-running watch process. Verify startup with a short timeout or run it in the background; do not block a session waiting on it.
+- Build everything with `pnpm build`.
+- Lint everything with `pnpm lint`.
+- Typecheck is package-local, not wired at root: use `pnpm --filter web typecheck` and `pnpm --filter @workspace/ui typecheck`.
+- Unit tests exist only in `apps/web`: `pnpm --filter web test`, `pnpm --filter web test -- src/__tests__/auth-context.test.tsx`, `pnpm --filter web test:coverage`.
+- E2E tests exist only in `apps/web`: `pnpm --filter web e2e`, or a single spec with `pnpm --filter web exec playwright test e2e/auth.spec.ts`.
+
+## App Wiring
+
+- `apps/web/app/layout.tsx` is the real root shell: it imports `@workspace/ui/globals.css`, wraps the app in `Providers`, `AuthProvider`, and renders the global `AppHeader` + `Toaster`.
+- `apps/web/app/page.tsx` immediately redirects `/` to `/schedules`; most product pages live under `apps/web/app/(dashboard)/...` and share `SidebarLayout` from `@workspace/ui`.
+- `apps/web/tsconfig.json` maps `@/*` to `apps/web` and maps `@workspace/ui/*` directly to `../../packages/ui/src/*`. Changes in `packages/ui/src` affect the app immediately without a package build step.
+
+## API And Env Gotchas
+
+- Browser API calls go through `apps/web/lib/client.ts`; default base URL is `process.env.NEXT_PUBLIC_API_URL || "/api"`.
+- That Axios client unwraps backend responses shaped like `{ success, data, message }` and turns `success: false` into rejected requests with toast errors. Preserve that contract when touching API helpers.
+- Agent endpoints in `apps/web/app/api/agent/*/route.ts` are thin proxies to `process.env.NEXT_PUBLIC_AGENT_API_URL || "http://127.0.0.1:9840"`.
+
+## UI Package Conventions
+
+- Shared styles live in `packages/ui/src/styles/globals.css`; the web app imports that file instead of owning its own global CSS.
+- Tailwind v4 source scanning is declared inside `packages/ui/src/styles/globals.css` via `@source` lines. If you add new top-level source locations, update those globs or classes may disappear.
+- `packages/ui/src/components/providers.tsx` sets `next-themes` with `defaultTheme="dark"`; do not assume light theme is the startup default.
+
+## Testing Notes
+
+- Vitest config is in `apps/web/vitest.config.ts`: `jsdom`, globals enabled, setup file `apps/web/src/test/setup.ts`, and test discovery only under `src/**/*.{test,spec}.*`.
+- The shared test setup already mocks `next/navigation` and `sessionStorage`; reuse that instead of re-mocking globally in every test.
+- Playwright config is in `apps/web/playwright.config.ts` and starts the app with `pnpm dev` on `http://127.0.0.1:3000`; local runs reuse an existing server.
+- Existing E2E login coverage uses Chinese UI text and hardcoded demo credentials from `apps/web/app/login/page.tsx` (`admin/admin123`, `user1/user123`). Update tests if you change those strings.
+
+## Editing Guidance
+
+- Prefer importing shared primitives from `@workspace/ui/...`; only put wrappers in `apps/web/components` when they are app-specific.
+- When changing auth flow, note that `apps/web/components/auth-context.tsx` persists the signed-in user in `sessionStorage` under `auth_user` and filters permissions client-side after login.
