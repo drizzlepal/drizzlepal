@@ -1,6 +1,10 @@
 package com.drizzlepal.domains.auth.api.command;
 
-public class ApiGetAuthenticationInfoCommand {
+import java.io.Serializable;
+
+public class ApiGetAuthenticationInfoCommand implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String accessToken;
 

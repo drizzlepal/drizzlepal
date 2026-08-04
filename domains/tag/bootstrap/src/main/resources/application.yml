@@ -34,10 +34,15 @@ drizzlepal:
 dubbo:
   application:
     name: ${spring.application.name}
+    qos-port: ${TAG_DUBBO_QOS_PORT:22223}
+    metadata-service-port: ${TAG_DUBBO_METADATA_PORT:20883}
+  protocol:
+    name: dubbo
+    port: ${TAG_DUBBO_PORT:20881}
   registry:
     address: nacos://${NACOS_SERVER_ADDRS}
     username: ${NACOS_USERNAME}
     password: ${NACOS_PASSWORD}
-    group: ${NACOS_GROUP:DEFAULT_GROUP}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo
     parameters:
       namespace: ${NACOS_NAMESPACE:}

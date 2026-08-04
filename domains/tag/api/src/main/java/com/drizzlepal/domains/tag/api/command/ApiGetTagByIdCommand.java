@@ -1,6 +1,10 @@
 package com.drizzlepal.domains.tag.api.command;
 
-public class ApiGetTagByIdCommand {
+import java.io.Serializable;
+
+public class ApiGetTagByIdCommand implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String id;
 

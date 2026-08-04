@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.api;
 
-import org.springframework.stereotype.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
@@ -9,7 +9,7 @@ import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
 
-@Service
+@DubboService
 public class AuthApiServiceFacade implements AuthApiService {
 
     private final AuthApplicationService authApplicationService;

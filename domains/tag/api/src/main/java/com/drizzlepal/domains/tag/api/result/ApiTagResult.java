@@ -1,6 +1,10 @@
 package com.drizzlepal.domains.tag.api.result;
 
-public class ApiTagResult {
+import java.io.Serializable;
+
+public class ApiTagResult implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String id;
     private final String name;

@@ -1,8 +1,11 @@
 package com.drizzlepal.domains.auth.api.result;
 
+import java.io.Serializable;
 import java.util.Set;
 
-public class ApiAuthenticationInfoResult {
+public class ApiAuthenticationInfoResult implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String userId;
 

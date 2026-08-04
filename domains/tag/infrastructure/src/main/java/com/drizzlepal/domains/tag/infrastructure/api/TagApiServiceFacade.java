@@ -2,7 +2,7 @@ package com.drizzlepal.domains.tag.infrastructure.api;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
@@ -13,7 +13,7 @@ import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 
-@Service
+@DubboService
 public class TagApiServiceFacade implements TagApiService {
 
     private final TagAdminService tagAdminService;
