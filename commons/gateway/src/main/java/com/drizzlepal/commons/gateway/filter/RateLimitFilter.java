@@ -19,7 +19,7 @@ import com.drizzlepal.commons.gateway.config.GatewayProperties.RateLimit;
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.service.RateLimitService;
 import com.drizzlepal.commons.gateway.util.RemoteAddressResolver;
-import com.drizzlepal.commons.web.exception.ErrorResponse;
+import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**

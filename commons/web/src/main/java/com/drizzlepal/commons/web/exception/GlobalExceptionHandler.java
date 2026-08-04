@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.application.exception.ApplicationException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
+import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;

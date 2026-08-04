@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
+import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.emptyString;

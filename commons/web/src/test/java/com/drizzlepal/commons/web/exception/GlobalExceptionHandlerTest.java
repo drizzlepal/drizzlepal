@@ -19,6 +19,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.application.exception.ApplicationException;
+import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
 import jakarta.validation.ConstraintViolationException;
