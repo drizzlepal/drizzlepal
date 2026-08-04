@@ -62,7 +62,7 @@ node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-repo
 
 **输入/输出记录机制**：
 - 记录器与 JUnit 扩展在 `commons/test` 模块（`com.drizzlepal.commons.test.TestIo` / `TestIoExtension`），通过 jar 内 `META-INF/services/org.junit.jupiter.api.extension.Extension` + `junit-platform.properties` 的 `junit.jupiter.extensions.autodetection.enabled=true` 全量自动注册，每个 testcase 落一行 JSON 到 `target/test-io/test-io.json`（类名、方法、参数、耗时、状态、失败信息 + inputs/outputs）；使用方只需在 POM 加 `com.drizzlepal.commons:test`（test scope）
-- **必写（MUST）**：所有测试方法都必须埋点 `TestIo.input(...)` / `TestIo.output(...)`——每个测试方法至少 input 与 output 各一次（纯断言/构造型用例确无输入时至少写 output 并在注释或 key 上说明）；key 用简洁英文，断言前把被测结果记入 `output`。全部测试类已埋点（`commons/utils` 4 + `commons/security` 4 + `commons/logging` 2 + `commons/web` 2 + `commons/gateway` 12 单测 + 5 集成 + 根 `bootstrap` 1 + `domains/common/domain` 4 + `domains/auth` 36 + `domains/tag` 11，均为非抽象测试类）
+- **必写（MUST）**：所有测试方法都必须埋点 `TestIo.input(...)` / `TestIo.output(...)`——每个测试方法至少 input 与 output 各一次（纯断言/构造型用例确无输入时至少写 output 并在注释或 key 上说明）；key 用简洁英文，断言前把被测结果记入 `output`。全部测试类已埋点（`commons/utils` 4 + `commons/security` 4 + `commons/logging` 2 + `commons/web` 2 + `commons/gateway` 12 + 21 单测 + 5 集成 + 根 `bootstrap` 1 + `domains/common/domain` 4 + `domains/auth` 36 + `domains/tag` 11，均为非抽象测试类）
 - 渲染器自包含 HTML（无外部 css/images），surefire-report 插件已不再使用
 
 - `-Dapi.version=1.44` fixes Docker API incompatibility (Testcontainers 1.20.4 shades docker-java 3.4.0 which defaults to API 1.32; Docker 29.5.2 requires ≥1.40). Also persisted in `~/.testcontainers.properties`.
@@ -81,7 +81,7 @@ node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-repo
   - tag/infrastructure (7): `TagApiServiceFacadeTest,SpringDocLogPrintTest,TagAdminControllerTest,TagCategoryAdminControllerTest`
   - commons/security (15): `AuthorizationHeaderUtilsTest,JwtTokenCodecTest,AccessTokenTest,TokenContextProviderTest`
   - commons/web (14): `GlobalExceptionHandlerTest,GlobalExceptionHandlerMvcTest`
-  - commons/gateway (12): `AccessLogFilterTest,RateLimitFilterTest,TrafficStatFilterTest,RequestContextFilterTest`
+  - commons/gateway (12+21): `AccessLogFilterTest,RateLimitFilterTest,TrafficStatFilterTest,RequestContextFilterTest`（MVC）+ `GatewayExchangeContextTest,ReactiveAddressResolverTest,RequestContextWebFilterTest,AccessLogWebFilterTest,TrafficStatWebFilterTest,RateLimitWebFilterTest`（Reactive）
   - domains/common/domain (9): `LayeredExceptionTest,PageableTest,PageResultTest,TreeBuilderTest`
   - domains/common/infrastructure (10): `DomainLoggerAdapterTest,CommonInfrastructureAutoConfigurationTest,BaseMybatisPlusRepositoryTest`
 
