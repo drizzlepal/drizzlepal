@@ -18,6 +18,10 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/auth/db.changelog-master.xml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS}
 
 springdoc:
   api-docs:

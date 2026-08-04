@@ -16,13 +16,16 @@ spring:
         webflux:
           routes:
             - id: auth
-              uri: ${AUTH_SERVER_URL:http://localhost:8080}
+              uri: lb://drizzlepal-domains-auth
               predicates:
                 - Path=/api/auth/**,/api/admin/users/**,/api/admin/roles/**,/api/admin/permissions/**,/api/admin/organizations/**,/api/admin/resources/**
             - id: tag
-              uri: ${TAG_SERVER_URL:http://localhost:8081}
+              uri: lb://drizzlepal-domains-tag
               predicates:
                 - Path=/api/admin/tags/**,/api/admin/tag-categories/**
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS}
 
 drizzlepal:
   gateway:
