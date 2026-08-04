@@ -1,0 +1,74 @@
+package com.drizzlepal.domains.schedule.infrastructure.controller.admin;
+
+import java.time.LocalDateTime;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.SchedulePageResponse;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleResponse;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "日程管理")
+@RestController
+@RequestMapping("/api/admin/schedules")
+public class ScheduleAdminController {
+
+    private final ScheduleAdminService scheduleAdminService;
+
+    public ScheduleAdminController(ScheduleAdminService scheduleAdminService) {
+        this.scheduleAdminService = scheduleAdminService;
+    }
+
+    @Operation(summary = "查询日程详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<ScheduleResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/schedules/{id} findById id={}", id);
+        return ResponseEntity.ok(toResponse(scheduleAdminService.findById(id)));
+    }
+
+    @Operation(summary = "分页查询日程")
+    @GetMapping
+    public ResponseEntity<SchedulePageResponse> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String ownerId,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime startTime,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endTime) {
+        LogUtils.interfaceLog(
+                "接口调用 GET /api/admin/schedules page page={} size={} keyword={} ownerId={} startTime={} endTime={}",
+                page, size, keyword, ownerId, startTime, endTime);
+        PageResult<ScheduleResult> result = scheduleAdminService.page(new Pageable(page, size), keyword, ownerId,
+                startTime, endTime);
+        return ResponseEntity.ok(new SchedulePageResponse(result.getRecords().stream().map(this::toResponse).toList(),
+                result.getTotal(), result.getPage(), result.getSize()));
+    }
+
+    @Operation(summary = "删除日程")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/admin/schedules/{id} delete id={}", id);
+        scheduleAdminService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private ScheduleResponse toResponse(ScheduleResult result) {
+        return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
+                result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
+                result.getPriority(), result.getStatus());
+    }
+
+}

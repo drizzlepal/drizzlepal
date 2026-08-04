@@ -22,6 +22,14 @@
         },
         {
             "type": "java",
+            "name": "DrizzlepalDomainsScheduleBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.schedule.bootstrap.DrizzlepalDomainsScheduleBootstrap",
+            "projectName": "com.drizzlepal.domains.schedule-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
             "name": "GatewayBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",

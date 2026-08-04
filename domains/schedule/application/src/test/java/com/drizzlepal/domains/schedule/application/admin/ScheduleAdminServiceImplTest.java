@@ -1,0 +1,111 @@
+package com.drizzlepal.domains.schedule.application.admin;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
+import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
+import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
+import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+
+class ScheduleAdminServiceImplTest {
+
+    private InMemoryScheduleRepository scheduleRepository;
+
+    private ScheduleAdminService service;
+
+    @BeforeEach
+    void setUp() {
+        scheduleRepository = new InMemoryScheduleRepository();
+        service = new ScheduleAdminServiceImpl(scheduleRepository, new ScheduleQuery() {
+            @Override
+            public Schedule findById(ScheduleId id) {
+                return scheduleRepository.findById(id).orElse(null);
+            }
+
+            @Override
+            public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId,
+                    LocalDateTime startTime, LocalDateTime endTime) {
+                List<Schedule> filtered = scheduleRepository.store.stream()
+                        .filter(it -> keyword == null || keyword.isBlank() || it.getTitle().contains(keyword))
+                        .filter(it -> ownerId == null || ownerId.isBlank() || ownerId.equals(it.getOwnerId()))
+                        .filter(it -> endTime == null || !it.getStartTime().isAfter(endTime))
+                        .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime)).toList();
+                return new PageResult<>(filtered, filtered.size(), page, size);
+            }
+        }, mock(DomainLogger.class));
+    }
+
+    @Test
+    void page_shouldFilterByOwnerId() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
+        scheduleRepository.save(schedule("sch-2", "user-2", "培训"));
+
+        var result = service.page(new Pageable(1, 10), null, "user-1", null, null);
+
+        TestIo.input("ownerId", "user-1");
+        TestIo.output("total", result.getTotal());
+        assertEquals(1, result.getTotal());
+        assertEquals("会议", result.getRecords().get(0).getTitle());
+    }
+
+    @Test
+    void delete_shouldRemoveSchedule() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
+
+        service.delete("sch-1");
+
+        TestIo.input("scheduleId", "sch-1");
+        TestIo.output("exists", scheduleRepository.findById(new ScheduleId("sch-1")).isPresent());
+        assertTrue(scheduleRepository.findById(new ScheduleId("sch-1")).isEmpty());
+    }
+
+    private Schedule schedule(String id, String ownerId, String title) {
+        return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, 9, 0),
+                LocalDateTime.of(2026, 8, 4, 10, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING);
+    }
+
+    private static class InMemoryScheduleRepository implements ScheduleRepository {
+
+        private final List<Schedule> store = new ArrayList<>();
+
+        @Override
+        public Schedule save(Schedule schedule) {
+            store.removeIf(it -> it.getId().equals(schedule.getId()));
+            store.add(schedule);
+            return schedule;
+        }
+
+        @Override
+        public Optional<Schedule> findById(ScheduleId id) {
+            return store.stream().filter(it -> it.getId().equals(id)).findFirst();
+        }
+
+        @Override
+        public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime,
+                LocalDateTime endTime) {
+            return List.of();
+        }
+
+        @Override
+        public void deleteById(ScheduleId id) {
+            store.removeIf(it -> it.getId().equals(id));
+        }
+
+    }
+
+}

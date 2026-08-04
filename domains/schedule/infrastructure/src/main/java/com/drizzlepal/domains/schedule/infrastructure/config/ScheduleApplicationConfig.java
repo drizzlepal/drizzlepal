@@ -1,0 +1,28 @@
+package com.drizzlepal.domains.schedule.infrastructure.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.schedule.application.ScheduleService;
+import com.drizzlepal.domains.schedule.application.ScheduleServiceImpl;
+import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminServiceImpl;
+import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
+import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
+
+@Configuration
+public class ScheduleApplicationConfig {
+
+    @Bean
+    public ScheduleService scheduleService(ScheduleRepository scheduleRepository, DomainLogger domainLogger) {
+        return new ScheduleServiceImpl(scheduleRepository, domainLogger);
+    }
+
+    @Bean
+    public ScheduleAdminService scheduleAdminService(ScheduleRepository scheduleRepository, ScheduleQuery scheduleQuery,
+            DomainLogger domainLogger) {
+        return new ScheduleAdminServiceImpl(scheduleRepository, scheduleQuery, domainLogger);
+    }
+
+}

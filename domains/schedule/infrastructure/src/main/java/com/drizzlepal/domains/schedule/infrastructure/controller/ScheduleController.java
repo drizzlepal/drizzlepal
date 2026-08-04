@@ -1,0 +1,110 @@
+package com.drizzlepal.domains.schedule.infrastructure.controller;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.schedule.application.ScheduleService;
+import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand;
+import com.drizzlepal.domains.schedule.application.command.UpdateScheduleCommand;
+import com.drizzlepal.domains.schedule.application.exception.CurrentUserNotFoundException;
+import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleCreateRequest;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleResponse;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleUpdateRequest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@Tag(name = "个人日程")
+@RestController
+@RequestMapping("/api/schedules")
+public class ScheduleController {
+
+    private final ScheduleService scheduleService;
+
+    private final TokenContextProvider tokenContextProvider;
+
+    public ScheduleController(ScheduleService scheduleService, TokenContextProvider tokenContextProvider) {
+        this.scheduleService = scheduleService;
+        this.tokenContextProvider = tokenContextProvider;
+    }
+
+    @Operation(summary = "创建个人日程")
+    @PostMapping
+    public ResponseEntity<ScheduleResponse> create(@Valid @RequestBody ScheduleCreateRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/schedules create title={}", request.getTitle());
+        return ResponseEntity.ok(toResponse(scheduleService.create(toCreateCommand(request), currentUserId())));
+    }
+
+    @Operation(summary = "更新个人日程")
+    @PutMapping("/{id}")
+    public ResponseEntity<ScheduleResponse> update(@PathVariable String id,
+            @Valid @RequestBody ScheduleUpdateRequest request) {
+        LogUtils.interfaceLog("接口调用 PUT /api/schedules/{id} update id={}", id);
+        return ResponseEntity.ok(toResponse(scheduleService.update(toUpdateCommand(id, request), currentUserId())));
+    }
+
+    @Operation(summary = "查询个人日程详情")
+    @GetMapping("/{id}")
+    public ResponseEntity<ScheduleResponse> findById(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/schedules/{id} findById id={}", id);
+        return ResponseEntity.ok(toResponse(scheduleService.findById(id, currentUserId())));
+    }
+
+    @Operation(summary = "按时间范围查询个人日程")
+    @GetMapping
+    public ResponseEntity<List<ScheduleResponse>> findRange(
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime startTime,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endTime) {
+        LogUtils.interfaceLog("接口调用 GET /api/schedules range startTime={} endTime={}", startTime, endTime);
+        return ResponseEntity.ok(
+                scheduleService.findRange(currentUserId(), startTime, endTime).stream().map(this::toResponse).toList());
+    }
+
+    @Operation(summary = "删除个人日程")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/schedules/{id} delete id={}", id);
+        scheduleService.delete(id, currentUserId());
+        return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+    }
+
+    private CreateScheduleCommand toCreateCommand(ScheduleCreateRequest request) {
+        return new CreateScheduleCommand(request.getTitle(), request.getDescription(), request.getStartTime(),
+                request.getEndTime(), request.isAllDay(), request.getLocation(), request.getPriority(),
+                request.getStatus());
+    }
+
+    private UpdateScheduleCommand toUpdateCommand(String id, ScheduleUpdateRequest request) {
+        return new UpdateScheduleCommand(id, request.getTitle(), request.getDescription(), request.getStartTime(),
+                request.getEndTime(), request.isAllDay(), request.getLocation(), request.getPriority(),
+                request.getStatus());
+    }
+
+    private ScheduleResponse toResponse(ScheduleResult result) {
+        return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
+                result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
+                result.getPriority(), result.getStatus());
+    }
+
+}

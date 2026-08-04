@@ -1,0 +1,67 @@
+package com.drizzlepal.domains.schedule.infrastructure.persistence.query;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Component;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
+import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotFoundException;
+import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.assembler.ScheduleAssembler;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleMapper;
+
+@Component
+public class ScheduleQueryImpl implements ScheduleQuery {
+
+    private final ScheduleMapper scheduleMapper;
+
+    private final ScheduleAssembler scheduleAssembler;
+
+    public ScheduleQueryImpl(ScheduleMapper scheduleMapper, ScheduleAssembler scheduleAssembler) {
+        this.scheduleMapper = scheduleMapper;
+        this.scheduleAssembler = scheduleAssembler;
+    }
+
+    @Override
+    public Schedule findById(ScheduleId id) {
+        QueryWrapper<ScheduleDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("id", id.getValue());
+        wrapper.eq("deleted", Boolean.FALSE);
+        Schedule schedule = scheduleAssembler.toDomain(scheduleMapper.selectOne(wrapper));
+        if (schedule == null) {
+            throw new ScheduleNotFoundException(id.getValue());
+        }
+        return schedule;
+    }
+
+    @Override
+    public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId, LocalDateTime startTime,
+            LocalDateTime endTime) {
+        Page<ScheduleDO> mpPage = new Page<>(page, size);
+        QueryWrapper<ScheduleDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (ownerId != null && !ownerId.isBlank()) {
+            wrapper.eq("owner_id", ownerId);
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.like("title", keyword);
+        }
+        if (endTime != null) {
+            wrapper.le("start_time", endTime);
+        }
+        if (startTime != null) {
+            wrapper.ge("end_time", startTime);
+        }
+        wrapper.orderByAsc("start_time");
+        mpPage = scheduleMapper.selectPage(mpPage, wrapper);
+        List<Schedule> records = mpPage.getRecords().stream().map(scheduleAssembler::toDomain).toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
+    }
+
+}

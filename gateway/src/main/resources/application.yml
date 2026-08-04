@@ -23,6 +23,10 @@ spring:
               uri: lb://drizzlepal-domains-tag
               predicates:
                 - Path=/api/admin/tags/**,/api/admin/tag-categories/**
+            - id: schedule
+              uri: lb://drizzlepal-domains-schedule
+              predicates:
+                - Path=/api/schedules/**,/api/admin/schedules/**
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDRS}

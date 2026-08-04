@@ -14,4 +14,22 @@
     <name>Drizzlepal Domains Schedule Bootstrap</name>
     <description>drizzlepal 日程启动编排</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.schedule</groupId>
+            <artifactId>infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
 </project>
