@@ -36,6 +36,8 @@ dubbo:
     name: ${spring.application.name}
   registry:
     address: nacos://${NACOS_SERVER_ADDRS}
+    username: ${NACOS_USERNAME}
+    password: ${NACOS_PASSWORD}
 
 drizzlepal:
   security:
