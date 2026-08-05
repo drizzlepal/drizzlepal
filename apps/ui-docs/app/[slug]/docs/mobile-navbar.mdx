@@ -1,0 +1,94 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+移动端底部 Tab 导航栏，配合固定定位使用：
+
+<Playground
+  code={`<div className="relative h-80 overflow-hidden rounded-2xl border border-border bg-background">
+  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+    页面内容
+  </div>
+  <MobileNavBar
+    defaultActiveId="home"
+    className="absolute inset-x-0 bottom-0"
+    items={[
+      { id: "home", label: "首页", icon: Home },
+      { id: "calendar", label: "日程", icon: CalendarIcon },
+      { id: "inbox", label: "消息", icon: Inbox },
+      { id: "me", label: "我的", icon: User },
+    ]}
+  />
+</div>`}
+/>
+
+## 受控用法
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [active, setActive] = React.useState("home");
+  return (
+    <div className="relative h-80 overflow-hidden rounded-2xl border border-border bg-background">
+      <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+        当前：{active}
+      </div>
+      <MobileNavBar
+        activeId={active}
+        onNavigate={setActive}
+        className="absolute inset-x-0 bottom-0"
+        items={[
+          { id: "home", label: "首页", icon: Home },
+          { id: "calendar", label: "日程", icon: CalendarIcon },
+          { id: "inbox", label: "消息", icon: Inbox },
+          { id: "me", label: "我的", icon: User },
+        ]}
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 悬浮样式
+
+<Playground
+  code={`<div className="relative h-80 overflow-hidden rounded-2xl border border-border bg-background">
+  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+    页面内容
+  </div>
+  <MobileNavBar
+    variant="floating"
+    defaultActiveId="home"
+    className="absolute inset-x-0 bottom-0"
+    items={[
+      { id: "home", label: "首页", icon: Home },
+      { id: "calendar", label: "日程", icon: CalendarIcon },
+      { id: "inbox", label: "消息", icon: Inbox },
+      { id: "me", label: "我的", icon: User },
+    ]}
+  />
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "items", type: "MobileNavItem[]", default: "-", description: "导航项数组：{ id, label, icon?, href? }" },
+    { name: "activeId", type: "string", default: "-", description: "受控模式下的当前激活项 id" },
+    { name: "defaultActiveId", type: "string", default: "-", description: "非受控模式下的初始激活项 id" },
+    { name: "onNavigate", type: "(id: string) => void", default: "-", description: "点击导航项时的回调" },
+    { name: "variant", type: "'default' | 'floating'", default: "'default'", description: "导航栏样式变体" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名（如定位类）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { MobileNavBar } from "@workspace/ui/components/mobile-navbar";`}
+/>

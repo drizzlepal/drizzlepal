@@ -1,0 +1,59 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`TreeSelect` 是树形单选下拉，Popover 内嵌 `TreeView`，选中后立即生效并展示所选节点。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState();
+  const data = [
+    {
+      id: "frontend",
+      label: "前端团队",
+      children: [
+        { id: "react", label: "React 组" },
+        { id: "vue", label: "Vue 组" },
+      ],
+    },
+    { id: "backend", label: "后端团队" },
+  ];
+  return (
+    <div className="max-w-xs">
+      <TreeSelect
+        data={data}
+        value={value}
+        onValueChange={setValue}
+        placeholder="请选择团队"
+      />
+      <p className="mt-3 text-xs text-muted-foreground">当前值：{value ?? "-"}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+`TreeSelectProps` 继承 `TreeViewProps`（排除 `selectedIds` / `onSelectionChange`），并额外支持：
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "选中的节点 id（受控）" },
+    { name: "onValueChange", type: "(value?: string) => void", default: "-", description: "选择变化回调" },
+    { name: "placeholder", type: "string", default: '"Select an item"', description: "未选中时占位文字" },
+    { name: "disabled", type: "boolean", default: "false", description: "是否禁用" },
+    { name: "triggerClassName", type: "string", default: "-", description: "触发按钮附加类名" },
+    { name: "data", type: "TreeNode[]", default: "-", description: "树数据（继承自 TreeView）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TreeSelect } from "@workspace/ui/components/tree-select";`}
+/>

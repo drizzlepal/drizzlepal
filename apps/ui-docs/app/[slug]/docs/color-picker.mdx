@@ -1,0 +1,58 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`ColorPicker` 是受控组件，`value` 使用 `rgba(...)` 字符串。内置 7 个预设色与 RGBA 精确输入。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [color, setColor] = React.useState("rgba(59, 130, 246, 1)");
+  return (
+    <div className="max-w-sm">
+      <ColorPicker value={color} onChange={setColor} />
+      <p className="mt-3 text-xs text-muted-foreground">
+        当前值：{color}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 组合用法
+
+如果需要浮层效果，推荐直接与 `Popover` 组合使用：
+
+<CodeBlock
+  code={`<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">选择颜色</Button>
+  </PopoverTrigger>
+  <PopoverContent className="w-auto p-3">
+    <ColorPicker value={color} onChange={setColor} />
+  </PopoverContent>
+</Popover>`}
+/>
+
+## 属性
+
+### ColorPicker
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "当前颜色值，rgba 格式（必填）" },
+    { name: "onChange", type: "(color: string) => void", default: "-", description: "颜色变化回调" },
+    { name: "previewLabel", type: "string", default: '"预览"', description: "预览区标签文字" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ColorPicker } from "@workspace/ui/components/color-picker";`}
+/>

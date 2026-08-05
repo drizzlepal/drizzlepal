@@ -1,0 +1,72 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Calendar` 基于 react-day-picker，支持单选、区间、多选等模式，属性透传 DayPicker。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState();
+  return (
+    <div className="w-fit">
+      <Calendar
+        mode="single"
+        selected={date}
+        onSelect={setDate}
+        className="rounded-md border shadow-sm"
+      />
+      <p className="mt-2 text-xs text-muted-foreground">
+        已选择：{date ? date.toLocaleDateString("zh-CN") : "无"}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 区间选择
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [range, setRange] = React.useState();
+  return (
+    <Calendar
+      mode="range"
+      selected={range}
+      onSelect={setRange}
+      className="w-fit rounded-md border shadow-sm"
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+`CalendarProps` 透传 react-day-picker 的 `DayPickerProps`，并额外支持：
+
+<PropTable
+  props={[
+    { name: "showOutsideDays", type: "boolean", default: "true", description: "是否显示相邻月份的日期" },
+    { name: "captionLayout", type: '"label" | "dropdown" | "dropdown-months" | "dropdown-years"', default: '"label"', description: "月份/年份导航方式" },
+    { name: "buttonVariant", type: "Button 的 variant", default: '"ghost"', description: "日期单元格按钮变体" },
+    { name: "locale", type: "Locale", default: "默认英文", description: "本地化，如 zh-CN" },
+    { name: "formatters", type: "DateFormatter", default: "-", description: "自定义格式化函数" },
+    { name: "components", type: "DayPickerComponents", default: "-", description: "覆盖内部子组件渲染" },
+    { name: "mode", type: '"single" | "range" | "multiple" | undefined', default: "single", description: "选择模式" },
+    { name: "selected", type: "Date | DateRange | Date[]", default: "-", description: "选中值" },
+    { name: "onSelect", type: "function", default: "-", description: "选择回调" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Calendar } from "@workspace/ui/components/calendar";`}
+/>

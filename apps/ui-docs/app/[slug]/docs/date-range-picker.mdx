@@ -1,0 +1,83 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DateRangePicker` 用于选择日期范围，基于 Popover + Calendar，自带「今天 / 昨天 / 本周 / 本月 / 上月」等快捷预设。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [range, setRange] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DateRangePicker
+        value={range}
+        onValueChange={setRange}
+      />
+      <p className="text-xs text-muted-foreground">
+        已选择：{range?.from ? range.from.toLocaleDateString("zh-CN") : "-"}
+        {" ~ "}
+        {range?.to ? range.to.toLocaleDateString("zh-CN") : "-"}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 自定义预设
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [range, setRange] = React.useState();
+  return (
+    <DateRangePicker
+      value={range}
+      onValueChange={setRange}
+      showPresets
+      presets={[
+        {
+          label: "近 7 天",
+          value: {
+            from: new Date(Date.now() - 6 * 24 * 3600 * 1000),
+            to: new Date(),
+          },
+        },
+        {
+          label: "近 30 天",
+          value: {
+            from: new Date(Date.now() - 29 * 24 * 3600 * 1000),
+            to: new Date(),
+          },
+        },
+      ]}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "DateRange", default: "-", description: "受控选中的日期范围 { from, to }" },
+    { name: "onValueChange", type: "(value?: DateRange) => void", default: "-", description: "范围变化回调" },
+    { name: "placeholder", type: "string", default: '"选择日期"', description: "未选择时的占位文字" },
+    { name: "datePickerProps", type: "CalendarProps", default: "-", description: "透传给内部 Calendar 的配置" },
+    { name: "showPresets", type: "boolean", default: "true", description: "是否展示快捷预设" },
+    { name: "presets", type: "{ label: string; value: DateRange }[]", default: "内置预设", description: "自定义快捷预设，传此值覆盖内置" },
+    { name: "onPresetClick", type: "(preset: { label: string; value: DateRange }) => void", default: "-", description: "点击预设回调，省略时使用默认选中行为" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { DateRangePicker } from "@workspace/ui/components/date-range-picker";`}
+/>

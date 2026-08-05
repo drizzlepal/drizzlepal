@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, type ReactNode, type MouseEvent } from "react";
+import { animateIfAllowed, stopAnimation } from "@workspace/ui/lib/motion";
 
 const DEFAULT_MIN = 300;
 const DEFAULT_MAX = 440;
@@ -42,6 +43,7 @@ export function ResizableSidebar({
     () => typeof window !== "undefined" && window.localStorage.getItem("sidebar_collapsed") === "true",
   );
   const resizing = useRef(false);
+  const asideRef = useRef<HTMLElement | null>(null);
 
   const width = (isControlled ? controlledWidth : selfWidth) ?? minWidth;
   const collapsed = isControlled ? (controlledCollapsed ?? false) : selfCollapsed;
@@ -59,6 +61,27 @@ export function ResizableSidebar({
     if (isControlled) return;
     localStorage.setItem("sidebar_collapsed", String(selfCollapsed));
   }, [selfCollapsed, isControlled]);
+
+  useEffect(() => {
+    if (resizing.current) return;
+
+    const animation = animateIfAllowed(asideRef.current, collapsed
+      ? {
+          opacity: [1, 0.72, 1],
+          scaleX: [1, 0.98, 1],
+          transformOrigin: "left center",
+          duration: 260,
+          ease: "out(3)",
+        }
+      : {
+          opacity: [0.78, 1],
+          translateX: [-10, 0],
+          duration: 320,
+          ease: "out(4)",
+        });
+
+    return () => stopAnimation(animation);
+  }, [collapsed]);
 
   const handleMouseDown = useCallback(
     (e: MouseEvent) => {
@@ -101,6 +124,7 @@ export function ResizableSidebar({
   return (
     <>
       <aside
+        ref={asideRef}
         className={`left-sidebar${collapsed ? " sidebar-collapsed" : ""}`}
         style={{ width: `${width}px` }}
         suppressHydrationWarning

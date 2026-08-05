@@ -1,0 +1,53 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Providers` 是应用级 Provider 组合，集成了主题切换（next-themes）与全局 `TooltipProvider`。它应在应用根布局中包裹整个应用。
+
+<CodeBlock
+  code={`import { Providers } from "@workspace/ui/components/providers";
+
+export default function RootLayout({ children }) {
+  return (
+    <html suppressHydrationWarning>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}`}
+/>
+
+## 禁用全局 Tooltip
+
+<CodeBlock
+  code={`<Providers enableTooltip={false}>{children}</Providers>`}
+/>
+
+## 自定义主题配置
+
+<CodeBlock
+  code={`<Providers
+  themeProps={{ defaultTheme: "system", enableSystem: true }}
+>
+  {children}
+</Providers>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "children", type: "ReactNode", default: "-", description: "应用内容" },
+    { name: "enableTooltip", type: "boolean", default: "true", description: "是否包裹全局 TooltipProvider" },
+    { name: "themeProps", type: "Partial<ComponentProps<typeof ThemeProvider>>", default: "-", description: "透传给 next-themes ThemeProvider 的配置，默认 attribute=class、defaultTheme=dark、enableSystem" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Providers } from "@workspace/ui/components/providers";`}
+/>

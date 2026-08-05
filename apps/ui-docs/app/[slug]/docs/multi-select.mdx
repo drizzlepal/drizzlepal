@@ -1,0 +1,81 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`MultiSelect` 是受控多选下拉，支持搜索、分组与彩色标签。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState(["react"]);
+  return (
+    <div className="max-w-sm">
+      <MultiSelect
+        value={value}
+        onValueChange={setValue}
+        options={[
+          { value: "react", label: "React", color: "rgba(59, 130, 246, 1)" },
+          { value: "vue", label: "Vue", color: "rgba(34, 197, 94, 1)" },
+          { value: "next", label: "Next.js" },
+          { value: "nuxt", label: "Nuxt" },
+        ]}
+      />
+      <p className="mt-3 text-xs text-muted-foreground">
+        当前值：{JSON.stringify(value)}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 分组与排除项
+
+`group` 用于对选项分组；`exclude` 用于从候选中排除某个值（如当前用户自身）。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState([]);
+  return (
+    <div className="max-w-sm">
+      <MultiSelect
+        value={value}
+        onValueChange={setValue}
+        exclude="me"
+        options={[
+          { value: "a", label: "项目 A", group: "研发" },
+          { value: "b", label: "项目 B", group: "研发" },
+          { value: "c", label: "项目 C", group: "产品" },
+          { value: "me", label: "我自己（会被排除）", group: "默认" },
+        ]}
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "string[]", default: "-", description: "已选值数组（必填）" },
+    { name: "onValueChange", type: "(value: string[]) => void", default: "-", description: "选择变化回调" },
+    { name: "options", type: "MultiSelectOption[]", default: "-", description: "选项，含 value / label / key / color / group" },
+    { name: "placeholder", type: "string", default: '"搜索并选择…"', description: "占位文字" },
+    { name: "disabled", type: "boolean", default: "false", description: "是否禁用" },
+    { name: "accent", type: "string", default: '"#6aa0d6"', description: "选中标签高亮色" },
+    { name: "exclude", type: "string", default: "-", description: "从候选中排除的值" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { MultiSelect } from "@workspace/ui/components/multi-select";`}
+/>

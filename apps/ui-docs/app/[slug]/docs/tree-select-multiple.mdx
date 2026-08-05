@@ -1,0 +1,79 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`TreeSelectMultiple` 是树形多选下拉，接受扁平数据（通过 `parentId` 自动建树），支持节点选择与搜索。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState(["react"]);
+  const data = [
+    { id: "frontend", name: "前端团队" },
+    { id: "react", name: "React 组", parentId: "frontend" },
+    { id: "vue", name: "Vue 组", parentId: "frontend" },
+    { id: "backend", name: "后端团队" },
+  ];
+  return (
+    <div className="max-w-xs">
+      <TreeSelectMultiple
+        data={data}
+        value={value}
+        onValueChange={setValue}
+        placeholder="请选择团队"
+      />
+      <p className="mt-3 text-xs text-muted-foreground">
+        当前值：{JSON.stringify(value)}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 异步子节点
+
+通过 `loadChildren` 与 `loadingIds` 支持懒加载；`onSearch` / `searching` 支持服务端搜索。
+
+<CodeBlock
+  code={`<TreeSelectMultiple
+  data={roots}
+  value={value}
+  onValueChange={setValue}
+  loadChildren={async (nodeId) => {
+    const res = await fetchChildren(nodeId);
+    return res;
+  }}
+  loadingIds={loadingIds}
+  onSearch={async (q) => {
+    return searchNodes(q);
+  }}
+  searching={searching}
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "data", type: "TreeNodeData[]", default: "-", description: "扁平树数据：id / name / parentId / color / data / hasChildren" },
+    { name: "value", type: "string[]", default: "-", description: "已选节点 id 数组（必填）" },
+    { name: "onValueChange", type: "(value: string[]) => void", default: "-", description: "选择变化回调" },
+    { name: "placeholder", type: "string", default: "-", description: "占位文字" },
+    { name: "disabled", type: "boolean", default: "false", description: "是否禁用" },
+    { name: "getLabel", type: "(node: TreeNodeData) => string", default: "取 name", description: "自定义节点显示文字" },
+    { name: "loadChildren", type: "(nodeId: string) => Promise<TreeNodeData[]>", default: "-", description: "懒加载子节点" },
+    { name: "loadingIds", type: "Set<string>", default: "-", description: "正在加载子节点的 id 集合" },
+    { name: "onSearch", type: "(query: string) => Promise<TreeNodeData[]>", default: "-", description: "服务端搜索回调" },
+    { name: "searching", type: "boolean", default: "false", description: "搜索进行中状态" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";`}
+/>

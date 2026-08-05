@@ -1,0 +1,35 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`ToolCardShell` 统一工具类功能的 Card 外壳，内含标题与内容区，根节点带 `data-testid="tool-card-shell"`。
+
+<Playground
+  code={`<ToolCardShell title="今日待办" className="max-w-md">
+  <div className="space-y-2 text-sm text-muted-foreground">
+    <p>1. 完成组件文档编写</p>
+    <p>2. 补充单元测试用例</p>
+  </div>
+  <Button size="sm" className="w-full">
+    查看全部
+  </Button>
+</ToolCardShell>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "title", type: "string", default: "-", description: "卡片标题（必填）" },
+    { name: "children", type: "ReactNode", default: "-", description: "卡片内容" },
+    { name: "className", type: "string", default: "-", description: "附加到 Card 的类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ToolCardShell } from "@workspace/ui/components/tool-card-shell";`}
+/>

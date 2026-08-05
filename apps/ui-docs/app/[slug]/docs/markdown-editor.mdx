@@ -1,0 +1,57 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`MarkdownEditor` 是带工具栏的 Markdown 编辑器，支持加粗、斜体、标题、列表、引用、链接、图片等格式化操作。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [md, setMd] = React.useState(
+    "# 标题\\n\\n这是**加粗**文本，以及 - 列表项。"
+  );
+  return (
+    <div className="h-72">
+      <MarkdownEditor value={md} onChange={setMd} />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 图片上传
+
+提供 `onImageUpload` 后，工具栏图片按钮会打开上传对话框，上传完成后返回图片 URL 并插入 Markdown。
+
+<CodeBlock
+  code={`<MarkdownEditor
+  value={value}
+  onChange={setValue}
+  onImageUpload={async (file) => {
+    const url = await uploadImage(file);
+    return url;
+  }}
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "Markdown 内容（必填）" },
+    { name: "onChange", type: "(value: string) => void", default: "-", description: "内容变化回调" },
+    { name: "placeholder", type: "string", default: '"# 标题\\n\\n开始编写..."', description: "空内容占位提示" },
+    { name: "minHeight", type: "string", default: "-", description: "编辑器最小高度，例如 300px" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+    { name: "onImageUpload", type: "(file: File) => Promise<string>", default: "-", description: "图片上传函数，返回图片 URL" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";`}
+/>

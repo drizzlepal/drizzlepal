@@ -4,6 +4,7 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@workspace/ui/lib/utils"
+import { animateIfAllowed, stopAnimation } from "@workspace/ui/lib/motion"
 import { Button } from "@workspace/ui/components/button"
 import { XIcon } from "lucide-react"
 
@@ -35,8 +36,21 @@ function DialogOverlay({
   className,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+  const overlayRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    const animation = animateIfAllowed(overlayRef.current, {
+      opacity: [0, 1],
+      duration: 180,
+      ease: "out(2)",
+    })
+
+    return () => stopAnimation(animation)
+  }, [])
+
   return (
     <DialogPrimitive.Overlay
+      ref={overlayRef}
       data-slot="dialog-overlay"
       data-testid="dialog-overlay"
       className={cn("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 isolate z-50", className)}
@@ -55,6 +69,20 @@ function DialogContent({
   showCloseButton?: boolean
   closeOnOverlayClick?: boolean
 }) {
+  const contentRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    const animation = animateIfAllowed(contentRef.current, {
+      opacity: [0, 1],
+      scale: [0.96, 1],
+      translateY: [18, 0],
+      duration: 320,
+      ease: "out(4)",
+    })
+
+    return () => stopAnimation(animation)
+  }, [])
+
   const handleInteractOutside = (event: Event) => {
     if (!closeOnOverlayClick) {
       event.preventDefault()
@@ -65,6 +93,7 @@ function DialogContent({
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={contentRef}
         data-slot="dialog-content"
         data-testid="dialog-content"
         className={cn(

@@ -1,0 +1,40 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`MarkdownPreview` 渲染 Markdown 文本，内置明暗两套 GitHub 风格样式，支持代码高亮。
+
+<Playground
+  code={`<MarkdownPreview
+  value={"# 标题\\n\\n这是**加粗**、*斜体*与 ~~删除线~~ 文本。\\n\\n- 列表项 A\\n- 列表项 B\\n\\n> 这是一段引用。\\n\\n1. 有序项一\\n2. 有序项二"}
+  className="rounded-md border p-4"
+/>`}
+/>
+
+## 暗色主题
+
+<Playground
+  code={`<MarkdownPreview
+  theme="dark"
+  value={"## 任务说明\\n\\n- 完成组件文档编写\\n- 接入文档站并验证\\n\\n> 截止时间：本周五"}
+  className="rounded-md border bg-slate-950 p-4"
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "Markdown 内容（必填）" },
+    { name: "theme", type: '"light" | "dark"', default: '"light"', description: "渲染主题" },
+    { name: "className", type: "string", default: "-", description: "附加到 .markdown-body 的类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";`}
+/>

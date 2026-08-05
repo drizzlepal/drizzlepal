@@ -7,7 +7,7 @@ import { CodeBlock } from "@/components/code-block";
 <Playground
   code={`<div className="flex flex-col items-start gap-3">
   <Dialog>
-    <DialogTrigger>
+    <DialogTrigger asChild>
       <Button variant="outline">打开对话框</Button>
     </DialogTrigger>
     <DialogContent className="max-w-sm">
@@ -18,9 +18,9 @@ import { CodeBlock } from "@/components/code-block";
         </DialogDescription>
       </DialogHeader>
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" size="sm">
-          <DialogClose>取消</DialogClose>
-        </Button>
+        <DialogClose asChild>
+          <Button variant="ghost" size="sm">取消</Button>
+        </DialogClose>
         <Button variant="destructive" size="sm">确认删除</Button>
       </div>
     </DialogContent>

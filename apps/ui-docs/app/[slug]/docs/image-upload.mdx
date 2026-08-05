@@ -1,0 +1,68 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`ImageUploadDialog` 用于选择并上传图片，支持图片类型与大小校验（≤10MB）、本地预览、Alt 文案填写与上传状态。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [open, setOpen] = React.useState(false);
+  const [url, setUrl] = React.useState("");
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button onClick={() => setOpen(true)}>上传图片</Button>
+      {url && (
+        <p className="text-xs text-muted-foreground">
+          已上传：{url}
+        </p>
+      )}
+      <ImageUploadDialog
+        open={open}
+        onOpenChange={setOpen}
+        onUpload={async (file) => {
+          await new Promise((r) => setTimeout(r, 800));
+          return "https://example.com/" + file.name;
+        }}
+        onInsert={(url, alt) => setUrl(url + "（" + alt + "）")}
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 与 MarkdownEditor 搭配
+
+`onImageUpload` 可直接传给 `MarkdownEditor`，工具栏图片按钮会打开此对话框并把 URL 插入正文。
+
+<CodeBlock
+  code={`<MarkdownEditor
+  value={value}
+  onChange={setValue}
+  onImageUpload={async (file) => {
+    const url = await uploadImage(file);
+    return url;
+  }}
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "open", type: "boolean", default: "-", description: "是否打开对话框（必填）" },
+    { name: "onOpenChange", type: "(open: boolean) => void", default: "-", description: "打开状态变化回调" },
+    { name: "onUpload", type: "(file: File) => Promise<string>", default: "-", description: "上传函数，返回图片 URL（必填）" },
+    { name: "onInsert", type: "(url: string, alt: string) => void", default: "-", description: "插入回调，上传完成后触发" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ImageUploadDialog } from "@workspace/ui/components/image-upload";`}
+/>

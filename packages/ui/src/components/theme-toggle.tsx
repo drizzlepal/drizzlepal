@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTheme } from "next-themes";
+import { animateIfAllowed, stopAnimation } from "@workspace/ui/lib/motion";
 
 const themes = ["light", "dark", "system"] as const;
 
@@ -14,10 +15,23 @@ interface ThemeToggleProps {
 export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
+  const iconRef = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
+
+  React.useEffect(() => {
+    if (!mounted) return;
+    const animation = animateIfAllowed(iconRef.current, {
+      rotate: [0, theme === "dark" ? 180 : -180, 0],
+      scale: [1, 0.82, 1.12, 1],
+      duration: 520,
+      ease: "out(4)",
+    });
+
+    return () => stopAnimation(animation);
+  }, [mounted, theme]);
 
   const cycleTheme = () => {
     const idx = themes.indexOf(theme as typeof themes[number]);
@@ -29,7 +43,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
   if (!mounted) {
     return (
       <button className={className} type="button" aria-label="Toggle theme">
-        <span className={iconClassName}>
+        <span ref={iconRef} className={iconClassName}>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
             <circle cx="10" cy="10" r="4"/>
             <path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.5 3.5l1.4 1.4M15.1 15.1l1.4 1.4M3.5 16.5l1.4-1.4M15.1 4.9l1.4-1.4"/>
@@ -43,7 +57,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
 
   return (
     <button className={className} onClick={cycleTheme} type="button" title="Toggle theme">
-      <span className={iconClassName}>
+      <span ref={iconRef} className={iconClassName}>
         {isDark ? (
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
             <path d="M17.39 15.14A7.33 7.33 0 0 1 11.75 1.02 7.33 7.33 0 1 0 17.39 15.14z"/>

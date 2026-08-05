@@ -94,7 +94,7 @@ export function Playground({
             style={{ minHeight: height ?? 320 }}
           >
             <div className="flex flex-wrap items-center gap-4">
-              <LivePreview />
+              <LivePreview className="w-full" />
             </div>
             <LiveError className="w-full rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive" />
           </div>

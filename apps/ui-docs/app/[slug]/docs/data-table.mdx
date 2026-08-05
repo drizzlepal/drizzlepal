@@ -1,0 +1,137 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DataTable` 是面向数据密集场景的表格，自带分页、筛选区、行操作与刷新按钮。数据项需包含 `id`。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(2);
+  const all = [
+    { id: "1", name: "张三", role: "管理员" },
+    { id: "2", name: "李四", role: "编辑" },
+    { id: "3", name: "王五", role: "成员" },
+    { id: "4", name: "赵六", role: "成员" },
+  ];
+  const rows = all.slice((page - 1) * pageSize, page * pageSize);
+  return (
+    <DataTable
+      title="成员列表"
+      description="共 " + all.length + " 名成员"
+      data={rows}
+      total={all.length}
+      page={page}
+      pageSize={pageSize}
+      onPageChange={setPage}
+      onPageSizeChange={(s) => {
+        setPageSize(s);
+        setPage(1);
+      }}
+      columns={[
+        { key: "name", header: "姓名" },
+        {
+          key: "role",
+          header: "角色",
+          render: (item) => <Badge variant="secondary">{item.role}</Badge>,
+        },
+      ]}
+      rowActions={() => (
+        <TableRowAction
+          icon={<Eye className="size-4" />}
+          label="查看"
+          tooltip="查看详情"
+        />
+      )}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 工具栏与筛选
+
+通过 `actions`（如「新建」按钮）与 `filters`（如搜索框）定制工具栏；`onRefresh` 提供刷新入口。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [page, setPage] = React.useState(1);
+  const [kw, setKw] = React.useState("");
+  const all = [
+    { id: "1", name: "Alpha", desc: "项目 Alpha" },
+    { id: "2", name: "Beta", desc: "项目 Beta" },
+    { id: "3", name: "Gamma", desc: "项目 Gamma" },
+  ];
+  const filtered = all.filter(
+    (x) => x.name.includes(kw) || x.desc.includes(kw),
+  );
+  return (
+    <DataTable
+      title="项目列表"
+      data={filtered}
+      total={filtered.length}
+      page={page}
+      pageSize={5}
+      onPageChange={setPage}
+      actions={
+        <Button size="sm">
+          <Plus className="size-4" />
+          新建项目
+        </Button>
+      }
+      filters={
+        <Input
+          value={kw}
+          onChange={(e) => setKw(e.target.value)}
+          placeholder="搜索项目..."
+          className="max-w-52"
+        />
+      }
+      onRefresh={() => toast.success("已刷新")}
+      columns={[
+        { key: "name", header: "名称" },
+        { key: "desc", header: "描述" },
+      ]}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "data", type: "T[]", default: "-", description: "当前页数据（T 需含 id）" },
+    { name: "total", type: "number", default: "-", description: "数据总条数" },
+    { name: "columns", type: "DataTableColumn<T>[]", default: "-", description: "列定义：key / header / width / render" },
+    { name: "page", type: "number", default: "-", description: "当前页（1 起始）" },
+    { name: "pageSize", type: "number", default: "-", description: "每页条数" },
+    { name: "onPageChange", type: "(page: number) => void", default: "-", description: "翻页回调" },
+    { name: "onPageSizeChange", type: "(pageSize: number) => void", default: "-", description: "切换每页条数回调" },
+    { name: "title", type: "string", default: "-", description: "表格标题" },
+    { name: "description", type: "string", default: "-", description: "表格描述" },
+    { name: "loading", type: "boolean", default: "false", description: "加载中状态" },
+    { name: "actions", type: "ReactNode", default: "-", description: "工具栏右侧操作区" },
+    { name: "filters", type: "ReactNode", default: "-", description: "工具栏筛选区" },
+    { name: "showPagination", type: "boolean", default: "true", description: "是否显示分页器" },
+    { name: "onRefresh", type: "() => void", default: "-", description: "刷新按钮回调" },
+    { name: "rowActions", type: "(item: T) => ReactNode", default: "-", description: "行操作渲染，提供时显示操作列" },
+    { name: "selectedItems", type: "T[]", default: "-", description: "初始选中项（配合行首复选框）" },
+    { name: "onSelectionChange", type: "(items: T[]) => void", default: "-", description: "选择变化回调" },
+    { name: "emptyContent", type: "ReactNode", default: "-", description: "自定义空状态" },
+    { name: "loadingContent", type: "ReactNode", default: "-", description: "自定义加载状态" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { DataTable } from "@workspace/ui/components/data-table";`}
+/>

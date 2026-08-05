@@ -1,0 +1,48 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`BrowserTabs` 模拟浏览器标签页样式，纯受控组件，适合在多视图间快速切换。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [active, setActive] = React.useState("home");
+  return (
+    <div className="w-full">
+      <BrowserTabs
+        tabs={[
+          { id: "home", label: "首页", icon: Home },
+          { id: "settings", label: "设置", icon: Settings },
+          { id: "users", label: "成员", icon: Users },
+        ]}
+        activeTab={active}
+        onTabChange={setActive}
+      />
+      <div className="border border-t-0 rounded-b-lg p-4 text-sm text-muted-foreground bg-background">
+        当前标签：{active}
+      </div>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "tabs", type: "{ id: string; label: string; icon: LucideIcon }[]", default: "-", description: "标签配置，icon 为 lucide 图标组件（必填）" },
+    { name: "activeTab", type: "string", default: "-", description: "当前激活的标签 id（必填）" },
+    { name: "onTabChange", type: "(tabId: string) => void", default: "-", description: "切换标签回调（必填）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { BrowserTabs } from "@workspace/ui/components/browser-tabs";`}
+/>

@@ -1,0 +1,91 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<NavBar
+  defaultActiveId="home"
+  brand={<span className="text-sm font-semibold">Acme</span>}
+  items={[
+    { id: "home", label: "首页", icon: Home },
+    { id: "calendar", label: "日程", icon: CalendarIcon },
+    { id: "search", label: "搜索", icon: Search },
+    { id: "settings", label: "设置", icon: Settings },
+  ]}
+  actions={
+    <>
+      <button className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground">
+        <Bell className="size-4" />
+      </button>
+      <div className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+        U
+      </div>
+    </>
+  }
+/>`}
+/>
+
+## 受控用法
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [active, setActive] = React.useState("home");
+  return (
+    <div>
+      <NavBar
+        activeId={active}
+        onNavigate={setActive}
+        brand={<span className="text-sm font-semibold">Acme</span>}
+        items={[
+          { id: "home", label: "首页", icon: Home },
+          { id: "calendar", label: "日程", icon: CalendarIcon },
+          { id: "search", label: "搜索", icon: Search },
+          { id: "settings", label: "设置", icon: Settings },
+        ]}
+      />
+      <p className="mt-3 text-xs text-muted-foreground">当前激活：{active}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 悬浮样式
+
+<Playground
+  code={`<NavBar
+  variant="floating"
+  defaultActiveId="home"
+  className="mx-auto max-w-xl"
+  items={[
+    { id: "home", label: "首页", icon: Home },
+    { id: "calendar", label: "日程", icon: CalendarIcon },
+    { id: "settings", label: "设置", icon: Settings },
+  ]}
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "items", type: "NavBarItem[]", default: "-", description: "导航项数组：{ id, label, icon?, href? }" },
+    { name: "activeId", type: "string", default: "-", description: "受控模式下的当前激活项 id" },
+    { name: "defaultActiveId", type: "string", default: "-", description: "非受控模式下的初始激活项 id" },
+    { name: "onNavigate", type: "(id: string) => void", default: "-", description: "点击导航项时的回调" },
+    { name: "brand", type: "ReactNode", default: "-", description: "左侧品牌 / Logo 区域" },
+    { name: "actions", type: "ReactNode", default: "-", description: "右侧操作区（通知、用户菜单等）" },
+    { name: "variant", type: "'default' | 'floating'", default: "'default'", description: "导航栏样式变体" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { NavBar } from "@workspace/ui/components/navbar";`}
+/>

@@ -1,27 +1,99 @@
 import ButtonDoc from "./button.mdx";
 import BadgeDoc from "./badge.mdx";
 import TagBadgeDoc from "./tag-badge.mdx";
+import CardDoc from "./card.mdx";
+import ProvidersDoc from "./providers.mdx";
+import ToastDoc from "./toast.mdx";
+import ThemeToggleDoc from "./theme-toggle.mdx";
 import InputDoc from "./input.mdx";
 import TextareaDoc from "./textarea.mdx";
 import CheckboxDoc from "./checkbox.mdx";
 import SelectDoc from "./select.mdx";
+import ColorPickerDoc from "./color-picker.mdx";
+import DateRangePickerDoc from "./date-range-picker.mdx";
+import FilterChipGroupDoc from "./filter-chip-group.mdx";
+import FilterFieldDoc from "./filter-field.mdx";
+import MarkdownEditorDoc from "./markdown-editor.mdx";
+import MultiSelectDoc from "./multi-select.mdx";
+import TransferDoc from "./transfer.mdx";
+import TransferSelectModalDoc from "./transfer-select-modal.mdx";
+import TreeSelectDoc from "./tree-select.mdx";
+import TreeSelectMultipleDoc from "./tree-select-multiple.mdx";
 import TabsDoc from "./tabs.mdx";
 import TreeViewDoc from "./tree-view.mdx";
+import AccordionDoc from "./accordion.mdx";
+import BrowserTabsDoc from "./browser-tabs.mdx";
+import CalendarDoc from "./calendar.mdx";
+import DataTableDoc from "./data-table.mdx";
+import DataTableFilterDoc from "./data-table-filter.mdx";
+import DataTreeDoc from "./data-tree.mdx";
+import MarkdownPreviewDoc from "./markdown-preview.mdx";
+import PaginationDoc from "./pagination.mdx";
+import TableDoc from "./table.mdx";
+import TableRowActionDoc from "./table-row-action.mdx";
+import TableTagColumnDoc from "./table-tag-column.mdx";
+import ToolCardShellDoc from "./tool-card-shell.mdx";
+import SlideDeckDoc from "./slide-deck.mdx";
 import DialogDoc from "./dialog.mdx";
 import DrawerDoc from "./drawer.mdx";
 import TooltipDoc from "./tooltip.mdx";
+import ConfirmDoc from "./confirm.mdx";
+import DropdownMenuDoc from "./dropdown-menu.mdx";
+import ImageUploadDoc from "./image-upload.mdx";
+import PopoverDoc from "./popover.mdx";
+import NavBarDoc from "./navbar.mdx";
+import MobileNavBarDoc from "./mobile-navbar.mdx";
+import TreeSidebarDoc from "./tree-sidebar.mdx";
+import ResizableSidebarDoc from "./resizable-sidebar.mdx";
+import SidebarLayoutDoc from "./sidebar-layout.mdx";
 
 export const docComponents: Record<string, React.ComponentType> = {
   button: ButtonDoc,
   badge: BadgeDoc,
   "tag-badge": TagBadgeDoc,
+  card: CardDoc,
+  providers: ProvidersDoc,
+  toast: ToastDoc,
+  "theme-toggle": ThemeToggleDoc,
   input: InputDoc,
   textarea: TextareaDoc,
   checkbox: CheckboxDoc,
   select: SelectDoc,
+  "color-picker": ColorPickerDoc,
+  "date-range-picker": DateRangePickerDoc,
+  "filter-chip-group": FilterChipGroupDoc,
+  "filter-field": FilterFieldDoc,
+  "markdown-editor": MarkdownEditorDoc,
+  "multi-select": MultiSelectDoc,
+  transfer: TransferDoc,
+  "transfer-select-modal": TransferSelectModalDoc,
+  "tree-select": TreeSelectDoc,
+  "tree-select-multiple": TreeSelectMultipleDoc,
   tabs: TabsDoc,
   "tree-view": TreeViewDoc,
+  accordion: AccordionDoc,
+  "browser-tabs": BrowserTabsDoc,
+  calendar: CalendarDoc,
+  "data-table": DataTableDoc,
+  "data-table-filter": DataTableFilterDoc,
+  "data-tree": DataTreeDoc,
+  "markdown-preview": MarkdownPreviewDoc,
+  pagination: PaginationDoc,
+  table: TableDoc,
+  "table-row-action": TableRowActionDoc,
+  "table-tag-column": TableTagColumnDoc,
+  "tool-card-shell": ToolCardShellDoc,
+  "slide-deck": SlideDeckDoc,
   dialog: DialogDoc,
   drawer: DrawerDoc,
   tooltip: TooltipDoc,
+  confirm: ConfirmDoc,
+  "dropdown-menu": DropdownMenuDoc,
+  "image-upload": ImageUploadDoc,
+  popover: PopoverDoc,
+  navbar: NavBarDoc,
+  "mobile-navbar": MobileNavBarDoc,
+  "tree-sidebar": TreeSidebarDoc,
+  "resizable-sidebar": ResizableSidebarDoc,
+  "sidebar-layout": SidebarLayoutDoc,
 };

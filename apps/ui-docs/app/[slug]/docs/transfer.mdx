@@ -1,0 +1,48 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Transfer` 是受控穿梭框，左侧未选、右侧已选，支持各自独立搜索与全选。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [selected, setSelected] = React.useState(["2"]);
+  const items = [
+    { id: "1", name: "成员 A" },
+    { id: "2", name: "成员 B" },
+    { id: "3", name: "成员 C" },
+    { id: "4", name: "成员 D" },
+    { id: "5", name: "成员 E" },
+  ];
+  return (
+    <Transfer
+      items={items}
+      selectedValues={selected}
+      onChange={setSelected}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "items", type: "TransferItem[]", default: "-", description: "全部选项，每项含 id 与 name（必填）" },
+    { name: "selectedValues", type: "string[]", default: "-", description: "已选 id 数组（必填）" },
+    { name: "onChange", type: "(values: string[]) => void", default: "-", description: "选择变化回调" },
+    { name: "placeholder", type: "string", default: '"搜索..."', description: "两侧搜索框占位文字" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Transfer } from "@workspace/ui/components/transfer";`}
+/>

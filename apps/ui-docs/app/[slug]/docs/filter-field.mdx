@@ -1,0 +1,50 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`FilterField` 是筛选字段的容器，通常与 `DataTableFilter` 搭配使用；通过 `useDataTableFilterContext` 可以读取标签宽度等上下文。
+
+<Playground
+  code={`<FilterField>
+  <Input placeholder="搜索成员..." className="max-w-60" />
+</FilterField>`}
+/>
+
+## 内容宽度控制
+
+通过 `contentClassName` 控制内容包裹层宽度，使其不随内容自动伸缩。
+
+<Playground
+  code={`<FilterField contentClassName="w-72">
+  <Input placeholder="这是一个更宽的内容区" />
+</FilterField>`}
+/>
+
+## 属性
+
+### FilterField
+
+<PropTable
+  props={[
+    { name: "children", type: "ReactNode", default: "-", description: "字段内容" },
+    { name: "contentClassName", type: "string", default: "-", description: "内容包裹层附加类名" },
+    { name: "className", type: "string", default: "-", description: "根节点附加类名" },
+  ]}
+/>
+
+### 工具函数
+
+<PropTable
+  props={[
+    { name: "useDataTableFilterContext", type: "hook", default: "-", description: "返回 { labelWidth }，读取 DataTableFilter 提供的标签宽度" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { FilterField } from "@workspace/ui/components/filter-field";
+import { useDataTableFilterContext } from "@workspace/ui/components/filter-field";`}
+/>

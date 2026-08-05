@@ -1,6 +1,8 @@
 "use client";
 
+import * as React from "react";
 import { cn } from "@workspace/ui/lib/utils";
+import { animateIfAllowed, stopAnimation } from "@workspace/ui/lib/motion";
 import type { LucideIcon } from "lucide-react";
 
 interface BrowserTab {
@@ -20,6 +22,20 @@ export function BrowserTabs({
   activeTab,
   onTabChange,
 }: BrowserTabsProps) {
+  const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+
+  React.useEffect(() => {
+    const target = tabRefs.current[activeTab];
+    const animation = animateIfAllowed(target, {
+      scale: [0.96, 1.04, 1],
+      translateY: [2, 0],
+      duration: 420,
+      ease: "out(4)",
+    });
+
+    return () => stopAnimation(animation);
+  }, [activeTab]);
+
   return (
     <div className="flex items-end gap-1">
       {tabs.map((tab) => {
@@ -29,7 +45,17 @@ export function BrowserTabs({
         return (
           <button
             key={tab.id}
-            onClick={() => onTabChange(tab.id)}
+            ref={(node) => {
+              tabRefs.current[tab.id] = node;
+            }}
+            onClick={() => {
+              animateIfAllowed(tabRefs.current[tab.id], {
+                scale: [1, 0.96, 1.02, 1],
+                duration: 280,
+                ease: "out(3)",
+              });
+              onTabChange(tab.id);
+            }}
             className={cn(
               "flex items-center gap-2 px-4 py-2 rounded-t-lg text-sm font-medium transition-all duration-200",
               "border border-b-0",

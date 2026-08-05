@@ -1,0 +1,60 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`TableRowAction` 是表格行内的图标操作按钮，可选带悬停 Tooltip。
+
+<Playground
+  code={`<div className="flex gap-1">
+  <TableRowAction
+    icon={<Eye className="size-4" />}
+    label="查看"
+    tooltip="查看详情"
+  />
+  <TableRowAction
+    icon={<Pencil className="size-4" />}
+    label="编辑"
+    tooltip="编辑"
+  />
+  <TableRowAction
+    icon={<Trash2 className="size-4" />}
+    label="删除"
+    tooltip="删除"
+  />
+</div>`}
+/>
+
+## 自定义提示位置
+
+<Playground
+  code={`<TableRowAction
+  icon={<Pencil className="size-4" />}
+  label="编辑"
+  tooltip="从底部弹出"
+  tooltipSide="bottom"
+  tooltipSideOffset={8}
+/>`}
+/>
+
+## 属性
+
+`TableRowActionProps` 继承 `React.ButtonHTMLAttributes<HTMLButtonElement>`：
+
+<PropTable
+  props={[
+    { name: "icon", type: "ReactNode", default: "-", description: "图标内容（必填）" },
+    { name: "label", type: "string", default: "-", description: "按钮无障碍标签 aria-label（必填）" },
+    { name: "tooltip", type: "ReactNode", default: "-", description: "悬停提示内容，不传则不显示 Tooltip" },
+    { name: "tooltipSide", type: '"top" | "bottom" | "left" | "right"', default: '"top"', description: "Tooltip 出现位置" },
+    { name: "tooltipSideOffset", type: "number", default: "4", description: "Tooltip 与按钮间距" },
+    { name: "onClick", type: "() => void", default: "-", description: "点击回调（继承 button 属性）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TableRowAction } from "@workspace/ui/components/table-row-action";`}
+/>
