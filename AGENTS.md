@@ -33,6 +33,17 @@
 - Tailwind v4 source scanning is declared inside `packages/ui/src/styles/globals.css` via `@source` lines. If you add new top-level source locations, update those globs or classes may disappear.
 - `packages/ui/src/components/providers.tsx` sets `next-themes` with `defaultTheme="dark"`; do not assume light theme is the startup default.
 
+### Component Stack
+
+- Components are shadcn/ui-style, built on headless primitives from `radix-ui` (plus `vaul` for drawers, `sonner` for toasts, `next-themes` for theming, `react-day-picker` for the calendar). `@headlessui/react` is NOT used — keep it that way and reuse Radix instead.
+- Styling uses Tailwind v4 + `cva` (variant/size via `class-variance-authority`), with `cn()` (from `@workspace/ui/lib/utils`, wraps `clsx` + `tailwind-merge`) for class merging and `lucide-react` for icons. Components mark themselves with `data-slot` and support `asChild` via `Slot.Root`.
+
+### Extending UI vs Business Components
+
+- **UI common components** (`packages/ui/src/components/*.tsx`): generic, no business semantics. Build on Radix primitives + `cva` variants + `cn()`. New files export automatically through the package `exports` map (`./components/*`). They are visible to the app immediately via the source-map in `apps/web/tsconfig.json` — no build step.
+- **Business common components** (`apps/web/components/*.tsx`): app-specific wrappers/composites that bind to business models or API contracts. Prefer wrapping or composing UI primitives (e.g. `tag-badge.tsx` adapts the generic badge to `Tag`/`TagCategory` models). Re-export the public surface from `apps/web/components/index.ts`.
+- Demo/documentation of primitives lives under `apps/web/app/(dashboard)/ui-components`.
+
 ## Testing Notes
 
 - Vitest config is in `apps/web/vitest.config.ts`: `jsdom`, globals enabled, setup file `apps/web/src/test/setup.ts`, and test discovery only under `src/**/*.{test,spec}.*`.
