@@ -13,6 +13,7 @@ const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || process.env.NEXT_PUBLIC
 const nextConfig = {
   transpilePackages: ["@workspace/ui"],
   output: "standalone",
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   turbopack: {
     root: workspaceRoot,
   },

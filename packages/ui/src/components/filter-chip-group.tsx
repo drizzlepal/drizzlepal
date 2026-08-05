@@ -68,16 +68,20 @@ export function FilterChipGroup<T = string>({
         全部
       </Chip>
 
-      {options.map((option) => (
-        <Chip
-          key={String(option.value)}
-          selected={isOptionSelected(option.value)}
-          onClick={() => handleOptionClick(option.value)}
-          disabled={option.disabled}
-        >
-          {option.render || option.label}
-        </Chip>
-      ))}
+      {options.length > 0 && (
+        <div className={cn("flex flex-wrap items-center gap-1.5", optionsClassName)}>
+          {options.map((option) => (
+            <Chip
+              key={String(option.value)}
+              selected={isOptionSelected(option.value)}
+              onClick={() => handleOptionClick(option.value)}
+              disabled={option.disabled}
+            >
+              {option.render || option.label}
+            </Chip>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

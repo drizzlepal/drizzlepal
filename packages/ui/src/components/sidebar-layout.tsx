@@ -26,7 +26,6 @@ interface SidebarLayoutProps {
 }
 
 const SIDEBAR_MIN = 300;
-const SIDEBAR_MAX = 440;
 
 export function SidebarLayout({ children }: SidebarLayoutProps) {
   const [sidebarWidth, setSidebarWidth] = useState(() => {

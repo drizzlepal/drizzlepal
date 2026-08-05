@@ -1,0 +1,46 @@
+import { TagBadge } from "@workspace/ui/components/tag-badge";
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+`TagBadge` 是包装自 `Badge` 的业务组件，直接接收标签的 `name` 与 `color`，把颜色映射为内联样式。
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <TagBadge name="前端" color="#6aa0d6" />
+  <TagBadge name="后端" color="#7ab87a" />
+  <TagBadge name="运维" color="#b85a4a" />
+  <TagBadge name="默认灰" />
+</div>`}
+/>
+
+## 配合变体
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <TagBadge name="outline" color="#6aa0d6" variant="outline" />
+  <TagBadge name="secondary" color="#7ab87a" variant="secondary" />
+  <TagBadge name="ghost" color="#b85a4a" variant="ghost" />
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "name", type: "string", default: "-", description: "标签显示名称（必填）" },
+    { name: "color", type: "string", default: '"rgba(107,114,128,1)"', description: "标签颜色，支持 CSS 颜色值，会自动生成对应样式" },
+    { name: "variant", type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"', default: '"default"', description: "徽标语义变体" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TagBadge } from "@workspace/ui/components/tag-badge";`}
+/>
+
+> 提示：业务侧通常封装一层适配 `Tag` / `TagCategory` 模型（如 `apps/web/components/tag-badge.tsx`）。

@@ -33,8 +33,14 @@ export function ResizableSidebar({
   const isControlled = controlledWidth !== undefined;
   const threshold = collapseThreshold ?? Math.floor(minWidth * 0.5);
 
-  const [selfWidth, setSelfWidth] = useState(minWidth);
-  const [selfCollapsed, setSelfCollapsed] = useState(false);
+  const [selfWidth, setSelfWidth] = useState(() => {
+    if (typeof window === "undefined") return minWidth;
+    const savedWidth = Number(window.localStorage.getItem("sidebar_width"));
+    return Number.isFinite(savedWidth) && savedWidth >= minWidth ? savedWidth : minWidth;
+  });
+  const [selfCollapsed, setSelfCollapsed] = useState(
+    () => typeof window !== "undefined" && window.localStorage.getItem("sidebar_collapsed") === "true",
+  );
   const resizing = useRef(false);
 
   const width = (isControlled ? controlledWidth : selfWidth) ?? minWidth;
@@ -53,14 +59,6 @@ export function ResizableSidebar({
     if (isControlled) return;
     localStorage.setItem("sidebar_collapsed", String(selfCollapsed));
   }, [selfCollapsed, isControlled]);
-
-  useEffect(() => {
-    if (isControlled) return;
-    const savedWidth = Number(localStorage.getItem("sidebar_width"));
-    if (savedWidth >= minWidth) setSelfWidth(savedWidth);
-    const savedCollapsed = localStorage.getItem("sidebar_collapsed") === "true";
-    setSelfCollapsed(savedCollapsed);
-  }, [isControlled, minWidth]);
 
   const handleMouseDown = useCallback(
     (e: MouseEvent) => {
@@ -105,6 +103,7 @@ export function ResizableSidebar({
       <aside
         className={`left-sidebar${collapsed ? " sidebar-collapsed" : ""}`}
         style={{ width: `${width}px` }}
+        suppressHydrationWarning
       >
         <div className="left-sidebar-inner">{children}</div>
       </aside>

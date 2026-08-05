@@ -369,11 +369,6 @@ export function TreeSelectMultiple({
     return `已选择 ${value.length} 项`;
   }, [value, combinedData, getLabel]);
 
-  const checkHasChildren = (nodeId: string): boolean => {
-    const node = findNodeById(treeData, nodeId);
-    return node ? node.children.length > 0 : false;
-  };
-
   const renderNode = (node: TreeNodeWithChildren, level: number = 0) => {
     const isExpanded = expandedIds.has(node.id);
     const hasChildren = node.children.length > 0 || node.hasChildren;

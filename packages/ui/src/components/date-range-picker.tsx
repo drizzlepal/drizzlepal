@@ -87,11 +87,6 @@ export function DateRangePicker({
     const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
     const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0)
 
-    const dayOfWeek = now.getDay()
-    const daysToThisFriday = dayOfWeek <= 5 ? (5 - dayOfWeek) : (12 - dayOfWeek)
-    const thisFriday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToThisFriday)
-    const lastFriday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToThisFriday - 7)
-
     return [
       {
         label: "今天",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useMemo, useEffect, useCallback } from "react";
+import { useState, useRef, useMemo, useCallback } from "react";
 
 export interface MultiSelectOption {
   value: string;
@@ -47,9 +47,10 @@ export function MultiSelect({
     );
   }, [options, search, exclude]);
 
-  useEffect(() => {
-    if (!open) setSearch("");
-  }, [open]);
+  const close = useCallback(() => {
+    setOpen(false);
+    setSearch("");
+  }, []);
 
   const toggle = useCallback(
     (optValue: string) => {
@@ -156,9 +157,7 @@ export function MultiSelect({
         <>
           <div
             style={{ position: "fixed", inset: 0, zIndex: 99 }}
-            onClick={() => {
-              setOpen(false);
-            }}
+            onClick={close}
           />
           <div
             style={{

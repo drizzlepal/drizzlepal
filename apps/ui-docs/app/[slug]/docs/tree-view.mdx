@@ -1,0 +1,102 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const treeData = [
+    { id: "frontend", label: "前端", children: [
+      { id: "react", label: "React" },
+      { id: "vue", label: "Vue" },
+    ]},
+    { id: "backend", label: "后端", children: [
+      { id: "java", label: "Java" },
+      { id: "go", label: "Go" },
+    ]},
+  ];
+  return <TreeView data={treeData} className="max-w-xs" />;
+}
+
+render(<Demo />)`}
+/>
+
+## 单选
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [selected, setSelected] = React.useState("");
+  const treeData = [
+    { id: "a", label: "分类 A", children: [{ id: "a1", label: "子项 A1" }] },
+    { id: "b", label: "分类 B", children: [{ id: "b1", label: "子项 B1" }] },
+  ];
+  return (
+    <div className="flex flex-col gap-3">
+      <TreeView
+        data={treeData}
+        selectedId={selected}
+        onSelect={setSelected}
+        className="max-w-xs"
+      />
+      <span className="text-xs text-muted-foreground">当前选中：{selected || "无"}</span>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 多选
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [ids, setIds] = React.useState([]);
+  const treeData = [
+    { id: "a", label: "选项 A" },
+    { id: "b", label: "选项 B" },
+    { id: "c", label: "选项 C" },
+  ];
+  return (
+    <div className="flex flex-col gap-3">
+      <TreeView
+        data={treeData}
+        selectedIds={ids}
+        onSelectionChange={setIds}
+        className="max-w-xs"
+      />
+      <span className="text-xs text-muted-foreground">已选：{ids.join("、") || "无"}</span>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "data", type: "TreeNode[]", default: "-", description: "树数据，节点为 { id, label?, children? }" },
+    { name: "selectedId", type: "string", default: "-", description: "单选模式下的选中节点 id" },
+    { name: "onSelect", type: "(id: string) => void", default: "-", description: "单选节点点击回调" },
+    { name: "selectedIds", type: "string[]", default: "-", description: "多选模式下的选中 id 集合" },
+    { name: "onSelectionChange", type: "(ids: string[]) => void", default: "-", description: "多选变化回调" },
+    { name: "renderNode", type: "(node, level, state) => ReactNode", default: "-", description: "自定义节点渲染器" },
+    { name: "collapsedIds", type: "Set<string>", default: "-", description: "外部受控的折叠节点集合" },
+    { name: "onToggle", type: "(id: string) => void", default: "-", description: "节点展开/折叠回调" },
+    { name: "getChildren", type: "(node) => TreeNode[] | undefined", default: "-", description: "自定义子节点获取逻辑" },
+    { name: "className", type: "string", default: "-", description: "容器类名" },
+    { name: "nodeClassName", type: "string", default: "-", description: "节点类名" },
+    { name: "branchClassName", type: "string", default: "-", description: "子节点容器类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TreeView, type TreeNode } from "@workspace/ui/components/tree-view";`}
+/>

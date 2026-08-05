@@ -1,0 +1,65 @@
+import { Checkbox } from "@workspace/ui/components/checkbox";
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-col gap-3">
+  <label className="flex items-center gap-2 text-sm">
+    <Checkbox /> 记住我
+  </label>
+  <label className="flex items-center gap-2 text-sm">
+    <Checkbox defaultChecked /> 默认选中
+  </label>
+  <label className="flex items-center gap-2 text-sm">
+    <Checkbox disabled /> 禁用
+  </label>
+</div>`}
+/>
+
+## 半选状态
+
+<Playground
+  code={`<div className="flex items-center gap-2 text-sm">
+  <Checkbox indeterminate /> 全选（半选）
+</div>`}
+/>
+
+## 受控用法
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [checked, setChecked] = React.useState(false);
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <Checkbox checked={checked} onCheckedChange={setChecked} />
+      {checked ? "已勾选" : "未勾选"}
+    </label>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "checked", type: "boolean | \"indeterminate\"", default: "false", description: "受控选中状态" },
+    { name: "indeterminate", type: "boolean", default: "false", description: "半选状态" },
+    { name: "onCheckedChange", type: "(checked: boolean) => void", default: "-", description: "选中状态变化回调" },
+    { name: "disabled", type: "boolean", default: "false", description: "禁用复选框" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Checkbox } from "@workspace/ui/components/checkbox";`}
+/>
+
+> 注意：`indeterminate` 为 true 时内部用减号图标呈现半选，且会自动覆盖 `checked` 渲染为选中。

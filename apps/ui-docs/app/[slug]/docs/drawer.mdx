@@ -1,0 +1,90 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-col items-start gap-3">
+  <Drawer>
+    <DrawerTrigger>
+      <Button variant="outline">打开抽屉</Button>
+    </DrawerTrigger>
+    <DrawerContent className="max-w-sm">
+      <DrawerHeader>
+        <DrawerTitle>编辑资料</DrawerTitle>
+        <DrawerDescription>在这里修改你的个人信息。</DrawerDescription>
+      </DrawerHeader>
+      <div className="space-y-3 px-4 pb-4">
+        <Input placeholder="昵称" />
+        <Textarea placeholder="个人简介" rows={3} />
+      </div>
+      <DrawerFooter>
+        <Button>保存</Button>
+        <DrawerClose>
+          <Button variant="outline">取消</Button>
+        </DrawerClose>
+      </DrawerFooter>
+    </DrawerContent>
+  </Drawer>
+</div>`}
+/>
+
+## 受控打开
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button variant="outline" onClick={() => setOpen(true)}>手动打开</Button>
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerContent className="max-w-sm">
+          <DrawerHeader>
+            <DrawerTitle>受控抽屉</DrawerTitle>
+            <DrawerDescription>通过 open / onOpenChange 控制开关。</DrawerDescription>
+          </DrawerHeader>
+        </DrawerContent>
+      </Drawer>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### Drawer
+
+<PropTable
+  props={[
+    { name: "open", type: "boolean", default: "-", description: "受控打开状态" },
+    { name: "onOpenChange", type: "(open: boolean) => void", default: "-", description: "打开状态变化回调" },
+    { name: "direction", type: '"top" | "right" | "bottom" | "left"', default: '"bottom"', description: "抽屉滑出方向" },
+  ]}
+/>
+
+### DrawerContent 等子组件
+
+<PropTable
+  props={[
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名（可控制宽度、内边距等）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Drawer,
+  DrawerTrigger,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerClose,
+} from "@workspace/ui/components/drawer";`}
+/>

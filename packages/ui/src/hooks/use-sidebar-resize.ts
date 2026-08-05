@@ -34,7 +34,7 @@ export function useSidebarResize() {
 
       const handleMouseMove = (e2: MouseEvent) => {
         if (!resizing.current) return;
-        let newWidth = startWidth + (e2.clientX - startX);
+        const newWidth = startWidth + (e2.clientX - startX);
         if (newWidth <= SIDEBAR_COLLAPSE) {
           setCollapsed(true);
           setSidebarWidth(SIDEBAR_MIN);

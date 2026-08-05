@@ -1,0 +1,70 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<Tabs defaultValue="account">
+  <TabsList>
+    <TabsTrigger value="account">账户</TabsTrigger>
+    <TabsTrigger value="password">密码</TabsTrigger>
+  </TabsList>
+  <TabsContent value="account" className="pt-3 text-sm text-muted-foreground">
+    这里是账户设置内容。
+  </TabsContent>
+  <TabsContent value="password" className="pt-3 text-sm text-muted-foreground">
+    这里是密码设置内容。
+  </TabsContent>
+</Tabs>`}
+/>
+
+## 受控用法
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [tab, setTab] = React.useState("a");
+  return (
+    <div>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="a">标签 A</TabsTrigger>
+          <TabsTrigger value="b">标签 B</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <p className="mt-3 text-xs text-muted-foreground">当前标签：{tab}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### Tabs
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "受控当前标签值" },
+    { name: "defaultValue", type: "string", default: "-", description: "非受控默认标签值" },
+    { name: "onValueChange", type: "(value: string) => void", default: "-", description: "切换标签回调" },
+  ]}
+/>
+
+### TabsTrigger / TabsContent
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "标签值（必填，与 TabsContent 对应）" },
+    { name: "disabled", type: "boolean", default: "false", description: "禁用该标签" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Tabs, TabsList, TabsTrigger, TabsContent } from "@workspace/ui/components/tabs";`}
+/>

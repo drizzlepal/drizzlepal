@@ -1,7 +1,7 @@
 ## Workspace
 
 - Monorepo uses `pnpm` workspaces (`apps/*`, `packages/*`) plus Turborepo. Root scripts are only `build`, `dev`, `lint`, and `format`; there is no root `test` or `typecheck` script.
-- Runtime targets are `apps/web` (Next.js 16 App Router app) and `packages/ui` (shared React/Tailwind UI package). Shared lint/TS presets live in `packages/eslint-config` and `packages/typescript-config`.
+- Runtime targets are `apps/web` (Next.js 16 App Router app), `apps/ui-docs` (Next.js 16 MDX docs app for `@workspace/ui` components) and `packages/ui` (shared React/Tailwind UI package). Shared lint/TS presets live in `packages/eslint-config` and `packages/typescript-config`.
 
 ## Commands That Actually Exist
 
@@ -9,6 +9,7 @@
 - Install with `pnpm install`. Repo expects Node `>=20.9.0` and `pnpm@10.4.1`.
 - Start all workspace dev tasks with `pnpm dev`, or only the app with `pnpm --filter web dev`.
 - `pnpm --filter web dev` is a long-running watch process. Verify startup with a short timeout or run it in the background; do not block a session waiting on it.
+- Docs app commands mirror web: `pnpm --filter ui-docs dev` / `build` / `lint` / `typecheck`. Because `next.config.mjs` uses `output: "standalone"`, `next start` warns it won't serve that build — use `node .next/standalone/server.js` for production serving if needed.
 - Build everything with `pnpm build`.
 - Lint everything with `pnpm lint`.
 - Typecheck is package-local, not wired at root: use `pnpm --filter web typecheck` and `pnpm --filter @workspace/ui typecheck`.
@@ -20,6 +21,7 @@
 - `apps/web/app/layout.tsx` is the real root shell: it imports `@workspace/ui/globals.css`, wraps the app in `Providers`, `AuthProvider`, and renders the global `AppHeader` + `Toaster`.
 - `apps/web/app/page.tsx` immediately redirects `/` to `/schedules`; most product pages live under `apps/web/app/(dashboard)/...` and share `SidebarLayout` from `@workspace/ui`.
 - `apps/web/tsconfig.json` maps `@/*` to `apps/web` and maps `@workspace/ui/*` directly to `../../packages/ui/src/*`. Changes in `packages/ui/src` affect the app immediately without a package build step.
+- `apps/ui-docs` is the component library docs app. Components are listed in `apps/ui-docs/lib/registry.ts`; each entry maps to an MDX file in `apps/ui-docs/app/[slug]/docs/` (imported statically via `docs/index.ts`). Docs pages use `<Playground>` (react-live live editor/preview), `<PropTable>` and `<CodeBlock>` from `apps/ui-docs/components/`. Add new docs by adding a registry entry + MDX file; no other wiring needed.
 
 ## API And Env Gotchas
 
@@ -42,7 +44,7 @@
 
 - **UI common components** (`packages/ui/src/components/*.tsx`): generic, no business semantics. Build on Radix primitives + `cva` variants + `cn()`. New files export automatically through the package `exports` map (`./components/*`). They are visible to the app immediately via the source-map in `apps/web/tsconfig.json` — no build step.
 - **Business common components** (`apps/web/components/*.tsx`): app-specific wrappers/composites that bind to business models or API contracts. Prefer wrapping or composing UI primitives (e.g. `tag-badge.tsx` adapts the generic badge to `Tag`/`TagCategory` models). Re-export the public surface from `apps/web/components/index.ts`.
-- Demo/documentation of primitives lives under `apps/web/app/(dashboard)/ui-components`.
+- Demo/documentation of primitives lives under `apps/web/app/(dashboard)/ui-components`; the full component reference docs app is `apps/ui-docs`.
 
 ## Testing Notes
 
