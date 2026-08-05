@@ -3,6 +3,7 @@ import {
   Archive,
   Bell,
   Calendar as CalendarIcon,
+  ChevronRight,
   CreditCard,
   Download,
   Eye,
@@ -62,6 +63,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/componen
 import { NavBar } from "@workspace/ui/components/navbar";
 import { MobileNavBar } from "@workspace/ui/components/mobile-navbar";
 import { TreeView } from "@workspace/ui/components/tree-view";
+import { Tree } from "@workspace/ui/components/Tree";
+import { SidebarNav } from "@workspace/ui/components/SidebarNav";
 import {
   Accordion,
   AccordionContent,
@@ -157,6 +160,7 @@ export const playgroundScope: Record<string, unknown> = {
   Star,
   Bell,
   CalendarIcon,
+  ChevronRight,
   Home,
   Inbox,
   User,
@@ -211,6 +215,7 @@ export const playgroundScope: Record<string, unknown> = {
   TabsList,
   TabsTrigger,
   TreeView,
+  Tree,
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -281,5 +286,6 @@ export const playgroundScope: Record<string, unknown> = {
   PopoverTitle,
   PopoverTrigger,
   ResizableSidebar,
+  SidebarNav,
   TreeSidebar,
 };

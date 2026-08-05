@@ -243,11 +243,15 @@ export function CategoryTreeSidebar({
         renderNode={renderCategoryNode}
         onAddTopLevel={handleAddTopLevel}
         loading={loading}
+        collapsible
         searchPlaceholder="搜索分类..."
         allLabel="全部标签"
         emptyMessage="暂无分类，请先创建分类"
         noResultsMessage="无匹配结果"
         getLabel={(node) => node.name}
+        expandedWidthClassName="w-70"
+        collapsedWidthClassName="w-16"
+        className="h-full"
       />
 
       <CategoryForm

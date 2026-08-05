@@ -1,0 +1,141 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`SidebarNav` 是基于通用 `Tree` 组合出来的导航栏：展开态走树结构，收起态只保留首层图标，并通过级联浮层展示子菜单。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [collapsed, setCollapsed] = React.useState(false);
+  const [selectedKey, setSelectedKey] = React.useState("system-components-sidebar");
+
+  const items = [
+    {
+      key: "dashboard",
+      label: "总览",
+      icon: Home,
+      children: [
+        { key: "dashboard-overview", label: "数据总览", icon: FileText },
+        { key: "dashboard-report", label: "运营报表", icon: FileText },
+      ],
+    },
+    {
+      key: "system",
+      label: "系统设计",
+      icon: Folder,
+      children: [
+        {
+          key: "system-components",
+          label: "组件系统",
+          icon: Settings,
+          children: [
+            { key: "system-components-tree", label: "Tree 规范", icon: FileText },
+            { key: "system-components-sidebar", label: "SidebarNav 规范", icon: FileText },
+          ],
+        },
+        { key: "system-members", label: "成员管理", icon: Users },
+      ],
+    },
+  ];
+
+  return (
+    <div className="flex h-[420px] gap-4 rounded-2xl border bg-background p-4">
+      <div className="flex h-full w-[280px] min-w-0">
+        <SidebarNav
+          items={items}
+          collapsed={collapsed}
+          onCollapsedChange={setCollapsed}
+          selectedKey={selectedKey}
+          onSelect={(item) => setSelectedKey(item.key)}
+          expandedWidth={220}
+          collapsedWidth={64}
+          className="rounded-2xl border bg-background"
+        />
+      </div>
+      <div className="flex flex-1 flex-col rounded-2xl border p-4">
+        <div className="mb-3 text-sm text-muted-foreground">当前选中：{selectedKey}</div>
+        <Button variant="outline" className="w-fit" onClick={() => setCollapsed((v) => !v)}>
+          {collapsed ? "展开导航" : "收起导航"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 收起态交互
+
+收起后只保留首层图标；hover 到图标会在右侧弹出一级浮层，继续 hover 子项可递归展开更深层级。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [selectedKey, setSelectedKey] = React.useState("system-components-tree");
+
+  const items = [
+    {
+      key: "dashboard",
+      label: "总览",
+      icon: Home,
+      children: [{ key: "dashboard-overview", label: "数据总览", icon: FileText }],
+    },
+    {
+      key: "system",
+      label: "系统设计",
+      icon: Settings,
+      children: [
+        {
+          key: "system-components",
+          label: "组件系统",
+          icon: Folder,
+          children: [
+            { key: "system-components-tree", label: "Tree 规范", icon: FileText },
+            { key: "system-components-sidebar", label: "SidebarNav 规范", icon: FileText },
+          ],
+        },
+      ],
+    },
+  ];
+
+  return (
+    <div className="h-[360px] rounded-2xl border bg-background p-4">
+      <SidebarNav
+        items={items}
+        collapsed
+        selectedKey={selectedKey}
+        onSelect={(item) => setSelectedKey(item.key)}
+        className="h-full rounded-2xl border bg-background"
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "items", type: "NavItem[]", default: "-", description: "导航项数据（必填）" },
+    { name: "collapsed", type: "boolean", default: "-", description: "受控收起状态" },
+    { name: "defaultCollapsed", type: "boolean", default: "false", description: "非受控默认收起状态" },
+    { name: "onCollapsedChange", type: "(collapsed: boolean) => void", default: "-", description: "收起状态变化回调" },
+    { name: "selectedKey", type: "string", default: "-", description: "当前选中的导航项 key" },
+    { name: "onSelect", type: "(item: NavItem) => void", default: "-", description: "点击叶子菜单或导航项回调" },
+    { name: "expandedWidth", type: "number", default: "220", description: "展开态最小宽度" },
+    { name: "collapsedWidth", type: "number", default: "64", description: "收起态宽度" },
+    { name: "className", type: "string", default: "-", description: "根容器附加类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { SidebarNav } from "@workspace/ui/components/SidebarNav";`}
+/>

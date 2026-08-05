@@ -212,6 +212,14 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["TreeView", "TreeNode"],
   },
   {
+    slug: "tree",
+    name: "Tree",
+    description: "通用树形控件，支持受控展开、自定义节点插槽与键盘导航。",
+    category: "数据展示",
+    path: "packages/ui/src/components/Tree/index.tsx",
+    componentNames: ["Tree", "TreeNode"],
+  },
+  {
     slug: "accordion",
     name: "Accordion",
     description: "手风琴，可展开折叠的面板组，基于 Radix Accordion。",
@@ -352,6 +360,14 @@ export const docsRegistry: DocEntry[] = [
     category: "导航",
     path: "packages/ui/src/components/tree-sidebar.tsx",
     componentNames: ["TreeSidebar", "FlatNode", "TreeNode", "TreeAction", "buildTree"],
+  },
+  {
+    slug: "sidebar-nav",
+    name: "SidebarNav",
+    description: "基于通用 Tree 封装的侧边导航栏，支持展开态与收起态级联浮层菜单。",
+    category: "导航",
+    path: "packages/ui/src/components/SidebarNav/index.tsx",
+    componentNames: ["SidebarNav", "NavItem"],
   },
   {
     slug: "resizable-sidebar",

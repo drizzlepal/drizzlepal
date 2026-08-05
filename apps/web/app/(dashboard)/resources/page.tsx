@@ -235,11 +235,12 @@ export default function ResourcesPage() {
   return (
     <div className="flex h-full gap-4">
       {/* Left sidebar - Tag Tree */}
-      <div className="w-64 shrink-0 border rounded-lg overflow-hidden">
+      <div className="shrink-0">
         <TreeSidebar
           data={tagTreeData}
           selectedId={selectedTagId}
           onSelect={handleTagSelect}
+          collapsible
           showAllOption={true}
           allLabel="全部资源"
           searchPlaceholder="搜索标签..."
@@ -247,6 +248,9 @@ export default function ResourcesPage() {
           noResultsMessage="无匹配标签"
           getLabel={(node) => node.name}
           isTreeData={false}
+          expandedWidthClassName="w-64"
+          collapsedWidthClassName="w-16"
+          className="rounded-lg border"
         />
       </div>
 

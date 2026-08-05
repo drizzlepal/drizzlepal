@@ -39,6 +39,44 @@ import { CodeBlock } from "@/components/code-block";
 render(<Demo />)`}
 />
 
+## 可收起侧栏
+
+通过 `collapsible` 开启整列收起/展开。收起后会隐藏搜索框与节点文字，仅保留图标/颜色标记，并通过 Tooltip 显示名称。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [selected, setSelected] = React.useState(null);
+  const data = [
+    {
+      id: "design",
+      label: "设计系统",
+      color: "rgba(59, 130, 246, 1)",
+      children: [
+        { id: "token", label: "设计 Token" },
+        { id: "component", label: "组件规范" },
+      ],
+    },
+    { id: "docs", label: "文档站" },
+  ];
+  return (
+    <div className="h-80 rounded-md border bg-background">
+      <TreeSidebar
+        data={data}
+        isTreeData
+        collapsible
+        selectedId={selected}
+        onSelect={(id) => setSelected(id)}
+        expandedWidthClassName="w-72"
+        collapsedWidthClassName="w-16"
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
 ## 扁平数据与节点操作
 
 `isTreeData` 为 false 时传入 `FlatNode[]`（id / name / parentId），组件内部调用 `buildTree` 建树；`actions` 可为每个节点配置操作项。
@@ -99,6 +137,12 @@ render(<Demo />)`}
     { name: "searchPlaceholder", type: "string", default: '"搜索..."', description: "搜索框占位文字" },
     { name: "renderNode", type: "(node: TreeNode<T>) => ReactNode", default: "-", description: "自定义节点渲染" },
     { name: "expandIcon / collapseIcon", type: "ReactNode", default: "内置箭头", description: "自定义展开/折叠图标" },
+    { name: "collapsible", type: "boolean", default: "false", description: "是否启用整列收起 / 展开" },
+    { name: "collapsed", type: "boolean", default: "-", description: "受控的收起状态" },
+    { name: "defaultCollapsed", type: "boolean", default: "false", description: "非受控模式下的默认收起状态" },
+    { name: "onCollapsedChange", type: "(collapsed: boolean) => void", default: "-", description: "侧栏收起状态变化回调" },
+    { name: "expandedWidthClassName", type: "string", default: '"w-64"', description: "展开态宽度类名" },
+    { name: "collapsedWidthClassName", type: "string", default: '"w-16"', description: "收起态宽度类名" },
     { name: "getLabel", type: "(node: FlatNode<T>) => string", default: "取 name", description: "扁平节点标签取值函数" },
     { name: "loading", type: "boolean", default: "false", description: "加载状态" },
     { name: "emptyMessage", type: "ReactNode", default: "无数据", description: "空数据提示" },

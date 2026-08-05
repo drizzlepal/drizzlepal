@@ -195,7 +195,7 @@ export default function TagsPage() {
   return (
     <div className="flex h-[calc(100vh-4rem)]">
       {/* Left Sidebar - Category Tree */}
-      <div className="w-70 shrink-0 bg-background border-r">
+      <div className="shrink-0 border-r bg-background">
         <CategoryTreeSidebar
           selectedCategoryId={selectedCategoryId}
           onCategorySelect={handleCategorySelect}

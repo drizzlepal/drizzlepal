@@ -1,0 +1,159 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Tree` 是一个通用树形控件，只负责层级结构、展开状态、选中态和键盘导航，节点内容完全由 `renderNode` 决定。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [selectedKey, setSelectedKey] = React.useState("design-token");
+
+  const data = [
+    {
+      key: "workspace",
+      data: { label: "工作区", count: 12, icon: Folder },
+      children: [
+        {
+          key: "design-system",
+          data: { label: "设计系统", count: 4, icon: Folder },
+          children: [
+            { key: "design-token", data: { label: "设计 Token", count: 2, icon: FileText } },
+            { key: "component-spec", data: { label: "组件规范", count: 8, icon: FileText } },
+          ],
+        },
+      ],
+    },
+  ];
+
+  return (
+    <div className="h-80 rounded-xl border bg-background p-3">
+      <Tree
+        data={data}
+        selectedKey={selectedKey}
+        defaultExpandLevel={2}
+        onSelect={(node) => setSelectedKey(node.key)}
+        renderNode={({ node, isExpanded, isLeaf, isSelected, toggleExpand }) => {
+          const item = node.data;
+          const Icon = item?.icon ?? FileText;
+
+          return (
+            <div
+              className={[
+                "flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors",
+                isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
+              ].join(" ")}
+            >
+              <button
+                type="button"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-sm hover:bg-accent"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (!isLeaf) toggleExpand();
+                }}
+              >
+                {!isLeaf && (
+                  <ChevronRight className={["h-4 w-4 transition-transform", isExpanded ? "rotate-90" : ""].join(" ")} />
+                )}
+              </button>
+              <Icon size={16} />
+              <span className="min-w-0 flex-1 truncate">{item?.label ?? node.key}</span>
+              {typeof item?.count === "number" && (
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                  {item.count}
+                </span>
+              )}
+            </div>
+          );
+        }}
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 受控展开
+
+通过 `expandedKeys` + `onExpandedKeysChange` 可以把展开状态交给外层管理。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [expandedKeys, setExpandedKeys] = React.useState(["workspace"]);
+
+  const data = [
+    {
+      key: "workspace",
+      data: { label: "工作区", icon: Folder },
+      children: [
+        { key: "docs", data: { label: "文档", icon: FileText } },
+        { key: "specs", data: { label: "规范", icon: FileText } },
+      ],
+    },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className="text-xs text-muted-foreground">expandedKeys: {JSON.stringify(expandedKeys)}</div>
+      <div className="h-64 rounded-xl border bg-background p-3">
+        <Tree
+          data={data}
+          expandedKeys={expandedKeys}
+          onExpandedKeysChange={setExpandedKeys}
+          renderNode={({ node, isExpanded, isLeaf, toggleExpand }) => {
+            const item = node.data;
+            const Icon = item?.icon ?? FileText;
+            return (
+              <div className="flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-accent/50">
+                <button
+                  type="button"
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-sm hover:bg-accent"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    if (!isLeaf) toggleExpand();
+                  }}
+                >
+                  {!isLeaf && (
+                    <ChevronRight className={["h-4 w-4 transition-transform", isExpanded ? "rotate-90" : ""].join(" ")} />
+                  )}
+                </button>
+                <Icon size={16} />
+                <span>{item?.label ?? node.key}</span>
+              </div>
+            );
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "data", type: "TreeNode<T>[]", default: "-", description: "树数据（必填）" },
+    { name: "renderNode", type: "(ctx: TreeRenderContext<T>) => ReactNode", default: "-", description: "节点整行渲染插槽（必填）" },
+    { name: "expandedKeys", type: "string[]", default: "-", description: "受控展开 key 列表" },
+    { name: "defaultExpandedKeys", type: "string[]", default: "-", description: "默认展开的节点 key 列表" },
+    { name: "defaultExpandLevel", type: "number", default: "0", description: "默认展开层级，0 表示不按层级自动展开" },
+    { name: "onExpandedKeysChange", type: "(keys: string[]) => void", default: "-", description: "展开状态变化回调" },
+    { name: "selectedKey", type: "string", default: "-", description: "当前选中节点 key" },
+    { name: "onSelect", type: "(node: TreeNode<T>) => void", default: "-", description: "点击节点回调" },
+    { name: "indent", type: "number", default: "16", description: "每一层缩进像素" },
+    { name: "className", type: "string", default: "-", description: "根容器附加类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Tree } from "@workspace/ui/components/Tree";`}
+/>

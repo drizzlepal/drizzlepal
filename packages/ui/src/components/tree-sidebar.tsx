@@ -9,7 +9,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
-import { MoreHorizontal, ChevronRight, FolderOpen, Plus } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
+import {
+  MoreHorizontal,
+  ChevronRight,
+  FolderOpen,
+  Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 
 export interface TreeNode<T = unknown> {
@@ -59,6 +71,12 @@ export interface TreeSidebarProps<T = unknown> extends Omit<
   loading?: boolean;
   emptyMessage?: React.ReactNode;
   noResultsMessage?: React.ReactNode;
+  collapsible?: boolean;
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  expandedWidthClassName?: string;
+  collapsedWidthClassName?: string;
 }
 
 export function buildTree<T>(
@@ -111,10 +129,29 @@ export function TreeSidebar<T = unknown>({
   loading = false,
   emptyMessage = "No items",
   noResultsMessage = "No results found",
+  collapsible = false,
+  collapsed,
+  defaultCollapsed = false,
+  onCollapsedChange,
+  expandedWidthClassName = "w-64",
+  collapsedWidthClassName = "w-16",
   ...props
 }: TreeSidebarProps<T>) {
   const [searchKeyword, setSearchKeyword] = React.useState("");
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
+  const [internalCollapsed, setInternalCollapsed] = React.useState(defaultCollapsed);
+
+  const isCollapsed = collapsed ?? internalCollapsed;
+
+  const setCollapsedState = React.useCallback(
+    (next: boolean) => {
+      if (collapsed === undefined) {
+        setInternalCollapsed(next);
+      }
+      onCollapsedChange?.(next);
+    },
+    [collapsed, onCollapsedChange],
+  );
 
   const treeData = React.useMemo(() => {
     if (isTreeData) {
@@ -183,43 +220,63 @@ export function TreeSidebar<T = unknown>({
     }
   }, [searchKeyword, filteredData, searchExpandedIds]);
 
+  React.useEffect(() => {
+    if (!isCollapsed) return;
+    setSearchKeyword("");
+  }, [isCollapsed]);
+
   const renderDefaultNodeContent = (node: TreeNode<T>) => (
     <span className="flex-1 truncate">{node.label}</span>
   );
 
-  const renderTreeNode = (node: TreeNode<T>, level: number = 0) => {
-    const isExpanded = expandedIds.has(node.id);
+  const renderCollapsedMarker = (node: TreeNode<T>) => {
+    if (node.icon) {
+      return <span className="flex h-4 w-4 items-center justify-center shrink-0">{node.icon}</span>;
+    }
+
+    if (node.color) {
+      return (
+        <span
+          className="h-3 w-3 rounded-full shrink-0"
+          style={{ backgroundColor: node.color }}
+        />
+      );
+    }
+
+    return (
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold uppercase text-muted-foreground">
+        {node.label.slice(0, 1)}
+      </span>
+    );
+  };
+
+  const renderNodeRow = (node: TreeNode<T>, level: number, isExpanded: boolean) => {
     const isSelected = selectedId === node.id;
     const nodeHasChildren = node.children && node.children.length > 0;
 
     return (
-      <div key={node.id}>
-        <div
-          className={cn(
-            "group flex items-center gap-1 px-2 py-1.5 rounded-md cursor-pointer text-sm transition-colors",
-            isSelected
-              ? "bg-accent text-accent-foreground"
-              : "hover:bg-accent/50",
-          )}
-          style={{ paddingLeft: `${level * 16 + 8}px` }}
-          onClick={() => onSelect?.(node.id, node)}
-        >
-          {nodeHasChildren ? (
+      <div
+        className={cn(
+          "group flex w-full min-w-0 items-center gap-1 rounded-md px-2 py-1.5 text-sm transition-colors cursor-pointer",
+          isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
+          isCollapsed && "justify-center px-1.5",
+        )}
+        style={{ paddingLeft: isCollapsed ? undefined : `${level * 16 + 8}px` }}
+        onClick={() => onSelect?.(node.id, node)}
+      >
+        {!isCollapsed ? (
+          nodeHasChildren ? (
             <Button
               variant="ghost"
               size="sm"
-              className="p-0.5 h-auto w-auto hover:bg-accent"
+              className="h-auto w-auto p-0.5 hover:bg-accent"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleExpand(node.id);
               }}
             >
               {expandIcon && collapseIcon ? (
-                isExpanded ? (
-                  collapseIcon
-                ) : (
-                  expandIcon
-                )
+                isExpanded ? collapseIcon : expandIcon
               ) : (
                 <ChevronRight
                   className={cn(
@@ -229,48 +286,58 @@ export function TreeSidebar<T = unknown>({
                 />
               )}
             </Button>
-          ) : (
-            <span className="w-4" />
-          )}
-          {node.color && (
-            <span
-              className="h-3 w-3 rounded-full shrink-0"
-              style={{ backgroundColor: node.color }}
-            />
-          )}
-          {renderNode ? renderNode(node) : renderDefaultNodeContent(node)}
-          {showActions && actions && actions.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="opacity-0 group-hover:opacity-100 h-6 w-6 p-0"
-                  onClick={(e) => e.stopPropagation()}
+          ) : null
+        ) : null}
+        {renderCollapsedMarker(node)}
+        {!isCollapsed && (renderNode ? renderNode(node) : renderDefaultNodeContent(node))}
+        {!isCollapsed && showActions && actions && actions.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <MoreHorizontal className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {actions.map((action) => (
+                <DropdownMenuItem
+                  key={action.id}
+                  onClick={() => action.onClick(node)}
+                  className={cn(action.className, action.destructive && "text-destructive")}
                 >
-                  <MoreHorizontal className="h-3 w-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {actions.map((action) => (
-                  <DropdownMenuItem
-                    key={action.id}
-                    onClick={() => action.onClick(node)}
-                    className={cn(
-                      action.className,
-                      action.destructive && "text-destructive",
-                    )}
-                  >
-                    {action.icon && <span className="mr-2">{action.icon}</span>}
-                    {action.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-        {nodeHasChildren && isExpanded && (
-          <div>
+                  {action.icon && <span className="mr-2">{action.icon}</span>}
+                  {action.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    );
+  };
+
+  const renderTreeNode = (node: TreeNode<T>, level: number = 0) => {
+    const isExpanded = expandedIds.has(node.id);
+    const nodeHasChildren = node.children && node.children.length > 0;
+
+    const row = renderNodeRow(node, level, isExpanded);
+
+    return (
+      <div key={node.id} className="w-full">
+        {isCollapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{row}</TooltipTrigger>
+            <TooltipContent side="right">{node.label}</TooltipContent>
+          </Tooltip>
+        ) : (
+          row
+        )}
+        {nodeHasChildren && isExpanded && !isCollapsed && (
+          <div className="w-full">
             {node.children!.map((child) => renderTreeNode(child, level + 1))}
           </div>
         )}
@@ -279,47 +346,84 @@ export function TreeSidebar<T = unknown>({
   };
 
   return (
-    <div className={cn("h-full flex flex-col", className)} {...props}>
-      <div className="p-3 border-b">
-        <Input
-          placeholder={searchPlaceholder}
-          value={searchKeyword}
-          onChange={(e) => setSearchKeyword(e.target.value)}
-          className="h-8"
-        />
+    <div
+      className={cn(
+        "flex h-full shrink-0 flex-col overflow-hidden bg-background transition-[width] duration-300",
+        isCollapsed ? collapsedWidthClassName : expandedWidthClassName,
+        className,
+      )}
+      {...props}
+    >
+      <div className={cn("border-b p-3", isCollapsed && "px-2 py-2") }>
+        <div className={cn("flex items-center gap-2", isCollapsed && "justify-center") }>
+          {!isCollapsed && (
+            <Input
+              placeholder={searchPlaceholder}
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+              className="h-8"
+            />
+          )}
+          {collapsible && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0"
+              onClick={() => setCollapsedState(!isCollapsed)}
+              aria-label={isCollapsed ? "Expand tree sidebar" : "Collapse tree sidebar"}
+            >
+              {isCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            </Button>
+          )}
+        </div>
       </div>
 
-      <div className="flex-1 overflow-auto p-2">
+      <div className={cn("flex-1 overflow-auto p-2", isCollapsed && "px-1.5")}>
         {loading ? (
           <div className="p-4 text-sm text-muted-foreground">Loading...</div>
         ) : (
           <>
             {showAllOption && (
-              <div
-                className={cn(
-                  "group flex items-center gap-1 px-2 py-1.5 rounded-md cursor-pointer text-sm transition-colors mb-1",
-                  selectedId === null
-                    ? "bg-accent text-accent-foreground"
-                    : "hover:bg-accent/50",
-                )}
-                onClick={() => onSelect?.(null)}
-              >
-                <FolderOpen className="h-4 w-4 shrink-0" />
-                <span className="flex-1">{allLabel}</span>
-                {onAddTopLevel && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="opacity-0 group-hover:opacity-100 h-6 w-6 p-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onAddTopLevel();
-                    }}
-                  >
-                    <Plus className="h-3 w-3" />
-                  </Button>
-                )}
-              </div>
+              isCollapsed ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div
+                      className={cn(
+                        "group mb-1 flex cursor-pointer items-center justify-center rounded-md px-1.5 py-1.5 text-sm transition-colors",
+                        selectedId === null ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
+                      )}
+                      onClick={() => onSelect?.(null)}
+                    >
+                      <FolderOpen className="h-4 w-4 shrink-0" />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">{allLabel}</TooltipContent>
+                </Tooltip>
+              ) : (
+                <div
+                  className={cn(
+                    "group mb-1 flex w-full min-w-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1.5 text-sm transition-colors",
+                    selectedId === null ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
+                  )}
+                  onClick={() => onSelect?.(null)}
+                >
+                  <FolderOpen className="h-4 w-4 shrink-0" />
+                  <span className="flex-1">{allLabel}</span>
+                  {onAddTopLevel && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAddTopLevel();
+                      }}
+                    >
+                      <Plus className="h-3 w-3" />
+                    </Button>
+                  )}
+                </div>
+              )
             )}
             {flatData.length === 0 ? (
               <div className="p-4 text-sm text-muted-foreground">

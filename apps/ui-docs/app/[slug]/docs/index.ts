@@ -21,6 +21,7 @@ import TreeSelectDoc from "./tree-select.mdx";
 import TreeSelectMultipleDoc from "./tree-select-multiple.mdx";
 import TabsDoc from "./tabs.mdx";
 import TreeViewDoc from "./tree-view.mdx";
+import TreeDoc from "./tree.mdx";
 import AccordionDoc from "./accordion.mdx";
 import BrowserTabsDoc from "./browser-tabs.mdx";
 import CalendarDoc from "./calendar.mdx";
@@ -44,6 +45,7 @@ import PopoverDoc from "./popover.mdx";
 import NavBarDoc from "./navbar.mdx";
 import MobileNavBarDoc from "./mobile-navbar.mdx";
 import TreeSidebarDoc from "./tree-sidebar.mdx";
+import SidebarNavDoc from "./sidebar-nav.mdx";
 import ResizableSidebarDoc from "./resizable-sidebar.mdx";
 import SidebarLayoutDoc from "./sidebar-layout.mdx";
 
@@ -71,6 +73,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   "tree-select-multiple": TreeSelectMultipleDoc,
   tabs: TabsDoc,
   "tree-view": TreeViewDoc,
+  tree: TreeDoc,
   accordion: AccordionDoc,
   "browser-tabs": BrowserTabsDoc,
   calendar: CalendarDoc,
@@ -94,6 +97,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   navbar: NavBarDoc,
   "mobile-navbar": MobileNavBarDoc,
   "tree-sidebar": TreeSidebarDoc,
+  "sidebar-nav": SidebarNavDoc,
   "resizable-sidebar": ResizableSidebarDoc,
   "sidebar-layout": SidebarLayoutDoc,
 };

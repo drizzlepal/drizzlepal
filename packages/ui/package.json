@@ -8,6 +8,7 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
+    "@floating-ui/react": "^0.27.20",
     "@radix-ui/react-accordion": "^1.2.12",
     "animejs": "^4.5.0",
     "class-variance-authority": "^0.7.1",
@@ -44,6 +45,8 @@
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
     "./lib/*": "./src/lib/*.ts",
+    "./components/Tree": "./src/components/Tree/index.tsx",
+    "./components/SidebarNav": "./src/components/SidebarNav/index.tsx",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"
   }
