@@ -44,7 +44,6 @@ import ImageUploadDoc from "./image-upload.mdx";
 import PopoverDoc from "./popover.mdx";
 import NavBarDoc from "./navbar.mdx";
 import MobileNavBarDoc from "./mobile-navbar.mdx";
-import TreeSidebarDoc from "./tree-sidebar.mdx";
 import SidebarNavDoc from "./sidebar-nav.mdx";
 import ResizableSidebarDoc from "./resizable-sidebar.mdx";
 import SidebarLayoutDoc from "./sidebar-layout.mdx";
@@ -96,7 +95,6 @@ export const docComponents: Record<string, React.ComponentType> = {
   popover: PopoverDoc,
   navbar: NavBarDoc,
   "mobile-navbar": MobileNavBarDoc,
-  "tree-sidebar": TreeSidebarDoc,
   "sidebar-nav": SidebarNavDoc,
   "resizable-sidebar": ResizableSidebarDoc,
   "sidebar-layout": SidebarLayoutDoc,

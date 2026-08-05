@@ -1,9 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "@workspace/ui/globals.css";
-import { Providers } from "@/components/providers";
-import { AuthProvider } from "@/components/auth-context";
-import { AppHeader } from "@/components/app-header";
+import { Providers } from "@workspace/ui/components/providers";
 import { Toaster } from "@workspace/ui/lib/sonner";
 
 const fontSans = Geist({
@@ -25,16 +23,11 @@ export default function RootLayout({
     <html lang="zh-CN" suppressHydrationWarning>
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
-        style={{ background: "var(--bg)", color: "var(--text)", height: "100vh", overflow: "hidden" }}
+        style={{ background: "var(--bg)", color: "var(--text)", minHeight: "100vh" }}
       >
         <Providers>
-          <AuthProvider>
-            <div className="app-wrap">
-              <AppHeader />
-              {children}
-            </div>
-            <Toaster />
-          </AuthProvider>
+          {children}
+          <Toaster />
         </Providers>
       </body>
     </html>

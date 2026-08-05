@@ -354,14 +354,6 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["MobileNavBar", "mobileNavbarVariants"],
   },
   {
-    slug: "tree-sidebar",
-    name: "TreeSidebar",
-    description: "树形侧边栏，支持层级导航、节点操作与顶层添加。",
-    category: "导航",
-    path: "packages/ui/src/components/tree-sidebar.tsx",
-    componentNames: ["TreeSidebar", "FlatNode", "TreeNode", "TreeAction", "buildTree"],
-  },
-  {
     slug: "sidebar-nav",
     name: "SidebarNav",
     description: "基于通用 Tree 封装的侧边导航栏，支持展开态与收起态级联浮层菜单。",
