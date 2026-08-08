@@ -1,6 +1,10 @@
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "@workspace/ui/globals.css";
+import {
+  PageLayout,
+  PageLayoutBody,
+} from "@workspace/ui/components/page-layout";
 import { Providers } from "@workspace/ui/components/providers";
 import { Toaster } from "@workspace/ui/lib/sonner";
 import { AuthProvider } from "@/components/auth-context";
@@ -27,7 +31,11 @@ export default function RootLayout({
         style={{ background: "var(--bg)", color: "var(--text)", minHeight: "100vh" }}
       >
         <Providers>
-          <AuthProvider>{children}</AuthProvider>
+          <PageLayout className="min-h-screen">
+            <PageLayoutBody>
+              <AuthProvider>{children}</AuthProvider>
+            </PageLayoutBody>
+          </PageLayout>
           <Toaster />
         </Providers>
       </body>

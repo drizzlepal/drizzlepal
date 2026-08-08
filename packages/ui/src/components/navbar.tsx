@@ -16,9 +16,9 @@ export interface NavBarItem {
 const navbarVariants = cva("flex items-center gap-4 px-4", {
   variants: {
     variant: {
-      default: "h-16 rounded-(--neu-radius) border border-white/70 bg-white/62 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
+      default: "h-16 rounded-(--neu-radius) border border-white/70 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] dark:border-white/10 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
       floating:
-        "h-14 rounded-full border border-white/70 bg-white/58 shadow-[0_1.125rem_2.5rem_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
+        "h-14 rounded-full border border-white/70 shadow-[0_1.125rem_2.5rem_rgba(15,23,42,0.08)] dark:border-white/10 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
     },
   },
   defaultVariants: { variant: "default" },

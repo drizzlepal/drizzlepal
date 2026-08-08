@@ -127,7 +127,7 @@ function CascadeFlyout({
             return (
               <div
                 className={cn(
-                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
+                  "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
                   isSelected
                     ? "bg-accent text-accent-foreground"
                     : isActiveBranch || isAncestor
@@ -188,6 +188,7 @@ export function SidebarNav({
   onSelect,
   brand,
   header,
+  footer,
   children,
   expandedWidth = 220,
   collapsedWidth = 64,
@@ -423,17 +424,17 @@ export function SidebarNav({
   }
 
   return (
-    <div className="flex h-screen min-h-0 w-full overflow-hidden bg-(--bg)">
-      <div className="shrink-0 border-r border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
+    <div className="flex h-full min-h-0 w-full overflow-hidden bg-(--bg)">
+      <div className="shrink-0 border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
         {renderSidebar(true)}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         {header && (
-          <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card/50 px-4 backdrop-blur-xl">
+          <div className="flex h-16 shrink-0 items-center gap-2 border-border  px-4 backdrop-blur-xl">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon"
                   onClick={() => setCollapsedState(!isCollapsed)}
                   aria-label={isCollapsed ? "展开导航" : "收起导航"}
@@ -448,7 +449,12 @@ export function SidebarNav({
             <div className="min-w-0 flex-1">{header}</div>
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col px-4 py-4">
+          <div className="min-h-0 flex-1">{children}</div>
+          {footer && (
+            <div className="shrink-0 border-t border-border pt-4">{footer}</div>
+          )}
+        </div>
       </div>
     </div>
   )

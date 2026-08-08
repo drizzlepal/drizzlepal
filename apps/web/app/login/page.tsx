@@ -89,11 +89,11 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="mt-6 rounded-xl border border-border bg-muted/40 p-3 text-center">
-          <p className="text-xs font-medium text-muted-foreground">测试账号：</p>
-          <p className="mt-1 text-xs text-muted-foreground">admin / admin123</p>
+          <div className="mt-6 rounded-xl border border-border bg-muted/40 p-3 text-center">
+            <p className="text-xs font-medium text-muted-foreground">测试账号：</p>
+          <p className="mt-1 text-xs text-muted-foreground">admin / Admin@123456</p>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
   );
 }

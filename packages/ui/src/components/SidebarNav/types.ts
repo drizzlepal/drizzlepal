@@ -22,6 +22,8 @@ export interface SidebarNavProps {
   brand?: React.ReactNode | ((collapsed: boolean) => React.ReactNode)
   /** 内容区头部。仅完整布局（传入 children）时渲染，收起/展开切换按钮由组件自动追加在头部右侧。 */
   header?: React.ReactNode
+  /** 内容区尾部。仅完整布局（传入 children）时渲染，位于主内容区下方。 */
+  footer?: React.ReactNode
   /** 右侧内容区。传入后 SidebarNav 渲染完整布局（左侧栏 + 内容区）。 */
   children?: React.ReactNode
 }

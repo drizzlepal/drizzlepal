@@ -67,6 +67,21 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["ThemeToggle"],
   },
   {
+    slug: "page-layout",
+    name: "PageLayout",
+    description: "三段式页面布局容器，仅负责上 / 中 / 下结构，可与 SidebarNav、NavBar 等组件自由组合。",
+    category: "布局",
+    path: "packages/ui/src/components/page-layout.tsx",
+    componentNames: [
+      "PageLayout",
+      "PageLayoutHeader",
+      "PageLayoutBody",
+      "PageLayoutFooter",
+      "pageLayoutVariants",
+      "pageLayoutSectionVariants",
+    ],
+  },
+  {
     slug: "input",
     name: "Input",
     description: "文本输入框，支持占位符、前缀图标与禁用状态。",

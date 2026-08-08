@@ -9,7 +9,7 @@ test.describe('Login Flow', () => {
     await expect(page.getByRole('button', { name: '登录' })).toBeVisible()
     
     await page.getByPlaceholder('用户名').fill('admin')
-    await page.getByPlaceholder('密码').fill('admin123')
+    await page.getByPlaceholder('密码').fill('Admin@123456')
     await page.getByRole('button', { name: '登录' }).click()
     
     await expect(page).toHaveURL('/')
@@ -29,7 +29,7 @@ test.describe('Login Flow', () => {
     await page.goto('/login')
     
     await page.getByPlaceholder('用户名').fill('admin')
-    await page.getByPlaceholder('密码').fill('admin123')
+    await page.getByPlaceholder('密码').fill('Admin@123456')
     
     const loginButton = page.getByRole('button', { name: '登录' })
     await loginButton.click()
@@ -41,7 +41,7 @@ test.describe('Login Flow', () => {
     await page.goto('/login')
     
     await expect(page.getByText('测试账号：')).toBeVisible()
-    await expect(page.getByText('admin / admin123')).toBeVisible()
+    await expect(page.getByText('admin / Admin@123456')).toBeVisible()
   })
 })
 
@@ -50,7 +50,7 @@ test.describe('Logout Flow', () => {
     await page.goto('/login')
     
     await page.getByPlaceholder('用户名').fill('admin')
-    await page.getByPlaceholder('密码').fill('admin123')
+    await page.getByPlaceholder('密码').fill('Admin@123456')
     await page.getByRole('button', { name: '登录' }).click()
     
     await expect(page).toHaveURL('/')

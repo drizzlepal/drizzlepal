@@ -4,6 +4,7 @@ import CardDoc from "./card.mdx";
 import ProvidersDoc from "./providers.mdx";
 import ToastDoc from "./toast.mdx";
 import ThemeToggleDoc from "./theme-toggle.mdx";
+import PageLayoutDoc from "./page-layout.mdx";
 import InputDoc from "./input.mdx";
 import TextareaDoc from "./textarea.mdx";
 import CheckboxDoc from "./checkbox.mdx";
@@ -56,6 +57,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   providers: ProvidersDoc,
   toast: ToastDoc,
   "theme-toggle": ThemeToggleDoc,
+  "page-layout": PageLayoutDoc,
   input: InputDoc,
   textarea: TextareaDoc,
   checkbox: CheckboxDoc,
