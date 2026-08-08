@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { ImageUploadDialog } from "./image-upload";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import {
   Bold,
   Italic,
@@ -228,17 +229,22 @@ export function MarkdownEditor({
     >
       <div className="flex flex-wrap items-center gap-0.5 p-1 border-b border-input bg-muted/50">
         {toolbarButtons.map((button, index) => (
-          <Button
-            key={index}
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-(--control-h-sm) w-(--control-h-sm) p-0"
-            onClick={button.action}
-            title={button.label}
-          >
-            {button.icon}
-          </Button>
+          <Tooltip key={index}>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-(--control-h-sm) w-(--control-h-sm) p-0"
+                onClick={button.action}
+              >
+                {button.icon}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={8}>
+              {button.label}
+            </TooltipContent>
+          </Tooltip>
         ))}
       </div>
 

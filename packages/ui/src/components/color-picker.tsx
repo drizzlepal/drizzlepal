@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@workspace/ui/lib/utils";
 import { Badge } from "@workspace/ui/components/badge";
 import { Input } from "@workspace/ui/components/input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
 export interface ColorPickerProps {
   /** Current color value in rgba format */
@@ -190,22 +191,27 @@ export function ColorPicker({
         {/* Preset color circles */}
         <div className="flex gap-1">
           {PRESET_COLORS.map((preset) => (
-            <button
-              key={preset.value}
-              type="button"
-              onClick={() => handlePresetClick(preset.value)}
-              className={cn(
-                "w-7 h-7 rounded-full border-2 transition-all",
-                currentColor === preset.value
-                  ? "border-primary scale-110"
-                  : "border-transparent hover:scale-105",
-              )}
-              style={{
-                cursor: "pointer",
-                backgroundColor: `rgb(${parseRgba(preset.value)?.r ?? 0}, ${parseRgba(preset.value)?.g ?? 0}, ${parseRgba(preset.value)?.b ?? 0})`,
-              }}
-              title={preset.label}
-            />
+            <Tooltip key={preset.value}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => handlePresetClick(preset.value)}
+                  className={cn(
+                    "w-7 h-7 rounded-full border-2 transition-all",
+                    currentColor === preset.value
+                      ? "border-primary scale-110"
+                      : "border-transparent hover:scale-105",
+                  )}
+                  style={{
+                    cursor: "pointer",
+                    backgroundColor: `rgb(${parseRgba(preset.value)?.r ?? 0}, ${parseRgba(preset.value)?.g ?? 0}, ${parseRgba(preset.value)?.b ?? 0})`,
+                  }}
+                />
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={8}>
+                {preset.label}
+              </TooltipContent>
+            </Tooltip>
           ))}
         </div>
       </div>

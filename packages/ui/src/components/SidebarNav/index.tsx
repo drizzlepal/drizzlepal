@@ -11,6 +11,7 @@ import {
 } from "@floating-ui/react"
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { Tree } from "@workspace/ui/components/Tree"
 import type { TreeNode } from "@workspace/ui/components/Tree"
 import { cn } from "@workspace/ui/lib/utils"
@@ -185,6 +186,8 @@ export function SidebarNav({
   onCollapsedChange,
   selectedKey,
   onSelect,
+  brand,
+  header,
   children,
   expandedWidth = 220,
   collapsedWidth = 64,
@@ -262,8 +265,16 @@ export function SidebarNav({
     [collapsedWidth, expandedWidth, isCollapsed],
   )
 
-  const renderSidebar = () => (
+  const renderSidebar = (fullLayout: boolean) => (
     <div className={cn(styles.root, className)} style={sidebarStyle}>
+      {fullLayout && brand && (
+        <div className={cn(styles.header, isCollapsed && "justify-center")}>
+          <div className={cn("min-w-0 truncate", !isCollapsed && "flex-1")}>
+            {typeof brand === "function" ? brand(isCollapsed) : brand}
+          </div>
+        </div>
+      )}
+
       <div className={styles.content}>
         {isCollapsed ? (
           <Tree
@@ -284,7 +295,7 @@ export function SidebarNav({
               const hasChildren = Boolean(originalItem.children?.length)
               const isAncestor = ancestorKeySet.has(originalItem.key)
 
-              return (
+              const itemEl = (
                 <div
                   className={cn(
                     "mx-auto flex min-h-(--control-h-md) w-(--control-h-md) cursor-pointer items-center justify-center rounded-xl transition-colors",
@@ -294,7 +305,6 @@ export function SidebarNav({
                         ? "bg-accent/60 text-foreground"
                         : "hover:bg-accent/50",
                   )}
-                  title={originalItem.label}
                   onMouseEnter={(event) => {
                     clearCloseTimer()
                     if (hasChildren) {
@@ -315,6 +325,19 @@ export function SidebarNav({
                 >
                   <Icon size={18} />
                 </div>
+              )
+
+              if (hasChildren) {
+                return itemEl
+              }
+
+              return (
+                <Tooltip>
+                  <TooltipTrigger asChild>{itemEl}</TooltipTrigger>
+                  <TooltipContent side="right" sideOffset={8}>
+                    {originalItem.label}
+                  </TooltipContent>
+                </Tooltip>
               )
             }}
           />
@@ -365,16 +388,18 @@ export function SidebarNav({
         )}
       </div>
 
-      <div className={styles.footer}>
-        <Button
-          variant="ghost"
-          className={cn("w-full justify-start", isCollapsed && "justify-center px-0")}
-          onClick={() => setCollapsedState(!isCollapsed)}
-        >
-          {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-          {!isCollapsed && <span>收起导航</span>}
-        </Button>
-      </div>
+      {!fullLayout && (
+        <div className={styles.footer}>
+          <Button
+            variant="ghost"
+            className={cn("w-full justify-start", isCollapsed && "justify-center px-0")}
+            onClick={() => setCollapsedState(!isCollapsed)}
+          >
+            {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            {!isCollapsed && <span>收起导航</span>}
+          </Button>
+        </div>
+      )}
 
       {isCollapsed && activeRootItem?.children?.length && openPath[0] === activeRootItem.key && (
         <CascadeFlyout
@@ -394,15 +419,37 @@ export function SidebarNav({
   )
 
   if (children === undefined) {
-    return renderSidebar()
+    return renderSidebar(false)
   }
 
   return (
     <div className="flex h-screen min-h-0 w-full overflow-hidden bg-(--bg)">
       <div className="shrink-0 border-r border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
-        {renderSidebar()}
+        {renderSidebar(true)}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {header && (
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card/50 px-4 backdrop-blur-xl">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setCollapsedState(!isCollapsed)}
+                  aria-label={isCollapsed ? "展开导航" : "收起导航"}
+                >
+                  {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={8}>
+                {isCollapsed ? "展开侧边栏" : "收起侧边栏"}
+              </TooltipContent>
+            </Tooltip>
+            <div className="min-w-0 flex-1">{header}</div>
+          </div>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      </div>
     </div>
   )
 }

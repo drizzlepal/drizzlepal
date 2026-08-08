@@ -46,13 +46,18 @@ export default function DashboardLayout({
       items={NAV_ITEMS}
       selectedKey={selectedKey}
       onSelect={(item) => item.href && router.push(item.href)}
-    >
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card/50 px-6 backdrop-blur-xl">
-        <div className="flex items-center gap-2 text-sm font-medium tracking-[-0.01em]">
-          <Shield className="size-4 text-primary" />
-          认证管理后台
-        </div>
-        <div className="flex items-center gap-2">
+      brand={(collapsed) =>
+        collapsed ? (
+          <Shield className="size-4 shrink-0 text-primary" />
+        ) : (
+          <div className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-[-0.01em]">
+            <Shield className="size-4 shrink-0 text-primary" />
+            <span className="truncate">认证管理后台</span>
+          </div>
+        )
+      }
+      header={
+        <div className="flex items-center justify-end gap-2">
           {user && (
             <Button variant="ghost" size="sm">
               <Users className="size-4 text-muted-foreground" />
@@ -64,7 +69,8 @@ export default function DashboardLayout({
             退出登录
           </Button>
         </div>
-      </header>
+      }
+    >
       <main className="min-h-0 flex-1 overflow-auto p-6">{children}</main>
     </SidebarNav>
   );

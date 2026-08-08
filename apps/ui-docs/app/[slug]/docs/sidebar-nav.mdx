@@ -10,7 +10,6 @@ import { CodeBlock } from "@/components/code-block";
   noInline
   code={`function Demo() {
   const [selectedKey, setSelectedKey] = React.useState("dashboard-overview");
-  const [collapsed, setCollapsed] = React.useState(false);
 
   const items = [
     {
@@ -55,25 +54,23 @@ import { CodeBlock } from "@/components/code-block";
       <SidebarNav
         items={items}
         selectedKey={selectedKey}
-        collapsed={collapsed}
-        onCollapsedChange={setCollapsed}
         onSelect={(item) => setSelectedKey(item.key)}
+        brand={
+          <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+            <Folder className="size-4 shrink-0 text-primary" />
+            <span className="truncate">SidebarNav 示例</span>
+          </div>
+        }
+        header={
+          <div className="flex items-center justify-between gap-4">
+            <div className="text-sm font-medium">内容区</div>
+            <div className="text-sm text-muted-foreground">当前选中：{selectedKey}</div>
+          </div>
+        }
       >
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card/50 px-6 backdrop-blur-xl">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Folder className="size-4 text-primary" />
-            SidebarNav 示例
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">当前选中：{selectedKey}</span>
-            <Button variant="outline" size="sm" onClick={() => setCollapsed((v) => !v)}>
-              {collapsed ? "展开导航" : "收起导航"}
-            </Button>
-          </div>
-        </header>
         <main className="min-h-0 flex-1 overflow-auto p-6">
           <div className="rounded-2xl border p-8 text-sm text-muted-foreground">
-            内容区 —— 收起左侧导航时宽度自动伸展
+            内容区 —— 点击头部右侧按钮收起导航体验宽度联动
           </div>
         </main>
       </SidebarNav>
@@ -147,7 +144,9 @@ render(<Demo />)`}
     { name: "expandedWidth", type: "number", default: "220", description: "展开态宽度" },
     { name: "collapsedWidth", type: "number", default: "64", description: "收起态宽度" },
     { name: "className", type: "string", default: "-", description: "侧栏根容器附加类名" },
-    { name: "children", type: "React.ReactNode", default: "-", description: "传入后渲染完整布局（左侧栏 + 右侧内容区，自适应收起宽度）" },
+    { name: "brand", type: "React.ReactNode", default: "-", description: "侧栏头部品牌区，仅完整布局（传入 children）时渲染" },
+    { name: "header", type: "React.ReactNode", default: "-", description: "内容区头部，仅完整布局（传入 children）时渲染，收起/展开切换按钮自动追加在头部右侧" },
+    { name: "children", type: "React.ReactNode", default: "-", description: "传入后渲染完整布局（左侧栏 + 内容区，自适应收起宽度）" },
   ]}
 />
 

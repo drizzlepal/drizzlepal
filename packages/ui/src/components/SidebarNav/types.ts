@@ -18,6 +18,10 @@ export interface SidebarNavProps {
   expandedWidth?: number
   collapsedWidth?: number
   className?: string
+  /** 侧栏头部品牌区。仅完整布局（传入 children）时渲染。可传函数以根据收起状态渲染不同内容。 */
+  brand?: React.ReactNode | ((collapsed: boolean) => React.ReactNode)
+  /** 内容区头部。仅完整布局（传入 children）时渲染，收起/展开切换按钮由组件自动追加在头部右侧。 */
+  header?: React.ReactNode
   /** 右侧内容区。传入后 SidebarNav 渲染完整布局（左侧栏 + 内容区）。 */
   children?: React.ReactNode
 }
