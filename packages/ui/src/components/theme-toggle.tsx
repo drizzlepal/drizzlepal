@@ -42,7 +42,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
 
   if (!mounted) {
     return (
-      <button className={className} type="button" aria-label="Toggle theme">
+      <button className={cnThemeButton(className)} type="button" aria-label="Toggle theme">
         <span ref={iconRef} className={iconClassName}>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
             <circle cx="10" cy="10" r="4"/>
@@ -56,7 +56,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
   const isDark = theme === "dark";
 
   return (
-    <button className={className} onClick={cycleTheme} type="button" title="Toggle theme">
+    <button className={cnThemeButton(className)} onClick={cycleTheme} type="button" title="Toggle theme">
       <span ref={iconRef} className={iconClassName}>
         {isDark ? (
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
@@ -71,4 +71,11 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
       </span>
     </button>
   );
+}
+
+function cnThemeButton(className?: string) {
+  return [
+    "inline-flex size-10 items-center justify-center rounded-full border border-white/70 bg-white/68 text-foreground shadow-[0_0.75rem_1.75rem_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-[background,border-color,box-shadow,color,transform] duration-150 hover:-translate-y-[0.0625rem] hover:bg-white/86 hover:shadow-[0_1rem_2.125rem_rgba(15,23,42,0.1)] active:translate-y-0 active:scale-[0.97] dark:border-white/10 dark:bg-white/6 dark:shadow-[0_1rem_2.125rem_rgba(0,0,0,0.34)] dark:hover:bg-white/10",
+    className,
+  ].filter(Boolean).join(" ")
 }

@@ -58,8 +58,8 @@ export function SidebarNavDemo() {
   const [selectedKey, setSelectedKey] = React.useState("system-components-sidebar")
 
   return (
-    <div className="flex h-[520px] gap-4 rounded-2xl border bg-background p-4">
-      <div className="flex h-full w-[280px] min-w-0">
+    <div className="flex h-130 gap-4 rounded-2xl border bg-background p-4">
+      <div className="flex h-full w-70 min-w-0">
         <SidebarNav
           items={demoItems}
           collapsed={collapsed}

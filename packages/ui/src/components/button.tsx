@@ -5,37 +5,37 @@ import { Slot } from "radix-ui";
 import { cn } from "@workspace/ui/lib/utils";
 
 const buttonVariants = cva(
-  "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-lg border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none cursor-pointer",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-transparent bg-clip-padding text-[0.8125rem] font-medium tracking-[-0.01em] text-foreground outline-none transition-[background,color,border-color,box-shadow,transform,opacity] duration-200 ease-out select-none focus-visible:border-ring/40 focus-visible:ring-4 focus-visible:ring-ring/45 aria-invalid:border-destructive/40 aria-invalid:ring-4 aria-invalid:ring-destructive/15 disabled:pointer-events-none disabled:opacity-45 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 hover:-translate-y-[0.0625rem] active:translate-y-0 active:scale-[0.985]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+        default: "bg-[linear-gradient(180deg,rgba(0,113,227,0.96),rgba(0,95,191,0.96))] text-primary-foreground shadow-[0_0.625rem_1.75rem_rgba(0,113,227,0.24)] hover:shadow-[0_1rem_2.125rem_rgba(0,113,227,0.3)]",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border-white/70 bg-white/72 text-foreground shadow-[0_0.75rem_1.875rem_rgba(15,23,42,0.06)] backdrop-blur-xl hover:bg-white/88 dark:border-white/12 dark:bg-white/6 dark:hover:bg-white/10 aria-expanded:bg-white/88 dark:aria-expanded:bg-white/10",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border-white/50 bg-white/42 text-secondary-foreground shadow-[0_0.5rem_1.5rem_rgba(15,23,42,0.05)] backdrop-blur-lg hover:bg-white/62 dark:border-white/10 dark:bg-white/8 dark:hover:bg-white/12",
         ghost:
-          "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
+          "text-foreground/72 shadow-none hover:bg-white/58 dark:hover:bg-white/8 hover:text-foreground",
         destructive:
-          "bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30",
+          "border-transparent bg-[linear-gradient(180deg,rgba(255,69,58,0.96),rgba(224,53,44,0.96))] text-white shadow-[0_0.625rem_1.5rem_rgba(255,69,58,0.22)] hover:shadow-[0_1rem_2rem_rgba(255,69,58,0.28)]",
         link: "text-primary underline-offset-4 hover:underline",
         neumorphic:
-          "bg-[var(--bg)] text-[var(--text)] shadow-[var(--shadow-drop),var(--shadow-inner)] hover:shadow-[var(--shadow-raise)] active:shadow-[var(--shadow-press)] active:scale-[0.97]",
+          "border-[var(--neu-border)] bg-[var(--neu-white)] text-[var(--text)] shadow-[var(--shadow-drop),var(--shadow-inner)] backdrop-blur-xl hover:shadow-[var(--shadow-raise)] active:shadow-[var(--shadow-press)]",
         "neumorphic-primary":
-          "bg-[var(--mint)] text-[#2a7a6a] shadow-[var(--shadow-drop),var(--shadow-inner)] hover:shadow-[var(--shadow-raise)] active:shadow-[var(--shadow-press)] active:scale-[0.97]",
+          "border-transparent bg-[linear-gradient(180deg,rgba(0,113,227,0.16),rgba(0,113,227,0.06))] text-[var(--text)] shadow-[var(--shadow-drop),var(--shadow-inner)] backdrop-blur-xl hover:shadow-[var(--shadow-raise)] active:shadow-[var(--shadow-press)]",
       },
       size: {
         default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        icon: "size-8",
+          "h-9 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        xs: "h-7 gap-1 rounded-full px-2.5 text-[0.6875rem] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1.5 rounded-full px-3 text-xs has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-11 gap-2 px-5 text-sm has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        icon: "size-9",
         "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+          "size-7 rounded-full [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+          "size-8 rounded-full",
+        "icon-lg": "size-10 rounded-full",
       },
     },
     defaultVariants: {

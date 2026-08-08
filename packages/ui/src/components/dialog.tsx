@@ -49,13 +49,13 @@ function DialogOverlay({
   }, [])
 
   return (
-    <DialogPrimitive.Overlay
-      ref={overlayRef}
-      data-slot="dialog-overlay"
-      data-testid="dialog-overlay"
-      className={cn("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 isolate z-50", className)}
-      {...props}
-    />
+      <DialogPrimitive.Overlay
+        ref={overlayRef}
+        data-slot="dialog-overlay"
+        data-testid="dialog-overlay"
+        className={cn("fixed inset-0 isolate z-50 bg-[rgba(10,10,14,0.16)] duration-150 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 supports-backdrop-filter:backdrop-blur-md", className)}
+        {...props}
+      />
   )
 }
 
@@ -97,7 +97,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-testid="dialog-content"
         className={cn(
-          "bg-background data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-4 rounded-xl p-4 text-sm ring-1 duration-100 sm:max-w-sm fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--neu-radius)] border border-white/70 bg-background p-5 text-sm shadow-[0_1.875rem_5rem_rgba(15,23,42,0.18)] backdrop-blur-2xl outline-none duration-100 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 dark:border-white/10 dark:shadow-[0_1.875rem_5.625rem_rgba(0,0,0,0.48)] sm:max-w-md",
           className
         )}
         onInteractOutside={handleInteractOutside}
@@ -106,7 +106,7 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button variant="ghost" className="absolute top-2 right-2" size="icon-sm">
+              <Button variant="ghost" className="absolute top-3 right-3" size="icon-sm">
               <XIcon
               />
               <span className="sr-only">Close</span>
@@ -140,7 +140,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "bg-muted/50 -mx-4 -mb-4 rounded-b-xl border-t p-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "-mx-5 -mb-5 flex flex-col-reverse gap-2 rounded-b-[var(--neu-radius)] border-t border-white/50 bg-white/38 p-5 backdrop-blur-xl sm:flex-row sm:justify-end dark:border-white/8 dark:bg-white/4",
         className
       )}
       {...props}
@@ -162,7 +162,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-base leading-none font-medium", className)}
+      className={cn("text-[1.125rem] leading-none font-semibold tracking-[-0.02em]", className)}
       {...props}
     />
   )

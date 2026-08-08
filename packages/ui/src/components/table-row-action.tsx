@@ -43,7 +43,7 @@ export function TableRowAction({
     <Button
       variant="ghost"
       size="sm"
-      className={cn("h-8 w-8 p-0 hover:bg-accent", className)}
+      className={cn("h-8 w-8 p-0 hover:bg-accent/80 hover:shadow-[0_8px_18px_rgba(15,23,42,0.08)]", className)}
       aria-label={label}
       {...props}
     >

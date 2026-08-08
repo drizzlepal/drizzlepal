@@ -14,19 +14,19 @@
 }
 
 .footer {
-  border-top: 1px solid color-mix(in srgb, var(--border) 100%, transparent);
-  padding: 8px;
+  border-top: 0.0625rem solid color-mix(in srgb, var(--border) 100%, transparent);
+  padding: 0.5rem;
 }
 
 .flyout {
-  width: 240px;
-  max-width: min(240px, calc(100vw - 16px));
-  max-height: min(420px, calc(100vh - 16px));
+  width: 15rem;
+  max-width: min(15rem, calc(100vw - 1rem));
+  max-height: min(26.25rem, calc(100vh - 1rem));
   overflow: auto;
-  border: 1px solid color-mix(in srgb, var(--border) 100%, transparent);
-  border-radius: 16px;
+  border: 0.0625rem solid color-mix(in srgb, var(--border) 100%, transparent);
+  border-radius: 1rem;
   background: var(--background);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.14);
-  padding: 8px;
+  box-shadow: 0 1.25rem 2.8125rem rgba(0, 0, 0, 0.14);
+  padding: 0.5rem;
   z-index: 1000;
 }

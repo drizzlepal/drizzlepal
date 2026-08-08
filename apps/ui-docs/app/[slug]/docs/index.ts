@@ -23,7 +23,6 @@ import TabsDoc from "./tabs.mdx";
 import TreeViewDoc from "./tree-view.mdx";
 import TreeDoc from "./tree.mdx";
 import AccordionDoc from "./accordion.mdx";
-import BrowserTabsDoc from "./browser-tabs.mdx";
 import CalendarDoc from "./calendar.mdx";
 import DataTableDoc from "./data-table.mdx";
 import DataTableFilterDoc from "./data-table-filter.mdx";
@@ -46,7 +45,6 @@ import NavBarDoc from "./navbar.mdx";
 import MobileNavBarDoc from "./mobile-navbar.mdx";
 import SidebarNavDoc from "./sidebar-nav.mdx";
 import ResizableSidebarDoc from "./resizable-sidebar.mdx";
-import SidebarLayoutDoc from "./sidebar-layout.mdx";
 
 export const docComponents: Record<string, React.ComponentType> = {
   button: ButtonDoc,
@@ -74,7 +72,6 @@ export const docComponents: Record<string, React.ComponentType> = {
   "tree-view": TreeViewDoc,
   tree: TreeDoc,
   accordion: AccordionDoc,
-  "browser-tabs": BrowserTabsDoc,
   calendar: CalendarDoc,
   "data-table": DataTableDoc,
   "data-table-filter": DataTableFilterDoc,
@@ -97,5 +94,4 @@ export const docComponents: Record<string, React.ComponentType> = {
   "mobile-navbar": MobileNavBarDoc,
   "sidebar-nav": SidebarNavDoc,
   "resizable-sidebar": ResizableSidebarDoc,
-  "sidebar-layout": SidebarLayoutDoc,
 };

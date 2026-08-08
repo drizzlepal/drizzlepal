@@ -75,9 +75,9 @@ export function MultiSelect({
           display: "flex",
           flexWrap: "wrap",
           gap: 4,
-          padding: "6px 8px",
+          padding: "0.375rem 0.5rem",
           minHeight: 32,
-          border: "1px solid var(--border)",
+          border: "0.0625rem solid var(--border)",
           borderRadius: "var(--radius-sm)",
           cursor: disabled ? "not-allowed" : "text",
           background: "var(--bg)",
@@ -95,12 +95,12 @@ export function MultiSelect({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 3,
-                  padding: "1px 6px",
+                  padding: "0.0625rem 0.375rem",
                   borderRadius: 99,
                   fontSize: 11,
                   background: `${chipColor}1e`,
                   color: chipColor,
-                  border: `1px solid ${chipColor}3d`,
+                  border: `0.0625rem solid ${chipColor}3d`,
                 }}
               >
                 {opt?.color && (
@@ -168,7 +168,7 @@ export function MultiSelect({
               zIndex: 100,
               marginTop: 4,
               background: "var(--bg)",
-              border: "1px solid var(--border)",
+              border: "0.0625rem solid var(--border)",
               borderRadius: "var(--radius-sm)",
               boxShadow: "var(--shadow-glass)",
               maxHeight: 220,
@@ -178,7 +178,7 @@ export function MultiSelect({
             {filtered.length === 0 ? (
               <div
                 style={{
-                  padding: "10px 12px",
+                  padding: "0.625rem 0.75rem",
                   fontSize: 12,
                   color: "var(--text-muted)",
                 }}
@@ -195,7 +195,7 @@ export function MultiSelect({
                   {showHeader && (
                     <div
                       style={{
-                        padding: "6px 12px 2px",
+                        padding: "0.375rem 0.75rem 0.125rem",
                         fontSize: 10,
                         fontWeight: 700,
                         color: "var(--text-muted)",
@@ -212,7 +212,7 @@ export function MultiSelect({
                       display: "flex",
                       alignItems: "center",
                       gap: 8,
-                      padding: "7px 12px",
+                      padding: "0.4375rem 0.75rem",
                       cursor: "pointer",
                       fontSize: 13,
                       background: sel
@@ -242,8 +242,8 @@ export function MultiSelect({
                         fontSize: 11,
                         fontWeight: 700,
                         border: sel
-                          ? `1px solid ${optAccent}`
-                          : "1px solid var(--border)",
+                          ? `0.0625rem solid ${optAccent}`
+                          : "0.0625rem solid var(--border)",
                         background: sel ? optAccent : "transparent",
                         color: sel ? "#fff" : "transparent",
                         transition: "all 0.15s",

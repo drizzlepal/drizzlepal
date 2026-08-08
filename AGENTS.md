@@ -39,6 +39,8 @@
 
 - Components are shadcn/ui-style, built on headless primitives from `radix-ui` (plus `vaul` for drawers, `sonner` for toasts, `next-themes` for theming, `react-day-picker` for the calendar). `@headlessui/react` is NOT used — keep it that way and reuse Radix instead.
 - Styling uses Tailwind v4 + `cva` (variant/size via `class-variance-authority`), with `cn()` (from `@workspace/ui/lib/utils`, wraps `clsx` + `tailwind-merge`) for class merging and `lucide-react` for icons. Components mark themselves with `data-slot` and support `asChild` via `Slot.Root`.
+- **All length units must be `rem`, never `px`** — including existing components, new components, inline styles, CSS modules and `globals.css`. Use arbitrary values like `text-[0.8125rem]`, `rounded-[1rem]`, `-translate-y-[0.0625rem]`, `h-[0.0625rem]`. Tailwind padding shorthand `px-*` (e.g. `px-2`, generates rem-based spacing) and `rgba()` colors are fine. Exception: runtime-computed dynamic values computed in JS (e.g. `${level * indent}px`, `${width}px` grid templates) must stay as-is — do not convert or "fix" them.
+- **Length-unit priority: Tailwind utility first → `rem` arbitrary value second → dynamic `px` (JS-computed) last.** Reach for the spacing-scale utility before an arbitrary `rem` value before a JS-computed `px`. When a rem value is an integer multiple of `0.25rem`, use the spacing-scale utility instead of an arbitrary value: `w-[17.5rem]` → `w-70`, `h-[26.25rem]` → `h-105`, `max-w-[31.25rem]` → `max-w-125`. Keep arbitrary `rem` values only for non-scale lengths like `0.0625rem` (1px); dynamic `px` only for values that must be computed in JS at runtime.
 
 ### Extending UI vs Business Components
 

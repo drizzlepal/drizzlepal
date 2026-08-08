@@ -18,7 +18,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 4px;
+  gap: 0.25rem;
 }
 
 .node {
@@ -29,7 +29,7 @@
 .row {
   width: 100%;
   min-width: 0;
-  border-radius: 12px;
+  border-radius: 0.75rem;
   outline: none;
 }
 

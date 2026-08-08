@@ -67,9 +67,9 @@ export function getRgbaTextColor(color: string): string {
 export function getRgbaBorderColor(color: string): string {
   const normalizedColor = normalizeToRgba(color);
   const rgb = extractRgbFromRgba(normalizedColor);
-  if (!rgb) return "rgba(128, 128, 128, 0.2)";
+  if (!rgb) return "rgba(128, 128, 128, 0.35)";
 
-  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.2)`;
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`;
 }
 
 export function getColorStyle(color: string): string {
@@ -88,14 +88,14 @@ export function getColorInlineStyle(color: string) {
     return {
       backgroundColor: "rgba(128, 128, 128, 0.1)",
       color: "rgba(107, 114, 128, 1)",
-      borderColor: "rgba(128, 128, 128, 0.2)",
+      borderColor: "rgba(128, 128, 128, 0.35)",
     };
   }
 
   return {
     backgroundColor: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.1)`,
     color: darkenColor(normalizedColor, 0.4),
-    borderColor: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.2)`,
+    borderColor: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`,
   };
 }
 

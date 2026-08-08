@@ -39,7 +39,7 @@ export function TreeDemo() {
   const [selectedKey, setSelectedKey] = React.useState<string>("workspace-design-component")
 
   return (
-    <div className="h-[420px] rounded-xl border bg-background p-3">
+    <div className="h-105 rounded-xl border bg-background p-3">
       <Tree
         data={demoData}
         selectedKey={selectedKey}

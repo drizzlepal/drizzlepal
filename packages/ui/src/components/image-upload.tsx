@@ -123,7 +123,7 @@ export function ImageUploadDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-125">
         <DialogHeader>
           <DialogTitle>上传图片</DialogTitle>
         <DialogDescription>

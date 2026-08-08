@@ -71,8 +71,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@workspace/ui/components/accordion";
-import { BrowserTabs } from "@workspace/ui/components/browser-tabs";
-import { Calendar } from "@workspace/ui/components/calendar";
+ import { Calendar } from "@workspace/ui/components/calendar";
 import { DataTable } from "@workspace/ui/components/data-table";
 import {
   DataTableFilter,
@@ -219,7 +218,6 @@ export const playgroundScope: Record<string, unknown> = {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  BrowserTabs,
   Calendar,
   DataTable,
   DataTableFilter,

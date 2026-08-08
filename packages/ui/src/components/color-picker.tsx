@@ -201,6 +201,7 @@ export function ColorPicker({
                   : "border-transparent hover:scale-105",
               )}
               style={{
+                cursor: "pointer",
                 backgroundColor: `rgb(${parseRgba(preset.value)?.r ?? 0}, ${parseRgba(preset.value)?.g ?? 0}, ${parseRgba(preset.value)?.b ?? 0})`,
               }}
               title={preset.label}

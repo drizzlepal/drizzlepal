@@ -25,11 +25,11 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "rounded-lg p-[3px] group-data-horizontal/tabs:h-8 data-[variant=line]:rounded-none group/tabs-list text-muted-foreground inline-flex w-fit items-center justify-center group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
+  "group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-horizontal/tabs:min-h-10 rounded-full border border-white/60 bg-white/56 p-1 shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.82),0_0.625rem_1.5rem_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.05),0_0.875rem_1.875rem_rgba(0,0,0,0.24)] data-[variant=line]:rounded-[var(--neu-radius-lg)]",
   {
     variants: {
       variant: {
-        default: "bg-muted",
+        default: "",
         line: "gap-1 bg-transparent",
       },
     },
@@ -62,13 +62,13 @@ function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
-      className={cn(
-        "gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg:not([class*='size-'])]:size-4 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring text-foreground/60 hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
-        "data-active:bg-background dark:data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 data-active:text-foreground",
-        "after:bg-foreground after:absolute after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:-bottom-1.25 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
-        className,
-      )}
+        className={cn(
+          "relative inline-flex h-[calc(100%-0.125rem)] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-transparent px-3 py-1 text-[0.8125rem] font-medium tracking-[-0.01em] text-foreground/58 transition-all duration-200 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start gap-1.5 hover:-translate-y-[0.0625rem] active:translate-y-0 active:scale-[0.99] [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 disabled:pointer-events-none disabled:opacity-50 focus-visible:border-ring/40 focus-visible:ring-4 focus-visible:ring-ring/30",
+          "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-primary/10 dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-primary/18",
+          "data-[state=active]:border-white/80 data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-[0_0.625rem_1.75rem_rgba(15,23,42,0.1)] dark:data-[state=active]:border-white/14 dark:data-[state=active]:bg-white/14 dark:data-[state=active]:text-white",
+          "data-[state=active]:before:absolute data-[state=active]:before:inset-x-3 data-[state=active]:before:bottom-1 data-[state=active]:before:h-[0.0625rem] data-[state=active]:before:rounded-full data-[state=active]:before:bg-[linear-gradient(90deg,rgba(0,113,227,0),rgba(0,113,227,0.95),rgba(0,113,227,0))] group-data-[variant=line]/tabs-list:data-[state=active]:before:hidden",
+          className,
+        )}
       {...props}
     />
   );

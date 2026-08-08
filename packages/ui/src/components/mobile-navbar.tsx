@@ -14,12 +14,12 @@ export interface MobileNavItem {
 }
 
 const mobileNavbarVariants = cva(
-  "flex items-stretch border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80",
+  "flex items-stretch border-t border-white/65 bg-white/68 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/56 dark:border-white/10 dark:bg-white/6",
   {
     variants: {
       variant: {
         default: "",
-        floating: "m-3 rounded-2xl border shadow-lg",
+        floating: "m-3 rounded-[var(--neu-radius)] border border-white/70 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.12)] dark:border-white/10 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
       },
     },
     defaultVariants: { variant: "default" },
@@ -27,7 +27,7 @@ const mobileNavbarVariants = cva(
 );
 
 const mobileNavItemVariants = cva(
-  "flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors",
+  "flex flex-1 cursor-pointer flex-col items-center justify-center gap-1 py-2.5 text-[0.6875rem] font-medium tracking-[0.01em] transition-[color,transform] duration-150 active:scale-[0.98]",
   {
     variants: {
       active: {
@@ -80,7 +80,7 @@ function MobileNavBar({
             <span
               className={cn(
                 "flex size-8 items-center justify-center rounded-full transition-colors",
-                active ? "bg-primary/10" : "bg-transparent",
+                active ? "bg-primary/12 shadow-[0_0.5rem_1.125rem_rgba(0,113,227,0.18)]" : "bg-transparent",
               )}
             >
               {Icon ? <Icon className="size-5 shrink-0" /> : null}

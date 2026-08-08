@@ -145,22 +145,22 @@ export function DataTable<T extends { id: string }>({
   const isIndeterminate = selected.length > 0 && selected.length < data.length;
 
   return (
-    <div className={cn("flex flex-col h-full overflow-hidden", className)} {...props}>
+    <div className={cn("flex h-full flex-col overflow-hidden", className)} {...props}>
       {/* Header */}
       {(title || description) && (
         <div className="shrink-0 mb-4">
-          {title && <h1 className="text-3xl font-bold mb-2">{title}</h1>}
-          {description && <p className="text-muted-foreground">{description}</p>}
+          {title && <h1 className="mb-2 text-[1.75rem] font-semibold tracking-[-0.03em]">{title}</h1>}
+          {description && <p className="text-sm leading-6 text-muted-foreground">{description}</p>}
         </div>
       )}
 
       {/* Filters */}
       {filters && (
-        <div className="shrink-0 flex flex-wrap items-center gap-3">{filters}</div>
+        <div className="shrink-0 flex flex-wrap items-center gap-3 rounded-[var(--neu-radius)] border border-white/60 bg-white/40 p-3 backdrop-blur-xl dark:border-white/8 dark:bg-white/4">{filters}</div>
       )}
 
       {/* Actions + Pagination */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 w-full my-3">
+      <div className="my-4 flex w-full shrink-0 flex-wrap items-center justify-between gap-3 rounded-[var(--neu-radius)] border border-white/60 bg-white/42 p-3 shadow-[0_0.75rem_1.875rem_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-white/8 dark:bg-white/4 dark:shadow-[0_1.125rem_2.125rem_rgba(0,0,0,0.28)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {showPagination && (
             <Pagination
@@ -172,11 +172,7 @@ export function DataTable<T extends { id: string }>({
             />
           )}
           {onRefresh && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onRefresh}
-            >
+            <Button variant="outline" size="sm" onClick={onRefresh}>
               <RotateCw className="h-4 w-4 mr-1" />
               刷新
             </Button>
@@ -187,7 +183,7 @@ export function DataTable<T extends { id: string }>({
       </div>
 
       {/* Table */}
-      <div className="flex-1 overflow-auto rounded-md border">
+      <div className="flex-1 overflow-auto">
         <Table>
           <TableHeader>
             <TableRow>

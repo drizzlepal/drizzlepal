@@ -233,14 +233,6 @@ export const docsRegistry: DocEntry[] = [
     ],
   },
   {
-    slug: "browser-tabs",
-    name: "BrowserTabs",
-    description: "浏览器标签页样式切换器，适合在多视图间快速切换。",
-    category: "数据展示",
-    path: "packages/ui/src/components/browser-tabs.tsx",
-    componentNames: ["BrowserTabs"],
-  },
-  {
     slug: "calendar",
     name: "Calendar",
     description: "日历，基于 react-day-picker，支持单选/区间/多选模式。",
@@ -368,14 +360,6 @@ export const docsRegistry: DocEntry[] = [
     category: "布局",
     path: "packages/ui/src/components/resizable-sidebar.tsx",
     componentNames: ["ResizableSidebar"],
-  },
-  {
-    slug: "sidebar-layout",
-    name: "SidebarLayout",
-    description: "应用整体侧边栏布局，整合可调整侧栏与主内容区。",
-    category: "布局",
-    path: "packages/ui/src/components/sidebar-layout.tsx",
-    componentNames: ["SidebarLayout", "useSidebarContent"],
   },
   {
     slug: "dialog",

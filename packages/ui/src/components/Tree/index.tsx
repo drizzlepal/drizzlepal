@@ -83,7 +83,7 @@ const TreeRow = React.memo(function TreeRowInner<T>({
         aria-expanded={isLeaf ? undefined : isExpanded}
         aria-selected={isSelected || undefined}
         tabIndex={isFocused ? 0 : -1}
-        className={styles.row}
+        className={cn(styles.row, "cursor-pointer")}
         style={{ paddingLeft: `${level * indent}px` }}
         onClick={() => onSelect?.(node)}
         onKeyDown={(event) => onKeyDown(event, node)}
