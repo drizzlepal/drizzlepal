@@ -4,6 +4,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { LucideIcon } from "lucide-react";
 
+import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 
 export interface MobileNavItem {
@@ -91,20 +92,19 @@ function MobileNavBar({
         const itemClassName = cn(mobileNavItemVariants({ active }));
         const sharedProps = {
           "data-active": active || undefined,
-          className: itemClassName,
           onClick: () => handleClick(item.id),
         };
         if (item.href) {
           return (
-            <a key={item.id} href={item.href} {...sharedProps}>
+            <a key={item.id} href={item.href} className={itemClassName} {...sharedProps}>
               {content}
             </a>
           );
         }
         return (
-          <button key={item.id} type="button" {...sharedProps}>
+          <Button key={item.id} type="button" variant="ghost" size="sm" className={itemClassName} {...sharedProps}>
             {content}
-          </button>
+          </Button>
         );
       })}
     </nav>

@@ -424,7 +424,7 @@ export function SidebarNav({
               return (
                 <div
                   className={cn(
-                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 py-2 text-sm transition-colors",
+                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center rounded-sm gap-2 py-2 text-sm transition-colors",
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isAncestor
@@ -435,9 +435,11 @@ export function SidebarNav({
                   <Icon size={18} />
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {!isLeaf && (
-                    <button
+                    <Button
                       type="button"
-                      className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:bg-accent"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="rounded-sm text-muted-foreground hover:bg-accent"
                       onClick={(event) => {
                         event.stopPropagation()
                         toggleExpand()
@@ -445,7 +447,7 @@ export function SidebarNav({
                       aria-label={isExpanded ? "收起" : "展开"}
                     >
                       <ChevronRight className={cn("h-4 w-4 transition-transform", isExpanded && "rotate-90")} />
-                    </button>
+                    </Button>
                   )}
                 </div>
               )

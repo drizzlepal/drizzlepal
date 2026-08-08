@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTheme } from "next-themes";
+import { Button } from "@workspace/ui/components/button";
 import { animateIfAllowed, stopAnimation } from "@workspace/ui/lib/motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
@@ -43,14 +44,14 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
 
   if (!mounted) {
     return (
-      <button className={cnThemeButton(className)} type="button" aria-label="Toggle theme">
+      <Button className={cnThemeButton(className)} type="button" variant="ghost" size="icon" aria-label="Toggle theme">
         <span ref={iconRef} className={iconClassName}>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
             <circle cx="10" cy="10" r="4"/>
             <path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.5 3.5l1.4 1.4M15.1 15.1l1.4 1.4M3.5 16.5l1.4-1.4M15.1 4.9l1.4-1.4"/>
           </svg>
         </span>
-      </button>
+      </Button>
     );
   }
 
@@ -60,7 +61,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button className={cnThemeButton(className)} onClick={cycleTheme} type="button">
+        <Button className={cnThemeButton(className)} onClick={cycleTheme} type="button" variant="ghost" size="icon">
           <span ref={iconRef} className={iconClassName}>
             {isSystem ? (
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
@@ -78,7 +79,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
               </svg>
             )}
           </span>
-        </button>
+        </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={8}>
         {theme === "system" ? "跟随系统" : isDark ? "切换到亮色" : "切换到暗色"}

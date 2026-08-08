@@ -108,7 +108,7 @@ export default function DashboardLayout({
               <ThemeToggle />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline">
                     <Settings2 className="size-4" />
                     系统功能
                     <ChevronDown className="size-4 text-muted-foreground" />

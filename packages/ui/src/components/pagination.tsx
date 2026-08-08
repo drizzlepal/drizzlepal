@@ -110,7 +110,6 @@ export function Pagination({
       <div className="flex items-center gap-1 rounded-full bg-white/54 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:bg-white/6">
         <Button
           variant="outline"
-          size="sm"
           className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(1)}
           disabled={!canGoPrev}
@@ -119,7 +118,6 @@ export function Pagination({
         </Button>
         <Button
           variant="outline"
-          size="sm"
           className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(page - 1)}
           disabled={!canGoPrev}
@@ -151,7 +149,6 @@ export function Pagination({
 
         <Button
           variant="outline"
-          size="sm"
           className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(page + 1)}
           disabled={!canGoNext}
@@ -160,7 +157,6 @@ export function Pagination({
         </Button>
         <Button
           variant="outline"
-          size="sm"
           className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(totalPages)}
           disabled={!canGoNext}

@@ -231,10 +231,10 @@
   --neu-radius-pill: 62.4375rem;
 
   /* 单行控件高度刻度（统一所有 input/button/select 等单行控件） */
-  --control-h-xs: 1.75rem;
-  --control-h-sm: 2rem;
-  --control-h-md: 2.5rem;
-  --control-h-lg: 2.75rem;
+  --control-h-xs: 1.5rem;
+  --control-h-sm: 1.75rem;
+  --control-h-md: 2.125rem;
+  --control-h-lg: 2.375rem;
 }
 
 .dark {
