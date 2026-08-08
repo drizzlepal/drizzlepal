@@ -185,6 +185,7 @@ export function SidebarNav({
   onCollapsedChange,
   selectedKey,
   onSelect,
+  children,
   expandedWidth = 220,
   collapsedWidth = 64,
   className,
@@ -252,7 +253,16 @@ export function SidebarNav({
     }
   }, [collapsedWidth, expandedWidth, isCollapsed])
 
-  return (
+  const asideStyle = React.useMemo<React.CSSProperties>(
+    () => ({
+      width: isCollapsed ? collapsedWidth : expandedWidth,
+      minWidth: isCollapsed ? collapsedWidth : expandedWidth,
+      maxWidth: isCollapsed ? collapsedWidth : expandedWidth,
+    }),
+    [collapsedWidth, expandedWidth, isCollapsed],
+  )
+
+  const renderSidebar = () => (
     <div className={cn(styles.root, className)} style={sidebarStyle}>
       <div className={styles.content}>
         {isCollapsed ? (
@@ -380,6 +390,19 @@ export function SidebarNav({
           onSelect={onSelect}
         />
       )}
+    </div>
+  )
+
+  if (children === undefined) {
+    return renderSidebar()
+  }
+
+  return (
+    <div className="flex h-screen min-h-0 w-full overflow-hidden bg-(--bg)">
+      <div className="shrink-0 border-r border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
+        {renderSidebar()}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
     </div>
   )
 }

@@ -1,0 +1,61 @@
+import { EmptyState } from "@workspace/ui/components/empty-state";
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`EmptyState` 用于列表 / 表格无数据时的引导展示，支持图标、标题、描述与操作区。
+
+<Playground
+  code={`<EmptyState
+  icon={<Inbox />}
+  title="暂无数据"
+  description="当前没有可展示的内容，可以尝试调整筛选条件或稍后再来。"
+/>`}
+/>
+
+## 带操作区
+
+通过 `action` 放置按钮等引导操作。
+
+<Playground
+  code={`<EmptyState
+  icon={<PackageOpen />}
+  title="还没有任何项目"
+  description="创建第一个项目后，它会显示在这里。"
+  action={<Button variant="outline" size="sm">新建项目</Button>}
+/>`}
+/>
+
+## 尺寸变体
+
+`sm` 适合紧凑表格、`lg` 适合整页空状态。
+
+<Playground
+  code={`<div className="flex flex-col items-center gap-4">
+  <EmptyState size="sm" icon={<Inbox />} title="紧凑模式" />
+  <EmptyState size="lg" icon={<Inbox />} title="宽松模式" />
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "size", type: '"default" | "sm" | "lg"', default: '"default"', description: "占位尺寸" },
+    { name: "icon", type: "ReactNode", default: "-", description: "图标，展示于标题上方" },
+    { name: "title", type: "ReactNode", default: "-", description: "主标题文本" },
+    { name: "description", type: "ReactNode", default: "-", description: "描述文本，位于标题下方" },
+    { name: "action", type: "ReactNode", default: "-", description: "操作区，放置按钮 / 链接等" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { EmptyState, emptyStateVariants } from "@workspace/ui/components/empty-state";`}
+/>
+
+其余属性继承自原生 `div` 元素。

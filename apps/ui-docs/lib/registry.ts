@@ -156,6 +156,14 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["TimeSelect"],
   },
   {
+    slug: "empty-state",
+    name: "EmptyState",
+    description: "空状态占位，用于列表/表格无数据时的引导展示，支持图标、标题、描述与操作区。",
+    category: "基础",
+    path: "packages/ui/src/components/empty-state.tsx",
+    componentNames: ["EmptyState", "emptyStateVariants"],
+  },
+  {
     slug: "filter-chip-group",
     name: "FilterChipGroup",
     description: "筛选标签组，支持单选与「全部」回落，常用于表格筛选条件。",

@@ -1,8 +1,10 @@
 import * as React from "react";
 import {
   Archive,
+  BarChart3,
   Bell,
   Calendar as CalendarIcon,
+  CheckSquare,
   ChevronRight,
   CreditCard,
   Download,
@@ -11,14 +13,17 @@ import {
   Folder,
   FolderPlus,
   Home,
+  Image,
   Inbox,
   Key,
   LogOut,
+  PackageOpen,
   Pencil,
   Plus,
   Search,
   Settings,
   Star,
+  Tags,
   Trash2,
   User,
   UserPlus,
@@ -55,6 +60,7 @@ import { DatePicker } from "@workspace/ui/components/date-picker";
 import { DateTimePicker } from "@workspace/ui/components/date-time-picker";
 import { DateTimeRangePicker } from "@workspace/ui/components/date-time-range-picker";
 import { TimeSelect } from "@workspace/ui/components/time-select";
+import { EmptyState } from "@workspace/ui/components/empty-state";
 import { FilterChipGroup } from "@workspace/business-ui/components/filter-chip-group";
 import { FilterField } from "@workspace/business-ui/components/filter-field";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
@@ -156,14 +162,19 @@ import { ResizableSidebar } from "@workspace/ui/components/resizable-sidebar";
 export const playgroundScope: Record<string, unknown> = {
   React,
   Plus,
+  BarChart3,
   Settings,
   Search,
   Star,
   Bell,
   CalendarIcon,
+  CheckSquare,
   ChevronRight,
   Home,
+  Image,
   Inbox,
+  PackageOpen,
+  Tags,
   User,
   Users,
   UserPlus,
@@ -207,6 +218,7 @@ export const playgroundScope: Record<string, unknown> = {
   DateTimePicker,
   DateTimeRangePicker,
   TimeSelect,
+  EmptyState,
   FilterChipGroup,
   FilterField,
   MarkdownEditor,

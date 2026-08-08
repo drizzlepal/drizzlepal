@@ -37,7 +37,11 @@ const nextConfig = {
       },
       {
         source: "/api/auth/:path*",
-        destination: `${GATEWAY_BASE_URL}/auth/:path*`,
+        destination: `${GATEWAY_BASE_URL}/api/auth/:path*`,
+      },
+      {
+        source: "/api/admin/:path*",
+        destination: `${GATEWAY_BASE_URL}/api/admin/:path*`,
       },
       {
         source: "/api/tags/:path*",

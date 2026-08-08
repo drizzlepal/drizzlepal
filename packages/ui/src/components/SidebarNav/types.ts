@@ -18,4 +18,6 @@ export interface SidebarNavProps {
   expandedWidth?: number
   collapsedWidth?: number
   className?: string
+  /** 右侧内容区。传入后 SidebarNav 渲染完整布局（左侧栏 + 内容区）。 */
+  children?: React.ReactNode
 }

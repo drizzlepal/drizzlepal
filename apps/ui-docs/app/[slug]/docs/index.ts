@@ -14,6 +14,7 @@ import DatePickerDoc from "./date-picker.mdx";
 import DateTimePickerDoc from "./date-time-picker.mdx";
 import DateTimeRangePickerDoc from "./date-time-range-picker.mdx";
 import TimeSelectDoc from "./time-select.mdx";
+import EmptyStateDoc from "./empty-state.mdx";
 import FilterChipGroupDoc from "./filter-chip-group.mdx";
 import FilterFieldDoc from "./filter-field.mdx";
 import MarkdownEditorDoc from "./markdown-editor.mdx";
@@ -65,6 +66,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   "date-time-picker": DateTimePickerDoc,
   "date-time-range-picker": DateTimeRangePickerDoc,
   "time-select": TimeSelectDoc,
+  "empty-state": EmptyStateDoc,
   "filter-chip-group": FilterChipGroupDoc,
   "filter-field": FilterFieldDoc,
   "markdown-editor": MarkdownEditorDoc,

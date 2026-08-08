@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "@workspace/ui/globals.css";
 import { Providers } from "@workspace/ui/components/providers";
 import { Toaster } from "@workspace/ui/lib/sonner";
+import { AuthProvider } from "@/components/auth-context";
 
 const fontSans = Geist({
   subsets: ["latin"],
@@ -26,7 +27,7 @@ export default function RootLayout({
         style={{ background: "var(--bg)", color: "var(--text)", minHeight: "100vh" }}
       >
         <Providers>
-          {children}
+          <AuthProvider>{children}</AuthProvider>
           <Toaster />
         </Providers>
       </body>

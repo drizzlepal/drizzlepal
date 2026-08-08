@@ -11,7 +11,8 @@ import {
 } from "@workspace/ui/components/table";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { Input } from "@workspace/ui/components/input";
-import { ChevronRight, Search } from "lucide-react";
+import { EmptyState } from "@workspace/ui/components/empty-state";
+import { ChevronRight, Search, Inbox } from "lucide-react";
 
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -412,9 +413,15 @@ export function DataTree<T extends { id: string }>({
                     (showActions ? 1 : 0) +
                     (showSelection ? 1 : 0)
                   }
-                  className="h-64 text-center text-muted-foreground"
+                  className="p-0"
                 >
-                  {emptyContent || "暂无数据"}
+                  {emptyContent || (
+                    <EmptyState
+                      icon={<Inbox className="text-muted-foreground" />}
+                      title="暂无数据"
+                      description="当前没有可展示的数据，试试调整筛选条件或刷新。"
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (

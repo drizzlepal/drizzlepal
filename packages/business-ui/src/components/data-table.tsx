@@ -12,7 +12,8 @@ import {
 import { Pagination } from "@workspace/ui/components/pagination";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { Button } from "@workspace/ui/components/button";
-import { RotateCw } from "lucide-react";
+import { EmptyState } from "@workspace/ui/components/empty-state";
+import { RotateCw, Inbox } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 
 /**
@@ -226,9 +227,15 @@ export function DataTable<T extends { id: string }>({
                     (showActions ? 1 : 0) +
                     (showSelection ? 1 : 0)
                   }
-                  className="h-64 text-center text-muted-foreground"
+                  className="p-0"
                 >
-                  {emptyContent || "暂无数据"}
+                  {emptyContent || (
+                    <EmptyState
+                      icon={<Inbox className="text-muted-foreground" />}
+                      title="暂无数据"
+                      description="当前没有可展示的数据，试试调整筛选条件或刷新。"
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
