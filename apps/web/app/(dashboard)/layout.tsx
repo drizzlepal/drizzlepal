@@ -95,10 +95,7 @@ export default function DashboardLayout({
               <LayoutGrid className="size-5 shrink-0" />
               <div className="min-w-0">
                 <div className="truncate text-[0.9375rem] font-semibold tracking-[-0.02em]">
-                  DrizzlePal 控制台
-                </div>
-                <div className="truncate text-[0.75rem] text-muted-foreground">
-                  认证与权限系统工作区
+                  DrizzlePal
                 </div>
               </div>
             </div>
@@ -167,7 +164,6 @@ export default function DashboardLayout({
               </div>
             )
           }
-          header={<div />}
         >
           <main className="min-h-0 flex-1 overflow-auto">{children}</main>
         </SidebarNav>

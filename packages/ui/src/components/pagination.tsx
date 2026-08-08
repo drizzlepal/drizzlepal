@@ -85,7 +85,7 @@ export function Pagination({
               value={String(pageSize)}
               onValueChange={(value) => onPageSizeChange?.(Number(value))}
             >
-              <SelectTrigger className="h-(--control-h-sm)">
+              <SelectTrigger className="h-(--control-h-xs)">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent side="top">
@@ -110,7 +110,7 @@ export function Pagination({
       <div className="flex items-center gap-1 rounded-full bg-white/54 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:bg-white/6">
         <Button
           variant="outline"
-          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
           onClick={() => onPageChange(1)}
           disabled={!canGoPrev}
         >
@@ -118,7 +118,7 @@ export function Pagination({
         </Button>
         <Button
           variant="outline"
-          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
           onClick={() => onPageChange(page - 1)}
           disabled={!canGoPrev}
         >
@@ -131,7 +131,7 @@ export function Pagination({
             value={String(page)}
             onValueChange={(value) => onPageChange(Number(value))}
           >
-            <SelectTrigger className="h-(--control-h-sm)">
+            <SelectTrigger className="h-(--control-h-xs)">
               <SelectValue />
             </SelectTrigger>
             <SelectContent side="top">
@@ -149,7 +149,7 @@ export function Pagination({
 
         <Button
           variant="outline"
-          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
           onClick={() => onPageChange(page + 1)}
           disabled={!canGoNext}
         >
@@ -157,7 +157,7 @@ export function Pagination({
         </Button>
         <Button
           variant="outline"
-          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
           onClick={() => onPageChange(totalPages)}
           disabled={!canGoNext}
         >

@@ -494,33 +494,33 @@ export function SidebarNav({
     <div className="flex h-full min-h-0 w-full overflow-hidden bg-(--bg)">
       <div className="relative shrink-0 border-r border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
         {renderSidebar(true)}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={() => setCollapsedState(!isCollapsed)}
+              aria-label={isCollapsed ? "展开导航" : "收起导航"}
+              className="absolute top-1/2 right-[-1rem] z-20 cursor-pointer flex h-12 w-4 -translate-y-1/3 items-center justify-center rounded-r-lg border border-l-0 border-border bg-card px-0 text-muted-foreground shadow-sm transition-colors hover:text-foreground"
+            >
+              {isCollapsed ? <PanelLeftOpen size={10} /> : <PanelLeftClose size={10} />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={8}>
+            {isCollapsed ? "展开侧边栏" : "收起侧边栏"}
+          </TooltipContent>
+        </Tooltip>
         {!isCollapsed && (
           <button
             type="button"
             aria-label="调整侧边栏宽度"
             onMouseDown={handleResizeStart}
-            className="absolute top-0 right-0 h-full w-2 cursor-col-resize border-l border-transparent bg-transparent hover:border-border/80 hover:bg-border/15"
+            className="absolute inset-y-0 right-0 w-[0.3rem] cursor-col-resize py-[0.2rem] before:absolute before:inset-x-0 before:inset-y-[0.2rem] before:rounded-full before:border before:border-border/80 before:bg-border/15 hover:before:bg-border/25"
           />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         {header && (
-          <div className="flex h-16 shrink-0 items-center gap-2 border-border  px-4 backdrop-blur-xl">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setCollapsedState(!isCollapsed)}
-                  aria-label={isCollapsed ? "展开导航" : "收起导航"}
-                >
-                  {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={8}>
-                {isCollapsed ? "展开侧边栏" : "收起侧边栏"}
-              </TooltipContent>
-            </Tooltip>
+          <div className="flex h-16 shrink-0 items-center border-border px-4 backdrop-blur-xl">
             <div className="min-w-0 flex-1">{header}</div>
           </div>
         )}
