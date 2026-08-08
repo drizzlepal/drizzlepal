@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useCallback, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
+import {
+  Tree,
+  type TreeRenderContext,
+  type TreeNode as TreeTreeNode,
+} from "@workspace/ui/components/Tree";
 import { cn } from "@workspace/ui/lib/utils";
 
 export interface TreeNode {
@@ -21,12 +27,22 @@ export interface TreeViewProps {
   renderNode?: (node: TreeNode, level: number, state: { collapsed: boolean; selected: boolean }) => ReactNode;
   className?: string;
   nodeClassName?: string;
-  /** Class name for the children container branch */
+  /** @deprecated 基于 Tree 实现后由内部样式控制，不再生效 */
   branchClassName?: string;
   /** External collapse control */
   collapsedIds?: Set<string>;
   onToggle?: (id: string) => void;
   getChildren?: (node: TreeNode) => TreeNode[] | undefined;
+}
+
+function collectBranchKeys(nodes: TreeNode[], childrenOf: (node: TreeNode) => TreeNode[] | undefined, keys: Set<string>) {
+  for (const node of nodes) {
+    const children = childrenOf(node);
+    if (children?.length) {
+      keys.add(node.id);
+      collectBranchKeys(children, childrenOf, keys);
+    }
+  }
 }
 
 export function TreeView({
@@ -40,104 +56,144 @@ export function TreeView({
   renderNode,
   collapsedIds: externalCollapsed,
   onToggle: externalToggle,
-  branchClassName,
   getChildren,
 }: TreeViewProps) {
-  const [internalCollapsed, setInternalCollapsed] = useState<Set<string>>(new Set());
+  const childrenOf = useMemo(
+    () => getChildren || ((node: TreeNode) => node.children),
+    [getChildren],
+  );
 
-  const internalToggle = useCallback((id: string) => {
-    setInternalCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
+  const treeData = useMemo(() => {
+    const convert = (nodes: TreeNode[]): TreeTreeNode<TreeNode>[] =>
+      nodes.map((node) => {
+        const children = childrenOf(node);
+        return {
+          key: node.id,
+          data: node,
+          children: children?.length ? convert(children) : undefined,
+        };
+      });
+    return convert(data);
+  }, [data, childrenOf]);
+
+  const branchKeys = useMemo(() => {
+    const keys = new Set<string>();
+    collectBranchKeys(data, childrenOf, keys);
+    return keys;
+  }, [data, childrenOf]);
 
   const isCollapseControlled = externalCollapsed !== undefined && externalToggle !== undefined;
+  const [internalCollapsed, setInternalCollapsed] = useState<Set<string>>(new Set());
   const collapsedSet = isCollapseControlled ? externalCollapsed! : internalCollapsed;
-  const toggleCollapse = isCollapseControlled ? externalToggle! : internalToggle;
 
-  const childrenOf = getChildren || ((node: TreeNode) => node.children);
+  const expandedKeys = useMemo(
+    () => [...branchKeys].filter((key) => !collapsedSet.has(key)),
+    [branchKeys, collapsedSet],
+  );
 
-  const isSelected = (id: string) => {
-    if (selectedId !== undefined) return selectedId === id;
-    if (selectedIds !== undefined) return selectedIds.includes(id);
-    return false;
-  };
-
-  const handleDefaultClick = (node: TreeNode) => {
-    const id = node.id;
-    if (selectedId !== undefined) {
-      onSelect?.(id);
-    } else if (selectedIds !== undefined) {
-      const currentSelected = isSelected(id);
-      const newIds = currentSelected
-        ? selectedIds.filter((sid) => sid !== id)
-        : [...selectedIds, id];
-      onSelectionChange?.(newIds);
-    }
-    if (childrenOf(node)?.length) toggleCollapse(id);
-  };
-
-  const renderTree = (items: TreeNode[], level: number): ReactNode[] => {
-    return items.map((node) => {
-      const children = childrenOf(node);
-      const hasChildren = children && children.length > 0;
-      const collapsed = collapsedSet.has(node.id);
-      const selected = isSelected(node.id);
-
-      if (renderNode) {
-        return (
-          <div key={node.id}>
-            {renderNode(node, level, { collapsed, selected })}
-            {hasChildren && !collapsed && (
-              <div className={branchClassName}>
-                {renderTree(children!, level + 1)}
-              </div>
-            )}
-          </div>
-        );
+  const toggleCollapse = useCallback(
+    (id: string) => {
+      if (isCollapseControlled) {
+        externalToggle!(id);
+        return;
       }
+      setInternalCollapsed((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      });
+    },
+    [isCollapseControlled, externalToggle],
+  );
 
+  const handleExpandedChange = useCallback(
+    (nextKeys: string[]) => {
+      const nextCollapsed = new Set([...branchKeys].filter((key) => !nextKeys.includes(key)));
+      if (!isCollapseControlled) {
+        setInternalCollapsed(nextCollapsed);
+        return;
+      }
+      for (const key of branchKeys) {
+        const wasCollapsed = collapsedSet.has(key);
+        const nowCollapsed = nextCollapsed.has(key);
+        if (wasCollapsed !== nowCollapsed) externalToggle!(key);
+      }
+    },
+    [branchKeys, collapsedSet, isCollapseControlled, externalToggle],
+  );
+
+  const isSelectedById = useCallback(
+    (id: string) =>
+      selectedId !== undefined ? selectedId === id : (selectedIds ?? []).includes(id),
+    [selectedId, selectedIds],
+  );
+
+  const handleSelect = useCallback(
+    (node: TreeTreeNode<TreeNode>) => {
+      const id = node.data!.id;
+      if (selectedId !== undefined) {
+        onSelect?.(id);
+      } else if (selectedIds !== undefined) {
+        const current = selectedIds.includes(id);
+        onSelectionChange?.(current ? selectedIds.filter((sid) => sid !== id) : [...selectedIds, id]);
+      }
+      if (branchKeys.has(id)) toggleCollapse(id);
+    },
+    [selectedId, selectedIds, onSelect, onSelectionChange, branchKeys, toggleCollapse],
+  );
+
+  const defaultRenderNode = useCallback(
+    (ctx: TreeRenderContext<TreeNode>) => {
+      const node = ctx.node.data!;
+      const hasChildren = !!childrenOf(node)?.length;
+      const collapsed = !ctx.isExpanded;
+      const selected = isSelectedById(node.id);
       return (
-        <div key={node.id}>
-          <div
-            data-testid="tree-view-node"
-            className={cn(
-              "flex items-center gap-1 cursor-pointer py-1 px-2 text-sm rounded-sm transition-colors",
-              selected && (selectedId !== undefined ? "bg-accent text-accent-foreground" : ""),
-              nodeClassName,
-            )}
-            style={level > 0 ? { paddingLeft: `${level * 16}px` } : undefined}
-            onClick={() => handleDefaultClick(node)}
-          >
-            {hasChildren && (
-              <span
-                className={cn(
-                  "inline-block w-4 text-center transition-transform text-muted-foreground",
-                  !collapsed && "rotate-90",
-                )}
-              >
-                ▶
-              </span>
-            )}
-            {!hasChildren && <span className="inline-block w-4" />}
-            <span className="truncate">{node.label || node.id}</span>
-          </div>
-          {hasChildren && !collapsed && (
-            <div className={branchClassName}>
-              {renderTree(children!, level + 1)}
-            </div>
+        <div
+          className={cn(
+            "flex items-center gap-1 cursor-pointer py-1 px-2 text-sm rounded-sm transition-colors",
+            selected && selectedId !== undefined && "bg-accent text-accent-foreground",
+            nodeClassName,
           )}
+        >
+          {hasChildren && (
+            <ChevronRight
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform",
+                !collapsed && "rotate-90",
+              )}
+            />
+          )}
+          {!hasChildren && <span className="inline-block w-4" />}
+          <span className="truncate">{node.label || node.id}</span>
         </div>
       );
-    });
-  };
+    },
+    [childrenOf, isSelectedById, nodeClassName, selectedId],
+  );
+
+  const renderTreeNode = useCallback(
+    (ctx: TreeRenderContext<TreeNode>) => {
+      const node = ctx.node.data!;
+      const collapsed = !ctx.isExpanded;
+      const selected = isSelectedById(node.id);
+      if (renderNode) return renderNode(node, ctx.level, { collapsed, selected });
+      return defaultRenderNode(ctx);
+    },
+    [renderNode, defaultRenderNode, isSelectedById],
+  );
 
   return (
-    <div className={cn("select-none", className)} data-testid="tree-view">
-      {renderTree(data, 0)}
-    </div>
+    <Tree
+      data={treeData}
+      expandedKeys={expandedKeys}
+      onExpandedKeysChange={handleExpandedChange}
+      selectedKey={selectedId}
+      onSelect={renderNode ? undefined : handleSelect}
+      renderNode={renderTreeNode}
+      className={cn("select-none", className)}
+      indent={16}
+    />
   );
 }

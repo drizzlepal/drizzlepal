@@ -233,7 +233,7 @@ export function MarkdownEditor({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 w-8 p-0"
+            className="h-(--control-h-sm) w-(--control-h-sm) p-0"
             onClick={button.action}
             title={button.label}
           >

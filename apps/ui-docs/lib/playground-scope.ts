@@ -23,11 +23,11 @@ import {
   User,
   UserPlus,
   Users,
+  X,
 } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
 import { Button } from "@workspace/ui/components/button";
 import { Badge } from "@workspace/ui/components/badge";
-import { TagBadge } from "@workspace/ui/components/tag-badge";
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Checkbox } from "@workspace/ui/components/checkbox";
@@ -51,18 +51,18 @@ import {
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { DateRangePicker } from "@workspace/ui/components/date-range-picker";
-import { FilterChipGroup } from "@workspace/ui/components/filter-chip-group";
-import { FilterField } from "@workspace/ui/components/filter-field";
+import { FilterChipGroup } from "@workspace/business-ui/components/filter-chip-group";
+import { FilterField } from "@workspace/business-ui/components/filter-field";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
 import { MultiSelect } from "@workspace/ui/components/multi-select";
-import { Transfer } from "@workspace/ui/components/transfer";
-import { TransferSelectModal } from "@workspace/ui/components/transfer-select-modal";
+import { Transfer } from "@workspace/business-ui/components/transfer";
+import { TransferSelectModal } from "@workspace/business-ui/components/transfer-select-modal";
 import { TreeSelect } from "@workspace/ui/components/tree-select";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { NavBar } from "@workspace/ui/components/navbar";
 import { MobileNavBar } from "@workspace/ui/components/mobile-navbar";
-import { TreeView } from "@workspace/ui/components/tree-view";
+import { TreeView } from "@workspace/business-ui/components/tree-view";
 import { Tree } from "@workspace/ui/components/Tree";
 import { SidebarNav } from "@workspace/ui/components/SidebarNav";
 import {
@@ -72,13 +72,13 @@ import {
   AccordionTrigger,
 } from "@workspace/ui/components/accordion";
  import { Calendar } from "@workspace/ui/components/calendar";
-import { DataTable } from "@workspace/ui/components/data-table";
+import { DataTable } from "@workspace/business-ui/components/data-table";
 import {
   DataTableFilter,
   DataTableFilterField,
   DataTableFilterRow,
-} from "@workspace/ui/components/data-table-filter";
-import { DataTree } from "@workspace/ui/components/data-tree";
+} from "@workspace/business-ui/components/data-table-filter";
+import { DataTree } from "@workspace/business-ui/components/data-tree";
 import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
 import { Pagination } from "@workspace/ui/components/pagination";
 import {
@@ -92,8 +92,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
-import { TableTagColumn } from "@workspace/ui/components/table-tag-column";
-import { ToolCardShell } from "@workspace/ui/components/tool-card-shell";
+import { ToolCardShell } from "@workspace/business-ui/components/tool-card-shell";
 import {
   Dialog,
   DialogClose,
@@ -175,12 +174,12 @@ export const playgroundScope: Record<string, unknown> = {
   FileText,
   Download,
   CreditCard,
+  X,
   toast,
   NavBar,
   MobileNavBar,
   Button,
   Badge,
-  TagBadge,
   Input,
   Textarea,
   Checkbox,
@@ -235,7 +234,6 @@ export const playgroundScope: Record<string, unknown> = {
   TableHeader,
   TableRow,
   TableRowAction,
-  TableTagColumn,
   ToolCardShell,
   Dialog,
   DialogClose,

@@ -85,7 +85,7 @@ export function Pagination({
               value={String(pageSize)}
               onValueChange={(value) => onPageSizeChange?.(Number(value))}
             >
-              <SelectTrigger className="h-8 w-16">
+              <SelectTrigger className="h-(--control-h-sm) w-16">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent side="top">
@@ -111,7 +111,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          className="h-8 w-8 p-0"
+          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(1)}
           disabled={!canGoPrev}
         >
@@ -120,7 +120,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          className="h-8 w-8 p-0"
+          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(page - 1)}
           disabled={!canGoPrev}
         >
@@ -133,7 +133,7 @@ export function Pagination({
             value={String(page)}
             onValueChange={(value) => onPageChange(Number(value))}
           >
-            <SelectTrigger className="h-8 w-14">
+            <SelectTrigger className="h-(--control-h-sm) w-14">
               <SelectValue />
             </SelectTrigger>
             <SelectContent side="top">
@@ -152,7 +152,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          className="h-8 w-8 p-0"
+          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(page + 1)}
           disabled={!canGoNext}
         >
@@ -161,7 +161,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          className="h-8 w-8 p-0"
+          className="h-(--control-h-sm) w-(--control-h-sm) p-0"
           onClick={() => onPageChange(totalPages)}
           disabled={!canGoNext}
         >

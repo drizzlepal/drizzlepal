@@ -4,25 +4,36 @@ import { CodeBlock } from "@/components/code-block";
 
 ## 基础用法
 
-`Toaster` 是 sonner 的封装，自动跟随当前主题（明暗），并为各类型提示提供统一的图标。在应用根布局中渲染一次即可，随后通过 `toast` 函数触发提示（本文档站根布局已挂载全局 Toaster）。
+`Toaster` 是 sonner 的封装，自动跟随当前主题（明暗），并为各类型提示提供统一的图标与配色（成功=绿、信息=蓝、警告=琥珀、错误=红）。在应用根布局中渲染一次即可，随后通过 `toast` 函数触发提示（本文档站根布局已挂载全局 Toaster）。
 
 <Playground
   noInline
   code={`function Demo() {
+  const showLoading = () => {
+    const id = toast.loading(
+      () => (
+        <span className="inline-flex items-center gap-2">
+          正在处理...
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-5"
+            onClick={() => toast.dismiss(id)}
+          >
+            <X className="size-3" />
+          </Button>
+        </span>
+      )
+    );
+  };
   return (
     <div className="flex flex-wrap gap-2">
       <Button onClick={() => toast.success("保存成功")}>成功</Button>
       <Button variant="outline" onClick={() => toast.error("请求失败，请重试")}>错误</Button>
-      <Button variant="secondary" onClick={() => toast.info("有新消息")}>信息</Button>
+      <Button variant="secondary" onClick={() => toast.warning("请检查必填项")}>警告</Button>
+      <Button variant="outline" onClick={() => toast.info("有新消息")}>信息</Button>
       <Button variant="outline" onClick={() => toast("默认提示")}>默认</Button>
-      <Button
-        variant="outline"
-        onClick={() =>
-          toast.loading("正在处理...", { duration: 2000 })
-        }
-      >
-        加载中
-      </Button>
+      <Button variant="outline" onClick={showLoading}>加载中</Button>
     </div>
   );
 }

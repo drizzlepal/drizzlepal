@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import { Transfer, type TransferItem } from "@workspace/ui/components/transfer";
+import { Transfer, type TransferItem } from "./transfer";
 
 export interface TransferSelectModalProps {
   open: boolean;

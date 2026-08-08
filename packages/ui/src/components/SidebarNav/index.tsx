@@ -126,7 +126,7 @@ function CascadeFlyout({
             return (
               <div
                 className={cn(
-                    "flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
+                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
                   isSelected
                     ? "bg-accent text-accent-foreground"
                     : isActiveBranch || isAncestor
@@ -277,7 +277,7 @@ export function SidebarNav({
               return (
                 <div
                   className={cn(
-                    "mx-auto flex min-h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors",
+                    "mx-auto flex min-h-(--control-h-md) w-(--control-h-md) cursor-pointer items-center justify-center rounded-xl transition-colors",
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isAncestor
@@ -325,7 +325,7 @@ export function SidebarNav({
               return (
                 <div
                   className={cn(
-                    "flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors",
+                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors",
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isAncestor

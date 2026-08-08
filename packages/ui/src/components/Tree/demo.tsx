@@ -52,7 +52,7 @@ export function TreeDemo() {
           return (
             <div
               className={cn(
-                "flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors",
+                "flex min-h-(--control-h-md) items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors",
                 isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
               )}
             >

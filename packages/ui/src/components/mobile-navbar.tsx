@@ -79,7 +79,7 @@ function MobileNavBar({
           <>
             <span
               className={cn(
-                "flex size-8 items-center justify-center rounded-full transition-colors",
+                "flex size-(--control-h-sm) items-center justify-center rounded-full transition-colors",
                 active ? "bg-primary/12 shadow-[0_0.5rem_1.125rem_rgba(0,113,227,0.18)]" : "bg-transparent",
               )}
             >

@@ -4,7 +4,7 @@ import { CodeBlock } from "@/components/code-block";
 
 ## 基础用法
 
-`TreeSelect` 是树形单选下拉，Popover 内嵌 `TreeView`，选中后立即生效并展示所选节点。
+`TreeSelect` 是树形单选下拉，Popover 内嵌 `Tree`，选中后立即生效并展示所选节点。
 
 <Playground
   noInline
@@ -39,7 +39,7 @@ render(<Demo />)`}
 
 ## 属性
 
-`TreeSelectProps` 继承 `TreeViewProps`（排除 `selectedIds` / `onSelectionChange`），并额外支持：
+`TreeSelect` 基于 `Tree` 通用树形控件实现，除下列自有属性外，数据模型为 `{ id, label?, children? }`：
 
 <PropTable
   props={[
@@ -48,7 +48,7 @@ render(<Demo />)`}
     { name: "placeholder", type: "string", default: '"Select an item"', description: "未选中时占位文字" },
     { name: "disabled", type: "boolean", default: "false", description: "是否禁用" },
     { name: "triggerClassName", type: "string", default: "-", description: "触发按钮附加类名" },
-    { name: "data", type: "TreeNode[]", default: "-", description: "树数据（继承自 TreeView）" },
+    { name: "data", type: "TreeNode[]", default: "-", description: "树数据，节点为 { id, label?, children? }" },
   ]}
 />
 

@@ -117,7 +117,7 @@ function Chip({
         "data-[selected=true]:border-primary data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground",
         "data-[selected=true]:hover:bg-primary/90",
         
-        "h-8 px-3 py-1 gap-1.5",
+        "h-(--control-h-sm) px-3 py-1 gap-1.5",
         
         className,
       )}

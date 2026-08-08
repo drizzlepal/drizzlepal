@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../../../components/**/*.{ts,tsx}";
+@source "../../../../packages/business-ui/src/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
 @import "tw-animate-css";
@@ -228,6 +229,12 @@
   --neu-radius-sm: 0.75rem;
   --neu-radius-xs: 0.5rem;
   --neu-radius-pill: 62.4375rem;
+
+  /* 单行控件高度刻度（统一所有 input/button/select 等单行控件） */
+  --control-h-xs: 1.75rem;
+  --control-h-sm: 2rem;
+  --control-h-md: 2.5rem;
+  --control-h-lg: 2.75rem;
 }
 
 .dark {
@@ -285,6 +292,12 @@
   --neu-radius-sm: 0.75rem;
   --neu-radius-xs: 0.5rem;
   --neu-radius-pill: 62.4375rem;
+
+  /* 单行控件高度刻度（统一所有 input/button/select 等单行控件） */
+  --control-h-xs: 1.75rem;
+  --control-h-sm: 2rem;
+  --control-h-md: 2.5rem;
+  --control-h-lg: 2.75rem;
 }
 
 @theme inline {

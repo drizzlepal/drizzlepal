@@ -183,7 +183,7 @@ export function ColorPicker({
             type="color"
             value={rgbaToHex(currentColor)}
             onChange={handleColorPickerChange}
-            className="w-10 h-10 cursor-pointer rounded border border-input p-1"
+            className="w-(--control-h-md) h-(--control-h-md) cursor-pointer rounded border border-input p-1"
           />
         </div>
 
@@ -220,7 +220,7 @@ export function ColorPicker({
             max={255}
             value={r}
             onChange={handleRChange}
-            className="w-16 h-8 text-center"
+            className="w-16 h-(--control-h-sm) text-center"
           />
         </div>
         <div className="flex items-center gap-1">
@@ -231,7 +231,7 @@ export function ColorPicker({
             max={255}
             value={g}
             onChange={handleGChange}
-            className="w-16 h-8 text-center"
+            className="w-16 h-(--control-h-sm) text-center"
           />
         </div>
         <div className="flex items-center gap-1">
@@ -242,7 +242,7 @@ export function ColorPicker({
             max={255}
             value={b}
             onChange={handleBChange}
-            className="w-16 h-8 text-center"
+            className="w-16 h-(--control-h-sm) text-center"
           />
         </div>
         <div className="flex items-center gap-1">
@@ -254,7 +254,7 @@ export function ColorPicker({
             step={0.1}
             value={a}
             onChange={handleAChange}
-            className="w-16 h-8 text-center"
+            className="w-16 h-(--control-h-sm) text-center"
           />
         </div>
       </div>

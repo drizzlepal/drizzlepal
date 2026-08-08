@@ -27,14 +27,6 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["Badge", "badgeVariants"],
   },
   {
-    slug: "tag-badge",
-    name: "TagBadge",
-    description: "标签徽标，绑定业务 Tag 数据模型，带颜色与状态。",
-    category: "基础",
-    path: "packages/ui/src/components/tag-badge.tsx",
-    componentNames: ["TagBadge"],
-  },
-  {
     slug: "card",
     name: "Card",
     description: "卡片容器，用于组织相关信息，支持头部、内容、底部与操作区。",
@@ -136,7 +128,7 @@ export const docsRegistry: DocEntry[] = [
     name: "FilterChipGroup",
     description: "筛选标签组，支持单选与「全部」回落，常用于表格筛选条件。",
     category: "表单",
-    path: "packages/ui/src/components/filter-chip-group.tsx",
+    path: "packages/business-ui/src/components/filter-chip-group.tsx",
     componentNames: ["FilterChipGroup", "FilterChipOption"],
   },
   {
@@ -144,7 +136,7 @@ export const docsRegistry: DocEntry[] = [
     name: "FilterField",
     description: "筛选条件字段容器，提供标签宽度上下文，供 DataTableFilter 使用。",
     category: "表单",
-    path: "packages/ui/src/components/filter-field.tsx",
+    path: "packages/business-ui/src/components/filter-field.tsx",
     componentNames: ["FilterField", "useDataTableFilterContext"],
   },
   {
@@ -168,7 +160,7 @@ export const docsRegistry: DocEntry[] = [
     name: "Transfer",
     description: "穿梭框，在两个列表间移动选项，支持搜索与全选。",
     category: "表单",
-    path: "packages/ui/src/components/transfer.tsx",
+    path: "packages/business-ui/src/components/transfer.tsx",
     componentNames: ["Transfer"],
   },
   {
@@ -176,7 +168,7 @@ export const docsRegistry: DocEntry[] = [
     name: "TransferSelectModal",
     description: "穿梭框选择弹窗，确认后提交、取消回滚，适合批量选择成员。",
     category: "表单",
-    path: "packages/ui/src/components/transfer-select-modal.tsx",
+    path: "packages/business-ui/src/components/transfer-select-modal.tsx",
     componentNames: ["TransferSelectModal"],
   },
   {
@@ -208,7 +200,7 @@ export const docsRegistry: DocEntry[] = [
     name: "TreeView",
     description: "树形视图，展示层级数据，支持展开折叠与自定义节点。",
     category: "数据展示",
-    path: "packages/ui/src/components/tree-view.tsx",
+    path: "packages/business-ui/src/components/tree-view.tsx",
     componentNames: ["TreeView", "TreeNode"],
   },
   {
@@ -245,7 +237,7 @@ export const docsRegistry: DocEntry[] = [
     name: "DataTable",
     description: "数据表格，自带分页、筛选区、行操作与刷新，面向数据密集型场景。",
     category: "数据展示",
-    path: "packages/ui/src/components/data-table.tsx",
+    path: "packages/business-ui/src/components/data-table.tsx",
     componentNames: ["DataTable"],
   },
   {
@@ -253,7 +245,7 @@ export const docsRegistry: DocEntry[] = [
     name: "DataTableFilter",
     description: "表格筛选区，栅格化排布筛选字段，标签对齐宽度统一。",
     category: "数据展示",
-    path: "packages/ui/src/components/data-table-filter.tsx",
+    path: "packages/business-ui/src/components/data-table-filter.tsx",
     componentNames: ["DataTableFilter", "DataTableFilterRow", "DataTableFilterField"],
   },
   {
@@ -261,7 +253,7 @@ export const docsRegistry: DocEntry[] = [
     name: "DataTree",
     description: "数据树，以表格形式呈现树形数据，支持搜索、多选与展开折叠。",
     category: "数据展示",
-    path: "packages/ui/src/components/data-tree.tsx",
+    path: "packages/business-ui/src/components/data-tree.tsx",
     componentNames: ["DataTree"],
   },
   {
@@ -306,19 +298,11 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["TableRowAction"],
   },
   {
-    slug: "table-tag-column",
-    name: "TableTagColumn",
-    description: "表格标签列，展示多标签并支持超量折叠与悬停查看全部。",
-    category: "数据展示",
-    path: "packages/ui/src/components/table-tag-column.tsx",
-    componentNames: ["TableTagColumn"],
-  },
-  {
     slug: "tool-card-shell",
     name: "ToolCardShell",
     description: "工具卡片外壳，统一工具类功能的 Card 容器样式。",
     category: "数据展示",
-    path: "packages/ui/src/components/tool-card-shell.tsx",
+    path: "packages/business-ui/src/components/tool-card-shell.tsx",
     componentNames: ["ToolCardShell"],
   },
   {
@@ -326,7 +310,7 @@ export const docsRegistry: DocEntry[] = [
     name: "SlideDeck",
     description: "全屏演示幻灯片，基于 reveal.js，支持主题与转场动画。",
     category: "数据展示",
-    path: "packages/ui/src/components/slide-deck.tsx",
+    path: "packages/business-ui/src/components/slide-deck.tsx",
     componentNames: ["SlideDeck", "SlideData", "SlideLayout"],
   },
   {
@@ -468,3 +452,11 @@ export function getDocBySlug(slug: string) {
 export function getDocSlugs() {
   return docsRegistry.map((doc) => doc.slug);
 }
+
+export const uiComponents = docsRegistry.filter((doc) =>
+  doc.path.startsWith("packages/ui/")
+);
+
+export const businessComponents = docsRegistry.filter((doc) =>
+  doc.path.startsWith("packages/business-ui/")
+);

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { cn } from "@workspace/ui/lib/utils";
 import { Button } from "@workspace/ui/components/button";
@@ -8,15 +8,21 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@workspace/ui/components/popover";
-import { TreeView, type TreeNode, type TreeViewProps } from "@workspace/ui/components/tree-view";
+import {
+  Tree,
+  type TreeRenderContext,
+  type TreeNode as TreeTreeNode,
+} from "@workspace/ui/components/Tree";
 
-/**
- * TreeSelect component props
- */
-export interface TreeSelectProps extends Omit<
-  TreeViewProps,
-  "onSelectionChange" | "selectedIds"
-> {
+export interface TreeNode {
+  id: string;
+  label?: string;
+  children?: TreeNode[];
+}
+
+export interface TreeSelectProps {
+  /** Tree data */
+  data: TreeNode[];
   /** Selected node ID (controlled) */
   value?: string;
   /** Callback when value changes */
@@ -27,22 +33,17 @@ export interface TreeSelectProps extends Omit<
   disabled?: boolean;
   /** Class name for the trigger button */
   triggerClassName?: string;
+  /** Class name applied to each tree node row */
+  nodeClassName?: string;
+  /** Class name for the tree container */
+  className?: string;
+  /** Custom node renderer */
+  renderNode?: (node: TreeNode, level: number, state: { collapsed: boolean; selected: boolean }) => React.ReactNode;
 }
 
 /**
- * TreeSelect - A dropdown component with tree view selection
- *
- * @example
- * ```tsx
- * const [value, setValue] = useState<string>()
- *
- * <TreeSelect
- *   data={treeData}
- *   value={value}
- *   onValueChange={setValue}
- *   placeholder="Select an item"
- * />
- * ```
+ * TreeSelect - A dropdown component with tree view selection, built on the
+ * generic `Tree` primitive.
  */
 export function TreeSelect({
   data,
@@ -52,9 +53,20 @@ export function TreeSelect({
   disabled = false,
   triggerClassName,
   nodeClassName,
-  ...props
+  className,
+  renderNode,
 }: TreeSelectProps) {
   const [open, setOpen] = React.useState(false);
+
+  const treeData = React.useMemo<TreeTreeNode<TreeNode>[]>(() => {
+    const convert = (nodes: TreeNode[]): TreeTreeNode<TreeNode>[] =>
+      nodes.map((node) => ({
+        key: node.id,
+        data: node,
+        children: node.children?.length ? convert(node.children) : undefined,
+      }));
+    return convert(data);
+  }, [data]);
 
   // Find selected node for display
   const selectedNode = React.useMemo(() => {
@@ -71,11 +83,44 @@ export function TreeSelect({
     return value ? findNode(data, value) : null;
   }, [data, value]);
 
-  const handleSelectionChange = (ids: string[]) => {
-    const newValue = ids[0];
-    onValueChange?.(newValue || undefined);
-    setOpen(false);
-  };
+  const handleSelect = React.useCallback(
+    (node: TreeTreeNode<TreeNode>) => {
+      onValueChange?.(node.data!.id);
+      setOpen(false);
+    },
+    [onValueChange],
+  );
+
+  const renderTreeNode = React.useCallback(
+    (ctx: TreeRenderContext<TreeNode>) => {
+      const node = ctx.node.data!;
+      if (renderNode) {
+        return renderNode(node, ctx.level, { collapsed: !ctx.isExpanded, selected: ctx.isSelected });
+      }
+      const hasChildren = !!node.children?.length;
+      return (
+        <div
+          className={cn(
+            "flex items-center gap-1 cursor-pointer py-1 px-2 text-sm rounded-sm transition-colors",
+            ctx.isSelected && "bg-accent text-accent-foreground",
+            nodeClassName,
+          )}
+        >
+          {hasChildren && (
+            <ChevronRight
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform",
+                ctx.isExpanded && "rotate-90",
+              )}
+            />
+          )}
+          {!hasChildren && <span className="inline-block w-4" />}
+          <span className="truncate">{node.label || node.id}</span>
+        </div>
+      );
+    },
+    [renderNode, nodeClassName],
+  );
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -88,9 +133,7 @@ export function TreeSelect({
           data-testid="tree-select-trigger"
           className={cn("w-full justify-between font-normal", triggerClassName)}
         >
-          <span
-            className={cn("truncate", !selectedNode && "text-muted-foreground")}
-          >
+          <span className={cn("truncate", !selectedNode && "text-muted-foreground")}>
             {selectedNode?.label || placeholder}
           </span>
           <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -103,16 +146,16 @@ export function TreeSelect({
         data-testid="tree-select-popover"
       >
         <div className="max-h-75 overflow-auto rounded-md border">
-          <TreeView
-            data={data}
-            selectedIds={value ? [value] : []}
-            onSelectionChange={handleSelectionChange}
-            nodeClassName={nodeClassName}
-            {...props}
+          <Tree
+            data={treeData}
+            selectedKey={value}
+            onSelect={handleSelect}
+            renderNode={renderTreeNode}
+            className={className}
+            indent={16}
           />
         </div>
       </PopoverContent>
     </Popover>
   );
 }
-

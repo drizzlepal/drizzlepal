@@ -13,7 +13,7 @@ interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   const iconRef = React.useRef<HTMLSpanElement>(null);
 
@@ -24,14 +24,14 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
   React.useEffect(() => {
     if (!mounted) return;
     const animation = animateIfAllowed(iconRef.current, {
-      rotate: [0, theme === "dark" ? 180 : -180, 0],
+      rotate: [0, resolvedTheme === "dark" ? 180 : -180, 0],
       scale: [1, 0.82, 1.12, 1],
       duration: 520,
       ease: "out(4)",
     });
 
     return () => stopAnimation(animation);
-  }, [mounted, theme]);
+  }, [mounted, resolvedTheme]);
 
   const cycleTheme = () => {
     const idx = themes.indexOf(theme as typeof themes[number]);
@@ -53,12 +53,18 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
     );
   }
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
+  const isSystem = theme === "system";
 
   return (
     <button className={cnThemeButton(className)} onClick={cycleTheme} type="button" title="Toggle theme">
       <span ref={iconRef} className={iconClassName}>
-        {isDark ? (
+        {isSystem ? (
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+            <rect x="1.5" y="2.5" width="17" height="12" rx="2"/>
+            <path d="M7.5 17.5h5M10 14.5v3"/>
+          </svg>
+        ) : isDark ? (
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
             <path d="M17.39 15.14A7.33 7.33 0 0 1 11.75 1.02 7.33 7.33 0 1 0 17.39 15.14z"/>
           </svg>
@@ -75,7 +81,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
 
 function cnThemeButton(className?: string) {
   return [
-    "inline-flex size-10 items-center justify-center rounded-full border border-white/70 bg-white/68 text-foreground shadow-[0_0.75rem_1.75rem_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-[background,border-color,box-shadow,color,transform] duration-150 hover:-translate-y-[0.0625rem] hover:bg-white/86 hover:shadow-[0_1rem_2.125rem_rgba(15,23,42,0.1)] active:translate-y-0 active:scale-[0.97] dark:border-white/10 dark:bg-white/6 dark:shadow-[0_1rem_2.125rem_rgba(0,0,0,0.34)] dark:hover:bg-white/10",
+    "inline-flex size-(--control-h-md) items-center justify-center rounded-full border border-white/70 bg-white/68 text-foreground shadow-[0_0.75rem_1.75rem_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-[background,border-color,box-shadow,color,transform] duration-150 hover:-translate-y-[0.0625rem] hover:bg-white/86 hover:shadow-[0_1rem_2.125rem_rgba(15,23,42,0.1)] active:translate-y-0 active:scale-[0.97] dark:border-white/10 dark:bg-white/6 dark:shadow-[0_1rem_2.125rem_rgba(0,0,0,0.34)] dark:hover:bg-white/10",
     className,
   ].filter(Boolean).join(" ")
 }

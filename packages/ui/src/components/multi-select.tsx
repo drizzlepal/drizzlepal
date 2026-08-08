@@ -76,7 +76,7 @@ export function MultiSelect({
           flexWrap: "wrap",
           gap: 4,
           padding: "0.375rem 0.5rem",
-          minHeight: 32,
+          minHeight: "var(--control-h-sm)",
           border: "0.0625rem solid var(--border)",
           borderRadius: "var(--radius-sm)",
           cursor: disabled ? "not-allowed" : "text",

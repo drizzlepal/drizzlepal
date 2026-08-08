@@ -3,10 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@workspace/ui/lib/utils";
-import { docCategories, docsRegistry } from "@/lib/registry";
+import {
+  businessComponents,
+  docCategories,
+  docsRegistry,
+  getDocBySlug,
+  uiComponents,
+  type DocEntry,
+} from "@/lib/registry";
 
 export function DocsSidebar() {
   const pathname = usePathname();
+
+  const currentDoc = pathname === "/" ? undefined : getDocBySlug(pathname.slice(1));
+  const visibleDocs: DocEntry[] =
+    pathname === "/business-components" ||
+    (currentDoc && currentDoc.path.startsWith("packages/business-ui/"))
+      ? businessComponents
+      : pathname === "/ui-components" ||
+          (currentDoc && currentDoc.path.startsWith("packages/ui/"))
+        ? uiComponents
+        : docsRegistry;
 
   return (
     <aside className="flex h-full w-60 flex-col border-r border-border bg-background">
@@ -25,7 +42,7 @@ export function DocsSidebar() {
           </Link>
 
           {docCategories.map((category) => {
-            const docs = docsRegistry.filter((doc) => doc.category === category);
+            const docs = visibleDocs.filter((doc) => doc.category === category);
             if (docs.length === 0) return null;
             return (
               <div key={category}>

@@ -5,7 +5,7 @@ import { Slot } from "radix-ui"
 import { cn } from "@workspace/ui/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex h-6 w-fit shrink-0 items-center justify-center overflow-hidden rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold tracking-[0.01em] whitespace-nowrap transition-[background,color,border-color,box-shadow] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&>svg]:size-3! [&>svg]:pointer-events-none focus-visible:border-ring/40 focus-visible:ring-4 focus-visible:ring-ring/30 aria-invalid:border-destructive/40 group/badge",
+  "inline-flex h-(--control-h-xs) w-fit shrink-0 items-center justify-center overflow-hidden rounded-full border px-2.5 text-[0.6875rem] font-semibold tracking-[0.01em] whitespace-nowrap transition-[background,color,border-color,box-shadow] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&>svg]:size-3! [&>svg]:pointer-events-none focus-visible:border-ring/40 focus-visible:ring-4 focus-visible:ring-ring/30 aria-invalid:border-destructive/40 group/badge",
   {
     variants: {
       variant: {
