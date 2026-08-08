@@ -72,4 +72,6 @@ export interface LoginParams {
 export interface AuthUser {
   userId: string;
   username: string;
+  roleIds?: string[];
+  permissionIds?: string[];
 }

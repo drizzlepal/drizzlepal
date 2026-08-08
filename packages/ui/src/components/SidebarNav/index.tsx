@@ -514,7 +514,7 @@ export function SidebarNav({
             type="button"
             aria-label="调整侧边栏宽度"
             onMouseDown={handleResizeStart}
-            className="absolute inset-y-0 right-0 w-[0.3rem] cursor-col-resize py-[0.2rem] before:absolute before:inset-x-0 before:inset-y-[0.2rem] before:rounded-full before:border before:border-border/80 before:bg-border/15 hover:before:bg-border/25"
+            className="absolute inset-y-0 right-0 w-[0.3rem] cursor-col-resize before:absolute before:inset-x-0 before:inset-y-[0.2rem] before:rounded-full before:border before:border-border/80 before:bg-border/15 hover:before:bg-border/25"
           />
         )}
       </div>

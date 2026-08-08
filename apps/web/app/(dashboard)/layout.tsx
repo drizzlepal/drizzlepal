@@ -29,31 +29,16 @@ import {
 import { NavBar } from "@workspace/ui/components/navbar";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
-import { useAuth } from "@/components/auth-context";
+import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 
 const NAV_ITEMS: NavItem[] = [
-  { key: "users", label: "用户管理", icon: Users, href: "/" },
-  { key: "roles", label: "角色管理", icon: Shield, href: "/roles" },
-  { key: "permissions", label: "权限管理", icon: KeyRound, href: "/permissions" },
-  { key: "resources", label: "资源管理", icon: Boxes, href: "/resources" },
+  { key: "users", label: "用户管理", icon: Users, href: "/auth" },
+  { key: "roles", label: "角色管理", icon: Shield, href: "/auth/roles" },
+  { key: "permissions", label: "权限管理", icon: KeyRound, href: "/auth/permissions" },
+  { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
 ];
 
-const TOP_NAV_ITEMS = [
-  { id: "identity", label: "账号与角色" },
-  { id: "governance", label: "权限与资源" },
-];
-
-function getTopNavActiveId(pathname: string) {
-  if (pathname === "/permissions" || pathname === "/resources") {
-    return "governance";
-  }
-
-  return "identity";
-}
-
-function getPrimaryRoute(topNavId: string) {
-  return topNavId === "governance" ? "/permissions" : "/";
-}
+const TOP_NAV_ITEMS = [{ id: "auth", label: "认证中心" }];
 
 export default function DashboardLayout({
   children,
@@ -63,25 +48,26 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const { user, token, hydrated, logout } = useAuth();
+  const canAccessAuth = hasAuthCenterAccess(user);
 
   const handleLogout = React.useCallback(async () => {
     await logout();
-    router.replace("/login");
+    router.replace("/");
   }, [logout, router]);
 
   React.useEffect(() => {
-    if (hydrated && !token) {
-      router.replace("/login");
+    if (hydrated && (!token || !canAccessAuth)) {
+      router.replace("/");
     }
-  }, [hydrated, token, router]);
+  }, [canAccessAuth, hydrated, token, router]);
 
-  if (!hydrated || !token) {
+  if (!hydrated || !token || !canAccessAuth) {
     return null;
   }
 
   const selectedKey =
     NAV_ITEMS.find((item) => item.href === pathname)?.key ?? "users";
-  const activeTopNavId = getTopNavActiveId(pathname);
+  const activeTopNavId = "auth";
 
   return (
     <PageLayout className="h-screen">
@@ -89,7 +75,7 @@ export default function DashboardLayout({
         <NavBar
           items={TOP_NAV_ITEMS}
           activeId={activeTopNavId}
-          onNavigate={(id) => router.push(getPrimaryRoute(id))}
+          onNavigate={() => router.push("/auth")}
           brand={
             <div className="flex min-w-0 items-center gap-3">
               <LayoutGrid className="size-5 shrink-0" />
@@ -107,7 +93,6 @@ export default function DashboardLayout({
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline">
                     <Settings2 className="size-4" />
-                    系统功能
                     <ChevronDown className="size-4 text-muted-foreground" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -116,27 +101,10 @@ export default function DashboardLayout({
                     <div className="flex flex-col gap-1">
                       <span className="text-sm font-medium">{user?.username ?? "当前用户"}</span>
                       <span className="text-xs font-normal text-muted-foreground">
-                        管理端系统快捷操作
+                        系统级操作
                       </span>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => router.push("/")}>
-                    <Users className="size-4" />
-                    用户管理
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push("/roles")}>
-                    <Shield className="size-4" />
-                    角色管理
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push("/permissions")}>
-                    <KeyRound className="size-4" />
-                    权限管理
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push("/resources")}>
-                    <Boxes className="size-4" />
-                    资源管理
-                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
                     <LogOut className="size-4" />

@@ -72,7 +72,7 @@ export function Pagination({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-4 rounded-(--neu-radius) border border-white/70 bg-white/62 px-3 py-2 shadow-[0_14px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_16px_36px_rgba(0,0,0,0.3)]",
+        "flex flex-wrap items-center gap-4 rounded-md border border-white/70 bg-white/62 px-3 py-2 shadow-[0_14px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_16px_36px_rgba(0,0,0,0.3)]",
         className,
       )}
       {...props}

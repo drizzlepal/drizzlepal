@@ -1,13 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { ThemeProvider as NextThemesProvider } from "next-themes"
+import { ThemeProvider } from "@workspace/ui/components/theme-provider"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
 interface ProvidersProps {
   children: React.ReactNode;
   enableTooltip?: boolean;
-  themeProps?: Partial<React.ComponentProps<typeof NextThemesProvider>>;
+  themeProps?: Partial<React.ComponentProps<typeof ThemeProvider>>;
 }
 
 export function Providers({
@@ -16,8 +16,7 @@ export function Providers({
   themeProps,
 }: ProvidersProps) {
   const content = (
-    <NextThemesProvider
-      attribute="class"
+    <ThemeProvider
       defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
@@ -25,7 +24,7 @@ export function Providers({
       {...themeProps}
     >
       {children}
-    </NextThemesProvider>
+    </ThemeProvider>
   );
 
   if (enableTooltip) {

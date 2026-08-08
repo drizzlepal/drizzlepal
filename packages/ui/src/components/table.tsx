@@ -6,7 +6,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto rounded-(--neu-radius) border border-white/70 bg-white/62 p-1 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_1.375rem_3rem_rgba(0,0,0,0.32)]">
+    <div data-slot="table-container" className="relative w-full overflow-x-auto rounded-md border border-white/70 bg-white/62 p-1 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_1.375rem_3rem_rgba(0,0,0,0.32)]">
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}

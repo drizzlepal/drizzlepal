@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { AuthUser } from "@/lib/models";
+import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
 import {
   clearStoredAuth,
   getStoredAccessToken,
@@ -24,6 +25,51 @@ interface AuthContextValue {
 
 const AuthContext = React.createContext<AuthContextValue | undefined>(undefined);
 
+function persistUser(user: AuthUser | null) {
+  if (typeof window === "undefined") return;
+  if (!user) {
+    sessionStorage.removeItem(AUTH_USER_KEY);
+    return;
+  }
+  sessionStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+}
+
+async function hydrateUserAccess(user: AuthUser): Promise<AuthUser> {
+  try {
+    const [usersPage, roles] = await Promise.all([
+      fetchUsers({ page: 1, size: 100, keyword: user.username }),
+      fetchAllRoles(),
+    ]);
+
+    const matchedUser =
+      usersPage.records.find((item) => item.id === user.userId) ??
+      usersPage.records.find((item) => item.username === user.username);
+
+    if (!matchedUser) return user;
+
+    const permissionIds = Array.from(
+      new Set(
+        (matchedUser.roleIds ?? []).flatMap(
+          (roleId) => roles.find((role) => role.id === roleId)?.permissionIds ?? [],
+        ),
+      ),
+    );
+
+    return {
+      ...user,
+      roleIds: matchedUser.roleIds ?? [],
+      permissionIds,
+    };
+  } catch {
+    return user;
+  }
+}
+
+export function hasAuthCenterAccess(user: AuthUser | null) {
+  if (!user) return false;
+  return Boolean((user.permissionIds?.length ?? 0) > 0 || (user.roleIds?.length ?? 0) > 0);
+}
+
 function readStoredUser(): AuthUser | null {
   if (typeof window === "undefined") return null;
   try {
@@ -43,8 +89,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     const storedToken = getStoredAccessToken();
     if (storedToken) {
+      const storedUser = readStoredUser();
+
       setToken(storedToken);
-      setUser(readStoredUser());
+      setUser(storedUser);
+
+      if (storedUser && !storedUser.roleIds && !storedUser.permissionIds) {
+        hydrateUserAccess(storedUser).then((nextUser) => {
+          setUser(nextUser);
+          persistUser(nextUser);
+        });
+      }
     }
     setHydrated(true);
   }, []);
@@ -52,8 +107,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(async (username: string, password: string) => {
     const authToken = await apiLogin({ username, password });
     storeTokens(authToken);
-    const nextUser: AuthUser = { userId: authToken.userId, username };
-    sessionStorage.setItem(AUTH_USER_KEY, JSON.stringify(nextUser));
+    const baseUser: AuthUser = { userId: authToken.userId, username };
+    const nextUser = await hydrateUserAccess(baseUser);
+
+    persistUser(nextUser);
     setUser(nextUser);
     setToken(authToken.accessToken);
     return nextUser;

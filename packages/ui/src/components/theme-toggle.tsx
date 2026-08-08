@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useTheme } from "next-themes";
 import { Button } from "@workspace/ui/components/button";
 import { animateIfAllowed, stopAnimation } from "@workspace/ui/lib/motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { useTheme } from "@workspace/ui/components/theme-provider";
 
 const themes = ["light", "dark", "system"] as const;
 
