@@ -18,6 +18,14 @@ import { cn } from "@workspace/ui/lib/utils"
 import styles from "./styles.module.css"
 import type { NavItem, SidebarNavProps } from "./types"
 
+function getRootFontSize() {
+  if (typeof window === "undefined") return 16
+
+  const rootFontSize = Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize)
+
+  return Number.isFinite(rootFontSize) && rootFontSize > 0 ? rootFontSize : 16
+}
+
 function toTreeData(items: NavItem[]): TreeNode<NavItem>[] {
   return items.map((item) => ({
     key: item.key,
@@ -127,7 +135,7 @@ function CascadeFlyout({
             return (
               <div
                 className={cn(
-                  "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
+                  "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 px-3 rounded-md py-2 text-sm transition-colors",
                   isSelected
                     ? "bg-accent text-accent-foreground"
                     : isActiveBranch || isAncestor
@@ -190,14 +198,22 @@ export function SidebarNav({
   header,
   footer,
   children,
-  expandedWidth = 220,
-  collapsedWidth = 64,
+  defaultWidth = 13.75,
+  collapsedWidth = 4,
+  maxWidth,
   className,
 }: SidebarNavProps) {
   const isCollapsedControlled = collapsed !== undefined
   const [internalCollapsed, setInternalCollapsed] = React.useState(defaultCollapsed)
   const [openPath, setOpenPath] = React.useState<string[]>([])
+  const [selfWidth, setSelfWidth] = React.useState(() => {
+    const initialWidth = defaultWidth
+    const minWidth = initialWidth * 0.6
+
+    return maxWidth ? Math.min(maxWidth, Math.max(minWidth, initialWidth)) : Math.max(minWidth, initialWidth)
+  })
   const closeTimerRef = React.useRef<number | null>(null)
+  const resizingRef = React.useRef(false)
   const [activeRootAnchor, setActiveRootAnchor] = React.useState<HTMLElement | null>(null)
   const [activeRootItem, setActiveRootItem] = React.useState<NavItem | null>(null)
 
@@ -242,35 +258,84 @@ export function SidebarNav({
     return () => clearCloseTimer()
   }, [clearCloseTimer])
 
+  const minWidth = React.useMemo(() => defaultWidth * 0.6, [defaultWidth])
+
+  React.useEffect(() => {
+    if (!isCollapsed) {
+      const nextWidth = defaultWidth
+
+      setSelfWidth(maxWidth ? Math.min(maxWidth, Math.max(minWidth, nextWidth)) : Math.max(minWidth, nextWidth))
+    }
+  }, [defaultWidth, isCollapsed, maxWidth, minWidth])
+
   const sidebarStyle = React.useMemo<React.CSSProperties>(() => {
     if (isCollapsed) {
       return {
-        width: collapsedWidth,
-        minWidth: collapsedWidth,
-        maxWidth: collapsedWidth,
+        width: `${collapsedWidth}rem`,
+        minWidth: `${collapsedWidth}rem`,
+        maxWidth: `${collapsedWidth}rem`,
       }
     }
 
     return {
-      width: "100%",
-      minWidth: expandedWidth,
+      width: `${selfWidth}rem`,
+      minWidth: `${minWidth}rem`,
+      maxWidth: maxWidth ? `${maxWidth}rem` : undefined,
     }
-  }, [collapsedWidth, expandedWidth, isCollapsed])
+  }, [collapsedWidth, isCollapsed, maxWidth, minWidth, selfWidth])
 
   const asideStyle = React.useMemo<React.CSSProperties>(
     () => ({
-      width: isCollapsed ? collapsedWidth : expandedWidth,
-      minWidth: isCollapsed ? collapsedWidth : expandedWidth,
-      maxWidth: isCollapsed ? collapsedWidth : expandedWidth,
+      width: `${isCollapsed ? collapsedWidth : selfWidth}rem`,
+      minWidth: `${isCollapsed ? collapsedWidth : selfWidth}rem`,
+      maxWidth: `${isCollapsed ? collapsedWidth : selfWidth}rem`,
     }),
-    [collapsedWidth, expandedWidth, isCollapsed],
+    [collapsedWidth, isCollapsed, selfWidth],
+  )
+
+  const handleResizeStart = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault()
+
+      resizingRef.current = true
+      const startX = event.clientX
+      const startWidth = isCollapsed ? defaultWidth : selfWidth
+      const rootFontSize = getRootFontSize()
+
+      document.body.style.cursor = "col-resize"
+      document.body.style.userSelect = "none"
+
+      const handleMouseMove = (moveEvent: MouseEvent) => {
+        if (!resizingRef.current) return
+
+        const rawWidth = startWidth + (moveEvent.clientX - startX) / rootFontSize
+        const clampedWidth = maxWidth
+          ? Math.min(maxWidth, Math.max(minWidth, rawWidth))
+          : Math.max(minWidth, rawWidth)
+
+        setSelfWidth(clampedWidth)
+        setCollapsedState(clampedWidth <= minWidth)
+      }
+
+      const handleMouseUp = () => {
+        resizingRef.current = false
+        document.body.style.cursor = ""
+        document.body.style.userSelect = ""
+        document.removeEventListener("mousemove", handleMouseMove)
+        document.removeEventListener("mouseup", handleMouseUp)
+      }
+
+      document.addEventListener("mousemove", handleMouseMove)
+      document.addEventListener("mouseup", handleMouseUp)
+    },
+    [defaultWidth, isCollapsed, maxWidth, minWidth, selfWidth, setCollapsedState],
   )
 
   const renderSidebar = (fullLayout: boolean) => (
     <div className={cn(styles.root, className)} style={sidebarStyle}>
       {fullLayout && brand && (
         <div className={cn(styles.header, isCollapsed && "justify-center")}>
-          <div className={cn("min-w-0 truncate", !isCollapsed && "flex-1")}>
+          <div className={cn("min-w-0 truncate", !isCollapsed && "flex-1", !isCollapsed && "px-4")}>
             {typeof brand === "function" ? brand(isCollapsed) : brand}
           </div>
         </div>
@@ -299,7 +364,7 @@ export function SidebarNav({
               const itemEl = (
                 <div
                   className={cn(
-                    "mx-auto flex min-h-(--control-h-md) w-(--control-h-md) cursor-pointer items-center justify-center rounded-xl transition-colors",
+                    "mx-auto flex min-h-(--control-h-md) w-(--control-h-md) cursor-pointer items-center justify-center rounded-md transition-colors",
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isAncestor
@@ -359,12 +424,12 @@ export function SidebarNav({
               return (
                 <div
                   className={cn(
-                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors",
+                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 py-2 text-sm transition-colors",
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isAncestor
                         ? "bg-accent/60 text-foreground"
-                        : "hover:bg-accent/50",
+                        : "hover:bg-accent/50", !isCollapsed && "px-4"
                   )}
                 >
                   <Icon size={18} />
@@ -372,7 +437,7 @@ export function SidebarNav({
                   {!isLeaf && (
                     <button
                       type="button"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
+                      className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:bg-accent"
                       onClick={(event) => {
                         event.stopPropagation()
                         toggleExpand()
@@ -425,8 +490,16 @@ export function SidebarNav({
 
   return (
     <div className="flex h-full min-h-0 w-full overflow-hidden bg-(--bg)">
-      <div className="shrink-0 border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
+      <div className="relative shrink-0 border-r border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
         {renderSidebar(true)}
+        {!isCollapsed && (
+          <button
+            type="button"
+            aria-label="调整侧边栏宽度"
+            onMouseDown={handleResizeStart}
+            className="absolute top-0 right-0 h-full w-2 cursor-col-resize border-l border-transparent bg-transparent hover:border-border/80 hover:bg-border/15"
+          />
+        )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         {header && (

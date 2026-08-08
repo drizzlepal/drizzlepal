@@ -4,7 +4,9 @@ import { CodeBlock } from "@/components/code-block";
 
 ## 基础用法
 
-`SidebarNav` 是基于通用 `Tree` 组合出来的导航栏。传入 `children` 后即渲染完整后台布局：左侧导航随收起状态自动切换宽度（`expandedWidth` / `collapsedWidth`），右侧内容区自动伸展，可直接作为页面根布局使用。
+`SidebarNav` 是基于通用 `Tree` 组合出来的导航栏。传入 `children` 后即渲染完整后台布局：左侧导航随收起状态自动切换宽度（`defaultWidth` / `collapsedWidth`），右侧内容区自动伸展，可直接作为页面根布局使用。
+
+拖拽调宽时使用的 `minWidth` 阈值由组件内部自动计算，规则是 `defaultWidth * 3 / 5`，不对外暴露单独配置。
 
 <Playground
   noInline
@@ -131,6 +133,61 @@ render(<Demo />)`}
 render(<Demo />)`}
 />
 
+## 拖拽宽度
+
+完整布局模式下，侧边栏右侧会出现一个可拖拽控件。`defaultWidth` 用于初始化宽度和折叠后再次展开时恢复的宽度；拖拽到内部阈值（`defaultWidth * 3 / 5`）及以下时会自动折叠。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [selectedKey, setSelectedKey] = React.useState("users");
+
+  const items = [
+    { key: "users", label: "用户管理", icon: Users },
+    { key: "roles", label: "角色管理", icon: Shield },
+    { key: "permissions", label: "权限管理", icon: Key },
+    { key: "resources", label: "资源管理", icon: Folder },
+  ];
+
+  return (
+    <div className="h-[32rem] overflow-hidden rounded-2xl border bg-background">
+      <SidebarNav
+        items={items}
+        selectedKey={selectedKey}
+        onSelect={(item) => setSelectedKey(item.key)}
+        defaultWidth={16}
+        collapsedWidth={4}
+        brand={(collapsed) =>
+          collapsed ? (
+            <Shield className="size-4 shrink-0 text-primary" />
+          ) : (
+            <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+              <Shield className="size-4 shrink-0 text-primary" />
+              <span className="truncate">权限后台</span>
+            </div>
+          )
+        }
+        header={
+          <div className="flex items-center justify-between gap-4">
+            <div className="text-sm font-medium">内容区头部</div>
+            <div className="text-sm text-muted-foreground">拖拽左侧边缘可调整宽度</div>
+          </div>
+        }
+        footer={<div className="text-sm text-muted-foreground">内容区尾部操作区</div>}
+      >
+        <main className="min-h-0 flex-1 overflow-auto">
+          <div className="rounded-2xl border p-8 text-sm text-muted-foreground">
+            当前选中：{selectedKey}
+          </div>
+        </main>
+      </SidebarNav>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
 ## 属性
 
 <PropTable
@@ -141,9 +198,10 @@ render(<Demo />)`}
     { name: "onCollapsedChange", type: "(collapsed: boolean) => void", default: "-", description: "收起状态变化回调" },
     { name: "selectedKey", type: "string", default: "-", description: "当前选中的导航项 key" },
     { name: "onSelect", type: "(item: NavItem) => void", default: "-", description: "点击叶子菜单或导航项回调" },
-    { name: "expandedWidth", type: "number", default: "220", description: "展开态宽度" },
-    { name: "collapsedWidth", type: "number", default: "64", description: "收起态宽度" },
-    { name: "className", type: "string", default: "-", description: "侧栏根容器附加类名" },
+     { name: "defaultWidth", type: "number", default: "13.75", description: "默认展开宽度，单位 rem；也是初始化宽度和折叠后再次展开时使用的宽度" },
+     { name: "collapsedWidth", type: "number", default: "4", description: "收起态宽度，单位 rem" },
+     { name: "maxWidth", type: "number", default: "-", description: "展开态最大宽度，单位 rem；不传则不限制" },
+     { name: "className", type: "string", default: "-", description: "侧栏根容器附加类名" },
     { name: "brand", type: "React.ReactNode", default: "-", description: "侧栏头部品牌区，仅完整布局（传入 children）时渲染" },
      { name: "header", type: "React.ReactNode", default: "-", description: "内容区头部，仅完整布局（传入 children）时渲染，收起/展开切换按钮自动追加在头部右侧" },
      { name: "footer", type: "React.ReactNode", default: "-", description: "内容区尾部，仅完整布局（传入 children）时渲染，位于主内容区下方" },

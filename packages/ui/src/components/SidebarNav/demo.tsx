@@ -66,7 +66,7 @@ export function SidebarNavDemo() {
           onCollapsedChange={setCollapsed}
           selectedKey={selectedKey}
           onSelect={(item) => setSelectedKey(item.key)}
-          expandedWidth={220}
+          defaultWidth={13.75}
           collapsedWidth={64}
           className="rounded-2xl border bg-background"
         />
