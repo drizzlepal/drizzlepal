@@ -20,9 +20,9 @@ const buttonVariants = cva(
           "border-transparent bg-[linear-gradient(180deg,rgba(255,69,58,0.96),rgba(224,53,44,0.96))] text-white shadow-[0_0.625rem_1.5rem_rgba(255,69,58,0.22)] hover:shadow-[0_1rem_2rem_rgba(255,69,58,0.28)]",
         link: "text-primary underline-offset-4 hover:underline",
         neumorphic:
-          "border-[var(--neu-border)] bg-[var(--neu-white)] text-[var(--text)] shadow-[var(--shadow-drop),var(--shadow-inner)] backdrop-blur-xl hover:shadow-[var(--shadow-raise)] active:shadow-[var(--shadow-press)]",
+          "border-(--neu-border) bg-(--neu-white) text-(--text) shadow-(--shadow-drop,--shadow-inner) backdrop-blur-xl hover:shadow-(--shadow-raise) active:shadow-(--shadow-press)",
         "neumorphic-primary":
-          "border-transparent bg-[linear-gradient(180deg,rgba(0,113,227,0.16),rgba(0,113,227,0.06))] text-[var(--text)] shadow-[var(--shadow-drop),var(--shadow-inner)] backdrop-blur-xl hover:shadow-[var(--shadow-raise)] active:shadow-[var(--shadow-press)]",
+          "border-transparent bg-[linear-gradient(180deg,rgba(0,113,227,0.16),rgba(0,113,227,0.06))] text-(--text) shadow-(--shadow-drop,--shadow-inner) backdrop-blur-xl hover:shadow-(--shadow-raise) active:shadow-(--shadow-press)",
       },
       size: {
         default:

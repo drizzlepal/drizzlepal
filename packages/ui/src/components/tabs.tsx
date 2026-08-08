@@ -25,7 +25,7 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-horizontal/tabs:min-h-(--control-h-md) rounded-full border border-white/60 bg-white/56 p-1 shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.82),0_0.625rem_1.5rem_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.05),0_0.875rem_1.875rem_rgba(0,0,0,0.24)] data-[variant=line]:rounded-[var(--neu-radius-lg)]",
+  "group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-horizontal/tabs:min-h-(--control-h-md) rounded-full border border-white/60 bg-white/56 p-1 shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.82),0_0.625rem_1.5rem_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.05),0_0.875rem_1.875rem_rgba(0,0,0,0.24)] data-[variant=line]:rounded-(--neu-radius-lg)",
   {
     variants: {
       variant: {

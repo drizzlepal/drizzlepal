@@ -19,7 +19,7 @@ const mobileNavbarVariants = cva(
     variants: {
       variant: {
         default: "",
-        floating: "m-3 rounded-[var(--neu-radius)] border border-white/70 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.12)] dark:border-white/10 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
+        floating: "m-3 rounded-(--neu-radius) border border-white/70 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.12)] dark:border-white/10 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
       },
     },
     defaultVariants: { variant: "default" },

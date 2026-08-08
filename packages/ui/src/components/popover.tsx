@@ -30,7 +30,7 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-3 rounded-[var(--neu-radius)] border border-white/70 bg-popover p-3 text-sm text-popover-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16)] backdrop-blur-2xl outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 dark:border-white/10 dark:shadow-[0_28px_72px_rgba(0,0,0,0.45)]",
+          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-3 rounded-(--neu-radius) border border-white/70 bg-popover p-3 text-sm text-popover-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16)] backdrop-blur-2xl outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 dark:border-white/10 dark:shadow-[0_28px_72px_rgba(0,0,0,0.45)]",
           className
         )}
         {...props}

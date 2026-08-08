@@ -208,7 +208,7 @@ export function DateTimePicker({
                   tabIndex={-1}
                   onClick={() => handleDayClick(day)}
                   className={cn(
-                    "relative flex aspect-square w-full select-none items-center justify-center rounded-[var(--neu-radius-md)] text-base font-medium transition-colors",
+                    "relative flex aspect-square w-full select-none items-center justify-center rounded-(--neu-radius-md) text-base font-medium transition-colors",
                     !inMonth && "text-muted-foreground/40",
                     inMonth && !selected && "hover:bg-muted/70",
                     selected &&
