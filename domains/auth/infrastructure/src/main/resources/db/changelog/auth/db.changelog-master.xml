@@ -12,5 +12,6 @@
     <include file="db/changelog/auth/changes/0006-auth-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0007-auth-organization.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0008-auth-unique-constraints.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0009-auth-super-admin-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

@@ -33,6 +33,10 @@ import com.drizzlepal.commons.test.TestIo;
 
 class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
+    private static final String SEEDED_ADMIN_ID = "super.admin.user";
+
+    private static final String SEEDED_PERMISSION_ID = "super.admin.permission";
+
     @Autowired
     private AuthQueryRepositoryImpl authQueryRepository;
 
@@ -155,6 +159,35 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.input("userId", "rbac-user-1");
         TestIo.output("isEmpty", resourceIds.isEmpty());
         assertTrue(resourceIds.isEmpty());
+    }
+
+    @Test
+    void findPermissionIdsByUserId_shouldReturnSeededSuperAdminPermission() {
+        Set<PermissionId> permissionIds = authQueryRepository.findPermissionIdsByUserId(new UserId(SEEDED_ADMIN_ID));
+
+        TestIo.input("userId", SEEDED_ADMIN_ID);
+        TestIo.output("permissionCount", permissionIds.size());
+        TestIo.output("hasSeededPermission", permissionIds.contains(new PermissionId(SEEDED_PERMISSION_ID)));
+        assertTrue(permissionIds.contains(new PermissionId(SEEDED_PERMISSION_ID)));
+    }
+
+    @Test
+    void findResourceIdsByUserId_shouldReturnSeededAdminResources() {
+        Set<ResourceId> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserId(SEEDED_ADMIN_ID));
+
+        TestIo.input("userId", SEEDED_ADMIN_ID);
+        TestIo.output("resourceCount", resourceIds.size());
+        TestIo.output("hasUsersResource", resourceIds.contains(new ResourceId("api.admin.users")));
+        TestIo.output("hasRolesResource", resourceIds.contains(new ResourceId("api.admin.roles")));
+        TestIo.output("hasPermissionsResource", resourceIds.contains(new ResourceId("api.admin.permissions")));
+        TestIo.output("hasResourcesResource", resourceIds.contains(new ResourceId("api.admin.resources")));
+        TestIo.output("hasOrganizationsResource", resourceIds.contains(new ResourceId("api.admin.organizations")));
+        assertEquals(5, resourceIds.size());
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.users")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations")));
     }
 
 }

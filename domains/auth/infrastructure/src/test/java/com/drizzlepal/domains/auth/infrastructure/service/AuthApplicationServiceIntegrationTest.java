@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,8 @@ import com.drizzlepal.domains.auth.application.service.command.LoginCommand;
 import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
 import com.drizzlepal.domains.auth.application.service.command.RefreshAccessTokenCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
+import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
@@ -35,6 +38,12 @@ import com.drizzlepal.commons.test.TestIo;
 @SpringBootTest(classes = TestAuthInfrastructureApplication.class)
 @Testcontainers(disabledWithoutDocker = true)
 class AuthApplicationServiceIntegrationTest {
+
+    private static final String SEEDED_ADMIN_ID = "super.admin.user";
+
+    private static final String SEEDED_ADMIN_USERNAME = "admin";
+
+    private static final String SEEDED_ADMIN_PASSWORD = "Admin@123456";
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
@@ -188,6 +197,32 @@ class AuthApplicationServiceIntegrationTest {
         assertNotEquals(firstLogin.getSessionId(), secondLogin.getSessionId());
         assertNotEquals(firstLogin.getAccessToken(), secondLogin.getAccessToken());
         assertNotEquals(firstLogin.getRefreshToken(), secondLogin.getRefreshToken());
+    }
+
+    @Test
+    void seededSuperAdmin_shouldLoginAndReturnAuthorizationInfo() {
+        LoginCommand loginCommand = new LoginCommand(SEEDED_ADMIN_USERNAME, SEEDED_ADMIN_PASSWORD, "WEB", null,
+                "127.0.0.1", "seeded-admin-test-agent");
+
+        AuthTokenResult loginResult = authApplicationService.login(loginCommand);
+        AuthenticationInfoResult authenticationInfo = authApplicationService
+                .getAuthenticationInfo(new GetAuthenticationInfoCommand(loginResult.getAccessToken()));
+
+        TestIo.input("username", SEEDED_ADMIN_USERNAME);
+        TestIo.input("rawPassword", SEEDED_ADMIN_PASSWORD);
+        TestIo.output("userId", loginResult.getUserId());
+        TestIo.output("sessionId", loginResult.getSessionId());
+        TestIo.output("roleIds", authenticationInfo.getRoleIds());
+        TestIo.output("permissionIds", authenticationInfo.getPermissionIds());
+        TestIo.output("resourceIds", authenticationInfo.getResourceIds());
+        assertEquals(SEEDED_ADMIN_ID, loginResult.getUserId());
+        assertEquals(SEEDED_ADMIN_ID, authenticationInfo.getUserId());
+        assertEquals(SEEDED_ADMIN_USERNAME, authenticationInfo.getUsername());
+        assertEquals(loginResult.getSessionId(), authenticationInfo.getSessionId());
+        assertEquals(Set.of("super.admin"), authenticationInfo.getRoleIds());
+        assertEquals(Set.of("super.admin.permission"), authenticationInfo.getPermissionIds());
+        assertEquals(Set.of("api.admin.users", "api.admin.roles", "api.admin.permissions", "api.admin.resources",
+                "api.admin.organizations"), authenticationInfo.getResourceIds());
     }
 
 }

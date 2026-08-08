@@ -21,6 +21,12 @@ import com.drizzlepal.commons.test.TestIo;
 
 class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
+    private static final String SEEDED_ADMIN_ID = "super.admin.user";
+
+    private static final String SEEDED_ADMIN_USERNAME = "admin";
+
+    private static final String SEEDED_ADMIN_PASSWORD = "Admin@123456";
+
     @Autowired
     private UserRepositoryImpl userRepository;
 
@@ -75,6 +81,19 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.input("username", "findbyusername");
         TestIo.output("userId", found.getId().getValue());
         assertEquals(userId.getValue(), found.getId().getValue());
+    }
+
+    @Test
+    void findByUsername_shouldReturnSeededSuperAdmin() {
+        User found = userRepository.findByUsername(SEEDED_ADMIN_USERNAME).orElseThrow();
+
+        TestIo.input("username", SEEDED_ADMIN_USERNAME);
+        TestIo.output("userId", found.getId().getValue());
+        TestIo.output("hasSuperAdminRole", found.getRoleIds().contains(new RoleId("super.admin")));
+        TestIo.output("passwordVerified", found.verifyPassword(SEEDED_ADMIN_PASSWORD, passwordEncoder));
+        assertEquals(SEEDED_ADMIN_ID, found.getId().getValue());
+        assertTrue(found.getRoleIds().contains(new RoleId("super.admin")));
+        assertTrue(found.verifyPassword(SEEDED_ADMIN_PASSWORD, passwordEncoder));
     }
 
     @Test
