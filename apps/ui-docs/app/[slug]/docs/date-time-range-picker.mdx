@@ -1,0 +1,70 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DateTimeRangePicker` 用于选择日期时间范围，自绘双月日历 + 起止时分选择，支持快捷预设。点击预设会将范围设为整天（开始 00:00、结束 23:59）。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DateTimeRangePicker value={value} onValueChange={setValue} />
+      <p className="text-xs text-muted-foreground">
+        已选择：{value?.from ? value.from.toLocaleString("zh-CN") : "-"}
+        {" ~ "}
+        {value?.to ? value.to.toLocaleString("zh-CN") : "-"}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 时间步长
+
+开始 / 结束共用 `hourStep` / `minuteStep` / `secondStep` 控制可选粒度。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DateTimeRangePicker value={value} onValueChange={setValue} minuteStep={30} secondStep={10} />
+      <p className="text-xs text-muted-foreground">开始与结束时间均按每 30 分 10 秒步进</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "DateTimeRange", default: "-", description: "受控选中的日期时间范围 { from, to }" },
+    { name: "onValueChange", type: "(value?: DateTimeRange) => void", default: "-", description: "范围变化回调" },
+    { name: "placeholder", type: "string", default: '"选择日期时间"', description: "未选择时的占位文字" },
+    { name: "showPresets", type: "boolean", default: "true", description: "是否展示快捷预设" },
+    { name: "presets", type: "{ label: string; value: DateTimeRange }[]", default: "内置预设", description: "自定义快捷预设，传此值覆盖内置" },
+    { name: "onPresetClick", type: "(preset: { label: string; value: DateTimeRange }) => void", default: "-", description: "点击预设回调，省略时默认设为整天范围" },
+    { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "结果显示区域对齐方式" },
+    { name: "dateFormat", type: "string", default: '"yyyy-MM-dd HH:mm:ss"', description: "日期时间显示格式（date-fns 格式串）" },
+    { name: "hourStep", type: "number", default: "1", description: "小时可选步长" },
+    { name: "minuteStep", type: "number", default: "1", description: "分钟可选步长" },
+    { name: "secondStep", type: "number", default: "1", description: "秒可选步长" },
+    { name: "width", type: "number", default: "24", description: "触发按钮宽度（单位 rem），不能小于默认宽度" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { DateTimeRangePicker } from "@workspace/ui/components/date-time-range-picker";`}
+/>

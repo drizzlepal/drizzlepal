@@ -52,6 +52,9 @@ import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { DateRangePicker } from "@workspace/ui/components/date-range-picker";
 import { DatePicker } from "@workspace/ui/components/date-picker";
+import { DateTimePicker } from "@workspace/ui/components/date-time-picker";
+import { DateTimeRangePicker } from "@workspace/ui/components/date-time-range-picker";
+import { TimeSelect } from "@workspace/ui/components/time-select";
 import { FilterChipGroup } from "@workspace/business-ui/components/filter-chip-group";
 import { FilterField } from "@workspace/business-ui/components/filter-field";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
@@ -201,6 +204,9 @@ export const playgroundScope: Record<string, unknown> = {
   ColorPicker,
   DatePicker,
   DateRangePicker,
+  DateTimePicker,
+  DateTimeRangePicker,
+  TimeSelect,
   FilterChipGroup,
   FilterField,
   MarkdownEditor,
