@@ -51,6 +51,7 @@ import {
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { DateRangePicker } from "@workspace/ui/components/date-range-picker";
+import { DatePicker } from "@workspace/ui/components/date-picker";
 import { FilterChipGroup } from "@workspace/business-ui/components/filter-chip-group";
 import { FilterField } from "@workspace/business-ui/components/filter-field";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
@@ -198,6 +199,7 @@ export const playgroundScope: Record<string, unknown> = {
   CardTitle,
   ThemeToggle,
   ColorPicker,
+  DatePicker,
   DateRangePicker,
   FilterChipGroup,
   FilterField,

@@ -1,13 +1,26 @@
 "use client"
 
 import * as React from "react"
-import { format } from "date-fns"
-import { Calendar as CalendarIcon } from "lucide-react"
-import type { DateRange as DayPickerDateRange } from "react-day-picker"
+import {
+  addDays,
+  addMonths,
+  format,
+  isAfter,
+  isBefore,
+  isSameDay,
+  isSameMonth,
+  max,
+  min,
+  startOfMonth,
+  startOfToday,
+  startOfWeek,
+  subDays,
+  subMonths,
+} from "date-fns"
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 import { Button } from "@workspace/ui/components/button"
-import { Calendar } from "@workspace/ui/components/calendar"
 import {
   Popover,
   PopoverContent,
@@ -19,16 +32,10 @@ export interface DateRange {
   to?: Date
 }
 
-function toDayPickerRange(range?: DateRange): DayPickerDateRange | undefined {
-  if (!range) return undefined
-  return {
-    from: range.from,
-    to: range.to,
-  }
-}
+export type DateRangePickerAlign = "left" | "center" | "right"
 
 export interface DateRangePickerProps
-  extends Omit<React.ComponentProps<typeof PopoverContent>, "onSelect"> {
+  extends Omit<React.ComponentProps<typeof PopoverContent>, "onSelect" | "align"> {
   /**
    * The selected date range.
    */
@@ -42,10 +49,6 @@ export interface DateRangePickerProps
    * @default "选择日期"
    */
   placeholder?: string
-  /**
-   * The date picker configuration.
-   */
-  datePickerProps?: React.ComponentProps<typeof Calendar>
   /**
    * Whether to show the presets for quick selection.
    * @default true
@@ -63,6 +66,27 @@ export interface DateRangePickerProps
    * If not provided, default behavior applies.
    */
   onPresetClick?: (preset: { label: string; value: DateRange }) => void
+  /**
+   * Alignment of the selected text inside the trigger button.
+   * @default "center"
+   */
+  align?: DateRangePickerAlign
+  /**
+   * Display format for the selected dates (date-fns format string).
+   * @default "yyyy-MM-dd"
+   */
+  dateFormat?: string
+  /**
+   * Custom trigger width in rem. Cannot be smaller than the default width (16).
+   */
+  width?: number
+}
+
+const WEEKDAY_LABELS = ["日", "一", "二", "三", "四", "五", "六"]
+const DEFAULT_TRIGGER_WIDTH = 16
+
+function isInRange(day: Date, range: { from: Date; to: Date }) {
+  return !isBefore(day, min([range.from, range.to])) && !isAfter(day, max([range.from, range.to]))
 }
 
 export function DateRangePicker({
@@ -70,99 +94,87 @@ export function DateRangePicker({
   value,
   onValueChange,
   placeholder = "选择日期",
-  datePickerProps,
   showPresets = true,
   presets,
   onPresetClick,
+  width,
+  align = "center",
+  dateFormat = "yyyy-MM-dd",
   ...props
 }: DateRangePickerProps) {
   const [open, setOpen] = React.useState(false)
+  const [visibleMonth, setVisibleMonth] = React.useState(() => startOfMonth(new Date()))
+  const [hoverDate, setHoverDate] = React.useState<Date | null>(null)
+
+  React.useEffect(() => {
+    if (open && value?.from) {
+      setVisibleMonth(startOfMonth(value.from))
+      setHoverDate(null)
+    }
+  }, [open, value?.from])
 
   const defaultPresets = React.useMemo(() => {
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
-    const thisWeekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
-    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
-    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0)
+    const today = startOfToday()
+    const lastMonth = subMonths(today, 1)
 
     return [
       {
         label: "今天",
-        value: {
-          from: today,
-          to: today,
-        },
+        value: { from: today, to: today },
       },
       {
         label: "昨天",
-        value: {
-          from: yesterday,
-          to: yesterday,
-        },
+        value: { from: subDays(today, 1), to: subDays(today, 1) },
       },
       {
         label: "最近7天",
-        value: {
-          from: thisWeekStart,
-          to: today,
-        },
+        value: { from: subDays(today, 6), to: today },
       },
       {
         label: "最近30天",
-        value: {
-          from: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29),
-          to: today,
-        },
+        value: { from: subDays(today, 29), to: today },
       },
       {
         label: "本月",
-        value: {
-          from: thisMonthStart,
-          to: today,
-        },
+        value: { from: startOfMonth(today), to: today },
       },
       {
         label: "上月",
-        value: {
-          from: lastMonthStart,
-          to: lastMonthEnd,
-        },
+        value: { from: startOfMonth(lastMonth), to: subDays(startOfMonth(today), 1) },
       },
       {
         label: "上一工作周",
         value: (() => {
-          const dayOfWeek = now.getDay()
+          const dayOfWeek = today.getDay()
           const isFriday = dayOfWeek === 5
 
           if (isFriday) {
-            const lastFriday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
-            const thisThursday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+            const lastFriday = subDays(today, 7)
+            const thisThursday = subDays(today, 1)
             return { from: lastFriday, to: thisThursday }
           }
 
-          const daysToThursday = dayOfWeek <= 4 ? (4 - dayOfWeek) : (11 - dayOfWeek)
-          const thisThursday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToThursday)
-          const lastFridayOfLastWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToThursday - 13)
+          const daysToThursday = dayOfWeek <= 4 ? 4 - dayOfWeek : 11 - dayOfWeek
+          const thisThursday = addDays(today, daysToThursday)
+          const lastFridayOfLastWeek = addDays(thisThursday, -13)
           return { from: thisThursday, to: lastFridayOfLastWeek }
         })(),
       },
       {
         label: "当前工作周",
         value: (() => {
-          const dayOfWeek = now.getDay()
+          const dayOfWeek = today.getDay()
           const isFriday = dayOfWeek === 5
 
           if (isFriday) {
-            const thisFriday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-            const nextThursday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6)
+            const thisFriday = today
+            const nextThursday = addDays(today, 6)
             return { from: thisFriday, to: nextThursday }
           }
 
-          const daysToThursday = dayOfWeek <= 4 ? (4 - dayOfWeek) : (11 - dayOfWeek)
-          const thisThursday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToThursday)
-          const lastFriday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToThursday - 6)
+          const daysToThursday = dayOfWeek <= 4 ? 4 - dayOfWeek : 11 - dayOfWeek
+          const thisThursday = addDays(today, daysToThursday)
+          const lastFriday = addDays(thisThursday, -6)
           return { from: thisThursday, to: lastFriday }
         })(),
       },
@@ -171,15 +183,21 @@ export function DateRangePicker({
 
   const availablePresets = presets ?? defaultPresets
 
-  const handleSelect = (range: DayPickerDateRange | undefined) => {
-    const converted: DateRange = {
-      from: range?.from,
-      to: range?.to,
+  const handleDayClick = (day: Date) => {
+    if (!value?.from) {
+      onValueChange?.({ from: day, to: undefined })
+      return
     }
-    onValueChange?.(converted)
-    if (range?.from && range?.to) {
+    if (!value.to) {
+      onValueChange?.(
+        isBefore(day, value.from)
+          ? { from: day, to: value.from }
+          : { from: value.from, to: day },
+      )
       setOpen(false)
+      return
     }
+    onValueChange?.({ from: day, to: undefined })
   }
 
   const handlePresetClick = (preset: { label: string; value: DateRange }) => {
@@ -193,8 +211,70 @@ export function DateRangePicker({
 
   const formatDateRange = (range: DateRange | undefined) => {
     if (!range?.from) return placeholder
-    if (!range?.to) return format(range.from, "PPP")
-    return `${format(range.from, "PPP")} - ${format(range.to, "PPP")}`
+    if (!range?.to) return format(range.from, dateFormat)
+    return `${format(range.from, dateFormat)}-${format(range.to, dateFormat)}`
+  }
+
+  // Range used for highlighting: a complete selection, or a live preview while picking `to`.
+  const activeRange =
+    value?.from && !value?.to && hoverDate
+      ? { from: value.from, to: hoverDate }
+      : value?.from && value?.to
+        ? { from: value.from, to: value.to }
+        : null
+
+  const renderMonth = (month: Date) => {
+    const gridStart = startOfWeek(startOfMonth(month))
+    const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i))
+
+    return (
+      <div className="flex w-full flex-col gap-2">
+        <div className="grid grid-cols-7 gap-1.5">
+          {WEEKDAY_LABELS.map((label) => (
+            <div
+              key={label}
+              className="flex h-(--control-h-xs) items-center justify-center text-sm font-semibold text-muted-foreground"
+            >
+              {label}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-1.5">
+          {cells.map((day) => {
+            const inMonth = isSameMonth(day, month)
+            const today = isSameDay(day, startOfToday())
+            const inRange = activeRange ? isInRange(day, activeRange) : false
+            const isStart = activeRange ? isSameDay(day, activeRange.from) : false
+            const isEnd = activeRange ? isSameDay(day, activeRange.to) : false
+            const singleSelected = isStart && isEnd
+
+            return (
+              <button
+                key={day.toISOString()}
+                type="button"
+                tabIndex={-1}
+                onMouseEnter={() => (value?.from && !value?.to ? setHoverDate(day) : undefined)}
+                onMouseLeave={() => setHoverDate(null)}
+                onClick={() => handleDayClick(day)}
+                className={cn(
+                  "relative flex aspect-square w-full select-none items-center justify-center rounded-[var(--neu-radius-md)] text-base font-medium transition-colors",
+                  !inMonth && "text-muted-foreground/40",
+                  inMonth && !inRange && !singleSelected && "hover:bg-muted/70",
+                  inRange && !singleSelected && "rounded-none bg-primary/10 text-foreground",
+                  isStart && !singleSelected && "rounded-l-[var(--neu-radius-md)] bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)]",
+                  isEnd && !singleSelected && "rounded-r-[var(--neu-radius-md)] bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)]",
+                  singleSelected && "rounded-[var(--neu-radius-md)] bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)]",
+                  today && !inRange && !singleSelected && "bg-white/80 text-foreground shadow-[0_0.375rem_1rem_rgba(15,23,42,0.06)] dark:bg-white/10",
+                  today && "ring-1 ring-inset ring-ring/30",
+                )}
+              >
+                {format(day, "d")}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -204,18 +284,28 @@ export function DateRangePicker({
           variant="outline"
           data-empty={!value?.from}
           className={cn(
-            "w-70 justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+            "justify-start font-normal",
             className
           )}
+          style={{ width: `${Math.max(width ?? DEFAULT_TRIGGER_WIDTH, DEFAULT_TRIGGER_WIDTH)}rem` }}
         >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {formatDateRange(value)}
+          <CalendarIcon className="mr-2.5 size-5 shrink-0" />
+          <span
+            className={cn(
+              "flex-1 text-center",
+              align === "left" && "text-left",
+              align === "right" && "text-right",
+              !value?.from && "text-muted-foreground"
+            )}
+          >
+            {formatDateRange(value)}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start" {...props}>
         <div className="flex flex-col sm:flex-row">
           {showPresets && (
-            <div className="border-b border-border sm:border-b-0 sm:border-r px-3 py-2">
+            <div className="border-b border-border px-3 py-2 sm:border-b-0 sm:border-r">
               <div className="space-y-1">
                 {availablePresets.map((preset) => (
                   <Button
@@ -231,13 +321,34 @@ export function DateRangePicker({
               </div>
             </div>
           )}
-          <Calendar
-            mode="range"
-            selected={toDayPickerRange(value) as never}
-            onSelect={handleSelect as never}
-            numberOfMonths={2}
-            {...datePickerProps}
-          />
+          <div className="p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-(--control-h-md)"
+                onClick={() => setVisibleMonth((m) => subMonths(m, 1))}
+              >
+                <ChevronLeft className="size-5" />
+              </Button>
+              <div className="flex flex-1 items-center justify-center gap-5 text-lg font-semibold text-foreground">
+                <span>{format(visibleMonth, "yyyy年M月")}</span>
+                <span>{format(addMonths(visibleMonth, 1), "yyyy年M月")}</span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-(--control-h-md)"
+                onClick={() => setVisibleMonth((m) => addMonths(m, 1))}
+              >
+                <ChevronRight className="size-5" />
+              </Button>
+            </div>
+            <div className="flex flex-col gap-3 md:flex-row md:gap-4">
+              {renderMonth(visibleMonth)}
+              {renderMonth(addMonths(visibleMonth, 1))}
+            </div>
+          </div>
         </div>
       </PopoverContent>
     </Popover>

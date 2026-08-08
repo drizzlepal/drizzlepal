@@ -10,6 +10,7 @@ import CheckboxDoc from "./checkbox.mdx";
 import SelectDoc from "./select.mdx";
 import ColorPickerDoc from "./color-picker.mdx";
 import DateRangePickerDoc from "./date-range-picker.mdx";
+import DatePickerDoc from "./date-picker.mdx";
 import FilterChipGroupDoc from "./filter-chip-group.mdx";
 import FilterFieldDoc from "./filter-field.mdx";
 import MarkdownEditorDoc from "./markdown-editor.mdx";
@@ -57,6 +58,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   select: SelectDoc,
   "color-picker": ColorPickerDoc,
   "date-range-picker": DateRangePickerDoc,
+  "date-picker": DatePickerDoc,
   "filter-chip-group": FilterChipGroupDoc,
   "filter-field": FilterFieldDoc,
   "markdown-editor": MarkdownEditorDoc,

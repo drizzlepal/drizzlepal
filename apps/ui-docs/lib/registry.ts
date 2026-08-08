@@ -118,10 +118,18 @@ export const docsRegistry: DocEntry[] = [
   {
     slug: "date-range-picker",
     name: "DateRangePicker",
-    description: "日期范围选择器，支持快捷预设与日历手选，基于 Popover + Calendar。",
+    description: "日期范围选择器，支持快捷预设与日历手选，日历 UI 自绘（date-fns 计算）。",
     category: "表单",
     path: "packages/ui/src/components/date-range-picker.tsx",
     componentNames: ["DateRangePicker", "DateRange"],
+  },
+  {
+    slug: "date-picker",
+    name: "DatePicker",
+    description: "单日日期选择器，日历 UI 自绘，点击即选即得。",
+    category: "表单",
+    path: "packages/ui/src/components/date-picker.tsx",
+    componentNames: ["DatePicker"],
   },
   {
     slug: "filter-chip-group",
