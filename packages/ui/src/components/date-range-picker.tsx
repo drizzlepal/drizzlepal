@@ -146,36 +146,24 @@ export function DateRangePicker({
         label: "上一工作周",
         value: (() => {
           const dayOfWeek = today.getDay()
-          const isFriday = dayOfWeek === 5
-
-          if (isFriday) {
-            const lastFriday = subDays(today, 7)
-            const thisThursday = subDays(today, 1)
-            return { from: lastFriday, to: thisThursday }
-          }
-
           const daysToThursday = dayOfWeek <= 4 ? 4 - dayOfWeek : 11 - dayOfWeek
           const thisThursday = addDays(today, daysToThursday)
-          const lastFridayOfLastWeek = addDays(thisThursday, -13)
-          return { from: thisThursday, to: lastFridayOfLastWeek }
+          return {
+            from: subDays(thisThursday, 13),
+            to: subDays(thisThursday, 7),
+          }
         })(),
       },
       {
         label: "当前工作周",
         value: (() => {
           const dayOfWeek = today.getDay()
-          const isFriday = dayOfWeek === 5
-
-          if (isFriday) {
-            const thisFriday = today
-            const nextThursday = addDays(today, 6)
-            return { from: thisFriday, to: nextThursday }
-          }
-
           const daysToThursday = dayOfWeek <= 4 ? 4 - dayOfWeek : 11 - dayOfWeek
           const thisThursday = addDays(today, daysToThursday)
-          const lastFriday = addDays(thisThursday, -6)
-          return { from: thisThursday, to: lastFriday }
+          return {
+            from: subDays(thisThursday, 6),
+            to: thisThursday,
+          }
         })(),
       },
     ]
@@ -305,20 +293,18 @@ export function DateRangePicker({
       <PopoverContent className="w-auto p-0" align="start" {...props}>
         <div className="flex flex-col sm:flex-row">
           {showPresets && (
-            <div className="border-b border-border px-3 py-2 sm:border-b-0 sm:border-r">
-              <div className="space-y-1">
-                {availablePresets.map((preset) => (
-                  <Button
-                    key={preset.label}
-                    variant="ghost"
-                    size="sm"
-                    className="w-full justify-start font-normal"
-                    onClick={() => handlePresetClick(preset)}
-                  >
-                    {preset.label}
-                  </Button>
-                ))}
-              </div>
+            <div className="flex shrink-0 flex-col gap-1 self-start border-b border-border px-3 py-2 sm:border-b-0 sm:border-r">
+              {availablePresets.map((preset) => (
+                <Button
+                  key={preset.label}
+                  variant="ghost"
+                  size="sm"
+                  className="justify-start text-nowrap font-normal"
+                  onClick={() => handlePresetClick(preset)}
+                >
+                  {preset.label}
+                </Button>
+              ))}
             </div>
           )}
           <div className="p-3">
