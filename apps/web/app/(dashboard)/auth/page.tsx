@@ -164,7 +164,7 @@ export default function UsersPage() {
     : Boolean(form.id && form.username && form.password);
 
   return (
-    <div className="space-y-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <AdminToolbar
         title="用户管理"
         description="管理系统登录账号与角色分配"
@@ -174,7 +174,17 @@ export default function UsersPage() {
         createLabel="新建用户"
       />
 
-      <Table>
+      <Pagination
+        className="shrink-0"
+        total={total}
+        page={page}
+        pageSize={size}
+        onPageChange={setPage}
+        onPageSizeChange={setSize}
+      />
+
+      <div className="min-h-0 flex-1">
+        <Table containerClassName="h-full">
         <TableHeader>
           <TableRow>
             <TableHead>用户编码</TableHead>
@@ -250,15 +260,8 @@ export default function UsersPage() {
             ))
           )}
         </TableBody>
-      </Table>
-
-      <Pagination
-        total={total}
-        page={page}
-        pageSize={size}
-        onPageChange={setPage}
-        onPageSizeChange={setSize}
-      />
+        </Table>
+      </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg">

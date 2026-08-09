@@ -1,0 +1,135 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`ResizableContainer` 是带拖拽手柄的可调整容器，支持横向 / 竖向分割。尺寸会持久化到 `localStorage`。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  return (
+    <div className="flex h-64 w-full max-w-xl overflow-hidden rounded-md border">
+      <ResizableContainer direction="horizontal" defaultSize={13.75} maxSize={21.25}>
+        <div className="space-y-3 p-4 text-sm">
+          <p className="font-medium">左侧面板</p>
+          <p className="text-muted-foreground">拖动右侧手柄调整宽度。</p>
+        </div>
+      </ResizableContainer>
+      <div className="flex-1 p-4 text-sm text-muted-foreground">
+        主内容区
+      </div>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 受控模式
+
+传入 `size` 即进入受控模式，由父组件维护尺寸与折叠状态，`onSizeChange` 接收拖拽结果。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [width, setWidth] = React.useState(260);
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span>宽度：{width}px</span>
+      </div>
+      <div className="flex h-64 w-full max-w-xl overflow-hidden rounded-md border">
+        <ResizableContainer
+          direction="horizontal"
+          defaultSize={13.75}
+          maxSize={21.25}
+          size={width / 16}
+          onSizeChange={(w) => {
+            setWidth(w * 16);
+          }}
+        >
+          <div className="space-y-3 p-4 text-sm">
+            <p className="font-medium">受控面板</p>
+            <p className="text-muted-foreground">这个示例的尺寸由外层状态控制。</p>
+          </div>
+        </ResizableContainer>
+        <div className="flex-1 p-4 text-sm text-muted-foreground">
+          拖动分隔条会触发 <code>onSizeChange</code>，下方状态会同步更新。
+        </div>
+      </div>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 竖向分割
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [height, setHeight] = React.useState(280);
+
+  return (
+    <div className="flex h-[28rem] w-full max-w-xl flex-col overflow-hidden rounded-md border">
+      <ResizableContainer
+        direction="vertical"
+        defaultSize={13.75}
+        maxSize={18}
+        size={height / 16}
+        onSizeChange={(value) => setHeight(value * 16)}
+      >
+        <div className="space-y-3 p-4 text-sm">
+          <p className="font-medium">上方内容</p>
+          <p className="text-muted-foreground">
+            向下拖动底部分割条可以调整高度。
+          </p>
+        </div>
+      </ResizableContainer>
+      <div className="flex-1 p-4 text-sm text-muted-foreground">
+        下方内容区
+      </div>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+<CodeBlock
+  code={`const [width, setWidth] = useState(260);
+const panelContent = <div>{/* 自定义内容 */}</div>;
+
+<ResizableContainer
+  direction="horizontal"
+  size={width / 16}
+  onSizeChange={(w) => {
+    setWidth(w * 16);
+  }}
+>
+  {panelContent}
+</ResizableContainer>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "children", type: "ReactNode", default: "-", description: "容器内容（必填）" },
+    { name: "direction", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "分割方向" },
+    { name: "defaultSize", type: "number", default: "13.75", description: "默认尺寸，单位 rem" },
+    { name: "minSize", type: "number", default: "defaultSize * 3 / 5", description: "最小尺寸，单位 rem；不传则默认使用 defaultSize * 3 / 5" },
+    { name: "maxSize", type: "number", default: "27.5", description: "最大尺寸，单位 rem" },
+    { name: "size", type: "number", default: "-", description: "受控尺寸，传入即进入受控模式" },
+    { name: "onSizeChange", type: "(size: number) => void", default: "-", description: "受控拖拽回调" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ResizableContainer } from "@workspace/ui/components/resizable-container";`}
+/>

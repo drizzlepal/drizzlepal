@@ -153,7 +153,7 @@ export default function RolesPage() {
   const canSubmit = Boolean(form.id && form.name);
 
   return (
-    <div className="space-y-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <AdminToolbar
         title="角色管理"
         description="维护角色及其绑定的权限"
@@ -163,7 +163,17 @@ export default function RolesPage() {
         createLabel="新建角色"
       />
 
-      <Table>
+      <Pagination
+        className="shrink-0"
+        total={total}
+        page={page}
+        pageSize={size}
+        onPageChange={setPage}
+        onPageSizeChange={setSize}
+      />
+
+      <div className="min-h-0 flex-1">
+        <Table containerClassName="h-full">
         <TableHeader>
           <TableRow>
             <TableHead>角色编码</TableHead>
@@ -237,15 +247,8 @@ export default function RolesPage() {
             ))
           )}
         </TableBody>
-      </Table>
-
-      <Pagination
-        total={total}
-        page={page}
-        pageSize={size}
-        onPageChange={setPage}
-        onPageSizeChange={setSize}
-      />
+        </Table>
+      </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg">

@@ -393,12 +393,12 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["SidebarNav", "NavItem"],
   },
   {
-    slug: "resizable-sidebar",
-    name: "ResizableSidebar",
-    description: "可拖拽调整宽度的侧边栏，支持折叠、记忆宽度与受控/非受控。",
+    slug: "resizable-container",
+    name: "ResizableContainer",
+    description: "可拖拽调整尺寸的容器，支持横向 / 竖向分割、折叠、记忆尺寸与受控/非受控。",
     category: "布局",
-    path: "packages/ui/src/components/resizable-sidebar.tsx",
-    componentNames: ["ResizableSidebar"],
+    path: "packages/ui/src/components/resizable-container.tsx",
+    componentNames: ["ResizableContainer"],
   },
   {
     slug: "dialog",

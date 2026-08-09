@@ -48,7 +48,7 @@ import PopoverDoc from "./popover.mdx";
 import NavBarDoc from "./navbar.mdx";
 import MobileNavBarDoc from "./mobile-navbar.mdx";
 import SidebarNavDoc from "./sidebar-nav.mdx";
-import ResizableSidebarDoc from "./resizable-sidebar.mdx";
+import ResizableContainerDoc from "./resizable-container.mdx";
 
 export const docComponents: Record<string, React.ComponentType> = {
   button: ButtonDoc,
@@ -101,5 +101,5 @@ export const docComponents: Record<string, React.ComponentType> = {
   navbar: NavBarDoc,
   "mobile-navbar": MobileNavBarDoc,
   "sidebar-nav": SidebarNavDoc,
-  "resizable-sidebar": ResizableSidebarDoc,
+  "resizable-container": ResizableContainerDoc,
 };

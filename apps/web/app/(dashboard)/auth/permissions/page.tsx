@@ -140,7 +140,7 @@ export default function PermissionsPage() {
   const canSubmit = Boolean(form.id && form.name);
 
   return (
-    <div className="space-y-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <AdminToolbar
         title="权限管理"
         description="维护权限及其绑定的资源"
@@ -150,7 +150,17 @@ export default function PermissionsPage() {
         createLabel="新建权限"
       />
 
-      <Table>
+      <Pagination
+        className="shrink-0"
+        total={total}
+        page={page}
+        pageSize={size}
+        onPageChange={setPage}
+        onPageSizeChange={setSize}
+      />
+
+      <div className="min-h-0 flex-1">
+        <Table containerClassName="h-full">
         <TableHeader>
           <TableRow>
             <TableHead>权限编码</TableHead>
@@ -220,15 +230,8 @@ export default function PermissionsPage() {
             ))
           )}
         </TableBody>
-      </Table>
-
-      <Pagination
-        total={total}
-        page={page}
-        pageSize={size}
-        onPageChange={setPage}
-        onPageSizeChange={setSize}
-      />
+        </Table>
+      </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg">

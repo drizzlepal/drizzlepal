@@ -26,19 +26,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
-import { NavBar } from "@workspace/ui/components/navbar";
+import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 
-const NAV_ITEMS: NavItem[] = [
+const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "users", label: "用户管理", icon: Users, href: "/auth" },
   { key: "roles", label: "角色管理", icon: Shield, href: "/auth/roles" },
   { key: "permissions", label: "权限管理", icon: KeyRound, href: "/auth/permissions" },
   { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
 ];
 
-const TOP_NAV_ITEMS = [{ id: "auth", label: "认证中心" }];
+const TOP_NAV_ITEMS: NavBarItem[] = [
+  { id: "auth", label: "认证中心", href: "/auth" },
+  { id: "tags", label: "标签", href: "/tags" },
+];
 
 export default function DashboardLayout({
   children,
@@ -65,9 +68,15 @@ export default function DashboardLayout({
     return null;
   }
 
-  const selectedKey =
-    NAV_ITEMS.find((item) => item.href === pathname)?.key ?? "users";
-  const activeTopNavId = "auth";
+  const isTagSection =
+    pathname === "/tag-categories" ||
+    pathname.startsWith("/tag-categories/") ||
+    pathname === "/tags" ||
+    pathname.startsWith("/tags/");
+
+  const selectedKey = AUTH_NAV_ITEMS.find((item) => item.href === pathname)?.key ?? AUTH_NAV_ITEMS[0]?.key;
+  const activeTopNavId = isTagSection ? "tags" : "auth";
+  const sidebarTitle = "认证管理后台";
 
   return (
     <PageLayout className="h-screen">
@@ -75,7 +84,7 @@ export default function DashboardLayout({
         <NavBar
           items={TOP_NAV_ITEMS}
           activeId={activeTopNavId}
-          onNavigate={() => router.push("/auth")}
+          onNavigate={(id) => router.push(id === "tags" ? "/tag-categories" : "/auth")}
           brand={
             <div className="flex min-w-0 items-center gap-3">
               <LayoutGrid className="size-5 shrink-0" />
@@ -118,23 +127,27 @@ export default function DashboardLayout({
         />
       </PageLayoutHeader>
       <PageLayoutBody>
-        <SidebarNav
-          items={NAV_ITEMS}
-          selectedKey={selectedKey}
-          onSelect={(item) => item.href && router.push(item.href)}
-          brand={(collapsed) =>
-            collapsed ? (
-              <Shield className="size-4 shrink-0 text-primary" />
-            ) : (
-              <div className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-[-0.01em]">
+        {isTagSection ? (
+          <main className="h-full overflow-auto">{children}</main>
+        ) : (
+          <SidebarNav
+            items={AUTH_NAV_ITEMS}
+            selectedKey={selectedKey}
+            onSelect={(item) => item.href && router.push(item.href)}
+            brand={(collapsed) =>
+              collapsed ? (
                 <Shield className="size-4 shrink-0 text-primary" />
-                <span className="truncate">认证管理后台</span>
-              </div>
-            )
-          }
-        >
-          <main className="min-h-0 flex-1 overflow-auto">{children}</main>
-        </SidebarNav>
+              ) : (
+                <div className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-[-0.01em]">
+                  <Shield className="size-4 shrink-0 text-primary" />
+                  <span className="truncate">{sidebarTitle}</span>
+                </div>
+              )
+            }
+          >
+            <main className="h-full overflow-auto">{children}</main>
+          </SidebarNav>
+        )}
       </PageLayoutBody>
     </PageLayout>
   );

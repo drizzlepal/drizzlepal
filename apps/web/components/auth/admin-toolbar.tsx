@@ -12,6 +12,7 @@ interface AdminToolbarProps {
   onKeywordChange: (keyword: string) => void;
   onCreate: () => void;
   createLabel?: string;
+  extra?: React.ReactNode;
 }
 
 export function AdminToolbar({
@@ -21,6 +22,7 @@ export function AdminToolbar({
   onKeywordChange,
   onCreate,
   createLabel = "新建",
+  extra,
 }: AdminToolbarProps) {
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -31,6 +33,7 @@ export function AdminToolbar({
         )}
       </div>
       <div className="flex items-center gap-2">
+        {extra}
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input

@@ -163,7 +163,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@workspace/ui/components/popover";
-import { ResizableSidebar } from "@workspace/ui/components/resizable-sidebar";
+import { ResizableContainer } from "@workspace/ui/components/resizable-container";
 
 export const playgroundScope: Record<string, unknown> = {
   React,
@@ -310,6 +310,6 @@ export const playgroundScope: Record<string, unknown> = {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-  ResizableSidebar,
+  ResizableContainer,
   SidebarNav,
 };

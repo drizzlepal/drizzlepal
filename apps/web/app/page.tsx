@@ -17,7 +17,10 @@ import { NavBar } from "@workspace/ui/components/navbar";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 
-const TOP_NAV_ITEMS = [{ id: "auth", label: "认证中心" }];
+const TOP_NAV_ITEMS = [
+  { id: "auth", label: "认证中心" },
+  { id: "tags", label: "标签" },
+];
 
 export default function HomePage() {
   const router = useRouter();
@@ -35,7 +38,7 @@ export default function HomePage() {
         <NavBar
           items={hydrated && token && canAccessAuthCenter ? TOP_NAV_ITEMS : []}
           activeId={hydrated && token && canAccessAuthCenter ? "auth" : undefined}
-          onNavigate={() => router.push("/auth")}
+          onNavigate={(id) => router.push(id === "tags" ? "/tags" : "/auth")}
           brand={
             <div className="flex min-w-0 items-center gap-3">
               <LayoutGrid className="size-5 shrink-0" />
@@ -79,6 +82,12 @@ export default function HomePage() {
                         <DropdownMenuItem onSelect={() => router.push("/auth")}>
                           <Shield className="size-4" />
                           进入认证中心
+                        </DropdownMenuItem>
+                      )}
+                      {canAccessAuthCenter && (
+                        <DropdownMenuItem onSelect={() => router.push("/tags")}>
+                          <LayoutGrid className="size-4" />
+                          进入标签管理
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem variant="destructive" onSelect={handleLogout}>

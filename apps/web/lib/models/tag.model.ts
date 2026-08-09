@@ -1,58 +1,38 @@
-// Tag model types
-
 export interface TagCategory {
   id: string;
   name: string;
-  slug: string;
-  description: string;
-  /** Color in rgba format, e.g., rgba(255, 0, 0, 1) */
-  color: string;
-  parentId?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  parentId?: string | null;
+  sort?: number;
+  description?: string | null;
+  color?: string | null;
+  slug?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface TagCategoryTreeNode extends TagCategory {
+  sort: number;
+  children: TagCategoryTreeNode[];
 }
 
 export interface Tag {
   id: string;
   name: string;
-  slug: string;
   categoryId: string;
-  categoryName: string;
-  /** Color in rgba format, e.g., rgba(255, 0, 0, 1) */
-  color: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface TagFilter {
-  keyword?: string;
-  categoryId?: string | "all";
-  color?: string | "all";
-  page?: number;
-  pageSize?: number;
-}
-
-export interface TagListResponse {
-  data: TagCategory[] | Tag[];
-  total: number;
-  page: number;
-  pageSize: number;
+  color?: string | null;
+  description?: string | null;
+  categoryName?: string;
+  slug?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const tagColors = [
-  { value: "red", label: "红色" },
-  { value: "orange", label: "橙色" },
-  { value: "green", label: "绿色" },
-  { value: "blue", label: "蓝色" },
-  { value: "purple", label: "紫色" },
-  { value: "cyan", label: "青色" },
-  { value: "gray", label: "灰色" },
-] as const;
-
-export const categoryOptions = [
-  { value: "all", label: "全部分类" },
-  { value: "1", label: "工作" },
-  { value: "2", label: "个人" },
-  { value: "3", label: "会议" },
-  { value: "4", label: "学习" },
+  { value: "#ef4444", label: "红色" },
+  { value: "#f97316", label: "橙色" },
+  { value: "#22c55e", label: "绿色" },
+  { value: "#3b82f6", label: "蓝色" },
+  { value: "#8b5cf6", label: "紫色" },
+  { value: "#06b6d4", label: "青色" },
+  { value: "#6b7280", label: "灰色" },
 ] as const;

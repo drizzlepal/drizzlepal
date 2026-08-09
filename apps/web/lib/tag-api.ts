@@ -1,164 +1,92 @@
-// Tag API module with axios
-
-import type { Tag, TagCategory, TagFilter, TagListResponse } from "./models";
+import type { PageResult, Tag, TagCategory, TagCategoryTreeNode } from "./models";
 import { axiosClient } from "./client";
-import { validateColor } from "./color-validator";
 
-// Re-export types for backward compatibility
-export type { Tag, TagCategory, TagFilter, TagListResponse };
-export { tagColors, categoryOptions } from "./models";
+export type { Tag, TagCategory, TagCategoryTreeNode, PageResult };
 
-/**
- * Custom error class for tag API errors
- */
-export class TagApiError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "TagApiError";
-  }
+export interface TagPageQuery {
+  page?: number;
+  size?: number;
+  keyword?: string;
+  categoryId?: string;
 }
 
-// ============ Tag Categories API ============
+function pageParams(query?: TagPageQuery) {
+  return {
+    page: query?.page ?? 1,
+    size: query?.size ?? 20,
+    ...(query?.keyword ? { keyword: query.keyword } : {}),
+    ...(query?.categoryId ? { categoryId: query.categoryId } : {}),
+  };
+}
 
-/**
- * Fetch tag categories with optional filters
- */
+export interface CreateTagCategoryPayload {
+  name: string;
+  parentId?: string | null;
+  sort?: number;
+  description?: string | null;
+}
+
+export type UpdateTagCategoryPayload = CreateTagCategoryPayload;
+
 export async function fetchTagCategories(
-  filter?: TagFilter,
-): Promise<TagListResponse> {
-  const response = await axiosClient.get<TagListResponse>("/tag-categories", {
-    params: filter,
+  query?: Omit<TagPageQuery, "categoryId">,
+): Promise<PageResult<TagCategory>> {
+  const response = await axiosClient.get<PageResult<TagCategory>>("/admin/tag-categories", {
+    params: pageParams(query),
   });
   return response.data;
 }
 
-/**
- * Get tag category by ID
- */
-export interface TagCategoryWithTags {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string;
-  color?: string;
-  parentId?: string;
-  tags: Tag[];
-}
-
-/**
- * Create a new tag category
- */
-export async function createTagCategory(
-  category: Omit<TagCategory, "id" | "createdAt" | "updatedAt">,
-): Promise<TagCategory> {
-  // Validate color
-  const colorError = validateColor(category.color);
-  if (colorError) {
-    throw new TagApiError(colorError);
-  }
-
-  const response = await axiosClient.post<TagCategory>(
-    "/tag-categories",
-    category,
-  );
+export async function fetchTagCategoryTree(): Promise<TagCategoryTreeNode[]> {
+  const response = await axiosClient.get<TagCategoryTreeNode[]>("/admin/tag-categories/tree");
   return response.data;
 }
 
-/**
- * Update an existing tag category
- */
+export async function createTagCategory(
+  payload: CreateTagCategoryPayload,
+): Promise<TagCategory> {
+  const response = await axiosClient.post<TagCategory>("/admin/tag-categories", payload);
+  return response.data;
+}
+
 export async function updateTagCategory(
   id: string,
-  updates: {
-    name?: string;
-    slug?: string;
-    description?: string;
-    color?: string;
-    parentId?: string | null;
-  },
+  payload: UpdateTagCategoryPayload,
 ): Promise<TagCategory> {
-  // Validate color if provided
-  if (updates.color) {
-    const colorError = validateColor(updates.color);
-    if (colorError) {
-      throw new TagApiError(colorError);
-    }
-  }
-
-  const response = await axiosClient.patch<TagCategory>(
-    `/tag-categories/${id}`,
-    updates,
-  );
+  const response = await axiosClient.put<TagCategory>(`/admin/tag-categories/${id}`, payload);
   return response.data;
 }
 
-/**
- * Delete a tag category
- */
 export async function deleteTagCategory(id: string): Promise<void> {
-  await axiosClient.delete(`/tag-categories/${id}`);
+  await axiosClient.delete(`/admin/tag-categories/${id}`);
 }
 
-// ============ Tags API ============
+export interface CreateTagPayload {
+  name: string;
+  categoryId: string;
+  color?: string | null;
+  description?: string | null;
+}
 
-/**
- * Fetch tags with optional filters
- */
-export async function fetchTags(filter?: TagFilter): Promise<TagListResponse> {
-  const response = await axiosClient.get<TagListResponse>("/tags", {
-    params: filter,
+export type UpdateTagPayload = CreateTagPayload;
+
+export async function fetchTags(query?: TagPageQuery): Promise<PageResult<Tag>> {
+  const response = await axiosClient.get<PageResult<Tag>>("/admin/tags", {
+    params: pageParams(query),
   });
   return response.data;
 }
 
-export async function checkTagsExist(ids: string[]): Promise<string[]> {
-  const response = await axiosClient.get<string[]>("/tags/batch/exists", {
-    params: { ids },
-  });
+export async function createTag(payload: CreateTagPayload): Promise<Tag> {
+  const response = await axiosClient.post<Tag>("/admin/tags", payload);
   return response.data;
 }
 
-export async function createTag(
-  tag: Omit<Tag, "id" | "createdAt" | "updatedAt">,
-): Promise<Tag> {
-  // Validate color
-  const colorError = validateColor(tag.color);
-  if (colorError) {
-    throw new TagApiError(colorError);
-  }
-
-  const response = await axiosClient.post<Tag>("/tags", tag);
+export async function updateTag(id: string, payload: UpdateTagPayload): Promise<Tag> {
+  const response = await axiosClient.put<Tag>(`/admin/tags/${id}`, payload);
   return response.data;
 }
 
-/**
- * Update an existing tag
- */
-export async function updateTag(
-  id: string,
-  updates: {
-    name?: string;
-    slug?: string;
-    categoryId?: string;
-    categoryName?: string;
-    color?: string;
-  },
-): Promise<Tag> {
-  // Validate color if provided
-  if (updates.color) {
-    const colorError = validateColor(updates.color);
-    if (colorError) {
-      throw new TagApiError(colorError);
-    }
-  }
-
-  const response = await axiosClient.patch<Tag>(`/tags/${id}`, updates);
-  return response.data;
-}
-
-/**
- * Delete a tag
- */
 export async function deleteTag(id: string): Promise<void> {
-  await axiosClient.delete(`/tags/${id}`);
+  await axiosClient.delete(`/admin/tags/${id}`);
 }

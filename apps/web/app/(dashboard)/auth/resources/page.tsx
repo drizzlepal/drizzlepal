@@ -134,7 +134,7 @@ export default function ResourcesPage() {
   const canSubmit = Boolean(form.id && form.name);
 
   return (
-    <div className="space-y-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <AdminToolbar
         title="资源管理"
         description="维护 API 与菜单等资源"
@@ -144,7 +144,17 @@ export default function ResourcesPage() {
         createLabel="新建资源"
       />
 
-      <Table>
+      <Pagination
+        className="shrink-0"
+        total={total}
+        page={page}
+        pageSize={size}
+        onPageChange={setPage}
+        onPageSizeChange={setSize}
+      />
+
+      <div className="min-h-0 flex-1">
+        <Table containerClassName="h-full">
         <TableHeader>
           <TableRow>
             <TableHead>资源编码</TableHead>
@@ -203,15 +213,8 @@ export default function ResourcesPage() {
             ))
           )}
         </TableBody>
-      </Table>
-
-      <Pagination
-        total={total}
-        page={page}
-        pageSize={size}
-        onPageChange={setPage}
-        onPageSizeChange={setSize}
-      />
+        </Table>
+      </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg">
