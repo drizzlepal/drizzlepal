@@ -4,7 +4,7 @@ import { CodeBlock } from "@/components/code-block";
 
 ## 基础用法
 
-`ColorPicker` 是受控组件，`value` 使用 `rgba(...)` 字符串。内置 7 个预设色与 RGBA 精确输入。
+`ColorPicker` 是受控组件，`value` 使用 `rgba(...)` 字符串。点击触发器会弹出专业的选色面板，内置 HSV 选色轮、明度/透明度滑块、RGB/HSL/HEX 多维数值调整与 7 个预设色。
 
 <Playground
   noInline
@@ -21,21 +21,6 @@ import { CodeBlock } from "@/components/code-block";
 }
 
 render(<Demo />)`}
-/>
-
-## 组合用法
-
-如果需要浮层效果，推荐直接与 `Popover` 组合使用：
-
-<CodeBlock
-  code={`<Popover>
-  <PopoverTrigger asChild>
-    <Button variant="outline">选择颜色</Button>
-  </PopoverTrigger>
-  <PopoverContent className="w-auto p-3">
-    <ColorPicker value={color} onChange={setColor} />
-  </PopoverContent>
-</Popover>`}
 />
 
 ## 属性
