@@ -96,6 +96,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@workspace/business-ui':
+        specifier: workspace:*
+        version: link:../../packages/business-ui
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui

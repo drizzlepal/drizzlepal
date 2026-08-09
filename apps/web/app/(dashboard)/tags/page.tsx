@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { EmptyState } from "@workspace/ui/components/empty-state";
+import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { Input } from "@workspace/ui/components/input";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { ResizableContainer } from "@workspace/ui/components/resizable-container";
@@ -46,6 +47,7 @@ import { Tree, type TreeNode } from "@workspace/ui/components/Tree";
 import { toast } from "@workspace/ui/lib/sonner";
 import { cn } from "@workspace/ui/lib/utils";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
+import { Tag } from "@workspace/business-ui/components/tag";
 import {
   createTag,
   createTagCategory,
@@ -56,7 +58,7 @@ import {
   updateTag,
   updateTagCategory,
 } from "@/lib/tag-api";
-import type { Tag, TagCategory, TagCategoryTreeNode } from "@/lib/models";
+import type { Tag as TagModel, TagCategory, TagCategoryTreeNode } from "@/lib/models";
 
 interface CategoryFormState {
   name: string;
@@ -127,7 +129,7 @@ function toTreeData(nodes: TagCategoryTreeNode[]): TreeNode<CategoryTreeData>[] 
 }
 
 export default function TagsPage() {
-  const [records, setRecords] = React.useState<Tag[]>([]);
+  const [records, setRecords] = React.useState<TagModel[]>([]);
   const [total, setTotal] = React.useState(0);
   const [page, setPage] = React.useState(1);
   const [size, setSize] = React.useState(20);
@@ -141,7 +143,7 @@ export default function TagsPage() {
 
   const [tagDialogOpen, setTagDialogOpen] = React.useState(false);
   const [tagSaving, setTagSaving] = React.useState(false);
-  const [editingTag, setEditingTag] = React.useState<Tag | null>(null);
+  const [editingTag, setEditingTag] = React.useState<TagModel | null>(null);
   const [tagForm, setTagForm] = React.useState<TagFormState>(EMPTY_TAG_FORM);
 
   const [categoryDialogOpen, setCategoryDialogOpen] = React.useState(false);
@@ -281,7 +283,7 @@ export default function TagsPage() {
     setTagDialogOpen(true);
   }, [categoryOptions, selectedCategoryKey]);
 
-  const openEditTag = React.useCallback((tag: Tag) => {
+  const openEditTag = React.useCallback((tag: TagModel) => {
     setEditingTag(tag);
     setTagForm({
       name: tag.name,
@@ -350,7 +352,7 @@ export default function TagsPage() {
     reload();
   };
 
-  const handleDeleteTag = async (tag: Tag) => {
+  const handleDeleteTag = async (tag: TagModel) => {
     const ok = await confirm({
       title: "删除标签",
       description: `确定要删除标签「${tag.name}」吗？此操作无法撤销。`,
@@ -370,7 +372,7 @@ export default function TagsPage() {
     <div className="flex h-full gap-4 p-4">
       <ResizableContainer
         direction="horizontal"
-        defaultSize={30}
+        defaultSize={25}
         minSize={25}
         className="shrink-0 overflow-hidden rounded-[1.25rem] border border-border/70 bg-card/70 shadow-sm backdrop-blur"
       >
@@ -501,8 +503,8 @@ export default function TagsPage() {
               <TableRow>
                 <TableHead>标签名称</TableHead>
                 <TableHead>所属分类</TableHead>
-                <TableHead>颜色</TableHead>
                 <TableHead>描述</TableHead>
+                <TableHead>预览</TableHead>
                 <TableHead className="text-right">操作</TableHead>
               </TableRow>
             </TableHeader>
@@ -528,23 +530,15 @@ export default function TagsPage() {
                   <TableRow key={tag.id}>
                     <TableCell className="font-medium">{tag.name}</TableCell>
                     <TableCell>{categoryName(tag.categoryId)}</TableCell>
-                    <TableCell>
-                      {tag.color ? (
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="inline-flex size-3 shrink-0 rounded-full border border-border"
-                            style={{ backgroundColor: tag.color }}
-                          />
-                          <span className="font-mono text-[0.75rem] text-muted-foreground">
-                            {tag.color}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="max-w-96 truncate text-muted-foreground">
+                    <TableCell className="max-w-192 truncate text-muted-foreground">
                       {tag.description || "-"}
+                    </TableCell>
+                    <TableCell>
+                      <Tag
+                        name={tag.name}
+                        color={tag.color}
+                        description={tag.description}
+                      />
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
@@ -717,15 +711,11 @@ export default function TagsPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="tag-color">
-                  颜色
-                </label>
-                <Input
-                  id="tag-color"
-                  placeholder="例如：#3b82f6"
+                <label className="text-sm font-medium">颜色</label>
+                <ColorPicker
                   value={tagForm.color}
-                  onChange={(event) =>
-                    setTagForm((prev) => ({ ...prev, color: event.target.value }))
+                  onChange={(color) =>
+                    setTagForm((prev) => ({ ...prev, color }))
                   }
                 />
               </div>

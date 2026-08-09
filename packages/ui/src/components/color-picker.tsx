@@ -58,21 +58,49 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Parse rgba string to RGB values
+ * Parse a CSS color string (hex / rgb / rgba / hsl / hsla) to RGBA values
  */
-function parseRgba(
-  rgba: string,
+function parseColor(
+  color: string,
 ): { r: number; g: number; b: number; a: number } | null {
-  const match = rgba.match(
-    /^rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*([\d.]+)\s*\)$/,
-  );
-  if (!match) return null;
-  return {
-    r: parseInt(match[1]!, 10),
-    g: parseInt(match[2]!, 10),
-    b: parseInt(match[3]!, 10),
-    a: parseFloat(match[4]!),
-  };
+  const trimmed = color.trim();
+
+  const hex = /^#?([a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})$/i.exec(trimmed);
+  if (hex) {
+    let str = hex[1]!;
+    if (str.length === 3 || str.length === 4) {
+      str = [...str].map((c) => c + c).join("");
+    }
+    return {
+      r: parseInt(str.slice(0, 2), 16),
+      g: parseInt(str.slice(2, 4), 16),
+      b: parseInt(str.slice(4, 6), 16),
+      a: str.length === 8 ? parseInt(str.slice(6, 8), 16) / 255 : 1,
+    };
+  }
+
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(trimmed);
+  if (rgb) {
+    return {
+      r: parseInt(rgb[1]!, 10),
+      g: parseInt(rgb[2]!, 10),
+      b: parseInt(rgb[3]!, 10),
+      a: rgb[4] !== undefined ? parseFloat(rgb[4]!) : 1,
+    };
+  }
+
+  const hsl = /^hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(trimmed);
+  if (hsl) {
+    const c = hslToRgb(parseFloat(hsl[1]!), parseFloat(hsl[2]!), parseFloat(hsl[3]!));
+    return {
+      r: c.r,
+      g: c.g,
+      b: c.b,
+      a: hsl[4] !== undefined ? parseFloat(hsl[4]!) : 1,
+    };
+  }
+
+  return null;
 }
 
 /**
@@ -376,7 +404,7 @@ export function ColorPicker({
   previewLabel = "预览",
   className,
 }: ColorPickerProps) {
-  const parsed = parseRgba(value);
+  const parsed = parseColor(value);
 
   const initialHsv = parsed ? rgbToHsv(parsed.r, parsed.g, parsed.b) : { h: 217, s: 0.76, v: 0.96 };
   const initialA = parsed?.a ?? 1;
@@ -388,7 +416,7 @@ export function ColorPicker({
 
   // Sync with external value changes
   React.useEffect(() => {
-    const p = parseRgba(value);
+    const p = parseColor(value);
     if (p) {
       const hsv = rgbToHsv(p.r, p.g, p.b);
       setH(hsv.h);
@@ -415,7 +443,7 @@ export function ColorPicker({
   };
 
   const handlePresetClick = (presetValue: string) => {
-    const p = parseRgba(presetValue);
+    const p = parseColor(presetValue);
     if (p) {
       const hsv = rgbToHsv(p.r, p.g, p.b);
       commit({ h: hsv.h, s: hsv.s, v: hsv.v, a: p.a });
@@ -603,7 +631,7 @@ export function ColorPicker({
           {/* Preset colors */}
           <div className="flex flex-wrap gap-1.5">
             {PRESET_COLORS.map((preset) => {
-              const p = parseRgba(preset.value);
+              const p = parseColor(preset.value);
               return (
                 <Tooltip key={preset.value}>
                   <TooltipTrigger asChild>
