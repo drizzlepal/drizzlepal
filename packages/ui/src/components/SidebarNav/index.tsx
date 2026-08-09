@@ -500,7 +500,7 @@ export function SidebarNav({
               type="button"
               onClick={() => setCollapsedState(!isCollapsed)}
               aria-label={isCollapsed ? "展开导航" : "收起导航"}
-              className="absolute top-1/2 right-[-1rem] z-20 cursor-pointer flex h-12 w-4 -translate-y-1/3 items-center justify-center rounded-r-lg border border-l-0 border-border bg-card px-0 text-muted-foreground shadow-sm transition-colors hover:text-foreground"
+              className="absolute top-1/2 -right-4 z-20 cursor-pointer flex h-12 w-4 -translate-y-1/2 items-center justify-center rounded-r-lg border border-l-0 border-border bg-card px-0 text-muted-foreground shadow-sm transition-colors hover:text-foreground"
             >
               {isCollapsed ? <PanelLeftOpen size={10} /> : <PanelLeftClose size={10} />}
             </button>
@@ -514,7 +514,7 @@ export function SidebarNav({
             type="button"
             aria-label="调整侧边栏宽度"
             onMouseDown={handleResizeStart}
-            className="absolute inset-y-0 right-0 w-[0.3rem] cursor-col-resize before:absolute before:inset-x-0 before:inset-y-[0.2rem] before:rounded-full before:border before:border-border/80 before:bg-border/15 hover:before:bg-border/25"
+            className="absolute inset-y-0 right-0 w-2.5 cursor-col-resize after:absolute after:top-0 after:right-[0.09375rem] after:bottom-0 after:w-0.5 after:border-l after:border-dashed after:border-border/70"
           />
         )}
       </div>

@@ -18,12 +18,10 @@ function getRootFontSize() {
 interface ResizableContainerProps {
   children: ReactNode;
   direction?: SplitDirection;
-  /** 默认尺寸（horizontal 为宽度，vertical 为高度），单位 rem */
+  /** 初始尺寸（horizontal 为左侧宽度，vertical 为上方高度），单位 rem；仅用于初始化 */
   defaultSize?: number;
-  /** 最小尺寸，单位 rem；不传则默认使用 defaultSize * 3 / 5 */
+  /** 最小尺寸，单位 rem；不传则使用 defaultSize，若大于 defaultSize 则按 defaultSize 处理 */
   minSize?: number;
-  /** 最大尺寸，单位 rem；不传则不限制 */
-  maxSize?: number;
   /** 受控模式：当前尺寸，单位 rem */
   size?: number;
   /** 受控模式：拖拽回调（尺寸变化） */
@@ -36,27 +34,48 @@ export function ResizableContainer({
   direction = "horizontal",
   defaultSize = DEFAULT_SIZE,
   minSize,
-  maxSize,
   size: controlledSize,
   onSizeChange,
   className,
 }: ResizableContainerProps) {
   const isControlled = controlledSize !== undefined;
-  const resolvedMinSize = minSize ?? defaultSize * 0.6;
-  const [selfSize, setSelfSize] = useState(() => {
-    if (typeof window === "undefined") return defaultSize;
-    const savedSize = Number(window.localStorage.getItem(`resizable_${direction}_size`));
-    return Number.isFinite(savedSize) && savedSize >= resolvedMinSize ? savedSize : defaultSize;
-  });
+  const effectiveMinSize = Math.min(minSize ?? defaultSize, defaultSize);
+  const [selfSize, setSelfSize] = useState(() => Math.max(defaultSize, effectiveMinSize));
+  const [containerSize, setContainerSize] = useState<number | null>(null);
   const resizing = useRef(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const size = (isControlled ? controlledSize : selfSize) ?? defaultSize;
+  const resolvedMaxSize =
+    containerSize === null ? undefined : Math.max(effectiveMinSize, containerSize - effectiveMinSize);
+
+  const clampSize = useCallback(
+    (value: number) => {
+      const lower = Math.max(effectiveMinSize, value);
+      return resolvedMaxSize === undefined ? lower : Math.min(resolvedMaxSize, lower);
+    },
+    [effectiveMinSize, resolvedMaxSize],
+  );
+
+  const size = clampSize((isControlled ? controlledSize : selfSize) ?? defaultSize);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.localStorage.setItem(`resizable_${direction}_size`, String(size));
-  }, [direction, size]);
+    const parent = containerRef.current?.parentElement;
+    if (!parent) return;
+
+    const measure = () => {
+      let total = 0;
+      for (const child of Array.from(parent.children)) {
+        total += direction === "horizontal" ? child.clientWidth : child.clientHeight;
+      }
+      setContainerSize(total / getRootFontSize());
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [direction]);
 
   useEffect(() => {
     if (resizing.current) return;
@@ -89,8 +108,7 @@ export function ResizableContainer({
       const handleMouseMove = (e2: globalThis.MouseEvent) => {
         if (!resizing.current) return;
         const delta = (direction === "horizontal" ? e2.clientX - start : e2.clientY - start) / rootFontSize;
-        let nextSize = startSize + delta;
-        nextSize = maxSize ? Math.min(maxSize, Math.max(resolvedMinSize, nextSize)) : Math.max(resolvedMinSize, nextSize);
+        const nextSize = clampSize(startSize + delta);
 
         if (isControlled) {
           onSizeChange?.(nextSize);
@@ -110,12 +128,20 @@ export function ResizableContainer({
       document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
     },
-    [direction, isControlled, maxSize, onSizeChange, resolvedMinSize, size],
+    [clampSize, isControlled, onSizeChange, size],
   );
 
   const panelStyle = direction === "horizontal"
-    ? { width: `${size}rem`, minWidth: `${resolvedMinSize}rem`, maxWidth: maxSize ? `${maxSize}rem` : undefined }
-    : { height: `${size}rem`, minHeight: `${resolvedMinSize}rem`, maxHeight: maxSize ? `${maxSize}rem` : undefined };
+    ? {
+        width: `${size}rem`,
+        minWidth: `${effectiveMinSize}rem`,
+        maxWidth: resolvedMaxSize === undefined ? undefined : `${resolvedMaxSize}rem`,
+      }
+    : {
+        height: `${size}rem`,
+        minHeight: `${effectiveMinSize}rem`,
+        maxHeight: resolvedMaxSize === undefined ? undefined : `${resolvedMaxSize}rem`,
+      };
 
   return (
     <div
@@ -129,8 +155,8 @@ export function ResizableContainer({
       <div
         className={
           direction === "horizontal"
-            ? "absolute top-0 right-0 z-10 h-full w-[0.625rem] cursor-col-resize before:absolute before:top-[0.2rem] before:right-[0.1625rem] before:bottom-[0.2rem] before:w-[0.3rem] before:rounded-full before:border before:border-border/80 before:bg-border/15 after:absolute after:top-1/2 after:right-[0.075rem] after:h-12 after:w-[0.125rem] after:-translate-y-1/2 after:rounded-full after:bg-border/70 hover:before:bg-border/25 hover:after:bg-foreground/40"
-            : "absolute right-0 bottom-0 left-0 z-10 h-[0.625rem] cursor-row-resize before:absolute before:right-[0.2rem] before:bottom-[0.1625rem] before:left-[0.2rem] before:h-[0.3rem] before:rounded-full before:border before:border-border/80 before:bg-border/15 after:absolute after:right-1/2 after:bottom-[0.075rem] after:h-[0.125rem] after:w-12 after:translate-x-1/2 after:rounded-full after:bg-border/70 hover:before:bg-border/25 hover:after:bg-foreground/40"
+            ? "absolute top-0 right-0 z-10 h-full w-2.5 cursor-col-resize after:absolute after:top-0 after:right-[0.09375rem] after:bottom-0 after:w-[0.0625rem] after:border-l after:border-dashed after:border-border/70"
+            : "absolute right-0 bottom-0 left-0 z-10 h-2.5 cursor-row-resize after:absolute after:right-0 after:bottom-[0.09375rem] after:left-0 after:h-[0.0625rem] after:border-t after:border-dashed after:border-border/70"
         }
         id="sidebarResizeHandle"
         onMouseDown={handleMouseDown}

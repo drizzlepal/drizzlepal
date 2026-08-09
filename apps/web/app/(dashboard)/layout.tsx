@@ -84,7 +84,7 @@ export default function DashboardLayout({
         <NavBar
           items={TOP_NAV_ITEMS}
           activeId={activeTopNavId}
-          onNavigate={(id) => router.push(id === "tags" ? "/tag-categories" : "/auth")}
+          onNavigate={(id) => router.push(id === "tags" ? "/tags" : "/auth")}
           brand={
             <div className="flex min-w-0 items-center gap-3">
               <LayoutGrid className="size-5 shrink-0" />

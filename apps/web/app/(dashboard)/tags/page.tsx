@@ -370,9 +370,9 @@ export default function TagsPage() {
     <div className="flex h-full gap-4 p-4">
       <ResizableContainer
         direction="horizontal"
-        defaultSize={8.5}
-        minSize={4.25}
-        className="shrink-0 max-w-[66.6667%] overflow-hidden rounded-[1.25rem] border border-border/70 bg-card/70 shadow-sm backdrop-blur"
+        defaultSize={30}
+        minSize={25}
+        className="shrink-0 overflow-hidden rounded-[1.25rem] border border-border/70 bg-card/70 shadow-sm backdrop-blur"
       >
         <div className="flex h-full flex-col p-4">
           <div className="flex shrink-0 items-center justify-between gap-3">
@@ -385,7 +385,7 @@ export default function TagsPage() {
               新建
             </Button>
           </div>
-          <div className="mt-4 flex min-h-0 flex-1 flex-col rounded-[1rem] border border-border/60 bg-background/70 p-2">
+          <div className="mt-4 flex min-h-0 flex-1 flex-col rounded-2xl border border-border/60 bg-background/70 p-2">
             {categoryTreeData[0]?.children?.length ? (
               <Tree
                 data={categoryTreeData}
@@ -497,77 +497,77 @@ export default function TagsPage() {
 
         <div className="min-h-0 flex-1">
           <Table containerClassName="h-full">
-          <TableHeader>
-            <TableRow>
-              <TableHead>标签名称</TableHead>
-              <TableHead>所属分类</TableHead>
-              <TableHead>颜色</TableHead>
-              <TableHead>描述</TableHead>
-              <TableHead className="text-right">操作</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading && records.length === 0 ? (
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
-                  加载中…
-                </TableCell>
+                <TableHead>标签名称</TableHead>
+                <TableHead>所属分类</TableHead>
+                <TableHead>颜色</TableHead>
+                <TableHead>描述</TableHead>
+                <TableHead className="text-right">操作</TableHead>
               </TableRow>
-            ) : records.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="p-0">
-                  <EmptyState
-                    icon={<Inbox className="text-muted-foreground" />}
-                    title="暂无标签"
-                    description="当前筛选下没有可展示的标签，试试切换分类或新建。"
-                  />
-                </TableCell>
-              </TableRow>
-            ) : (
-              records.map((tag) => (
-                <TableRow key={tag.id}>
-                  <TableCell className="font-medium">{tag.name}</TableCell>
-                  <TableCell>{categoryName(tag.categoryId)}</TableCell>
-                  <TableCell>
-                    {tag.color ? (
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="inline-flex size-3 shrink-0 rounded-full border border-border"
-                          style={{ backgroundColor: tag.color }}
-                        />
-                        <span className="font-mono text-[0.75rem] text-muted-foreground">
-                          {tag.color}
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="max-w-96 truncate text-muted-foreground">
-                    {tag.description || "-"}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-1">
-                      <TableRowAction
-                        icon={<Pencil />}
-                        label="编辑"
-                        tooltip="编辑"
-                        onClick={() => openEditTag(tag)}
-                      />
-                      <TableRowAction
-                        icon={<Trash2 />}
-                        label="删除"
-                        tooltip="删除"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => handleDeleteTag(tag)}
-                      />
-                    </div>
+            </TableHeader>
+            <TableBody>
+              {loading && records.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center text-muted-foreground">
+                    加载中…
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : records.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="p-0">
+                    <EmptyState
+                      icon={<Inbox className="text-muted-foreground" />}
+                      title="暂无标签"
+                      description="当前筛选下没有可展示的标签，试试切换分类或新建。"
+                    />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                records.map((tag) => (
+                  <TableRow key={tag.id}>
+                    <TableCell className="font-medium">{tag.name}</TableCell>
+                    <TableCell>{categoryName(tag.categoryId)}</TableCell>
+                    <TableCell>
+                      {tag.color ? (
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-flex size-3 shrink-0 rounded-full border border-border"
+                            style={{ backgroundColor: tag.color }}
+                          />
+                          <span className="font-mono text-[0.75rem] text-muted-foreground">
+                            {tag.color}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="max-w-96 truncate text-muted-foreground">
+                      {tag.description || "-"}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-1">
+                        <TableRowAction
+                          icon={<Pencil />}
+                          label="编辑"
+                          tooltip="编辑"
+                          onClick={() => openEditTag(tag)}
+                        />
+                        <TableRowAction
+                          icon={<Trash2 />}
+                          label="删除"
+                          tooltip="删除"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => handleDeleteTag(tag)}
+                        />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
         </div>
       </section>
 
