@@ -160,7 +160,7 @@ export default function PermissionsPage() {
       />
 
       <div className="min-h-0 flex-1">
-        <Table containerClassName="h-full">
+        <Table containerClassName="h-full" className={records.length === 0 ? "h-full" : undefined}>
         <TableHeader>
           <TableRow>
             <TableHead>权限编码</TableHead>
@@ -177,8 +177,8 @@ export default function PermissionsPage() {
               </TableCell>
             </TableRow>
           ) : records.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={4} className="p-0">
+            <TableRow className="h-full">
+              <TableCell colSpan={4} className="h-full p-0">
                 <EmptyState
                   icon={<Inbox className="text-muted-foreground" />}
                   title="暂无数据"

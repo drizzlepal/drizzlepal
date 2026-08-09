@@ -496,7 +496,7 @@ export default function TagsPage() {
         />
 
         <div className="min-h-0 flex-1">
-          <Table containerClassName="h-full">
+          <Table containerClassName="h-full" className={records.length === 0 ? "h-full" : undefined}>
             <TableHeader>
               <TableRow>
                 <TableHead>标签名称</TableHead>
@@ -514,8 +514,8 @@ export default function TagsPage() {
                   </TableCell>
                 </TableRow>
               ) : records.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="p-0">
+                <TableRow className="h-full">
+                  <TableCell colSpan={5} className="h-full p-0">
                     <EmptyState
                       icon={<Inbox className="text-muted-foreground" />}
                       title="暂无标签"

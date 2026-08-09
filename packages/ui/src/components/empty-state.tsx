@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
 const emptyStateVariants = cva(
-  "flex flex-col items-center justify-center gap-1.5 px-6 py-12 text-center",
+  "flex h-full w-full flex-col items-center justify-center gap-1.5 px-6 py-12 text-center",
   {
     variants: {
       size: {

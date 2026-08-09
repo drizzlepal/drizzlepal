@@ -13,13 +13,13 @@ function Table({
     <div
       data-slot="table-container"
       className={cn(
-        "relative w-full overflow-x-auto rounded-md border border-white/70 bg-white/62 p-1 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_1.375rem_3rem_rgba(0,0,0,0.32)]",
+        "relative h-full w-full overflow-x-auto overflow-y-hidden rounded-md rounded-b-md border border-white/70 bg-white/62 p-1 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_1.375rem_3rem_rgba(0,0,0,0.32)]",
         containerClassName,
       )}
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom rounded-b-md text-sm", className)}
         {...props}
       />
     </div>

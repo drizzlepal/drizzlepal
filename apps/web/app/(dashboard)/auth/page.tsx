@@ -184,7 +184,7 @@ export default function UsersPage() {
       />
 
       <div className="min-h-0 flex-1">
-        <Table containerClassName="h-full">
+        <Table containerClassName="h-full" className={records.length === 0 ? "h-full" : undefined}>
         <TableHeader>
           <TableRow>
             <TableHead>用户编码</TableHead>
@@ -204,8 +204,8 @@ export default function UsersPage() {
               </TableCell>
             </TableRow>
           ) : records.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={7} className="p-0">
+            <TableRow className="h-full">
+              <TableCell colSpan={7} className="h-full p-0">
                 <EmptyState
                   icon={<Inbox className="text-muted-foreground" />}
                   title="暂无数据"
