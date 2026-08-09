@@ -128,20 +128,20 @@ export function ResizableContainer({
       document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
     },
-    [clampSize, isControlled, onSizeChange, size],
+    [clampSize, direction, isControlled, onSizeChange, size],
   );
 
   const panelStyle = direction === "horizontal"
     ? {
-        width: `${size}rem`,
-        minWidth: `${effectiveMinSize}rem`,
-        maxWidth: resolvedMaxSize === undefined ? undefined : `${resolvedMaxSize}rem`,
-      }
+      width: `${size}rem`,
+      minWidth: `${effectiveMinSize}rem`,
+      maxWidth: resolvedMaxSize === undefined ? undefined : `${resolvedMaxSize}rem`,
+    }
     : {
-        height: `${size}rem`,
-        minHeight: `${effectiveMinSize}rem`,
-        maxHeight: resolvedMaxSize === undefined ? undefined : `${resolvedMaxSize}rem`,
-      };
+      height: `${size}rem`,
+      minHeight: `${effectiveMinSize}rem`,
+      maxHeight: resolvedMaxSize === undefined ? undefined : `${resolvedMaxSize}rem`,
+    };
 
   return (
     <div
