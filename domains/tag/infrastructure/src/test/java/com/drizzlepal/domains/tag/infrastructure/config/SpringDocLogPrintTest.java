@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
@@ -12,7 +13,11 @@ import org.springframework.boot.autoconfigure.liquibase.LiquibaseAutoConfigurati
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,8 +26,13 @@ import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = SpringDocLogPrintTest.MinimalWebApp.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPropertySource(properties = { "springdoc.api-docs.path=/docs/tag/v3/api-docs",
+        "springdoc.swagger-ui.path=/docs/tag/swagger-ui.html" })
 @ExtendWith(OutputCaptureExtension.class)
 class SpringDocLogPrintTest {
+
+    @Autowired
+    private TestRestTemplate restTemplate;
 
     @SpringBootConfiguration
     @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
@@ -44,10 +54,31 @@ class SpringDocLogPrintTest {
 
     @Test
     void printOpenApiUrls(CapturedOutput output) {
-        TestIo.output("swaggerUiLogged", output.getAll().contains("/swagger-ui/index.html"));
-        TestIo.output("apiDocsLogged", output.getAll().contains("/v3/api-docs/tag"));
-        assertTrue(output.getAll().contains("/swagger-ui/index.html"));
-        assertTrue(output.getAll().contains("/v3/api-docs/tag"));
+        // 应用就绪后应打印两份文档的访问地址（已带 /docs/tag 前缀）与说明
+        TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/tag/swagger-ui/index.html"));
+        TestIo.output("apiDocsLogged", output.getAll().contains("/docs/tag/v3/api-docs/tag"));
+        TestIo.output("gatewaySwaggerUiLogged",
+                output.getAll().contains("http://localhost:8088/docs/tag/swagger-ui/index.html"));
+        TestIo.output("gatewayApiDocsLogged",
+                output.getAll().contains("http://localhost:8088/docs/tag/v3/api-docs/tag"));
+        assertTrue(output.getAll().contains("/docs/tag/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("/docs/tag/v3/api-docs/tag"));
+        assertTrue(output.getAll().contains("http://localhost:8088/docs/tag/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("http://localhost:8088/docs/tag/v3/api-docs/tag"));
+    }
+
+    @Test
+    void docsServedUnderPrefixedPaths() {
+        ResponseEntity<String> swaggerUi = restTemplate.getForEntity("/docs/tag/swagger-ui/index.html", String.class);
+        ResponseEntity<String> apiDocs = restTemplate.getForEntity("/docs/tag/v3/api-docs/tag", String.class);
+        ResponseEntity<String> swaggerConfig = restTemplate.getForEntity("/docs/tag/v3/api-docs/swagger-config",
+                String.class);
+        TestIo.output("swaggerUiStatus", swaggerUi.getStatusCode());
+        TestIo.output("apiDocsStatus", apiDocs.getStatusCode());
+        TestIo.output("swaggerConfigStatus", swaggerConfig.getStatusCode());
+        assertTrue(swaggerUi.getStatusCode() == HttpStatus.OK);
+        assertTrue(apiDocs.getStatusCode() == HttpStatus.OK);
+        assertTrue(swaggerConfig.getStatusCode() == HttpStatus.OK);
     }
 
 }

@@ -30,8 +30,10 @@ spring:
 springdoc:
   api-docs:
     enabled: true
+    path: /docs/auth/v3/api-docs
   swagger-ui:
     enabled: true
+    path: /docs/auth/swagger-ui.html
 
 dubbo:
   application:

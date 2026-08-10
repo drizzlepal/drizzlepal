@@ -24,8 +24,10 @@ spring:
 springdoc:
   api-docs:
     enabled: true
+    path: /docs/schedule/v3/api-docs
   swagger-ui:
     enabled: true
+    path: /docs/schedule/swagger-ui.html
 
 drizzlepal:
   security:
