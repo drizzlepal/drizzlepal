@@ -30,6 +30,14 @@
         },
         {
             "type": "java",
+            "name": "DrizzlepalDomainsContentBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.content.bootstrap.DrizzlepalDomainsContentBootstrap",
+            "projectName": "com.drizzlepal.domains.content-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
             "name": "GatewayBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",
