@@ -49,4 +49,4 @@ try_exec() {
 	try_exec "$message"
 }
 
-try_exec "请输入 init/up-d/start/down/stop/logs/restart/reload"
+try_exec "请输入 up-d/start/down/stop/logs/restart/reload"

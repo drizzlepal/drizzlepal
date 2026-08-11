@@ -27,7 +27,7 @@ psql_env_db() {
 }
 
 load_domains() {
-	local raw_domains="${DOMAINS_WITH_ENV:-auth,schedule,tag}"
+	local raw_domains="${DOMAINS_WITH_ENV:-auth,schedule,tag,content}"
 	printf '%s\n' "$raw_domains" | tr ',[:space:]' '\n' | awk 'NF && !seen[$0]++'
 }
 

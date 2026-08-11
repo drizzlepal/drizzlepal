@@ -67,7 +67,7 @@ if ! pg_exec_super_nacos -tAc "SELECT to_regclass('public.config_info')" | grep 
 fi
 
 wait_for_nacos_api() {
-	local url="http://${NACOS_HOST}:${NACOS_PORT}/nacos/v1/console/health/liveness"
+	local url="http://${NACOS_HOST}:${NACOS_PORT}/nacos/"
 	local i
 	for i in $(seq 1 60); do
 		if curl -fsS "$url" >/dev/null 2>&1; then
@@ -80,24 +80,18 @@ wait_for_nacos_api() {
 
 nacos_login_token() {
 	curl -fsS -X POST "http://${NACOS_HOST}:${NACOS_PORT}/nacos/v3/auth/user/login" \
-		-d "username=$1" \
-		-d "password=$2" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p'
+		-H 'Content-Type: application/x-www-form-urlencoded' \
+		--data-urlencode "username=$1" \
+		--data-urlencode "password=$2" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p'
 }
 
 nacos_create_user() {
 	local token="$1"
 	curl -fsS -X POST "http://${NACOS_HOST}:${NACOS_PORT}/nacos/v3/auth/user" \
 		-H "Authorization: Bearer ${token}" \
-		-d "username=${NACOS_USERNAME}" \
-		-d "password=${NACOS_PASSWORD}" >/dev/null
-}
-
-nacos_update_user_password() {
-	local token="$1"
-	curl -fsS -X PUT "http://${NACOS_HOST}:${NACOS_PORT}/nacos/v3/auth/user" \
-		-H "Authorization: Bearer ${token}" \
-		-d "username=${NACOS_USERNAME}" \
-		-d "newPassword=${NACOS_PASSWORD}" >/dev/null
+		-H 'Content-Type: application/x-www-form-urlencoded' \
+		--data-urlencode "username=${NACOS_USERNAME}" \
+		--data-urlencode "password=${NACOS_PASSWORD}" >/dev/null
 }
 
 nacos_ensure_role() {
@@ -121,16 +115,12 @@ if [ -z "$ADMIN_TOKEN" ]; then
 fi
 
 if [ "$NACOS_USERNAME" = "nacos" ]; then
-	nacos_update_user_password "$ADMIN_TOKEN"
-	ADMIN_TOKEN=$(nacos_login_token nacos "$NACOS_PASSWORD" || true)
-	if [ -z "$ADMIN_TOKEN" ]; then
-		echo "错误: 更新默认 nacos 用户密码后无法重新登录" >&2
-		exit 1
+	if [ "$NACOS_PASSWORD" != "nacos" ]; then
+		echo "警告: 当前脚本不再自动修改默认 nacos 管理员密码，保留默认账号 nacos/nacos" >&2
 	fi
 else
 	if ! nacos_login_token "$NACOS_USERNAME" "$NACOS_PASSWORD" >/dev/null 2>&1; then
 		nacos_create_user "$ADMIN_TOKEN"
-		nacos_update_user_password "$ADMIN_TOKEN"
 	fi
 fi
 
