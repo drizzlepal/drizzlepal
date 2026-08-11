@@ -1,6 +1,11 @@
 package com.drizzlepal.domains.schedule.application.admin;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -9,6 +14,8 @@ import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
 public class ScheduleAdminServiceImpl implements ScheduleAdminService {
@@ -16,12 +23,14 @@ public class ScheduleAdminServiceImpl implements ScheduleAdminService {
     private final ScheduleRepository scheduleRepository;
     private final ScheduleQuery scheduleQuery;
     private final DomainLogger domainLogger;
+    private final TagQueryPort tagQueryPort;
 
     public ScheduleAdminServiceImpl(ScheduleRepository scheduleRepository, ScheduleQuery scheduleQuery,
-            DomainLogger domainLogger) {
+            DomainLogger domainLogger, TagQueryPort tagQueryPort) {
         this.scheduleRepository = scheduleRepository;
         this.scheduleQuery = scheduleQuery;
         this.domainLogger = domainLogger;
+        this.tagQueryPort = tagQueryPort;
     }
 
     @Override
@@ -34,8 +43,11 @@ public class ScheduleAdminServiceImpl implements ScheduleAdminService {
             LocalDateTime endTime) {
         PageResult<Schedule> result = scheduleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, ownerId,
                 startTime, endTime);
-        return new PageResult<>(result.getRecords().stream().map(this::toResult).toList(), result.getTotal(),
-                result.getPage(), result.getSize());
+        List<Schedule> records = result.getRecords();
+        Map<String, TagInfo> tagIndex = loadTagIndex(
+                records.stream().flatMap(schedule -> schedule.getTagIds().stream()).toList());
+        List<ScheduleResult> results = records.stream().map(schedule -> toResult(schedule, tagIndex)).toList();
+        return new PageResult<>(results, result.getTotal(), result.getPage(), result.getSize());
     }
 
     @Override
@@ -44,10 +56,22 @@ public class ScheduleAdminServiceImpl implements ScheduleAdminService {
         domainLogger.operation("管理员删除日程 scheduleId={}", id);
     }
 
+    private Map<String, TagInfo> loadTagIndex(List<String> tagIds) {
+        if (tagIds.isEmpty()) {
+            return Map.of();
+        }
+        return tagQueryPort.findByIds(tagIds).stream().collect(Collectors.toMap(TagInfo::getId, Function.identity()));
+    }
+
     private ScheduleResult toResult(Schedule schedule) {
+        return toResult(schedule, loadTagIndex(schedule.getTagIds()));
+    }
+
+    private ScheduleResult toResult(Schedule schedule, Map<String, TagInfo> tagIndex) {
+        List<TagInfo> tags = schedule.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
         return new ScheduleResult(schedule.getId().getValue(), schedule.getOwnerId(), schedule.getTitle(),
                 schedule.getDescription(), schedule.getStartTime(), schedule.getEndTime(), schedule.isAllDay(),
-                schedule.getLocation(), schedule.getPriority().name(), schedule.getStatus().name());
+                schedule.getLocation(), schedule.getPriority().name(), schedule.getStatus().name(), tags);
     }
 
 }

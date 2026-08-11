@@ -2,7 +2,10 @@ package com.drizzlepal.domains.schedule.application.admin;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +20,8 @@ import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,6 +36,9 @@ class ScheduleAdminServiceImplTest {
     @BeforeEach
     void setUp() {
         scheduleRepository = new InMemoryScheduleRepository();
+        Map<String, TagInfo> tagStore = new HashMap<>();
+        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000"));
+        TagQueryPort tagQueryPort = ids -> ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
         service = new ScheduleAdminServiceImpl(scheduleRepository, new ScheduleQuery() {
             @Override
             public Schedule findById(ScheduleId id) {
@@ -47,7 +55,7 @@ class ScheduleAdminServiceImplTest {
                         .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime)).toList();
                 return new PageResult<>(filtered, filtered.size(), page, size);
             }
-        }, mock(DomainLogger.class));
+        }, mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test
@@ -64,6 +72,18 @@ class ScheduleAdminServiceImplTest {
     }
 
     @Test
+    void page_shouldEnrichTags() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "会议", List.of("tag-1")));
+
+        var result = service.page(new Pageable(1, 10), null, null, null, null);
+
+        TestIo.input("scheduleId", "sch-1");
+        TestIo.output("tagName", result.getRecords().get(0).getTags().get(0).getName());
+        assertEquals(1, result.getRecords().get(0).getTags().size());
+        assertEquals("工作", result.getRecords().get(0).getTags().get(0).getName());
+    }
+
+    @Test
     void delete_shouldRemoveSchedule() {
         scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
 
@@ -75,8 +95,13 @@ class ScheduleAdminServiceImplTest {
     }
 
     private Schedule schedule(String id, String ownerId, String title) {
+        return schedule(id, ownerId, title, List.of());
+    }
+
+    private Schedule schedule(String id, String ownerId, String title, List<String> tagIds) {
         return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, 9, 0),
-                LocalDateTime.of(2026, 8, 4, 10, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING);
+                LocalDateTime.of(2026, 8, 4, 10, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING,
+                tagIds);
     }
 
     private static class InMemoryScheduleRepository implements ScheduleRepository {

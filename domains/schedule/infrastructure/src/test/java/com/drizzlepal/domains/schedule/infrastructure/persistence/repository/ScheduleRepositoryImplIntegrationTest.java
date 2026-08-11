@@ -66,9 +66,27 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         assertEquals("早会", found.get(0).getTitle());
     }
 
+    @Test
+    void saveWithTags_shouldPersistAndReadTagRelations() {
+        scheduleRepository.save(schedule("sch-tag", "user-1", "带标签的日程", 9, 10, List.of("tag-1", "tag-2")));
+
+        Optional<Schedule> found = scheduleRepository.findById(new ScheduleId("sch-tag"));
+
+        TestIo.input("scheduleId", "sch-tag");
+        TestIo.output("tagCount", found.map(schedule -> schedule.getTagIds().size()).orElse(0));
+        assertTrue(found.isPresent());
+        assertEquals(List.of("tag-1", "tag-2"), found.get().getTagIds());
+    }
+
     private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour) {
+        return schedule(id, ownerId, title, startHour, endHour, List.of());
+    }
+
+    private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour,
+            List<String> tagIds) {
         return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING);
+                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING,
+                tagIds);
     }
 
 }

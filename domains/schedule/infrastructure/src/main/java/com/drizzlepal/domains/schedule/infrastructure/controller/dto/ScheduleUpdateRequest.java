@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
@@ -28,6 +29,8 @@ public class ScheduleUpdateRequest {
     private SchedulePriority priority;
 
     private ScheduleStatus status;
+
+    private List<String> tagIds;
 
     public String getTitle() {
         return title;
@@ -91,6 +94,14 @@ public class ScheduleUpdateRequest {
 
     public void setStatus(ScheduleStatus status) {
         this.status = status;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = tagIds;
     }
 
 }

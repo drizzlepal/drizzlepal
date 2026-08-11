@@ -9,20 +9,22 @@ import com.drizzlepal.domains.schedule.application.ScheduleServiceImpl;
 import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
 import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminServiceImpl;
 import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
+import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
 @Configuration
 public class ScheduleApplicationConfig {
 
     @Bean
-    public ScheduleService scheduleService(ScheduleRepository scheduleRepository, DomainLogger domainLogger) {
-        return new ScheduleServiceImpl(scheduleRepository, domainLogger);
+    public ScheduleService scheduleService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
+            TagQueryPort tagQueryPort) {
+        return new ScheduleServiceImpl(scheduleRepository, domainLogger, tagQueryPort);
     }
 
     @Bean
     public ScheduleAdminService scheduleAdminService(ScheduleRepository scheduleRepository, ScheduleQuery scheduleQuery,
-            DomainLogger domainLogger) {
-        return new ScheduleAdminServiceImpl(scheduleRepository, scheduleQuery, domainLogger);
+            DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+        return new ScheduleAdminServiceImpl(scheduleRepository, scheduleQuery, domainLogger, tagQueryPort);
     }
 
 }

@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.schedule.infrastructure.persistence.assembler;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
@@ -19,6 +21,14 @@ public class ScheduleAssembler {
                 dataObject.getDescription(), dataObject.getStartTime(), dataObject.getEndTime(),
                 Boolean.TRUE.equals(dataObject.getAllDay()), dataObject.getLocation(),
                 SchedulePriority.valueOf(dataObject.getPriority()), ScheduleStatus.valueOf(dataObject.getStatus()));
+    }
+
+    public Schedule toDomain(ScheduleDO dataObject, List<String> tagIds) {
+        Schedule schedule = toDomain(dataObject);
+        if (schedule != null) {
+            schedule.setTagIds(tagIds);
+        }
+        return schedule;
     }
 
     public ScheduleDO toDataObject(Schedule schedule) {

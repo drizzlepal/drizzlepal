@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class ScheduleResponse {
 
@@ -14,9 +15,11 @@ public class ScheduleResponse {
     private final String location;
     private final String priority;
     private final String status;
+    private final List<ScheduleTagResponse> tags;
 
     public ScheduleResponse(String id, String ownerId, String title, String description, LocalDateTime startTime,
-            LocalDateTime endTime, boolean allDay, String location, String priority, String status) {
+            LocalDateTime endTime, boolean allDay, String location, String priority, String status,
+            List<ScheduleTagResponse> tags) {
         this.id = id;
         this.ownerId = ownerId;
         this.title = title;
@@ -27,6 +30,7 @@ public class ScheduleResponse {
         this.location = location;
         this.priority = priority;
         this.status = status;
+        this.tags = tags;
     }
 
     public String getId() {
@@ -67,6 +71,10 @@ public class ScheduleResponse {
 
     public String getStatus() {
         return status;
+    }
+
+    public List<ScheduleTagResponse> getTags() {
+        return tags;
     }
 
 }

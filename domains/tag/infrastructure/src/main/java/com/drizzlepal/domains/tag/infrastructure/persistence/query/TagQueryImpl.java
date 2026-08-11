@@ -55,4 +55,15 @@ public class TagQueryImpl implements TagQuery {
         return tag;
     }
 
+    @Override
+    public List<Tag> findByIds(List<TagId> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        QueryWrapper<TagDO> wrapper = new QueryWrapper<>();
+        wrapper.in("id", ids.stream().map(TagId::getValue).toList());
+        wrapper.eq("deleted", Boolean.FALSE);
+        return tagMapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
+    }
+
 }

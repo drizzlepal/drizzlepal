@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.tag.application.admin;
 
+import java.util.List;
 import java.util.UUID;
 
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
@@ -66,6 +67,14 @@ public class TagAdminServiceImpl implements TagAdminService {
     @Override
     public TagResult findById(String id) {
         return toResult(tagQuery.findById(new TagId(id)));
+    }
+
+    @Override
+    public List<TagResult> findByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream().map(this::toResult).toList();
     }
 
     @Override

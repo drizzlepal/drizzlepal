@@ -2,6 +2,7 @@ package com.drizzlepal.domains.schedule.api.result;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class ApiScheduleResult implements Serializable {
 
@@ -17,9 +18,11 @@ public class ApiScheduleResult implements Serializable {
     private final String location;
     private final String priority;
     private final String status;
+    private final List<ApiScheduleTagResult> tags;
 
     public ApiScheduleResult(String id, String ownerId, String title, String description, LocalDateTime startTime,
-            LocalDateTime endTime, boolean allDay, String location, String priority, String status) {
+            LocalDateTime endTime, boolean allDay, String location, String priority, String status,
+            List<ApiScheduleTagResult> tags) {
         this.id = id;
         this.ownerId = ownerId;
         this.title = title;
@@ -30,6 +33,7 @@ public class ApiScheduleResult implements Serializable {
         this.location = location;
         this.priority = priority;
         this.status = status;
+        this.tags = tags;
     }
 
     public String getId() {
@@ -70,6 +74,10 @@ public class ApiScheduleResult implements Serializable {
 
     public String getStatus() {
         return status;
+    }
+
+    public List<ApiScheduleTagResult> getTags() {
+        return tags;
     }
 
 }

@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.schedule.application.command;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
@@ -16,9 +17,11 @@ public class UpdateScheduleCommand {
     private final String location;
     private final SchedulePriority priority;
     private final ScheduleStatus status;
+    private final List<String> tagIds;
 
     public UpdateScheduleCommand(String id, String title, String description, LocalDateTime startTime,
-            LocalDateTime endTime, boolean allDay, String location, SchedulePriority priority, ScheduleStatus status) {
+            LocalDateTime endTime, boolean allDay, String location, SchedulePriority priority, ScheduleStatus status,
+            List<String> tagIds) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -28,6 +31,7 @@ public class UpdateScheduleCommand {
         this.location = location;
         this.priority = priority;
         this.status = status;
+        this.tagIds = tagIds;
     }
 
     public String getId() {
@@ -64,6 +68,10 @@ public class UpdateScheduleCommand {
 
     public ScheduleStatus getStatus() {
         return status;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
     }
 
 }

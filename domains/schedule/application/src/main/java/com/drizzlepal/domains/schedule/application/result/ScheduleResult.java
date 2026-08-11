@@ -1,6 +1,9 @@
 package com.drizzlepal.domains.schedule.application.result;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 
 public class ScheduleResult {
 
@@ -14,9 +17,11 @@ public class ScheduleResult {
     private final String location;
     private final String priority;
     private final String status;
+    private final List<TagInfo> tags;
 
     public ScheduleResult(String id, String ownerId, String title, String description, LocalDateTime startTime,
-            LocalDateTime endTime, boolean allDay, String location, String priority, String status) {
+            LocalDateTime endTime, boolean allDay, String location, String priority, String status,
+            List<TagInfo> tags) {
         this.id = id;
         this.ownerId = ownerId;
         this.title = title;
@@ -27,6 +32,7 @@ public class ScheduleResult {
         this.location = location;
         this.priority = priority;
         this.status = status;
+        this.tags = tags;
     }
 
     public String getId() {
@@ -67,6 +73,10 @@ public class ScheduleResult {
 
     public String getStatus() {
         return status;
+    }
+
+    public List<TagInfo> getTags() {
+        return tags;
     }
 
 }

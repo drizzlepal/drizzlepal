@@ -34,6 +34,22 @@ class TagApiServiceFacadeTest {
     }
 
     @Test
+    void getTagsByIds_shouldDelegateAndMapResults() {
+        TagAdminService tagAdminService = mock(TagAdminService.class);
+        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        when(tagAdminService.findByIds(any()))
+                .thenReturn(List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc")));
+        TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService);
+
+        var result = facade.getTagsByIds(List.of("t1"));
+
+        TestIo.input("tagIds", "t1");
+        TestIo.output("count", result.size());
+        assertEquals(1, result.size());
+        assertEquals("Java", result.get(0).getName());
+    }
+
+    @Test
     void getTagCategoryTree_shouldDelegateAndMapTree() {
         TagAdminService tagAdminService = mock(TagAdminService.class);
         TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);

@@ -25,6 +25,7 @@ import com.drizzlepal.domains.schedule.application.exception.CurrentUserNotFound
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleCreateRequest;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleResponse;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleTagResponse;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleUpdateRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -92,19 +93,22 @@ public class ScheduleController {
     private CreateScheduleCommand toCreateCommand(ScheduleCreateRequest request) {
         return new CreateScheduleCommand(request.getTitle(), request.getDescription(), request.getStartTime(),
                 request.getEndTime(), request.isAllDay(), request.getLocation(), request.getPriority(),
-                request.getStatus());
+                request.getStatus(), request.getTagIds());
     }
 
     private UpdateScheduleCommand toUpdateCommand(String id, ScheduleUpdateRequest request) {
         return new UpdateScheduleCommand(id, request.getTitle(), request.getDescription(), request.getStartTime(),
                 request.getEndTime(), request.isAllDay(), request.getLocation(), request.getPriority(),
-                request.getStatus());
+                request.getStatus(), request.getTagIds());
     }
 
     private ScheduleResponse toResponse(ScheduleResult result) {
+        List<ScheduleTagResponse> tags = result.getTags().stream()
+                .map(tag -> new ScheduleTagResponse(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor()))
+                .toList();
         return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
-                result.getPriority(), result.getStatus());
+                result.getPriority(), result.getStatus(), tags);
     }
 
 }

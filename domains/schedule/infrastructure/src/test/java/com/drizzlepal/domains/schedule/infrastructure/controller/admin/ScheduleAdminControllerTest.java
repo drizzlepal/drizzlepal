@@ -59,7 +59,7 @@ class ScheduleAdminControllerTest {
 
     private ScheduleResult scheduleResult(String id, String title) {
         return new ScheduleResult(id, "user-1", title, "讨论", LocalDateTime.of(2026, 8, 4, 9, 0),
-                LocalDateTime.of(2026, 8, 4, 10, 0), false, "会议室 A", "HIGH", "PENDING");
+                LocalDateTime.of(2026, 8, 4, 10, 0), false, "会议室 A", "HIGH", "PENDING", List.of());
     }
 
 }

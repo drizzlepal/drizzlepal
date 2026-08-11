@@ -47,6 +47,11 @@ class TagAdminServiceImplTest {
             public Tag findById(TagId id) {
                 return tagRepository.findById(id).orElse(null);
             }
+
+            @Override
+            public List<Tag> findByIds(List<TagId> ids) {
+                return tagRepository.findAll().stream().filter(tag -> ids.contains(tag.getId())).toList();
+            }
         }, mock(DomainLogger.class));
     }
 
@@ -138,6 +143,18 @@ class TagAdminServiceImplTest {
         TestIo.input("categoryId", "c2");
         TestIo.output("name", result.getName());
         assertEquals("Java", result.getName());
+    }
+
+    @Test
+    void findByIds_shouldReturnMatchingTags() {
+        tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#111", null));
+        tagRepository.save(new Tag(new TagId("t2"), "Ops", new TagCategoryId("c1"), "#222", null));
+
+        var result = service.findByIds(List.of("t1", "t2", "missing"));
+
+        TestIo.input("tagIds", "t1,t2,missing");
+        TestIo.output("count", result.size());
+        assertEquals(2, result.size());
     }
 
     private PageResult<Tag> page(List<Tag> all, int page, int size, String keyword, TagCategoryId categoryId) {

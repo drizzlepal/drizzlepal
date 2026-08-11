@@ -6,6 +6,8 @@ import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 
+import java.util.List;
+
 public interface TagAdminService {
 
     TagResult create(CreateTagCommand command);
@@ -13,6 +15,8 @@ public interface TagAdminService {
     TagResult update(UpdateTagCommand command);
 
     TagResult findById(String id);
+
+    List<TagResult> findByIds(List<String> ids);
 
     PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId);
 

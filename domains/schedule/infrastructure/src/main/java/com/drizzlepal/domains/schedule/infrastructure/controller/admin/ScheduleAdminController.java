@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.schedule.infrastructure.controller.admin;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
@@ -19,6 +20,7 @@ import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.SchedulePageResponse;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleResponse;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleTagResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -66,9 +68,12 @@ public class ScheduleAdminController {
     }
 
     private ScheduleResponse toResponse(ScheduleResult result) {
+        List<ScheduleTagResponse> tags = result.getTags().stream()
+                .map(tag -> new ScheduleTagResponse(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor()))
+                .toList();
         return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
-                result.getPriority(), result.getStatus());
+                result.getPriority(), result.getStatus(), tags);
     }
 
 }

@@ -2,7 +2,10 @@ package com.drizzlepal.domains.schedule.application;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -13,10 +16,13 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand;
 import com.drizzlepal.domains.schedule.application.command.UpdateScheduleCommand;
 import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotBelongToUserException;
+import com.drizzlepal.domains.schedule.domain.exception.ScheduleTagNotFoundException;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,12 +32,18 @@ class ScheduleServiceImplTest {
 
     private InMemoryScheduleRepository scheduleRepository;
 
+    private TagQueryPort tagQueryPort;
+
     private ScheduleService service;
 
     @BeforeEach
     void setUp() {
         scheduleRepository = new InMemoryScheduleRepository();
-        service = new ScheduleServiceImpl(scheduleRepository, mock(DomainLogger.class));
+        Map<String, TagInfo> tagStore = new HashMap<>();
+        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000"));
+        tagStore.put("tag-2", new TagInfo("tag-2", "生活", "cat-1", "#00ff00"));
+        tagQueryPort = ids -> ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
+        service = new ScheduleServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test
@@ -40,12 +52,27 @@ class ScheduleServiceImplTest {
         LocalDateTime endTime = LocalDateTime.of(2026, 8, 4, 10, 0);
 
         var result = service.create(new CreateScheduleCommand("评审会议", "讨论排期", startTime, endTime, false, "会议室 A",
-                SchedulePriority.HIGH, ScheduleStatus.PENDING), "user-1");
+                SchedulePriority.HIGH, ScheduleStatus.PENDING, List.of("tag-1", "tag-2")), "user-1");
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("title", result.getTitle());
+        TestIo.output("tagCount", result.getTags().size());
         assertEquals("user-1", result.getOwnerId());
         assertEquals("评审会议", result.getTitle());
+        assertEquals(2, result.getTags().size());
+        assertEquals("工作", result.getTags().get(0).getName());
+    }
+
+    @Test
+    void create_shouldRejectMissingTag() {
+        LocalDateTime startTime = LocalDateTime.of(2026, 8, 4, 9, 0);
+        LocalDateTime endTime = LocalDateTime.of(2026, 8, 4, 10, 0);
+
+        TestIo.input("tagId", "missing-tag");
+        TestIo.output("exception", ScheduleTagNotFoundException.class.getSimpleName());
+        assertThrows(ScheduleTagNotFoundException.class,
+                () -> service.create(new CreateScheduleCommand("评审会议", null, startTime, endTime, false, null,
+                        SchedulePriority.MEDIUM, ScheduleStatus.PENDING, List.of("missing-tag")), "user-1"));
     }
 
     @Test
@@ -54,12 +81,14 @@ class ScheduleServiceImplTest {
 
         var result = service.update(new UpdateScheduleCommand("sch-1", "新标题", "更新描述",
                 LocalDateTime.of(2026, 8, 4, 10, 0), LocalDateTime.of(2026, 8, 4, 11, 0), false, "线上",
-                SchedulePriority.MEDIUM, ScheduleStatus.IN_PROGRESS), "user-1");
+                SchedulePriority.MEDIUM, ScheduleStatus.IN_PROGRESS, List.of("tag-1")), "user-1");
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("title", result.getTitle());
+        TestIo.output("tagCount", result.getTags().size());
         assertEquals("新标题", result.getTitle());
         assertEquals("IN_PROGRESS", result.getStatus());
+        assertEquals(1, result.getTags().size());
     }
 
     @Test

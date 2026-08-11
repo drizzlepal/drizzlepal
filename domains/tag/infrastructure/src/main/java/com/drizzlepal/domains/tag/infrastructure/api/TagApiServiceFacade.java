@@ -26,14 +26,22 @@ public class TagApiServiceFacade implements TagApiService {
 
     @Override
     public ApiTagResult getTagById(ApiGetTagByIdCommand command) {
-        TagResult result = tagAdminService.findById(command.getId());
-        return new ApiTagResult(result.getId(), result.getName(), result.getCategoryId(), result.getColor(),
-                result.getDescription());
+        return toResult(tagAdminService.findById(command.getId()));
+    }
+
+    @Override
+    public List<ApiTagResult> getTagsByIds(List<String> ids) {
+        return tagAdminService.findByIds(ids).stream().map(this::toResult).toList();
     }
 
     @Override
     public List<ApiTagCategoryTreeNodeResult> getTagCategoryTree() {
         return tagCategoryAdminService.findTree().stream().map(this::toTreeResult).toList();
+    }
+
+    private ApiTagResult toResult(TagResult result) {
+        return new ApiTagResult(result.getId(), result.getName(), result.getCategoryId(), result.getColor(),
+                result.getDescription());
     }
 
     private ApiTagCategoryTreeNodeResult toTreeResult(TagCategoryTreeNode node) {

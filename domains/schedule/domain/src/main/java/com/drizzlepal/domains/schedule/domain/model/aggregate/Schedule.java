@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.schedule.domain.model.aggregate;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 import com.drizzlepal.domains.schedule.domain.exception.InvalidScheduleTimeRangeException;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
@@ -30,8 +32,16 @@ public class Schedule {
 
     private ScheduleStatus status;
 
+    private List<String> tagIds;
+
     public Schedule(ScheduleId id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, SchedulePriority priority, ScheduleStatus status) {
+        this(id, ownerId, title, description, startTime, endTime, allDay, location, priority, status, List.of());
+    }
+
+    public Schedule(ScheduleId id, String ownerId, String title, String description, LocalDateTime startTime,
+            LocalDateTime endTime, boolean allDay, String location, SchedulePriority priority, ScheduleStatus status,
+            List<String> tagIds) {
         this.id = id;
         this.ownerId = requireText(ownerId, "日程归属用户不能为空");
         this.title = requireText(title, "日程标题不能为空");
@@ -43,6 +53,7 @@ public class Schedule {
         this.location = location;
         this.priority = priority == null ? SchedulePriority.MEDIUM : priority;
         this.status = status == null ? ScheduleStatus.PENDING : status;
+        this.tagIds = normalizeTagIds(tagIds);
     }
 
     public ScheduleId getId() {
@@ -119,6 +130,21 @@ public class Schedule {
 
     public void setStatus(ScheduleStatus status) {
         this.status = status == null ? ScheduleStatus.PENDING : status;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = normalizeTagIds(tagIds);
+    }
+
+    private List<String> normalizeTagIds(List<String> tagIds) {
+        if (tagIds == null) {
+            return List.of();
+        }
+        return tagIds.stream().filter(Objects::nonNull).distinct().toList();
     }
 
     private String requireText(String value, String message) {

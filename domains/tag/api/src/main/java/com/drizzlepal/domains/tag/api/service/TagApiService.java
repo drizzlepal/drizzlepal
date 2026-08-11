@@ -10,6 +10,8 @@ public interface TagApiService {
 
     ApiTagResult getTagById(ApiGetTagByIdCommand command);
 
+    List<ApiTagResult> getTagsByIds(List<String> ids);
+
     List<ApiTagCategoryTreeNodeResult> getTagCategoryTree();
 
 }

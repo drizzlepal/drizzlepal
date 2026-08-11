@@ -30,6 +30,12 @@
             <artifactId>infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 消费标签领域 Dubbo 服务所需接口 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.tag</groupId>
+            <artifactId>api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
             <artifactId>test</artifactId>

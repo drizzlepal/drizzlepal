@@ -1,0 +1,28 @@
+package com.drizzlepal.domains.schedule.infrastructure.persistence.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleTagRelationDO;
+
+@Mapper
+public interface ScheduleTagMapper {
+
+    @Insert("""
+            insert into schedule_tag(schedule_id, tag_id, created_at)
+            values (#{relation.scheduleId}, #{relation.tagId}, #{relation.createdAt})
+            """)
+    int insert(@Param("relation") ScheduleTagRelationDO relation);
+
+    @Delete("delete from schedule_tag where schedule_id = #{scheduleId}")
+    int deleteByScheduleId(@Param("scheduleId") String scheduleId);
+
+    @Select("select tag_id from schedule_tag where schedule_id = #{scheduleId} order by created_at")
+    List<String> selectTagIdsByScheduleId(@Param("scheduleId") String scheduleId);
+
+}

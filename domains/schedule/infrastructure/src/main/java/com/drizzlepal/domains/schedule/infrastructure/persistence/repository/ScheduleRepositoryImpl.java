@@ -14,7 +14,9 @@ import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.assembler.ScheduleAssembler;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleTagRelationDO;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleMapper;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleTagMapper;
 
 @Repository
 public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMapper, ScheduleDO>
@@ -23,24 +25,29 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
 
     private final ScheduleAssembler scheduleAssembler;
 
+    private final ScheduleTagMapper scheduleTagMapper;
+
     private final TokenContextProvider tokenContextProvider;
 
     public ScheduleRepositoryImpl(ScheduleMapper scheduleMapper, ScheduleAssembler scheduleAssembler,
-            TokenContextProvider tokenContextProvider) {
+            ScheduleTagMapper scheduleTagMapper, TokenContextProvider tokenContextProvider) {
         super(scheduleMapper);
         this.scheduleAssembler = scheduleAssembler;
+        this.scheduleTagMapper = scheduleTagMapper;
         this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
     public Schedule save(Schedule schedule) {
         saveOrUpdate(scheduleAssembler.toDataObject(schedule));
+        replaceTags(schedule.getId().getValue(), schedule.getTagIds());
         return schedule;
     }
 
     @Override
     public Optional<Schedule> findById(ScheduleId id) {
-        return findActiveById(id.getValue()).map(scheduleAssembler::toDomain);
+        return findActiveById(id.getValue()).map(dataObject -> scheduleAssembler.toDomain(dataObject,
+                scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId())));
     }
 
     @Override
@@ -55,7 +62,8 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
             wrapper.ge("end_time", startTime);
         }
         wrapper.orderByAsc("start_time");
-        return mapper.selectList(wrapper).stream().map(scheduleAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(dataObject -> scheduleAssembler.toDomain(dataObject,
+                scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()))).toList();
     }
 
     @Override
@@ -65,6 +73,18 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
         dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
         dataObject.setDeletedAt(LocalDateTime.now());
         softDeleteById(dataObject);
+    }
+
+    private void replaceTags(String scheduleId, List<String> tagIds) {
+        scheduleTagMapper.deleteByScheduleId(scheduleId);
+        LocalDateTime now = LocalDateTime.now();
+        for (String tagId : tagIds) {
+            ScheduleTagRelationDO relation = new ScheduleTagRelationDO();
+            relation.setScheduleId(scheduleId);
+            relation.setTagId(tagId);
+            relation.setCreatedAt(now);
+            scheduleTagMapper.insert(relation);
+        }
     }
 
     @Override

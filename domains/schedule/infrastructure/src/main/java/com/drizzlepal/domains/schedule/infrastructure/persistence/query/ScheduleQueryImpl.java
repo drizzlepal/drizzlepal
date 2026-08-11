@@ -15,16 +15,21 @@ import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.assembler.ScheduleAssembler;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleMapper;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleTagMapper;
 
 @Component
 public class ScheduleQueryImpl implements ScheduleQuery {
 
     private final ScheduleMapper scheduleMapper;
 
+    private final ScheduleTagMapper scheduleTagMapper;
+
     private final ScheduleAssembler scheduleAssembler;
 
-    public ScheduleQueryImpl(ScheduleMapper scheduleMapper, ScheduleAssembler scheduleAssembler) {
+    public ScheduleQueryImpl(ScheduleMapper scheduleMapper, ScheduleTagMapper scheduleTagMapper,
+            ScheduleAssembler scheduleAssembler) {
         this.scheduleMapper = scheduleMapper;
+        this.scheduleTagMapper = scheduleTagMapper;
         this.scheduleAssembler = scheduleAssembler;
     }
 
@@ -33,7 +38,11 @@ public class ScheduleQueryImpl implements ScheduleQuery {
         QueryWrapper<ScheduleDO> wrapper = new QueryWrapper<>();
         wrapper.eq("id", id.getValue());
         wrapper.eq("deleted", Boolean.FALSE);
-        Schedule schedule = scheduleAssembler.toDomain(scheduleMapper.selectOne(wrapper));
+        ScheduleDO dataObject = scheduleMapper.selectOne(wrapper);
+        Schedule schedule = dataObject == null
+                ? null
+                : scheduleAssembler.toDomain(dataObject,
+                        scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()));
         if (schedule == null) {
             throw new ScheduleNotFoundException(id.getValue());
         }
@@ -60,7 +69,8 @@ public class ScheduleQueryImpl implements ScheduleQuery {
         }
         wrapper.orderByAsc("start_time");
         mpPage = scheduleMapper.selectPage(mpPage, wrapper);
-        List<Schedule> records = mpPage.getRecords().stream().map(scheduleAssembler::toDomain).toList();
+        List<Schedule> records = mpPage.getRecords().stream().map(dataObject -> scheduleAssembler.toDomain(dataObject,
+                scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
