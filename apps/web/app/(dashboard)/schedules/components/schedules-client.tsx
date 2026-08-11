@@ -16,7 +16,6 @@ import type { Schedule } from "@/lib/models";
 import { SchedulesTable } from "./schedules-table";
 import { ScheduleFormDialog } from "./schedule-form-dialog";
 import { ScheduleDetailDialog } from "./schedule-detail-dialog";
-import { ScheduleFilters } from "./schedule-filters";
 import { ScheduleSidebar } from "./schedule-sidebar";
 import {
   EMPTY_FORM,
@@ -135,12 +134,6 @@ export function SchedulesClient({
     [updateParams],
   );
 
-  const resetFilters = React.useCallback(() => {
-    setKeywordInput("");
-    setDateRange(undefined);
-    updateParams({ keyword: null, from: null, to: null, page: 1 });
-  }, [updateParams]);
-
   const openCreate = React.useCallback(() => {
     setEditing(null);
     setForm(EMPTY_FORM);
@@ -187,8 +180,6 @@ export function SchedulesClient({
       form.endTime.getTime() >= form.startTime.getTime(),
   );
 
-  const hasActiveFilters = Boolean(keywordInput.trim() || dateRange?.from);
-
   return (
     <div className="flex h-full min-h-0 gap-4 p-4">
       <ScheduleSidebar
@@ -206,13 +197,6 @@ export function SchedulesClient({
           }}
           onCreate={openCreate}
           createLabel="新建日程"
-        />
-
-        <ScheduleFilters
-          value={dateRange}
-          onValueChange={handleDateRangeChange}
-          hasActiveFilters={hasActiveFilters}
-          onReset={resetFilters}
         />
 
         <Pagination
