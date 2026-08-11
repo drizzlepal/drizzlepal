@@ -1,0 +1,124 @@
+import { Inbox, Pencil, Trash2 } from "lucide-react";
+import { Eye } from "lucide-react";
+import { Tag } from "@workspace/business-ui/components/tag";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table";
+import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { DataTableState } from "@/components/data-table-state";
+import type { Content } from "@/lib/models";
+import { StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
+import { formatDateTime, parseDateTime } from "./date-utils";
+
+interface ContentsTableProps {
+  records: Content[];
+  loading: boolean;
+  onView: (content: Content) => void;
+  onEdit: (content: Content) => void;
+  onDelete: (content: Content) => void;
+}
+
+export function ContentsTable({
+  records,
+  loading,
+  onView,
+  onEdit,
+  onDelete,
+}: ContentsTableProps) {
+  return (
+    <Table
+      containerClassName="h-full"
+      className={records.length === 0 ? "h-full" : undefined}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>标题</TableHead>
+          <TableHead>类型</TableHead>
+          <TableHead>状态</TableHead>
+          <TableHead>可见性</TableHead>
+          <TableHead>标签</TableHead>
+          <TableHead>更新时间</TableHead>
+          <TableHead className="text-right">操作</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <DataTableState
+          loading={loading}
+          isEmpty={records.length === 0}
+          colSpan={7}
+          emptyTitle="暂无内容"
+          emptyDescription="当前筛选下没有可展示的内容，试试调整条件或新建。"
+          emptyIcon={<Inbox className="text-muted-foreground" />}
+        >
+          {records.map((content) => (
+            <TableRow key={content.id}>
+              <TableCell>
+                <div className="flex min-w-0 max-w-80 flex-col gap-0.5">
+                  <span className="truncate font-medium">{content.title}</span>
+                  {content.summary ? (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {content.summary}
+                    </span>
+                  ) : null}
+                </div>
+              </TableCell>
+              <TableCell>
+                <TypeBadge type={content.type} />
+              </TableCell>
+              <TableCell>
+                <StatusBadge status={content.status} />
+              </TableCell>
+              <TableCell>
+                <VisibilityBadge visibility={content.visibility} />
+              </TableCell>
+              <TableCell>
+                <div className="flex max-w-48 flex-wrap gap-1">
+                  {content.tags && content.tags.length > 0 ? (
+                    content.tags.map((tag) => (
+                      <Tag key={tag.id} name={tag.name} color={tag.color} />
+                    ))
+                  ) : (
+                    <span className="text-muted-foreground">-</span>
+                  )}
+                </div>
+              </TableCell>
+              <TableCell>
+                <span className="whitespace-nowrap text-sm text-muted-foreground">
+                  {formatDateTime(parseDateTime(content.updatedAt))}
+                </span>
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center justify-end gap-1">
+                  <TableRowAction
+                    icon={<Eye />}
+                    label="详情"
+                    tooltip="详情"
+                    onClick={() => onView(content)}
+                  />
+                  <TableRowAction
+                    icon={<Pencil />}
+                    label="编辑"
+                    tooltip="编辑"
+                    onClick={() => onEdit(content)}
+                  />
+                  <TableRowAction
+                    icon={<Trash2 />}
+                    label="删除"
+                    tooltip="删除"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => onDelete(content)}
+                  />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </DataTableState>
+      </TableBody>
+    </Table>
+  );
+}
