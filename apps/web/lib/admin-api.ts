@@ -1,5 +1,10 @@
 // Admin API module - user / role / permission / resource management
 // Backend: backend/domains/auth .../controller/admin/*.java
+//
+// "use server": these functions run on the Next.js server, attach the access
+// token from the httpOnly session cookie and call the backend gateway.
+
+"use server";
 
 import type {
   AdminPermission,
@@ -11,7 +16,7 @@ import type {
   UserStatus,
   RoleStatus,
 } from "./models";
-import { axiosClient } from "./client";
+import { serverFetch, toQueryString } from "./server/fetch";
 
 export type {
   AdminPermission,
@@ -38,10 +43,7 @@ function pageParams(query?: PageQuery) {
 // ============ Users API ============
 
 export async function fetchUsers(query?: PageQuery): Promise<PageResult<AdminUser>> {
-  const response = await axiosClient.get<PageResult<AdminUser>>("/admin/users", {
-    params: pageParams(query),
-  });
-  return response.data;
+  return serverFetch<PageResult<AdminUser>>(`/admin/users${toQueryString(pageParams(query))}`);
 }
 
 export interface CreateUserPayload {
@@ -62,34 +64,34 @@ export interface UpdateUserPayload {
 }
 
 export async function createUser(payload: CreateUserPayload): Promise<AdminUser> {
-  const response = await axiosClient.post<AdminUser>("/admin/users", payload);
-  return response.data;
+  return serverFetch<AdminUser>("/admin/users", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function updateUser(
   id: string,
   payload: UpdateUserPayload,
 ): Promise<AdminUser> {
-  const response = await axiosClient.put<AdminUser>(`/admin/users/${id}`, payload);
-  return response.data;
+  return serverFetch<AdminUser>(`/admin/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function deleteUser(id: string): Promise<void> {
-  await axiosClient.delete(`/admin/users/${id}`);
+  await serverFetch<void>(`/admin/users/${id}`, { method: "DELETE" });
 }
 
 // ============ Roles API ============
 
 export async function fetchRoles(query?: PageQuery): Promise<PageResult<AdminRole>> {
-  const response = await axiosClient.get<PageResult<AdminRole>>("/admin/roles", {
-    params: pageParams(query),
-  });
-  return response.data;
+  return serverFetch<PageResult<AdminRole>>(`/admin/roles${toQueryString(pageParams(query))}`);
 }
 
 export async function fetchAllRoles(): Promise<AdminRole[]> {
-  const response = await axiosClient.get<AdminRole[]>("/admin/roles/all");
-  return response.data;
+  return serverFetch<AdminRole[]>("/admin/roles/all");
 }
 
 export interface CreateRolePayload {
@@ -106,20 +108,24 @@ export interface UpdateRolePayload {
 }
 
 export async function createRole(payload: CreateRolePayload): Promise<AdminRole> {
-  const response = await axiosClient.post<AdminRole>("/admin/roles", payload);
-  return response.data;
+  return serverFetch<AdminRole>("/admin/roles", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function updateRole(
   id: string,
   payload: UpdateRolePayload,
 ): Promise<AdminRole> {
-  const response = await axiosClient.put<AdminRole>(`/admin/roles/${id}`, payload);
-  return response.data;
+  return serverFetch<AdminRole>(`/admin/roles/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function deleteRole(id: string): Promise<void> {
-  await axiosClient.delete(`/admin/roles/${id}`);
+  await serverFetch<void>(`/admin/roles/${id}`, { method: "DELETE" });
 }
 
 // ============ Permissions API ============
@@ -127,16 +133,13 @@ export async function deleteRole(id: string): Promise<void> {
 export async function fetchPermissions(
   query?: PageQuery,
 ): Promise<PageResult<AdminPermission>> {
-  const response = await axiosClient.get<PageResult<AdminPermission>>(
-    "/admin/permissions",
-    { params: pageParams(query) },
+  return serverFetch<PageResult<AdminPermission>>(
+    `/admin/permissions${toQueryString(pageParams(query))}`,
   );
-  return response.data;
 }
 
 export async function fetchAllPermissions(): Promise<AdminPermission[]> {
-  const response = await axiosClient.get<AdminPermission[]>("/admin/permissions/all");
-  return response.data;
+  return serverFetch<AdminPermission[]>("/admin/permissions/all");
 }
 
 export interface CreatePermissionPayload {
@@ -153,26 +156,24 @@ export interface UpdatePermissionPayload {
 export async function createPermission(
   payload: CreatePermissionPayload,
 ): Promise<AdminPermission> {
-  const response = await axiosClient.post<AdminPermission>(
-    "/admin/permissions",
-    payload,
-  );
-  return response.data;
+  return serverFetch<AdminPermission>("/admin/permissions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function updatePermission(
   id: string,
   payload: UpdatePermissionPayload,
 ): Promise<AdminPermission> {
-  const response = await axiosClient.put<AdminPermission>(
-    `/admin/permissions/${id}`,
-    payload,
-  );
-  return response.data;
+  return serverFetch<AdminPermission>(`/admin/permissions/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function deletePermission(id: string): Promise<void> {
-  await axiosClient.delete(`/admin/permissions/${id}`);
+  await serverFetch<void>(`/admin/permissions/${id}`, { method: "DELETE" });
 }
 
 // ============ Resources API ============
@@ -180,16 +181,13 @@ export async function deletePermission(id: string): Promise<void> {
 export async function fetchResources(
   query?: PageQuery,
 ): Promise<PageResult<AdminResource>> {
-  const response = await axiosClient.get<PageResult<AdminResource>>(
-    "/admin/resources",
-    { params: pageParams(query) },
+  return serverFetch<PageResult<AdminResource>>(
+    `/admin/resources${toQueryString(pageParams(query))}`,
   );
-  return response.data;
 }
 
 export async function fetchAllResources(): Promise<AdminResource[]> {
-  const response = await axiosClient.get<AdminResource[]>("/admin/resources/all");
-  return response.data;
+  return serverFetch<AdminResource[]>("/admin/resources/all");
 }
 
 export interface CreateResourcePayload {
@@ -206,21 +204,22 @@ export interface UpdateResourcePayload {
 export async function createResource(
   payload: CreateResourcePayload,
 ): Promise<AdminResource> {
-  const response = await axiosClient.post<AdminResource>("/admin/resources", payload);
-  return response.data;
+  return serverFetch<AdminResource>("/admin/resources", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function updateResource(
   id: string,
   payload: UpdateResourcePayload,
 ): Promise<AdminResource> {
-  const response = await axiosClient.put<AdminResource>(
-    `/admin/resources/${id}`,
-    payload,
-  );
-  return response.data;
+  return serverFetch<AdminResource>(`/admin/resources/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function deleteResource(id: string): Promise<void> {
-  await axiosClient.delete(`/admin/resources/${id}`);
+  await serverFetch<void>(`/admin/resources/${id}`, { method: "DELETE" });
 }

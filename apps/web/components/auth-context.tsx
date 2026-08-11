@@ -4,23 +4,16 @@ import * as React from "react";
 import type { AuthUser } from "@/lib/models";
 import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
 import {
-  clearStoredAuth,
-  getStoredAccessToken,
-  getStoredRefreshToken,
+  AUTH_USER_KEY,
   login as apiLogin,
   logout as apiLogout,
-  refresh as apiRefresh,
-  storeTokens,
-  AUTH_USER_KEY,
 } from "@/lib/auth-api";
 
 interface AuthContextValue {
   user: AuthUser | null;
-  token: string | null;
   hydrated: boolean;
   login: (username: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
-  refreshAccessToken: () => Promise<string>;
 }
 
 const AuthContext = React.createContext<AuthContextValue | undefined>(undefined);
@@ -83,18 +76,13 @@ function readStoredUser(): AuthUser | null {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null);
-  const [token, setToken] = React.useState<string | null>(null);
   const [hydrated, setHydrated] = React.useState(false);
 
   React.useEffect(() => {
-    const storedToken = getStoredAccessToken();
-    if (storedToken) {
-      const storedUser = readStoredUser();
-
-      setToken(storedToken);
+    const storedUser = readStoredUser();
+    if (storedUser) {
       setUser(storedUser);
-
-      if (storedUser && !storedUser.roleIds && !storedUser.permissionIds) {
+      if (!storedUser.roleIds && !storedUser.permissionIds) {
         hydrateUserAccess(storedUser).then((nextUser) => {
           setUser(nextUser);
           persistUser(nextUser);
@@ -105,14 +93,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = React.useCallback(async (username: string, password: string) => {
-    const authToken = await apiLogin({ username, password });
-    storeTokens(authToken);
-    const baseUser: AuthUser = { userId: authToken.userId, username };
+    const session = await apiLogin({ username, password });
+    const baseUser: AuthUser = { userId: session.userId, username };
     const nextUser = await hydrateUserAccess(baseUser);
 
     persistUser(nextUser);
     setUser(nextUser);
-    setToken(authToken.accessToken);
     return nextUser;
   }, []);
 
@@ -122,26 +108,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore backend logout failures - local session is cleared regardless
     } finally {
-      clearStoredAuth();
+      persistUser(null);
       setUser(null);
-      setToken(null);
     }
-  }, []);
-
-  const refreshAccessToken = React.useCallback(async () => {
-    const refreshToken = getStoredRefreshToken();
-    if (!refreshToken) {
-      throw new Error("No refresh token available");
-    }
-    const authToken = await apiRefresh(refreshToken);
-    storeTokens(authToken);
-    setToken(authToken.accessToken);
-    return authToken.accessToken;
   }, []);
 
   const value = React.useMemo(
-    () => ({ user, token, hydrated, login, logout, refreshAccessToken }),
-    [user, token, hydrated, login, logout, refreshAccessToken],
+    () => ({ user, hydrated, login, logout }),
+    [user, hydrated, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

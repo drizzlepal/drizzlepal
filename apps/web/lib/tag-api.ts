@@ -1,5 +1,10 @@
+// Tag API module - admin tag / tag-category management
+// "use server": runs on the Next.js server using the httpOnly session cookie.
+
+"use server";
+
 import type { PageResult, Tag, TagCategory, TagCategoryTreeNode } from "./models";
-import { axiosClient } from "./client";
+import { serverFetch, toQueryString } from "./server/fetch";
 
 export type { Tag, TagCategory, TagCategoryTreeNode, PageResult };
 
@@ -31,34 +36,36 @@ export type UpdateTagCategoryPayload = CreateTagCategoryPayload;
 export async function fetchTagCategories(
   query?: Omit<TagPageQuery, "categoryId">,
 ): Promise<PageResult<TagCategory>> {
-  const response = await axiosClient.get<PageResult<TagCategory>>("/admin/tag-categories", {
-    params: pageParams(query),
-  });
-  return response.data;
+  return serverFetch<PageResult<TagCategory>>(
+    `/admin/tag-categories${toQueryString(pageParams(query))}`,
+  );
 }
 
 export async function fetchTagCategoryTree(): Promise<TagCategoryTreeNode[]> {
-  const response = await axiosClient.get<TagCategoryTreeNode[]>("/admin/tag-categories/tree");
-  return response.data;
+  return serverFetch<TagCategoryTreeNode[]>("/admin/tag-categories/tree");
 }
 
 export async function createTagCategory(
   payload: CreateTagCategoryPayload,
 ): Promise<TagCategory> {
-  const response = await axiosClient.post<TagCategory>("/admin/tag-categories", payload);
-  return response.data;
+  return serverFetch<TagCategory>("/admin/tag-categories", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function updateTagCategory(
   id: string,
   payload: UpdateTagCategoryPayload,
 ): Promise<TagCategory> {
-  const response = await axiosClient.put<TagCategory>(`/admin/tag-categories/${id}`, payload);
-  return response.data;
+  return serverFetch<TagCategory>(`/admin/tag-categories/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function deleteTagCategory(id: string): Promise<void> {
-  await axiosClient.delete(`/admin/tag-categories/${id}`);
+  await serverFetch<void>(`/admin/tag-categories/${id}`, { method: "DELETE" });
 }
 
 export interface CreateTagPayload {
@@ -71,22 +78,23 @@ export interface CreateTagPayload {
 export type UpdateTagPayload = CreateTagPayload;
 
 export async function fetchTags(query?: TagPageQuery): Promise<PageResult<Tag>> {
-  const response = await axiosClient.get<PageResult<Tag>>("/admin/tags", {
-    params: pageParams(query),
-  });
-  return response.data;
+  return serverFetch<PageResult<Tag>>(`/admin/tags${toQueryString(pageParams(query))}`);
 }
 
 export async function createTag(payload: CreateTagPayload): Promise<Tag> {
-  const response = await axiosClient.post<Tag>("/admin/tags", payload);
-  return response.data;
+  return serverFetch<Tag>("/admin/tags", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function updateTag(id: string, payload: UpdateTagPayload): Promise<Tag> {
-  const response = await axiosClient.put<Tag>(`/admin/tags/${id}`, payload);
-  return response.data;
+  return serverFetch<Tag>(`/admin/tags/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function deleteTag(id: string): Promise<void> {
-  await axiosClient.delete(`/admin/tags/${id}`);
+  await serverFetch<void>(`/admin/tags/${id}`, { method: "DELETE" });
 }

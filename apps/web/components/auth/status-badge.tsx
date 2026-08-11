@@ -1,5 +1,3 @@
-"use client";
-
 import { Badge } from "@workspace/ui/components/badge";
 
 const STATUS_LABELS: Record<string, string> = {

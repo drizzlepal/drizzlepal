@@ -1,0 +1,101 @@
+import { Inbox, Pencil, Trash2 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table";
+import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { StatusBadge } from "@/components/auth/status-badge";
+import { DataTableState } from "@/components/data-table-state";
+import type { AdminRole } from "@/lib/models";
+
+interface RolesTableProps {
+  records: AdminRole[];
+  loading: boolean;
+  permissionName: (id: string) => string;
+  onEdit: (role: AdminRole) => void;
+  onDelete: (role: AdminRole) => void;
+}
+
+export function RolesTable({
+  records,
+  loading,
+  permissionName,
+  onEdit,
+  onDelete,
+}: RolesTableProps) {
+  return (
+    <Table
+      containerClassName="h-full"
+      className={records.length === 0 ? "h-full" : undefined}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>角色编码</TableHead>
+          <TableHead>角色名称</TableHead>
+          <TableHead>权限</TableHead>
+          <TableHead>状态</TableHead>
+          <TableHead className="text-right">操作</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <DataTableState
+          loading={loading}
+          isEmpty={records.length === 0}
+          colSpan={5}
+          emptyTitle="暂无数据"
+          emptyDescription="当前没有可展示的角色，试试调整筛选条件或新建。"
+          emptyIcon={<Inbox className="text-muted-foreground" />}
+        >
+          {records.map((role) => (
+            <TableRow key={role.id}>
+              <TableCell className="font-mono text-[0.8125rem]">
+                {role.id}
+              </TableCell>
+              <TableCell className="font-medium">{role.name}</TableCell>
+              <TableCell>
+                <div className="flex max-w-64 flex-wrap gap-1">
+                  {(role.permissionIds ?? []).length === 0 ? (
+                    <span className="text-muted-foreground">-</span>
+                  ) : (
+                    role.permissionIds.map((permissionId) => (
+                      <span
+                        key={permissionId}
+                        className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground"
+                      >
+                        {permissionName(permissionId)}
+                      </span>
+                    ))
+                  )}
+                </div>
+              </TableCell>
+              <TableCell>
+                <StatusBadge status={role.status} />
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center justify-end gap-1">
+                  <TableRowAction
+                    icon={<Pencil />}
+                    label="编辑"
+                    tooltip="编辑"
+                    onClick={() => onEdit(role)}
+                  />
+                  <TableRowAction
+                    icon={<Trash2 />}
+                    label="删除"
+                    tooltip="删除"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => onDelete(role)}
+                  />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </DataTableState>
+      </TableBody>
+    </Table>
+  );
+}

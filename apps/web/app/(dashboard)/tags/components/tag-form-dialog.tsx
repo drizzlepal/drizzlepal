@@ -1,0 +1,126 @@
+"use client";
+
+import { Input } from "@workspace/ui/components/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select";
+import { ColorPicker } from "@workspace/ui/components/color-picker";
+import { Textarea } from "@workspace/ui/components/textarea";
+import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import type { Tag as TagModel } from "@/lib/models";
+import type { TagFormState } from "./tag-form";
+
+interface TagFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  editing: TagModel | null;
+  form: TagFormState;
+  onFormChange: (next: TagFormState) => void;
+  categoryOptions: Array<{ value: string; label: string }>;
+  saving: boolean;
+  canSubmit: boolean;
+  onSave: () => void;
+}
+
+export function TagFormDialog({
+  open,
+  onOpenChange,
+  editing,
+  form,
+  onFormChange,
+  categoryOptions,
+  saving,
+  canSubmit,
+  onSave,
+}: TagFormDialogProps) {
+  const update = <K extends keyof TagFormState>(
+    key: K,
+    value: TagFormState[K],
+  ) => onFormChange({ ...form, [key]: value });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{editing ? "编辑标签" : "新建标签"}</DialogTitle>
+          <DialogDescription>
+            {editing
+              ? `修改标签「${editing.name}」的信息`
+              : "创建新的业务标签并归类"}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="tag-name">
+              标签名称
+            </label>
+            <Input
+              id="tag-name"
+              placeholder="例如：现场支持"
+              value={form.name}
+              onChange={(event) => update("name", event.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">所属分类</label>
+              <Select
+                value={form.categoryId}
+                onValueChange={(value) => update("categoryId", value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="选择标签分类" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categoryOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">颜色</label>
+              <ColorPicker
+                value={form.color}
+                onChange={(color) => update("color", color)}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="tag-description">
+              描述
+            </label>
+            <Textarea
+              id="tag-description"
+              placeholder="描述这个标签适用的业务场景"
+              value={form.description}
+              onChange={(event) => update("description", event.target.value)}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <DialogFooterActions
+            onCancel={() => onOpenChange(false)}
+            onSave={onSave}
+            saving={saving}
+            canSubmit={canSubmit}
+          />
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

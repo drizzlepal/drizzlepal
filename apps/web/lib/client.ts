@@ -47,13 +47,6 @@ const axiosClient = axios.create({
  */
 axiosClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // Add auth token if available
-    const token =
-      typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
     // Add request ID for tracing
     if (config.headers) {
       config.headers["X-Request-ID"] = generateRequestId();
@@ -142,9 +135,6 @@ axiosClient.interceptors.response.use(
             description: "请重新登录",
             duration: 4000,
           });
-          if (typeof window !== "undefined") {
-            localStorage.removeItem("authToken");
-          }
           break;
         case 403:
           toast.error("无权限访问", {

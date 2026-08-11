@@ -1,0 +1,105 @@
+import { Inbox, Pencil, Trash2 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table";
+import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { StatusBadge } from "@/components/auth/status-badge";
+import { DataTableState } from "@/components/data-table-state";
+import type { AdminUser } from "@/lib/models";
+
+interface UsersTableProps {
+  records: AdminUser[];
+  loading: boolean;
+  roleName: (id: string) => string;
+  onEdit: (user: AdminUser) => void;
+  onDelete: (user: AdminUser) => void;
+}
+
+export function UsersTable({
+  records,
+  loading,
+  roleName,
+  onEdit,
+  onDelete,
+}: UsersTableProps) {
+  return (
+    <Table
+      containerClassName="h-full"
+      className={records.length === 0 ? "h-full" : undefined}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>用户编码</TableHead>
+          <TableHead>用户名</TableHead>
+          <TableHead>邮箱</TableHead>
+          <TableHead>手机号</TableHead>
+          <TableHead>角色</TableHead>
+          <TableHead>状态</TableHead>
+          <TableHead className="text-right">操作</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <DataTableState
+          loading={loading}
+          isEmpty={records.length === 0}
+          colSpan={7}
+          emptyTitle="暂无数据"
+          emptyDescription="当前没有可展示的用户，试试调整筛选条件或新建。"
+          emptyIcon={<Inbox className="text-muted-foreground" />}
+        >
+          {records.map((user) => (
+            <TableRow key={user.id}>
+              <TableCell className="font-mono text-[0.8125rem]">
+                {user.id}
+              </TableCell>
+              <TableCell className="font-medium">{user.username}</TableCell>
+              <TableCell>{user.email || "-"}</TableCell>
+              <TableCell>{user.mobile || "-"}</TableCell>
+              <TableCell>
+                <div className="flex max-w-64 flex-wrap gap-1">
+                  {(user.roleIds ?? []).length === 0 ? (
+                    <span className="text-muted-foreground">-</span>
+                  ) : (
+                    user.roleIds.map((roleId) => (
+                      <span
+                        key={roleId}
+                        className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground"
+                      >
+                        {roleName(roleId)}
+                      </span>
+                    ))
+                  )}
+                </div>
+              </TableCell>
+              <TableCell>
+                <StatusBadge status={user.status} />
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center justify-end gap-1">
+                  <TableRowAction
+                    icon={<Pencil />}
+                    label="编辑"
+                    tooltip="编辑"
+                    onClick={() => onEdit(user)}
+                  />
+                  <TableRowAction
+                    icon={<Trash2 />}
+                    label="删除"
+                    tooltip="删除"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => onDelete(user)}
+                  />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </DataTableState>
+      </TableBody>
+    </Table>
+  );
+}

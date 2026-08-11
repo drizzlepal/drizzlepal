@@ -1,0 +1,90 @@
+import { Inbox, Pencil, Trash2 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table";
+import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { Tag } from "@workspace/business-ui/components/tag";
+import { DataTableState } from "@/components/data-table-state";
+import type { Tag as TagModel } from "@/lib/models";
+
+interface TagsTableProps {
+  records: TagModel[];
+  loading: boolean;
+  categoryName: (id?: string | null) => string;
+  onEdit: (tag: TagModel) => void;
+  onDelete: (tag: TagModel) => void;
+}
+
+export function TagsTable({
+  records,
+  loading,
+  categoryName,
+  onEdit,
+  onDelete,
+}: TagsTableProps) {
+  return (
+    <Table
+      containerClassName="h-full"
+      className={records.length === 0 ? "h-full" : undefined}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>标签名称</TableHead>
+          <TableHead>所属分类</TableHead>
+          <TableHead>描述</TableHead>
+          <TableHead>预览</TableHead>
+          <TableHead className="text-right">操作</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <DataTableState
+          loading={loading}
+          isEmpty={records.length === 0}
+          colSpan={5}
+          emptyTitle="暂无标签"
+          emptyDescription="当前筛选下没有可展示的标签，试试切换分类或新建。"
+          emptyIcon={<Inbox className="text-muted-foreground" />}
+        >
+          {records.map((tag) => (
+            <TableRow key={tag.id}>
+              <TableCell className="font-medium">{tag.name}</TableCell>
+              <TableCell>{categoryName(tag.categoryId)}</TableCell>
+              <TableCell className="max-w-192 truncate text-muted-foreground">
+                {tag.description || "-"}
+              </TableCell>
+              <TableCell>
+                <Tag
+                  name={tag.name}
+                  color={tag.color}
+                  description={tag.description}
+                />
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center justify-end gap-1">
+                  <TableRowAction
+                    icon={<Pencil />}
+                    label="编辑"
+                    tooltip="编辑"
+                    onClick={() => onEdit(tag)}
+                  />
+                  <TableRowAction
+                    icon={<Trash2 />}
+                    label="删除"
+                    tooltip="删除"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => onDelete(tag)}
+                  />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </DataTableState>
+      </TableBody>
+    </Table>
+  );
+}

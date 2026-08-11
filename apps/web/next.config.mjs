@@ -57,7 +57,7 @@ const nextConfig = {
       },
       {
         source: "/api/schedules/:path*",
-        destination: `${GATEWAY_BASE_URL}/schedule/:path*`,
+        destination: `${GATEWAY_BASE_URL}/api/schedules/:path*`,
       },
       {
         source: "/api/documents/:path*",

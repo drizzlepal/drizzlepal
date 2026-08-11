@@ -1,0 +1,39 @@
+import { NextRequest, NextResponse } from "next/server";
+import type { AuthToken } from "@/lib/models";
+import { serverFetch } from "@/lib/server/fetch";
+import {
+  ACCESS_TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE,
+  accessTokenCookieOptions,
+  refreshTokenCookieOptions,
+} from "@/lib/server/session";
+import { getErrorMessage } from "@/lib/errors";
+
+export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => null);
+  const username = (body as { username?: string } | null)?.username ?? "";
+
+  try {
+    const token = await serverFetch<AuthToken>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify(body ?? {}),
+      token: null,
+    });
+
+    const response = NextResponse.json({
+      userId: token.userId,
+      sessionId: token.sessionId,
+      username,
+    });
+    response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, accessTokenCookieOptions);
+    if (token.refreshToken) {
+      response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, refreshTokenCookieOptions);
+    }
+    return response;
+  } catch (error) {
+    return NextResponse.json(
+      { message: getErrorMessage(error, "用户名或密码错误") },
+      { status: 401 },
+    );
+  }
+}

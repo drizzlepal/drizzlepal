@@ -282,7 +282,7 @@ export const docsRegistry: DocEntry[] = [
   {
     slug: "calendar",
     name: "Calendar",
-    description: "日历，基于 react-day-picker，支持单选/区间/多选模式。",
+    description: "自研无依赖日历，支持单选与区间选择模式。",
     category: "数据展示",
     path: "packages/ui/src/components/calendar.tsx",
     componentNames: ["Calendar"],

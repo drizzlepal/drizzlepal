@@ -55,9 +55,11 @@ test.describe('Logout Flow', () => {
     
     await expect(page).toHaveURL('/')
     
-    await page.getByRole('button', { name: /admin/ }).click()
+    await page.getByRole('button', { name: '用户菜单' }).click()
     await page.getByText('退出登录').click()
-    
-    await expect(page).toHaveURL('/login')
+
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('button', { name: '登录' })).toBeVisible()
+    await expect(page.getByText('退出登录')).toHaveCount(0)
   })
 })

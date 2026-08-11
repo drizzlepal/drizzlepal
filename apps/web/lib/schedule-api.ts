@@ -1,126 +1,71 @@
-// Schedule API module
+// Schedule API module - personal (/api/schedules) + admin (/api/admin/schedules)
+// Backend: backend/domains/schedule .../controller/*.java
+//
+// "use server": runs on the Next.js server using the httpOnly session cookie.
 
-import type { Schedule, ScheduleDetail, ScheduleFilter, ScheduleListResponse } from "./models";
-import { axiosClient } from "./client";
+"use server";
 
-// Re-export types for backward compatibility
-export type { Schedule, ScheduleDetail, ScheduleFilter, ScheduleListResponse };
-export type { SchedulePriority } from "./models";
+import type {
+  Schedule,
+  SchedulePageResponse,
+  SchedulePayload,
+  ScheduleQuery,
+} from "./models";
+import { serverFetch, toQueryString } from "./server/fetch";
 
-/**
- * Fetch schedules with optional filters
- */
-export async function fetchSchedules(
-  filter?: ScheduleFilter,
-): Promise<ScheduleListResponse> {
-  const params: Record<string, unknown> = { ...filter };
-  
-  if (filter?.dateRange) {
-    // Start date: beginning of day (00:00:00)
-    const startOfDay = new Date(filter.dateRange.start);
-    startOfDay.setHours(0, 0, 0, 0);
-    params.startDate = startOfDay.getTime();
-    
-    // End date: end of day (23:59:59.999)
-    const endOfDay = new Date(filter.dateRange.end);
-    endOfDay.setHours(23, 59, 59, 999);
-    params.endDate = endOfDay.getTime();
-    
-    delete params.dateRange;
-  }
-  
-  // Strip "tag-" prefix from tagIds (frontend uses prefix to distinguish tags from categories)
-  if (filter?.tagIds && filter.tagIds.length > 0) {
-    params.tagIds = filter.tagIds.map((id) => 
-      id.startsWith("tag-") ? id.replace("tag-", "") : id
-    );
-  }
-  
-  const response = await axiosClient.get<ScheduleListResponse>("/schedules", {
-    params,
-  });
-  return response.data;
+export type {
+  Schedule,
+  SchedulePageResponse,
+  SchedulePayload,
+  ScheduleQuery,
+};
+
+// ============ Admin 日程管理 ============
+
+export async function fetchSchedulePage(
+  query?: ScheduleQuery,
+): Promise<SchedulePageResponse> {
+  return serverFetch<SchedulePageResponse>(
+    `/admin/schedules${toQueryString({
+      page: query?.page ?? 1,
+      size: query?.size ?? 20,
+      ...(query?.keyword ? { keyword: query.keyword } : {}),
+      ...(query?.ownerId ? { ownerId: query.ownerId } : {}),
+      ...(query?.startTime ? { startTime: query.startTime } : {}),
+      ...(query?.endTime ? { endTime: query.endTime } : {}),
+    })}`,
+  );
 }
 
-/**
- * Create a new schedule
- */
+export async function fetchScheduleById(id: string): Promise<Schedule> {
+  return serverFetch<Schedule>(`/admin/schedules/${id}`);
+}
+
+export async function deleteAdminSchedule(id: string): Promise<void> {
+  await serverFetch<void>(`/admin/schedules/${id}`, { method: "DELETE" });
+}
+
+// ============ 个人日程 ============
+
 export async function createSchedule(
-  schedule: Omit<Schedule, "id" | "createdAt" | "updatedAt">,
+  payload: SchedulePayload,
 ): Promise<Schedule> {
-  const response = await axiosClient.post<Schedule>("/schedules", schedule);
-  return response.data;
+  return serverFetch<Schedule>("/schedules", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
-/**
- * Update an existing schedule
- */
 export async function updateSchedule(
   id: string,
-  updates: Partial<Schedule>,
+  payload: SchedulePayload,
 ): Promise<Schedule> {
-  const response = await axiosClient.patch<Schedule>(
-    `/schedules/${id}`,
-    { id, ...updates },
-  );
-  return response.data;
+  return serverFetch<Schedule>(`/schedules/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
-/**
- * Delete a schedule
- */
 export async function deleteSchedule(id: string): Promise<void> {
-  await axiosClient.delete(`/schedules/${id}`);
-}
-
-/**
- * Fetch schedule details for a specific schedule
- */
-export async function fetchScheduleDetails(
-  scheduleId: string,
-): Promise<ScheduleDetail[]> {
-  const response = await axiosClient.get<ScheduleDetail[]>(
-    "/schedules/details",
-    { params: { scheduleId } },
-  );
-  return response.data;
-}
-
-/**
- * Create a new schedule detail
- */
-export async function createScheduleDetail(
-  scheduleId: string,
-  detail: Omit<ScheduleDetail, "id" | "scheduleId" | "createdAt" | "updatedAt">,
-): Promise<ScheduleDetail> {
-  const response = await axiosClient.post<ScheduleDetail>(
-    "/schedules/details",
-    { scheduleId, ...detail },
-  );
-  return response.data;
-}
-
-/**
- * Update an existing schedule detail
- */
-export async function updateScheduleDetail(
-  scheduleId: string,
-  detailId: string,
-  updates: Partial<Omit<ScheduleDetail, "id" | "scheduleId" | "createdAt" | "updatedAt">>,
-): Promise<ScheduleDetail> {
-  const response = await axiosClient.patch<ScheduleDetail>(
-    `/schedules/details/${detailId}`,
-    updates,
-  );
-  return response.data;
-}
-
-/**
- * Delete a schedule detail
- */
-export async function deleteScheduleDetail(
-  scheduleId: string,
-  detailId: string,
-): Promise<void> {
-  await axiosClient.delete(`/schedules/details/${detailId}`);
+  await serverFetch<void>(`/schedules/${id}`, { method: "DELETE" });
 }

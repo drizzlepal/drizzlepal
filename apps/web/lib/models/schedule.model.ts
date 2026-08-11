@@ -1,52 +1,76 @@
-// Schedule model types
+// Schedule model types - match backend domains/schedule contract
 
-export type SchedulePriority = "low" | "medium" | "high";
+export type SchedulePriority = "LOW" | "MEDIUM" | "HIGH";
+
+export type ScheduleStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+
+export interface ScheduleTag {
+  id: string;
+  name: string;
+  categoryId: string;
+  color: string;
+}
 
 export interface Schedule {
   id: string;
+  ownerId: string;
   title: string;
   description: string;
-  startTime: Date;
-  endTime: Date;
+  startTime: string;
+  endTime: string;
+  allDay: boolean;
   location: string;
-  statusTagId?: string;
-  priorityTagId?: string;
-  priority?: SchedulePriority;
-  tagIds: string[];
-  createdAt: Date;
-  updatedAt: Date;
-  detailCount?: number;
+  priority: SchedulePriority;
+  status: ScheduleStatus;
+  tags?: ScheduleTag[];
 }
 
-export interface ScheduleFilter {
-  keyword?: string;
-  statusTagId?: string;
-  statusTagIds?: string[];
-  priorityTagId?: string;
-  priorityTagIds?: string[];
-  priority?: SchedulePriority | "all";
-  tagIds?: string[];
-  dateRange?: {
-    start: Date;
-    end: Date;
-  };
-  page?: number;
-  pageSize?: number;
-}
-
-export interface ScheduleListResponse {
-  data: Schedule[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
-
-export interface ScheduleDetail {
-  id: string;
-  scheduleId: string;
+export interface SchedulePayload {
   title: string;
   description?: string;
-  statusTagId?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  startTime: string;
+  endTime: string;
+  allDay?: boolean;
+  location?: string;
+  priority?: SchedulePriority;
+  status?: ScheduleStatus;
+  tagIds?: string[];
 }
+
+export interface SchedulePageResponse {
+  records: Schedule[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+export interface ScheduleQuery {
+  page?: number;
+  size?: number;
+  keyword?: string;
+  ownerId?: string;
+  startTime?: string;
+  endTime?: string;
+}
+
+export const SCHEDULE_PRIORITIES: SchedulePriority[] = ["LOW", "MEDIUM", "HIGH"];
+
+export const SCHEDULE_STATUSES: ScheduleStatus[] = [
+  "PENDING",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLED",
+];
+
+export const SCHEDULE_PRIORITY_LABELS: Record<SchedulePriority, string> = {
+  LOW: "低",
+  MEDIUM: "中",
+  HIGH: "高",
+};
+
+export const SCHEDULE_STATUS_LABELS: Record<ScheduleStatus, string> = {
+  PENDING: "待开始",
+  IN_PROGRESS: "进行中",
+  COMPLETED: "已完成",
+  CANCELLED: "已取消",
+};

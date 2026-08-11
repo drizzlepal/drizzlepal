@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LayoutGrid, LogIn, LogOut, Settings2, Shield } from "lucide-react";
+import { ChevronDown, LayoutGrid, LogIn, LogOut, Settings2, Shield, CalendarClock } from "lucide-react";
 import { PageLayout, PageLayoutBody, PageLayoutHeader } from "@workspace/ui/components/page-layout";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -19,12 +19,13 @@ import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 
 const TOP_NAV_ITEMS = [
   { id: "auth", label: "认证中心" },
+  { id: "schedules", label: "日程管理" },
   { id: "tags", label: "标签" },
 ];
 
 export default function HomePage() {
   const router = useRouter();
-  const { user, token, hydrated, logout } = useAuth();
+  const { user, hydrated, logout } = useAuth();
   const canAccessAuthCenter = hasAuthCenterAccess(user);
 
   const handleLogout = React.useCallback(async () => {
@@ -36,9 +37,13 @@ export default function HomePage() {
     <PageLayout className="min-h-screen">
       <PageLayoutHeader inset={false} className="border-b border-border">
         <NavBar
-          items={hydrated && token && canAccessAuthCenter ? TOP_NAV_ITEMS : []}
-          activeId={hydrated && token && canAccessAuthCenter ? "auth" : undefined}
-          onNavigate={(id) => router.push(id === "tags" ? "/tags" : "/auth")}
+          items={hydrated && user && canAccessAuthCenter ? TOP_NAV_ITEMS : []}
+          activeId={hydrated && user && canAccessAuthCenter ? "auth" : undefined}
+          onNavigate={(id) =>
+            router.push(
+              id === "auth" ? "/auth" : id === "schedules" ? "/schedules" : "/tags",
+            )
+          }
           brand={
             <div className="flex min-w-0 items-center gap-3">
               <LayoutGrid className="size-5 shrink-0" />
@@ -54,7 +59,7 @@ export default function HomePage() {
               <ThemeToggle />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline">
+                  <Button variant="outline" aria-label="用户菜单">
                     <Settings2 className="size-4" />
                     <ChevronDown className="size-4 text-muted-foreground" />
                   </Button>
@@ -71,7 +76,7 @@ export default function HomePage() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  {!token ? (
+                  {!user ? (
                     <DropdownMenuItem onSelect={() => router.push("/login")}>
                       <LogIn className="size-4" />
                       登录
@@ -82,6 +87,12 @@ export default function HomePage() {
                         <DropdownMenuItem onSelect={() => router.push("/auth")}>
                           <Shield className="size-4" />
                           进入认证中心
+                        </DropdownMenuItem>
+                      )}
+                      {canAccessAuthCenter && (
+                        <DropdownMenuItem onSelect={() => router.push("/schedules")}>
+                          <CalendarClock className="size-4" />
+                          进入日程管理
                         </DropdownMenuItem>
                       )}
                       {canAccessAuthCenter && (
@@ -116,7 +127,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              {token ? (
+              {user ? (
                 canAccessAuthCenter ? (
                   <Button onClick={() => router.push("/auth")}>进入认证中心</Button>
                 ) : (

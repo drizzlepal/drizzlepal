@@ -1,57 +1,39 @@
-// Auth API module - login / refresh / logout against backend /api/auth
+// Auth API module - login / refresh / logout through the frontend session
+// routes. Access/refresh tokens are kept in httpOnly cookies and never touch
+// localStorage; only the non-sensitive user profile is cached in sessionStorage.
 
-import type { AuthToken, LoginParams } from "./models";
-import { axiosClient } from "./client";
+import type { LoginParams } from "./models";
 
-// ============ Token storage ============
-
-export const AUTH_TOKEN_KEY = "authToken";
-export const REFRESH_TOKEN_KEY = "refreshToken";
 export const AUTH_USER_KEY = "auth_user";
 
-export function getStoredAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(AUTH_TOKEN_KEY);
+export interface SessionUser {
+  userId: string;
+  username: string;
 }
 
-export function getStoredRefreshToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
-}
-
-export function storeTokens(token: AuthToken): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(AUTH_TOKEN_KEY, token.accessToken);
-  if (token.refreshToken) {
-    localStorage.setItem(REFRESH_TOKEN_KEY, token.refreshToken);
-  }
-}
-
-export function clearStoredAuth(): void {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem(AUTH_TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
-  sessionStorage.removeItem(AUTH_USER_KEY);
-}
-
-// ============ Auth API ============
-
-export async function login(params: LoginParams): Promise<AuthToken> {
-  const response = await axiosClient.post<AuthToken>("/auth/login", params);
-  return response.data;
-}
-
-export async function refresh(refreshToken: string): Promise<AuthToken> {
-  const response = await axiosClient.post<AuthToken>("/auth/refresh", {
-    refreshToken,
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body ?? {}),
   });
-  return response.data;
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message =
+      (data as { message?: string } | null)?.message ?? "请求失败";
+    throw new Error(message);
+  }
+  return data as T;
+}
+
+export async function login(params: LoginParams): Promise<SessionUser> {
+  return postJson<SessionUser>("/api/session/login", params);
+}
+
+export async function refresh(): Promise<void> {
+  await postJson("/api/session/refresh", {});
 }
 
 export async function logout(): Promise<void> {
-  await axiosClient.post("/auth/logout");
-}
-
-export async function logoutAll(): Promise<void> {
-  await axiosClient.post("/auth/logout-all");
+  await postJson("/api/session/logout", {});
 }
