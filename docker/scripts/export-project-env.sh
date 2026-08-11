@@ -19,7 +19,7 @@ declare -A AGGREGATE_HEADER_WRITTEN
 
 CATEGORIES=(
   SHARED DEV ETCD POSTGRES_CLUSTER_18 POSTGRES_HA_18 GITEA MYSQL_MGR PROXYSQL_MGR NACOS
-  REDIS_CLUSTER_6_2 REDIS_CLUSTER_7_2 REDIS_STANDALONE_7_2 REDIS_INSIGHT NEXUS3 MISC
+  REDIS_CLUSTER_6_2 REDIS_CLUSTER_7_2 REDIS_STANDALONE_7_2 REDIS_INSIGHT ELASTICSEARCH_8_15 MINIO NEXUS3 MISC
 )
 
 should_skip_key() {
@@ -62,6 +62,8 @@ category_from_file() {
     */docker/compose/redis/cluster/7.2/*) printf 'REDIS_CLUSTER_7_2' ;;
     */docker/compose/redis/standalone/7.2/*) printf 'REDIS_STANDALONE_7_2' ;;
     */docker/compose/redis/insight/*) printf 'REDIS_INSIGHT' ;;
+    */docker/compose/elasticsearch/8.15/*) printf 'ELASTICSEARCH_8_15' ;;
+    */docker/compose/minio/cluster/*) printf 'MINIO' ;;
     */docker/compose/postgres/cluster/18/*) printf 'POSTGRES_CLUSTER_18' ;;
     */docker/compose/postgres/ha/18/*) printf 'POSTGRES_HA_18' ;;
     */docker/compose/gitea/*) printf 'GITEA' ;;
@@ -294,6 +296,49 @@ emit_postgres_env_schema_connection_vars() {
   done < <(printf '%s\n' "$domains_raw" | tr ',[:space:]' '\n' | awk 'NF && !seen[$0]++')
 }
 
+emit_elasticsearch_connection_vars() {
+  local env_name host_ip port_base current_host_no current_port addr_list=""
+  env_name=$(basename "$ROOT_DIR/docker/environment/dev")
+  host_ip=$(get_ip_by_hostname "$ROOT_DIR/docker/environment/dev/hosts" node01 2>/dev/null || true)
+
+  [ -n "$host_ip" ] || return 0
+
+  if [ -z "${AGGREGATE_HEADER_WRITTEN[ELASTICSEARCH_8_15]+x}" ]; then
+    printf '\n# %s_AGGREGATES\n' "ELASTICSEARCH_8_15" >> "$TMP_OUTPUT_FILE"
+    AGGREGATE_HEADER_WRITTEN[ELASTICSEARCH_8_15]=1
+  fi
+
+  printf '# cluster name and HTTP connection list for the Elasticsearch 8.15 cluster\n' >> "$TMP_OUTPUT_FILE"
+  printf 'ELASTICSEARCH_8_15_CLUSTER_NAME=%s\n' "$(format_value "elasticsearch-8-15-${env_name}")" >> "$TMP_OUTPUT_FILE"
+
+  for current_host_no in 1 2 3 4 5; do
+    current_port=$((27000 + current_host_no))
+    addr_list="${addr_list}http://${host_ip}:${current_port},"
+  done
+  addr_list=${addr_list%,}
+  printf 'ELASTICSEARCH_8_15_ADDRS=%s\n' "$(format_value "$addr_list")" >> "$TMP_OUTPUT_FILE"
+}
+
+emit_minio_connection_vars() {
+  local host_ip api_addr console_addr
+  host_ip=$(get_ip_by_hostname "$ROOT_DIR/docker/environment/dev/hosts" node01 2>/dev/null || true)
+
+  [ -n "$host_ip" ] || return 0
+
+  if [ -z "${AGGREGATE_HEADER_WRITTEN[MINIO]+x}" ]; then
+    printf '\n# %s_AGGREGATES\n' "MINIO" >> "$TMP_OUTPUT_FILE"
+    AGGREGATE_HEADER_WRITTEN[MINIO]=1
+  fi
+
+  api_addr="http://${host_ip}:28001"
+  console_addr="http://${host_ip}:29001"
+  printf '# primary MinIO access info and default bucket list\n' >> "$TMP_OUTPUT_FILE"
+  printf 'MINIO_PRIMARY_API_ADDR=%s\n' "$(format_value "$api_addr")" >> "$TMP_OUTPUT_FILE"
+  printf 'MINIO_PRIMARY_CONSOLE_ADDR=%s\n' "$(format_value "$console_addr")" >> "$TMP_OUTPUT_FILE"
+  printf 'MINIO_ENDPOINT=%s\n' "$(format_value "$api_addr")" >> "$TMP_OUTPUT_FILE"
+  printf 'MINIO_CONSOLE_URL=%s\n' "$(format_value "$console_addr")" >> "$TMP_OUTPUT_FILE"
+}
+
 emit_cluster_aggregate_vars() {
   emit_addr_list_for_published_regex "ETCD" "ETCD_ADDRS" '^205[0-9]{2}$' "http"
   emit_addr_list_for_published_regex "ETCD" "ETCD_PEER_ADDRS" '^305[0-9]{2}$' "http"
@@ -311,7 +356,11 @@ emit_cluster_aggregate_vars() {
   emit_addr_list_for_published_regex "REDIS_STANDALONE_7_2" "REDIS_7_2_STANDALONE_ADDRS" '^20098$'
   emit_addr_list_for_published_regex "POSTGRES_CLUSTER_18" "POSTGRES_CLUSTER_ADDRS" '^1000[1-5]$'
   emit_addr_list_for_published_regex "POSTGRES_CLUSTER_18" "POSTGRES_CLUSTER_PATRONI_ADDRS" '^1000[6-9]$|^10010$'
+  emit_addr_list_for_published_regex "MINIO" "MINIO_API_ADDRS" '^2800[1-4]$' "http"
+  emit_addr_list_for_published_regex "MINIO" "MINIO_CONSOLE_ADDRS" '^2900[1-4]$' "http"
   emit_postgres_env_schema_connection_vars
+  emit_elasticsearch_connection_vars
+  emit_minio_connection_vars
 
   if [ -n "${ENV_VALUES[POSTGRES_HA_PORT]+x}" ]; then
     emit_single_addr_from_value "POSTGRES_HA_18" "POSTGRES_HA_ADDR" "node01" "${ENV_VALUES[POSTGRES_HA_PORT]}"

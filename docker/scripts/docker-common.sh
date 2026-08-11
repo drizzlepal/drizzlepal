@@ -88,6 +88,21 @@ get_nacos_3_1_raft_port_with_host_no() {
 	echo $((NACOS_3_1_RAFT_PORT_BASE + host_no))
 }
 
+get_elasticsearch_8_15_node_port_with_host_no() {
+	local host_no="$1"
+	echo $(expr $ELASTICSEARCH_8_15_PORT_BASE + $host_no)
+}
+
+get_minio_api_port_with_host_no() {
+	local host_no="$1"
+	echo $(expr $MINIO_API_PORT_BASE + $host_no)
+}
+
+get_minio_console_port_with_host_no() {
+	local host_no="$1"
+	echo $(expr $MINIO_CONSOLE_PORT_BASE + $host_no)
+}
+
 get_compose_project_name() {
 	PROJECT_NAME="$HOST_NAME-$(to_lower $(echo "$CONFIG_PATH" | base64))"
 	echo "docker compose 项目名: $PROJECT_NAME" >&2
