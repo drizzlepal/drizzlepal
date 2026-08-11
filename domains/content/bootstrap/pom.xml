@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal.domains</groupId>
+        <artifactId>content</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>com.drizzlepal.domains.content</groupId>
+    <artifactId>bootstrap</artifactId>
+    <name>Drizzlepal Domains Content Bootstrap</name>
+    <description>drizzlepal 内容启动编排</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.content</groupId>
+            <artifactId>infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

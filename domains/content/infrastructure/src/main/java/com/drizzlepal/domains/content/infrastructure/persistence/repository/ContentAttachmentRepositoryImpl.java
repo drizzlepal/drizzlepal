@@ -1,0 +1,52 @@
+package com.drizzlepal.domains.content.infrastructure.persistence.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Repository;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
+import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
+import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentAttachmentAssembler;
+import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentAttachmentDO;
+import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentAttachmentMapper;
+
+@Repository
+public class ContentAttachmentRepositoryImpl implements ContentAttachmentRepository {
+
+    private final ContentAttachmentMapper contentAttachmentMapper;
+
+    private final ContentAttachmentAssembler contentAttachmentAssembler;
+
+    public ContentAttachmentRepositoryImpl(ContentAttachmentMapper contentAttachmentMapper,
+            ContentAttachmentAssembler contentAttachmentAssembler) {
+        this.contentAttachmentMapper = contentAttachmentMapper;
+        this.contentAttachmentAssembler = contentAttachmentAssembler;
+    }
+
+    @Override
+    public ContentAttachment save(ContentAttachment attachment) {
+        contentAttachmentMapper.insert(contentAttachmentAssembler.toDataObject(attachment));
+        return attachment;
+    }
+
+    @Override
+    public Optional<ContentAttachment> findById(String id) {
+        return Optional.ofNullable(contentAttachmentMapper.selectById(id)).map(contentAttachmentAssembler::toDomain);
+    }
+
+    @Override
+    public List<ContentAttachment> findByContentId(String contentId) {
+        QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("content_id", contentId);
+        wrapper.orderByAsc("created_at");
+        return contentAttachmentMapper.selectList(wrapper).stream().map(contentAttachmentAssembler::toDomain).toList();
+    }
+
+    @Override
+    public void deleteById(String id) {
+        contentAttachmentMapper.deleteById(id);
+    }
+
+}

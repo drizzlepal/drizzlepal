@@ -1,0 +1,63 @@
+package com.drizzlepal.domains.content.infrastructure.port;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
+import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ContentIndexPortImplIntegrationTest {
+
+    @Test
+    void shouldIndexSearchAndDeleteDocument() throws Exception {
+        String host = requiredEnv("ELASTICSEARCH_HOST");
+        int port = Integer.parseInt(requiredEnv("ELASTICSEARCH_PORT"));
+        String index = requiredEnv("ELASTICSEARCH_CONTENT_INDEX") + "-it-"
+                + UUID.randomUUID().toString().substring(0, 8);
+        ContentIndexPortImpl portImpl = new ContentIndexPortImpl(host, port, index);
+        ContentIndexEntry entry = new ContentIndexEntry("content-es-1", "user-1", "ARTICLE", "ES 测试标题", "ES 摘要",
+                "ES 正文", "PUBLISHED", "PUBLIC", System.currentTimeMillis());
+
+        portImpl.index(entry);
+        waitUntilSearchCount(portImpl, 1);
+        var found = portImpl.search(new ContentSearchCriteria("测试标题", "user-1", "ARTICLE", 1, 10));
+        portImpl.delete("content-es-1");
+        waitUntilSearchCount(portImpl, 0);
+        var deleted = portImpl.search(new ContentSearchCriteria("测试标题", "user-1", "ARTICLE", 1, 10));
+
+        TestIo.input("index", index);
+        TestIo.output("foundCount", found.getContentIds().size());
+        TestIo.output("deletedCount", deleted.getContentIds().size());
+        assertEquals(1, found.getContentIds().size());
+        assertEquals("content-es-1", found.getContentIds().get(0));
+        assertEquals(0, deleted.getContentIds().size());
+    }
+
+    private void waitUntilSearchCount(ContentIndexPortImpl portImpl, int expected) throws Exception {
+        for (int i = 0; i < 20; i++) {
+            int actual = portImpl.search(new ContentSearchCriteria("测试标题", "user-1", "ARTICLE", 1, 10)).getContentIds()
+                    .size();
+            if (actual == expected) {
+                return;
+            }
+            Thread.sleep(250L);
+        }
+        int actual = portImpl.search(new ContentSearchCriteria("测试标题", "user-1", "ARTICLE", 1, 10)).getContentIds()
+                .size();
+        assertTrue(actual == expected, "expected search count=" + expected + ", actual=" + actual);
+    }
+
+    private String requiredEnv(String key) {
+        String value = System.getenv(key);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Missing env: " + key);
+        }
+        return value;
+    }
+
+}

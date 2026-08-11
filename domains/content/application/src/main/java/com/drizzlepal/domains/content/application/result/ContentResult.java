@@ -1,0 +1,101 @@
+package com.drizzlepal.domains.content.application.result;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
+
+/** 内容结果（含已装配的标签与附件信息）。 */
+public class ContentResult {
+
+    private final String id;
+    private final String ownerId;
+    private final String type;
+    private final String title;
+    private final String summary;
+    private final String bodyFormat;
+    private final String body;
+    private final String status;
+    private final String visibility;
+    private final String coverObjectKey;
+    private final List<TagInfo> tags;
+    private final List<AttachmentResult> attachments;
+    private final LocalDateTime createdAt;
+    private final LocalDateTime updatedAt;
+
+    public ContentResult(String id, String ownerId, String type, String title, String summary, String bodyFormat,
+            String body, String status, String visibility, String coverObjectKey, List<TagInfo> tags,
+            List<AttachmentResult> attachments, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.id = id;
+        this.ownerId = ownerId;
+        this.type = type;
+        this.title = title;
+        this.summary = summary;
+        this.bodyFormat = bodyFormat;
+        this.body = body;
+        this.status = status;
+        this.visibility = visibility;
+        this.coverObjectKey = coverObjectKey;
+        this.tags = tags;
+        this.attachments = attachments;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getOwnerId() {
+        return ownerId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public String getBodyFormat() {
+        return bodyFormat;
+    }
+
+    public String getBody() {
+        return body;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public String getVisibility() {
+        return visibility;
+    }
+
+    public String getCoverObjectKey() {
+        return coverObjectKey;
+    }
+
+    public List<TagInfo> getTags() {
+        return tags;
+    }
+
+    public List<AttachmentResult> getAttachments() {
+        return attachments;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+}

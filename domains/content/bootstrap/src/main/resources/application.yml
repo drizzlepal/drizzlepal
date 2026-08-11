@@ -1,0 +1,61 @@
+server:
+  port: ${CONTENT_SERVER_PORT:8086}
+
+spring:
+  application:
+    name: drizzlepal-domains-content
+  datasource:
+    url: ${POSTGRES_DOMAIN_CONTENT_JDBC_URL}
+    username: ${POSTGRES_ENV_MANAGER_USER}
+    password: ${POSTGRES_ENV_MANAGER_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/content/db.changelog-master.xml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /docs/content/v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /docs/content/swagger-ui.html
+
+drizzlepal:
+  security:
+    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+  content:
+    storage:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket: ${MINIO_BUCKET:drizzlepal-content}
+      presigned-expiry-seconds: ${MINIO_PRESIGNED_EXPIRY_SECONDS:3600}
+    search:
+      host: ${ELASTICSEARCH_HOST:127.0.0.1}
+      port: ${ELASTICSEARCH_PORT:9200}
+      index: ${ELASTICSEARCH_CONTENT_INDEX:drizzlepal-content}
+
+dubbo:
+  application:
+    name: ${spring.application.name}
+    qos-port: ${CONTENT_DUBBO_QOS_PORT:22226}
+    metadata-service-port: ${CONTENT_DUBBO_METADATA_PORT:20887}
+  protocol:
+    name: dubbo
+    port: ${CONTENT_DUBBO_PORT:20886}
+  registry:
+    address: nacos://${NACOS_SERVER_ADDRS}
+    username: ${NACOS_USERNAME}
+    password: ${NACOS_PASSWORD}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo
+    parameters:
+      namespace: ${NACOS_NAMESPACE:}

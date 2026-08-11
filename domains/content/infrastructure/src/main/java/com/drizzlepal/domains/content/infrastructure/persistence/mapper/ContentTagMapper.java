@@ -1,0 +1,28 @@
+package com.drizzlepal.domains.content.infrastructure.persistence.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentTagRelationDO;
+
+@Mapper
+public interface ContentTagMapper {
+
+    @Insert("""
+            insert into content_tag(content_id, tag_id, created_at)
+            values (#{relation.contentId}, #{relation.tagId}, #{relation.createdAt})
+            """)
+    int insert(@Param("relation") ContentTagRelationDO relation);
+
+    @Delete("delete from content_tag where content_id = #{contentId}")
+    int deleteByContentId(@Param("contentId") String contentId);
+
+    @Select("select tag_id from content_tag where content_id = #{contentId} order by created_at")
+    List<String> selectTagIdsByContentId(@Param("contentId") String contentId);
+
+}

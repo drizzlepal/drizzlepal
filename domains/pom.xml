@@ -17,6 +17,7 @@
         <module>auth</module>
         <module>schedule</module>
         <module>tag</module>
+        <module>content</module>
     </modules>
     <name>DrizzlePal Domains</name>
     <description>drizzlePal 领域代码</description>

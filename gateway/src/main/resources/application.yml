@@ -42,6 +42,15 @@ spring:
               uri: lb://drizzlepal-domains-schedule
               predicates:
                 - Path=/docs/schedule/**
+            - id: content
+              uri: lb://drizzlepal-domains-content
+              predicates:
+                - Path=/api/contents/**,/api/public/share/**
+            # content 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/content 前缀下，直通
+            - id: content-docs
+              uri: lb://drizzlepal-domains-content
+              predicates:
+                - Path=/docs/content/**
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDRS}

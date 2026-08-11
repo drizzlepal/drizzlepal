@@ -1,0 +1,27 @@
+package com.drizzlepal.domains.content.infrastructure.port;
+
+import java.util.List;
+
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.stereotype.Component;
+
+import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tag.api.service.TagApiService;
+
+@Component
+public class TagQueryPortImpl implements TagQueryPort {
+
+    @DubboReference(check = false)
+    private TagApiService tagApiService;
+
+    @Override
+    public List<TagInfo> findByIds(List<String> tagIds) {
+        if (tagIds == null || tagIds.isEmpty()) {
+            return List.of();
+        }
+        return tagApiService.getTagsByIds(tagIds).stream()
+                .map(tag -> new TagInfo(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor())).toList();
+    }
+
+}

@@ -1,0 +1,76 @@
+package com.drizzlepal.domains.content.infrastructure.persistence.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.content.domain.model.aggregate.Content;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
+import com.drizzlepal.domains.content.domain.model.enums.ContentType;
+import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
+import com.drizzlepal.domains.content.domain.repository.ContentRepository;
+import com.drizzlepal.domains.content.infrastructure.AbstractIntegrationTest;
+import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
+import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentMapper;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
+
+    @Autowired
+    private ContentRepository contentRepository;
+
+    @Autowired
+    private ContentMapper contentMapper;
+
+    @Test
+    void saveAndFindById_shouldReturnSavedContent() {
+        contentRepository.save(content("content-1", "user-1", "内容标题", List.of("tag-1")));
+
+        Optional<Content> found = contentRepository.findById(new ContentId("content-1"));
+
+        TestIo.input("contentId", "content-1");
+        TestIo.output("found", found.isPresent());
+        assertTrue(found.isPresent());
+        assertEquals("内容标题", found.get().getTitle());
+        assertEquals(List.of("tag-1"), found.get().getTagIds());
+    }
+
+    @Test
+    void save_shouldPersistOperatorAuditFields() {
+        contentRepository.save(content("content-audit", "user-1", "审计内容", List.of()));
+
+        ContentDO dataObject = contentMapper.selectById("content-audit");
+
+        TestIo.input("operatorId", "operator-1");
+        TestIo.output("createdBy", dataObject.getCreatedBy());
+        assertEquals("operator-1", dataObject.getCreatedBy());
+        assertEquals("operator-1", dataObject.getUpdatedBy());
+    }
+
+    @Test
+    void deleteById_shouldSoftDeleteContent() {
+        contentRepository.save(content("content-delete", "user-1", "待删除内容", List.of()));
+
+        contentRepository.deleteById(new ContentId("content-delete"));
+
+        ContentDO dataObject = contentMapper.selectById("content-delete");
+
+        TestIo.input("contentId", "content-delete");
+        TestIo.output("deleted", dataObject.getDeleted());
+        assertTrue(dataObject.getDeleted());
+        assertFalse(contentRepository.findById(new ContentId("content-delete")).isPresent());
+    }
+
+    private Content content(String id, String ownerId, String title, List<String> tagIds) {
+        return new Content(new ContentId(id), ownerId, ContentType.ARTICLE, title, "摘要", "MARKDOWN", "正文",
+                ContentStatus.PUBLISHED, Visibility.PUBLIC, null, tagIds);
+    }
+
+}

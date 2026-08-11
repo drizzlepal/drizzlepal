@@ -1,0 +1,73 @@
+package com.drizzlepal.domains.content.domain.port;
+
+/** 内容全文索引条目（供搜索引擎索引）。 */
+public final class ContentIndexEntry {
+
+    private final String contentId;
+
+    private final String ownerId;
+
+    private final String type;
+
+    private final String title;
+
+    private final String summary;
+
+    private final String body;
+
+    private final String status;
+
+    private final String visibility;
+
+    private final long updatedAt;
+
+    public ContentIndexEntry(String contentId, String ownerId, String type, String title, String summary, String body,
+            String status, String visibility, long updatedAt) {
+        this.contentId = contentId;
+        this.ownerId = ownerId;
+        this.type = type;
+        this.title = title;
+        this.summary = summary;
+        this.body = body;
+        this.status = status;
+        this.visibility = visibility;
+        this.updatedAt = updatedAt;
+    }
+
+    public String getContentId() {
+        return contentId;
+    }
+
+    public String getOwnerId() {
+        return ownerId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public String getBody() {
+        return body;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public String getVisibility() {
+        return visibility;
+    }
+
+    public long getUpdatedAt() {
+        return updatedAt;
+    }
+
+}

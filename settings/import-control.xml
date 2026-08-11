@@ -13,6 +13,9 @@
     <allow pkg="org.mybatis" />
     <allow pkg="com.baomidou" />
     <allow pkg="com.fasterxml.jackson" />
+    <allow pkg="co.elastic" />
+    <allow pkg="org.elasticsearch" />
+    <allow pkg="io.minio" />
     <allow pkg="lombok" />
     <allow pkg="ch.qos.logback" />
     <allow pkg="io.swagger.v3.oas.annotations" />

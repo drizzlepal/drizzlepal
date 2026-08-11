@@ -1,0 +1,34 @@
+package com.drizzlepal.domains.content.application.result;
+
+/** 内容摘要结果（供跨域装配，不含正文与附件）。 */
+public class ContentBriefResult {
+
+    private final String id;
+    private final String title;
+    private final String type;
+    private final String status;
+
+    public ContentBriefResult(String id, String title, String type, String status) {
+        this.id = id;
+        this.title = title;
+        this.type = type;
+        this.status = status;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+}
