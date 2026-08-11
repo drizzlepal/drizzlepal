@@ -21,6 +21,7 @@ import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
@@ -40,9 +41,20 @@ class ScheduleServiceImplTest {
     void setUp() {
         scheduleRepository = new InMemoryScheduleRepository();
         Map<String, TagInfo> tagStore = new HashMap<>();
-        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000"));
-        tagStore.put("tag-2", new TagInfo("tag-2", "生活", "cat-1", "#00ff00"));
-        tagQueryPort = ids -> ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
+        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000", "工作类标签"));
+        tagStore.put("tag-2", new TagInfo("tag-2", "生活", "cat-1", "#00ff00", "生活类标签"));
+        tagQueryPort = new TagQueryPort() {
+            @Override
+            public List<TagInfo> findByIds(List<String> ids) {
+                return ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
+            }
+
+            @Override
+            public List<TagCategoryNode> findTagTree() {
+                return List.of(
+                        new TagCategoryNode("cat-1", "生活类别", null, 1, null, List.of(), List.of(tagStore.get("tag-1"))));
+            }
+        };
         service = new ScheduleServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort);
     }
 
@@ -113,6 +125,18 @@ class ScheduleServiceImplTest {
         TestIo.input("ownerId", "user-2");
         TestIo.output("exception", ScheduleNotBelongToUserException.class.getSimpleName());
         assertThrows(ScheduleNotBelongToUserException.class, () -> service.delete("sch-1", "user-2"));
+    }
+
+    @Test
+    void getTagTree_shouldReturnTreeWithTags() {
+        var tree = service.getTagTree();
+
+        TestIo.input("port", "stub");
+        TestIo.output("rootCount", tree.size());
+        TestIo.output("tagName", tree.get(0).getTags().get(0).getName());
+        assertEquals(1, tree.size());
+        assertEquals("cat-1", tree.get(0).getId());
+        assertEquals("工作", tree.get(0).getTags().get(0).getName());
     }
 
     private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour) {

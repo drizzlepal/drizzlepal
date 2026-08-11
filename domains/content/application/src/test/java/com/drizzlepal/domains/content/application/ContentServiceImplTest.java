@@ -30,6 +30,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
@@ -76,9 +77,20 @@ class ContentServiceImplTest {
         contentIndexPort = new StubContentIndexPort();
 
         Map<String, TagInfo> tagStore = new HashMap<>();
-        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000"));
-        tagStore.put("tag-2", new TagInfo("tag-2", "知识", "cat-2", "#00ff00"));
-        TagQueryPort tagQueryPort = ids -> ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
+        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000", "工作类标签"));
+        tagStore.put("tag-2", new TagInfo("tag-2", "知识", "cat-2", "#00ff00", "知识类标签"));
+        TagQueryPort tagQueryPort = new TagQueryPort() {
+            @Override
+            public List<TagInfo> findByIds(List<String> ids) {
+                return ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
+            }
+
+            @Override
+            public List<TagCategoryNode> findTagTree() {
+                return List.of(
+                        new TagCategoryNode("cat-1", "工作类别", null, 1, null, List.of(), List.of(tagStore.get("tag-1"))));
+            }
+        };
 
         service = new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
                 contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, mock(DomainLogger.class));
@@ -161,6 +173,18 @@ class ContentServiceImplTest {
         TestIo.input("contentId", "content-1");
         TestIo.output("exception", ContentNotPublishedException.class.getSimpleName());
         assertThrows(ContentNotPublishedException.class, () -> service.createShare("content-1", "user-1"));
+    }
+
+    @Test
+    void getTagTree_shouldReturnTreeWithTags() {
+        var tree = service.getTagTree();
+
+        TestIo.input("port", "stub");
+        TestIo.output("rootCount", tree.size());
+        TestIo.output("tagName", tree.get(0).getTags().get(0).getName());
+        assertEquals(1, tree.size());
+        assertEquals("cat-1", tree.get(0).getId());
+        assertEquals("工作", tree.get(0).getTags().get(0).getName());
     }
 
     private Content content(String id, String ownerId, String title, ContentStatus status, Visibility visibility) {

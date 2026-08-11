@@ -9,6 +9,7 @@ import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagResult;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTagTreeNode;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 
@@ -63,6 +64,24 @@ class TagApiServiceFacadeTest {
         TestIo.output("childCount", result.get(0).getChildren().size());
         assertEquals(1, result.size());
         assertEquals("c2", result.get(0).getChildren().get(0).getId());
+    }
+
+    @Test
+    void getTagCategoryTagTree_shouldMapTreeWithTags() {
+        TagAdminService tagAdminService = mock(TagAdminService.class);
+        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        when(tagCategoryAdminService.findTagTree()).thenReturn(List.of(new TagCategoryTagTreeNode("c1", "Backend", null,
+                1, "desc", List.of(), List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc")))));
+        TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService);
+
+        var result = facade.getTagCategoryTagTree();
+
+        TestIo.output("rootCount", result.size());
+        TestIo.output("tagName", result.get(0).getTags().get(0).getName());
+        assertEquals(1, result.size());
+        assertEquals("Backend", result.get(0).getName());
+        assertEquals("Java", result.get(0).getTags().get(0).getName());
+        assertEquals("desc", result.get(0).getTags().get(0).getDescription());
     }
 
 }

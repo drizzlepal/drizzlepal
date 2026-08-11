@@ -10,6 +10,7 @@ import com.drizzlepal.domains.content.application.result.AttachmentResult;
 import com.drizzlepal.domains.content.application.result.ContentResult;
 import com.drizzlepal.domains.content.application.result.RevisionResult;
 import com.drizzlepal.domains.content.application.result.ShareResult;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 
 public interface ContentService {
 
@@ -43,5 +44,7 @@ public interface ContentService {
     ShareResult createShare(String contentId, String ownerId);
 
     ContentResult getSharedContent(String token);
+
+    List<TagCategoryNode> getTagTree();
 
 }

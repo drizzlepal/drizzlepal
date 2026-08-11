@@ -5,8 +5,10 @@ import java.util.List;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Component
@@ -20,8 +22,20 @@ public class TagQueryPortImpl implements TagQueryPort {
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        return tagApiService.getTagsByIds(tagIds).stream()
-                .map(tag -> new TagInfo(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor())).toList();
+        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
+                tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+    }
+
+    @Override
+    public List<TagCategoryNode> findTagTree() {
+        return tagApiService.getTagCategoryTagTree().stream().map(this::toTagCategoryNode).toList();
+    }
+
+    private TagCategoryNode toTagCategoryNode(ApiTagCategoryTagTreeNodeResult node) {
+        return new TagCategoryNode(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+                node.getDescription(), node.getChildren().stream().map(this::toTagCategoryNode).toList(),
+                node.getTags().stream().map(tag -> new TagInfo(tag.getId(), tag.getName(), tag.getCategoryId(),
+                        tag.getColor(), tag.getDescription())).toList());
     }
 
 }

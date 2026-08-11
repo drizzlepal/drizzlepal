@@ -20,6 +20,7 @@ import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
@@ -37,8 +38,18 @@ class ScheduleAdminServiceImplTest {
     void setUp() {
         scheduleRepository = new InMemoryScheduleRepository();
         Map<String, TagInfo> tagStore = new HashMap<>();
-        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000"));
-        TagQueryPort tagQueryPort = ids -> ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
+        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000", "工作类标签"));
+        TagQueryPort tagQueryPort = new TagQueryPort() {
+            @Override
+            public List<TagInfo> findByIds(List<String> ids) {
+                return ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
+            }
+
+            @Override
+            public List<TagCategoryNode> findTagTree() {
+                return List.of();
+            }
+        };
         service = new ScheduleAdminServiceImpl(scheduleRepository, new ScheduleQuery() {
             @Override
             public Schedule findById(ScheduleId id) {

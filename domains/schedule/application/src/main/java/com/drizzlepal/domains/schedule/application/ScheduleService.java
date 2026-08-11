@@ -6,6 +6,7 @@ import java.util.List;
 import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand;
 import com.drizzlepal.domains.schedule.application.command.UpdateScheduleCommand;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 
 public interface ScheduleService {
 
@@ -18,5 +19,7 @@ public interface ScheduleService {
     List<ScheduleResult> findRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime);
 
     void delete(String id, String ownerId);
+
+    List<TagCategoryNode> getTagTree();
 
 }

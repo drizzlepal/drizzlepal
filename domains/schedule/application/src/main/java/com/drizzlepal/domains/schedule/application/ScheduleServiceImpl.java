@@ -18,6 +18,7 @@ import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotFoundExceptio
 import com.drizzlepal.domains.schedule.domain.exception.ScheduleTagNotFoundException;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
@@ -84,6 +85,11 @@ public class ScheduleServiceImpl implements ScheduleService {
         Schedule schedule = requireOwnedSchedule(id, ownerId);
         scheduleRepository.deleteById(schedule.getId());
         domainLogger.operation("删除日程 scheduleId={} ownerId={}", schedule.getId().getValue(), schedule.getOwnerId());
+    }
+
+    @Override
+    public List<TagCategoryNode> getTagTree() {
+        return tagQueryPort.findTagTree();
     }
 
     private Schedule requireOwnedSchedule(String id, String ownerId) {

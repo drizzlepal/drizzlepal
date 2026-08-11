@@ -35,6 +35,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
@@ -238,6 +239,11 @@ public class ContentServiceImpl implements ContentService {
                 .filter(c -> c.getStatus() == ContentStatus.PUBLISHED)
                 .orElseThrow(() -> new ContentShareNotFoundException(token));
         return detailResult(content);
+    }
+
+    @Override
+    public List<TagCategoryNode> getTagTree() {
+        return tagQueryPort.findTagTree();
     }
 
     private PageResult<ContentResult> searchFromIndex(int page, int size, String keyword, String type, String ownerId) {

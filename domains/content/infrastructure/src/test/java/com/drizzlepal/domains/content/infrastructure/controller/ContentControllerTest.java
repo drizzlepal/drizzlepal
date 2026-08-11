@@ -19,6 +19,7 @@ import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.result.AttachmentResult;
 import com.drizzlepal.domains.content.application.result.ContentResult;
 import com.drizzlepal.domains.content.application.result.ShareResult;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -105,6 +106,17 @@ class ContentControllerTest {
     }
 
     @Test
+    void getTagTree_shouldReturnTagCategoryTree() throws Exception {
+        when(contentService.getTagTree()).thenReturn(List.of(new TagCategoryNode("cat-1", "类别", null, 1, "desc",
+                List.of(), List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", "工作类标签")))));
+
+        TestIo.output("status", 200);
+        mockMvc.perform(get("/api/contents/tags/tree")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("cat-1")).andExpect(jsonPath("$[0].tags[0].name").value("工作"))
+                .andExpect(jsonPath("$[0].tags[0].description").value("工作类标签"));
+    }
+
+    @Test
     void createShare_shouldReturn200() throws Exception {
         when(contentService.createShare(anyString(), anyString())).thenReturn(new ShareResult("token-1", "content-1",
                 LocalDateTime.of(2026, 8, 11, 20, 0), "/api/public/share/token-1"));
@@ -118,7 +130,7 @@ class ContentControllerTest {
 
     private ContentResult contentResult(String id, String title) {
         return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null,
-                List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000")), List.of(),
+                List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", null)), List.of(),
                 LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }
 

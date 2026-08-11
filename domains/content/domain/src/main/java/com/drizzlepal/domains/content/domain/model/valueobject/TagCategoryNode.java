@@ -1,0 +1,61 @@
+package com.drizzlepal.domains.content.domain.model.valueobject;
+
+import java.util.List;
+
+/** 标签类别树节点（含该类别下的标签列表，数据来自标签领域）。 */
+public final class TagCategoryNode {
+
+    private final String id;
+
+    private final String name;
+
+    private final String parentId;
+
+    private final int sort;
+
+    private final String description;
+
+    private final List<TagCategoryNode> children;
+
+    private final List<TagInfo> tags;
+
+    public TagCategoryNode(String id, String name, String parentId, int sort, String description,
+            List<TagCategoryNode> children, List<TagInfo> tags) {
+        this.id = id;
+        this.name = name;
+        this.parentId = parentId;
+        this.sort = sort;
+        this.description = description;
+        this.children = children;
+        this.tags = tags;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getParentId() {
+        return parentId;
+    }
+
+    public int getSort() {
+        return sort;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public List<TagCategoryNode> getChildren() {
+        return children;
+    }
+
+    public List<TagInfo> getTags() {
+        return tags;
+    }
+
+}

@@ -11,11 +11,14 @@ public class ContentTagResponse {
 
     private final String color;
 
-    public ContentTagResponse(String id, String name, String categoryId, String color) {
+    private final String description;
+
+    public ContentTagResponse(String id, String name, String categoryId, String color, String description) {
         this.id = id;
         this.name = name;
         this.categoryId = categoryId;
         this.color = color;
+        this.description = description;
     }
 
     public String getId() {
@@ -32,6 +35,10 @@ public class ContentTagResponse {
 
     public String getColor() {
         return color;
+    }
+
+    public String getDescription() {
+        return description;
     }
 
 }

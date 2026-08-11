@@ -77,6 +77,22 @@ class TagCategoryAdminServiceImplTest {
     }
 
     @Test
+    void findTagTree_shouldAttachTagsToCategoryNodes() {
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
+        tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#fff000", "java desc"));
+
+        var tree = service.findTagTree();
+
+        TestIo.input("categoryId", "c1");
+        TestIo.output("rootCount", tree.size());
+        TestIo.output("tagCount", tree.get(0).getTags().size());
+        assertEquals(1, tree.size());
+        assertEquals(1, tree.get(0).getTags().size());
+        assertEquals("Java", tree.get(0).getTags().get(0).getName());
+        assertEquals("java desc", tree.get(0).getTags().get(0).getDescription());
+    }
+
+    @Test
     void delete_shouldRejectWhenCategoryHasTags() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Cat", null, 1, null));
         tagRepository.save(new Tag(new TagId("t1"), "Tag", new TagCategoryId("c1"), "#fff", null));

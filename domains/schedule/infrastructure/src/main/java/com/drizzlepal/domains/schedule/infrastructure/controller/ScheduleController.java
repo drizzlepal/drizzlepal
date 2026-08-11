@@ -23,9 +23,11 @@ import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand
 import com.drizzlepal.domains.schedule.application.command.UpdateScheduleCommand;
 import com.drizzlepal.domains.schedule.application.exception.CurrentUserNotFoundException;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleCreateRequest;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleResponse;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleTagResponse;
+import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleTagTreeResponse;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.ScheduleUpdateRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -86,6 +88,13 @@ public class ScheduleController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "获取日程标签类别树（含标签）")
+    @GetMapping("/tags/tree")
+    public ResponseEntity<List<ScheduleTagTreeResponse>> getTagTree() {
+        LogUtils.interfaceLog("接口调用 GET /api/schedules/tags/tree getTagTree");
+        return ResponseEntity.ok(scheduleService.getTagTree().stream().map(this::toTagTreeResponse).toList());
+    }
+
     private String currentUserId() {
         return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
     }
@@ -103,12 +112,18 @@ public class ScheduleController {
     }
 
     private ScheduleResponse toResponse(ScheduleResult result) {
-        List<ScheduleTagResponse> tags = result.getTags().stream()
-                .map(tag -> new ScheduleTagResponse(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor()))
-                .toList();
+        List<ScheduleTagResponse> tags = result.getTags().stream().map(tag -> new ScheduleTagResponse(tag.getId(),
+                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
         return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
                 result.getPriority(), result.getStatus(), tags);
+    }
+
+    private ScheduleTagTreeResponse toTagTreeResponse(TagCategoryNode node) {
+        List<ScheduleTagResponse> tags = node.getTags().stream().map(tag -> new ScheduleTagResponse(tag.getId(),
+                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+        return new ScheduleTagTreeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+                node.getDescription(), node.getChildren().stream().map(this::toTagTreeResponse).toList(), tags);
     }
 
 }

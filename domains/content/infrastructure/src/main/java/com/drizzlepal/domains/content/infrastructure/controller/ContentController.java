@@ -26,11 +26,13 @@ import com.drizzlepal.domains.content.application.result.AttachmentResult;
 import com.drizzlepal.domains.content.application.result.ContentResult;
 import com.drizzlepal.domains.content.application.result.RevisionResult;
 import com.drizzlepal.domains.content.application.result.ShareResult;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.AttachmentResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentCreateRequest;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentPageResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentTagResponse;
+import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentTagTreeResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentUpdateRequest;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.RevisionResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ShareResponse;
@@ -164,6 +166,13 @@ public class ContentController {
         return ResponseEntity.ok(toContentResponse(contentService.revert(id, revNo, currentUserId())));
     }
 
+    @Operation(summary = "获取内容标签类别树（含标签）")
+    @GetMapping("/tags/tree")
+    public ResponseEntity<List<ContentTagTreeResponse>> getTagTree() {
+        LogUtils.interfaceLog("接口调用 GET /api/contents/tags/tree getTagTree");
+        return ResponseEntity.ok(contentService.getTagTree().stream().map(this::toTagTreeResponse).toList());
+    }
+
     @Operation(summary = "创建内容公开分享链接")
     @PostMapping("/{id}/shares")
     public ResponseEntity<ShareResponse> createShare(@PathVariable String id) {
@@ -188,15 +197,21 @@ public class ContentController {
     }
 
     private ContentResponse toContentResponse(ContentResult result) {
-        List<ContentTagResponse> tags = result.getTags().stream()
-                .map(tag -> new ContentTagResponse(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor()))
-                .toList();
+        List<ContentTagResponse> tags = result.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
+                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentResponse> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
         return new ContentResponse(result.getId(), result.getOwnerId(), result.getType(), result.getTitle(),
                 result.getSummary(), result.getBodyFormat(), result.getBody(), result.getStatus(),
                 result.getVisibility(), result.getCoverObjectKey(), tags, attachments, result.getCreatedAt(),
                 result.getUpdatedAt());
+    }
+
+    private ContentTagTreeResponse toTagTreeResponse(TagCategoryNode node) {
+        List<ContentTagResponse> tags = node.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
+                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+        return new ContentTagTreeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+                node.getDescription(), node.getChildren().stream().map(this::toTagTreeResponse).toList(), tags);
     }
 
     private AttachmentResponse toAttachmentResponse(AttachmentResult result) {
