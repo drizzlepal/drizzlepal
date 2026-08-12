@@ -4,11 +4,20 @@ import { CodeBlock } from "@/components/code-block";
 
 ## 基础用法
 
-`MarkdownPreview` 渲染 Markdown 文本，内置明暗两套 GitHub 风格样式，支持代码高亮。
+`MarkdownPreview` 渲染 Markdown 文本，内置明暗两套 GitHub 风格样式，支持任务列表与代码高亮。不传 `theme` 时自动跟随页面主题。
 
 <Playground
   code={`<MarkdownPreview
-  value={"# 标题\\n\\n这是**加粗**、*斜体*与 ~~删除线~~ 文本。\\n\\n- 列表项 A\\n- 列表项 B\\n\\n> 这是一段引用。\\n\\n1. 有序项一\\n2. 有序项二"}
+  value={"# 标题\\n\\n这是**加粗**、*斜体*与 ~~删除线~~ 文本。\\n\\n- [x] 已完成任务\\n- [ ] 待办任务\\n\\n> 这是一段引用。\\n\\n1. 有序项一\\n2. 有序项二"}
+  className="rounded-md border p-4"
+/>`}
+/>
+
+## 代码高亮
+
+<Playground
+  code={`<MarkdownPreview
+  value={"\`\`\`ts\\ninterface User {\\n  id: number;\\n  name: string;\\n}\\n\\nconst admin: User = { id: 1, name: 'Admin' };\\n\`\`\`"}
   className="rounded-md border p-4"
 />`}
 />
@@ -28,7 +37,7 @@ import { CodeBlock } from "@/components/code-block";
 <PropTable
   props={[
     { name: "value", type: "string", default: "-", description: "Markdown 内容（必填）" },
-    { name: "theme", type: '"light" | "dark"', default: '"light"', description: "渲染主题" },
+    { name: "theme", type: '"light" | "dark"', default: "自动", description: "渲染主题，缺省时自动跟随页面主题" },
     { name: "className", type: "string", default: "-", description: "附加到 .markdown-body 的类名" },
   ]}
 />

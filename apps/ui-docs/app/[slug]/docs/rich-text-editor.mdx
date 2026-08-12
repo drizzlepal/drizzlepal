@@ -1,0 +1,64 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`RichTextEditor` 是所见即所得（WYSIWYG）的富文本编辑器，基于 `contentEditable` 实现，不依赖第三方编辑器内核。内置工具栏（标题、加粗、斜体、下划线、删除线、列表、引用、链接、图片、表格、分割线、清除格式）与撤销/重做，输出 HTML 字符串。
+
+下面示例默认直接展示预览效果，页面加载后无需切换。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [html, setHtml] = React.useState(
+    "<h2>标题</h2><p>这是一段<strong>加粗</strong>与<em>斜体</em>文本。</p><ul><li>列表项一</li><li>列表项二</li></ul>"
+  );
+  return (
+    <div className="h-72">
+      <RichTextEditor value={html} onChange={setHtml} defaultViewMode="preview" />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 源码与预览
+
+工具栏右侧提供「编辑 / 源码 / 预览」三种视图。源码模式以等宽文本形式编辑原始 HTML；预览模式将内容渲染在沙箱 iframe 中。
+
+## 图片上传
+
+提供 `onImageUpload` 后，工具栏图片按钮会打开上传对话框，上传完成后返回图片 URL 并插入富文本。
+
+<CodeBlock
+  code={`<RichTextEditor
+  value={value}
+  onChange={setValue}
+  onImageUpload={async (file) => {
+    const url = await uploadImage(file);
+    return url;
+  }}
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "HTML 内容（必填）" },
+    { name: "onChange", type: "(value: string) => void", default: "-", description: "内容变化回调，输出 HTML" },
+    { name: "placeholder", type: "string", default: '"开始编辑…"', description: "空内容占位提示" },
+    { name: "minHeight", type: "string", default: "-", description: "编辑器最小高度" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+    { name: "onImageUpload", type: "(file: File) => Promise<string>", default: "-", description: "图片上传函数，返回图片 URL" },
+    { name: "defaultViewMode", type: '"edit" | "source" | "preview"', default: '"edit"', description: "初始视图模式" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { RichTextEditor } from "@workspace/ui/components/rich-text-editor";`}
+/>

@@ -1,0 +1,63 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`SourceEditor` 是源码/纯文本编辑器，提供「编辑 / 预览」切换。`preview="plain"` 时以保留空白的等宽文本预览；`preview="html"` 时以沙箱 iframe 渲染预览。
+
+下面两个示例都默认直接打开预览模式。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [text, setText] = React.useState(
+    "第一行内容\\n第二行内容\\n\\n缩进与换行会被保留。"
+  );
+  return (
+    <div className="h-56">
+      <SourceEditor value={text} onChange={setText} defaultViewMode="preview" />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## HTML 预览
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [html, setHtml] = React.useState(
+    "<h2>标题</h2><p>在源码编辑器中编写 HTML，可切换预览。</p>"
+  );
+  return (
+    <div className="h-56">
+      <SourceEditor value={html} onChange={setHtml} preview="html" defaultViewMode="preview" />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "源码内容（必填）" },
+    { name: "onChange", type: "(value: string) => void", default: "-", description: "内容变化回调" },
+    { name: "placeholder", type: "string", default: '"输入内容…"', description: "空内容占位提示" },
+    { name: "preview", type: '"plain" | "html"', default: '"plain"', description: "预览渲染方式" },
+    { name: "minHeight", type: "string", default: "-", description: "编辑器最小高度" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+    { name: "defaultViewMode", type: '"edit" | "preview"', default: '"edit"', description: "初始视图模式" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { SourceEditor } from "@workspace/ui/components/source-editor";`}
+/>

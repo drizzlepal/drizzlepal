@@ -10,7 +10,7 @@ interface PlaygroundProps {
   code: string;
   title?: string;
   description?: string;
-  height?: string;
+  height?: string | number;
   noInline?: boolean;
   className?: string;
 }

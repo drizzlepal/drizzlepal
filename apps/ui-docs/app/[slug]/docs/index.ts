@@ -19,6 +19,8 @@ import EmptyStateDoc from "./empty-state.mdx";
 import FilterChipGroupDoc from "./filter-chip-group.mdx";
 import FilterFieldDoc from "./filter-field.mdx";
 import MarkdownEditorDoc from "./markdown-editor.mdx";
+import RichTextEditorDoc from "./rich-text-editor.mdx";
+import SourceEditorDoc from "./source-editor.mdx";
 import MultiSelectDoc from "./multi-select.mdx";
 import TransferDoc from "./transfer.mdx";
 import TransferSelectModalDoc from "./transfer-select-modal.mdx";
@@ -33,6 +35,8 @@ import DataTableDoc from "./data-table.mdx";
 import DataTableFilterDoc from "./data-table-filter.mdx";
 import DataTreeDoc from "./data-tree.mdx";
 import MarkdownPreviewDoc from "./markdown-preview.mdx";
+import HtmlPreviewDoc from "./html-preview.mdx";
+import AttachmentPreviewDoc from "./attachment-preview.mdx";
 import PaginationDoc from "./pagination.mdx";
 import TableDoc from "./table.mdx";
 import TableRowActionDoc from "./table-row-action.mdx";
@@ -72,6 +76,8 @@ export const docComponents: Record<string, React.ComponentType> = {
   "filter-chip-group": FilterChipGroupDoc,
   "filter-field": FilterFieldDoc,
   "markdown-editor": MarkdownEditorDoc,
+  "rich-text-editor": RichTextEditorDoc,
+  "source-editor": SourceEditorDoc,
   "multi-select": MultiSelectDoc,
   transfer: TransferDoc,
   "transfer-select-modal": TransferSelectModalDoc,
@@ -86,6 +92,8 @@ export const docComponents: Record<string, React.ComponentType> = {
   "data-table-filter": DataTableFilterDoc,
   "data-tree": DataTreeDoc,
   "markdown-preview": MarkdownPreviewDoc,
+  "html-preview": HtmlPreviewDoc,
+  "attachment-preview": AttachmentPreviewDoc,
   pagination: PaginationDoc,
   table: TableDoc,
   "table-row-action": TableRowActionDoc,

@@ -71,6 +71,8 @@ import {
 import { FilterChipGroup } from "@workspace/business-ui/components/filter-chip-group";
 import { FilterField } from "@workspace/business-ui/components/filter-field";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
+import { RichTextEditor } from "@workspace/ui/components/rich-text-editor";
+import { SourceEditor } from "@workspace/ui/components/source-editor";
 import { MultiSelect } from "@workspace/ui/components/multi-select";
 import { Transfer } from "@workspace/business-ui/components/transfer";
 import { TransferSelectModal } from "@workspace/business-ui/components/transfer-select-modal";
@@ -97,6 +99,8 @@ import {
 } from "@workspace/business-ui/components/data-table-filter";
 import { DataTree } from "@workspace/business-ui/components/data-tree";
 import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
+import { HtmlPreview } from "@workspace/ui/components/html-preview";
+import { AttachmentPreview } from "@workspace/ui/components/attachment-preview";
 import { Pagination } from "@workspace/ui/components/pagination";
 import {
   Table,
@@ -234,6 +238,8 @@ export const playgroundScope: Record<string, unknown> = {
   FilterChipGroup,
   FilterField,
   MarkdownEditor,
+  RichTextEditor,
+  SourceEditor,
   MultiSelect,
   Transfer,
   TransferSelectModal,
@@ -256,6 +262,8 @@ export const playgroundScope: Record<string, unknown> = {
   DataTableFilterRow,
   DataTree,
   MarkdownPreview,
+  HtmlPreview,
+  AttachmentPreview,
   Pagination,
   Table,
   TableBody,

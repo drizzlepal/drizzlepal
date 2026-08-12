@@ -1,0 +1,40 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`HtmlPreview` 将任意 HTML 渲染在沙箱 iframe 中，内容中的脚本无法逃逸到宿主页面。内置明暗两套样式并自动跟随页面主题，也可通过 `theme` 显式指定。
+
+<Playground
+  code={`<HtmlPreview
+  value={"<h2>标题</h2><p>这是<strong>HTML</strong>内容。</p><blockquote>引用块</blockquote>"}
+  className="h-48"
+/>`}
+/>
+
+## 显式主题
+
+<Playground
+  code={`<HtmlPreview
+  theme="dark"
+  value={"<h2>暗色标题</h2><p>配合 dark 主题渲染。</p>"}
+  className="h-40"
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "HTML 内容（必填）" },
+    { name: "theme", type: '"light" | "dark"', default: "自动", description: "渲染主题，缺省时自动跟随页面主题" },
+    { name: "className", type: "string", default: "-", description: "附加到 iframe 的类名（默认高度 h-80）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { HtmlPreview } from "@workspace/ui/components/html-preview";`}
+/>
