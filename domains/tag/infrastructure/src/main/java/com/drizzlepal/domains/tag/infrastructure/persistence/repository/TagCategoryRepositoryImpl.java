@@ -34,7 +34,12 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
 
     @Override
     public TagCategory save(TagCategory category) {
-        saveOrUpdate(tagCategoryAssembler.toDataObject(category));
+        TagCategoryDO categoryDO = tagCategoryAssembler.toDataObject(category);
+        saveOrUpdate(categoryDO);
+        category.setCreatedAt(categoryDO.getCreatedAt());
+        category.setUpdatedAt(categoryDO.getUpdatedAt());
+        category.setCreatedBy(categoryDO.getCreatedBy());
+        category.setUpdatedBy(categoryDO.getUpdatedBy());
         return category;
     }
 

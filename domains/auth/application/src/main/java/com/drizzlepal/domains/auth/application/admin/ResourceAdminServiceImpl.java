@@ -79,7 +79,8 @@ public class ResourceAdminServiceImpl implements ResourceAdminService {
     }
 
     private ResourceResult toResult(Resource resource) {
-        return new ResourceResult(resource.getId().getValue(), resource.getType().name(), resource.getName());
+        return new ResourceResult(resource.getId().getValue(), resource.getType().name(), resource.getName(),
+                resource.getCreatedAt(), resource.getUpdatedAt(), resource.getCreatedBy(), resource.getUpdatedBy());
     }
 
 }

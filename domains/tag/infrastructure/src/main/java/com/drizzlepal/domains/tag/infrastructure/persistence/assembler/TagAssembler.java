@@ -14,8 +14,13 @@ public class TagAssembler {
         if (dataObject == null) {
             return null;
         }
-        return new Tag(new TagId(dataObject.getId()), dataObject.getName(),
+        Tag tag = new Tag(new TagId(dataObject.getId()), dataObject.getName(),
                 new TagCategoryId(dataObject.getCategoryId()), dataObject.getColor(), dataObject.getDescription());
+        tag.setCreatedAt(dataObject.getCreatedAt());
+        tag.setUpdatedAt(dataObject.getUpdatedAt());
+        tag.setCreatedBy(dataObject.getCreatedBy());
+        tag.setUpdatedBy(dataObject.getUpdatedBy());
+        return tag;
     }
 
     public TagDO toDataObject(Tag tag) {

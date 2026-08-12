@@ -97,12 +97,14 @@ public class TagCategoryAdminController {
 
     private TagCategoryResponse toResponse(TagCategoryResult result) {
         return new TagCategoryResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
-                result.getDescription());
+                result.getDescription(), result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(),
+                result.getUpdatedAt());
     }
 
     private TagCategoryTreeNodeResponse toTreeResponse(TagCategoryTreeNode node) {
         return new TagCategoryTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
-                node.getDescription(), node.getChildren().stream().map(this::toTreeResponse).toList());
+                node.getDescription(), node.getCreatedBy(), node.getUpdatedBy(), node.getCreatedAt(),
+                node.getUpdatedAt(), node.getChildren().stream().map(this::toTreeResponse).toList());
     }
 
 }

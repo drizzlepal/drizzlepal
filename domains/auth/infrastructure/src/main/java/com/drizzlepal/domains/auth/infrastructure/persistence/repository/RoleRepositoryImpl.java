@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
@@ -26,10 +27,13 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, RoleDO> implements RoleRepository {
 
     private final RolePermissionMapper rolePermissionMapper;
+    private final TokenContextProvider tokenContextProvider;
 
-    public RoleRepositoryImpl(RoleMapper roleMapper, RolePermissionMapper rolePermissionMapper) {
+    public RoleRepositoryImpl(RoleMapper roleMapper, RolePermissionMapper rolePermissionMapper,
+            TokenContextProvider tokenContextProvider) {
         super(roleMapper);
         this.rolePermissionMapper = rolePermissionMapper;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
@@ -48,6 +52,10 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
             relationDO.setCreatedAt(now);
             rolePermissionMapper.insert(relationDO);
         }
+        role.setCreatedAt(roleDO.getCreatedAt());
+        role.setUpdatedAt(roleDO.getUpdatedAt());
+        role.setCreatedBy(roleDO.getCreatedBy());
+        role.setUpdatedBy(roleDO.getUpdatedBy());
         return role;
     }
 
@@ -82,7 +90,24 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     public void deleteById(RoleId roleId) {
         RoleDO roleDO = new RoleDO();
         roleDO.setId(roleId.getValue());
+        roleDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
+        roleDO.setDeletedAt(LocalDateTime.now());
         softDeleteById(roleDO);
+    }
+
+    @Override
+    protected void beforeCreate(RoleDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(RoleDO existed, RoleDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
     }
 
 }

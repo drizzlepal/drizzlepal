@@ -314,7 +314,8 @@ public class ContentServiceImpl implements ContentService {
         return new ContentResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
                 content.getTitle(), content.getSummary(), content.getBodyFormat(), content.getBody(),
                 content.getStatus().name(), content.getVisibility().name(), content.getCoverObjectKey(), tags,
-                attachments, content.getCreatedAt(), content.getUpdatedAt());
+                attachments, content.getCreatedBy(), content.getUpdatedBy(), content.getCreatedAt(),
+                content.getUpdatedAt());
     }
 
     private AttachmentResult toAttachmentResult(ContentAttachment attachment) {

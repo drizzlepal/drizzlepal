@@ -33,7 +33,12 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
 
     @Override
     public Tag save(Tag tag) {
-        saveOrUpdate(tagAssembler.toDataObject(tag));
+        TagDO tagDO = tagAssembler.toDataObject(tag);
+        saveOrUpdate(tagDO);
+        tag.setCreatedAt(tagDO.getCreatedAt());
+        tag.setUpdatedAt(tagDO.getUpdatedAt());
+        tag.setCreatedBy(tagDO.getCreatedBy());
+        tag.setUpdatedBy(tagDO.getUpdatedBy());
         return tag;
     }
 

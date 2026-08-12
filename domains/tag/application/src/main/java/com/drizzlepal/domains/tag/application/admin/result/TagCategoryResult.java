@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.tag.application.admin.result;
 
+import java.time.LocalDateTime;
+
 public class TagCategoryResult {
 
     private final String id;
@@ -12,12 +14,25 @@ public class TagCategoryResult {
 
     private final String description;
 
-    public TagCategoryResult(String id, String name, String parentId, int sort, String description) {
+    private final String createdBy;
+
+    private final String updatedBy;
+
+    private final LocalDateTime createdAt;
+
+    private final LocalDateTime updatedAt;
+
+    public TagCategoryResult(String id, String name, String parentId, int sort, String description, String createdBy,
+            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.description = description;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public String getId() {
@@ -38,6 +53,22 @@ public class TagCategoryResult {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
 }

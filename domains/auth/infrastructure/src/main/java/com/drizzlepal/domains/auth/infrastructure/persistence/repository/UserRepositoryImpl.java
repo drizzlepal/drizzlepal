@@ -9,6 +9,7 @@ import java.util.Set;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
@@ -24,10 +25,13 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, UserDO> implements UserRepository {
 
     private final UserRoleMapper userRoleMapper;
+    private final TokenContextProvider tokenContextProvider;
 
-    public UserRepositoryImpl(UserMapper userMapper, UserRoleMapper userRoleMapper) {
+    public UserRepositoryImpl(UserMapper userMapper, UserRoleMapper userRoleMapper,
+            TokenContextProvider tokenContextProvider) {
         super(userMapper);
         this.userRoleMapper = userRoleMapper;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
@@ -44,6 +48,10 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
             relationDO.setCreatedAt(now);
             userRoleMapper.insert(relationDO);
         }
+        user.setCreatedAt(userDO.getCreatedAt());
+        user.setUpdatedAt(userDO.getUpdatedAt());
+        user.setCreatedBy(userDO.getCreatedBy());
+        user.setUpdatedBy(userDO.getUpdatedBy());
         return user;
     }
 
@@ -73,7 +81,24 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     public void deleteById(UserId userId) {
         UserDO userDO = new UserDO();
         userDO.setId(userId.getValue());
+        userDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
+        userDO.setDeletedAt(LocalDateTime.now());
         softDeleteById(userDO);
+    }
+
+    @Override
+    protected void beforeCreate(UserDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(UserDO existed, UserDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
     }
 
 }

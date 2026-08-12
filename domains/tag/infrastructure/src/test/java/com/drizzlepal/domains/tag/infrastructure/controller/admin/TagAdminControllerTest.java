@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.tag.infrastructure.controller.admin;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(TagAdminController.class)
 class TagAdminControllerTest {
 
+    private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0);
+
+    private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 8, 12, 11, 0);
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -40,20 +45,23 @@ class TagAdminControllerTest {
 
     @Test
     void create_shouldReturn200() throws Exception {
-        when(tagAdminService.create(any())).thenReturn(new TagResult("t1", "Java", "c1", "#fff000", "desc"));
+        when(tagAdminService.create(any())).thenReturn(
+                new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "categoryId", "c1"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
         mockMvc.perform(post("/api/admin/tags").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("t1"))
-                .andExpect(jsonPath("$.name").value("Java"));
+                .andExpect(jsonPath("$.name").value("Java")).andExpect(jsonPath("$.createdBy").value("admin"))
+                .andExpect(jsonPath("$.createdAt").value("2026-08-12T10:00:00"));
     }
 
     @Test
     void page_shouldReturnPagedResult() throws Exception {
-        when(tagAdminService.page(any(), any(), any()))
-                .thenReturn(new PageResult<>(List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc")), 1, 1, 20));
+        when(tagAdminService.page(any(), any(), any())).thenReturn(new PageResult<>(
+                List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT)),
+                1, 1, 20));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/tags")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))

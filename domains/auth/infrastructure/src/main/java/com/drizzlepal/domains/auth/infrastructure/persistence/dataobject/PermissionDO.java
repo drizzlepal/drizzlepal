@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("permissions")
-public class PermissionDO extends BaseDO {
+public class PermissionDO extends BaseAuditDO {
 
     private String name;
 

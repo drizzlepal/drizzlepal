@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
+import java.time.LocalDateTime;
+
 public class ResourceResult {
 
     private final String id;
@@ -8,10 +10,23 @@ public class ResourceResult {
 
     private final String name;
 
-    public ResourceResult(String id, String type, String name) {
+    private final LocalDateTime createdAt;
+
+    private final LocalDateTime updatedAt;
+
+    private final String createdBy;
+
+    private final String updatedBy;
+
+    public ResourceResult(String id, String type, String name, LocalDateTime createdAt, LocalDateTime updatedAt,
+            String createdBy, String updatedBy) {
         this.id = id;
         this.type = type;
         this.name = name;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
     }
 
     public String getId() {
@@ -24,6 +39,22 @@ public class ResourceResult {
 
     public String getName() {
         return name;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
     }
 
 }

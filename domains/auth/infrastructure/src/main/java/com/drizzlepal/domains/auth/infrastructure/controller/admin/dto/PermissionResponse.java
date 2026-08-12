@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin.dto;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,12 +17,29 @@ public class PermissionResponse {
     @Schema(description = "资源编码集合")
     private Set<String> resourceIds;
 
+    @Schema(description = "创建人")
+    private String createdBy;
+
+    @Schema(description = "更新人")
+    private String updatedBy;
+
+    @Schema(description = "创建时间")
+    private LocalDateTime createdAt;
+
+    @Schema(description = "更新时间")
+    private LocalDateTime updatedAt;
+
     public PermissionResponse() {}
 
-    public PermissionResponse(String id, String name, Set<String> resourceIds) {
+    public PermissionResponse(String id, String name, Set<String> resourceIds, String createdBy, String updatedBy,
+            LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.name = name;
         this.resourceIds = resourceIds;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public String getId() {
@@ -46,6 +64,38 @@ public class PermissionResponse {
 
     public void setResourceIds(Set<String> resourceIds) {
         this.resourceIds = resourceIds;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
 }

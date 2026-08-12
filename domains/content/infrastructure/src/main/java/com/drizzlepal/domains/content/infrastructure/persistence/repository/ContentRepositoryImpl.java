@@ -39,8 +39,13 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
 
     @Override
     public Content save(Content content) {
-        saveOrUpdate(contentAssembler.toDataObject(content));
+        ContentDO contentDO = contentAssembler.toDataObject(content);
+        saveOrUpdate(contentDO);
         replaceTags(content.getId().getValue(), content.getTagIds());
+        content.setCreatedAt(contentDO.getCreatedAt());
+        content.setUpdatedAt(contentDO.getUpdatedAt());
+        content.setCreatedBy(contentDO.getCreatedBy());
+        content.setUpdatedBy(contentDO.getUpdatedBy());
         return content;
     }
 

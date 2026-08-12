@@ -100,13 +100,16 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         return TreeBuilder.build(all, parentId, Organization::getParentId, Organization::getId,
                 (org, children) -> new OrganizationTreeNode(org.getId().getValue(), org.getName(),
                         org.getParentId() != null ? org.getParentId().getValue() : null, org.getSort(), org.getStatus(),
-                        org.getDescription(), children));
+                        org.getDescription(), org.getCreatedAt(), org.getUpdatedAt(), org.getCreatedBy(),
+                        org.getUpdatedBy(), children));
     }
 
     private OrganizationResult toResult(Organization organization) {
         return new OrganizationResult(organization.getId().getValue(), organization.getName(),
                 organization.getParentId() != null ? organization.getParentId().getValue() : null,
-                organization.getSort(), organization.getStatus(), organization.getDescription());
+                organization.getSort(), organization.getStatus(), organization.getDescription(),
+                organization.getCreatedAt(), organization.getUpdatedAt(), organization.getCreatedBy(),
+                organization.getUpdatedBy());
     }
 
 }

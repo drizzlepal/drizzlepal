@@ -31,7 +31,7 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void saveAndFindById_shouldReturnSavedContent() {
-        contentRepository.save(content("content-1", "user-1", "内容标题", List.of("tag-1")));
+        Content saved = contentRepository.save(content("content-1", "user-1", "内容标题", List.of("tag-1")));
 
         Optional<Content> found = contentRepository.findById(new ContentId("content-1"));
 
@@ -40,6 +40,8 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         assertTrue(found.isPresent());
         assertEquals("内容标题", found.get().getTitle());
         assertEquals(List.of("tag-1"), found.get().getTagIds());
+        assertEquals("operator-1", saved.getCreatedBy());
+        assertEquals("operator-1", saved.getUpdatedBy());
     }
 
     @Test

@@ -24,8 +24,13 @@ public final class RoleAssembler {
 
     public static Role toDomain(RoleDO roleDO, List<String> permissionIds) {
         Set<PermissionId> permissions = toPermissionIds(permissionIds);
-        return new Role(new RoleId(roleDO.getId()), roleDO.getName(), RoleStatus.valueOf(roleDO.getStatus()),
+        Role role = new Role(new RoleId(roleDO.getId()), roleDO.getName(), RoleStatus.valueOf(roleDO.getStatus()),
                 permissions);
+        role.setCreatedAt(roleDO.getCreatedAt());
+        role.setUpdatedAt(roleDO.getUpdatedAt());
+        role.setCreatedBy(roleDO.getCreatedBy());
+        role.setUpdatedBy(roleDO.getUpdatedBy());
+        return role;
     }
 
     private static Set<PermissionId> toPermissionIds(List<String> permissionIds) {

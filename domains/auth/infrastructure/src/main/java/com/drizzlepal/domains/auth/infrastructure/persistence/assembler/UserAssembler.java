@@ -28,8 +28,13 @@ public final class UserAssembler {
 
     public static User toDomain(UserDO userDO, List<String> roleIds) {
         Set<RoleId> roles = toRoleIds(roleIds);
-        return new User(new UserId(userDO.getId()), userDO.getUsername(), new Password(userDO.getPasswordHash()),
+        User user = new User(new UserId(userDO.getId()), userDO.getUsername(), new Password(userDO.getPasswordHash()),
                 userDO.getEmail(), userDO.getMobile(), roles, UserStatus.valueOf(userDO.getStatus()));
+        user.setCreatedAt(userDO.getCreatedAt());
+        user.setUpdatedAt(userDO.getUpdatedAt());
+        user.setCreatedBy(userDO.getCreatedBy());
+        user.setUpdatedBy(userDO.getUpdatedBy());
+        return user;
     }
 
     private static Set<RoleId> toRoleIds(List<String> roleIds) {

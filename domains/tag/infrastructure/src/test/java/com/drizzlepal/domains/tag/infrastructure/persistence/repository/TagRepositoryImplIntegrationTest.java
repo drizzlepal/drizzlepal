@@ -39,7 +39,7 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Test
     void saveAndFindById_shouldReturnSavedTag() {
         Tag tag = new Tag(new TagId("tag-java"), "Java", new TagCategoryId("cat-tag"), "#fff000", "desc");
-        tagRepository.save(tag);
+        tag = tagRepository.save(tag);
 
         Optional<Tag> found = tagRepository.findById(new TagId("tag-java"));
 
@@ -47,6 +47,10 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("found", found.isPresent());
         assertTrue(found.isPresent());
         assertEquals("Java", found.get().getName());
+        assertNotNull(tag.getCreatedAt());
+        assertNotNull(tag.getUpdatedAt());
+        assertEquals("operator-1", tag.getCreatedBy());
+        assertEquals("operator-1", tag.getUpdatedBy());
     }
 
     @Test

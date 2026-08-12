@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 public class UserResult {
@@ -16,13 +17,26 @@ public class UserResult {
 
     private final Set<String> roleIds;
 
-    public UserResult(String id, String username, String email, String mobile, String status, Set<String> roleIds) {
+    private final LocalDateTime createdAt;
+
+    private final LocalDateTime updatedAt;
+
+    private final String createdBy;
+
+    private final String updatedBy;
+
+    public UserResult(String id, String username, String email, String mobile, String status, Set<String> roleIds,
+            LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy, String updatedBy) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.mobile = mobile;
         this.status = status;
         this.roleIds = roleIds;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
     }
 
     public String getId() {
@@ -47,6 +61,22 @@ public class UserResult {
 
     public Set<String> getRoleIds() {
         return roleIds;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
     }
 
 }

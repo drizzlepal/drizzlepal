@@ -96,7 +96,8 @@ public class PermissionAdminController {
     }
 
     private static PermissionResponse toResponse(PermissionResult result) {
-        return new PermissionResponse(result.getId(), result.getName(), result.getResourceIds());
+        return new PermissionResponse(result.getId(), result.getName(), result.getResourceIds(), result.getCreatedBy(),
+                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 
 }

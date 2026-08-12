@@ -105,7 +105,8 @@ public class UserAdminServiceImpl implements UserAdminService {
             roleIds.add(rid.getValue());
         }
         return new UserResult(user.getId().getValue(), user.getUsername(), user.getEmail(), user.getMobile(),
-                user.getStatus().name(), roleIds);
+                user.getStatus().name(), roleIds, user.getCreatedAt(), user.getUpdatedAt(), user.getCreatedBy(),
+                user.getUpdatedBy());
     }
 
 }

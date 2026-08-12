@@ -98,7 +98,8 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
                 TagCategory::getId,
                 (category, children) -> new TagCategoryTagTreeNode(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
-                        category.getDescription(), children,
+                        category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
+                        category.getCreatedAt(), category.getUpdatedAt(), children,
                         tagsByCategory.getOrDefault(category.getId().getValue(), List.of())));
     }
 
@@ -129,7 +130,8 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
         return TreeBuilder.build(all, parentId, TagCategory::getParentId, TagCategory::getId,
                 (category, children) -> new TagCategoryTreeNode(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
-                        category.getDescription(), children));
+                        category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
+                        category.getCreatedAt(), category.getUpdatedAt(), children));
     }
 
     private void ensureNameUnique(TagCategoryId id, String name) {
@@ -141,12 +143,13 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
     private TagCategoryResult toResult(TagCategory category) {
         return new TagCategoryResult(category.getId().getValue(), category.getName(),
                 category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
-                category.getDescription());
+                category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(), category.getCreatedAt(),
+                category.getUpdatedAt());
     }
 
     private TagResult toTagResult(Tag tag) {
         return new TagResult(tag.getId().getValue(), tag.getName(), tag.getCategoryId().getValue(), tag.getColor(),
-                tag.getDescription());
+                tag.getDescription(), tag.getCreatedBy(), tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt());
     }
 
     private List<TagCategory> sort(List<TagCategory> categories) {

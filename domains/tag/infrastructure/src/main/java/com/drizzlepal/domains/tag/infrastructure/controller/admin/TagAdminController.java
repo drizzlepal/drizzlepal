@@ -84,7 +84,8 @@ public class TagAdminController {
 
     private TagResponse toResponse(TagResult result) {
         return new TagResponse(result.getId(), result.getName(), result.getCategoryId(), result.getColor(),
-                result.getDescription());
+                result.getDescription(), result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(),
+                result.getUpdatedAt());
     }
 
 }

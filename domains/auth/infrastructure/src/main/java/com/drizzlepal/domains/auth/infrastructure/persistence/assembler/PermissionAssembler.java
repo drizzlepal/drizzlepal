@@ -22,7 +22,13 @@ public final class PermissionAssembler {
 
     public static Permission toDomain(PermissionDO permissionDO, List<String> resourceIds) {
         Set<ResourceId> resources = toResourceIds(resourceIds);
-        return new Permission(new PermissionId(permissionDO.getId()), permissionDO.getName(), resources);
+        Permission permission = new Permission(new PermissionId(permissionDO.getId()), permissionDO.getName(),
+                resources);
+        permission.setCreatedAt(permissionDO.getCreatedAt());
+        permission.setUpdatedAt(permissionDO.getUpdatedAt());
+        permission.setCreatedBy(permissionDO.getCreatedBy());
+        permission.setUpdatedBy(permissionDO.getUpdatedBy());
+        return permission;
     }
 
     private static Set<ResourceId> toResourceIds(List<String> resourceIds) {

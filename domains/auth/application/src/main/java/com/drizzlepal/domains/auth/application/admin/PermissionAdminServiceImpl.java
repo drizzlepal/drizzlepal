@@ -107,7 +107,9 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
         for (ResourceId rid : permission.getResourceIds()) {
             resourceIds.add(rid.getValue());
         }
-        return new PermissionResult(permission.getId().getValue(), permission.getName(), resourceIds);
+        return new PermissionResult(permission.getId().getValue(), permission.getName(), resourceIds,
+                permission.getCreatedAt(), permission.getUpdatedAt(), permission.getCreatedBy(),
+                permission.getUpdatedBy());
     }
 
 }

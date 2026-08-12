@@ -106,7 +106,8 @@ public class RoleAdminServiceImpl implements RoleAdminService {
         for (PermissionId pid : role.getPermissionIds()) {
             permissionIds.add(pid.getValue());
         }
-        return new RoleResult(role.getId().getValue(), role.getName(), role.getStatus().name(), permissionIds);
+        return new RoleResult(role.getId().getValue(), role.getName(), role.getStatus().name(), permissionIds,
+                role.getCreatedAt(), role.getUpdatedAt(), role.getCreatedBy(), role.getUpdatedBy());
     }
 
 }

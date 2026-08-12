@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.tag.application.admin.result;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /** 标签类别树节点（含该类别下的标签列表）。 */
@@ -15,17 +16,30 @@ public class TagCategoryTagTreeNode {
 
     private final String description;
 
+    private final String createdBy;
+
+    private final String updatedBy;
+
+    private final LocalDateTime createdAt;
+
+    private final LocalDateTime updatedAt;
+
     private final List<TagCategoryTagTreeNode> children;
 
     private final List<TagResult> tags;
 
     public TagCategoryTagTreeNode(String id, String name, String parentId, int sort, String description,
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt,
             List<TagCategoryTagTreeNode> children, List<TagResult> tags) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.description = description;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
         this.children = children;
         this.tags = tags;
     }
@@ -48,6 +62,22 @@ public class TagCategoryTagTreeNode {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
     public List<TagCategoryTagTreeNode> getChildren() {

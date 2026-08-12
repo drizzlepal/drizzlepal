@@ -108,13 +108,15 @@ public class OrganizationAdminController {
 
     private static OrganizationResponse toResponse(OrganizationResult result) {
         return new OrganizationResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
-                result.getStatus().name(), result.getDescription());
+                result.getStatus().name(), result.getDescription(), result.getCreatedBy(), result.getUpdatedBy(),
+                result.getCreatedAt(), result.getUpdatedAt());
     }
 
     private OrganizationTreeNodeResponse toTreeResponse(OrganizationTreeNode node) {
         List<OrganizationTreeNodeResponse> children = node.getChildren().stream().map(this::toTreeResponse).toList();
         return new OrganizationTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
-                node.getStatus().name(), node.getDescription(), children);
+                node.getStatus().name(), node.getDescription(), node.getCreatedBy(), node.getUpdatedBy(),
+                node.getCreatedAt(), node.getUpdatedAt(), children);
     }
 
 }

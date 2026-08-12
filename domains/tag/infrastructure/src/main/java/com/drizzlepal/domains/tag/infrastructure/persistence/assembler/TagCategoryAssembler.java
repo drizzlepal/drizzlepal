@@ -14,8 +14,13 @@ public class TagCategoryAssembler {
             return null;
         }
         TagCategoryId parentId = dataObject.getParentId() == null ? null : new TagCategoryId(dataObject.getParentId());
-        return new TagCategory(new TagCategoryId(dataObject.getId()), dataObject.getName(), parentId,
+        TagCategory category = new TagCategory(new TagCategoryId(dataObject.getId()), dataObject.getName(), parentId,
                 dataObject.getSort(), dataObject.getDescription());
+        category.setCreatedAt(dataObject.getCreatedAt());
+        category.setUpdatedAt(dataObject.getUpdatedAt());
+        category.setCreatedBy(dataObject.getCreatedBy());
+        category.setUpdatedBy(dataObject.getUpdatedBy());
+        return category;
     }
 
     public TagCategoryDO toDataObject(TagCategory category) {

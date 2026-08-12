@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
@@ -20,13 +22,22 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
         implements
             OrganizationRepository {
 
-    public OrganizationRepositoryImpl(OrganizationMapper organizationMapper) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public OrganizationRepositoryImpl(OrganizationMapper organizationMapper,
+            TokenContextProvider tokenContextProvider) {
         super(organizationMapper);
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
     public Organization save(Organization organization) {
-        saveOrUpdate(OrganizationAssembler.toDO(organization));
+        OrganizationDO organizationDO = OrganizationAssembler.toDO(organization);
+        saveOrUpdate(organizationDO);
+        organization.setCreatedAt(organizationDO.getCreatedAt());
+        organization.setUpdatedAt(organizationDO.getUpdatedAt());
+        organization.setCreatedBy(organizationDO.getCreatedBy());
+        organization.setUpdatedBy(organizationDO.getUpdatedBy());
         return organization;
     }
 
@@ -71,7 +82,24 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     public void deleteById(OrganizationId organizationId) {
         OrganizationDO organizationDO = new OrganizationDO();
         organizationDO.setId(organizationId.getValue());
+        organizationDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
+        organizationDO.setDeletedAt(LocalDateTime.now());
         softDeleteById(organizationDO);
+    }
+
+    @Override
+    protected void beforeCreate(OrganizationDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(OrganizationDO existed, OrganizationDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
     }
 
 }

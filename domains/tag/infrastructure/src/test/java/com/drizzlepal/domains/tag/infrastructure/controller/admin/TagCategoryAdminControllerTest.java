@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.tag.infrastructure.controller.admin;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(TagCategoryAdminController.class)
 class TagCategoryAdminControllerTest {
 
+    private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0);
+
+    private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 8, 12, 11, 0);
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -40,20 +45,22 @@ class TagCategoryAdminControllerTest {
 
     @Test
     void create_shouldReturn200() throws Exception {
-        when(tagCategoryAdminService.create(any())).thenReturn(new TagCategoryResult("c1", "Backend", null, 1, "desc"));
+        when(tagCategoryAdminService.create(any())).thenReturn(
+                new TagCategoryResult("c1", "Backend", null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Backend", "sort", 1));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
         mockMvc.perform(post("/api/admin/tag-categories").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("c1"))
-                .andExpect(jsonPath("$.name").value("Backend"));
+                .andExpect(jsonPath("$.name").value("Backend")).andExpect(jsonPath("$.updatedBy").value("admin"));
     }
 
     @Test
     void findTree_shouldReturnTree() throws Exception {
         when(tagCategoryAdminService.findTree()).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null, 1,
-                "desc", List.of(new TagCategoryTreeNode("c2", "Java", "c1", 2, "child", List.of())))));
+                "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(new TagCategoryTreeNode("c2", "Java", "c1", 2,
+                        "child", "admin", "admin", CREATED_AT, UPDATED_AT, List.of())))));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/tag-categories/tree")).andExpect(status().isOk())

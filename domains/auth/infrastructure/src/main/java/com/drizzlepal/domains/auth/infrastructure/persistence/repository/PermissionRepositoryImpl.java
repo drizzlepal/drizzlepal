@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
@@ -28,11 +29,13 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
             PermissionRepository {
 
     private final PermissionResourceMapper permissionResourceMapper;
+    private final TokenContextProvider tokenContextProvider;
 
     public PermissionRepositoryImpl(PermissionMapper permissionMapper,
-            PermissionResourceMapper permissionResourceMapper) {
+            PermissionResourceMapper permissionResourceMapper, TokenContextProvider tokenContextProvider) {
         super(permissionMapper);
         this.permissionResourceMapper = permissionResourceMapper;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
@@ -51,6 +54,10 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
             relationDO.setCreatedAt(now);
             permissionResourceMapper.insert(relationDO);
         }
+        permission.setCreatedAt(permissionDO.getCreatedAt());
+        permission.setUpdatedAt(permissionDO.getUpdatedAt());
+        permission.setCreatedBy(permissionDO.getCreatedBy());
+        permission.setUpdatedBy(permissionDO.getUpdatedBy());
         return permission;
     }
 
@@ -86,7 +93,24 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     public void deleteById(PermissionId permissionId) {
         PermissionDO permissionDO = new PermissionDO();
         permissionDO.setId(permissionId.getValue());
+        permissionDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
+        permissionDO.setDeletedAt(LocalDateTime.now());
         softDeleteById(permissionDO);
+    }
+
+    @Override
+    protected void beforeCreate(PermissionDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(PermissionDO existed, PermissionDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
     }
 
 }

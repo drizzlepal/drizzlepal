@@ -105,7 +105,7 @@ public class TagAdminServiceImpl implements TagAdminService {
 
     private TagResult toResult(Tag tag) {
         return new TagResult(tag.getId().getValue(), tag.getName(), tag.getCategoryId().getValue(), tag.getColor(),
-                tag.getDescription());
+                tag.getDescription(), tag.getCreatedBy(), tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt());
     }
 
 }

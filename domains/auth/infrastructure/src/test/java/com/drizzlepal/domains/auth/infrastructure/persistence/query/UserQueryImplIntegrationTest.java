@@ -43,11 +43,13 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
         userRoleMapper.deleteByUserId("query-user-3");
         userRoleMapper.deleteByUserId("query-alice");
         userRoleMapper.deleteByUserId("query-bob");
+        userRoleMapper.deleteByUserId("super.admin.user");
         userMapper.deleteById("query-user-1");
         userMapper.deleteById("query-user-2");
         userMapper.deleteById("query-user-3");
         userMapper.deleteById("query-alice");
         userMapper.deleteById("query-bob");
+        userMapper.deleteById("super.admin.user");
     }
 
     private User createUser(String id, String username) {

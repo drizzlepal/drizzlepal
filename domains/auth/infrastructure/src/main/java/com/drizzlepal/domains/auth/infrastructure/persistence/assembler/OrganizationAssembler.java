@@ -27,10 +27,16 @@ public class OrganizationAssembler {
         if (organizationDO == null) {
             return null;
         }
-        return new Organization(new OrganizationId(organizationDO.getId()), organizationDO.getName(),
+        Organization organization = new Organization(new OrganizationId(organizationDO.getId()),
+                organizationDO.getName(),
                 organizationDO.getParentId() == null ? null : new OrganizationId(organizationDO.getParentId()),
                 organizationDO.getSort(), OrganizationStatus.valueOf(organizationDO.getStatus()),
                 organizationDO.getDescription());
+        organization.setCreatedAt(organizationDO.getCreatedAt());
+        organization.setUpdatedAt(organizationDO.getUpdatedAt());
+        organization.setCreatedBy(organizationDO.getCreatedBy());
+        organization.setUpdatedBy(organizationDO.getUpdatedBy());
+        return organization;
     }
 
 }

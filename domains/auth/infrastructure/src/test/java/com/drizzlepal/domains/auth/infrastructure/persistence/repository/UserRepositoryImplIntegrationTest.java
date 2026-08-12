@@ -2,12 +2,15 @@ package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.TokenContext;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
@@ -15,6 +18,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
 import com.drizzlepal.commons.test.TestIo;
@@ -46,11 +50,13 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         userRoleMapper.deleteByUserId("test-findbyusername");
         userRoleMapper.deleteByUserId("test-existsuser");
         userRoleMapper.deleteByUserId("test-deletable");
+        userRoleMapper.deleteByUserId("test-audit");
         userMapper.deleteById("test-user-1");
         userMapper.deleteById("test-user-2");
         userMapper.deleteById("test-findbyusername");
         userMapper.deleteById("test-existsuser");
         userMapper.deleteById("test-deletable");
+        userMapper.deleteById("test-audit");
     }
 
     @Test
@@ -129,6 +135,39 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         userRepository.deleteById(userId);
         TestIo.output("foundAfterDelete", userRepository.findById(userId).isPresent());
         assertTrue(userRepository.findById(userId).isEmpty());
+    }
+
+    @Test
+    void saveAndDelete_shouldPopulateAuditColumns() {
+        LocalDateTime now = LocalDateTime.now();
+        AccessToken operator = new AccessToken("op-user-1", "session-1", "operator", now, now.plusHours(1));
+        TokenContext.withToken(operator, () -> {
+            UserId userId = new UserId("test-audit");
+            User user = new User(userId, "audituser", Password.fromPlainText("pass", passwordEncoder),
+                    "audit@example.com", null, Set.of(), UserStatus.ACTIVE);
+            userRepository.save(user);
+
+            User found = userRepository.findById(userId).orElseThrow();
+            TestIo.input("userId", "test-audit");
+            TestIo.input("operator", "op-user-1");
+            TestIo.output("createdAt", found.getCreatedAt());
+            TestIo.output("createdBy", found.getCreatedBy());
+            TestIo.output("updatedBy", found.getUpdatedBy());
+            assertNotNull(found.getCreatedAt());
+            assertNotNull(found.getUpdatedAt());
+            assertEquals("op-user-1", found.getCreatedBy());
+            assertEquals("op-user-1", found.getUpdatedBy());
+
+            userRepository.deleteById(userId);
+            UserDO deleted = userMapper.selectById("test-audit");
+            TestIo.output("deleted", deleted.getDeleted());
+            TestIo.output("deletedBy", deleted.getDeletedBy());
+            TestIo.output("deletedAt", deleted.getDeletedAt());
+            assertEquals(Boolean.TRUE, deleted.getDeleted());
+            assertEquals("op-user-1", deleted.getDeletedBy());
+            assertNotNull(deleted.getDeletedAt());
+            return null;
+        });
     }
 
 }

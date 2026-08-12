@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
@@ -18,16 +19,29 @@ public class OrganizationTreeNode {
 
     private final String description;
 
+    private final LocalDateTime createdAt;
+
+    private final LocalDateTime updatedAt;
+
+    private final String createdBy;
+
+    private final String updatedBy;
+
     private final List<OrganizationTreeNode> children;
 
     public OrganizationTreeNode(String id, String name, String parentId, Integer sort, OrganizationStatus status,
-            String description, List<OrganizationTreeNode> children) {
+            String description, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy, String updatedBy,
+            List<OrganizationTreeNode> children) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.status = status;
         this.description = description;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.children = children;
     }
 
@@ -53,6 +67,22 @@ public class OrganizationTreeNode {
 
     public String getDescription() {
         return description;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
     }
 
     public List<OrganizationTreeNode> getChildren() {

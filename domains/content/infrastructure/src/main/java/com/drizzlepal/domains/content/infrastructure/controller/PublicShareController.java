@@ -44,8 +44,8 @@ public class PublicShareController {
                 .toList();
         return new ContentResponse(result.getId(), result.getOwnerId(), result.getType(), result.getTitle(),
                 result.getSummary(), result.getBodyFormat(), result.getBody(), result.getStatus(),
-                result.getVisibility(), result.getCoverObjectKey(), tags, attachments, result.getCreatedAt(),
-                result.getUpdatedAt());
+                result.getVisibility(), result.getCoverObjectKey(), tags, attachments, result.getCreatedBy(),
+                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 
     private AttachmentResponse toAttachmentResponse(AttachmentResult result) {

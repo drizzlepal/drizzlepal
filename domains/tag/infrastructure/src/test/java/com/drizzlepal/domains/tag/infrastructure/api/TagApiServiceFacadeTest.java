@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.tag.infrastructure.api;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -19,11 +20,18 @@ import static org.mockito.Mockito.*;
 
 class TagApiServiceFacadeTest {
 
+    private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0);
+
+    private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 8, 12, 11, 0);
+
+    private static final TagResult TAG_RESULT = new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin",
+            CREATED_AT, UPDATED_AT);
+
     @Test
     void getTagById_shouldDelegateAndMapResult() {
         TagAdminService tagAdminService = mock(TagAdminService.class);
         TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
-        when(tagAdminService.findById(any())).thenReturn(new TagResult("t1", "Java", "c1", "#fff000", "desc"));
+        when(tagAdminService.findById(any())).thenReturn(TAG_RESULT);
         TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService);
 
         ApiTagResult result = facade.getTagById(new ApiGetTagByIdCommand("t1"));
@@ -38,8 +46,7 @@ class TagApiServiceFacadeTest {
     void getTagsByIds_shouldDelegateAndMapResults() {
         TagAdminService tagAdminService = mock(TagAdminService.class);
         TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
-        when(tagAdminService.findByIds(any()))
-                .thenReturn(List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc")));
+        when(tagAdminService.findByIds(any())).thenReturn(List.of(TAG_RESULT));
         TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService);
 
         var result = facade.getTagsByIds(List.of("t1"));
@@ -55,7 +62,8 @@ class TagApiServiceFacadeTest {
         TagAdminService tagAdminService = mock(TagAdminService.class);
         TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
         when(tagCategoryAdminService.findTree()).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null, 1,
-                "desc", List.of(new TagCategoryTreeNode("c2", "Java", "c1", 2, "child", List.of())))));
+                "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(new TagCategoryTreeNode("c2", "Java", "c1", 2,
+                        "child", "admin", "admin", CREATED_AT, UPDATED_AT, List.of())))));
         TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService);
 
         var result = facade.getTagCategoryTree();
@@ -71,7 +79,7 @@ class TagApiServiceFacadeTest {
         TagAdminService tagAdminService = mock(TagAdminService.class);
         TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
         when(tagCategoryAdminService.findTagTree()).thenReturn(List.of(new TagCategoryTagTreeNode("c1", "Backend", null,
-                1, "desc", List.of(), List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc")))));
+                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(), List.of(TAG_RESULT))));
         TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService);
 
         var result = facade.getTagCategoryTagTree();

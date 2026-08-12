@@ -54,7 +54,7 @@ description: 按 drizzlepal 规范新建业务领域模块（domains/<name>）�
 - **DO** `persistence/dataobject/<X>DO.java`：实体表继承 `domains/common:infrastructure` 的 `BaseAuditDO`（`@TableName("<x>")`，`@TableId(IdType.INPUT)` 在 BaseDO 已配）；关联表 DO 不继承基类。
 - **Mapper** `persistence/mapper/<X>Mapper.java`：实体表 `extends BaseMapper<XDO>`；关联表用原生 SQL 注解（`@Insert`/`@Delete`/`@Select` + `@Param`，text block SQL），如 `ScheduleTagMapper`。
 - **Assembler** `persistence/assembler/<X>Assembler.java`：`toDomain(DO)` / `toDomain(DO, List<String> tagIds)` / `toDataObject(X)`。
-- **Repository** `persistence/repository/<X>RepositoryImpl.java`：`extends BaseMybatisPlusRepository<Mapper, XDO> implements XRepository`；save 用 `saveOrUpdate`，关联表用「先删后插」`replaceTags` 式重建；`beforeCreate`/`beforeUpdate` 钩子经 `TokenContextProvider` 填 createdBy/updatedBy，delete 前置 deletedBy/deletedAt。
+- **Repository** `persistence/repository/<X>RepositoryImpl.java`：`extends BaseMybatisPlusRepository<Mapper, XDO> implements XRepository`；save 用 `saveOrUpdate`，关联表用「先删后插」`replaceTags` 式重建；`beforeCreate`/`beforeUpdate` 钩子经 `TokenContextProvider` 填 createdBy/updatedBy（统一取 `getUserId()`，不用 username），delete 前置 deletedBy/deletedAt。
 - **Query** `persistence/query/<X>QueryImpl.java`：`@Component`，`QueryWrapper`（一律 `eq("deleted", false)`），`selectPage` 返回 `new PageResult<>(records, mpPage.getTotal(), page, size)`。
 - **Port 实现** `port/<Y>QueryPortImpl.java`：`@Component` + `@DubboReference(check = false)` 注入他域 `*ApiService`，把 api result 映射为域值对象。
 - **Config**：

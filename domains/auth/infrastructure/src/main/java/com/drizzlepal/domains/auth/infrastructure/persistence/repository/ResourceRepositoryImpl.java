@@ -1,11 +1,13 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
@@ -19,13 +21,21 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
         implements
             ResourceRepository {
 
-    public ResourceRepositoryImpl(ResourceMapper resourceMapper) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public ResourceRepositoryImpl(ResourceMapper resourceMapper, TokenContextProvider tokenContextProvider) {
         super(resourceMapper);
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
     public Resource save(Resource resource) {
-        saveOrUpdate(ResourceAssembler.toDO(resource));
+        ResourceDO resourceDO = ResourceAssembler.toDO(resource);
+        saveOrUpdate(resourceDO);
+        resource.setCreatedAt(resourceDO.getCreatedAt());
+        resource.setUpdatedAt(resourceDO.getUpdatedAt());
+        resource.setCreatedBy(resourceDO.getCreatedBy());
+        resource.setUpdatedBy(resourceDO.getUpdatedBy());
         return resource;
     }
 
@@ -44,7 +54,24 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
     public void deleteById(ResourceId resourceId) {
         ResourceDO resourceDO = new ResourceDO();
         resourceDO.setId(resourceId.getValue());
+        resourceDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
+        resourceDO.setDeletedAt(LocalDateTime.now());
         softDeleteById(resourceDO);
+    }
+
+    @Override
+    protected void beforeCreate(ResourceDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(ResourceDO existed, ResourceDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
     }
 
 }

@@ -97,7 +97,8 @@ public class ResourceAdminController {
     }
 
     private static ResourceResponse toResponse(ResourceResult result) {
-        return new ResourceResponse(result.getId(), result.getType(), result.getName());
+        return new ResourceResponse(result.getId(), result.getType(), result.getName(), result.getCreatedBy(),
+                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 
 }

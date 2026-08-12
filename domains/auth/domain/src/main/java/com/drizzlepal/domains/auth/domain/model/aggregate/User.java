@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.domain.model.aggregate;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.InvalidPasswordException;
@@ -46,6 +47,26 @@ public class User {
      */
     private UserStatus status;
 
+    /**
+     * 创建人
+     */
+    private String createdBy;
+
+    /**
+     * 更新人
+     */
+    private String updatedBy;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createdAt;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime updatedAt;
+
     public User(UserId id, String username, Password password, String email, String mobile, Set<RoleId> roleIds,
             UserStatus status) {
         this.id = id;
@@ -83,6 +104,38 @@ public class User {
 
     public UserStatus getStatus() {
         return status;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     /**

@@ -18,8 +18,13 @@ public final class ResourceAssembler {
     }
 
     public static Resource toDomain(ResourceDO resourceDO) {
-        return new Resource(new ResourceId(resourceDO.getId()), ResourceType.valueOf(resourceDO.getType()),
+        Resource resource = new Resource(new ResourceId(resourceDO.getId()), ResourceType.valueOf(resourceDO.getType()),
                 resourceDO.getName());
+        resource.setCreatedAt(resourceDO.getCreatedAt());
+        resource.setUpdatedAt(resourceDO.getUpdatedAt());
+        resource.setCreatedBy(resourceDO.getCreatedBy());
+        resource.setUpdatedBy(resourceDO.getUpdatedBy());
+        return resource;
     }
 
 }

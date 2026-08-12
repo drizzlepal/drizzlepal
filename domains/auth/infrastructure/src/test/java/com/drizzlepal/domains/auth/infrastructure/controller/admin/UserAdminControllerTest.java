@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +27,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @WebMvcTest(UserAdminController.class)
 class UserAdminControllerTest {
 
+    private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0, 0);
+    private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 8, 12, 11, 0, 0);
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -38,7 +42,7 @@ class UserAdminControllerTest {
     @Test
     void create_shouldReturn200() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
-                Set.of("role-1"));
+                Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1");
         when(userAdminService.create(any())).thenReturn(result);
 
         String body = objectMapper
@@ -49,15 +53,18 @@ class UserAdminControllerTest {
         TestIo.output("status", 200);
         TestIo.output("id", "user-1");
         TestIo.output("username", "testuser");
+        TestIo.output("createdBy", "admin-1");
+        TestIo.output("createdAt", CREATED_AT);
         mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("user-1"))
-                .andExpect(jsonPath("$.username").value("testuser"));
+                .andExpect(jsonPath("$.username").value("testuser")).andExpect(jsonPath("$.createdBy").value("admin-1"))
+                .andExpect(jsonPath("$.createdAt").value("2026-08-12T10:00:00"));
     }
 
     @Test
     void update_shouldReturn200() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", "updated@example.com", "13800138000", "ACTIVE",
-                Set.of("role-1"));
+                Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
         when(userAdminService.update(any())).thenReturn(result);
 
         String body = objectMapper.writeValueAsString(Map.of("email", "updated@example.com", "mobile", "13800138000",
@@ -67,14 +74,17 @@ class UserAdminControllerTest {
         TestIo.input("body", body);
         TestIo.output("status", 200);
         TestIo.output("email", "updated@example.com");
+        TestIo.output("updatedBy", "admin-2");
         mockMvc.perform(put("/api/admin/users/user-1").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("updated@example.com"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("updated@example.com"))
+                .andExpect(jsonPath("$.updatedBy").value("admin-2"))
+                .andExpect(jsonPath("$.updatedAt").value("2026-08-12T11:00:00"));
     }
 
     @Test
     void findById_shouldReturn200() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
-                Set.of("role-1"));
+                Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
         when(userAdminService.findById("user-1")).thenReturn(result);
 
         TestIo.input("userId", "user-1");
@@ -82,13 +92,14 @@ class UserAdminControllerTest {
         TestIo.output("id", "user-1");
         TestIo.output("username", "testuser");
         mockMvc.perform(get("/api/admin/users/user-1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("user-1")).andExpect(jsonPath("$.username").value("testuser"));
+                .andExpect(jsonPath("$.id").value("user-1")).andExpect(jsonPath("$.username").value("testuser"))
+                .andExpect(jsonPath("$.createdBy").value("admin-1"));
     }
 
     @Test
     void page_shouldReturn200() throws Exception {
         UserResult userResult = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
-                Set.of("role-1"));
+                Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1");
         PageResult<UserResult> page = new PageResult<>(List.of(userResult), 1L, 1, 20);
         when(userAdminService.page(any(Pageable.class), any())).thenReturn(page);
 

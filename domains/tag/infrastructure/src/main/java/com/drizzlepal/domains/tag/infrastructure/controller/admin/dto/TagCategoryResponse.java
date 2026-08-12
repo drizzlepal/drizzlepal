@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.tag.infrastructure.controller.admin.dto;
 
+import java.time.LocalDateTime;
+
 public class TagCategoryResponse {
 
     private final String id;
@@ -7,13 +9,22 @@ public class TagCategoryResponse {
     private final String parentId;
     private final int sort;
     private final String description;
+    private final String createdBy;
+    private final String updatedBy;
+    private final LocalDateTime createdAt;
+    private final LocalDateTime updatedAt;
 
-    public TagCategoryResponse(String id, String name, String parentId, int sort, String description) {
+    public TagCategoryResponse(String id, String name, String parentId, int sort, String description, String createdBy,
+            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.description = description;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public String getId() {
@@ -34,6 +45,22 @@ public class TagCategoryResponse {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
 }

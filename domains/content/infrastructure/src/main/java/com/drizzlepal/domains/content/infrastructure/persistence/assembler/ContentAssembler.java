@@ -24,6 +24,8 @@ public class ContentAssembler {
                 Visibility.valueOf(dataObject.getVisibility()), dataObject.getCoverObjectKey());
         content.setCreatedAt(dataObject.getCreatedAt());
         content.setUpdatedAt(dataObject.getUpdatedAt());
+        content.setCreatedBy(dataObject.getCreatedBy());
+        content.setUpdatedBy(dataObject.getUpdatedBy());
         return content;
     }
 
