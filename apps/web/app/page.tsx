@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LayoutGrid, LogIn, LogOut, Settings2, Shield, CalendarClock } from "lucide-react";
+import { ChevronDown, LayoutGrid, LogIn, LogOut, Settings2, Shield, CalendarClock, FileText } from "lucide-react";
 import { PageLayout, PageLayoutBody, PageLayoutHeader } from "@workspace/ui/components/page-layout";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -18,9 +18,10 @@ import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 
 const TOP_NAV_ITEMS = [
-  { id: "auth", label: "认证中心" },
-  { id: "schedules", label: "日程管理" },
-  { id: "tags", label: "标签" },
+  { id: "auth", label: "认证中心", href: "/auth" },
+  { id: "schedules", label: "日程管理", href: "/schedules" },
+  { id: "contents", label: "内容管理", href: "/contents" },
+  { id: "tags", label: "标签", href: "/tags" },
 ];
 
 export default function HomePage() {
@@ -41,7 +42,7 @@ export default function HomePage() {
           activeId={hydrated && user && canAccessAuthCenter ? "auth" : undefined}
           onNavigate={(id) =>
             router.push(
-              id === "auth" ? "/auth" : id === "schedules" ? "/schedules" : "/tags",
+              id === "auth" ? "/auth" : id === "schedules" ? "/schedules" : id === "contents" ? "/contents" : "/tags",
             )
           }
           brand={
@@ -93,6 +94,12 @@ export default function HomePage() {
                         <DropdownMenuItem onSelect={() => router.push("/schedules")}>
                           <CalendarClock className="size-4" />
                           进入日程管理
+                        </DropdownMenuItem>
+                      )}
+                      {canAccessAuthCenter && (
+                        <DropdownMenuItem onSelect={() => router.push("/contents")}>
+                          <FileText className="size-4" />
+                          进入内容管理
                         </DropdownMenuItem>
                       )}
                       {canAccessAuthCenter && (

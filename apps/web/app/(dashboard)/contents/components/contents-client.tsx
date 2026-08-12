@@ -14,13 +14,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
-import { createContent, deleteContent, updateContent } from "@/lib/content-api";
+import {
+  createContent,
+  deleteContent,
+  fetchContentPage,
+  updateContent,
+} from "@/lib/content-api";
 import type { Content, ContentTagTreeNode, ContentType } from "@/lib/models";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@/lib/models";
 import { ContentsTable } from "./contents-table";
 import { ContentSidebar } from "./content-sidebar";
 import { ContentFormDialog } from "./content-form-dialog";
 import { ContentDetailDialog } from "./content-detail-dialog";
+import { ContentSearchDialog } from "./content-search-dialog";
 import { ContentShareDialog } from "./content-share-dialog";
 import { ContentRevisionsDialog } from "./content-revisions-dialog";
 import {
@@ -71,6 +77,9 @@ export function ContentsClient({
   const [saving, setSaving] = React.useState(false);
   const [form, setForm] = React.useState<ContentFormState>(EMPTY_FORM);
   const [viewing, setViewing] = React.useState<Content | null>(null);
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [searchLoading, setSearchLoading] = React.useState(false);
+  const [searchResults, setSearchResults] = React.useState<Content[]>([]);
   const [sharing, setSharing] = React.useState<Content | null>(null);
   const [revisions, setRevisions] = React.useState<Content | null>(null);
 
@@ -88,7 +97,6 @@ export function ContentsClient({
     (patch: Record<string, string | number | null>) => {
       const params = new URLSearchParams();
       const entries: Record<string, string | number | null> = {
-        keyword: keyword || null,
         type: type || null,
         tagIds: activeTagIds.length ? activeTagIds.join(",") : null,
         page: page === 1 ? null : page,
@@ -108,17 +116,8 @@ export function ContentsClient({
         });
       });
     },
-    [activeTagIds, keyword, page, pathname, router, size, type],
+    [activeTagIds, page, pathname, router, size, type],
   );
-
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (keywordInput !== keyword) {
-        updateParams({ keyword: keywordInput || null, page: 1 });
-      }
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [keyword, keywordInput, updateParams]);
 
   const handleTagToggle = React.useCallback(
     (tagId: string) => {
@@ -139,6 +138,34 @@ export function ContentsClient({
   const refresh = React.useCallback(() => {
     startTransition(() => router.refresh());
   }, [router]);
+
+  const handleSearch = React.useCallback(async () => {
+    const nextKeyword = keywordInput.trim();
+    if (!nextKeyword) {
+      toast.error("请输入搜索关键词");
+      return;
+    }
+
+    setSearchOpen(true);
+    setSearchLoading(true);
+    try {
+      const result = await fetchContentPage({
+        page: 1,
+        size: 100,
+        keyword: nextKeyword,
+        type: type ?? undefined,
+        tagIds: activeTagIds.length ? activeTagIds : undefined,
+        search: true,
+      });
+      setSearchResults(result.records);
+    } catch (error) {
+      toast.error("搜索失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    } finally {
+      setSearchLoading(false);
+    }
+  }, [activeTagIds, keywordInput, type]);
 
   const openCreate = React.useCallback(() => {
     setEditing(null);
@@ -196,6 +223,9 @@ export function ContentsClient({
           description="维护我的内容：类型、状态与可见性"
           keyword={keywordInput}
           onKeywordChange={setKeywordInput}
+          onSearch={() => {
+            handleSearch().catch(() => undefined);
+          }}
           onCreate={openCreate}
           createLabel="新建内容"
           extra={
@@ -271,6 +301,18 @@ export function ContentsClient({
         onClose={() => setViewing(null)}
         onShare={setSharing}
         onShowRevisions={setRevisions}
+      />
+
+      <ContentSearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        keyword={keywordInput.trim()}
+        loading={searchLoading}
+        results={searchResults}
+        onSelect={(content) => {
+          setSearchOpen(false);
+          setViewing(content);
+        }}
       />
 
       <ContentShareDialog content={sharing} onClose={() => setSharing(null)} />

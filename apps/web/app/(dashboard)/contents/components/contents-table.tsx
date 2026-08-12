@@ -13,6 +13,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@/components/data-table-state";
 import type { Content } from "@/lib/models";
 import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
+import { HighlightText } from "./content-highlight";
 import { formatDateTime, parseDateTime } from "./date-utils";
 
 interface ContentsTableProps {
@@ -60,11 +61,21 @@ export function ContentsTable({
             <TableRow key={content.id}>
               <TableCell>
                 <div className="flex min-w-0 max-w-80 flex-col gap-0.5">
-                  <span className="truncate font-medium">{content.title}</span>
-                  {content.summary ? (
-                    <span className="truncate text-xs text-muted-foreground">
-                      {content.summary}
-                    </span>
+                  <HighlightText
+                    value={content.highlight?.title || content.title}
+                    className="truncate font-medium [&_em]:rounded-[0.25rem] [&_em]:bg-amber-500/18 [&_em]:px-1 [&_em]:font-semibold [&_em]:not-italic [&_mark]:rounded-[0.25rem] [&_mark]:bg-amber-500/18 [&_mark]:px-1"
+                  />
+                  {content.summary || content.highlight?.summary ? (
+                    <HighlightText
+                      value={content.highlight?.summary || content.summary}
+                      className="truncate text-xs text-muted-foreground [&_em]:rounded-[0.25rem] [&_em]:bg-amber-500/18 [&_em]:px-1 [&_em]:font-medium [&_em]:not-italic [&_mark]:rounded-[0.25rem] [&_mark]:bg-amber-500/18 [&_mark]:px-1"
+                    />
+                  ) : null}
+                  {content.highlight?.body ? (
+                    <HighlightText
+                      value={content.highlight.body}
+                      className="truncate text-[0.6875rem] text-muted-foreground/85 [&_em]:rounded-[0.25rem] [&_em]:bg-amber-500/18 [&_em]:px-1 [&_em]:font-medium [&_em]:not-italic [&_mark]:rounded-[0.25rem] [&_mark]:bg-amber-500/18 [&_mark]:px-1"
+                    />
                   ) : null}
                 </div>
               </TableCell>

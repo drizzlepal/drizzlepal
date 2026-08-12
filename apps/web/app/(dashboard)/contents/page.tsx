@@ -71,7 +71,12 @@ export default async function ContentsPage({ searchParams }: PageProps) {
   const size = Math.max(1, Number(asString(params.size)) || DEFAULT_SIZE);
 
   const [result, contentTagTree] = await Promise.all([
-    fetchContentPage({ page, size, keyword, type, tagIds: tagIds.length ? tagIds : undefined }),
+    fetchContentPage({
+      page,
+      size,
+      type,
+      tagIds: tagIds.length ? tagIds : undefined,
+    }),
     fetchContentTagTree(),
   ]);
 

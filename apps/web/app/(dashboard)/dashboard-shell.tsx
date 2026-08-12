@@ -30,6 +30,7 @@ import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
+import { PageTransition } from "@/components/page-transition";
 
 const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "users", label: "用户管理", icon: Users, href: "/auth/users" },
@@ -151,7 +152,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </PageLayoutHeader>
       <PageLayoutBody>
         {isStandaloneSection ? (
-          <main className="h-full overflow-auto">{children}</main>
+          <main className="h-full overflow-auto">
+            <PageTransition>{children}</PageTransition>
+          </main>
         ) : (
           <SidebarNav
             items={AUTH_NAV_ITEMS}
@@ -168,7 +171,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               )
             }
           >
-            <main className="h-full overflow-auto">{children}</main>
+            <main className="h-full overflow-auto">
+              <PageTransition>{children}</PageTransition>
+            </main>
           </SidebarNav>
         )}
       </PageLayoutBody>

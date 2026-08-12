@@ -95,7 +95,10 @@ function NavBar({
           const itemClassName = cn(navbarItemVariants({ active }));
           const sharedProps = {
             "data-active": active || undefined,
-            onClick: () => handleClick(item.id),
+            onClick: (event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
+              if (onNavigate) event.preventDefault();
+              handleClick(item.id);
+            },
           };
           if (item.href) {
             return (

@@ -8,6 +8,7 @@ interface AdminToolbarProps {
   description?: string;
   keyword: string;
   onKeywordChange: (keyword: string) => void;
+  onSearch?: () => void;
   onCreate: () => void;
   createLabel?: string;
   extra?: React.ReactNode;
@@ -18,6 +19,7 @@ export function AdminToolbar({
   description,
   keyword,
   onKeywordChange,
+  onSearch,
   onCreate,
   createLabel = "新建",
   extra,
@@ -39,8 +41,19 @@ export function AdminToolbar({
             placeholder="搜索…"
             value={keyword}
             onChange={(event) => onKeywordChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                onSearch?.();
+              }
+            }}
           />
         </div>
+        {onSearch ? (
+          <Button variant="outline" onClick={onSearch}>
+            <Search />
+            搜索
+          </Button>
+        ) : null}
         <Button onClick={onCreate}>
           <Plus />
           {createLabel}

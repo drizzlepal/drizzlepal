@@ -39,7 +39,7 @@ export async function fetchContentPage(
       ...(query?.keyword ? { keyword: query.keyword } : {}),
       ...(query?.type ? { type: query.type } : {}),
       ...(query?.tagIds?.length ? { tagIds: query.tagIds.join(",") } : {}),
-      ...(query?.search ? { search: query.search } : {}),
+      ...(query?.search ? { search: "true" } : {}),
     })}`,
   );
 }

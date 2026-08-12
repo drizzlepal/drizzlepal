@@ -35,6 +35,12 @@ export interface ContentAttachment {
   url: string;
 }
 
+export interface ContentHighlight {
+  title?: string;
+  summary?: string;
+  body?: string;
+}
+
 export interface Content {
   id: string;
   ownerId?: string;
@@ -50,6 +56,7 @@ export interface Content {
   coverObjectKey: string;
   tags?: ContentTag[];
   attachments?: ContentAttachment[];
+  highlight?: ContentHighlight;
   createdAt: string;
   updatedAt: string;
 }
@@ -83,7 +90,7 @@ export interface ContentQuery {
   keyword?: string;
   type?: ContentType;
   tagIds?: string[];
-  search?: string;
+  search?: boolean;
 }
 
 export interface ShareResponse {
