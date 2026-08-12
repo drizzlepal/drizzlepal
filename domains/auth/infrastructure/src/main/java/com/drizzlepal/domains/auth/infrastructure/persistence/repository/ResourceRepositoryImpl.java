@@ -52,11 +52,14 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
 
     @Override
     public void deleteById(ResourceId resourceId) {
-        ResourceDO resourceDO = new ResourceDO();
-        resourceDO.setId(resourceId.getValue());
-        resourceDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        resourceDO.setDeletedAt(LocalDateTime.now());
-        softDeleteById(resourceDO);
+        findById(resourceId).ifPresent(resource -> {
+            resource.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            ResourceDO resourceDO = new ResourceDO();
+            resourceDO.setId(resource.getId().getValue());
+            resourceDO.setDeletedBy(resource.getDeletedBy());
+            resourceDO.setDeletedAt(resource.getDeletedAt());
+            softDeleteById(resourceDO);
+        });
     }
 
     @Override

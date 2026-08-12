@@ -74,10 +74,12 @@ public class ScheduleController {
     @GetMapping
     public ResponseEntity<List<ScheduleResponse>> findRange(
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime startTime,
-            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endTime) {
-        LogUtils.interfaceLog("接口调用 GET /api/schedules range startTime={} endTime={}", startTime, endTime);
-        return ResponseEntity.ok(
-                scheduleService.findRange(currentUserId(), startTime, endTime).stream().map(this::toResponse).toList());
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endTime,
+            @RequestParam(required = false) List<String> tagIds) {
+        LogUtils.interfaceLog("接口调用 GET /api/schedules range startTime={} endTime={} tagIds={}", startTime, endTime,
+                tagIds);
+        return ResponseEntity.ok(scheduleService.findRange(currentUserId(), startTime, endTime, tagIds).stream()
+                .map(this::toResponse).toList());
     }
 
     @Operation(summary = "删除个人日程")

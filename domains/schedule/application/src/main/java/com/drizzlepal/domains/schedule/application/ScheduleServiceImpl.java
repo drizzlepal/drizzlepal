@@ -73,8 +73,9 @@ public class ScheduleServiceImpl implements ScheduleService {
     }
 
     @Override
-    public List<ScheduleResult> findRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime) {
-        List<Schedule> schedules = scheduleRepository.findByOwnerIdAndTimeRange(ownerId, startTime, endTime);
+    public List<ScheduleResult> findRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
+            List<String> tagIds) {
+        List<Schedule> schedules = scheduleRepository.findByOwnerIdAndTimeRange(ownerId, startTime, endTime, tagIds);
         Map<String, TagInfo> tagIndex = loadTagIndex(
                 schedules.stream().flatMap(schedule -> schedule.getTagIds().stream()).toList());
         return schedules.stream().map(schedule -> toResult(schedule, tagIndex)).toList();

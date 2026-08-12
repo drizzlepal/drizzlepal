@@ -25,4 +25,12 @@ public interface ContentTagMapper {
     @Select("select tag_id from content_tag where content_id = #{contentId} order by created_at")
     List<String> selectTagIdsByContentId(@Param("contentId") String contentId);
 
+    @Select("""
+            <script>
+            select distinct content_id from content_tag where tag_id in
+            <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
+            </script>
+            """)
+    List<String> selectContentIdsByTagIds(@Param("tagIds") List<String> tagIds);
+
 }

@@ -120,8 +120,9 @@ public class ContentServiceImpl implements ContentService {
     }
 
     @Override
-    public PageResult<ContentResult> page(int page, int size, String keyword, String type, String ownerId) {
-        PageResult<Content> result = contentQuery.findPage(page, size, keyword, type, ownerId);
+    public PageResult<ContentResult> page(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId) {
+        PageResult<Content> result = contentQuery.findPage(page, size, keyword, type, tagIds, ownerId);
         Map<String, TagInfo> tagIndex = loadTagIndex(
                 result.getRecords().stream().flatMap(c -> c.getTagIds().stream()).toList());
         List<ContentResult> records = result.getRecords().stream().map(c -> toResult(c, tagIndex, List.of())).toList();
@@ -129,15 +130,19 @@ public class ContentServiceImpl implements ContentService {
     }
 
     @Override
-    public PageResult<ContentResult> search(int page, int size, String keyword, String type, String ownerId) {
+    public PageResult<ContentResult> search(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId) {
+        if (tagIds != null && !tagIds.isEmpty()) {
+            return page(page, size, keyword, type, tagIds, ownerId);
+        }
         if (keyword == null || keyword.isBlank()) {
-            return page(page, size, null, type, ownerId);
+            return page(page, size, null, type, null, ownerId);
         }
         try {
             return searchFromIndex(page, size, keyword, type, ownerId);
         } catch (RuntimeException e) {
             domainLogger.warn("全文检索失败，降级为数据库模糊查询 keyword={} error={}", keyword, e.getMessage());
-            return page(page, size, keyword, type, ownerId);
+            return page(page, size, keyword, type, null, ownerId);
         }
     }
 

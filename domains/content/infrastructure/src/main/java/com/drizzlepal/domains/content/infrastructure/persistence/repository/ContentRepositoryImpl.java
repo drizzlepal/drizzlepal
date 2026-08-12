@@ -57,11 +57,14 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
 
     @Override
     public void deleteById(ContentId id) {
-        ContentDO dataObject = new ContentDO();
-        dataObject.setId(id.getValue());
-        dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        dataObject.setDeletedAt(LocalDateTime.now());
-        softDeleteById(dataObject);
+        findById(id).ifPresent(content -> {
+            content.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            ContentDO dataObject = new ContentDO();
+            dataObject.setId(content.getId().getValue());
+            dataObject.setDeletedBy(content.getDeletedBy());
+            dataObject.setDeletedAt(content.getDeletedAt());
+            softDeleteById(dataObject);
+        });
     }
 
     /** 内容所属：按属主与关键字查询活跃记录。 */

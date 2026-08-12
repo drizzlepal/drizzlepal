@@ -82,12 +82,13 @@ public class ContentController {
     @GetMapping
     public ResponseEntity<ContentPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String type, @RequestParam(defaultValue = "false") boolean search) {
-        LogUtils.interfaceLog("接口调用 GET /api/contents page page={} size={} keyword={} type={} search={}", page, size,
-                keyword, type, search);
+            @RequestParam(required = false) String type, @RequestParam(required = false) List<String> tagIds,
+            @RequestParam(defaultValue = "false") boolean search) {
+        LogUtils.interfaceLog("接口调用 GET /api/contents page page={} size={} keyword={} type={} tagIds={} search={}",
+                page, size, keyword, type, tagIds, search);
         PageResult<ContentResult> result = search
-                ? contentService.search(page, size, keyword, type, currentUserId())
-                : contentService.page(page, size, keyword, type, currentUserId());
+                ? contentService.search(page, size, keyword, type, tagIds, currentUserId())
+                : contentService.page(page, size, keyword, type, tagIds, currentUserId());
         return ResponseEntity
                 .ok(new ContentPageResponse(result.getRecords().stream().map(this::toContentResponse).toList(),
                         result.getTotal(), result.getPage(), result.getSize()));

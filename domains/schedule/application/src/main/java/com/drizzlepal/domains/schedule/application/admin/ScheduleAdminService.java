@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.schedule.application.admin;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
@@ -11,7 +12,7 @@ public interface ScheduleAdminService {
     ScheduleResult findById(String id);
 
     PageResult<ScheduleResult> page(Pageable pageable, String keyword, String ownerId, LocalDateTime startTime,
-            LocalDateTime endTime);
+            LocalDateTime endTime, List<String> tagIds);
 
     void delete(String id);
 

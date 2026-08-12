@@ -109,12 +109,25 @@ class ScheduleServiceImplTest {
         scheduleRepository.save(schedule("sch-2", "user-2", "别人的日程", 9, 10));
 
         var result = service.findRange("user-1", LocalDateTime.of(2026, 8, 4, 8, 0),
-                LocalDateTime.of(2026, 8, 4, 12, 0));
+                LocalDateTime.of(2026, 8, 4, 12, 0), null);
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("count", result.size());
         assertEquals(1, result.size());
         assertEquals("我的日程", result.get(0).getTitle());
+    }
+
+    @Test
+    void findRange_shouldFilterByTagIds() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10, List.of("tag-1")));
+        scheduleRepository.save(schedule("sch-2", "user-1", "培训", 9, 10, List.of("tag-2")));
+
+        var result = service.findRange("user-1", null, null, List.of("tag-1"));
+
+        TestIo.input("tagId", "tag-1");
+        TestIo.output("count", result.size());
+        assertEquals(1, result.size());
+        assertEquals("评审会议", result.get(0).getTitle());
     }
 
     @Test
@@ -140,8 +153,14 @@ class ScheduleServiceImplTest {
     }
 
     private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour) {
+        return schedule(id, ownerId, title, startHour, endHour, List.of());
+    }
+
+    private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour,
+            List<String> tagIds) {
         return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING);
+                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING,
+                tagIds);
     }
 
     private static class InMemoryScheduleRepository implements ScheduleRepository {
@@ -161,11 +180,13 @@ class ScheduleServiceImplTest {
         }
 
         @Override
-        public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime,
-                LocalDateTime endTime) {
+        public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
+                List<String> tagIds) {
             return store.stream().filter(it -> it.getOwnerId().equals(ownerId))
                     .filter(it -> endTime == null || !it.getStartTime().isAfter(endTime))
-                    .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime)).toList();
+                    .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime)).filter(it -> tagIds == null
+                            || tagIds.isEmpty() || it.getTagIds().stream().anyMatch(tagIds::contains))
+                    .toList();
         }
 
         @Override

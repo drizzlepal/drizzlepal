@@ -61,7 +61,8 @@ public class ContentQueryImpl implements ContentQuery {
     }
 
     @Override
-    public PageResult<Content> findPage(int page, int size, String keyword, String type, String ownerId) {
+    public PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId) {
         Page<ContentDO> mpPage = new Page<>(page, size);
         QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -73,6 +74,13 @@ public class ContentQueryImpl implements ContentQuery {
         }
         if (keyword != null && !keyword.isBlank()) {
             wrapper.and(w -> w.like("title", keyword).or().like("summary", keyword));
+        }
+        if (tagIds != null && !tagIds.isEmpty()) {
+            List<String> contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);
+            if (contentIds.isEmpty()) {
+                return new PageResult<>(List.of(), 0, page, size);
+            }
+            wrapper.in("id", contentIds);
         }
         wrapper.orderByDesc("updated_at");
         mpPage = contentMapper.selectPage(mpPage, wrapper);

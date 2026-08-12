@@ -58,9 +58,22 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.save(schedule("sch-3", "user-2", "别人的会", 9, 10));
 
         List<Schedule> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1",
-                LocalDateTime.of(2026, 8, 4, 8, 0), LocalDateTime.of(2026, 8, 4, 11, 0));
+                LocalDateTime.of(2026, 8, 4, 8, 0), LocalDateTime.of(2026, 8, 4, 11, 0), null);
 
         TestIo.input("ownerId", "user-1");
+        TestIo.output("count", found.size());
+        assertEquals(1, found.size());
+        assertEquals("早会", found.get(0).getTitle());
+    }
+
+    @Test
+    void findByOwnerIdAndTimeRange_shouldFilterByTagIds() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "早会", 9, 10, List.of("tag-1")));
+        scheduleRepository.save(schedule("sch-2", "user-1", "午会", 13, 14, List.of("tag-2")));
+
+        List<Schedule> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1", null, null, List.of("tag-1"));
+
+        TestIo.input("tagId", "tag-1");
         TestIo.output("count", found.size());
         assertEquals(1, found.size());
         assertEquals("早会", found.get(0).getTitle());
@@ -76,6 +89,23 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("tagCount", found.map(schedule -> schedule.getTagIds().size()).orElse(0));
         assertTrue(found.isPresent());
         assertEquals(List.of("tag-1", "tag-2"), found.get().getTagIds());
+    }
+
+    @Test
+    void deleteById_shouldSoftDeleteViaAggregate() {
+        scheduleRepository.save(schedule("sch-del", "user-1", "待删日程", 9, 10));
+
+        scheduleRepository.deleteById(new ScheduleId("sch-del"));
+
+        TestIo.input("scheduleId", "sch-del");
+        TestIo.output("foundAfterDelete", scheduleRepository.findById(new ScheduleId("sch-del")).isPresent());
+        ScheduleDO dataObject = scheduleMapper.selectById("sch-del");
+        TestIo.output("deleted", dataObject.getDeleted());
+        TestIo.output("deletedBy", dataObject.getDeletedBy());
+        assertTrue(scheduleRepository.findById(new ScheduleId("sch-del")).isEmpty());
+        assertTrue(Boolean.TRUE.equals(dataObject.getDeleted()));
+        assertEquals("operator-1", dataObject.getDeletedBy());
+        assertNotNull(dataObject.getDeletedAt());
     }
 
     private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour) {

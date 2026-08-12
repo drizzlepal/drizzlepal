@@ -79,11 +79,14 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
 
     @Override
     public void deleteById(UserId userId) {
-        UserDO userDO = new UserDO();
-        userDO.setId(userId.getValue());
-        userDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        userDO.setDeletedAt(LocalDateTime.now());
-        softDeleteById(userDO);
+        findById(userId).ifPresent(user -> {
+            user.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            UserDO userDO = new UserDO();
+            userDO.setId(user.getId().getValue());
+            userDO.setDeletedBy(user.getDeletedBy());
+            userDO.setDeletedAt(user.getDeletedAt());
+            softDeleteById(userDO);
+        });
     }
 
     @Override

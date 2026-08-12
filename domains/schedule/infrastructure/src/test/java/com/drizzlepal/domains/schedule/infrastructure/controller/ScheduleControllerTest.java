@@ -64,12 +64,13 @@ class ScheduleControllerTest {
     @Test
     void findRange_shouldReturnList() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        when(scheduleService.findRange(anyString(), any(), any())).thenReturn(List.of(scheduleResult("sch-1", "评审会议")));
+        when(scheduleService.findRange(anyString(), any(), any(), any()))
+                .thenReturn(List.of(scheduleResult("sch-1", "评审会议")));
 
         TestIo.output("status", 200);
-        mockMvc.perform(
-                get("/api/schedules").param("startTime", "2026-08-04T08:00:00").param("endTime", "2026-08-04T12:00:00"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value("sch-1"));
+        mockMvc.perform(get("/api/schedules").param("startTime", "2026-08-04T08:00:00")
+                .param("endTime", "2026-08-04T12:00:00").param("tagIds", "tag-1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("sch-1"));
     }
 
     @Test

@@ -74,12 +74,12 @@ class ContentControllerTest {
 
     @Test
     void page_shouldReturnPagedResult() throws Exception {
-        when(contentService.page(anyInt(), anyInt(), any(), any(), anyString()))
+        when(contentService.page(anyInt(), anyInt(), any(), any(), any(), anyString()))
                 .thenReturn(new PageResult<>(List.of(contentResult("content-1", "标题")), 1, 1, 20));
 
         TestIo.output("status", 200);
-        mockMvc.perform(get("/api/contents")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
-                .andExpect(jsonPath("$.records[0].id").value("content-1"));
+        mockMvc.perform(get("/api/contents").param("tagIds", "tag-1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.records[0].id").value("content-1"));
     }
 
     @Test

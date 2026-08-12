@@ -36,6 +36,9 @@ public class OrganizationAssembler {
         organization.setUpdatedAt(organizationDO.getUpdatedAt());
         organization.setCreatedBy(organizationDO.getCreatedBy());
         organization.setUpdatedBy(organizationDO.getUpdatedBy());
+        organization.setDeleted(Boolean.TRUE.equals(organizationDO.getDeleted()));
+        organization.setDeletedBy(organizationDO.getDeletedBy());
+        organization.setDeletedAt(organizationDO.getDeletedAt());
         return organization;
     }
 

@@ -80,11 +80,14 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
 
     @Override
     public void deleteById(OrganizationId organizationId) {
-        OrganizationDO organizationDO = new OrganizationDO();
-        organizationDO.setId(organizationId.getValue());
-        organizationDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        organizationDO.setDeletedAt(LocalDateTime.now());
-        softDeleteById(organizationDO);
+        findById(organizationId).ifPresent(organization -> {
+            organization.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            OrganizationDO organizationDO = new OrganizationDO();
+            organizationDO.setId(organization.getId().getValue());
+            organizationDO.setDeletedBy(organization.getDeletedBy());
+            organizationDO.setDeletedAt(organization.getDeletedAt());
+            softDeleteById(organizationDO);
+        });
     }
 
     @Override

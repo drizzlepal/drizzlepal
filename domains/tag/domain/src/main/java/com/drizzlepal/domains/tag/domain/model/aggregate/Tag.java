@@ -1,12 +1,11 @@
 package com.drizzlepal.domains.tag.domain.model.aggregate;
 
-import java.time.LocalDateTime;
-
+import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 
 /** 标签聚合。 */
-public class Tag {
+public class Tag extends AbstractAuditableAggregate {
 
     private final TagId id;
 
@@ -17,26 +16,6 @@ public class Tag {
     private String color;
 
     private String description;
-
-    /**
-     * 创建人
-     */
-    private String createdBy;
-
-    /**
-     * 更新人
-     */
-    private String updatedBy;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime createdAt;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime updatedAt;
 
     public Tag(TagId id, String name, TagCategoryId categoryId, String color, String description) {
         this.id = id;
@@ -80,38 +59,6 @@ public class Tag {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    public String getUpdatedBy() {
-        return updatedBy;
-    }
-
-    public void setUpdatedBy(String updatedBy) {
-        this.updatedBy = updatedBy;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
 }

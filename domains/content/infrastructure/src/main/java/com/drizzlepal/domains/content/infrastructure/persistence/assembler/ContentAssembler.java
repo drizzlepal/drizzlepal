@@ -26,6 +26,9 @@ public class ContentAssembler {
         content.setUpdatedAt(dataObject.getUpdatedAt());
         content.setCreatedBy(dataObject.getCreatedBy());
         content.setUpdatedBy(dataObject.getUpdatedBy());
+        content.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
+        content.setDeletedBy(dataObject.getDeletedBy());
+        content.setDeletedAt(dataObject.getDeletedAt());
         return content;
     }
 

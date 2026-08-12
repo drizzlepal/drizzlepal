@@ -13,7 +13,8 @@ public interface ScheduleRepository {
 
     Optional<Schedule> findById(ScheduleId id);
 
-    List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime);
+    List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
+            List<String> tagIds);
 
     void deleteById(ScheduleId id);
 

@@ -20,9 +20,11 @@ public interface ContentService {
 
     ContentResult findById(String id, String ownerId);
 
-    PageResult<ContentResult> page(int page, int size, String keyword, String type, String ownerId);
+    PageResult<ContentResult> page(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId);
 
-    PageResult<ContentResult> search(int page, int size, String keyword, String type, String ownerId);
+    PageResult<ContentResult> search(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId);
 
     void delete(String id, String ownerId);
 

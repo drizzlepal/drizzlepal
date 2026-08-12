@@ -49,12 +49,14 @@ public class ScheduleAdminController {
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String ownerId,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime startTime,
-            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endTime) {
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endTime,
+            @RequestParam(required = false) List<String> tagIds) {
         LogUtils.interfaceLog(
-                "接口调用 GET /api/admin/schedules page page={} size={} keyword={} ownerId={} startTime={} endTime={}",
-                page, size, keyword, ownerId, startTime, endTime);
+                "接口调用 GET /api/admin/schedules page page={} size={} keyword={} ownerId={} startTime={} endTime={} "
+                        + "tagIds={}",
+                page, size, keyword, ownerId, startTime, endTime, tagIds);
         PageResult<ScheduleResult> result = scheduleAdminService.page(new Pageable(page, size), keyword, ownerId,
-                startTime, endTime);
+                startTime, endTime, tagIds);
         return ResponseEntity.ok(new SchedulePageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }

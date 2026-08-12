@@ -40,9 +40,9 @@ public class ScheduleAdminServiceImpl implements ScheduleAdminService {
 
     @Override
     public PageResult<ScheduleResult> page(Pageable pageable, String keyword, String ownerId, LocalDateTime startTime,
-            LocalDateTime endTime) {
+            LocalDateTime endTime, List<String> tagIds) {
         PageResult<Schedule> result = scheduleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, ownerId,
-                startTime, endTime);
+                startTime, endTime, tagIds);
         List<Schedule> records = result.getRecords();
         Map<String, TagInfo> tagIndex = loadTagIndex(
                 records.stream().flatMap(schedule -> schedule.getTagIds().stream()).toList());

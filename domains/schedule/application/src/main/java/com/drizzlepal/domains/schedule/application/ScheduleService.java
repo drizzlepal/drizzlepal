@@ -16,7 +16,7 @@ public interface ScheduleService {
 
     ScheduleResult findById(String id, String ownerId);
 
-    List<ScheduleResult> findRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime);
+    List<ScheduleResult> findRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds);
 
     void delete(String id, String ownerId);
 

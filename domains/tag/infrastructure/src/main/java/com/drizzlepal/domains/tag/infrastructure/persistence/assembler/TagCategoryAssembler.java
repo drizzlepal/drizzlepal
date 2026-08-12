@@ -20,6 +20,9 @@ public class TagCategoryAssembler {
         category.setUpdatedAt(dataObject.getUpdatedAt());
         category.setCreatedBy(dataObject.getCreatedBy());
         category.setUpdatedBy(dataObject.getUpdatedBy());
+        category.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
+        category.setDeletedBy(dataObject.getDeletedBy());
+        category.setDeletedAt(dataObject.getDeletedAt());
         return category;
     }
 

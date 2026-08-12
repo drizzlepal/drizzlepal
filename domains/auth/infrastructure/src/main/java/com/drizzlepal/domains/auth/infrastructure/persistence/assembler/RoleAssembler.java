@@ -30,6 +30,9 @@ public final class RoleAssembler {
         role.setUpdatedAt(roleDO.getUpdatedAt());
         role.setCreatedBy(roleDO.getCreatedBy());
         role.setUpdatedBy(roleDO.getUpdatedBy());
+        role.setDeleted(Boolean.TRUE.equals(roleDO.getDeleted()));
+        role.setDeletedBy(roleDO.getDeletedBy());
+        role.setDeletedAt(roleDO.getDeletedAt());
         return role;
     }
 

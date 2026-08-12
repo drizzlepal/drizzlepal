@@ -51,7 +51,8 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
     }
 
     @Override
-    public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime) {
+    public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
+            List<String> tagIds) {
         QueryWrapper<ScheduleDO> wrapper = new QueryWrapper<>();
         wrapper.eq("owner_id", ownerId);
         wrapper.eq("deleted", Boolean.FALSE);
@@ -61,6 +62,13 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
         if (startTime != null) {
             wrapper.ge("end_time", startTime);
         }
+        if (tagIds != null && !tagIds.isEmpty()) {
+            List<String> scheduleIds = scheduleTagMapper.selectScheduleIdsByTagIds(tagIds);
+            if (scheduleIds.isEmpty()) {
+                return List.of();
+            }
+            wrapper.in("id", scheduleIds);
+        }
         wrapper.orderByAsc("start_time");
         return mapper.selectList(wrapper).stream().map(dataObject -> scheduleAssembler.toDomain(dataObject,
                 scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()))).toList();
@@ -68,11 +76,14 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
 
     @Override
     public void deleteById(ScheduleId id) {
-        ScheduleDO dataObject = new ScheduleDO();
-        dataObject.setId(id.getValue());
-        dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        dataObject.setDeletedAt(LocalDateTime.now());
-        softDeleteById(dataObject);
+        findById(id).ifPresent(schedule -> {
+            schedule.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            ScheduleDO dataObject = new ScheduleDO();
+            dataObject.setId(schedule.getId().getValue());
+            dataObject.setDeletedBy(schedule.getDeletedBy());
+            dataObject.setDeletedAt(schedule.getDeletedAt());
+            softDeleteById(dataObject);
+        });
     }
 
     private void replaceTags(String scheduleId, List<String> tagIds) {

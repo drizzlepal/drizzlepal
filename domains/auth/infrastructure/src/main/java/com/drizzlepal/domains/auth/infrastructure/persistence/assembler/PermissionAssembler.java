@@ -28,6 +28,9 @@ public final class PermissionAssembler {
         permission.setUpdatedAt(permissionDO.getUpdatedAt());
         permission.setCreatedBy(permissionDO.getCreatedBy());
         permission.setUpdatedBy(permissionDO.getUpdatedBy());
+        permission.setDeleted(Boolean.TRUE.equals(permissionDO.getDeleted()));
+        permission.setDeletedBy(permissionDO.getDeletedBy());
+        permission.setDeletedAt(permissionDO.getDeletedAt());
         return permission;
     }
 

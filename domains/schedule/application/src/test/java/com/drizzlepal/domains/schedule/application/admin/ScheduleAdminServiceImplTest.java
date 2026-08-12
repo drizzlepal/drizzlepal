@@ -58,12 +58,15 @@ class ScheduleAdminServiceImplTest {
 
             @Override
             public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId,
-                    LocalDateTime startTime, LocalDateTime endTime) {
+                    LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds) {
                 List<Schedule> filtered = scheduleRepository.store.stream()
                         .filter(it -> keyword == null || keyword.isBlank() || it.getTitle().contains(keyword))
                         .filter(it -> ownerId == null || ownerId.isBlank() || ownerId.equals(it.getOwnerId()))
                         .filter(it -> endTime == null || !it.getStartTime().isAfter(endTime))
-                        .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime)).toList();
+                        .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime))
+                        .filter(it -> tagIds == null || tagIds.isEmpty()
+                                || it.getTagIds().stream().anyMatch(tagIds::contains))
+                        .toList();
                 return new PageResult<>(filtered, filtered.size(), page, size);
             }
         }, mock(DomainLogger.class), tagQueryPort);
@@ -74,7 +77,7 @@ class ScheduleAdminServiceImplTest {
         scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
         scheduleRepository.save(schedule("sch-2", "user-2", "培训"));
 
-        var result = service.page(new Pageable(1, 10), null, "user-1", null, null);
+        var result = service.page(new Pageable(1, 10), null, "user-1", null, null, null);
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("total", result.getTotal());
@@ -86,12 +89,25 @@ class ScheduleAdminServiceImplTest {
     void page_shouldEnrichTags() {
         scheduleRepository.save(schedule("sch-1", "user-1", "会议", List.of("tag-1")));
 
-        var result = service.page(new Pageable(1, 10), null, null, null, null);
+        var result = service.page(new Pageable(1, 10), null, null, null, null, null);
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("tagName", result.getRecords().get(0).getTags().get(0).getName());
         assertEquals(1, result.getRecords().get(0).getTags().size());
         assertEquals("工作", result.getRecords().get(0).getTags().get(0).getName());
+    }
+
+    @Test
+    void page_shouldFilterByTagIds() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "会议", List.of("tag-1")));
+        scheduleRepository.save(schedule("sch-2", "user-1", "培训", List.of("tag-2")));
+
+        var result = service.page(new Pageable(1, 10), null, null, null, null, List.of("tag-1"));
+
+        TestIo.input("tagId", "tag-1");
+        TestIo.output("total", result.getTotal());
+        assertEquals(1, result.getTotal());
+        assertEquals("会议", result.getRecords().get(0).getTitle());
     }
 
     @Test
@@ -132,8 +148,8 @@ class ScheduleAdminServiceImplTest {
         }
 
         @Override
-        public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime,
-                LocalDateTime endTime) {
+        public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
+                List<String> tagIds) {
             return List.of();
         }
 

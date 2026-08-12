@@ -34,6 +34,9 @@ public final class UserAssembler {
         user.setUpdatedAt(userDO.getUpdatedAt());
         user.setCreatedBy(userDO.getCreatedBy());
         user.setUpdatedBy(userDO.getUpdatedBy());
+        user.setDeleted(Boolean.TRUE.equals(userDO.getDeleted()));
+        user.setDeletedBy(userDO.getDeletedBy());
+        user.setDeletedAt(userDO.getDeletedAt());
         return user;
     }
 

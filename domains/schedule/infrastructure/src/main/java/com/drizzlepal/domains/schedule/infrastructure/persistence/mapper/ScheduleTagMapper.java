@@ -25,4 +25,12 @@ public interface ScheduleTagMapper {
     @Select("select tag_id from schedule_tag where schedule_id = #{scheduleId} order by created_at")
     List<String> selectTagIdsByScheduleId(@Param("scheduleId") String scheduleId);
 
+    @Select("""
+            <script>
+            select distinct schedule_id from schedule_tag where tag_id in
+            <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
+            </script>
+            """)
+    List<String> selectScheduleIdsByTagIds(@Param("tagIds") List<String> tagIds);
+
 }

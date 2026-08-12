@@ -68,11 +68,14 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
 
     @Override
     public void deleteById(TagCategoryId id) {
-        TagCategoryDO dataObject = new TagCategoryDO();
-        dataObject.setId(id.getValue());
-        dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        dataObject.setDeletedAt(LocalDateTime.now());
-        softDeleteById(dataObject);
+        findById(id).ifPresent(category -> {
+            category.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            TagCategoryDO dataObject = new TagCategoryDO();
+            dataObject.setId(category.getId().getValue());
+            dataObject.setDeletedBy(category.getDeletedBy());
+            dataObject.setDeletedAt(category.getDeletedAt());
+            softDeleteById(dataObject);
+        });
     }
 
     @Override

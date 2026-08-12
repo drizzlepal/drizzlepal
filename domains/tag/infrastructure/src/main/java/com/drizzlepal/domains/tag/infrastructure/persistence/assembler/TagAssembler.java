@@ -20,6 +20,9 @@ public class TagAssembler {
         tag.setUpdatedAt(dataObject.getUpdatedAt());
         tag.setCreatedBy(dataObject.getCreatedBy());
         tag.setUpdatedBy(dataObject.getUpdatedBy());
+        tag.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
+        tag.setDeletedBy(dataObject.getDeletedBy());
+        tag.setDeletedAt(dataObject.getDeletedAt());
         return tag;
     }
 

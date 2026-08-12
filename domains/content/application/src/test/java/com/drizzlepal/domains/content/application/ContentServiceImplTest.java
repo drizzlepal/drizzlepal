@@ -158,7 +158,7 @@ class ContentServiceImplTest {
         contentRepository.save(content("content-1", "user-1", "搜索标题", ContentStatus.PUBLISHED, Visibility.PUBLIC));
         contentIndexPort.throwOnSearch = true;
 
-        var result = service.search(1, 20, "搜索", null, "user-1");
+        var result = service.search(1, 20, "搜索", null, null, "user-1");
 
         TestIo.input("keyword", "搜索");
         TestIo.output("recordCount", result.getRecords().size());
@@ -311,7 +311,8 @@ class ContentServiceImplTest {
         }
 
         @Override
-        public PageResult<Content> findPage(int page, int size, String keyword, String type, String ownerId) {
+        public PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds,
+                String ownerId) {
             List<Content> records = contentRepository.all().stream()
                     .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId))
                     .filter(it -> type == null || it.getType().name().equals(type))

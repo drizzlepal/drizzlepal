@@ -24,6 +24,9 @@ public final class ResourceAssembler {
         resource.setUpdatedAt(resourceDO.getUpdatedAt());
         resource.setCreatedBy(resourceDO.getCreatedBy());
         resource.setUpdatedBy(resourceDO.getUpdatedBy());
+        resource.setDeleted(Boolean.TRUE.equals(resourceDO.getDeleted()));
+        resource.setDeletedBy(resourceDO.getDeletedBy());
+        resource.setDeletedAt(resourceDO.getDeletedAt());
         return resource;
     }
 

@@ -91,11 +91,14 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
 
     @Override
     public void deleteById(PermissionId permissionId) {
-        PermissionDO permissionDO = new PermissionDO();
-        permissionDO.setId(permissionId.getValue());
-        permissionDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        permissionDO.setDeletedAt(LocalDateTime.now());
-        softDeleteById(permissionDO);
+        findById(permissionId).ifPresent(permission -> {
+            permission.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            PermissionDO permissionDO = new PermissionDO();
+            permissionDO.setId(permission.getId().getValue());
+            permissionDO.setDeletedBy(permission.getDeletedBy());
+            permissionDO.setDeletedAt(permission.getDeletedAt());
+            softDeleteById(permissionDO);
+        });
     }
 
     @Override

@@ -51,7 +51,7 @@ public class ScheduleQueryImpl implements ScheduleQuery {
 
     @Override
     public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId, LocalDateTime startTime,
-            LocalDateTime endTime) {
+            LocalDateTime endTime, List<String> tagIds) {
         Page<ScheduleDO> mpPage = new Page<>(page, size);
         QueryWrapper<ScheduleDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -66,6 +66,13 @@ public class ScheduleQueryImpl implements ScheduleQuery {
         }
         if (startTime != null) {
             wrapper.ge("end_time", startTime);
+        }
+        if (tagIds != null && !tagIds.isEmpty()) {
+            List<String> scheduleIds = scheduleTagMapper.selectScheduleIdsByTagIds(tagIds);
+            if (scheduleIds.isEmpty()) {
+                return new PageResult<>(List.of(), 0, page, size);
+            }
+            wrapper.in("id", scheduleIds);
         }
         wrapper.orderByAsc("start_time");
         mpPage = scheduleMapper.selectPage(mpPage, wrapper);

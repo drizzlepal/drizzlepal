@@ -17,10 +17,18 @@ public class ScheduleAssembler {
         if (dataObject == null) {
             return null;
         }
-        return new Schedule(new ScheduleId(dataObject.getId()), dataObject.getOwnerId(), dataObject.getTitle(),
-                dataObject.getDescription(), dataObject.getStartTime(), dataObject.getEndTime(),
+        Schedule schedule = new Schedule(new ScheduleId(dataObject.getId()), dataObject.getOwnerId(),
+                dataObject.getTitle(), dataObject.getDescription(), dataObject.getStartTime(), dataObject.getEndTime(),
                 Boolean.TRUE.equals(dataObject.getAllDay()), dataObject.getLocation(),
                 SchedulePriority.valueOf(dataObject.getPriority()), ScheduleStatus.valueOf(dataObject.getStatus()));
+        schedule.setCreatedBy(dataObject.getCreatedBy());
+        schedule.setUpdatedBy(dataObject.getUpdatedBy());
+        schedule.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
+        schedule.setDeletedBy(dataObject.getDeletedBy());
+        schedule.setCreatedAt(dataObject.getCreatedAt());
+        schedule.setUpdatedAt(dataObject.getUpdatedAt());
+        schedule.setDeletedAt(dataObject.getDeletedAt());
+        return schedule;
     }
 
     public Schedule toDomain(ScheduleDO dataObject, List<String> tagIds) {

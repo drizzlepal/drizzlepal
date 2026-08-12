@@ -2,10 +2,9 @@ package com.drizzlepal.domains.auth.domain.model.aggregate;
 
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
+import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
 
-import java.time.LocalDateTime;
-
-public class Organization {
+public class Organization extends AbstractAuditableAggregate {
 
     private OrganizationId id;
 
@@ -18,26 +17,6 @@ public class Organization {
     private OrganizationStatus status;
 
     private String description;
-
-    /**
-     * 创建人
-     */
-    private String createdBy;
-
-    /**
-     * 更新人
-     */
-    private String updatedBy;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime createdAt;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime updatedAt;
 
     public Organization(OrganizationId id, String name, OrganizationId parentId, Integer sort,
             OrganizationStatus status, String description) {
@@ -95,38 +74,6 @@ public class Organization {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    public String getUpdatedBy() {
-        return updatedBy;
-    }
-
-    public void setUpdatedBy(String updatedBy) {
-        this.updatedBy = updatedBy;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
 }

@@ -40,12 +40,13 @@ class ScheduleAdminControllerTest {
 
     @Test
     void page_shouldReturnPagedResult() throws Exception {
-        when(scheduleAdminService.page(any(), any(), any(), any(), any()))
+        when(scheduleAdminService.page(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new PageResult<>(List.of(scheduleResult("sch-1", "评审会议")), 1, 1, 20));
 
         TestIo.output("status", 200);
-        mockMvc.perform(get("/api/admin/schedules").param("ownerId", "user-1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.records[0].id").value("sch-1"));
+        mockMvc.perform(get("/api/admin/schedules").param("ownerId", "user-1").param("tagIds", "tag-1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.records[0].id").value("sch-1"));
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.schedule.infrastructure.persistence.query;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,9 +30,22 @@ class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10));
         scheduleRepository.save(schedule("sch-2", "user-2", "培训", 9, 10));
 
-        var page = scheduleQuery.findPage(1, 10, null, "user-1", null, null);
+        var page = scheduleQuery.findPage(1, 10, null, "user-1", null, null, null);
 
         TestIo.input("ownerId", "user-1");
+        TestIo.output("total", page.getTotal());
+        assertEquals(1, page.getTotal());
+        assertEquals("评审会议", page.getRecords().get(0).getTitle());
+    }
+
+    @Test
+    void findPage_shouldFilterByTagIds() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10, List.of("tag-1")));
+        scheduleRepository.save(schedule("sch-2", "user-1", "培训", 9, 10, List.of("tag-2")));
+
+        var page = scheduleQuery.findPage(1, 10, null, "user-1", null, null, List.of("tag-1"));
+
+        TestIo.input("tagId", "tag-1");
         TestIo.output("total", page.getTotal());
         assertEquals(1, page.getTotal());
         assertEquals("评审会议", page.getRecords().get(0).getTitle());
@@ -49,8 +63,14 @@ class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
     }
 
     private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour) {
+        return schedule(id, ownerId, title, startHour, endHour, List.of());
+    }
+
+    private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour,
+            List<String> tagIds) {
         return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING);
+                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING,
+                tagIds);
     }
 
 }

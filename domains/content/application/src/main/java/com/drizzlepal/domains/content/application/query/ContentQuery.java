@@ -12,6 +12,6 @@ public interface ContentQuery {
 
     List<Content> findByIds(List<ContentId> ids);
 
-    PageResult<Content> findPage(int page, int size, String keyword, String type, String ownerId);
+    PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds, String ownerId);
 
 }

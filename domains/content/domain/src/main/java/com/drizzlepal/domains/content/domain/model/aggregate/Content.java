@@ -1,16 +1,16 @@
 package com.drizzlepal.domains.content.domain.model.aggregate;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
+import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 
 /** 内容聚合：笔记/文章/文档/多媒体等统一抽象，正文存原文（markdown），不做渲染。 */
-public class Content {
+public class Content extends AbstractAuditableAggregate {
 
     private final ContentId id;
 
@@ -33,20 +33,6 @@ public class Content {
     private String coverObjectKey;
 
     private List<String> tagIds;
-
-    /**
-     * 创建人
-     */
-    private String createdBy;
-
-    /**
-     * 更新人
-     */
-    private String updatedBy;
-
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
 
     public Content(ContentId id, String ownerId, ContentType type, String title, String summary, String bodyFormat,
             String body, ContentStatus status, Visibility visibility, String coverObjectKey) {
@@ -146,38 +132,6 @@ public class Content {
 
     public void setTagIds(List<String> tagIds) {
         this.tagIds = normalizeTagIds(tagIds);
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    public String getUpdatedBy() {
-        return updatedBy;
-    }
-
-    public void setUpdatedBy(String updatedBy) {
-        this.updatedBy = updatedBy;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
     private List<String> normalizeTagIds(List<String> tagIds) {

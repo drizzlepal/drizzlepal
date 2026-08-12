@@ -4,13 +4,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
+import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
 import com.drizzlepal.domains.schedule.domain.exception.InvalidScheduleTimeRangeException;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 
 /** 日程聚合。 */
-public class Schedule {
+public class Schedule extends AbstractAuditableAggregate {
 
     private final ScheduleId id;
 

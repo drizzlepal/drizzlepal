@@ -76,11 +76,14 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
 
     @Override
     public void deleteById(TagId id) {
-        TagDO dataObject = new TagDO();
-        dataObject.setId(id.getValue());
-        dataObject.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        dataObject.setDeletedAt(LocalDateTime.now());
-        softDeleteById(dataObject);
+        findById(id).ifPresent(tag -> {
+            tag.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            TagDO dataObject = new TagDO();
+            dataObject.setId(tag.getId().getValue());
+            dataObject.setDeletedBy(tag.getDeletedBy());
+            dataObject.setDeletedAt(tag.getDeletedAt());
+            softDeleteById(dataObject);
+        });
     }
 
     @Override

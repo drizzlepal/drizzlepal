@@ -88,11 +88,14 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
 
     @Override
     public void deleteById(RoleId roleId) {
-        RoleDO roleDO = new RoleDO();
-        roleDO.setId(roleId.getValue());
-        roleDO.setDeletedBy(tokenContextProvider.getUserId().orElse(null));
-        roleDO.setDeletedAt(LocalDateTime.now());
-        softDeleteById(roleDO);
+        findById(roleId).ifPresent(role -> {
+            role.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            RoleDO roleDO = new RoleDO();
+            roleDO.setId(role.getId().getValue());
+            roleDO.setDeletedBy(role.getDeletedBy());
+            roleDO.setDeletedAt(role.getDeletedAt());
+            softDeleteById(roleDO);
+        });
     }
 
     @Override
