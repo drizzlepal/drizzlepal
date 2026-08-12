@@ -2,7 +2,7 @@ package com.drizzlepal.domains.auth.application.service.command;
 
 public class LoginCommand {
 
-    private final String username;
+    private final String identifier;
 
     private final String password;
 
@@ -14,9 +14,9 @@ public class LoginCommand {
 
     private final String userAgent;
 
-    public LoginCommand(String username, String password, String deviceType, String deviceId, String clientIp,
+    public LoginCommand(String identifier, String password, String deviceType, String deviceId, String clientIp,
             String userAgent) {
-        this.username = username;
+        this.identifier = identifier;
         this.password = password;
         this.deviceType = deviceType;
         this.deviceId = deviceId;
@@ -24,8 +24,8 @@ public class LoginCommand {
         this.userAgent = userAgent;
     }
 
-    public String getUsername() {
-        return username;
+    public String getIdentifier() {
+        return identifier;
     }
 
     public String getPassword() {

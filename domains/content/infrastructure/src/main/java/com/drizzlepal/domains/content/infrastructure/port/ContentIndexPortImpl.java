@@ -2,6 +2,7 @@ package com.drizzlepal.domains.content.infrastructure.port;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.elasticsearch.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
+import com.drizzlepal.domains.content.domain.port.ContentSearchHighlight;
 import com.drizzlepal.domains.content.domain.port.ContentSearchOutcome;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
@@ -75,10 +77,21 @@ public class ContentIndexPortImpl implements ContentIndexPort {
                                 bool.filter(
                                         filter -> filter.term(term -> term.field("status.keyword").value("PUBLISHED")));
                                 return bool;
-                            })), Map.class);
+                            }))
+                            .highlight(highlight -> highlight.preTags("<em>").postTags("</em>")
+                                    .fields("title", field -> field.numberOfFragments(0))
+                                    .fields("summary", field -> field.numberOfFragments(0))
+                                    .fields("body", field -> field.fragmentSize(120).numberOfFragments(1))),
+                            Map.class);
             List<String> contentIds = response.hits().hits().stream().map(Hit::id).toList();
+            Map<String, ContentSearchHighlight> highlights = response.hits().hits().stream()
+                    .filter(hit -> hit.highlight() != null && !hit.highlight().isEmpty())
+                    .collect(java.util.stream.Collectors.toMap(Hit::id,
+                            hit -> new ContentSearchHighlight(firstFragment(hit.highlight(), "title"),
+                                    firstFragment(hit.highlight(), "summary"),
+                                    firstFragment(hit.highlight(), "body"))));
             long total = response.hits().total() == null ? 0 : response.hits().total().value();
-            return new ContentSearchOutcome(contentIds, total);
+            return new ContentSearchOutcome(contentIds, total, highlights);
         } catch (Exception e) {
             throw new RuntimeException("内容全文检索失败 keyword=" + criteria.getKeyword(), e);
         }
@@ -88,6 +101,10 @@ public class ContentIndexPortImpl implements ContentIndexPort {
         RestClient restClient = RestClient.builder(new org.apache.http.HttpHost(host, port, "http")).build();
         ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper());
         return new ElasticsearchClient(transport);
+    }
+
+    private String firstFragment(Map<String, List<String>> highlight, String field) {
+        return highlight.getOrDefault(field, List.of()).stream().filter(Objects::nonNull).findFirst().orElse(null);
     }
 
 }

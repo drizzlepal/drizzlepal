@@ -11,11 +11,12 @@ public interface UserMapper extends BaseMapper<UserDO> {
 
     @Select("""
             select id, username, password_hash as passwordHash, email, mobile, status,
-                   deleted, created_at as createdAt, updated_at as updatedAt
+                   deleted, created_by as createdBy, updated_by as updatedBy, deleted_by as deletedBy,
+                   created_at as createdAt, updated_at as updatedAt, deleted_at as deletedAt
             from users
-            where username = #{username} and deleted = false
+            where (username = #{identifier} or id = #{identifier}) and deleted = false
             limit 1
             """)
-    UserDO selectByUsername(String username);
+    UserDO selectByUsernameOrId(String identifier);
 
 }

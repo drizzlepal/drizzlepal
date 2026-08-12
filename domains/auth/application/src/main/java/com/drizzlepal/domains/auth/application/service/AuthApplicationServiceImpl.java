@@ -104,10 +104,10 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
     public AuthTokenResult login(LoginCommand command) {
         User user;
         try {
-            user = authDomainService.authenticate(userRepository.findByUsername(command.getUsername()),
+            user = authDomainService.authenticate(userRepository.findByUsernameOrId(command.getIdentifier()),
                     command.getPassword(), passwordEncoder);
         } catch (AuthenticationFailedException | InactiveUserException e) {
-            domainLogger.audit("登录失败 username={} clientIp={}", command.getUsername(), command.getClientIp());
+            domainLogger.audit("登录失败 identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
             throw e;
         }
         LocalDateTime now = LocalDateTime.now();

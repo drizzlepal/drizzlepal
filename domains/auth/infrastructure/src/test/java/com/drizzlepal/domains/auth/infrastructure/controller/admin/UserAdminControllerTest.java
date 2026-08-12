@@ -82,6 +82,21 @@ class UserAdminControllerTest {
     }
 
     @Test
+    void update_shouldAllowMissingEmailAndMobile() throws Exception {
+        UserResult result = new UserResult("user-1", "testuser", null, null, "ACTIVE", Set.of("role-1"), CREATED_AT,
+                UPDATED_AT, "admin-1", "admin-2");
+        when(userAdminService.update(any())).thenReturn(result);
+
+        String body = objectMapper.writeValueAsString(Map.of("status", "ACTIVE", "roleIds", List.of("role-1")));
+
+        TestIo.input("userId", "user-1");
+        TestIo.output("status", 200);
+        mockMvc.perform(put("/api/admin/users/user-1").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("user-1"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
+    }
+
+    @Test
     void findById_shouldReturn200() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");

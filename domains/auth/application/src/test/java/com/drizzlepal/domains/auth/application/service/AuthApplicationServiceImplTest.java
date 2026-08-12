@@ -90,7 +90,7 @@ class AuthApplicationServiceImplTest {
         Set<RoleId> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleId("r1"));
         User user = new User(userId, "testuser", mock(Password.class), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
-        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
         when(authDomainService.authenticate(any(), anyString(), any())).thenReturn(user);
         when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
         when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
@@ -114,10 +114,36 @@ class AuthApplicationServiceImplTest {
         assertNotNull(result.getSessionId());
         assertEquals("jwt-token", result.getAccessToken());
         assertEquals("raw-rt", result.getRefreshToken());
-        verify(userRepository).findByUsername("testuser");
+        verify(userRepository).findByUsernameOrId("testuser");
         verify(authDomainService).authenticate(any(), eq("password"), eq(passwordEncoder));
         verify(sessionRepository).save(any(Session.class));
         verify(refreshTokenRepository).save(any(RefreshToken.class));
+    }
+
+    @Test
+    void loginSuccessWithUserId() {
+        LoginCommand command = new LoginCommand("u1", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
+        UserId userId = new UserId("u1");
+        Set<RoleId> roleIds = new LinkedHashSet<>();
+        roleIds.add(new RoleId("r1"));
+        User user = new User(userId, "testuser", mock(Password.class), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
+        when(userRepository.findByUsernameOrId("u1")).thenReturn(Optional.of(user));
+        when(authDomainService.authenticate(any(), anyString(), any())).thenReturn(user);
+        when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
+        when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
+        when(refreshTokenHasher.hash("raw-rt")).thenReturn("hashed-rt");
+        when(authTokenPolicy.getSessionTtl()).thenReturn(Duration.ofDays(30));
+        when(authTokenPolicy.getRefreshTokenTtl()).thenReturn(Duration.ofDays(7));
+        when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
+        when(tokenCodec.issue(any(AccessToken.class))).thenReturn("jwt-token");
+
+        AuthTokenResult result = service.login(command);
+
+        TestIo.input("identifier", "u1");
+        TestIo.output("userId", result.getUserId());
+        assertNotNull(result);
+        assertEquals("u1", result.getUserId());
+        verify(userRepository).findByUsernameOrId("u1");
     }
 
     @Test

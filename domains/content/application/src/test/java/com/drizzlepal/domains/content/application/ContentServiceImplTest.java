@@ -35,6 +35,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
+import com.drizzlepal.domains.content.domain.port.ContentSearchHighlight;
 import com.drizzlepal.domains.content.domain.port.ContentSearchOutcome;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
@@ -164,6 +165,21 @@ class ContentServiceImplTest {
         TestIo.output("recordCount", result.getRecords().size());
         assertEquals(1, result.getRecords().size());
         assertEquals("搜索标题", result.getRecords().get(0).getTitle());
+    }
+
+    @Test
+    void search_shouldReturnHighlightFromIndex() {
+        contentRepository.save(content("content-1", "user-1", "搜索标题", ContentStatus.PUBLISHED, Visibility.PUBLIC));
+        contentIndexPort.searchOutcome = new ContentSearchOutcome(List.of("content-1"), 1,
+                Map.of("content-1", new ContentSearchHighlight("<em>搜索</em>标题", null, "正文片段<em>搜索</em>")));
+
+        var result = service.search(1, 20, "搜索", null, null, "user-1");
+
+        TestIo.input("keyword", "搜索");
+        TestIo.output("highlightTitle", result.getRecords().get(0).getHighlight().getTitle());
+        assertEquals(1, result.getRecords().size());
+        assertEquals("<em>搜索</em>标题", result.getRecords().get(0).getHighlight().getTitle());
+        assertEquals("正文片段<em>搜索</em>", result.getRecords().get(0).getHighlight().getBody());
     }
 
     @Test
@@ -351,6 +367,8 @@ class ContentServiceImplTest {
 
         private boolean throwOnSearch;
 
+        private ContentSearchOutcome searchOutcome = new ContentSearchOutcome(List.of(), 0);
+
         @Override
         public void index(ContentIndexEntry entry) {}
 
@@ -362,7 +380,7 @@ class ContentServiceImplTest {
             if (throwOnSearch) {
                 throw new RuntimeException("search unavailable");
             }
-            return new ContentSearchOutcome(List.of(), 0);
+            return searchOutcome;
         }
     }
 

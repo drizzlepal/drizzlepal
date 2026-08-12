@@ -32,9 +32,11 @@ class ContentIndexPortImplIntegrationTest {
 
         TestIo.input("index", index);
         TestIo.output("foundCount", found.getContentIds().size());
+        TestIo.output("highlightTitle", found.getHighlights().get("content-es-1").getTitle());
         TestIo.output("deletedCount", deleted.getContentIds().size());
         assertEquals(1, found.getContentIds().size());
         assertEquals("content-es-1", found.getContentIds().get(0));
+        assertEquals("ES <em>测试标题</em>", found.getHighlights().get("content-es-1").getTitle());
         assertEquals(0, deleted.getContentIds().size());
     }
 

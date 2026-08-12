@@ -43,7 +43,7 @@ class AuthControllerTest {
                 LocalDateTime.now().plusMinutes(30), "refresh-token", LocalDateTime.now().plusDays(30));
         when(authApplicationService.login(any())).thenReturn(result);
 
-        String body = objectMapper.writeValueAsString(Map.of("username", "testuser", "password", "pass123"));
+        String body = objectMapper.writeValueAsString(Map.of("identifier", "testuser", "password", "pass123"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);

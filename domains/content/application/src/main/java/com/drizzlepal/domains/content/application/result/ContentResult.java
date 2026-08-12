@@ -20,6 +20,7 @@ public class ContentResult {
     private final String coverObjectKey;
     private final List<TagInfo> tags;
     private final List<AttachmentResult> attachments;
+    private final ContentHighlightResult highlight;
     private final String createdBy;
     private final String updatedBy;
     private final LocalDateTime createdAt;
@@ -27,8 +28,8 @@ public class ContentResult {
 
     public ContentResult(String id, String ownerId, String type, String title, String summary, String bodyFormat,
             String body, String status, String visibility, String coverObjectKey, List<TagInfo> tags,
-            List<AttachmentResult> attachments, String createdBy, String updatedBy, LocalDateTime createdAt,
-            LocalDateTime updatedAt) {
+            List<AttachmentResult> attachments, ContentHighlightResult highlight, String createdBy, String updatedBy,
+            LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.ownerId = ownerId;
         this.type = type;
@@ -41,6 +42,7 @@ public class ContentResult {
         this.coverObjectKey = coverObjectKey;
         this.tags = tags;
         this.attachments = attachments;
+        this.highlight = highlight;
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
@@ -93,6 +95,10 @@ public class ContentResult {
 
     public List<AttachmentResult> getAttachments() {
         return attachments;
+    }
+
+    public ContentHighlightResult getHighlight() {
+        return highlight;
     }
 
     public String getCreatedBy() {

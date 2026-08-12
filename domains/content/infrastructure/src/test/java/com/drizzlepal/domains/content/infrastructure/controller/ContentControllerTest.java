@@ -83,6 +83,16 @@ class ContentControllerTest {
     }
 
     @Test
+    void search_shouldReturnHighlight() throws Exception {
+        when(contentService.search(anyInt(), anyInt(), any(), any(), any(), anyString())).thenReturn(
+                new PageResult<>(List.of(contentResultWithHighlight("content-1", "标题", "<em>标题</em>")), 1, 1, 20));
+
+        TestIo.output("status", 200);
+        mockMvc.perform(get("/api/contents").param("search", "true").param("keyword", "标题")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.records[0].highlight.title").value("<em>标题</em>"));
+    }
+
+    @Test
     void addAttachment_shouldReturn200() throws Exception {
         when(contentService.addAttachment(anyString(), anyString(), anyString(), anyString(), anyLong(), any()))
                 .thenReturn(new AttachmentResult("att-1", "content-1", "demo.txt", "text/plain", 4, "OTHER",
@@ -130,8 +140,16 @@ class ContentControllerTest {
 
     private ContentResult contentResult(String id, String title) {
         return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null,
-                List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", null)), List.of(), "user-1", "user-1",
+                List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", null)), List.of(), null, "user-1", "user-1",
                 LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
+    }
+
+    private ContentResult contentResultWithHighlight(String id, String title, String highlightTitle) {
+        return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null,
+                List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", null)), List.of(),
+                new com.drizzlepal.domains.content.application.result.ContentHighlightResult(highlightTitle, null,
+                        null),
+                "user-1", "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }
 
 }

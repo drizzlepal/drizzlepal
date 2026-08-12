@@ -42,10 +42,10 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthTokenResponse> login(@Valid @RequestBody LoginRequest request,
             HttpServletRequest servletRequest) {
-        LogUtils.interfaceLog("接口调用 POST /api/auth/login username={} clientIp={}", request.getUsername(),
+        LogUtils.interfaceLog("接口调用 POST /api/auth/login identifier={} clientIp={}", request.getIdentifier(),
                 servletRequest.getRemoteAddr());
         AuthTokenResult result = authApplicationService
-                .login(new LoginCommand(request.getUsername(), request.getPassword(), request.getDeviceType(),
+                .login(new LoginCommand(request.getIdentifier(), request.getPassword(), request.getDeviceType(),
                         request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("User-Agent")));
         return ResponseEntity.ok(toResponse(result));
     }

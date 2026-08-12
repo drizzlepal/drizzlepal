@@ -16,6 +16,7 @@ import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
 import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.application.result.AttachmentResult;
+import com.drizzlepal.domains.content.application.result.ContentHighlightResult;
 import com.drizzlepal.domains.content.application.result.ContentResult;
 import com.drizzlepal.domains.content.application.result.RevisionResult;
 import com.drizzlepal.domains.content.application.result.ShareResult;
@@ -40,6 +41,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
+import com.drizzlepal.domains.content.domain.port.ContentSearchHighlight;
 import com.drizzlepal.domains.content.domain.port.ContentSearchOutcome;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
@@ -259,7 +261,8 @@ public class ContentServiceImpl implements ContentService {
                 .collect(Collectors.toMap(c -> c.getId().getValue(), Function.identity()));
         List<Content> ordered = outcome.getContentIds().stream().map(contentMap::get).filter(Objects::nonNull).toList();
         Map<String, TagInfo> tagIndex = loadTagIndex(ordered.stream().flatMap(c -> c.getTagIds().stream()).toList());
-        List<ContentResult> records = ordered.stream().map(c -> toResult(c, tagIndex, List.of())).toList();
+        List<ContentResult> records = ordered.stream().map(c -> toResult(c, tagIndex, List.of(),
+                toHighlightResult(outcome.getHighlights().get(c.getId().getValue())))).toList();
         return new PageResult<>(records, outcome.getTotal(), page, size);
     }
 
@@ -315,12 +318,24 @@ public class ContentServiceImpl implements ContentService {
     }
 
     private ContentResult toResult(Content content, Map<String, TagInfo> tagIndex, List<AttachmentResult> attachments) {
+        return toResult(content, tagIndex, attachments, null);
+    }
+
+    private ContentResult toResult(Content content, Map<String, TagInfo> tagIndex, List<AttachmentResult> attachments,
+            ContentHighlightResult highlight) {
         List<TagInfo> tags = content.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
         return new ContentResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
                 content.getTitle(), content.getSummary(), content.getBodyFormat(), content.getBody(),
                 content.getStatus().name(), content.getVisibility().name(), content.getCoverObjectKey(), tags,
-                attachments, content.getCreatedBy(), content.getUpdatedBy(), content.getCreatedAt(),
+                attachments, highlight, content.getCreatedBy(), content.getUpdatedBy(), content.getCreatedAt(),
                 content.getUpdatedAt());
+    }
+
+    private ContentHighlightResult toHighlightResult(ContentSearchHighlight highlight) {
+        if (highlight == null) {
+            return null;
+        }
+        return new ContentHighlightResult(highlight.getTitle(), highlight.getSummary(), highlight.getBody());
     }
 
     private AttachmentResult toAttachmentResult(ContentAttachment attachment) {

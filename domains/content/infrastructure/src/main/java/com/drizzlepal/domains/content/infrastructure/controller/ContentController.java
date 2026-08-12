@@ -28,6 +28,7 @@ import com.drizzlepal.domains.content.application.result.RevisionResult;
 import com.drizzlepal.domains.content.application.result.ShareResult;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.AttachmentResponse;
+import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentHighlightResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentCreateRequest;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentPageResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentResponse;
@@ -202,9 +203,13 @@ public class ContentController {
                 tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentResponse> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
+        ContentHighlightResponse highlight = result.getHighlight() == null
+                ? null
+                : new ContentHighlightResponse(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
+                        result.getHighlight().getBody());
         return new ContentResponse(result.getId(), result.getOwnerId(), result.getType(), result.getTitle(),
                 result.getSummary(), result.getBodyFormat(), result.getBody(), result.getStatus(),
-                result.getVisibility(), result.getCoverObjectKey(), tags, attachments, result.getCreatedBy(),
+                result.getVisibility(), result.getCoverObjectKey(), tags, attachments, highlight, result.getCreatedBy(),
                 result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 

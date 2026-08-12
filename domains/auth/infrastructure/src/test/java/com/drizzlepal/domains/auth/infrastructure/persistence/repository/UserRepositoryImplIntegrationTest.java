@@ -48,12 +48,14 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         userRoleMapper.deleteByUserId("test-user-1");
         userRoleMapper.deleteByUserId("test-user-2");
         userRoleMapper.deleteByUserId("test-findbyusername");
+        userRoleMapper.deleteByUserId("test-findbyid");
         userRoleMapper.deleteByUserId("test-existsuser");
         userRoleMapper.deleteByUserId("test-deletable");
         userRoleMapper.deleteByUserId("test-audit");
         userMapper.deleteById("test-user-1");
         userMapper.deleteById("test-user-2");
         userMapper.deleteById("test-findbyusername");
+        userMapper.deleteById("test-findbyid");
         userMapper.deleteById("test-existsuser");
         userMapper.deleteById("test-deletable");
         userMapper.deleteById("test-audit");
@@ -83,15 +85,28 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 "find@example.com", "13800138002", Set.of(), UserStatus.ACTIVE);
         userRepository.save(user);
 
-        User found = userRepository.findByUsername("findbyusername").orElseThrow();
+        User found = userRepository.findByUsernameOrId("findbyusername").orElseThrow();
         TestIo.input("username", "findbyusername");
         TestIo.output("userId", found.getId().getValue());
         assertEquals(userId.getValue(), found.getId().getValue());
     }
 
     @Test
+    void findByUserId_shouldReturnUser() {
+        UserId userId = new UserId("test-findbyid");
+        User user = new User(userId, "findbyid-user", Password.fromPlainText("pass", passwordEncoder),
+                "findid@example.com", "13800138003", Set.of(), UserStatus.ACTIVE);
+        userRepository.save(user);
+
+        User found = userRepository.findByUsernameOrId("test-findbyid").orElseThrow();
+        TestIo.input("identifier", "test-findbyid");
+        TestIo.output("username", found.getUsername());
+        assertEquals("findbyid-user", found.getUsername());
+    }
+
+    @Test
     void findByUsername_shouldReturnSeededSuperAdmin() {
-        User found = userRepository.findByUsername(SEEDED_ADMIN_USERNAME).orElseThrow();
+        User found = userRepository.findByUsernameOrId(SEEDED_ADMIN_USERNAME).orElseThrow();
 
         TestIo.input("username", SEEDED_ADMIN_USERNAME);
         TestIo.output("userId", found.getId().getValue());

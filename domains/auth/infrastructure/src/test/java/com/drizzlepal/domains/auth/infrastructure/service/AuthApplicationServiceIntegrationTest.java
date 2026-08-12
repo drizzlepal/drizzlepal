@@ -110,6 +110,21 @@ class AuthApplicationServiceIntegrationTest {
     }
 
     @Test
+    void login_shouldSupportUserIdAsIdentifier() {
+        LoginCommand command = new LoginCommand(testUser.getId().getValue(), rawPassword, "WEB", null, "127.0.0.1",
+                "test-agent");
+
+        AuthTokenResult result = authApplicationService.login(command);
+
+        TestIo.input("identifier", testUser.getId().getValue());
+        TestIo.output("userId", result.getUserId());
+        TestIo.output("sessionId", result.getSessionId());
+        assertNotNull(result);
+        assertEquals(testUser.getId().getValue(), result.getUserId());
+        assertNotNull(result.getSessionId());
+    }
+
+    @Test
     void login_shouldIssueValidAccessToken() {
         LoginCommand command = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
 

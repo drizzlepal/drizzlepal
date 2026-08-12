@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "登录请求")
 public class LoginRequest {
 
-    @NotBlank(message = "用户名不能为空")
-    @Schema(description = "用户名")
-    private String username;
+    @NotBlank(message = "登录标识不能为空")
+    @Schema(description = "登录标识（用户名或用户编码）")
+    private String identifier;
 
     @NotBlank(message = "密码不能为空")
     @Schema(description = "密码")
@@ -20,12 +20,12 @@ public class LoginRequest {
     @Schema(description = "设备标识")
     private String deviceId;
 
-    public String getUsername() {
-        return username;
+    public String getIdentifier() {
+        return identifier;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setIdentifier(String identifier) {
+        this.identifier = identifier;
     }
 
     public String getPassword() {

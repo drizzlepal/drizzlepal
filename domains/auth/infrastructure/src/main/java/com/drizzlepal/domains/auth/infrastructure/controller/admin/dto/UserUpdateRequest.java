@@ -8,7 +8,6 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "更新用户请求")
 public class UserUpdateRequest {
 
-    @NotBlank(message = "邮箱不能为空")
     @Schema(description = "邮箱")
     private String email;
 

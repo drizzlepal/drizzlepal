@@ -62,8 +62,8 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     }
 
     @Override
-    public Optional<User> findByUsername(String username) {
-        UserDO userDO = mapper.selectByUsername(username);
+    public Optional<User> findByUsernameOrId(String identifier) {
+        UserDO userDO = mapper.selectByUsernameOrId(identifier);
         if (userDO == null || Boolean.TRUE.equals(userDO.getDeleted())) {
             return Optional.empty();
         }
