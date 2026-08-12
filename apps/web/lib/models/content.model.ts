@@ -12,6 +12,17 @@ export interface ContentTag {
   name: string;
   categoryId: string;
   color: string;
+  description?: string | null;
+}
+
+export interface ContentTagTreeNode {
+  id: string;
+  name: string;
+  parentId: string | null;
+  sort: number;
+  description?: string | null;
+  children: ContentTagTreeNode[];
+  tags: ContentTag[];
 }
 
 export interface ContentAttachment {
@@ -26,7 +37,9 @@ export interface ContentAttachment {
 
 export interface Content {
   id: string;
-  ownerId: string;
+  ownerId?: string;
+  createdBy?: string;
+  updatedBy?: string;
   type: ContentType;
   title: string;
   summary: string;
@@ -69,6 +82,7 @@ export interface ContentQuery {
   size?: number;
   keyword?: string;
   type?: ContentType;
+  tagIds?: string[];
   search?: string;
 }
 
@@ -105,6 +119,12 @@ export const CONTENT_STATUSES: ContentStatus[] = [
 export const CONTENT_VISIBILITIES: ContentVisibility[] = ["PRIVATE", "PUBLIC"];
 
 export const CONTENT_BODY_FORMATS = ["MARKDOWN", "HTML", "PLAIN_TEXT"];
+
+export const CONTENT_BODY_FORMAT_LABELS: Record<string, string> = {
+  MARKDOWN: "Markdown",
+  HTML: "富文本 / HTML",
+  PLAIN_TEXT: "纯文本",
+};
 
 export const CONTENT_TYPE_LABELS: Record<ContentType, string> = {
   NOTE: "笔记",

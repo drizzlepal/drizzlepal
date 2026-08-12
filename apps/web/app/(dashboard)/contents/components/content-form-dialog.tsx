@@ -17,6 +17,9 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
+import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
+import { RichTextEditor } from "@workspace/ui/components/rich-text-editor";
+import { SourceEditor } from "@workspace/ui/components/source-editor";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
@@ -163,9 +166,19 @@ export function ContentFormDialog({
               正文
             </label>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">
-                {form.body.length} 字符
-              </span>
+              {form.bodyFormat === "MARKDOWN" ? (
+                <span className="text-xs text-muted-foreground">
+                  支持 Markdown 语法与实时预览
+                </span>
+              ) : form.bodyFormat === "HTML" ? (
+                <span className="text-xs text-muted-foreground">
+                  富文本可视化编辑，支持源码与预览
+                </span>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  纯文本内容，支持预览
+                </span>
+              )}
               <Select
                 value={form.bodyFormat}
                 onValueChange={(value) => update("bodyFormat", value)}
@@ -182,13 +195,28 @@ export function ContentFormDialog({
                 </SelectContent>
               </Select>
             </div>
-            <Textarea
-              id="content-body"
-              className="min-h-40 font-mono text-sm"
-              placeholder={form.bodyFormat === "MARKDOWN" ? "# 标题\n\n正文内容…" : "输入正文内容…"}
-              value={form.body}
-              onChange={(event) => update("body", event.target.value)}
-            />
+            {form.bodyFormat === "MARKDOWN" ? (
+              <MarkdownEditor
+                value={form.body}
+                onChange={(body) => update("body", body)}
+                className="h-80"
+                placeholder={"# 标题\n\n正文内容…"}
+              />
+            ) : form.bodyFormat === "HTML" ? (
+              <RichTextEditor
+                value={form.body}
+                onChange={(body) => update("body", body)}
+                className="h-80"
+                placeholder="输入或粘贴 HTML 内容…"
+              />
+            ) : (
+              <SourceEditor
+                value={form.body}
+                onChange={(body) => update("body", body)}
+                className="h-80"
+                placeholder="输入正文内容…"
+              />
+            )}
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">标签</label>

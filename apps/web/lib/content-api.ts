@@ -12,6 +12,7 @@ import type {
   ContentPayload,
   ContentQuery,
   ContentRevision,
+  ContentTagTreeNode,
   ContentUpdatePayload,
   ShareResponse,
 } from "./models";
@@ -23,6 +24,7 @@ export type {
   ContentPayload,
   ContentQuery,
   ContentRevision,
+  ContentTagTreeNode,
   ContentUpdatePayload,
   ShareResponse,
 };
@@ -36,9 +38,14 @@ export async function fetchContentPage(
       size: query?.size ?? 20,
       ...(query?.keyword ? { keyword: query.keyword } : {}),
       ...(query?.type ? { type: query.type } : {}),
+      ...(query?.tagIds?.length ? { tagIds: query.tagIds.join(",") } : {}),
       ...(query?.search ? { search: query.search } : {}),
     })}`,
   );
+}
+
+export async function fetchContentTagTree(): Promise<ContentTagTreeNode[]> {
+  return serverFetch<ContentTagTreeNode[]>(`/api/contents/tags/tree`);
 }
 
 export async function fetchContentById(id: string): Promise<Content> {

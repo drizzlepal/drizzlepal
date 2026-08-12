@@ -1,6 +1,7 @@
 "use client";
 
 import { FileText, History, Link2 } from "lucide-react";
+import { useTheme } from "next-themes";
 import { Tag } from "@workspace/business-ui/components/tag";
 import {
   Dialog,
@@ -11,8 +12,11 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { Button } from "@workspace/ui/components/button";
+import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
+import { HtmlPreview } from "@workspace/ui/components/html-preview";
+import { AttachmentPreview } from "@workspace/ui/components/attachment-preview";
 import type { Content } from "@/lib/models";
-import { StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
+import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
 import { formatDateTime, parseDateTime } from "./date-utils";
 
 interface ContentDetailDialogProps {
@@ -28,6 +32,8 @@ export function ContentDetailDialog({
   onShare,
   onShowRevisions,
 }: ContentDetailDialogProps) {
+  const { resolvedTheme } = useTheme();
+  const theme = resolvedTheme === "light" ? "light" : "dark";
   const canShare =
     content?.status === "PUBLISHED" && content?.visibility === "PUBLIC";
 
@@ -81,13 +87,48 @@ export function ContentDetailDialog({
               </div>
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-muted-foreground">
-                正文（{content.bodyFormat || "纯文本"}）
-              </p>
-              <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-md border bg-muted p-3 font-mono text-xs">
-                {content.body || "-"}
-              </pre>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-medium text-muted-foreground">正文预览</p>
+                <BodyFormatBadge bodyFormat={content.bodyFormat || "PLAIN_TEXT"} />
+              </div>
+              {content.bodyFormat === "MARKDOWN" ? (
+                <div className="max-h-[24rem] overflow-auto rounded-md border bg-card p-4">
+                  <MarkdownPreview
+                    value={content.body}
+                    theme={theme}
+                    className="h-full"
+                  />
+                </div>
+              ) : content.bodyFormat === "HTML" ? (
+                <HtmlPreview
+                  value={content.body || ""}
+                  theme={theme}
+                  className="h-72"
+                />
+              ) : (
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-md border bg-muted p-3 font-mono text-sm">
+                  {content.body || "-"}
+                </pre>
+              )}
             </div>
+            {content.attachments && content.attachments.length > 0 ? (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  附件（{content.attachments.length}）
+                </p>
+                <div className="space-y-2">
+                  {content.attachments.map((attachment) => (
+                    <AttachmentPreview
+                      key={attachment.id}
+                      url={attachment.url}
+                      fileName={attachment.fileName}
+                      mimeType={attachment.mimeType}
+                      sizeBytes={attachment.sizeBytes}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : null}
         <DialogFooter className="justify-between gap-2 sm:justify-between">

@@ -9,6 +9,17 @@ export interface ScheduleTag {
   name: string;
   categoryId: string;
   color: string;
+  description?: string | null;
+}
+
+export interface ScheduleTagTreeNode {
+  id: string;
+  name: string;
+  parentId: string | null;
+  sort: number;
+  description?: string | null;
+  children: ScheduleTagTreeNode[];
+  tags: ScheduleTag[];
 }
 
 export interface Schedule {
@@ -51,6 +62,7 @@ export interface ScheduleQuery {
   ownerId?: string;
   startTime?: string;
   endTime?: string;
+  tagIds?: string[];
 }
 
 export const SCHEDULE_PRIORITIES: SchedulePriority[] = ["LOW", "MEDIUM", "HIGH"];

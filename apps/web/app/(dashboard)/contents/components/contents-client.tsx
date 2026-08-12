@@ -15,9 +15,10 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { createContent, deleteContent, updateContent } from "@/lib/content-api";
-import type { Content, ContentType } from "@/lib/models";
+import type { Content, ContentTagTreeNode, ContentType } from "@/lib/models";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@/lib/models";
 import { ContentsTable } from "./contents-table";
+import { ContentSidebar } from "./content-sidebar";
 import { ContentFormDialog } from "./content-form-dialog";
 import { ContentDetailDialog } from "./content-detail-dialog";
 import { ContentShareDialog } from "./content-share-dialog";
@@ -37,6 +38,8 @@ interface ContentsClientProps {
   initialSize: number;
   initialKeyword: string;
   initialType: ContentType | null;
+  initialTagIds: string[];
+  contentTagTree: ContentTagTreeNode[];
   tagTree: TreeNodeData[];
 }
 
@@ -47,6 +50,8 @@ export function ContentsClient({
   initialSize,
   initialKeyword,
   initialType,
+  initialTagIds,
+  contentTagTree,
   tagTree,
 }: ContentsClientProps) {
   const router = useRouter();
@@ -59,6 +64,7 @@ export function ContentsClient({
   const type = initialType;
 
   const [keywordInput, setKeywordInput] = React.useState(initialKeyword);
+  const [activeTagIds, setActiveTagIds] = React.useState<string[]>(initialTagIds);
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Content | null>(null);
@@ -74,12 +80,17 @@ export function ContentsClient({
     setKeywordInput(keyword);
   }, [keyword]);
 
+  React.useEffect(() => {
+    setActiveTagIds(initialTagIds);
+  }, [initialTagIds]);
+
   const updateParams = React.useCallback(
     (patch: Record<string, string | number | null>) => {
       const params = new URLSearchParams();
       const entries: Record<string, string | number | null> = {
         keyword: keyword || null,
         type: type || null,
+        tagIds: activeTagIds.length ? activeTagIds.join(",") : null,
         page: page === 1 ? null : page,
         size: size === 20 ? null : size,
         ...patch,
@@ -97,7 +108,7 @@ export function ContentsClient({
         });
       });
     },
-    [keyword, page, pathname, router, size, type],
+    [activeTagIds, keyword, page, pathname, router, size, type],
   );
 
   React.useEffect(() => {
@@ -108,6 +119,22 @@ export function ContentsClient({
     }, 400);
     return () => window.clearTimeout(timer);
   }, [keyword, keywordInput, updateParams]);
+
+  const handleTagToggle = React.useCallback(
+    (tagId: string) => {
+      const next = activeTagIds.includes(tagId)
+        ? activeTagIds.filter((id) => id !== tagId)
+        : [...activeTagIds, tagId];
+      setActiveTagIds(next);
+      updateParams({ tagIds: next.length ? next.join(",") : null, page: 1 });
+    },
+    [activeTagIds, updateParams],
+  );
+
+  const handleClearTags = React.useCallback(() => {
+    setActiveTagIds([]);
+    updateParams({ tagIds: null, page: 1 });
+  }, [updateParams]);
 
   const refresh = React.useCallback(() => {
     startTransition(() => router.refresh());
@@ -155,58 +182,67 @@ export function ContentsClient({
   const canSubmit = Boolean(form.title.trim());
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
-      <AdminToolbar
-        title="内容管理"
-        description="维护我的内容：类型、状态与可见性"
-        keyword={keywordInput}
-        onKeywordChange={setKeywordInput}
-        onCreate={openCreate}
-        createLabel="新建内容"
-        extra={
-          <Select
-            value={type ?? "all"}
-            onValueChange={(value) =>
-              updateParams({
-                type: value === "all" ? null : value,
-                page: 1,
-              })
-            }
-          >
-            <SelectTrigger className="w-32">
-              <SelectValue placeholder="全部类型" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">全部类型</SelectItem>
-              {CONTENT_TYPES.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {CONTENT_TYPE_LABELS[item]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
+    <div className="flex h-full min-h-0 gap-4 p-4">
+      <ContentSidebar
+        tree={contentTagTree}
+        activeTagIds={activeTagIds}
+        onTagToggle={handleTagToggle}
+        onClear={handleClearTags}
       />
 
-      <Pagination
-        className="shrink-0"
-        total={initialTotal}
-        page={page}
-        pageSize={size}
-        onPageChange={(nextPage) => updateParams({ page: nextPage })}
-        onPageSizeChange={(nextSize) => updateParams({ size: nextSize, page: 1 })}
-      />
-
-      <div className="min-h-0 flex-1">
-        <ContentsTable
-          records={initialRecords}
-          loading={isPending}
-          onView={setViewing}
-          onEdit={openEdit}
-          onDelete={(content) => {
-            handleDelete(content).catch(() => undefined);
-          }}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+        <AdminToolbar
+          title="内容管理"
+          description="维护我的内容：类型、状态与可见性"
+          keyword={keywordInput}
+          onKeywordChange={setKeywordInput}
+          onCreate={openCreate}
+          createLabel="新建内容"
+          extra={
+            <Select
+              value={type ?? "all"}
+              onValueChange={(value) =>
+                updateParams({
+                  type: value === "all" ? null : value,
+                  page: 1,
+                })
+              }
+            >
+              <SelectTrigger className="w-32">
+                <SelectValue placeholder="全部类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部类型</SelectItem>
+                {CONTENT_TYPES.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {CONTENT_TYPE_LABELS[item]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
         />
+
+        <Pagination
+          className="shrink-0"
+          total={initialTotal}
+          page={page}
+          pageSize={size}
+          onPageChange={(nextPage) => updateParams({ page: nextPage })}
+          onPageSizeChange={(nextSize) => updateParams({ size: nextSize, page: 1 })}
+        />
+
+        <div className="min-h-0 flex-1">
+          <ContentsTable
+            records={initialRecords}
+            loading={isPending}
+            onView={setViewing}
+            onEdit={openEdit}
+            onDelete={(content) => {
+              handleDelete(content).catch(() => undefined);
+            }}
+          />
+        </div>
       </div>
 
       <ContentFormDialog

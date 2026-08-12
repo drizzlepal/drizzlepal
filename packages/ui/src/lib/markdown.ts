@@ -3,6 +3,7 @@ type TokenType =
   | "paragraph"
   | "codeBlock"
   | "list"
+  | "taskList"
   | "listItem"
   | "blockquote"
   | "hr"
@@ -16,6 +17,8 @@ interface Token {
   level?: number;
   language?: string;
   items?: string[];
+  ordered?: boolean;
+  tasks?: { checked: boolean; text: string }[];
   align?: ("left" | "center" | "right")[];
   src?: string;
   alt?: string;
@@ -107,12 +110,31 @@ function parseBlock(code: string): Token[] {
     }
 
     if (line.match(/^[-*+]\s/)) {
-      const items: string[] = [];
+      const taskItems: { checked: boolean; text: string }[] = [];
+      const plainItems: string[] = [];
+      let isTaskList = true;
+
       while (i < lines.length && (lines[i] ?? '').match(/^[-*+]\s/)) {
-        items.push((lines[i] ?? '').replace(/^[-*+]\s/, ""));
+        const raw = (lines[i] ?? '').replace(/^[-*+]\s/, "");
+        const taskMatch = raw.match(/^\[([ xX])\]\s+(.*)/);
+        if (taskMatch) {
+          taskItems.push({
+            checked: (taskMatch[1] ?? " ").toLowerCase() === "x",
+            text: taskMatch[2] ?? "",
+          });
+          plainItems.push(raw);
+        } else {
+          isTaskList = false;
+          plainItems.push(raw);
+        }
         i++;
       }
-      tokens.push({ type: "list", content: "", items });
+
+      if (isTaskList && taskItems.length > 0) {
+        tokens.push({ type: "taskList", content: "", tasks: taskItems });
+      } else {
+        tokens.push({ type: "list", content: "", items: plainItems, ordered: false });
+      }
       continue;
     }
 
@@ -122,7 +144,7 @@ function parseBlock(code: string): Token[] {
         items.push((lines[i] ?? '').replace(/^\d+\.\s/, ""));
         i++;
       }
-      tokens.push({ type: "list", content: "", items });
+      tokens.push({ type: "list", content: "", items, ordered: true });
       continue;
     }
 
@@ -192,9 +214,19 @@ function renderToken(token: Token): string {
       return `<pre><code class="language-${token.language || ""}">${escapeHtml(token.content)}</code></pre>`;
 
     case "list": {
-      const tag = token.items?.[0]?.match(/^\d+\.\s/) ? "ol" : "ul";
+      const tag = token.ordered ? "ol" : "ul";
       const listItems = token.items?.map((item) => `<li>${parseInline(item)}</li>`).join("");
       return `<${tag}>${listItems}</${tag}>`;
+    }
+
+    case "taskList": {
+      const taskItems = token.tasks
+        ?.map(
+          (task) =>
+            `<li class="task-list-item"><input type="checkbox" disabled${task.checked ? " checked" : ""} /><span>${parseInline(task.text)}</span></li>`,
+        )
+        .join("");
+      return `<ul class="task-list">${taskItems}</ul>`;
     }
 
     case "blockquote": {

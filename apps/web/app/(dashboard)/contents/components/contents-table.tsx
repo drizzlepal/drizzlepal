@@ -12,7 +12,7 @@ import {
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@/components/data-table-state";
 import type { Content } from "@/lib/models";
-import { StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
+import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
 import { formatDateTime, parseDateTime } from "./date-utils";
 
 interface ContentsTableProps {
@@ -36,21 +36,22 @@ export function ContentsTable({
       className={records.length === 0 ? "h-full" : undefined}
     >
       <TableHeader>
-        <TableRow>
-          <TableHead>标题</TableHead>
-          <TableHead>类型</TableHead>
-          <TableHead>状态</TableHead>
-          <TableHead>可见性</TableHead>
-          <TableHead>标签</TableHead>
-          <TableHead>更新时间</TableHead>
-          <TableHead className="text-right">操作</TableHead>
+          <TableRow>
+            <TableHead>标题</TableHead>
+            <TableHead>类型</TableHead>
+            <TableHead>正文格式</TableHead>
+            <TableHead>状态</TableHead>
+            <TableHead>可见性</TableHead>
+            <TableHead>标签</TableHead>
+            <TableHead>更新时间</TableHead>
+            <TableHead className="text-right">操作</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <DataTableState
           loading={loading}
           isEmpty={records.length === 0}
-          colSpan={7}
+          colSpan={8}
           emptyTitle="暂无内容"
           emptyDescription="当前筛选下没有可展示的内容，试试调整条件或新建。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
@@ -69,6 +70,16 @@ export function ContentsTable({
               </TableCell>
               <TableCell>
                 <TypeBadge type={content.type} />
+              </TableCell>
+              <TableCell>
+                <div className="flex flex-col gap-1">
+                  <BodyFormatBadge bodyFormat={content.bodyFormat || "PLAIN_TEXT"} />
+                  {content.attachments && content.attachments.length > 0 ? (
+                    <span className="text-[0.6875rem] text-muted-foreground">
+                      {content.attachments.length} 个附件
+                    </span>
+                  ) : null}
+                </div>
               </TableCell>
               <TableCell>
                 <StatusBadge status={content.status} />

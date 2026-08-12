@@ -1,9 +1,7 @@
-import { fetchContentPage } from "@/lib/content-api";
-import { fetchTagCategoryTree, fetchTags } from "@/lib/tag-api";
-import type { TagCategoryTreeNode } from "@/lib/models";
+import { fetchContentPage, fetchContentTagTree } from "@/lib/content-api";
+import type { ContentTagTreeNode, ContentType } from "@/lib/models";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { ContentsClient } from "./components/contents-client";
-import type { ContentType } from "@/lib/models";
 
 export const dynamic = "force-dynamic";
 
@@ -31,57 +29,51 @@ function asContentType(value: string | undefined): ContentType | undefined {
     : undefined;
 }
 
-function buildTagTree(
-  categories: TagCategoryTreeNode[],
-  tags: { id: string; name: string; categoryId: string; color?: string | null }[],
+function asTagIds(value: string | string[] | undefined): string[] {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function flattenTagTree(
+  nodes: ContentTagTreeNode[],
+  parentId?: string,
 ): TreeNodeData[] {
-  const nodes: TreeNodeData[] = [];
-  const pushCategories = (
-    items: TagCategoryTreeNode[],
-    parentId?: string,
-  ) => {
-    for (const category of items) {
-      nodes.push({
-        id: `cat:${category.id}`,
-        name: category.name,
-        parentId: parentId ? `cat:${parentId}` : undefined,
-      });
-      if (category.children.length > 0) {
-        pushCategories(category.children, category.id);
-      }
-    }
-  };
-  pushCategories(categories);
-  for (const tag of tags) {
-    nodes.push({
-      id: `tag:${tag.id}`,
-      name: tag.name,
-      parentId: `cat:${tag.categoryId}`,
-      color: tag.color ?? "",
+  const result: TreeNodeData[] = [];
+  for (const node of nodes) {
+    result.push({
+      id: `cat:${node.id}`,
+      name: node.name,
+      parentId: parentId ? `cat:${parentId}` : undefined,
     });
+    result.push(...flattenTagTree(node.children, node.id));
+    for (const tag of node.tags) {
+      result.push({
+        id: `tag:${tag.id}`,
+        name: tag.name,
+        parentId: `cat:${node.id}`,
+        color: tag.color ?? "",
+      });
+    }
   }
-  return nodes;
+  return result;
 }
 
 export default async function ContentsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const keyword = asString(params.keyword) ?? undefined;
   const type = asContentType(asString(params.type));
+  const tagIds = asTagIds(params.tagIds);
   const page = Math.max(1, Number(asString(params.page)) || 1);
   const size = Math.max(1, Number(asString(params.size)) || DEFAULT_SIZE);
 
-  const result = await fetchContentPage({
-    page,
-    size,
-    keyword,
-    type,
-  });
-
-  const tagsResult = await fetchTags({ page: 1, size: 500 });
-  const tagTree = buildTagTree(
-    await fetchTagCategoryTree(),
-    tagsResult.records,
-  );
+  const [result, contentTagTree] = await Promise.all([
+    fetchContentPage({ page, size, keyword, type, tagIds: tagIds.length ? tagIds : undefined }),
+    fetchContentTagTree(),
+  ]);
 
   return (
     <ContentsClient
@@ -91,7 +83,9 @@ export default async function ContentsPage({ searchParams }: PageProps) {
       initialSize={result.size}
       initialKeyword={keyword ?? ""}
       initialType={type ?? null}
-      tagTree={tagTree}
+      initialTagIds={tagIds}
+      contentTagTree={contentTagTree}
+      tagTree={flattenTagTree(contentTagTree)}
     />
   );
 }

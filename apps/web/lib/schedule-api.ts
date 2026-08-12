@@ -10,6 +10,7 @@ import type {
   SchedulePageResponse,
   SchedulePayload,
   ScheduleQuery,
+  ScheduleTagTreeNode,
 } from "./models";
 import { serverFetch, toQueryString } from "./server/fetch";
 
@@ -18,6 +19,7 @@ export type {
   SchedulePageResponse,
   SchedulePayload,
   ScheduleQuery,
+  ScheduleTagTreeNode,
 };
 
 // ============ Admin 日程管理 ============
@@ -33,8 +35,13 @@ export async function fetchSchedulePage(
       ...(query?.ownerId ? { ownerId: query.ownerId } : {}),
       ...(query?.startTime ? { startTime: query.startTime } : {}),
       ...(query?.endTime ? { endTime: query.endTime } : {}),
+      ...(query?.tagIds?.length ? { tagIds: query.tagIds.join(",") } : {}),
     })}`,
   );
+}
+
+export async function fetchScheduleTagTree(): Promise<ScheduleTagTreeNode[]> {
+  return serverFetch<ScheduleTagTreeNode[]>(`/schedules/tags/tree`);
 }
 
 export async function fetchScheduleById(id: string): Promise<Schedule> {
