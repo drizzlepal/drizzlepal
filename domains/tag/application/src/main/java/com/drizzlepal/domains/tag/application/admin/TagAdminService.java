@@ -10,16 +10,16 @@ import java.util.List;
 
 public interface TagAdminService {
 
-    TagResult create(CreateTagCommand command);
+    TagResult create(CreateTagCommand command, String operatorId);
 
-    TagResult update(UpdateTagCommand command);
+    TagResult update(UpdateTagCommand command, String operatorId);
 
-    TagResult findById(String id);
+    TagResult findById(String id, String operatorId);
 
-    List<TagResult> findByIds(List<String> ids);
+    List<TagResult> findByIds(List<String> ids, String operatorId);
 
-    PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId);
+    PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

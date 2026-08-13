@@ -3,44 +3,69 @@ package com.drizzlepal.domains.tag.application.admin;
 import java.util.List;
 import java.util.UUID;
 
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
+import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
-import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 
 public class TagAdminServiceImpl implements TagAdminService {
 
+    private static final String RESOURCE_CREATE = "api.admin.tags.create";
+
+    private static final String RESOURCE_UPDATE = "api.admin.tags.update";
+
+    private static final String RESOURCE_DELETE = "api.admin.tags.delete";
+
+    private static final String RESOURCE_DETAIL = "api.admin.tags.detail";
+
+    private static final String RESOURCE_PAGE = "api.admin.tags.page";
+
+    private static final String RESOURCE_ALL = "api.admin.tags.all";
+
     private final TagRepository tagRepository;
+
     private final TagCategoryRepository tagCategoryRepository;
+
     private final TagQuery tagQuery;
+
     private final DomainLogger domainLogger;
 
+    private final TagAuthorizationPort tagAuthorizationPort;
+
     public TagAdminServiceImpl(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
-            TagQuery tagQuery, DomainLogger domainLogger) {
+            TagQuery tagQuery, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
         this.tagRepository = tagRepository;
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagQuery = tagQuery;
         this.domainLogger = domainLogger;
+        this.tagAuthorizationPort = tagAuthorizationPort;
     }
 
     @Override
-    public TagResult create(CreateTagCommand command) {
+    public TagResult create(CreateTagCommand command, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         TagCategoryId categoryId = new TagCategoryId(command.getCategoryId());
-        ensureCategoryExists(categoryId);
+        TagCategory category = ensureCategoryExists(categoryId);
+        tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
+                RESOURCE_CREATE);
         ensureNameUnique(null, command.getName(), categoryId);
         Tag tag = new Tag(new TagId(UUID.randomUUID().toString()), command.getName(), categoryId, command.getColor(),
                 command.getDescription());
+        tag.setCreatedBy(operatorId);
         tag = tagRepository.save(tag);
         domainLogger.operation("创建标签 tagId={} name={} categoryId={}", tag.getId().getValue(), tag.getName(),
                 categoryId.getValue());
@@ -48,11 +73,14 @@ public class TagAdminServiceImpl implements TagAdminService {
     }
 
     @Override
-    public TagResult update(UpdateTagCommand command) {
+    public TagResult update(UpdateTagCommand command, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagId tagId = new TagId(command.getId());
         TagCategoryId categoryId = new TagCategoryId(command.getCategoryId());
         ensureCategoryExists(categoryId);
         Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(command.getId()));
+        tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), tag.getCategoryId().getValue(),
+                tag.getCreatedBy(), RESOURCE_UPDATE);
         ensureNameUnique(tagId, command.getName(), categoryId);
         tag.setName(command.getName());
         tag.setCategoryId(categoryId);
@@ -65,29 +93,44 @@ public class TagAdminServiceImpl implements TagAdminService {
     }
 
     @Override
-    public TagResult findById(String id) {
-        return toResult(tagQuery.findById(new TagId(id)));
+    public TagResult findById(String id, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
+        Tag tag = tagQuery.findById(new TagId(id));
+        tagAuthorizationPort.ensureTagInScope(operatorId, tag.getId().getValue(), tag.getCategoryId().getValue(),
+                tag.getCreatedBy(), RESOURCE_DETAIL);
+        return toResult(tag);
     }
 
     @Override
-    public List<TagResult> findByIds(List<String> ids) {
+    public List<TagResult> findByIds(List<String> ids, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_ALL);
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream().map(this::toResult).toList();
+        TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_ALL);
+        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream().filter(
+                tag -> scope.allowsTag(tag.getId().getValue(), tag.getCategoryId().getValue(), tag.getCreatedBy()))
+                .map(this::toResult).toList();
     }
 
     @Override
-    public PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId) {
+    public PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
+        TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
         TagCategoryId tagCategoryId = categoryId == null || categoryId.isBlank() ? null : new TagCategoryId(categoryId);
-        PageResult<Tag> tagPage = tagQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId);
+        PageResult<Tag> tagPage = tagQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId,
+                scope);
         return new PageResult<>(tagPage.getRecords().stream().map(this::toResult).toList(), tagPage.getTotal(),
                 tagPage.getPage(), tagPage.getSize());
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         TagId tagId = new TagId(id);
+        Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(id));
+        tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), tag.getCategoryId().getValue(),
+                tag.getCreatedBy(), RESOURCE_DELETE);
         tagRepository.deleteById(tagId);
         domainLogger.operation("删除标签 tagId={}", tagId.getValue());
     }
@@ -98,8 +141,8 @@ public class TagAdminServiceImpl implements TagAdminService {
         }
     }
 
-    private void ensureCategoryExists(TagCategoryId categoryId) {
-        tagCategoryRepository.findById(categoryId)
+    private TagCategory ensureCategoryExists(TagCategoryId categoryId) {
+        return tagCategoryRepository.findById(categoryId)
                 .orElseThrow(() -> new TagCategoryNotFoundException(categoryId.getValue()));
     }
 

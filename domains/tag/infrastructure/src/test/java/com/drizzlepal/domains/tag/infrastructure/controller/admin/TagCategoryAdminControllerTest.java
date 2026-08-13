@@ -2,6 +2,7 @@ package com.drizzlepal.domains.tag.infrastructure.controller.admin;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
@@ -43,9 +45,13 @@ class TagCategoryAdminControllerTest {
     @MockitoBean
     private TagAdminService tagAdminService;
 
+    @MockitoBean
+    private TokenContextProvider tokenContextProvider;
+
     @Test
     void create_shouldReturn200() throws Exception {
-        when(tagCategoryAdminService.create(any())).thenReturn(
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(tagCategoryAdminService.create(any(), any())).thenReturn(
                 new TagCategoryResult("c1", "Backend", null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Backend", "sort", 1));
 
@@ -58,9 +64,10 @@ class TagCategoryAdminControllerTest {
 
     @Test
     void findTree_shouldReturnTree() throws Exception {
-        when(tagCategoryAdminService.findTree()).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null, 1,
-                "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(new TagCategoryTreeNode("c2", "Java", "c1", 2,
-                        "child", "admin", "admin", CREATED_AT, UPDATED_AT, List.of())))));
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
+                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(new TagCategoryTreeNode("c2", "Java", "c1",
+                        2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, List.of())))));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/tag-categories/tree")).andExpect(status().isOk())

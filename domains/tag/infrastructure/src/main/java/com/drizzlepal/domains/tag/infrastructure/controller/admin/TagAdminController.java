@@ -12,10 +12,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCreateRequest;
@@ -34,8 +36,11 @@ public class TagAdminController {
 
     private final TagAdminService tagAdminService;
 
-    public TagAdminController(TagAdminService tagAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public TagAdminController(TagAdminService tagAdminService, TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "创建标签")
@@ -44,7 +49,7 @@ public class TagAdminController {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} categoryId={}", request.getName(),
                 request.getCategoryId());
         return ResponseEntity.ok(toResponse(tagAdminService.create(new CreateTagCommand(request.getName(),
-                request.getCategoryId(), request.getColor(), request.getDescription()))));
+                request.getCategoryId(), request.getColor(), request.getDescription()), currentUserId())));
     }
 
     @Operation(summary = "更新标签")
@@ -52,14 +57,14 @@ public class TagAdminController {
     public ResponseEntity<TagResponse> update(@PathVariable String id, @Valid @RequestBody TagUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tags/{id} update id={}", id);
         return ResponseEntity.ok(toResponse(tagAdminService.update(new UpdateTagCommand(id, request.getName(),
-                request.getCategoryId(), request.getColor(), request.getDescription()))));
+                request.getCategoryId(), request.getColor(), request.getDescription()), currentUserId())));
     }
 
     @Operation(summary = "查询标签详情")
     @GetMapping("/{id}")
     public ResponseEntity<TagResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tags/{id} findById id={}", id);
-        return ResponseEntity.ok(toResponse(tagAdminService.findById(id)));
+        return ResponseEntity.ok(toResponse(tagAdminService.findById(id, currentUserId())));
     }
 
     @Operation(summary = "分页查询标签")
@@ -69,7 +74,8 @@ public class TagAdminController {
             @RequestParam(required = false) String categoryId) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tags page page={} size={} keyword={} categoryId={}", page, size,
                 keyword, categoryId);
-        PageResult<TagResult> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId);
+        PageResult<TagResult> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId,
+                currentUserId());
         return ResponseEntity.ok(new TagPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -78,8 +84,12 @@ public class TagAdminController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/tags/{id} delete id={}", id);
-        tagAdminService.delete(id);
+        tagAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private TagResponse toResponse(TagResult result) {

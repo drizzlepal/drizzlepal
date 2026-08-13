@@ -31,6 +31,12 @@
             <artifactId>infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 授权查询：走 Dubbo 调 auth 的 AuthorizationService 门面 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>

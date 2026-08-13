@@ -15,12 +15,32 @@ public class ContextPropagationDubboProviderFilter implements Filter {
 
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
-        String traceId = normalizeTraceId(invocation.getAttachment(TraceId.HTTP_HEADER));
-        return TraceId.withTraceId(traceId, () -> invoker.invoke(invocation));
+        String traceId = normalizeTraceId(DubboAttachmentContext.getInvocationTraceId(invocation));
+        String authorization = DubboAttachmentContext.getInvocationAuthorization(invocation);
+        return TraceId.withTraceId(traceId, () -> {
+            bindAuthorization(authorization);
+            try {
+                return invoker.invoke(invocation);
+            } finally {
+                clearAuthorization();
+            }
+        });
     }
 
     private String normalizeTraceId(String traceId) {
         return traceId == null || traceId.trim().isEmpty() ? TraceId.generate() : traceId;
+    }
+
+    private void bindAuthorization(String authorization) {
+        if (authorization == null || authorization.isBlank()) {
+            return;
+        }
+        DubboAttachmentContext.setServiceAuthorization(authorization);
+        DubboAttachmentContext.setServerAuthorization(authorization);
+    }
+
+    private void clearAuthorization() {
+        DubboAttachmentContext.clearProviderContext();
     }
 
 }

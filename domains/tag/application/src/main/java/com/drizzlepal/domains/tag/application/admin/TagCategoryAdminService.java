@@ -12,18 +12,18 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface TagCategoryAdminService {
 
-    TagCategoryResult create(CreateTagCategoryCommand command);
+    TagCategoryResult create(CreateTagCategoryCommand command, String operatorId);
 
-    TagCategoryResult update(UpdateTagCategoryCommand command);
+    TagCategoryResult update(UpdateTagCategoryCommand command, String operatorId);
 
-    TagCategoryResult findById(String id);
+    TagCategoryResult findById(String id, String operatorId);
 
-    List<TagCategoryTreeNode> findTree();
+    List<TagCategoryTreeNode> findTree(String operatorId);
 
-    List<TagCategoryTagTreeNode> findTagTree();
+    List<TagCategoryTagTreeNode> findTagTree(String operatorId);
 
-    PageResult<TagCategoryResult> page(Pageable pageable, String keyword);
+    PageResult<TagCategoryResult> page(Pageable pageable, String keyword, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

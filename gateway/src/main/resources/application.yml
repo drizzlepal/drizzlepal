@@ -18,7 +18,7 @@ spring:
             - id: auth
               uri: lb://drizzlepal-domains-auth
               predicates:
-                - Path=/api/auth/**,/api/admin/users/**,/api/admin/roles/**,/api/admin/permissions/**,/api/admin/organizations/**,/api/admin/resources/**
+                - Path=/api/auth/**,/api/admin/users/**,/api/admin/roles/**,/api/admin/permissions/**,/api/admin/organizations/**,/api/admin/resources/**,/api/admin/data-permission-policies/**
             # auth 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/auth 前缀下，直通
             - id: auth-docs
               uri: lb://drizzlepal-domains-auth

@@ -3,6 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.api;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +13,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
+import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.authorization.DataAccessScope;
+import com.drizzlepal.domains.auth.application.authorization.ResourceAccessResult;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
@@ -24,11 +30,14 @@ class AuthApiServiceFacadeTest {
     @Mock
     private AuthApplicationService authApplicationService;
 
+    @Mock
+    private AuthorizationService authorizationService;
+
     private AuthApiServiceFacade facade;
 
     @BeforeEach
     void setUp() {
-        facade = new AuthApiServiceFacade(authApplicationService);
+        facade = new AuthApiServiceFacade(authApplicationService, authorizationService);
     }
 
     @Test
@@ -60,6 +69,42 @@ class AuthApiServiceFacadeTest {
         assertEquals(Set.of("res-1"), result.getResourceIds());
 
         verify(authApplicationService).getAuthenticationInfo(argThat(cmd -> cmd.getAccessToken().equals(accessToken)));
+    }
+
+    @Test
+    void resolveResourceAccess_shouldDelegateAndMapGrantedWithScope() {
+        DataAccessScope scope = new DataAccessScope(true, Set.of("c1"), Set.of(), Set.of(), Set.of());
+        when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
+                .thenReturn(new ResourceAccessResult(true, scope));
+
+        ApiResourceAccessResult result = facade
+                .resolveResourceAccess(new ApiResolveResourceAccessCommand("user-1", "api.admin.tags.page"));
+
+        TestIo.input("userId", "user-1");
+        TestIo.input("resourceId", "api.admin.tags.page");
+        TestIo.output("granted", result.isGranted());
+        TestIo.output("selfOnly", result.isSelfOnly());
+        TestIo.output("categoryWhitelist", result.getCategoryWhitelist());
+        assertTrue(result.isGranted());
+        assertTrue(result.isScopeConfigured());
+        assertTrue(result.isSelfOnly());
+        assertEquals(List.of("c1"), result.getCategoryWhitelist());
+    }
+
+    @Test
+    void resolveResourceAccess_shouldMapNotGrantedWithoutScope() {
+        when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
+                .thenReturn(new ResourceAccessResult(false, null));
+
+        ApiResourceAccessResult result = facade
+                .resolveResourceAccess(new ApiResolveResourceAccessCommand("user-1", "api.admin.tags.page"));
+
+        TestIo.input("userId", "user-1");
+        TestIo.input("resourceId", "api.admin.tags.page");
+        TestIo.output("granted", result.isGranted());
+        assertFalse(result.isGranted());
+        assertFalse(result.isScopeConfigured());
+        assertTrue(result.getCategoryWhitelist().isEmpty());
     }
 
 }

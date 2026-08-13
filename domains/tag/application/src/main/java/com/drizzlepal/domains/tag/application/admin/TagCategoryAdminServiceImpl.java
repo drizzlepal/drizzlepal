@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.common.domain.structure.TreeBuilder;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
@@ -13,8 +16,8 @@ import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTagTreeNode;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
+import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
@@ -22,37 +25,63 @@ import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
 public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
 
+    private static final String RESOURCE_CREATE = "api.admin.tag-categories.create";
+
+    private static final String RESOURCE_UPDATE = "api.admin.tag-categories.update";
+
+    private static final String RESOURCE_DELETE = "api.admin.tag-categories.delete";
+
+    private static final String RESOURCE_DETAIL = "api.admin.tag-categories.detail";
+
+    private static final String RESOURCE_PAGE = "api.admin.tag-categories.page";
+
+    private static final String RESOURCE_TREE = "api.admin.tag-categories.tree";
+
     private final TagCategoryRepository tagCategoryRepository;
+
     private final TagRepository tagRepository;
+
     private final TagCategoryDomainService tagCategoryDomainService;
+
     private final TagCategoryQuery tagCategoryQuery;
+
     private final DomainLogger domainLogger;
+
+    private final TagAuthorizationPort tagAuthorizationPort;
 
     public TagCategoryAdminServiceImpl(TagCategoryRepository tagCategoryRepository, TagRepository tagRepository,
             TagCategoryDomainService tagCategoryDomainService, TagCategoryQuery tagCategoryQuery,
-            DomainLogger domainLogger) {
+            DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagRepository = tagRepository;
         this.tagCategoryDomainService = tagCategoryDomainService;
         this.tagCategoryQuery = tagCategoryQuery;
         this.domainLogger = domainLogger;
+        this.tagAuthorizationPort = tagAuthorizationPort;
     }
 
     @Override
-    public TagCategoryResult create(CreateTagCategoryCommand command) {
+    public TagCategoryResult create(CreateTagCategoryCommand command, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         ensureNameUnique(null, command.getName());
         TagCategoryId id = new TagCategoryId(UUID.randomUUID().toString());
         TagCategoryId parentId = toTagCategoryId(blankToNull(command.getParentId()));
         tagCategoryDomainService.validateParent(id, parentId);
+        if (parentId != null) {
+            TagCategory parent = tagCategoryRepository.findById(parentId)
+                    .orElseThrow(() -> new TagCategoryNotFoundException(parentId.getValue()));
+            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, parentId.getValue(), parent.getCreatedBy(),
+                    RESOURCE_CREATE);
+        }
         TagCategory category = new TagCategory(id, command.getName(), parentId, command.getSort(),
                 command.getDescription());
+        category.setCreatedBy(operatorId);
         category = tagCategoryRepository.save(category);
         domainLogger.operation("创建标签类别 categoryId={} name={} parentId={}", category.getId().getValue(),
                 category.getName(), parentId == null ? null : parentId.getValue());
@@ -60,11 +89,20 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
     }
 
     @Override
-    public TagCategoryResult update(UpdateTagCategoryCommand command) {
+    public TagCategoryResult update(UpdateTagCategoryCommand command, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagCategoryId id = new TagCategoryId(command.getId());
         TagCategoryId parentId = toTagCategoryId(blankToNull(command.getParentId()));
         TagCategory category = tagCategoryRepository.findById(id)
                 .orElseThrow(() -> new TagCategoryNotFoundException(command.getId()));
+        tagAuthorizationPort.ensureTagCategoryInScope(operatorId, id.getValue(), category.getCreatedBy(),
+                RESOURCE_UPDATE);
+        if (parentId != null) {
+            TagCategory parent = tagCategoryRepository.findById(parentId)
+                    .orElseThrow(() -> new TagCategoryNotFoundException(parentId.getValue()));
+            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, parentId.getValue(), parent.getCreatedBy(),
+                    RESOURCE_UPDATE);
+        }
         ensureNameUnique(id, command.getName());
         tagCategoryDomainService.validateParent(id, parentId);
         category.setName(command.getName());
@@ -78,24 +116,38 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
     }
 
     @Override
-    public TagCategoryResult findById(String id) {
-        return toResult(tagCategoryQuery.findById(new TagCategoryId(id)));
+    public TagCategoryResult findById(String id, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
+        TagCategory category = tagCategoryQuery.findById(new TagCategoryId(id));
+        tagAuthorizationPort.ensureTagCategoryInScope(operatorId, category.getId().getValue(), category.getCreatedBy(),
+                RESOURCE_DETAIL);
+        return toResult(category);
     }
 
     @Override
-    public List<TagCategoryTreeNode> findTree() {
-        List<TagCategory> all = sort(tagCategoryRepository.findAll());
+    public List<TagCategoryTreeNode> findTree(String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_TREE);
+        TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
+        List<TagCategory> all = sort(tagCategoryRepository.findAll()).stream()
+                .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
+                .toList();
         return buildTree(all, null);
     }
 
     @Override
-    public List<TagCategoryTagTreeNode> findTagTree() {
-        Map<String, List<TagResult>> tagsByCategory = tagRepository.findAll().stream()
-                .sorted(Comparator.comparing(Tag::getName))
+    public List<TagCategoryTagTreeNode> findTagTree(String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_TREE);
+        TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
+        List<Tag> allTags = tagRepository.findAll().stream().filter(
+                tag -> scope.allowsTag(tag.getId().getValue(), tag.getCategoryId().getValue(), tag.getCreatedBy()))
+                .toList();
+        Map<String, List<TagResult>> tagsByCategory = allTags.stream().sorted(Comparator.comparing(Tag::getName))
                 .collect(Collectors.groupingBy(tag -> tag.getCategoryId().getValue(),
                         Collectors.mapping(this::toTagResult, Collectors.toList())));
-        return TreeBuilder.build(sort(tagCategoryRepository.findAll()), null, TagCategory::getParentId,
-                TagCategory::getId,
+        List<TagCategory> categories = sort(tagCategoryRepository.findAll()).stream()
+                .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
+                .toList();
+        return TreeBuilder.build(categories, null, TagCategory::getParentId, TagCategory::getId,
                 (category, children) -> new TagCategoryTagTreeNode(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
                         category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
@@ -104,18 +156,25 @@ public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
     }
 
     @Override
-    public PageResult<TagCategoryResult> page(Pageable pageable, String keyword) {
+    public PageResult<TagCategoryResult> page(Pageable pageable, String keyword, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
+        TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
         PageResult<TagCategory> categoryPage = tagCategoryQuery.findPage(pageable.getPage(), pageable.getSize(),
-                keyword);
+                keyword, scope);
         return new PageResult<>(categoryPage.getRecords().stream().map(this::toResult).toList(),
                 categoryPage.getTotal(), categoryPage.getPage(), categoryPage.getSize());
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id, String operatorId) {
+        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         TagCategoryId categoryId = new TagCategoryId(id);
+        TagCategory category = tagCategoryRepository.findById(categoryId)
+                .orElseThrow(() -> new TagCategoryNotFoundException(id));
+        tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
+                RESOURCE_DELETE);
         boolean hasChildren = tagCategoryRepository.findAll().stream()
-                .anyMatch(category -> categoryId.equals(category.getParentId()));
+                .anyMatch(child -> categoryId.equals(child.getParentId()));
         if (hasChildren) {
             throw new TagCategoryDeleteNotAllowedException("标签类别存在子节点，不能删除");
         }

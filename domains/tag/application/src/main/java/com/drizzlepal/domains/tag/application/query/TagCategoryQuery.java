@@ -1,12 +1,13 @@
 package com.drizzlepal.domains.tag.application.query;
 
 import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 
 public interface TagCategoryQuery {
 
-    PageResult<TagCategory> findPage(int page, int size, String keyword);
+    PageResult<TagCategory> findPage(int page, int size, String keyword, TagDataScopeResult scope);
 
     TagCategory findById(TagCategoryId id);
 

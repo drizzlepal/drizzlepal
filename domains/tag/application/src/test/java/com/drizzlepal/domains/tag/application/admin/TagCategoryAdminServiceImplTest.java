@@ -3,6 +3,7 @@ package com.drizzlepal.domains.tag.application.admin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,9 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
+import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
+import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
@@ -25,35 +29,44 @@ import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class TagCategoryAdminServiceImplTest {
 
+    private static final String OPERATOR_ID = "user-1";
+
     private InMemoryTagCategoryRepository tagCategoryRepository;
     private InMemoryTagRepository tagRepository;
+    private TagAuthorizationPort tagAuthorizationPort;
     private TagCategoryAdminService service;
 
     @BeforeEach
     void setUp() {
         tagCategoryRepository = new InMemoryTagCategoryRepository();
         tagRepository = new InMemoryTagRepository();
+        tagAuthorizationPort = mock(TagAuthorizationPort.class);
+        when(tagAuthorizationPort.resolveDataScope(any(), any())).thenReturn(TagDataScopeResult.all(OPERATOR_ID));
         service = new TagCategoryAdminServiceImpl(tagCategoryRepository, tagRepository,
                 new TagCategoryDomainService(tagCategoryRepository), new TagCategoryQuery() {
                     @Override
-                    public PageResult<TagCategory> findPage(int page, int size, String keyword) {
-                        return page(tagCategoryRepository.findAll(), page, size, keyword);
+                    public PageResult<TagCategory> findPage(int page, int size, String keyword,
+                            TagDataScopeResult scope) {
+                        return page(tagCategoryRepository.findAll(), page, size, keyword, scope);
                     }
 
                     @Override
                     public TagCategory findById(TagCategoryId id) {
                         return tagCategoryRepository.findById(id).orElse(null);
                     }
-                }, mock(DomainLogger.class));
+                }, mock(DomainLogger.class), tagAuthorizationPort);
     }
 
     @Test
     void create_shouldCreateCategory() {
-        var result = service.create(new CreateTagCategoryCommand("Backend", null, 1, "desc"));
+        var result = service.create(new CreateTagCategoryCommand("Backend", null, 1, "desc"), OPERATOR_ID);
 
         TestIo.input("name", "Backend");
         TestIo.output("categoryId", result.getId());
@@ -68,7 +81,7 @@ class TagCategoryAdminServiceImplTest {
         tagCategoryRepository.save(root);
         tagCategoryRepository.save(child);
 
-        var tree = service.findTree();
+        var tree = service.findTree(OPERATOR_ID);
 
         TestIo.output("rootCount", tree.size());
         TestIo.output("childCount", tree.get(0).getChildren().size());
@@ -81,7 +94,7 @@ class TagCategoryAdminServiceImplTest {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
         tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#fff000", "java desc"));
 
-        var tree = service.findTagTree();
+        var tree = service.findTagTree(OPERATOR_ID);
 
         TestIo.input("categoryId", "c1");
         TestIo.output("rootCount", tree.size());
@@ -99,14 +112,14 @@ class TagCategoryAdminServiceImplTest {
 
         TestIo.input("categoryId", "c1");
         TestIo.output("exception", TagCategoryDeleteNotAllowedException.class.getSimpleName());
-        assertThrows(TagCategoryDeleteNotAllowedException.class, () -> service.delete("c1"));
+        assertThrows(TagCategoryDeleteNotAllowedException.class, () -> service.delete("c1", OPERATOR_ID));
     }
 
     @Test
     void update_shouldModifyCategory() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Old", null, 1, null));
 
-        var result = service.update(new UpdateTagCategoryCommand("c1", "New", null, 2, "updated"));
+        var result = service.update(new UpdateTagCategoryCommand("c1", "New", null, 2, "updated"), OPERATOR_ID);
 
         TestIo.input("categoryId", "c1");
         TestIo.output("name", result.getName());
@@ -121,7 +134,7 @@ class TagCategoryAdminServiceImplTest {
         TestIo.input("name", "Backend");
         TestIo.output("exception", TagCategoryNameDuplicateException.class.getSimpleName());
         assertThrows(TagCategoryNameDuplicateException.class,
-                () -> service.create(new CreateTagCategoryCommand("Backend", null, 2, null)));
+                () -> service.create(new CreateTagCategoryCommand("Backend", null, 2, null), OPERATOR_ID));
     }
 
     @Test
@@ -133,14 +146,14 @@ class TagCategoryAdminServiceImplTest {
         TestIo.input("name", "Backend");
         TestIo.output("exception", TagCategoryNameDuplicateException.class.getSimpleName());
         assertThrows(TagCategoryNameDuplicateException.class,
-                () -> service.update(new UpdateTagCategoryCommand("c2", "Backend", null, 2, null)));
+                () -> service.update(new UpdateTagCategoryCommand("c2", "Backend", null, 2, null), OPERATOR_ID));
     }
 
     @Test
     void update_shouldAllowKeepingOwnName() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
 
-        var result = service.update(new UpdateTagCategoryCommand("c1", "Backend", null, 1, "unchanged"));
+        var result = service.update(new UpdateTagCategoryCommand("c1", "Backend", null, 1, "unchanged"), OPERATOR_ID);
 
         TestIo.input("categoryId", "c1");
         TestIo.input("name", "Backend");
@@ -153,7 +166,7 @@ class TagCategoryAdminServiceImplTest {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Frontend", null, 2, null));
 
-        var page = service.page(new Pageable(1, 10), "Back");
+        var page = service.page(new Pageable(1, 10), "Back", OPERATOR_ID);
 
         TestIo.input("keyword", "Back");
         TestIo.output("total", page.getTotal());
@@ -161,9 +174,85 @@ class TagCategoryAdminServiceImplTest {
         assertEquals("Backend", page.getRecords().get(0).getName());
     }
 
-    private PageResult<TagCategory> page(List<TagCategory> all, int page, int size, String keyword) {
+    @Test
+    void create_shouldRejectWhenResourceNotGranted() {
+        doThrow(new AccessDeniedException("无权访问资源: api.admin.tag-categories.create")).when(tagAuthorizationPort)
+                .ensureResourceGranted(OPERATOR_ID, "api.admin.tag-categories.create");
+
+        TestIo.input("resourceId", "api.admin.tag-categories.create");
+        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
+        assertThrows(AccessDeniedException.class,
+                () -> service.create(new CreateTagCategoryCommand("Backend", null, 1, null), OPERATOR_ID));
+    }
+
+    @Test
+    void findTree_shouldFilterByCreatedByWhenSelfScope() {
+        when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
+                .thenReturn(new TagDataScopeResult(OPERATOR_ID, true, Set.of(), Set.of(), Set.of(), Set.of()));
+        TagCategory mine = new TagCategory(new TagCategoryId("c1"), "Mine", null, 1, null);
+        TagCategory other = new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null);
+        mine.setCreatedBy(OPERATOR_ID);
+        other.setCreatedBy("user-2");
+        tagCategoryRepository.save(mine);
+        tagCategoryRepository.save(other);
+
+        var tree = service.findTree(OPERATOR_ID);
+
+        TestIo.input("operatorId", OPERATOR_ID);
+        TestIo.output("rootCount", tree.size());
+        assertEquals(1, tree.size());
+        assertEquals("Mine", tree.get(0).getName());
+    }
+
+    @Test
+    void update_shouldRejectOtherUsersCategoryWhenSelfScope() {
+        TagCategory other = new TagCategory(new TagCategoryId("c1"), "Other", null, 1, null);
+        other.setCreatedBy("user-2");
+        tagCategoryRepository.save(other);
+        doThrow(new AccessDeniedException("仅允许操作授权范围内的标签类别数据")).when(tagAuthorizationPort)
+                .ensureTagCategoryInScope(OPERATOR_ID, "c1", "user-2", "api.admin.tag-categories.update");
+
+        TestIo.input("categoryId", "c1");
+        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
+        assertThrows(AccessDeniedException.class,
+                () -> service.update(new UpdateTagCategoryCommand("c1", "New", null, 2, null), OPERATOR_ID));
+    }
+
+    @Test
+    void findTree_shouldFilterByCategoryWhitelist() {
+        when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
+                .thenReturn(new TagDataScopeResult(OPERATOR_ID, false, Set.of("c1"), Set.of(), Set.of(), Set.of()));
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Mine", null, 1, null));
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null));
+
+        var tree = service.findTree(OPERATOR_ID);
+
+        TestIo.input("categoryWhitelist", "c1");
+        TestIo.output("rootCount", tree.size());
+        assertEquals(1, tree.size());
+        assertEquals("Mine", tree.get(0).getName());
+    }
+
+    @Test
+    void findTree_shouldExcludeCategoryBlacklist() {
+        when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
+                .thenReturn(new TagDataScopeResult(OPERATOR_ID, false, Set.of(), Set.of("c1"), Set.of(), Set.of()));
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Mine", null, 1, null));
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null));
+
+        var tree = service.findTree(OPERATOR_ID);
+
+        TestIo.input("categoryBlacklist", "c1");
+        TestIo.output("rootCount", tree.size());
+        assertEquals(1, tree.size());
+        assertEquals("Other", tree.get(0).getName());
+    }
+
+    private PageResult<TagCategory> page(List<TagCategory> all, int page, int size, String keyword,
+            TagDataScopeResult scope) {
         List<TagCategory> filtered = all.stream()
                 .filter(category -> keyword == null || keyword.isBlank() || category.getName().contains(keyword))
+                .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
                 .toList();
         return new PageResult<>(filtered, filtered.size(), page, size);
     }

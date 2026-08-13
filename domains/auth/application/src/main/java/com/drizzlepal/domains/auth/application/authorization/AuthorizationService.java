@@ -10,4 +10,6 @@ public interface AuthorizationService {
 
     void ensureUserScope(String operatorId, String targetUserId, String resourceId);
 
+    ResourceAccessResult resolveResourceAccess(String userId, String resourceId);
+
 }

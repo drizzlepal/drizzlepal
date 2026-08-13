@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 
@@ -47,6 +48,16 @@ class GlobalExceptionHandlerMvcTest {
             throw new IllegalStateException("db exploded");
         }
 
+        @GetMapping("/wrapped-access-denied")
+        public void wrappedAccessDenied() {
+            throw new RuntimeException(new IllegalStateException(new AccessDeniedException("当前用户不存在或访问令牌无效")));
+        }
+
+        @GetMapping("/unknown-error-type")
+        public void unknownErrorType() {
+            throw new AssertionError("secret error detail");
+        }
+
     }
 
     private static final class StubDomainException extends DomainException {
@@ -75,6 +86,25 @@ class GlobalExceptionHandlerMvcTest {
         TestIo.input("path", "/stub/unknown-error");
         TestIo.output("expect", "500 SYSTEM INTERNAL_ERROR");
         mockMvc.perform(get("/stub/unknown-error").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.type").value("SYSTEM")).andExpect(jsonPath("$.message").value("服务器内部错误"));
+    }
+
+    @Test
+    void serializesWrappedAccessDeniedAsForbidden() throws Exception {
+        TestIo.input("path", "/stub/wrapped-access-denied");
+        TestIo.output("expect", "403 AUTHORIZATION AccessDenied");
+        mockMvc.perform(get("/stub/wrapped-access-denied").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("AccessDenied"))
+                .andExpect(jsonPath("$.type").value("AUTHORIZATION"))
+                .andExpect(jsonPath("$.message").value("当前用户不存在或访问令牌无效"));
+    }
+
+    @Test
+    void serializesUnknownErrorTypeAsUnifiedInternalError() throws Exception {
+        TestIo.input("path", "/stub/unknown-error-type");
+        TestIo.output("expect", "500 SYSTEM INTERNAL_ERROR");
+        mockMvc.perform(get("/stub/unknown-error-type").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.type").value("SYSTEM")).andExpect(jsonPath("$.message").value("服务器内部错误"));
     }

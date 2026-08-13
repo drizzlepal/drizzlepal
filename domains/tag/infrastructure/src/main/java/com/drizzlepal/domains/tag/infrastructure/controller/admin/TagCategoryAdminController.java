@@ -14,11 +14,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryCreateRequest;
@@ -38,8 +40,12 @@ public class TagCategoryAdminController {
 
     private final TagCategoryAdminService tagCategoryAdminService;
 
-    public TagCategoryAdminController(TagCategoryAdminService tagCategoryAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public TagCategoryAdminController(TagCategoryAdminService tagCategoryAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.tagCategoryAdminService = tagCategoryAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "创建标签类别")
@@ -47,7 +53,7 @@ public class TagCategoryAdminController {
     public ResponseEntity<TagCategoryResponse> create(@Valid @RequestBody TagCategoryCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tag-categories create name={}", request.getName());
         TagCategoryResult result = tagCategoryAdminService.create(new CreateTagCategoryCommand(request.getName(),
-                request.getParentId(), request.getSort(), request.getDescription()));
+                request.getParentId(), request.getSort(), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -57,7 +63,7 @@ public class TagCategoryAdminController {
             @Valid @RequestBody TagCategoryUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tag-categories/{id} update id={}", id);
         TagCategoryResult result = tagCategoryAdminService.update(new UpdateTagCategoryCommand(id, request.getName(),
-                request.getParentId(), request.getSort(), request.getDescription()));
+                request.getParentId(), request.getSort(), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -65,14 +71,15 @@ public class TagCategoryAdminController {
     @GetMapping("/{id}")
     public ResponseEntity<TagCategoryResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/{id} findById id={}", id);
-        return ResponseEntity.ok(toResponse(tagCategoryAdminService.findById(id)));
+        return ResponseEntity.ok(toResponse(tagCategoryAdminService.findById(id, currentUserId())));
     }
 
     @Operation(summary = "查询标签类别树")
     @GetMapping("/tree")
     public ResponseEntity<List<TagCategoryTreeNodeResponse>> findTree() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/tree findTree");
-        return ResponseEntity.ok(tagCategoryAdminService.findTree().stream().map(this::toTreeResponse).toList());
+        return ResponseEntity
+                .ok(tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResponse).toList());
     }
 
     @Operation(summary = "分页查询标签类别")
@@ -81,7 +88,8 @@ public class TagCategoryAdminController {
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories page page={} size={} keyword={}", page, size,
                 keyword);
-        PageResult<TagCategoryResult> result = tagCategoryAdminService.page(new Pageable(page, size), keyword);
+        PageResult<TagCategoryResult> result = tagCategoryAdminService.page(new Pageable(page, size), keyword,
+                currentUserId());
         return ResponseEntity
                 .ok(new TagCategoryPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                         result.getTotal(), result.getPage(), result.getSize()));
@@ -91,8 +99,12 @@ public class TagCategoryAdminController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/tag-categories/{id} delete id={}", id);
-        tagCategoryAdminService.delete(id);
+        tagCategoryAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private TagCategoryResponse toResponse(TagCategoryResult result) {

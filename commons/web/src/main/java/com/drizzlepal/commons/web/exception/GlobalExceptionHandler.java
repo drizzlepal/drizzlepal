@@ -1,5 +1,6 @@
 package com.drizzlepal.commons.web.exception;
 
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import com.drizzlepal.commons.logging.LogUtils;
@@ -104,15 +105,44 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "REQUEST", "NOT_FOUND", "请求资源不存在: " + ex.getResourcePath());
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleException(Exception ex) {
+    @ExceptionHandler(Throwable.class)
+    public ResponseEntity<ErrorResponse> handleException(Throwable ex) {
+        Throwable cause = findKnownCause(ex);
+        if (cause instanceof AccessDeniedException accessDeniedException) {
+            return handleAccessDenied(accessDeniedException);
+        }
+        if (cause instanceof DomainException domainException) {
+            return handleDomainException(domainException);
+        }
+        if (cause instanceof ApplicationException applicationException) {
+            return handleApplicationException(applicationException);
+        }
+        if (cause instanceof InfrastructureException infrastructureException) {
+            return handleInfrastructureException(infrastructureException);
+        }
         LogUtils.error(ex, "未预期异常");
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "SYSTEM", "INTERNAL_ERROR", "服务器内部错误");
     }
 
+    private Throwable findKnownCause(Throwable exception) {
+        Throwable current = exception;
+        while (current != null) {
+            if (current instanceof AccessDeniedException || current instanceof DomainException
+                    || current instanceof ApplicationException || current instanceof InfrastructureException) {
+                return current;
+            }
+            current = current.getCause();
+        }
+        return null;
+    }
+
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String type, String code, String message) {
         ErrorResponse body = new ErrorResponse(code, type, message == null ? status.getReasonPhrase() : message);
-        return ResponseEntity.status(status).body(body);
+        if (Objects.nonNull(status)) {
+            return ResponseEntity.status(status).body(body);
+        } else {
+            return ResponseEntity.ok(body);
+        }
     }
 
 }

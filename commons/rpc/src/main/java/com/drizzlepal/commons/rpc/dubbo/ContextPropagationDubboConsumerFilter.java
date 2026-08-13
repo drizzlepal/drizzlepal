@@ -6,7 +6,6 @@ import org.apache.dubbo.rpc.Filter;
 import org.apache.dubbo.rpc.Invocation;
 import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.Result;
-import org.apache.dubbo.rpc.RpcContext;
 import org.apache.dubbo.rpc.RpcException;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -23,15 +22,14 @@ public class ContextPropagationDubboConsumerFilter implements Filter {
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         String traceId = TraceId.getOrCreate();
         String authorization = currentAuthorizationHeader();
-        RpcContext.getClientAttachment().setAttachment(TraceId.HTTP_HEADER, traceId);
+        DubboAttachmentContext.setClientTraceId(traceId);
         if (authorization != null) {
-            RpcContext.getClientAttachment().setAttachment(AuthorizationHeaderUtils.HTTP_HEADER, authorization);
+            DubboAttachmentContext.setClientAuthorization(authorization);
         }
         try {
             return invoker.invoke(invocation);
         } finally {
-            RpcContext.getClientAttachment().removeAttachment(TraceId.HTTP_HEADER);
-            RpcContext.getClientAttachment().removeAttachment(AuthorizationHeaderUtils.HTTP_HEADER);
+            DubboAttachmentContext.clearClientContext();
         }
     }
 
@@ -42,7 +40,7 @@ public class ContextPropagationDubboConsumerFilter implements Filter {
                 return request.getHeader(AuthorizationHeaderUtils.HTTP_HEADER);
             }
         }
-        return RpcContext.getServerAttachment().getAttachment(AuthorizationHeaderUtils.HTTP_HEADER);
+        return DubboAttachmentContext.getServerAuthorization();
     }
 
 }

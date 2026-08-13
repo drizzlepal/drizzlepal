@@ -21,6 +21,7 @@ import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
 import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
 import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
+import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
@@ -69,6 +70,11 @@ public class TestWebMvcApplication {
     @Bean
     public ResourceAdminService resourceAdminService() {
         return org.mockito.Mockito.mock(ResourceAdminService.class);
+    }
+
+    @Bean
+    public DataPermissionPolicyAdminService dataPermissionPolicyAdminService() {
+        return org.mockito.Mockito.mock(DataPermissionPolicyAdminService.class);
     }
 
     @Bean

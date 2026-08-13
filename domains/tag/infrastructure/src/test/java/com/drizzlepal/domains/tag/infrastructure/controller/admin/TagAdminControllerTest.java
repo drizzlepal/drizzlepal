@@ -2,6 +2,7 @@ package com.drizzlepal.domains.tag.infrastructure.controller.admin;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
@@ -43,9 +45,13 @@ class TagAdminControllerTest {
     @MockitoBean
     private TagCategoryAdminService tagCategoryAdminService;
 
+    @MockitoBean
+    private TokenContextProvider tokenContextProvider;
+
     @Test
     void create_shouldReturn200() throws Exception {
-        when(tagAdminService.create(any())).thenReturn(
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(tagAdminService.create(any(), any())).thenReturn(
                 new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "categoryId", "c1"));
 
@@ -59,7 +65,8 @@ class TagAdminControllerTest {
 
     @Test
     void page_shouldReturnPagedResult() throws Exception {
-        when(tagAdminService.page(any(), any(), any())).thenReturn(new PageResult<>(
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(tagAdminService.page(any(), any(), any(), any())).thenReturn(new PageResult<>(
                 List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT)),
                 1, 1, 20));
 

@@ -18,6 +18,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.application.exception.ApplicationException;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
@@ -207,6 +208,35 @@ class GlobalExceptionHandlerTest {
         assertEquals("INTERNAL_ERROR", response.getBody().code());
         assertEquals("SYSTEM", response.getBody().type());
         assertFalse(response.getBody().message().contains("secret db detail"));
+    }
+
+    @Test
+    void unwrapsWrappedAccessDeniedException() {
+        AccessDeniedException accessDeniedException = new AccessDeniedException("当前用户不存在或访问令牌无效");
+        ResponseEntity<ErrorResponse> response = handler
+                .handleException(new RuntimeException(new IllegalStateException(accessDeniedException)));
+        TestIo.input("exception", "RuntimeException(IllegalStateException(AccessDeniedException))");
+        TestIo.output("status", response.getStatusCode().value());
+        TestIo.output("code", response.getBody().code());
+        TestIo.output("type", response.getBody().type());
+        assertEquals(403, response.getStatusCode().value());
+        assertEquals("AUTHORIZATION", response.getBody().type());
+        assertEquals("AccessDenied", response.getBody().code());
+        assertEquals("当前用户不存在或访问令牌无效", response.getBody().message());
+    }
+
+    @Test
+    void mapsUnknownErrorToInternalErrorWithoutLeakingMessage() {
+        ResponseEntity<ErrorResponse> response = handler.handleException(new AssertionError("secret error detail"));
+        TestIo.input("exception", "AssertionError");
+        TestIo.output("status", response.getStatusCode().value());
+        TestIo.output("code", response.getBody().code());
+        TestIo.output("type", response.getBody().type());
+        TestIo.output("message", response.getBody().message());
+        assertEquals(500, response.getStatusCode().value());
+        assertEquals("INTERNAL_ERROR", response.getBody().code());
+        assertEquals("SYSTEM", response.getBody().type());
+        assertEquals("服务器内部错误", response.getBody().message());
     }
 
 }

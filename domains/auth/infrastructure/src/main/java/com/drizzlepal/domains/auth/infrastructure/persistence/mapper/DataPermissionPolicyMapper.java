@@ -14,6 +14,7 @@ public interface DataPermissionPolicyMapper extends BaseMapper<DataPermissionPol
     @Select("""
             <script>
             select id, role_id as roleId, resource_id as resourceId, scope_type as scopeType,
+                   scope_values as scopeValues,
                    deleted, created_by as createdBy, updated_by as updatedBy, deleted_by as deletedBy,
                    created_at as createdAt, updated_at as updatedAt, deleted_at as deletedAt
             from data_permission_policies

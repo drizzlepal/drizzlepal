@@ -76,9 +76,12 @@ class SpringDocLogPrintTest {
         TestIo.output("swaggerUiStatus", swaggerUi.getStatusCode());
         TestIo.output("apiDocsStatus", apiDocs.getStatusCode());
         TestIo.output("swaggerConfigStatus", swaggerConfig.getStatusCode());
+        TestIo.output("apiDocsServerUrl",
+                apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:8088"));
         assertTrue(swaggerUi.getStatusCode() == HttpStatus.OK);
         assertTrue(apiDocs.getStatusCode() == HttpStatus.OK);
         assertTrue(swaggerConfig.getStatusCode() == HttpStatus.OK);
+        assertTrue(apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:8088"));
     }
 
 }

@@ -1,5 +1,8 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.assembler;
 
+import java.util.Arrays;
+import java.util.List;
+
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
@@ -12,9 +15,17 @@ public final class DataPermissionPolicyAssembler {
     private DataPermissionPolicyAssembler() {}
 
     public static DataPermissionPolicy toDomain(DataPermissionPolicyDO dataObject) {
-        return new DataPermissionPolicy(new DataPermissionPolicyId(dataObject.getId()),
+        DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId(dataObject.getId()),
                 new RoleId(dataObject.getRoleId()), new ResourceId(dataObject.getResourceId()),
-                DataScopeType.valueOf(dataObject.getScopeType()));
+                DataScopeType.valueOf(dataObject.getScopeType()), toScopeValues(dataObject.getScopeValues()));
+        policy.setCreatedAt(dataObject.getCreatedAt());
+        policy.setUpdatedAt(dataObject.getUpdatedAt());
+        policy.setCreatedBy(dataObject.getCreatedBy());
+        policy.setUpdatedBy(dataObject.getUpdatedBy());
+        policy.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
+        policy.setDeletedBy(dataObject.getDeletedBy());
+        policy.setDeletedAt(dataObject.getDeletedAt());
+        return policy;
     }
 
     public static DataPermissionPolicyDO toDO(DataPermissionPolicy policy) {
@@ -23,7 +34,22 @@ public final class DataPermissionPolicyAssembler {
         dataObject.setRoleId(policy.getRoleId().getValue());
         dataObject.setResourceId(policy.getResourceId().getValue());
         dataObject.setScopeType(policy.getScopeType().name());
+        dataObject.setScopeValues(toScopeValuesString(policy.getScopeValues()));
         return dataObject;
+    }
+
+    private static List<String> toScopeValues(String scopeValues) {
+        if (scopeValues == null || scopeValues.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(scopeValues.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
+    }
+
+    private static String toScopeValuesString(List<String> scopeValues) {
+        if (scopeValues == null || scopeValues.isEmpty()) {
+            return null;
+        }
+        return String.join(",", scopeValues);
     }
 
 }

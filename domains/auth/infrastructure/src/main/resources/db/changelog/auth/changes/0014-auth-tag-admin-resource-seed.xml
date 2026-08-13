@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0014-auth-tag-admin-resource-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tags.page', 'API', '标签列表', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tags.page');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tags.detail', 'API', '标签详情', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tags.detail');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tags.create', 'API', '创建标签', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tags.create');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tags.update', 'API', '更新标签', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tags.update');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tags.delete', 'API', '删除标签', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tags.delete');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tags.all', 'API', '标签下拉', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tags.all');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tag-categories.page', 'API', '标签类别列表', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tag-categories.page');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tag-categories.detail', 'API', '标签类别详情', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tag-categories.detail');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tag-categories.create', 'API', '创建标签类别', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tag-categories.create');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tag-categories.update', 'API', '更新标签类别', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tag-categories.update');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tag-categories.delete', 'API', '删除标签类别', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tag-categories.delete');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.tag-categories.tree', 'API', '标签类别树', false, TIMESTAMP '2026-08-13 00:00:00',
+                TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.tag-categories.tree');
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tags.page', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tags.page'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tags.detail', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tags.detail'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tags.create', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tags.create'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tags.update', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tags.update'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tags.delete', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tags.delete'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tags.all', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tags.all'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tag-categories.page', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tag-categories.page'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tag-categories.detail', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tag-categories.detail'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tag-categories.create', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tag-categories.create'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tag-categories.update', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tag-categories.update'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tag-categories.delete', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tag-categories.delete'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.tag-categories.tree', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.tag-categories.tree'
+            );
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tags.page', 'super.admin', 'api.admin.tags.page', 'ALL', false,
+                TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.tags.page');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tags.detail', 'super.admin', 'api.admin.tags.detail', 'ALL', false,
+                TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.tags.detail');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tags.create', 'super.admin', 'api.admin.tags.create', 'ALL', false,
+                TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.tags.create');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tags.update', 'super.admin', 'api.admin.tags.update', 'ALL', false,
+                TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.tags.update');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tags.delete', 'super.admin', 'api.admin.tags.delete', 'ALL', false,
+                TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.tags.delete');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tags.all', 'super.admin', 'api.admin.tags.all', 'ALL', false,
+                TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.tags.all');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tag-categories.page', 'super.admin', 'api.admin.tag-categories.page', 'ALL',
+                false, TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM data_permission_policies
+                WHERE id = 'super.admin.data.scope.tag-categories.page'
+            );
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tag-categories.detail', 'super.admin', 'api.admin.tag-categories.detail',
+                'ALL', false, TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM data_permission_policies
+                WHERE id = 'super.admin.data.scope.tag-categories.detail'
+            );
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tag-categories.create', 'super.admin', 'api.admin.tag-categories.create',
+                'ALL', false, TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM data_permission_policies
+                WHERE id = 'super.admin.data.scope.tag-categories.create'
+            );
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tag-categories.update', 'super.admin', 'api.admin.tag-categories.update',
+                'ALL', false, TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM data_permission_policies
+                WHERE id = 'super.admin.data.scope.tag-categories.update'
+            );
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tag-categories.delete', 'super.admin', 'api.admin.tag-categories.delete',
+                'ALL', false, TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM data_permission_policies
+                WHERE id = 'super.admin.data.scope.tag-categories.delete'
+            );
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.tag-categories.tree', 'super.admin', 'api.admin.tag-categories.tree', 'ALL',
+                false, TIMESTAMP '2026-08-13 00:00:00', TIMESTAMP '2026-08-13 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM data_permission_policies
+                WHERE id = 'super.admin.data.scope.tag-categories.tree'
+            );
+        </sql>
+
+        <rollback>
+            DELETE FROM data_permission_policies WHERE id IN ('super.admin.data.scope.tags.page',
+                'super.admin.data.scope.tags.detail', 'super.admin.data.scope.tags.create',
+                'super.admin.data.scope.tags.update', 'super.admin.data.scope.tags.delete',
+                'super.admin.data.scope.tags.all', 'super.admin.data.scope.tag-categories.page',
+                'super.admin.data.scope.tag-categories.detail', 'super.admin.data.scope.tag-categories.create',
+                'super.admin.data.scope.tag-categories.update', 'super.admin.data.scope.tag-categories.delete',
+                'super.admin.data.scope.tag-categories.tree');
+            DELETE FROM permission_resources WHERE permission_id = 'super.admin.permission'
+                AND resource_id IN ('api.admin.tags.page', 'api.admin.tags.detail', 'api.admin.tags.create',
+                'api.admin.tags.update', 'api.admin.tags.delete', 'api.admin.tags.all',
+                'api.admin.tag-categories.page', 'api.admin.tag-categories.detail', 'api.admin.tag-categories.create',
+                'api.admin.tag-categories.update', 'api.admin.tag-categories.delete', 'api.admin.tag-categories.tree');
+            DELETE FROM resources WHERE id IN ('api.admin.tags.page', 'api.admin.tags.detail',
+                'api.admin.tags.create', 'api.admin.tags.update', 'api.admin.tags.delete', 'api.admin.tags.all',
+                'api.admin.tag-categories.page', 'api.admin.tag-categories.detail', 'api.admin.tag-categories.create',
+                'api.admin.tag-categories.update', 'api.admin.tag-categories.delete', 'api.admin.tag-categories.tree');
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

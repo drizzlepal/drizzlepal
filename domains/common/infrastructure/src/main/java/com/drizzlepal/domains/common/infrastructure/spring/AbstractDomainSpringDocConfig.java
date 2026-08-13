@@ -5,6 +5,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.springframework.boot.web.server.WebServer;
 import org.springframework.context.event.EventListener;
+import org.springframework.context.annotation.Bean;
+import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,6 +25,10 @@ public abstract class AbstractDomainSpringDocConfig {
     @Value("${GATEWAY_SERVER_PORT:8088}")
     private int gatewayPort;
 
+    /** 文档中用于 Try it out 的统一网关地址，可通过环境变量覆盖为局域网地址或生产域名。 */
+    @Value("${DRIZZLEPAL_OPENAPI_SERVER_URL:http://localhost:${GATEWAY_SERVER_PORT:8088}}")
+    private String openApiServerUrl;
+
     protected AbstractDomainSpringDocConfig(String domainGroup, String basePackage) {
         this.domainGroup = domainGroup;
         this.basePackage = basePackage;
@@ -36,6 +42,17 @@ public abstract class AbstractDomainSpringDocConfig {
     /** 本域 OpenAPI 扫描的包前缀。 */
     protected String basePackage() {
         return basePackage;
+    }
+
+    @Bean
+    public GlobalOpenApiCustomizer domainOpenApiCustomizer() {
+        return openApi -> {
+            if (openApi.getInfo() == null) {
+                openApi.setInfo(new io.swagger.v3.oas.models.info.Info().title(domainGroup + " API").version("v1"));
+            }
+            openApi.setServers(java.util.List
+                    .of(new io.swagger.v3.oas.models.servers.Server().url(openApiServerUrl).description("网关入口")));
+        };
     }
 
     @EventListener

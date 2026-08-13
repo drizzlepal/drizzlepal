@@ -7,6 +7,7 @@ import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagAdminServiceImpl;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminServiceImpl;
+import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -25,15 +26,16 @@ public class TagApplicationConfig {
     @Bean
     public TagCategoryAdminService tagCategoryAdminService(TagCategoryRepository tagCategoryRepository,
             TagRepository tagRepository, TagCategoryDomainService tagCategoryDomainService,
-            TagCategoryQuery tagCategoryQuery, DomainLogger domainLogger) {
+            TagCategoryQuery tagCategoryQuery, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
         return new TagCategoryAdminServiceImpl(tagCategoryRepository, tagRepository, tagCategoryDomainService,
-                tagCategoryQuery, domainLogger);
+                tagCategoryQuery, domainLogger, tagAuthorizationPort);
     }
 
     @Bean
     public TagAdminService tagAdminService(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
-            TagQuery tagQuery, DomainLogger domainLogger) {
-        return new TagAdminServiceImpl(tagRepository, tagCategoryRepository, tagQuery, domainLogger);
+            TagQuery tagQuery, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
+        return new TagAdminServiceImpl(tagRepository, tagCategoryRepository, tagQuery, domainLogger,
+                tagAuthorizationPort);
     }
 
 }

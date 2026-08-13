@@ -1,5 +1,8 @@
 package com.drizzlepal.domains.auth.domain.model.aggregate;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
@@ -16,12 +19,20 @@ public class DataPermissionPolicy extends AbstractAuditableAggregate {
 
     private final DataScopeType scopeType;
 
+    private final List<String> scopeValues;
+
     public DataPermissionPolicy(DataPermissionPolicyId id, RoleId roleId, ResourceId resourceId,
             DataScopeType scopeType) {
+        this(id, roleId, resourceId, scopeType, List.of());
+    }
+
+    public DataPermissionPolicy(DataPermissionPolicyId id, RoleId roleId, ResourceId resourceId,
+            DataScopeType scopeType, List<String> scopeValues) {
         this.id = id;
         this.roleId = roleId;
         this.resourceId = resourceId;
         this.scopeType = scopeType;
+        this.scopeValues = scopeValues == null ? List.of() : new ArrayList<>(scopeValues);
     }
 
     public DataPermissionPolicyId getId() {
@@ -38,6 +49,10 @@ public class DataPermissionPolicy extends AbstractAuditableAggregate {
 
     public DataScopeType getScopeType() {
         return scopeType;
+    }
+
+    public List<String> getScopeValues() {
+        return scopeValues;
     }
 
 }

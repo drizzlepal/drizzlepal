@@ -17,5 +17,8 @@
     <include file="db/changelog/auth/changes/0009-auth-super-admin-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0012-auth-stable-permission-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0013-auth-admin-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0014-auth-tag-admin-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0015-auth-data-permission-scope-values.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0016-auth-data-permission-policy-admin-resource-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
@@ -29,7 +30,8 @@ public class TagQueryImpl implements TagQuery {
     }
 
     @Override
-    public PageResult<Tag> findPage(int page, int size, String keyword, TagCategoryId categoryId) {
+    public PageResult<Tag> findPage(int page, int size, String keyword, TagCategoryId categoryId,
+            TagDataScopeResult scope) {
         Page<TagDO> mpPage = new Page<>(page, size);
         QueryWrapper<TagDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -39,11 +41,33 @@ public class TagQueryImpl implements TagQuery {
         if (categoryId != null) {
             wrapper.eq("category_id", categoryId.getValue());
         }
+        applyScope(wrapper, scope);
         wrapper.orderByAsc("created_at");
         mpPage = tagMapper.selectPage(mpPage, wrapper);
         List<Tag> records = mpPage.getRecords().stream().map(tagAssembler::toDomain)
                 .sorted(Comparator.comparing(Tag::getName)).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
+    }
+
+    private void applyScope(QueryWrapper<TagDO> wrapper, TagDataScopeResult scope) {
+        if (scope == null) {
+            return;
+        }
+        if (scope.isSelfOnly()) {
+            wrapper.eq("created_by", scope.getOperatorId());
+        }
+        if (!scope.getCategoryBlacklist().isEmpty()) {
+            wrapper.notIn("category_id", scope.getCategoryBlacklist());
+        }
+        if (!scope.getCategoryWhitelist().isEmpty()) {
+            wrapper.in("category_id", scope.getCategoryWhitelist());
+        }
+        if (!scope.getTagBlacklist().isEmpty()) {
+            wrapper.notIn("id", scope.getTagBlacklist());
+        }
+        if (!scope.getTagWhitelist().isEmpty()) {
+            wrapper.in("id", scope.getTagWhitelist());
+        }
     }
 
     @Override
