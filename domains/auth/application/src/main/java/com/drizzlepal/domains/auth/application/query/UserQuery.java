@@ -7,4 +7,6 @@ public interface UserQuery {
 
     PageResult<User> findPage(int page, int size, String keyword);
 
+    PageResult<User> findPage(int page, int size, String keyword, String ownerUserId);
+
 }

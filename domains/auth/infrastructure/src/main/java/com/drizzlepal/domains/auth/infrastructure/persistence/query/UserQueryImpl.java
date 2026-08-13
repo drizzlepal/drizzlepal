@@ -29,9 +29,17 @@ public class UserQueryImpl implements UserQuery {
 
     @Override
     public PageResult<User> findPage(int page, int size, String keyword) {
+        return findPage(page, size, keyword, null);
+    }
+
+    @Override
+    public PageResult<User> findPage(int page, int size, String keyword, String ownerUserId) {
         Page<UserDO> mpPage = new Page<>(page, size);
         QueryWrapper<UserDO> wrapper = new QueryWrapper<UserDO>();
         wrapper.eq("deleted", Boolean.FALSE);
+        if (ownerUserId != null && !ownerUserId.isBlank()) {
+            wrapper.eq("id", ownerUserId);
+        }
         if (keyword != null && !keyword.isBlank()) {
             wrapper.like("username", keyword);
         }

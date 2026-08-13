@@ -19,11 +19,13 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RolePageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleUpdateRequest;
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,8 +38,11 @@ public class RoleAdminController {
 
     private final RoleAdminService roleAdminService;
 
-    public RoleAdminController(RoleAdminService roleAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public RoleAdminController(RoleAdminService roleAdminService, TokenContextProvider tokenContextProvider) {
         this.roleAdminService = roleAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "创建角色")
@@ -45,7 +50,7 @@ public class RoleAdminController {
     public ResponseEntity<RoleResponse> create(@Valid @RequestBody RoleCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/roles create name={}", request.getName());
         RoleResult result = roleAdminService.create(new CreateRoleCommand(request.getId(), request.getName(),
-                request.getStatus(), request.getPermissionIds()));
+                request.getStatus(), request.getPermissionIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -53,8 +58,9 @@ public class RoleAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(@PathVariable String id, @Valid @RequestBody RoleUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/roles/{id} update id={}", id);
-        RoleResult result = roleAdminService
-                .update(new UpdateRoleCommand(id, request.getName(), request.getStatus(), request.getPermissionIds()));
+        RoleResult result = roleAdminService.update(
+                new UpdateRoleCommand(id, request.getName(), request.getStatus(), request.getPermissionIds()),
+                currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -62,7 +68,7 @@ public class RoleAdminController {
     @GetMapping("/{id}")
     public ResponseEntity<RoleResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles/{id} findById id={}", id);
-        RoleResult result = roleAdminService.findById(id);
+        RoleResult result = roleAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -70,7 +76,7 @@ public class RoleAdminController {
     @GetMapping("/all")
     public ResponseEntity<List<RoleResponse>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles/all findAll");
-        List<RoleResult> results = roleAdminService.findAll();
+        List<RoleResult> results = roleAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(RoleAdminController::toResponse).toList());
     }
 
@@ -79,7 +85,7 @@ public class RoleAdminController {
     public ResponseEntity<RolePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles page page={} size={} keyword={}", page, size, keyword);
-        PageResult<RoleResult> resultPage = roleAdminService.page(new Pageable(page, size), keyword);
+        PageResult<RoleResult> resultPage = roleAdminService.page(new Pageable(page, size), keyword, currentUserId());
         List<RoleResponse> records = resultPage.getRecords().stream().map(RoleAdminController::toResponse).toList();
         return ResponseEntity
                 .ok(new RolePageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
@@ -89,8 +95,12 @@ public class RoleAdminController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/roles/{id} delete id={}", id);
-        roleAdminService.delete(id);
+        roleAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private static RoleResponse toResponse(RoleResult result) {

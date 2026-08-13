@@ -19,11 +19,13 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCom
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionUpdateRequest;
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,16 +38,21 @@ public class PermissionAdminController {
 
     private final PermissionAdminService permissionAdminService;
 
-    public PermissionAdminController(PermissionAdminService permissionAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public PermissionAdminController(PermissionAdminService permissionAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.permissionAdminService = permissionAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "创建权限")
     @PostMapping
     public ResponseEntity<PermissionResponse> create(@Valid @RequestBody PermissionCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/permissions create name={}", request.getName());
-        PermissionResult result = permissionAdminService
-                .create(new CreatePermissionCommand(request.getId(), request.getName(), request.getResourceIds()));
+        PermissionResult result = permissionAdminService.create(
+                new CreatePermissionCommand(request.getId(), request.getName(), request.getResourceIds()),
+                currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -55,7 +62,7 @@ public class PermissionAdminController {
             @Valid @RequestBody PermissionUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/permissions/{id} update id={}", id);
         PermissionResult result = permissionAdminService
-                .update(new UpdatePermissionCommand(id, request.getName(), request.getResourceIds()));
+                .update(new UpdatePermissionCommand(id, request.getName(), request.getResourceIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -63,7 +70,7 @@ public class PermissionAdminController {
     @GetMapping("/{id}")
     public ResponseEntity<PermissionResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/{id} findById id={}", id);
-        PermissionResult result = permissionAdminService.findById(id);
+        PermissionResult result = permissionAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -71,7 +78,7 @@ public class PermissionAdminController {
     @GetMapping("/all")
     public ResponseEntity<List<PermissionResponse>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/all findAll");
-        List<PermissionResult> results = permissionAdminService.findAll();
+        List<PermissionResult> results = permissionAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(PermissionAdminController::toResponse).toList());
     }
 
@@ -80,7 +87,8 @@ public class PermissionAdminController {
     public ResponseEntity<PermissionPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions page page={} size={} keyword={}", page, size, keyword);
-        PageResult<PermissionResult> resultPage = permissionAdminService.page(new Pageable(page, size), keyword);
+        PageResult<PermissionResult> resultPage = permissionAdminService.page(new Pageable(page, size), keyword,
+                currentUserId());
         List<PermissionResponse> records = resultPage.getRecords().stream().map(PermissionAdminController::toResponse)
                 .toList();
         return ResponseEntity.ok(
@@ -91,8 +99,12 @@ public class PermissionAdminController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/permissions/{id} delete id={}", id);
-        permissionAdminService.delete(id);
+        permissionAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private static PermissionResponse toResponse(PermissionResult result) {

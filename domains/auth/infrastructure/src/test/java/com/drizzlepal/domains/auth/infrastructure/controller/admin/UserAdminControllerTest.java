@@ -22,6 +22,7 @@ import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @WebMvcTest(UserAdminController.class)
@@ -39,11 +40,15 @@ class UserAdminControllerTest {
     @MockitoBean
     private UserAdminService userAdminService;
 
+    @MockitoBean
+    private TokenContextProvider tokenContextProvider;
+
     @Test
     void create_shouldReturn200() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1");
-        when(userAdminService.create(any())).thenReturn(result);
+        when(userAdminService.create(any(), any())).thenReturn(result);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-1"));
 
         String body = objectMapper
                 .writeValueAsString(Map.of("id", "user-1", "username", "testuser", "password", "pass123", "email",
@@ -65,7 +70,8 @@ class UserAdminControllerTest {
     void update_shouldReturn200() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", "updated@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
-        when(userAdminService.update(any())).thenReturn(result);
+        when(userAdminService.update(any(), any())).thenReturn(result);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
 
         String body = objectMapper.writeValueAsString(Map.of("email", "updated@example.com", "mobile", "13800138000",
                 "status", "ACTIVE", "roleIds", List.of("role-1")));
@@ -85,7 +91,8 @@ class UserAdminControllerTest {
     void update_shouldAllowMissingEmailAndMobile() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", null, null, "ACTIVE", Set.of("role-1"), CREATED_AT,
                 UPDATED_AT, "admin-1", "admin-2");
-        when(userAdminService.update(any())).thenReturn(result);
+        when(userAdminService.update(any(), any())).thenReturn(result);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
 
         String body = objectMapper.writeValueAsString(Map.of("status", "ACTIVE", "roleIds", List.of("role-1")));
 
@@ -100,7 +107,8 @@ class UserAdminControllerTest {
     void findById_shouldReturn200() throws Exception {
         UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
-        when(userAdminService.findById("user-1")).thenReturn(result);
+        when(userAdminService.findById("user-1", "admin-2")).thenReturn(result);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
 
         TestIo.input("userId", "user-1");
         TestIo.output("status", 200);
@@ -116,7 +124,8 @@ class UserAdminControllerTest {
         UserResult userResult = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1");
         PageResult<UserResult> page = new PageResult<>(List.of(userResult), 1L, 1, 20);
-        when(userAdminService.page(any(Pageable.class), any())).thenReturn(page);
+        when(userAdminService.page(any(Pageable.class), any(), any())).thenReturn(page);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
 
         TestIo.input("page", 1);
         TestIo.input("size", 20);
@@ -129,13 +138,14 @@ class UserAdminControllerTest {
 
     @Test
     void delete_shouldReturn204() throws Exception {
-        doNothing().when(userAdminService).delete("user-1");
+        doNothing().when(userAdminService).delete("user-1", "admin-2");
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
 
         TestIo.input("userId", "user-1");
         TestIo.output("status", 204);
         mockMvc.perform(delete("/api/admin/users/user-1")).andExpect(status().isNoContent());
 
-        verify(userAdminService).delete("user-1");
+        verify(userAdminService).delete("user-1", "admin-2");
     }
 
 }

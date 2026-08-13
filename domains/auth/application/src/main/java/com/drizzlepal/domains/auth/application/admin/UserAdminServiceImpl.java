@@ -4,7 +4,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
@@ -29,18 +31,22 @@ public class UserAdminServiceImpl implements UserAdminService {
 
     private final PasswordEncoder passwordEncoder;
 
+    private final AuthorizationService authorizationService;
+
     private final DomainLogger domainLogger;
 
     public UserAdminServiceImpl(UserRepository userRepository, UserQuery userQuery, PasswordEncoder passwordEncoder,
-            DomainLogger domainLogger) {
+            AuthorizationService authorizationService, DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.userQuery = userQuery;
         this.passwordEncoder = passwordEncoder;
+        this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
     }
 
     @Override
-    public UserResult create(CreateUserCommand command) {
+    public UserResult create(CreateUserCommand command, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.users.create");
         if (userRepository.existsByUsername(command.getUsername())) {
             throw new UsernameDuplicateException(command.getUsername());
         }
@@ -56,7 +62,8 @@ public class UserAdminServiceImpl implements UserAdminService {
     }
 
     @Override
-    public UserResult update(UpdateUserCommand command) {
+    public UserResult update(UpdateUserCommand command, String operatorId) {
+        authorizationService.ensureUserScope(operatorId, command.getId(), "api.admin.users.update");
         UserId id = new UserId(command.getId());
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
         Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());
@@ -68,22 +75,31 @@ public class UserAdminServiceImpl implements UserAdminService {
     }
 
     @Override
-    public UserResult findById(String id) {
+    public UserResult findById(String id, String operatorId) {
+        authorizationService.ensureUserScope(operatorId, id, "api.admin.users.detail");
         UserId userId = new UserId(id);
         User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
         return toResult(user);
     }
 
     @Override
-    public PageResult<UserResult> page(Pageable pageable, String keyword) {
+    public PageResult<UserResult> page(Pageable pageable, String keyword, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.users.page");
+        DataScopeType scopeType = authorizationService.resolveDataScope(operatorId, "api.admin.users.page");
+        if (scopeType == DataScopeType.SELF) {
+            PageResult<User> userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, operatorId);
+            List<UserResult> records = userPage.getRecords().stream().map(this::toResult).toList();
+            return new PageResult<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
+        }
         PageResult<User> userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
         List<UserResult> records = userPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id, String operatorId) {
         UserId userId = new UserId(id);
+        authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
         userRepository.deleteById(userId);
         domainLogger.operation("删除用户 userId={}", userId.getValue());
     }

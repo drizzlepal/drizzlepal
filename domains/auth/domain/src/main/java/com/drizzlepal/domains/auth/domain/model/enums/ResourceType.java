@@ -2,6 +2,6 @@ package com.drizzlepal.domains.auth.domain.model.enums;
 
 public enum ResourceType {
 
-    API, MENU
+    API, MENU, PAGE, BUTTON
 
 }

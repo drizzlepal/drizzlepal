@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationServiceImpl;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
@@ -15,6 +17,7 @@ import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImp
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 
@@ -42,6 +45,12 @@ public class AuthApplicationConfig {
         return new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
                 tokenCodec, authTokenPolicy, authDomainService, domainLogger);
+    }
+
+    @Bean
+    public AuthorizationService authorizationService(AuthQueryRepository authQueryRepository,
+            DataPermissionPolicyRepository dataPermissionPolicyRepository) {
+        return new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository);
     }
 
 }

@@ -10,16 +10,16 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface PermissionAdminService {
 
-    PermissionResult create(CreatePermissionCommand command);
+    PermissionResult create(CreatePermissionCommand command, String operatorId);
 
-    PermissionResult update(UpdatePermissionCommand command);
+    PermissionResult update(UpdatePermissionCommand command, String operatorId);
 
-    PermissionResult findById(String id);
+    PermissionResult findById(String id, String operatorId);
 
-    List<PermissionResult> findAll();
+    List<PermissionResult> findAll(String operatorId);
 
-    PageResult<PermissionResult> page(Pageable pageable, String keyword);
+    PageResult<PermissionResult> page(Pageable pageable, String keyword, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

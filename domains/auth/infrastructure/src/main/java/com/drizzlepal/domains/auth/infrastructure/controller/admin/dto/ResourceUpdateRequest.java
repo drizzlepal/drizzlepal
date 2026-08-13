@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 public class ResourceUpdateRequest {
 
     @NotBlank(message = "资源类型不能为空")
-    @Schema(description = "资源类型: API, MENU", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "资源类型: API, MENU, PAGE, BUTTON", requiredMode = Schema.RequiredMode.REQUIRED)
     private String type;
 
     @NotBlank(message = "资源名称不能为空")

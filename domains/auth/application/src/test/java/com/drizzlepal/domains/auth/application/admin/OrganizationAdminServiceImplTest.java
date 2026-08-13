@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
@@ -19,6 +20,7 @@ import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -28,13 +30,16 @@ class OrganizationAdminServiceImplTest {
 
     private OrganizationRepository organizationRepository;
 
+    private AuthorizationService authorizationService;
+
     private OrganizationAdminServiceImpl service;
 
     @BeforeEach
     void setUp() {
         organizationRepository = mock(OrganizationRepository.class);
+        authorizationService = mock(AuthorizationService.class);
         service = new OrganizationAdminServiceImpl(organizationRepository, mock(OrganizationQuery.class),
-                mock(DomainLogger.class));
+                authorizationService, mock(DomainLogger.class));
     }
 
     @Test
@@ -43,8 +48,10 @@ class OrganizationAdminServiceImplTest {
 
         TestIo.input("name", "技术部");
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
-        assertThrows(OrganizationNameDuplicateException.class, () -> service
-                .create(new CreateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null)));
+        assertThrows(OrganizationNameDuplicateException.class,
+                () -> service.create(
+                        new CreateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null),
+                        "admin-1"));
         verify(organizationRepository, never()).save(any(Organization.class));
     }
 
@@ -58,8 +65,10 @@ class OrganizationAdminServiceImplTest {
         TestIo.input("organizationId", "o1");
         TestIo.input("name", "技术部");
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
-        assertThrows(OrganizationNameDuplicateException.class, () -> service
-                .update(new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null)));
+        assertThrows(OrganizationNameDuplicateException.class,
+                () -> service.update(
+                        new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null),
+                        "admin-1"));
     }
 
     @Test
@@ -70,13 +79,23 @@ class OrganizationAdminServiceImplTest {
         when(organizationRepository.existsByNameAndIdNot("技术部", new OrganizationId("o1"))).thenReturn(false);
         when(organizationRepository.save(any(Organization.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service
-                .update(new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null));
+        var result = service.update(
+                new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null), "admin-1");
 
         TestIo.input("organizationId", "o1");
         TestIo.input("name", "技术部");
         TestIo.output("name", result.getName());
         assertEquals("技术部", result.getName());
+    }
+
+    @Test
+    void findTreeThrowsWhenNotGranted() {
+        doThrow(new RuntimeException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
+                "api.admin.organizations.tree");
+
+        TestIo.output("denied", true);
+        assertThrows(RuntimeException.class, () -> service.findTree("admin-1"));
+        verify(organizationRepository, never()).findAll();
     }
 
 }

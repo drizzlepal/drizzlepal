@@ -7,6 +7,7 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationC
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
@@ -23,17 +24,21 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
 
     private final OrganizationQuery organizationQuery;
 
+    private final AuthorizationService authorizationService;
+
     private final DomainLogger domainLogger;
 
     public OrganizationAdminServiceImpl(OrganizationRepository organizationRepository,
-            OrganizationQuery organizationQuery, DomainLogger domainLogger) {
+            OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger) {
         this.organizationRepository = organizationRepository;
         this.organizationQuery = organizationQuery;
+        this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
     }
 
     @Override
-    public OrganizationResult create(CreateOrganizationCommand command) {
+    public OrganizationResult create(CreateOrganizationCommand command, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.create");
         ensureNameUnique(null, command.getName());
         OrganizationId id = new OrganizationId(command.getId());
         OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
@@ -45,7 +50,8 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     }
 
     @Override
-    public OrganizationResult update(UpdateOrganizationCommand command) {
+    public OrganizationResult update(UpdateOrganizationCommand command, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
         OrganizationId id = new OrganizationId(command.getId());
         Organization organization = organizationRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("组织不存在"));
@@ -61,7 +67,8 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     }
 
     @Override
-    public OrganizationResult findById(String id) {
+    public OrganizationResult findById(String id, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.detail");
         OrganizationId organizationId = new OrganizationId(id);
         Organization organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new EntityNotFoundException("组织不存在"));
@@ -69,13 +76,15 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     }
 
     @Override
-    public List<OrganizationTreeNode> findTree() {
+    public List<OrganizationTreeNode> findTree(String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.tree");
         List<Organization> all = organizationRepository.findAll();
         return buildTree(all, null);
     }
 
     @Override
-    public PageResult<OrganizationResult> page(Pageable pageable, String keyword) {
+    public PageResult<OrganizationResult> page(Pageable pageable, String keyword, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.page");
         PageResult<Organization> organizationPage = organizationQuery.findPage(pageable.getPage(), pageable.getSize(),
                 keyword);
         List<OrganizationResult> records = organizationPage.getRecords().stream().map(this::toResult).toList();
@@ -84,7 +93,8 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.delete");
         OrganizationId organizationId = new OrganizationId(id);
         organizationRepository.deleteById(organizationId);
         domainLogger.operation("删除组织 organizationId={}", organizationId.getValue());

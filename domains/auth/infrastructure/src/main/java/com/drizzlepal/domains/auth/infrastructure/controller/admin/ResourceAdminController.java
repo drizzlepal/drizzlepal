@@ -19,11 +19,13 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceComma
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourcePageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceUpdateRequest;
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,8 +38,12 @@ public class ResourceAdminController {
 
     private final ResourceAdminService resourceAdminService;
 
-    public ResourceAdminController(ResourceAdminService resourceAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public ResourceAdminController(ResourceAdminService resourceAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.resourceAdminService = resourceAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "创建资源")
@@ -45,8 +51,8 @@ public class ResourceAdminController {
     public ResponseEntity<ResourceResponse> create(@Valid @RequestBody ResourceCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/resources create type={} name={}", request.getType(),
                 request.getName());
-        ResourceResult result = resourceAdminService
-                .create(new CreateResourceCommand(request.getId(), request.getType(), request.getName()));
+        ResourceResult result = resourceAdminService.create(
+                new CreateResourceCommand(request.getId(), request.getType(), request.getName()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -56,7 +62,7 @@ public class ResourceAdminController {
             @Valid @RequestBody ResourceUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/resources/{id} update id={}", id);
         ResourceResult result = resourceAdminService
-                .update(new UpdateResourceCommand(id, request.getType(), request.getName()));
+                .update(new UpdateResourceCommand(id, request.getType(), request.getName()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -64,7 +70,7 @@ public class ResourceAdminController {
     @GetMapping("/{id}")
     public ResponseEntity<ResourceResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources/{id} findById id={}", id);
-        ResourceResult result = resourceAdminService.findById(id);
+        ResourceResult result = resourceAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -72,7 +78,7 @@ public class ResourceAdminController {
     @GetMapping("/all")
     public ResponseEntity<List<ResourceResponse>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources/all findAll");
-        List<ResourceResult> results = resourceAdminService.findAll();
+        List<ResourceResult> results = resourceAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(ResourceAdminController::toResponse).toList());
     }
 
@@ -81,7 +87,8 @@ public class ResourceAdminController {
     public ResponseEntity<ResourcePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources page page={} size={} keyword={}", page, size, keyword);
-        PageResult<ResourceResult> resultPage = resourceAdminService.page(new Pageable(page, size), keyword);
+        PageResult<ResourceResult> resultPage = resourceAdminService.page(new Pageable(page, size), keyword,
+                currentUserId());
         List<ResourceResponse> records = resultPage.getRecords().stream().map(ResourceAdminController::toResponse)
                 .toList();
         return ResponseEntity.ok(
@@ -92,8 +99,12 @@ public class ResourceAdminController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/resources/{id} delete id={}", id);
-        resourceAdminService.delete(id);
+        resourceAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private static ResourceResponse toResponse(ResourceResult result) {

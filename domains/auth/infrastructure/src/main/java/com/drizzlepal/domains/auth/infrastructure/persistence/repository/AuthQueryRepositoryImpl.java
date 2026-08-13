@@ -12,6 +12,7 @@ import com.drizzlepal.domains.auth.application.model.SessionStatus;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceMapper;
@@ -47,6 +48,15 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
             }
         }
         return permissionIds;
+    }
+
+    @Override
+    public Set<RoleId> findRoleIdsByUserId(UserId userId) {
+        Set<RoleId> roleIds = new LinkedHashSet<>();
+        for (String roleIdValue : userRoleMapper.selectRoleIdsByUserId(userId.getValue())) {
+            roleIds.add(new RoleId(roleIdValue));
+        }
+        return roleIds;
     }
 
     @Override

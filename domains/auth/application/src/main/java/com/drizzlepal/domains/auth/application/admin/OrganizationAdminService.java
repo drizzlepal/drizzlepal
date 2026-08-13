@@ -11,16 +11,16 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface OrganizationAdminService {
 
-    OrganizationResult create(CreateOrganizationCommand command);
+    OrganizationResult create(CreateOrganizationCommand command, String operatorId);
 
-    OrganizationResult update(UpdateOrganizationCommand command);
+    OrganizationResult update(UpdateOrganizationCommand command, String operatorId);
 
-    OrganizationResult findById(String id);
+    OrganizationResult findById(String id, String operatorId);
 
-    List<OrganizationTreeNode> findTree();
+    List<OrganizationTreeNode> findTree(String operatorId);
 
-    PageResult<OrganizationResult> page(Pageable pageable, String keyword);
+    PageResult<OrganizationResult> page(Pageable pageable, String keyword, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

@@ -8,8 +8,11 @@ import java.util.Set;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
@@ -36,6 +39,8 @@ class UserAdminServiceImplTest {
     private UserRepository userRepository;
     private UserQuery userQuery;
     private PasswordEncoder passwordEncoder;
+
+    private AuthorizationService authorizationService;
     private UserAdminServiceImpl service;
 
     @BeforeEach
@@ -43,7 +48,9 @@ class UserAdminServiceImplTest {
         userRepository = mock(UserRepository.class);
         userQuery = mock(UserQuery.class);
         passwordEncoder = mock(PasswordEncoder.class);
-        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, mock(DomainLogger.class));
+        authorizationService = mock(AuthorizationService.class);
+        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService,
+                mock(DomainLogger.class));
     }
 
     @Test
@@ -55,7 +62,7 @@ class UserAdminServiceImplTest {
         when(passwordEncoder.encode("plain-pwd")).thenReturn("encoded-pwd");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UserResult result = service.create(command);
+        UserResult result = service.create(command, "admin-1");
 
         TestIo.input("username", "testuser");
         TestIo.input("status", "ACTIVE");
@@ -83,7 +90,20 @@ class UserAdminServiceImplTest {
 
         TestIo.input("username", "taken");
         TestIo.output("exception", UsernameDuplicateException.class.getSimpleName());
-        assertThrows(UsernameDuplicateException.class, () -> service.create(command));
+        assertThrows(UsernameDuplicateException.class, () -> service.create(command, "admin-1"));
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void createThrowsWhenNotGranted() {
+        CreateUserCommand command = new CreateUserCommand("u2", "nogrant", "plain-pwd", "t@t.com", "123456", "ACTIVE",
+                new LinkedHashSet<>());
+        doThrow(new AccessDeniedException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
+                "api.admin.users.create");
+
+        TestIo.input("username", "nogrant");
+        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
+        assertThrows(AccessDeniedException.class, () -> service.create(command, "admin-1"));
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -100,7 +120,7 @@ class UserAdminServiceImplTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UserResult result = service.update(command);
+        UserResult result = service.update(command, "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("newEmail", "new@t.com");
@@ -130,7 +150,7 @@ class UserAdminServiceImplTest {
         User user = new User(userId, "testuser", new Password("pwd"), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        UserResult result = service.findById("u1");
+        UserResult result = service.findById("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.output("id", result.getId());
@@ -146,7 +166,7 @@ class UserAdminServiceImplTest {
         when(userRepository.findById(any(UserId.class))).thenReturn(Optional.empty());
         TestIo.input("userId", "nonexistent");
         TestIo.output("exception", EntityNotFoundException.class.getSimpleName());
-        assertThrows(EntityNotFoundException.class, () -> service.findById("nonexistent"));
+        assertThrows(EntityNotFoundException.class, () -> service.findById("nonexistent", "admin-1"));
     }
 
     @Test
@@ -160,7 +180,7 @@ class UserAdminServiceImplTest {
         PageResult<User> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
         when(userQuery.findPage(1, 10, "test")).thenReturn(userPage);
 
-        PageResult<UserResult> resultPage = service.page(pageable, "test");
+        PageResult<UserResult> resultPage = service.page(pageable, "test", "admin-1");
 
         TestIo.input("page", 1);
         TestIo.input("size", 10);
@@ -177,7 +197,7 @@ class UserAdminServiceImplTest {
 
     @Test
     void deleteById() {
-        service.delete("u1");
+        service.delete("u1", "admin-1");
         TestIo.input("userId", "u1");
         TestIo.output("deleted", true);
         verify(userRepository).deleteById(new UserId("u1"));

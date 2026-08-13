@@ -7,6 +7,7 @@ import java.util.Set;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
@@ -24,17 +25,21 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
 
     private final PermissionQuery permissionQuery;
 
+    private final AuthorizationService authorizationService;
+
     private final DomainLogger domainLogger;
 
     public PermissionAdminServiceImpl(PermissionRepository permissionRepository, PermissionQuery permissionQuery,
-            DomainLogger domainLogger) {
+            AuthorizationService authorizationService, DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;
         this.permissionQuery = permissionQuery;
+        this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
     }
 
     @Override
-    public PermissionResult create(CreatePermissionCommand command) {
+    public PermissionResult create(CreatePermissionCommand command, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.create");
         ensureNameUnique(null, command.getName());
         PermissionId id = new PermissionId(command.getId());
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
@@ -45,7 +50,8 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     }
 
     @Override
-    public PermissionResult update(UpdatePermissionCommand command) {
+    public PermissionResult update(UpdatePermissionCommand command, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.update");
         PermissionId id = new PermissionId(command.getId());
         Permission permission = permissionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
@@ -58,7 +64,8 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     }
 
     @Override
-    public PermissionResult findById(String id) {
+    public PermissionResult findById(String id, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.detail");
         PermissionId permissionId = new PermissionId(id);
         Permission permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
@@ -66,12 +73,14 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     }
 
     @Override
-    public List<PermissionResult> findAll() {
+    public List<PermissionResult> findAll(String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.all");
         return permissionRepository.findAll().stream().map(this::toResult).toList();
     }
 
     @Override
-    public PageResult<PermissionResult> page(Pageable pageable, String keyword) {
+    public PageResult<PermissionResult> page(Pageable pageable, String keyword, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.page");
         PageResult<Permission> permissionPage = permissionQuery.findPage(pageable.getPage(), pageable.getSize(),
                 keyword);
         List<PermissionResult> records = permissionPage.getRecords().stream().map(this::toResult).toList();
@@ -79,7 +88,8 @@ public class PermissionAdminServiceImpl implements PermissionAdminService {
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.delete");
         PermissionId permissionId = new PermissionId(id);
         permissionRepository.deleteById(permissionId);
         domainLogger.operation("删除权限 permissionId={}", permissionId.getValue());

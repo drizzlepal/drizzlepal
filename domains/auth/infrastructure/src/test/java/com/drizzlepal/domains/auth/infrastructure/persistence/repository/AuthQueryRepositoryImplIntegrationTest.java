@@ -177,17 +177,44 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         TestIo.input("userId", SEEDED_ADMIN_ID);
         TestIo.output("resourceCount", resourceIds.size());
-        TestIo.output("hasUsersResource", resourceIds.contains(new ResourceId("api.admin.users")));
-        TestIo.output("hasRolesResource", resourceIds.contains(new ResourceId("api.admin.roles")));
-        TestIo.output("hasPermissionsResource", resourceIds.contains(new ResourceId("api.admin.permissions")));
-        TestIo.output("hasResourcesResource", resourceIds.contains(new ResourceId("api.admin.resources")));
-        TestIo.output("hasOrganizationsResource", resourceIds.contains(new ResourceId("api.admin.organizations")));
-        assertEquals(5, resourceIds.size());
-        assertTrue(resourceIds.contains(new ResourceId("api.admin.users")));
-        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles")));
-        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions")));
-        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources")));
-        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations")));
+        TestIo.output("hasUsersPageResource", resourceIds.contains(new ResourceId("api.admin.users.page")));
+        TestIo.output("hasUsersDetailResource", resourceIds.contains(new ResourceId("api.admin.users.detail")));
+        TestIo.output("hasUsersCreateResource", resourceIds.contains(new ResourceId("api.admin.users.create")));
+        TestIo.output("hasUsersUpdateResource", resourceIds.contains(new ResourceId("api.admin.users.update")));
+        TestIo.output("hasUsersDeleteResource", resourceIds.contains(new ResourceId("api.admin.users.delete")));
+        TestIo.output("hasRolesPageResource", resourceIds.contains(new ResourceId("api.admin.roles.page")));
+        TestIo.output("hasOrganizationsTreeResource",
+                resourceIds.contains(new ResourceId("api.admin.organizations.tree")));
+        assertEquals(29, resourceIds.size());
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.users.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.users.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.users.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.users.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.users.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.roles.all")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.permissions.all")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.resources.all")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.tree")));
     }
 
 }

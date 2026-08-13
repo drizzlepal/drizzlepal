@@ -9,6 +9,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
@@ -25,16 +26,21 @@ public class RoleAdminServiceImpl implements RoleAdminService {
 
     private final RoleQuery roleQuery;
 
+    private final AuthorizationService authorizationService;
+
     private final DomainLogger domainLogger;
 
-    public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery, DomainLogger domainLogger) {
+    public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery,
+            AuthorizationService authorizationService, DomainLogger domainLogger) {
         this.roleRepository = roleRepository;
         this.roleQuery = roleQuery;
+        this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
     }
 
     @Override
-    public RoleResult create(CreateRoleCommand command) {
+    public RoleResult create(CreateRoleCommand command, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.create");
         ensureNameUnique(null, command.getName());
         RoleId id = new RoleId(command.getId());
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
@@ -46,7 +52,8 @@ public class RoleAdminServiceImpl implements RoleAdminService {
     }
 
     @Override
-    public RoleResult update(UpdateRoleCommand command) {
+    public RoleResult update(UpdateRoleCommand command, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleId id = new RoleId(command.getId());
         Role role = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
         ensureNameUnique(id, command.getName());
@@ -59,26 +66,30 @@ public class RoleAdminServiceImpl implements RoleAdminService {
     }
 
     @Override
-    public RoleResult findById(String id) {
+    public RoleResult findById(String id, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.detail");
         RoleId roleId = new RoleId(id);
         Role role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
         return toResult(role);
     }
 
     @Override
-    public List<RoleResult> findAll() {
+    public List<RoleResult> findAll(String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.all");
         return roleRepository.findAll().stream().map(this::toResult).toList();
     }
 
     @Override
-    public PageResult<RoleResult> page(Pageable pageable, String keyword) {
+    public PageResult<RoleResult> page(Pageable pageable, String keyword, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.page");
         PageResult<Role> rolePage = roleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
         List<RoleResult> records = rolePage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, rolePage.getTotal(), rolePage.getPage(), rolePage.getSize());
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.delete");
         RoleId roleId = new RoleId(id);
         roleRepository.deleteById(roleId);
         domainLogger.operation("删除角色 roleId={}", roleId.getValue());

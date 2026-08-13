@@ -8,14 +8,14 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface UserAdminService {
 
-    UserResult create(CreateUserCommand command);
+    UserResult create(CreateUserCommand command, String operatorId);
 
-    UserResult update(UpdateUserCommand command);
+    UserResult update(UpdateUserCommand command, String operatorId);
 
-    UserResult findById(String id);
+    UserResult findById(String id, String operatorId);
 
-    PageResult<UserResult> page(Pageable pageable, String keyword);
+    PageResult<UserResult> page(Pageable pageable, String keyword, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

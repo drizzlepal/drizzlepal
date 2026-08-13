@@ -3,6 +3,7 @@ package com.drizzlepal.commons.web.exception;
 import java.util.stream.Collectors;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.application.exception.ApplicationException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
@@ -36,6 +37,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleApplicationException(ApplicationException ex) {
         LogUtils.warn("应用异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, "APPLICATION", ex.getErrorCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+        LogUtils.warn("访问被拒绝 message={}", ex.getMessage());
+        return build(HttpStatus.FORBIDDEN, "AUTHORIZATION", ex.getErrorCode(), ex.getMessage());
     }
 
     @ExceptionHandler(InfrastructureException.class)

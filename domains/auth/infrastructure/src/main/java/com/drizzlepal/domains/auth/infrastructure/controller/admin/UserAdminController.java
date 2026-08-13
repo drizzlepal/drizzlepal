@@ -19,11 +19,13 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserUpdateRequest;
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,17 +38,21 @@ public class UserAdminController {
 
     private final UserAdminService userAdminService;
 
-    public UserAdminController(UserAdminService userAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public UserAdminController(UserAdminService userAdminService, TokenContextProvider tokenContextProvider) {
         this.userAdminService = userAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "创建用户")
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users create username={}", request.getUsername());
-        UserResult result = userAdminService
-                .create(new CreateUserCommand(request.getId(), request.getUsername(), request.getPassword(),
-                        request.getEmail(), request.getMobile(), request.getStatus(), request.getRoleIds()));
+        UserResult result = userAdminService.create(
+                new CreateUserCommand(request.getId(), request.getUsername(), request.getPassword(), request.getEmail(),
+                        request.getMobile(), request.getStatus(), request.getRoleIds()),
+                currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -54,8 +60,9 @@ public class UserAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/users/{id} update id={}", id);
+        String operatorId = currentUserId();
         UserResult result = userAdminService.update(new UpdateUserCommand(id, request.getEmail(), request.getMobile(),
-                request.getStatus(), request.getRoleIds()));
+                request.getStatus(), request.getRoleIds()), operatorId);
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -63,7 +70,7 @@ public class UserAdminController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/users/{id} findById id={}", id);
-        UserResult result = userAdminService.findById(id);
+        UserResult result = userAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -72,7 +79,7 @@ public class UserAdminController {
     public ResponseEntity<UserPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/users page page={} size={} keyword={}", page, size, keyword);
-        PageResult<UserResult> resultPage = userAdminService.page(new Pageable(page, size), keyword);
+        PageResult<UserResult> resultPage = userAdminService.page(new Pageable(page, size), keyword, currentUserId());
         List<UserResponse> records = resultPage.getRecords().stream().map(UserAdminController::toResponse).toList();
         return ResponseEntity
                 .ok(new UserPageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
@@ -82,8 +89,12 @@ public class UserAdminController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/users/{id} delete id={}", id);
-        userAdminService.delete(id);
+        userAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private static UserResponse toResponse(UserResult result) {

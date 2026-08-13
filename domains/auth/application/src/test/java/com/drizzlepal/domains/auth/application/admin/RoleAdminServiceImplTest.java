@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
@@ -20,6 +21,7 @@ import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -29,12 +31,16 @@ class RoleAdminServiceImplTest {
 
     private RoleRepository roleRepository;
 
+    private AuthorizationService authorizationService;
+
     private RoleAdminServiceImpl service;
 
     @BeforeEach
     void setUp() {
         roleRepository = mock(RoleRepository.class);
-        service = new RoleAdminServiceImpl(roleRepository, mock(RoleQuery.class), mock(DomainLogger.class));
+        authorizationService = mock(AuthorizationService.class);
+        service = new RoleAdminServiceImpl(roleRepository, mock(RoleQuery.class), authorizationService,
+                mock(DomainLogger.class));
     }
 
     @Test
@@ -44,7 +50,7 @@ class RoleAdminServiceImplTest {
         TestIo.input("name", "管理员");
         TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
         assertThrows(RoleNameDuplicateException.class,
-                () -> service.create(new CreateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>())));
+                () -> service.create(new CreateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1"));
         verify(roleRepository, never()).save(any(Role.class));
     }
 
@@ -58,7 +64,7 @@ class RoleAdminServiceImplTest {
         TestIo.input("name", "管理员");
         TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
         assertThrows(RoleNameDuplicateException.class,
-                () -> service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>())));
+                () -> service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1"));
     }
 
     @Test
@@ -68,12 +74,24 @@ class RoleAdminServiceImplTest {
         when(roleRepository.existsByNameAndIdNot("管理员", new RoleId("r1"))).thenReturn(false);
         when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()));
+        var result = service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1");
 
         TestIo.input("roleId", "r1");
         TestIo.input("name", "管理员");
         TestIo.output("name", result.getName());
         assertEquals("管理员", result.getName());
+    }
+
+    @Test
+    void updateThrowsWhenNotGranted() {
+        doThrow(new RuntimeException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
+                "api.admin.roles.update");
+
+        TestIo.input("roleId", "r1");
+        TestIo.output("denied", true);
+        assertThrows(RuntimeException.class,
+                () -> service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1"));
+        verify(roleRepository, never()).findById(any(RoleId.class));
     }
 
 }

@@ -20,6 +20,7 @@ import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationPageResponse;
@@ -27,6 +28,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.Organizat
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationTreeNodeResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationUpdateRequest;
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,8 +41,12 @@ public class OrganizationAdminController {
 
     private final OrganizationAdminService organizationAdminService;
 
-    public OrganizationAdminController(OrganizationAdminService organizationAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public OrganizationAdminController(OrganizationAdminService organizationAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.organizationAdminService = organizationAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "创建组织")
@@ -49,7 +55,7 @@ public class OrganizationAdminController {
         LogUtils.interfaceLog("接口调用 POST /api/admin/organizations create name={}", request.getName());
         OrganizationResult result = organizationAdminService
                 .create(new CreateOrganizationCommand(request.getId(), request.getName(), request.getParentId(),
-                        request.getSort(), toStatus(request.getStatus()), request.getDescription()));
+                        request.getSort(), toStatus(request.getStatus()), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -59,7 +65,8 @@ public class OrganizationAdminController {
             @Valid @RequestBody OrganizationUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/organizations/{id} update id={}", id);
         OrganizationResult result = organizationAdminService.update(new UpdateOrganizationCommand(id, request.getName(),
-                request.getParentId(), request.getSort(), toStatus(request.getStatus()), request.getDescription()));
+                request.getParentId(), request.getSort(), toStatus(request.getStatus()), request.getDescription()),
+                currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -67,7 +74,7 @@ public class OrganizationAdminController {
     @GetMapping("/{id}")
     public ResponseEntity<OrganizationResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/{id} findById id={}", id);
-        OrganizationResult result = organizationAdminService.findById(id);
+        OrganizationResult result = organizationAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -75,7 +82,7 @@ public class OrganizationAdminController {
     @GetMapping("/tree")
     public ResponseEntity<List<OrganizationTreeNodeResponse>> findTree() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/tree findTree");
-        List<OrganizationTreeNode> tree = organizationAdminService.findTree();
+        List<OrganizationTreeNode> tree = organizationAdminService.findTree(currentUserId());
         return ResponseEntity.ok(tree.stream().map(this::toTreeResponse).toList());
     }
 
@@ -84,7 +91,8 @@ public class OrganizationAdminController {
     public ResponseEntity<OrganizationPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations page page={} size={} keyword={}", page, size, keyword);
-        PageResult<OrganizationResult> resultPage = organizationAdminService.page(new Pageable(page, size), keyword);
+        PageResult<OrganizationResult> resultPage = organizationAdminService.page(new Pageable(page, size), keyword,
+                currentUserId());
         List<OrganizationResponse> records = resultPage.getRecords().stream()
                 .map(OrganizationAdminController::toResponse).toList();
         return ResponseEntity.ok(new OrganizationPageResponse(records, resultPage.getTotal(), resultPage.getPage(),
@@ -95,8 +103,12 @@ public class OrganizationAdminController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/organizations/{id} delete id={}", id);
-        organizationAdminService.delete(id);
+        organizationAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private static OrganizationStatus toStatus(String status) {

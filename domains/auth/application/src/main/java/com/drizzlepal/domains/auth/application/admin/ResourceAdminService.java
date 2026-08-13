@@ -10,16 +10,16 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface ResourceAdminService {
 
-    ResourceResult create(CreateResourceCommand command);
+    ResourceResult create(CreateResourceCommand command, String operatorId);
 
-    ResourceResult update(UpdateResourceCommand command);
+    ResourceResult update(UpdateResourceCommand command, String operatorId);
 
-    ResourceResult findById(String id);
+    ResourceResult findById(String id, String operatorId);
 
-    List<ResourceResult> findAll();
+    List<ResourceResult> findAll(String operatorId);
 
-    PageResult<ResourceResult> page(Pageable pageable, String keyword);
+    PageResult<ResourceResult> page(Pageable pageable, String keyword, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

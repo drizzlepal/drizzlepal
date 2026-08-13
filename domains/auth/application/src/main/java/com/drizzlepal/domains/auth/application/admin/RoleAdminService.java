@@ -10,16 +10,16 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 public interface RoleAdminService {
 
-    RoleResult create(CreateRoleCommand command);
+    RoleResult create(CreateRoleCommand command, String operatorId);
 
-    RoleResult update(UpdateRoleCommand command);
+    RoleResult update(UpdateRoleCommand command, String operatorId);
 
-    RoleResult findById(String id);
+    RoleResult findById(String id, String operatorId);
 
-    List<RoleResult> findAll();
+    List<RoleResult> findAll(String operatorId);
 
-    PageResult<RoleResult> page(Pageable pageable, String keyword);
+    PageResult<RoleResult> page(Pageable pageable, String keyword, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

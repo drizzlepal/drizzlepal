@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
@@ -19,6 +20,7 @@ import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -28,13 +30,16 @@ class PermissionAdminServiceImplTest {
 
     private PermissionRepository permissionRepository;
 
+    private AuthorizationService authorizationService;
+
     private PermissionAdminServiceImpl service;
 
     @BeforeEach
     void setUp() {
         permissionRepository = mock(PermissionRepository.class);
+        authorizationService = mock(AuthorizationService.class);
         service = new PermissionAdminServiceImpl(permissionRepository, mock(PermissionQuery.class),
-                mock(DomainLogger.class));
+                authorizationService, mock(DomainLogger.class));
     }
 
     @Test
@@ -44,7 +49,7 @@ class PermissionAdminServiceImplTest {
         TestIo.input("name", "用户管理");
         TestIo.output("exception", PermissionNameDuplicateException.class.getSimpleName());
         assertThrows(PermissionNameDuplicateException.class,
-                () -> service.create(new CreatePermissionCommand("p1", "用户管理", new LinkedHashSet<>())));
+                () -> service.create(new CreatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()), "admin-1"));
         verify(permissionRepository, never()).save(any(Permission.class));
     }
 
@@ -58,7 +63,7 @@ class PermissionAdminServiceImplTest {
         TestIo.input("name", "用户管理");
         TestIo.output("exception", PermissionNameDuplicateException.class.getSimpleName());
         assertThrows(PermissionNameDuplicateException.class,
-                () -> service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>())));
+                () -> service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()), "admin-1"));
     }
 
     @Test
@@ -68,12 +73,23 @@ class PermissionAdminServiceImplTest {
         when(permissionRepository.existsByNameAndIdNot("用户管理", new PermissionId("p1"))).thenReturn(false);
         when(permissionRepository.save(any(Permission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()));
+        var result = service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()), "admin-1");
 
         TestIo.input("permissionId", "p1");
         TestIo.input("name", "用户管理");
         TestIo.output("name", result.getName());
         assertEquals("用户管理", result.getName());
+    }
+
+    @Test
+    void deleteThrowsWhenNotGranted() {
+        doThrow(new RuntimeException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
+                "api.admin.permissions.delete");
+
+        TestIo.input("permissionId", "p1");
+        TestIo.output("denied", true);
+        assertThrows(RuntimeException.class, () -> service.delete("p1", "admin-1"));
+        verify(permissionRepository, never()).deleteById(any(PermissionId.class));
     }
 
 }

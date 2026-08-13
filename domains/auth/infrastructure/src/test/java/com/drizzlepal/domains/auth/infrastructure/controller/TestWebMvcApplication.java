@@ -13,6 +13,7 @@ import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
 import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
@@ -20,9 +21,11 @@ import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
 import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
 import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
 /**
@@ -99,8 +102,18 @@ public class TestWebMvcApplication {
     }
 
     @Bean
+    public DataPermissionPolicyRepository dataPermissionPolicyRepository() {
+        return org.mockito.Mockito.mock(DataPermissionPolicyRepository.class);
+    }
+
+    @Bean
     public TokenCodec tokenCodec() {
         return new JwtTokenCodec(new com.fasterxml.jackson.databind.ObjectMapper(), "test-secret");
+    }
+
+    @Bean
+    public TokenContextProvider tokenContextProvider() {
+        return org.mockito.Mockito.mock(TokenContextProvider.class);
     }
 
 }
