@@ -36,7 +36,8 @@ service_up_all() {
 service_init_node01() {
   local rel_path="$1"
   local label="$2"
-  local init_script="$ENV_DIR/node01/$rel_path/init.sh"
+  local script_name="${3:-init.sh}"
+  local init_script="$ENV_DIR/node01/$rel_path/$script_name"
   if [ -f "$init_script" ]; then
     echo ""
     echo "--- 初始化 $label ---"
@@ -83,9 +84,9 @@ echo ""
 echo "========================================================================================================================"
 echo "6/7  启动 Nacos 集群"
 echo "========================================================================================================================"
-service_init_node01 "nacos/cluster/3.1" "Nacos 数据库"
 service_up_all "nacos/cluster/3.1" "Nacos 集群"
 sleep 5
+service_init_node01 "nacos/cluster/3.1" "Nacos 用户" "user-init.sh"
 
 echo ""
 echo "========================================================================================================================"

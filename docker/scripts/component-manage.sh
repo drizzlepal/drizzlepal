@@ -8,6 +8,10 @@ component_prepare_up() {
 	:
 }
 
+component_finish_up() {
+	:
+}
+
 component_run_config() {
 	bash "$SCRIPT_DIR/docker-compose.sh" config
 }
@@ -28,6 +32,7 @@ component_action_up_d() {
 	component_run_config
 	bash "$SCRIPT_DIR/docker-compose.sh" up -d
 	bash "$COMPONENT_MANAGE_SCRIPT_DIR/export-project-env.sh"
+	component_finish_up
 }
 
 component_action_down() {
@@ -51,6 +56,7 @@ component_action_reload() {
 	component_run_config
 	component_confirm_or_run "$confirmed" "$CONFIRM_RELOAD_MESSAGE" bash -lc "bash \"$SCRIPT_DIR/docker-compose.sh\" down && bash \"$SCRIPT_DIR/docker-compose.sh\" up -d"
 	bash "$COMPONENT_MANAGE_SCRIPT_DIR/export-project-env.sh"
+	component_finish_up
 }
 
 component_action_env() {

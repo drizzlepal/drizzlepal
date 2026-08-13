@@ -23,5 +23,10 @@ component_prepare_up() {
 	COMPOSE_DIR="nacos/cluster/3.1"
 	DATA_DIR="$HOST_DIR/../../../compose/$COMPOSE_DIR/temp_data/$ENV_NAME/$HOST_NAME/logs"
 	mkdir -p "$DATA_DIR"
+	bash "$SCRIPT_DIR/db-init.sh"
+}
+
+component_finish_up() {
+	bash "$SCRIPT_DIR/user-init.sh"
 }
 component_manage_main "$@"

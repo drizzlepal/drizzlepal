@@ -21,12 +21,20 @@ try_exec() {
 		if [ -d "$NACOS_PATH" ]; then
 			cd "$NACOS_PATH"
 			echo "切换到 Nacos 目录: $NACOS_PATH"
-			if [ "$command" = "init" ]; then
+			if [ "$command" = "init" ] || [ "$command" = "init-db" ] || [ "$command" = "init-user" ]; then
 				if [ "$HOST_NAME" != "node01" ]; then
 					continue
 				fi
-				echo "初始化 Nacos 数据库"
-				./init.sh
+				if [ "$command" = "init" ]; then
+					echo "初始化 Nacos 数据库与用户"
+					./init.sh
+				elif [ "$command" = "init-db" ]; then
+					echo "初始化 Nacos 数据库"
+					./db-init.sh
+				else
+					echo "初始化 Nacos 用户"
+					./user-init.sh
+				fi
 			elif [ "$command" = "up-d" ] || [ "$command" = "start" ]; then
 				echo "启动 Nacos 节点"
 				./manage.sh up-d
@@ -54,4 +62,4 @@ try_exec() {
 	try_exec "$message"
 }
 
-try_exec "请输入 init/up-d/start/down/stop/logs/restart/reload"
+try_exec "请输入 init/init-db/init-user/up-d/start/down/stop/logs/restart/reload"
