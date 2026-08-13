@@ -63,7 +63,7 @@ export interface AuthToken {
 }
 
 export interface LoginParams {
-  username: string;
+  identifier: string;
   password: string;
   deviceType?: string;
   deviceId?: string;

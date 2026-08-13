@@ -10,20 +10,31 @@ import {
 import { getErrorMessage } from "@/lib/errors";
 
 export async function POST(request: NextRequest) {
-  const body = await request.json().catch(() => null);
-  const username = (body as { username?: string } | null)?.username ?? "";
+  const body = (await request.json().catch(() => null)) as {
+    identifier?: string;
+    password?: string;
+    deviceType?: string;
+    deviceId?: string;
+  } | null;
+  const identifier = body?.identifier ?? "";
+  const password = body?.password ?? "";
 
   try {
     const token = await serverFetch<AuthToken>("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify(body ?? {}),
+      body: JSON.stringify({
+        identifier,
+        password,
+        deviceType: body?.deviceType || "WEB",
+        deviceId: body?.deviceId || undefined,
+      }),
       token: null,
     });
 
     const response = NextResponse.json({
       userId: token.userId,
       sessionId: token.sessionId,
-      username,
+      username: identifier,
     });
     response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, accessTokenCookieOptions);
     if (token.refreshToken) {

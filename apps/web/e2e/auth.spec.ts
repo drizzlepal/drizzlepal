@@ -4,11 +4,11 @@ test.describe('Login Flow', () => {
   test('complete login flow - from login page to home', async ({ page }) => {
     await page.goto('/login')
     
-    await expect(page.getByPlaceholder('用户名')).toBeVisible()
+    await expect(page.getByPlaceholder('用户名或用户编码')).toBeVisible()
     await expect(page.getByPlaceholder('密码')).toBeVisible()
     await expect(page.getByRole('button', { name: '登录' })).toBeVisible()
     
-    await page.getByPlaceholder('用户名').fill('admin')
+    await page.getByPlaceholder('用户名或用户编码').fill('admin')
     await page.getByPlaceholder('密码').fill('Admin@123456')
     await page.getByRole('button', { name: '登录' }).click()
     
@@ -18,7 +18,7 @@ test.describe('Login Flow', () => {
   test('shows error on invalid credentials', async ({ page }) => {
     await page.goto('/login')
     
-    await page.getByPlaceholder('用户名').fill('wronguser')
+    await page.getByPlaceholder('用户名或用户编码').fill('wronguser')
     await page.getByPlaceholder('密码').fill('wrongpass')
     await page.getByRole('button', { name: '登录' }).click()
     
@@ -28,7 +28,7 @@ test.describe('Login Flow', () => {
   test('shows loading state during login', async ({ page }) => {
     await page.goto('/login')
     
-    await page.getByPlaceholder('用户名').fill('admin')
+    await page.getByPlaceholder('用户名或用户编码').fill('admin')
     await page.getByPlaceholder('密码').fill('Admin@123456')
     
     const loginButton = page.getByRole('button', { name: '登录' })
@@ -49,7 +49,7 @@ test.describe('Logout Flow', () => {
   test('logout redirects to login page', async ({ page }) => {
     await page.goto('/login')
     
-    await page.getByPlaceholder('用户名').fill('admin')
+    await page.getByPlaceholder('用户名或用户编码').fill('admin')
     await page.getByPlaceholder('密码').fill('Admin@123456')
     await page.getByRole('button', { name: '登录' }).click()
     

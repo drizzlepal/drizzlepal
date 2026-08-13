@@ -10,21 +10,21 @@ import { getErrorMessage } from "@/lib/errors";
 export function LoginForm() {
   const router = useRouter();
   const { login } = useAuth();
-  const [username, setUsername] = React.useState("");
+  const [identifier, setIdentifier] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!username.trim() || !password) {
-      setError("请输入用户名和密码");
+    if (!identifier.trim() || !password) {
+      setError("请输入用户名/用户编码和密码");
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      await login(username.trim(), password);
+      await login(identifier.trim(), password);
       router.replace("/");
     } catch (err) {
       setError(getErrorMessage(err, "用户名或密码错误"));
@@ -37,14 +37,14 @@ export function LoginForm() {
     <form className="space-y-4" onSubmit={handleSubmit}>
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor="username">
-          用户名
+          用户名 / 用户编码
         </label>
         <Input
           id="username"
-          placeholder="用户名"
+          placeholder="用户名或用户编码"
           autoComplete="username"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
+          value={identifier}
+          onChange={(event) => setIdentifier(event.target.value)}
         />
       </div>
       <div className="space-y-2">

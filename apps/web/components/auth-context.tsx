@@ -5,6 +5,7 @@ import type { AuthUser } from "@/lib/models";
 import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
 import {
   AUTH_USER_KEY,
+  getOrCreateDeviceId,
   login as apiLogin,
   logout as apiLogout,
 } from "@/lib/auth-api";
@@ -12,7 +13,7 @@ import {
 interface AuthContextValue {
   user: AuthUser | null;
   hydrated: boolean;
-  login: (username: string, password: string) => Promise<AuthUser>;
+  login: (identifier: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 
@@ -92,9 +93,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
   }, []);
 
-  const login = React.useCallback(async (username: string, password: string) => {
-    const session = await apiLogin({ username, password });
-    const baseUser: AuthUser = { userId: session.userId, username };
+  const login = React.useCallback(async (identifier: string, password: string) => {
+    const session = await apiLogin({
+      identifier,
+      password,
+      deviceType: "WEB",
+      deviceId: getOrCreateDeviceId(),
+    });
+    const baseUser: AuthUser = { userId: session.userId, username: identifier };
     const nextUser = await hydrateUserAccess(baseUser);
 
     persistUser(nextUser);
