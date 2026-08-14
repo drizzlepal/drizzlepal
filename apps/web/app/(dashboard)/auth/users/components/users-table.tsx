@@ -10,7 +10,7 @@ import {
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { StatusBadge } from "@/components/auth/status-badge";
 import { DataTableState } from "@/components/data-table-state";
-import type { AdminUser } from "@/lib/models";
+import type { AdminUser } from "@workspace/domains-auth/domain";
 
 interface UsersTableProps {
   records: AdminUser[];

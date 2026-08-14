@@ -6,13 +6,13 @@ import { toast } from "@workspace/ui/lib/sonner";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 import {
   createResource,
   deleteResource,
   updateResource,
 } from "@/lib/admin-api";
-import type { AdminResource } from "@/lib/models";
+import type { AdminResource } from "@workspace/domains-auth/domain";
 import { ResourcesTable } from "./resources-table";
 import { ResourceFormDialog } from "./resource-form-dialog";
 import { EMPTY_FORM, toFormState, type ResourceFormState } from "./resource-form";

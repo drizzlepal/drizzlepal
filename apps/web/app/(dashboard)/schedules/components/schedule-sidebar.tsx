@@ -8,7 +8,7 @@ import {
   type CalendarValue,
 } from "@workspace/ui/components/calendar";
 import type { DateTimeRange } from "@workspace/ui/components/date-time-range-picker";
-import { formatDate } from "./date-utils";
+import { formatDate } from "@workspace/commons/utils/date";
 
 interface ScheduleSidebarProps {
   value: DateTimeRange | undefined;

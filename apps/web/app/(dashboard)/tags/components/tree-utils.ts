@@ -1,34 +1,16 @@
 import type { TreeNode } from "@workspace/ui/components/Tree";
-import type { TagCategoryTreeNode } from "@/lib/models";
+import type { TagCategoryTreeNode } from "@workspace/domains-tag/domain";
+import {
+  ALL_CATEGORIES,
+  type CategoryTreeData,
+} from "@workspace/domains-tag/domain";
 
-export const ROOT_VALUE = "__root__";
-export const ALL_CATEGORIES = "__all__";
-
-export interface CategoryTreeData {
-  id: string;
-  name: string;
-  parentId?: string | null;
-  sort?: number;
-  description?: string | null;
-  isRoot?: boolean;
-}
-
-export function flattenCategoryOptions(
-  nodes: TagCategoryTreeNode[],
-  depth = 0,
-): Array<{ value: string; label: string }> {
-  return nodes.flatMap((node) => [
-    { value: node.id, label: `${"　".repeat(depth)}${node.name}` },
-    ...flattenCategoryOptions(node.children, depth + 1),
-  ]);
-}
-
-export function flattenCategoryIds(nodes: TagCategoryTreeNode[]): string[] {
-  return nodes.flatMap((node) => [
-    node.id,
-    ...flattenCategoryIds(node.children),
-  ]);
-}
+export { ROOT_VALUE, ALL_CATEGORIES } from "@workspace/domains-tag/domain";
+export type { CategoryTreeData } from "@workspace/domains-tag/domain";
+export {
+  flattenCategoryOptions,
+  flattenCategoryIds,
+} from "@workspace/domains-tag/domain";
 
 export function toTreeData(nodes: TagCategoryTreeNode[]): TreeNode<CategoryTreeData>[] {
   return nodes.map((node) => ({

@@ -6,13 +6,13 @@ import { toast } from "@workspace/ui/lib/sonner";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 import {
   createRole,
   deleteRole,
   updateRole,
 } from "@/lib/admin-api";
-import type { AdminPermission, AdminRole } from "@/lib/models";
+import type { AdminPermission, AdminRole } from "@workspace/domains-auth/domain";
 import { RolesTable } from "./roles-table";
 import { RoleFormDialog } from "./role-form-dialog";
 import { EMPTY_FORM, toFormState, type RoleFormState } from "./role-form";

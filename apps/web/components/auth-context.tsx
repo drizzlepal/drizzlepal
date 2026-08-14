@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { AuthUser } from "@/lib/models";
+import type { AuthUser } from "@workspace/domains-auth/domain";
 import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
 import {
   AUTH_USER_KEY,

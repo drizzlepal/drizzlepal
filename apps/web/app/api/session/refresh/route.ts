@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { AuthToken } from "@/lib/models";
+import type { AuthToken } from "@workspace/domains-auth/domain";
 import { serverFetch } from "@/lib/server/fetch";
 import {
   ACCESS_TOKEN_COOKIE,
@@ -8,7 +8,7 @@ import {
   expiredCookieOptions,
   refreshTokenCookieOptions,
 } from "@/lib/server/session";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 
 export async function POST(request: NextRequest) {
   const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       body: JSON.stringify({ refreshToken }),
       token: null,
+      allowUnauthorized: true,
     });
 
     const response = NextResponse.json({ ok: true });

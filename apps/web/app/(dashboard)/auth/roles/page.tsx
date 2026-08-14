@@ -1,4 +1,5 @@
 import { fetchAllPermissions, fetchRoles } from "@/lib/admin-api";
+import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { RolesClient } from "./components/roles-client";
 
 interface RolesSearchParams {
@@ -7,11 +8,6 @@ interface RolesSearchParams {
   keyword?: string;
 }
 
-function parsePositiveInt(value: string | undefined): number | null {
-  if (!value) return null;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
 
 export default async function RolesPage({
   searchParams,

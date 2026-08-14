@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { AuthToken } from "@/lib/models";
+import type { AuthToken } from "@workspace/domains-auth/domain";
 import { serverFetch } from "@/lib/server/fetch";
 import {
   ACCESS_TOKEN_COOKIE,
@@ -7,7 +7,7 @@ import {
   accessTokenCookieOptions,
   refreshTokenCookieOptions,
 } from "@/lib/server/session";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as {
@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
         deviceId: body?.deviceId || undefined,
       }),
       token: null,
+      allowUnauthorized: true,
     });
 
     const response = NextResponse.json({

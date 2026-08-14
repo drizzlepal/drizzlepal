@@ -1,10 +1,12 @@
-import type { AdminResource, AuthResourceType } from "@/lib/models";
+import type { AdminResource, AuthResourceType } from "@workspace/domains-auth/domain";
 
-export const RESOURCE_TYPES: AuthResourceType[] = ["API", "MENU"];
+export const RESOURCE_TYPES: AuthResourceType[] = ["API", "MENU", "PAGE", "BUTTON"];
 
 export const TYPE_LABELS: Record<AuthResourceType, string> = {
   API: "API",
   MENU: "菜单",
+  PAGE: "页面",
+  BUTTON: "按钮",
 };
 
 export interface ResourceFormState {

@@ -1,4 +1,5 @@
 import { fetchTagCategoryTree, fetchTags } from "@/lib/tag-api";
+import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { TagsClient } from "./components/tags-client";
 
 interface TagsSearchParams {
@@ -8,11 +9,6 @@ interface TagsSearchParams {
   category?: string;
 }
 
-function parsePositiveInt(value: string | undefined): number | null {
-  if (!value) return null;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
 
 export default async function TagsPage({
   searchParams,

@@ -1,13 +1,22 @@
 // Server-side fetch helper: reads the httpOnly access token from cookies and
 // calls the backend gateway directly (mirrors next.config.mjs rewrites).
 
+import { redirect } from "next/navigation";
 import { getAccessToken } from "./session";
-import { ApiError } from "@/lib/errors";
+import { ApiError } from "@workspace/commons/errors";
 
 const BACKEND_BASE =
   process.env.GATEWAY_BASE_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_BASE_URL ||
   "http://127.0.0.1:8088";
+
+// Backend signal for an expired/invalid token. Services are inconsistent about
+// the HTTP status they return (401, 403 or even 400) but all share this message.
+const TOKEN_INVALID_MESSAGE = "当前用户不存在或访问令牌无效";
+
+function isAuthExpired(status: number, message: string | undefined): boolean {
+  return status === 401 || message === TOKEN_INVALID_MESSAGE;
+}
 
 function resolveBackendUrl(path: string): string {
   if (path.startsWith("/api/")) return `${BACKEND_BASE}${path}`;
@@ -25,13 +34,21 @@ function resolveBackendUrl(path: string): string {
 export interface ServerFetchOptions extends RequestInit {
   token?: string | null;
   timeoutMs?: number;
+  /**
+   * Opt out of the global auth-expired handling. When false (default), an
+   * unauthorized response (401, or the backend's "当前用户不存在或访问令牌无效"
+   * on 403/400) redirects to the login page instead of surfacing an error.
+   * Must be enabled by routes that legitimately expect such responses (login,
+   * refresh, logout) so they can handle the failure themselves.
+   */
+  allowUnauthorized?: boolean;
 }
 
 export async function serverFetch<T>(
   path: string,
   options: ServerFetchOptions = {},
 ): Promise<T> {
-  const { token, timeoutMs = 15000, ...init } = options;
+  const { token, timeoutMs = 15000, allowUnauthorized = false, ...init } = options;
   const resolvedToken = token === undefined ? await getAccessToken() : token;
 
   const controller = new AbortController();
@@ -42,7 +59,9 @@ export async function serverFetch<T>(
       ...init,
       signal: controller.signal,
       headers: {
-        "Content-Type": "application/json",
+        ...(init.body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
         ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
         ...init.headers,
       },
@@ -53,15 +72,19 @@ export async function serverFetch<T>(
     const data = text ? safeJsonParse(text) : null;
 
     if (!response.ok) {
-      throw new ApiError(
-        (data as { message?: string } | null)?.message || `请求失败 (${response.status})`,
-        response.status,
-      );
+      const message = (data as { message?: string } | null)?.message;
+      if (!allowUnauthorized && isAuthExpired(response.status, message)) {
+        redirect("/login?reason=expired");
+      }
+      throw new ApiError(message || `请求失败 (${response.status})`, response.status);
     }
 
     if (data && typeof data === "object" && "success" in data) {
       const body = data as { success: boolean; data?: unknown; message?: string };
       if (body.success === false) {
+        if (!allowUnauthorized && isAuthExpired(response.status, body.message)) {
+          redirect("/login?reason=expired");
+        }
         throw new ApiError(body.message || "请求失败");
       }
       if ("data" in body) return body.data as T;
@@ -71,19 +94,6 @@ export async function serverFetch<T>(
   } finally {
     clearTimeout(timer);
   }
-}
-
-export function toQueryString(
-  params: Record<string, string | number | undefined | null>,
-): string {
-  const searchParams = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== "") {
-      searchParams.set(key, String(value));
-    }
-  });
-  const query = searchParams.toString();
-  return query ? `?${query}` : "";
 }
 
 function safeJsonParse(text: string): unknown {

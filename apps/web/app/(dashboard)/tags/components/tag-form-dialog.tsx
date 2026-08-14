@@ -19,8 +19,8 @@ import {
 import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
-import type { Tag as TagModel } from "@/lib/models";
-import type { TagFormState } from "./tag-form";
+import type { Tag as TagModel } from "@workspace/domains-tag/domain";
+import type { TagFormState } from "@workspace/domains-tag/application";
 
 interface TagFormDialogProps {
   open: boolean;

@@ -9,7 +9,7 @@ import {
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@/components/data-table-state";
-import type { AdminPermission } from "@/lib/models";
+import type { AdminPermission } from "@workspace/domains-auth/domain";
 
 interface PermissionsTableProps {
   records: AdminPermission[];

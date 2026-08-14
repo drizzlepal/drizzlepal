@@ -1,4 +1,5 @@
 import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
+import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { UsersClient } from "./components/users-client";
 
 interface UsersSearchParams {
@@ -7,11 +8,6 @@ interface UsersSearchParams {
   keyword?: string;
 }
 
-function parsePositiveInt(value: string | undefined): number | null {
-  if (!value) return null;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
 
 export default async function UsersPage({
   searchParams,

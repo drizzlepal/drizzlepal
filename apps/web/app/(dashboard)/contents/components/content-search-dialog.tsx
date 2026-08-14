@@ -8,10 +8,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import type { Content } from "@/lib/models";
+import type { Content } from "@workspace/domains-content/domain";
 import { BodyFormatBadge, TypeBadge } from "./content-badges";
 import { HighlightText } from "./content-highlight";
-import { formatDateTime, parseDateTime } from "./date-utils";
+import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
 interface ContentSearchDialogProps {
   open: boolean;

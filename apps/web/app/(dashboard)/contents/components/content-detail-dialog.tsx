@@ -1,7 +1,9 @@
 "use client";
 
-import { FileText, History, Link2 } from "lucide-react";
+import * as React from "react";
+import { FileText, History, Link2, Loader2, Trash2, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
+import { toast } from "@workspace/ui/lib/sonner";
 import { Tag } from "@workspace/business-ui/components/tag";
 import {
   Dialog,
@@ -12,18 +14,25 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { Button } from "@workspace/ui/components/button";
+import { useConfirm } from "@workspace/ui/components/confirm";
 import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
 import { HtmlPreview } from "@workspace/ui/components/html-preview";
 import { AttachmentPreview } from "@workspace/ui/components/attachment-preview";
-import type { Content } from "@/lib/models";
+import { getErrorMessage } from "@workspace/commons/errors";
+import {
+  deleteContentAttachment,
+  uploadContentAttachment,
+} from "@/lib/content-api";
+import type { Content } from "@workspace/domains-content/domain";
 import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
-import { formatDateTime, parseDateTime } from "./date-utils";
+import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
 interface ContentDetailDialogProps {
   content: Content | null;
   onClose: () => void;
   onShare: (content: Content) => void;
   onShowRevisions: (content: Content) => void;
+  onChanged?: () => void;
 }
 
 export function ContentDetailDialog({
@@ -31,11 +40,60 @@ export function ContentDetailDialog({
   onClose,
   onShare,
   onShowRevisions,
+  onChanged,
 }: ContentDetailDialogProps) {
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === "light" ? "light" : "dark";
+  const { confirm, ConfirmDialog } = useConfirm();
+  const [uploading, setUploading] = React.useState(false);
+  const [deletingId, setDeletingId] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const canShare =
     content?.status === "PUBLISHED" && content?.visibility === "PUBLIC";
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !content) return;
+    setUploading(true);
+    try {
+      await uploadContentAttachment(content.id, file);
+      toast.success("附件上传成功");
+      onChanged?.();
+    } catch (error) {
+      toast.error("上传失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDelete = async (attachment: {
+    id: string;
+    fileName: string;
+  }) => {
+    if (!content) return;
+    const ok = await confirm({
+      title: "删除附件",
+      description: `确定要删除附件「${attachment.fileName}」吗？`,
+      confirmVariant: "destructive",
+      confirmText: "删除",
+    });
+    if (!ok) return;
+    setDeletingId(attachment.id);
+    try {
+      await deleteContentAttachment(content.id, attachment.id);
+      toast.success("附件已删除");
+      onChanged?.();
+    } catch (error) {
+      toast.error("删除失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <Dialog open={Boolean(content)} onOpenChange={(open) => !open && onClose()}>
@@ -111,24 +169,68 @@ export function ContentDetailDialog({
                 </pre>
               )}
             </div>
-            {content.attachments && content.attachments.length > 0 ? (
-              <div className="space-y-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  附件（{content.attachments.length}）
+                  附件（{content.attachments?.length ?? 0}）
                 </p>
-                <div className="space-y-2">
-                  {content.attachments.map((attachment) => (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={uploading}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {uploading ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Upload className="size-4" />
+                  )}
+                  {uploading ? "上传中…" : "上传附件"}
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="hidden"
+                  onChange={(event) => {
+                    handleFileChange(event).catch(() => undefined);
+                  }}
+                />
+              </div>
+              <div className="space-y-2">
+                {content.attachments?.map((attachment) => (
+                  <div key={attachment.id} className="flex items-start gap-1">
                     <AttachmentPreview
-                      key={attachment.id}
                       url={attachment.url}
                       fileName={attachment.fileName}
                       mimeType={attachment.mimeType}
                       sizeBytes={attachment.sizeBytes}
+                      className="min-w-0 flex-1"
                     />
-                  ))}
-                </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-(--control-h-sm) w-(--control-h-sm) shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                      title="删除附件"
+                      disabled={deletingId === attachment.id}
+                      onClick={() => {
+                        handleDelete(attachment).catch(() => undefined);
+                      }}
+                    >
+                      {deletingId === attachment.id ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="size-4" />
+                      )}
+                    </Button>
+                  </div>
+                ))}
+                {!content.attachments?.length ? (
+                  <p className="text-sm text-muted-foreground">暂无附件</p>
+                ) : null}
               </div>
-            ) : null}
+            </div>
           </div>
         ) : null}
         <DialogFooter className="justify-between gap-2 sm:justify-between">
@@ -163,6 +265,7 @@ export function ContentDetailDialog({
             提示：内容发布（状态=已发布）且公开（可见性=公开）后才能生成分享链接。
           </p>
         ) : null}
+        <ConfirmDialog />
       </DialogContent>
     </Dialog>
   );

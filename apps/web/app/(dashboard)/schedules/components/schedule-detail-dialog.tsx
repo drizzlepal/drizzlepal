@@ -11,9 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import type { Schedule } from "@/lib/models";
+import type { Schedule } from "@workspace/domains-schedule/domain";
 import { PriorityBadge, StatusBadge } from "./schedule-badges";
-import { formatDate, formatDateTime, parseScheduleDateTime } from "./date-utils";
+import { formatDate, formatDateTime, parseScheduleDateTime } from "@workspace/commons/utils/date";
 
 interface ScheduleDetailDialogProps {
   schedule: Schedule | null;

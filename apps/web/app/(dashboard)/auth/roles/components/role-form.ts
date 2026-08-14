@@ -1,4 +1,4 @@
-import type { AdminRole, RoleStatus } from "@/lib/models";
+import type { AdminRole, RoleStatus } from "@workspace/domains-auth/domain";
 
 export const ROLE_STATUSES: RoleStatus[] = ["ACTIVE", "INACTIVE", "DELETED"];
 

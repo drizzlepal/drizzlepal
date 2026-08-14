@@ -18,9 +18,9 @@ import {
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
-import type { TagCategory } from "@/lib/models";
+import type { TagCategory } from "@workspace/domains-tag/domain";
 import { ROOT_VALUE } from "./tree-utils";
-import type { CategoryFormState } from "./category-form";
+import type { CategoryFormState } from "@workspace/domains-tag/application";
 
 interface CategoryFormDialogProps {
   open: boolean;

@@ -1,5 +1,7 @@
 import { fetchContentPage, fetchContentTagTree } from "@/lib/content-api";
-import type { ContentTagTreeNode, ContentType } from "@/lib/models";
+import type { ContentTagTreeNode } from "@workspace/domains-content/domain";
+import { asContentType } from "@workspace/domains-content/domain";
+import { asString, asTagIds } from "@workspace/commons/utils/parse";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { ContentsClient } from "./components/contents-client";
 
@@ -10,33 +12,6 @@ interface PageProps {
 }
 
 const DEFAULT_SIZE = 20;
-
-const CONTENT_TYPES: ContentType[] = [
-  "NOTE",
-  "ARTICLE",
-  "DOCUMENT",
-  "MULTIMEDIA",
-];
-
-function asString(value: string | string[] | undefined): string | undefined {
-  if (Array.isArray(value)) return value[0];
-  return value;
-}
-
-function asContentType(value: string | undefined): ContentType | undefined {
-  return CONTENT_TYPES.includes(value as ContentType)
-    ? (value as ContentType)
-    : undefined;
-}
-
-function asTagIds(value: string | string[] | undefined): string[] {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw) return [];
-  return raw
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
 
 function flattenTagTree(
   nodes: ContentTagTreeNode[],

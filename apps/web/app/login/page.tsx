@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ShieldCheck } from "lucide-react";
 import { LoginForm } from "./components/login-form";
 import { TestAccountsNote } from "./components/test-accounts-note";
@@ -18,7 +19,9 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <LoginForm />
+        <Suspense>
+          <LoginForm />
+        </Suspense>
 
         <TestAccountsNote />
       </div>

@@ -37,6 +37,8 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "roles", label: "角色管理", icon: Shield, href: "/auth/roles" },
   { key: "permissions", label: "权限管理", icon: KeyRound, href: "/auth/permissions" },
   { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
+  { key: "organizations", label: "组织管理", icon: Boxes, href: "/auth/organizations" },
+  { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
 ];
 
 const TOP_NAV_ITEMS: NavBarItem[] = [

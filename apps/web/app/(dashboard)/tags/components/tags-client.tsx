@@ -4,7 +4,7 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@workspace/ui/components/badge";
 import { toast } from "@workspace/ui/lib/sonner";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
@@ -16,11 +16,7 @@ import {
   updateTag,
   updateTagCategory,
 } from "@/lib/tag-api";
-import type {
-  Tag as TagModel,
-  TagCategory,
-  TagCategoryTreeNode,
-} from "@/lib/models";
+import type { Tag as TagModel, TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 import { CategoryTree } from "./category-tree";
 import { TagsTable } from "./tags-table";
 import { CategoryFormDialog } from "./category-form-dialog";
@@ -33,8 +29,8 @@ import {
 import {
   EMPTY_CATEGORY_FORM,
   type CategoryFormState,
-} from "./category-form";
-import { EMPTY_TAG_FORM, type TagFormState } from "./tag-form";
+} from "@workspace/domains-tag/application";
+import { EMPTY_TAG_FORM, type TagFormState } from "@workspace/domains-tag/application";
 
 interface TagsClientProps {
   tree: TagCategoryTreeNode[];

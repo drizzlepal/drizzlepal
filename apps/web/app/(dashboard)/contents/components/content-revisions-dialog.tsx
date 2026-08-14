@@ -17,9 +17,9 @@ import {
   fetchContentRevisions,
   revertContentRevision,
 } from "@/lib/content-api";
-import { getErrorMessage } from "@/lib/errors";
-import type { Content, ContentRevision } from "@/lib/models";
-import { formatDateTime, parseDateTime } from "./date-utils";
+import { getErrorMessage } from "@workspace/commons/errors";
+import type { Content, ContentRevision } from "@workspace/domains-content/domain";
+import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
 interface ContentRevisionsDialogProps {
   content: Content | null;

@@ -6,13 +6,13 @@ import { toast } from "@workspace/ui/lib/sonner";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 import {
   createPermission,
   deletePermission,
   updatePermission,
 } from "@/lib/admin-api";
-import type { AdminPermission, AdminResource } from "@/lib/models";
+import type { AdminPermission, AdminResource } from "@workspace/domains-auth/domain";
 import { PermissionsTable } from "./permissions-table";
 import { PermissionFormDialog } from "./permission-form-dialog";
 import {

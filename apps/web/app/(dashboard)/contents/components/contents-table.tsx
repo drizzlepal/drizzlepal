@@ -11,10 +11,10 @@ import {
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@/components/data-table-state";
-import type { Content } from "@/lib/models";
+import type { Content } from "@workspace/domains-content/domain";
 import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
 import { HighlightText } from "./content-highlight";
-import { formatDateTime, parseDateTime } from "./date-utils";
+import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
 interface ContentsTableProps {
   records: Content[];

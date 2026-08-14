@@ -1,0 +1,120 @@
+// Auth domain entities, enums and constants - match backend domains/auth.
+// Pure domain layer: no framework, no transport, no runtime dependencies.
+
+export type UserStatus = "ACTIVE" | "INACTIVE" | "LOCKED" | "DELETED";
+export type RoleStatus = "ACTIVE" | "INACTIVE" | "DELETED";
+export type AuthResourceType = "API" | "MENU" | "PAGE" | "BUTTON";
+export type OrganizationStatus = "ACTIVE" | "INACTIVE";
+
+export interface AdminUser {
+  id: string;
+  username: string;
+  email?: string | null;
+  mobile?: string | null;
+  status: UserStatus;
+  roleIds: string[];
+}
+
+export interface AdminRole {
+  id: string;
+  name: string;
+  status: RoleStatus;
+  permissionIds: string[];
+}
+
+export interface AdminPermission {
+  id: string;
+  name: string;
+  resourceIds: string[];
+}
+
+export interface AdminResource {
+  id: string;
+  type: AuthResourceType;
+  name: string;
+}
+
+export interface AuthToken {
+  userId: string;
+  sessionId: string;
+  accessToken: string;
+  accessTokenExpiresAt?: string;
+  refreshToken: string;
+  refreshTokenExpiresAt?: string;
+}
+
+export interface LoginParams {
+  identifier: string;
+  password: string;
+  deviceType?: string;
+  deviceId?: string;
+}
+
+export interface AuthUser {
+  userId: string;
+  username: string;
+  roleIds?: string[];
+  permissionIds?: string[];
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  parentId?: string | null;
+  sort: number;
+  status: OrganizationStatus;
+  description?: string | null;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface OrganizationTreeNode extends Organization {
+  children: OrganizationTreeNode[];
+}
+
+export const ORGANIZATION_STATUSES: OrganizationStatus[] = ["ACTIVE", "INACTIVE"];
+
+export const ORGANIZATION_STATUS_LABELS: Record<OrganizationStatus, string> = {
+  ACTIVE: "启用",
+  INACTIVE: "停用",
+};
+
+export type DataPermissionScopeType =
+  | "ALL"
+  | "SELF"
+  | "TAG_CATEGORY_ID_WHITELIST"
+  | "TAG_CATEGORY_ID_BLACKLIST"
+  | "TAG_ID_WHITELIST"
+  | "TAG_ID_BLACKLIST";
+
+export interface DataPermissionPolicy {
+  id: string;
+  roleId: string;
+  resourceId: string;
+  scopeType: DataPermissionScopeType;
+  scopeValues?: string[];
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const DATA_PERMISSION_SCOPE_TYPES: DataPermissionScopeType[] = [
+  "ALL",
+  "SELF",
+  "TAG_CATEGORY_ID_WHITELIST",
+  "TAG_CATEGORY_ID_BLACKLIST",
+  "TAG_ID_WHITELIST",
+  "TAG_ID_BLACKLIST",
+];
+
+export const DATA_PERMISSION_SCOPE_TYPE_LABELS: Record<DataPermissionScopeType, string> = {
+  ALL: "全部",
+  SELF: "仅本人",
+  TAG_CATEGORY_ID_WHITELIST: "标签分类白名单",
+  TAG_CATEGORY_ID_BLACKLIST: "标签分类黑名单",
+  TAG_ID_WHITELIST: "标签白名单",
+  TAG_ID_BLACKLIST: "标签黑名单",
+};

@@ -23,17 +23,9 @@ import { SourceEditor } from "@workspace/ui/components/source-editor";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
-import {
-  CONTENT_BODY_FORMATS,
-  CONTENT_STATUSES,
-  CONTENT_STATUS_LABELS,
-  CONTENT_TYPES,
-  CONTENT_TYPE_LABELS,
-  CONTENT_VISIBILITIES,
-  CONTENT_VISIBILITY_LABELS,
-} from "@/lib/models";
-import type { Content } from "@/lib/models";
-import type { ContentFormState } from "./content-form";
+import { CONTENT_BODY_FORMATS, CONTENT_STATUSES, CONTENT_STATUS_LABELS, CONTENT_TYPES, CONTENT_TYPE_LABELS, CONTENT_VISIBILITIES, CONTENT_VISIBILITY_LABELS } from "@workspace/domains-content/domain";
+import type { Content } from "@workspace/domains-content/domain";
+import type { ContentFormState } from "@workspace/domains-content/application";
 
 interface ContentFormDialogProps {
   open: boolean;

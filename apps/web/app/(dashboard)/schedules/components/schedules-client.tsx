@@ -3,7 +3,7 @@
 import * as React from "react";
 import { toast } from "@workspace/ui/lib/sonner";
 import { usePathname, useRouter } from "next/navigation";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
@@ -12,7 +12,7 @@ import {
   deleteAdminSchedule,
   updateSchedule,
 } from "@/lib/schedule-api";
-import type { Schedule } from "@/lib/models";
+import type { Schedule } from "@workspace/domains-schedule/domain";
 import { SchedulesTable } from "./schedules-table";
 import { ScheduleFormDialog } from "./schedule-form-dialog";
 import { ScheduleDetailDialog } from "./schedule-detail-dialog";
@@ -22,7 +22,7 @@ import {
   toFormState,
   toPayload,
   type ScheduleFormState,
-} from "./schedule-form";
+} from "@workspace/domains-schedule/application";
 import type { DateTimeRange } from "@workspace/ui/components/date-time-range-picker";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 

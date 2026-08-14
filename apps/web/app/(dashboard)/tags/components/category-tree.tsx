@@ -14,7 +14,7 @@ import { EmptyState } from "@workspace/ui/components/empty-state";
 import { ResizableContainer } from "@workspace/ui/components/resizable-container";
 import { Tree } from "@workspace/ui/components/Tree";
 import { cn } from "@workspace/ui/lib/utils";
-import type { TagCategory, TagCategoryTreeNode } from "@/lib/models";
+import type { TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 import {
   buildCategoryTreeData,
   type CategoryTreeData,

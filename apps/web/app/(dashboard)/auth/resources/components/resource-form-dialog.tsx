@@ -22,7 +22,7 @@ import {
   TYPE_LABELS,
   type ResourceFormState,
 } from "./resource-form";
-import type { AdminResource } from "@/lib/models";
+import type { AdminResource } from "@workspace/domains-auth/domain";
 
 interface ResourceFormDialogProps {
   open: boolean;

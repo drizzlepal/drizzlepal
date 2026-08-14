@@ -1,13 +1,17 @@
 import { fetchSchedulePage } from "@/lib/schedule-api";
-import { fetchTagCategoryTree, fetchTags } from "@/lib/tag-api";
-import type { TagCategoryTreeNode } from "@/lib/models";
-import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
-import { SchedulesClient } from "./components/schedules-client";
+import { fetchScheduleTagTree } from "@/lib/schedule-api";
+import type { ScheduleTagTreeNode } from "@workspace/domains-schedule/domain";
+import {
+  asString,
+  parseQueryDateTime,
+} from "@workspace/commons/utils/parse";
 import {
   endOfDay,
   startOfDay,
   toBackendDateTime,
-} from "./components/date-utils";
+} from "@workspace/commons/utils/date";
+import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
+import { SchedulesClient } from "./components/schedules-client";
 
 export const dynamic = "force-dynamic";
 
@@ -17,26 +21,11 @@ interface PageProps {
 
 const DEFAULT_SIZE = 20;
 
-function asString(value: string | string[] | undefined): string | undefined {
-  if (Array.isArray(value)) return value[0];
-  return value;
-}
-
-function parseDateTime(value: string | undefined): Date | undefined {
-  if (!value) return undefined;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-}
-
 function buildTagTree(
-  categories: TagCategoryTreeNode[],
-  tags: { id: string; name: string; categoryId: string; color?: string | null }[],
+  categories: ScheduleTagTreeNode[],
 ): TreeNodeData[] {
   const nodes: TreeNodeData[] = [];
-  const pushCategories = (
-    items: TagCategoryTreeNode[],
-    parentId?: string,
-  ) => {
+  const pushCategories = (items: ScheduleTagTreeNode[], parentId?: string) => {
     for (const category of items) {
       nodes.push({
         id: `cat:${category.id}`,
@@ -46,17 +35,18 @@ function buildTagTree(
       if (category.children.length > 0) {
         pushCategories(category.children, category.id);
       }
+
+      for (const tag of category.tags) {
+        nodes.push({
+          id: `tag:${tag.id}`,
+          name: tag.name,
+          parentId: `cat:${category.id}`,
+          color: tag.color ?? "",
+        });
+      }
     }
   };
   pushCategories(categories);
-  for (const tag of tags) {
-    nodes.push({
-      id: `tag:${tag.id}`,
-      name: tag.name,
-      parentId: `cat:${tag.categoryId}`,
-      color: tag.color ?? "",
-    });
-  }
   return nodes;
 }
 
@@ -65,22 +55,20 @@ export default async function SchedulesPage({ searchParams }: PageProps) {
   const keyword = asString(params.keyword) ?? undefined;
   const page = Math.max(1, Number(asString(params.page)) || 1);
   const size = Math.max(1, Number(asString(params.size)) || DEFAULT_SIZE);
-  const from = parseDateTime(asString(params.from));
-  const to = parseDateTime(asString(params.to));
+  const from = parseQueryDateTime(asString(params.from));
+  const to = parseQueryDateTime(asString(params.to));
 
-  const result = await fetchSchedulePage({
-    page,
-    size,
-    keyword,
-    startTime: from ? toBackendDateTime(startOfDay(from)) : undefined,
-    endTime: to ? toBackendDateTime(endOfDay(to)) : undefined,
-  });
-
-  const tagsResult = await fetchTags({ page: 1, size: 500 });
-  const tagTree = buildTagTree(
-    await fetchTagCategoryTree(),
-    tagsResult.records,
-  );
+  const [result, scheduleTagTree] = await Promise.all([
+    fetchSchedulePage({
+      page,
+      size,
+      keyword,
+      startTime: from ? toBackendDateTime(startOfDay(from)) : undefined,
+      endTime: to ? toBackendDateTime(endOfDay(to)) : undefined,
+    }),
+    fetchScheduleTagTree(),
+  ]);
+  const tagTree = buildTagTree(scheduleTagTree);
 
   return (
     <SchedulesClient

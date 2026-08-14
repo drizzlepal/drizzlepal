@@ -1,4 +1,4 @@
-import type { AdminPermission } from "@/lib/models";
+import type { AdminPermission } from "@workspace/domains-auth/domain";
 
 export interface PermissionFormState {
   id: string;

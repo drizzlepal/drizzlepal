@@ -1,19 +1,26 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AlertCircle } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { useAuth } from "@/components/auth-context";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 
 export function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
   const [identifier, setIdentifier] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+
+  const expiredNotice = React.useMemo(
+    () => searchParams.get("reason") === "expired",
+    [searchParams],
+  );
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -35,6 +42,12 @@ export function LoginForm() {
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
+      {expiredNotice && (
+        <div className="flex items-start gap-2 rounded-md border border-amber-600/35 bg-amber-600/12 px-3 py-2.5 text-sm text-amber-700 dark:border-amber-400/35 dark:bg-amber-400/12 dark:text-amber-400">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span>登录已过期，请重新登录后再试。</span>
+        </div>
+      )}
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor="username">
           用户名 / 用户编码

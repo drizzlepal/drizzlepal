@@ -1,100 +1,32 @@
-// Tag API module - admin tag / tag-category management
-// "use server": runs on the Next.js server using the httpOnly session cookie.
+// Tag API - composition root: binds the transport-agnostic request
+// definitions (@workspace/domains-tag/infrastructure) to the Next.js server
+// transport (serverFetch).
 
 "use server";
 
-import type { PageResult, Tag, TagCategory, TagCategoryTreeNode } from "./models";
-import { serverFetch, toQueryString } from "./server/fetch";
+import { createTagApi } from "@workspace/domains-tag/infrastructure";
+import { serverFetch } from "./server/fetch";
 
-export type { Tag, TagCategory, TagCategoryTreeNode, PageResult };
+const api = createTagApi(serverFetch);
 
-export interface TagPageQuery {
-  page?: number;
-  size?: number;
-  keyword?: string;
-  categoryId?: string;
-}
+export const fetchTagCategories = api.fetchTagCategories;
+export const fetchTagCategoryTree = api.fetchTagCategoryTree;
+export const createTagCategory = api.createTagCategory;
+export const updateTagCategory = api.updateTagCategory;
+export const deleteTagCategory = api.deleteTagCategory;
+export const fetchTags = api.fetchTags;
+export const createTag = api.createTag;
+export const updateTag = api.updateTag;
+export const deleteTag = api.deleteTag;
 
-function pageParams(query?: TagPageQuery) {
-  return {
-    page: query?.page ?? 1,
-    size: query?.size ?? 20,
-    ...(query?.keyword ? { keyword: query.keyword } : {}),
-    ...(query?.categoryId ? { categoryId: query.categoryId } : {}),
-  };
-}
+export type { PageResult } from "@workspace/domains-common/domain";
 
-export interface CreateTagCategoryPayload {
-  name: string;
-  parentId?: string | null;
-  sort?: number;
-  description?: string | null;
-}
+export type { Tag, TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 
-export type UpdateTagCategoryPayload = CreateTagCategoryPayload;
-
-export async function fetchTagCategories(
-  query?: Omit<TagPageQuery, "categoryId">,
-): Promise<PageResult<TagCategory>> {
-  return serverFetch<PageResult<TagCategory>>(
-    `/admin/tag-categories${toQueryString(pageParams(query))}`,
-  );
-}
-
-export async function fetchTagCategoryTree(): Promise<TagCategoryTreeNode[]> {
-  return serverFetch<TagCategoryTreeNode[]>("/admin/tag-categories/tree");
-}
-
-export async function createTagCategory(
-  payload: CreateTagCategoryPayload,
-): Promise<TagCategory> {
-  return serverFetch<TagCategory>("/admin/tag-categories", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function updateTagCategory(
-  id: string,
-  payload: UpdateTagCategoryPayload,
-): Promise<TagCategory> {
-  return serverFetch<TagCategory>(`/admin/tag-categories/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function deleteTagCategory(id: string): Promise<void> {
-  await serverFetch<void>(`/admin/tag-categories/${id}`, { method: "DELETE" });
-}
-
-export interface CreateTagPayload {
-  name: string;
-  categoryId: string;
-  color?: string | null;
-  description?: string | null;
-}
-
-export type UpdateTagPayload = CreateTagPayload;
-
-export async function fetchTags(query?: TagPageQuery): Promise<PageResult<Tag>> {
-  return serverFetch<PageResult<Tag>>(`/admin/tags${toQueryString(pageParams(query))}`);
-}
-
-export async function createTag(payload: CreateTagPayload): Promise<Tag> {
-  return serverFetch<Tag>("/admin/tags", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function updateTag(id: string, payload: UpdateTagPayload): Promise<Tag> {
-  return serverFetch<Tag>(`/admin/tags/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function deleteTag(id: string): Promise<void> {
-  await serverFetch<void>(`/admin/tags/${id}`, { method: "DELETE" });
-}
+export type {
+  CreateTagCategoryPayload,
+  CreateTagPayload,
+  TagPageQuery,
+  UpdateTagCategoryPayload,
+  UpdateTagPayload,
+} from "@workspace/domains-tag/application";

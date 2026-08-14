@@ -22,14 +22,9 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
-import {
-  SCHEDULE_PRIORITIES,
-  SCHEDULE_PRIORITY_LABELS,
-  SCHEDULE_STATUSES,
-  SCHEDULE_STATUS_LABELS,
-} from "@/lib/models";
-import type { Schedule } from "@/lib/models";
-import type { ScheduleFormState } from "./schedule-form";
+import { SCHEDULE_PRIORITIES, SCHEDULE_PRIORITY_LABELS, SCHEDULE_STATUSES, SCHEDULE_STATUS_LABELS } from "@workspace/domains-schedule/domain";
+import type { Schedule } from "@workspace/domains-schedule/domain";
+import type { ScheduleFormState } from "@workspace/domains-schedule/application";
 
 interface ScheduleFormDialogProps {
   open: boolean;

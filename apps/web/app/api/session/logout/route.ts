@@ -14,6 +14,7 @@ export async function POST(request: NextRequest) {
       await serverFetch("/api/auth/logout", {
         method: "POST",
         token: accessToken,
+        allowUnauthorized: true,
       });
     } catch {
       // ignore backend logout failures - local session is cleared regardless

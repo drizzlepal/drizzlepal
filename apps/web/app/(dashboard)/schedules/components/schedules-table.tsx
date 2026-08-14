@@ -11,9 +11,9 @@ import {
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@/components/data-table-state";
-import type { Schedule } from "@/lib/models";
+import type { Schedule } from "@workspace/domains-schedule/domain";
 import { PriorityBadge, StatusBadge } from "./schedule-badges";
-import { formatDateTime, parseScheduleDateTime } from "./date-utils";
+import { formatDateTime, parseScheduleDateTime } from "@workspace/commons/utils/date";
 
 interface SchedulesTableProps {
   records: Schedule[];

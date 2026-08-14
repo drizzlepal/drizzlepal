@@ -5,7 +5,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Tree } from "@workspace/ui/components/Tree";
 import type { TreeNode } from "@workspace/ui/components/Tree";
 import { cn } from "@workspace/ui/lib/utils";
-import type { ContentTagTreeNode } from "@/lib/models";
+import type { ContentTagTreeNode } from "@workspace/domains-content/domain";
 
 interface SidebarNodeData {
   kind: "category" | "tag";

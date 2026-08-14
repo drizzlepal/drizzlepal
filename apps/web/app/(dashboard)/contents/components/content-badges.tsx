@@ -1,16 +1,7 @@
 import { Badge } from "@workspace/ui/components/badge";
 import { cn } from "@workspace/ui/lib/utils";
-import {
-  CONTENT_BODY_FORMAT_LABELS,
-  CONTENT_STATUS_LABELS,
-  CONTENT_TYPE_LABELS,
-  CONTENT_VISIBILITY_LABELS,
-} from "@/lib/models";
-import type {
-  ContentStatus,
-  ContentType,
-  ContentVisibility,
-} from "@/lib/models";
+import { CONTENT_BODY_FORMAT_LABELS, CONTENT_STATUS_LABELS, CONTENT_TYPE_LABELS, CONTENT_VISIBILITY_LABELS } from "@workspace/domains-content/domain";
+import type { ContentStatus, ContentType, ContentVisibility } from "@workspace/domains-content/domain";
 
 const TYPE_STYLES: Record<ContentType, string> = {
   NOTE: "border-gray-500/35 bg-gray-500/12 text-gray-600 dark:border-gray-400/35 dark:bg-gray-400/12 dark:text-gray-400",

@@ -4,7 +4,13 @@
     "paths": {
       "@/*": ["./*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@workspace/business-ui/*": ["../../packages/business-ui/src/*"]
+      "@workspace/business-ui/*": ["../../packages/business-ui/src/*"],
+      "@workspace/commons/*": ["../../packages/commons/src/*"],
+      "@workspace/domains-common/*": ["../../packages/domains/common/src/*"],
+      "@workspace/domains-auth/*": ["../../packages/domains/auth/src/*"],
+      "@workspace/domains-tag/*": ["../../packages/domains/tag/src/*"],
+      "@workspace/domains-schedule/*": ["../../packages/domains/schedule/src/*"],
+      "@workspace/domains-content/*": ["../../packages/domains/content/src/*"]
     },
     "plugins": [
       {

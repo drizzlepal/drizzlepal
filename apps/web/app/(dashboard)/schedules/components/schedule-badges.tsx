@@ -1,10 +1,7 @@
 import { Badge } from "@workspace/ui/components/badge";
 import { cn } from "@workspace/ui/lib/utils";
-import {
-  SCHEDULE_PRIORITY_LABELS,
-  SCHEDULE_STATUS_LABELS,
-} from "@/lib/models";
-import type { SchedulePriority, ScheduleStatus } from "@/lib/models";
+import { SCHEDULE_PRIORITY_LABELS, SCHEDULE_STATUS_LABELS } from "@workspace/domains-schedule/domain";
+import type { SchedulePriority, ScheduleStatus } from "@workspace/domains-schedule/domain";
 
 const PRIORITY_STYLES: Record<SchedulePriority, string> = {
   LOW: "border-gray-500/35 bg-gray-500/12 text-gray-600 dark:border-gray-400/35 dark:bg-gray-400/12 dark:text-gray-400",

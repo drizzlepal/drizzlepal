@@ -12,7 +12,7 @@ import {
 import { MultiSelect } from "@workspace/ui/components/multi-select";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
 import type { PermissionFormState } from "./permission-form";
-import type { AdminPermission, AdminResource } from "@/lib/models";
+import type { AdminPermission, AdminResource } from "@workspace/domains-auth/domain";
 
 interface PermissionFormDialogProps {
   open: boolean;

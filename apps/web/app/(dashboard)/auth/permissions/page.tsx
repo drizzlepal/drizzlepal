@@ -1,4 +1,5 @@
 import { fetchAllResources, fetchPermissions } from "@/lib/admin-api";
+import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { PermissionsClient } from "./components/permissions-client";
 
 interface PermissionsSearchParams {
@@ -7,11 +8,6 @@ interface PermissionsSearchParams {
   keyword?: string;
 }
 
-function parsePositiveInt(value: string | undefined): number | null {
-  if (!value) return null;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
 
 export default async function PermissionsPage({
   searchParams,

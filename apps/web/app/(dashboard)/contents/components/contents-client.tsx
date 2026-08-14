@@ -3,7 +3,7 @@
 import * as React from "react";
 import { toast } from "@workspace/ui/lib/sonner";
 import { usePathname, useRouter } from "next/navigation";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
@@ -17,11 +17,12 @@ import {
 import {
   createContent,
   deleteContent,
+  fetchContentById,
   fetchContentPage,
   updateContent,
 } from "@/lib/content-api";
-import type { Content, ContentTagTreeNode, ContentType } from "@/lib/models";
-import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@/lib/models";
+import type { Content, ContentTagTreeNode, ContentType } from "@workspace/domains-content/domain";
+import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@workspace/domains-content/domain";
 import { ContentsTable } from "./contents-table";
 import { ContentSidebar } from "./content-sidebar";
 import { ContentFormDialog } from "./content-form-dialog";
@@ -34,7 +35,7 @@ import {
   toFormState,
   toPayload,
   type ContentFormState,
-} from "./content-form";
+} from "@workspace/domains-content/application";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 
 interface ContentsClientProps {
@@ -206,6 +207,15 @@ export function ContentsClient({
     refresh();
   };
 
+  const reloadViewing = React.useCallback(() => {
+    startTransition(() => router.refresh());
+    if (viewing) {
+      fetchContentById(viewing.id)
+        .then(setViewing)
+        .catch(() => undefined);
+    }
+  }, [router, viewing]);
+
   const canSubmit = Boolean(form.title.trim());
 
   return (
@@ -301,6 +311,7 @@ export function ContentsClient({
         onClose={() => setViewing(null)}
         onShare={setSharing}
         onShowRevisions={setRevisions}
+        onChanged={reloadViewing}
       />
 
       <ContentSearchDialog

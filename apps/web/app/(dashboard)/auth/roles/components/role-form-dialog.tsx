@@ -20,7 +20,7 @@ import { MultiSelect } from "@workspace/ui/components/multi-select";
 import { StatusBadge } from "@/components/auth/status-badge";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
 import { ROLE_STATUSES, type RoleFormState } from "./role-form";
-import type { AdminPermission, AdminRole } from "@/lib/models";
+import type { AdminPermission, AdminRole } from "@workspace/domains-auth/domain";
 
 interface RoleFormDialogProps {
   open: boolean;

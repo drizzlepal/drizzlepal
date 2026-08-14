@@ -10,7 +10,7 @@ import {
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { Tag } from "@workspace/business-ui/components/tag";
 import { DataTableState } from "@/components/data-table-state";
-import type { Tag as TagModel } from "@/lib/models";
+import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 
 interface TagsTableProps {
   records: TagModel[];

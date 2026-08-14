@@ -1,4 +1,4 @@
-import type { AdminUser, UserStatus } from "@/lib/models";
+import type { AdminUser, UserStatus } from "@workspace/domains-auth/domain";
 
 export const USER_STATUSES: UserStatus[] = [
   "ACTIVE",
