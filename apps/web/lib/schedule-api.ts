@@ -11,11 +11,9 @@ const api = createScheduleApi(serverFetch);
 
 export const fetchSchedulePage = api.fetchSchedulePage;
 export const fetchScheduleTagTree = api.fetchScheduleTagTree;
-export const fetchScheduleById = api.fetchScheduleById;
 export const deleteAdminSchedule = api.deleteAdminSchedule;
 export const createSchedule = api.createSchedule;
 export const updateSchedule = api.updateSchedule;
-export const deleteSchedule = api.deleteSchedule;
 
 export type { Schedule, ScheduleTagTreeNode } from "@workspace/domains-schedule/domain";
 

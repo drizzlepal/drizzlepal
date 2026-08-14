@@ -1,12 +1,14 @@
 // Auth domain - infrastructure port exposed to the app shell.
 
 export { createAdminApi } from "./admin-api";
+export { createBackendSessionApi } from "./backend-session-api";
 export { createDataPermissionApi } from "./data-permission-api";
 export { AUTH_USER_KEY, getOrCreateDeviceId, login, logout, refresh } from "./session-api";
 export type {
+  AuthToken,
   LoginParams,
   SessionUser,
-} from "./session-api";
+} from "./backend-session-api";
 
 export type {
   AdminPermission,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { AuthToken } from "@workspace/domains-auth/domain";
+import { createBackendSessionApi } from "@workspace/domains-auth/infrastructure";
 import { serverFetch } from "@/lib/server/fetch";
 import {
   ACCESS_TOKEN_COOKIE,
@@ -8,6 +8,8 @@ import {
   refreshTokenCookieOptions,
 } from "@/lib/server/session";
 import { getErrorMessage } from "@workspace/commons/errors";
+
+const backendSessionApi = createBackendSessionApi(serverFetch);
 
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as {
@@ -20,16 +22,11 @@ export async function POST(request: NextRequest) {
   const password = body?.password ?? "";
 
   try {
-    const token = await serverFetch<AuthToken>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify({
-        identifier,
-        password,
-        deviceType: body?.deviceType || "WEB",
-        deviceId: body?.deviceId || undefined,
-      }),
-      token: null,
-      allowUnauthorized: true,
+    const token = await backendSessionApi.login({
+      identifier,
+      password,
+      deviceType: body?.deviceType,
+      deviceId: body?.deviceId,
     });
 
     const response = NextResponse.json({

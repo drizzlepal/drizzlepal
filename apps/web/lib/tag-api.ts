@@ -9,7 +9,6 @@ import { serverFetch } from "./server/fetch";
 
 const api = createTagApi(serverFetch);
 
-export const fetchTagCategories = api.fetchTagCategories;
 export const fetchTagCategoryTree = api.fetchTagCategoryTree;
 export const createTagCategory = api.createTagCategory;
 export const updateTagCategory = api.updateTagCategory;

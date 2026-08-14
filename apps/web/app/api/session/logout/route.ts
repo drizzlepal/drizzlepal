@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createBackendSessionApi } from "@workspace/domains-auth/infrastructure";
 import { serverFetch } from "@/lib/server/fetch";
 import {
   ACCESS_TOKEN_COOKIE,
@@ -6,16 +7,14 @@ import {
   expiredCookieOptions,
 } from "@/lib/server/session";
 
+const backendSessionApi = createBackendSessionApi(serverFetch);
+
 export async function POST(request: NextRequest) {
   const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
 
   if (accessToken) {
     try {
-      await serverFetch("/api/auth/logout", {
-        method: "POST",
-        token: accessToken,
-        allowUnauthorized: true,
-      });
+      await backendSessionApi.logout(accessToken);
     } catch {
       // ignore backend logout failures - local session is cleared regardless
     }

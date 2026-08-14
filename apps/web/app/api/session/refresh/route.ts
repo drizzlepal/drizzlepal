@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { AuthToken } from "@workspace/domains-auth/domain";
+import { createBackendSessionApi } from "@workspace/domains-auth/infrastructure";
 import { serverFetch } from "@/lib/server/fetch";
 import {
   ACCESS_TOKEN_COOKIE,
@@ -10,6 +10,8 @@ import {
 } from "@/lib/server/session";
 import { getErrorMessage } from "@workspace/commons/errors";
 
+const backendSessionApi = createBackendSessionApi(serverFetch);
+
 export async function POST(request: NextRequest) {
   const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
   if (!refreshToken) {
@@ -17,12 +19,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const token = await serverFetch<AuthToken>("/api/auth/refresh", {
-      method: "POST",
-      body: JSON.stringify({ refreshToken }),
-      token: null,
-      allowUnauthorized: true,
-    });
+    const token = await backendSessionApi.refresh(refreshToken);
 
     const response = NextResponse.json({ ok: true });
     response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, accessTokenCookieOptions);
