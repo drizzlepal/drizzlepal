@@ -66,7 +66,7 @@ export function LoginForm() {
         </label>
         <Input
           id="password"
-          type="password"
+          type="password-visible"
           placeholder="密码"
           autoComplete="current-password"
           value={password}

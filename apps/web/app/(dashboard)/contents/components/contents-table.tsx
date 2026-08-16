@@ -1,6 +1,6 @@
 import { Inbox, Pencil, Trash2 } from "lucide-react";
 import { Eye } from "lucide-react";
-import { Tag } from "@workspace/business-ui/components/tag";
+import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import {
   Table,
   TableBody,
@@ -99,15 +99,11 @@ export function ContentsTable({
                 <VisibilityBadge visibility={content.visibility} />
               </TableCell>
               <TableCell>
-                <div className="flex max-w-48 flex-wrap gap-1">
-                  {content.tags && content.tags.length > 0 ? (
-                    content.tags.map((tag) => (
-                      <Tag key={tag.id} name={tag.name} color={tag.color} />
-                    ))
-                  ) : (
-                    <span className="text-muted-foreground">-</span>
-                  )}
-                </div>
+                {content.tags && content.tags.length > 0 ? (
+                  <TagGroup tags={content.tags} className="max-w-48" />
+                ) : (
+                  <span className="text-muted-foreground">-</span>
+                )}
               </TableCell>
               <TableCell>
                 <span className="whitespace-nowrap text-sm text-muted-foreground">

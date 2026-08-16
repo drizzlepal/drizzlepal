@@ -9,6 +9,7 @@ import {
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@/components/data-table-state";
+import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import type { AdminPermission } from "@workspace/domains-auth/domain";
 
 interface PermissionsTableProps {
@@ -55,20 +56,17 @@ export function PermissionsTable({
               </TableCell>
               <TableCell className="font-medium">{permission.name}</TableCell>
               <TableCell>
-                <div className="flex max-w-64 flex-wrap gap-1">
-                  {(permission.resourceIds ?? []).length === 0 ? (
-                    <span className="text-muted-foreground">-</span>
-                  ) : (
-                    permission.resourceIds.map((resourceId) => (
-                      <span
-                        key={resourceId}
-                        className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground"
-                      >
-                        {resourceLabel(resourceId)}
-                      </span>
-                    ))
-                  )}
-                </div>
+                {(permission.resourceIds ?? []).length === 0 ? (
+                  <span className="text-muted-foreground">-</span>
+                ) : (
+                  <TagGroup
+                    max={3}
+                    tags={permission.resourceIds.map((id) => ({
+                      name: resourceLabel(id),
+                    }))}
+                    className="max-w-64"
+                  />
+                )}
               </TableCell>
               <TableCell>
                 <div className="flex items-center justify-end gap-1">

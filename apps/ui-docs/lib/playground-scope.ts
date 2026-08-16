@@ -114,6 +114,8 @@ import {
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { ToolCardShell } from "@workspace/business-ui/components/tool-card-shell";
+import { Tag } from "@workspace/business-ui/components/tag";
+import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import {
   Dialog,
   DialogClose,
@@ -275,6 +277,8 @@ export const playgroundScope: Record<string, unknown> = {
   TableRow,
   TableRowAction,
   ToolCardShell,
+  Tag,
+  TagGroup,
   Dialog,
   DialogClose,
   DialogContent,

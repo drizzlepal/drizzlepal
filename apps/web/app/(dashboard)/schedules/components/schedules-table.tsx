@@ -1,6 +1,6 @@
 import { Inbox, MapPin, Pencil, Trash2 } from "lucide-react";
 import { Eye } from "lucide-react";
-import { Tag } from "@workspace/business-ui/components/tag";
+import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import {
   Table,
   TableBody,
@@ -81,15 +81,11 @@ export function SchedulesTable({
                 </div>
               </TableCell>
               <TableCell>
-                <div className="flex max-w-48 flex-wrap gap-1">
-                  {schedule.tags && schedule.tags.length > 0 ? (
-                    schedule.tags.map((tag) => (
-                      <Tag key={tag.id} name={tag.name} color={tag.color} />
-                    ))
-                  ) : (
-                    <span className="text-muted-foreground">-</span>
-                  )}
-                </div>
+                {schedule.tags && schedule.tags.length > 0 ? (
+                  <TagGroup tags={schedule.tags} className="max-w-48" />
+                ) : (
+                  <span className="text-muted-foreground">-</span>
+                )}
               </TableCell>
               <TableCell>
                 <PriorityBadge priority={schedule.priority} />

@@ -43,6 +43,7 @@ import TableDoc from "./table.mdx";
 import TableRowActionDoc from "./table-row-action.mdx";
 import ToolCardShellDoc from "./tool-card-shell.mdx";
 import TagDoc from "./tag.mdx";
+import TagGroupDoc from "./tag-group.mdx";
 import SlideDeckDoc from "./slide-deck.mdx";
 import DialogDoc from "./dialog.mdx";
 import DrawerDoc from "./drawer.mdx";
@@ -102,6 +103,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   "table-row-action": TableRowActionDoc,
   "tool-card-shell": ToolCardShellDoc,
   tag: TagDoc,
+  "tag-group": TagGroupDoc,
   "slide-deck": SlideDeckDoc,
   dialog: DialogDoc,
   drawer: DrawerDoc,

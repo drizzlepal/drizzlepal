@@ -409,6 +409,14 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["Tag"],
   },
   {
+    slug: "tag-group",
+    name: "TagGroup",
+    description: "标签组，支持限制展示数量，超出部分折叠为 +N 并在 Tooltip 中展示全部标签。",
+    category: "数据展示",
+    path: "packages/business-ui/src/components/tag-group.tsx",
+    componentNames: ["TagGroup"],
+  },
+  {
     slug: "slide-deck",
     name: "SlideDeck",
     description: "全屏演示幻灯片，基于 reveal.js，支持主题与转场动画。",

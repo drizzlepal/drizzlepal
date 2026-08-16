@@ -1,0 +1,54 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="w-full max-w-md">
+  <TagGroup
+    tags={[
+      { name: "前端", color: "rgba(59, 130, 246, 1)" },
+      { name: "后端", color: "rgba(16, 185, 129, 1)" },
+      { name: "设计", color: "rgba(168, 85, 247, 1)" },
+    ]}
+  />
+</div>`}
+/>
+
+默认不限制展示数量，全部标签直接展示。
+
+## 限制数量
+
+<Playground
+  code={`<div className="w-full max-w-md">
+  <TagGroup
+    max={2}
+    tags={[
+      { name: "前端", color: "rgba(59, 130, 246, 1)" },
+      { name: "后端", color: "rgba(16, 185, 129, 1)" },
+      { name: "设计", color: "rgba(168, 85, 247, 1)" },
+      { name: "产品", color: "rgba(239, 68, 68, 1)" },
+      { name: "运营", color: "rgba(251, 146, 60, 1)" },
+    ]}
+  />
+</div>`}
+/>
+
+超出 `max` 的部分折叠为 `+N` 徽标，鼠标悬停时 Tooltip 展示所有标签。
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "tags", type: "TagGroupItem[]", default: "-", description: "标签数组，元素为 { name, color?, description? }" },
+    { name: "max", type: "number", default: "不限", description: "最多展示的标签数量，超出部分折叠为 +N，不传则不限制" },
+    { name: "className", type: "string", default: "-", description: "附加到容器的类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TagGroup } from "@workspace/business-ui/components/tag-group";`}
+/>

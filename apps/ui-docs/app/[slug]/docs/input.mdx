@@ -27,14 +27,17 @@ import { CodeBlock } from "@/components/code-block";
 <Playground
   code={`<div className="flex w-full max-w-xs flex-col gap-3">
   <Input type="password" placeholder="请输入密码" defaultValue="123456" />
+  <Input type="password-visible" placeholder="可切换明文/掩码" defaultValue="123456" />
 </div>`}
 />
+
+`type="password-visible"` 在输入框右侧显示眼睛图标，点击可在掩码和明文之间切换。
 
 ## 属性
 
 <PropTable
   props={[
-    { name: "type", type: '"text" | "email" | "password" | "number" | ...', default: '"text"', description: "原生 input 类型" },
+    { name: "type", type: '"text" | "email" | "password" | "password-visible" | "number" | ...', default: '"text"', description: "原生 input 类型；password-visible 为带明文切换按钮的密码输入" },
     { name: "placeholder", type: "string", default: "-", description: "占位提示文字" },
     { name: "disabled", type: "boolean", default: "false", description: "禁用输入框" },
     { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
