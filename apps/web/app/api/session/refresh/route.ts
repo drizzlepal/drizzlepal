@@ -8,6 +8,7 @@ import {
   expiredCookieOptions,
   refreshTokenCookieOptions,
 } from "@/lib/server/session";
+import { setAppearanceCookie, syncAppearanceCookie } from "@/lib/server/appearance-session";
 import { getErrorMessage } from "@workspace/commons/errors";
 
 const backendSessionApi = createBackendSessionApi(serverFetch);
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
     if (token.refreshToken) {
       response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, refreshTokenCookieOptions);
     }
+    await syncAppearanceCookie(response, token.accessToken);
     return response;
   } catch (error) {
     const response = NextResponse.json(
@@ -34,6 +36,7 @@ export async function POST(request: NextRequest) {
     );
     response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
     response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
+    setAppearanceCookie(response, null);
     return response;
   }
 }

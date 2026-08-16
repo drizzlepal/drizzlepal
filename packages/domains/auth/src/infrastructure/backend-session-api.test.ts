@@ -30,6 +30,7 @@ describe("createBackendSessionApi", () => {
 
     await api.refresh("refresh-1");
     await api.logout("access-1");
+    await api.logoutAll("access-1");
 
     expect(request).toHaveBeenNthCalledWith(1, "/api/auth/refresh", {
       method: "POST",
@@ -38,6 +39,11 @@ describe("createBackendSessionApi", () => {
       allowUnauthorized: true,
     });
     expect(request).toHaveBeenNthCalledWith(2, "/api/auth/logout", {
+      method: "POST",
+      token: "access-1",
+      allowUnauthorized: true,
+    });
+    expect(request).toHaveBeenNthCalledWith(3, "/api/auth/logout-all", {
       method: "POST",
       token: "access-1",
       allowUnauthorized: true,

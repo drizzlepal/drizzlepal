@@ -20,10 +20,12 @@ import { HtmlPreview } from "@workspace/ui/components/html-preview";
 import { AttachmentPreview } from "@workspace/ui/components/attachment-preview";
 import { getErrorMessage } from "@workspace/commons/errors";
 import {
+  fetchContentAttachments,
+  fetchContentAttachmentUrl,
   deleteContentAttachment,
   uploadContentAttachment,
 } from "@/lib/content-api";
-import type { Content } from "@workspace/domains-content/domain";
+import type { Content, ContentAttachment } from "@workspace/domains-content/domain";
 import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
@@ -47,9 +49,40 @@ export function ContentDetailDialog({
   const { confirm, ConfirmDialog } = useConfirm();
   const [uploading, setUploading] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
+  const [loadingAttachments, setLoadingAttachments] = React.useState(false);
+  const [attachments, setAttachments] = React.useState<ContentAttachment[]>([]);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const canShare =
     content?.status === "PUBLISHED" && content?.visibility === "PUBLIC";
+
+  const loadAttachments = React.useCallback(async () => {
+    if (!content) {
+      setAttachments([]);
+      return;
+    }
+
+    setLoadingAttachments(true);
+    try {
+      const items = await fetchContentAttachments(content.id);
+      const resolved = await Promise.all(
+        items.map(async (attachment) => {
+          try {
+            const withUrl = await fetchContentAttachmentUrl(content.id, attachment.id);
+            return { ...attachment, url: withUrl.url };
+          } catch {
+            return attachment;
+          }
+        }),
+      );
+      setAttachments(resolved);
+    } finally {
+      setLoadingAttachments(false);
+    }
+  }, [content]);
+
+  React.useEffect(() => {
+    loadAttachments().catch(() => undefined);
+  }, [loadAttachments]);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -58,6 +91,7 @@ export function ContentDetailDialog({
     setUploading(true);
     try {
       await uploadContentAttachment(content.id, file);
+      await loadAttachments();
       toast.success("附件上传成功");
       onChanged?.();
     } catch (error) {
@@ -84,6 +118,7 @@ export function ContentDetailDialog({
     setDeletingId(attachment.id);
     try {
       await deleteContentAttachment(content.id, attachment.id);
+      await loadAttachments();
       toast.success("附件已删除");
       onChanged?.();
     } catch (error) {
@@ -172,7 +207,7 @@ export function ContentDetailDialog({
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  附件（{content.attachments?.length ?? 0}）
+                  附件（{attachments.length}）
                 </p>
                 <Button
                   type="button"
@@ -198,7 +233,7 @@ export function ContentDetailDialog({
                 />
               </div>
               <div className="space-y-2">
-                {content.attachments?.map((attachment) => (
+                {attachments.map((attachment) => (
                   <div key={attachment.id} className="flex items-start gap-1">
                     <AttachmentPreview
                       url={attachment.url}
@@ -226,7 +261,10 @@ export function ContentDetailDialog({
                     </Button>
                   </div>
                 ))}
-                {!content.attachments?.length ? (
+                {loadingAttachments ? (
+                  <p className="text-sm text-muted-foreground">正在加载附件…</p>
+                ) : null}
+                {!loadingAttachments && !attachments.length ? (
                   <p className="text-sm text-muted-foreground">暂无附件</p>
                 ) : null}
               </div>

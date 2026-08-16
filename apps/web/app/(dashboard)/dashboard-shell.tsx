@@ -8,6 +8,7 @@ import {
   KeyRound,
   LayoutGrid,
   LogOut,
+  Palette,
   Settings2,
   Shield,
   Users,
@@ -30,6 +31,7 @@ import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
+import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
 import { PageTransition } from "@/components/page-transition";
 
 const AUTH_NAV_ITEMS: NavItem[] = [
@@ -39,6 +41,7 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
   { key: "organizations", label: "组织管理", icon: Boxes, href: "/auth/organizations" },
   { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
+  { key: "settings", label: "设置管理", icon: Settings2, href: "/auth/settings" },
 ];
 
 const TOP_NAV_ITEMS: NavBarItem[] = [
@@ -51,13 +54,19 @@ const TOP_NAV_ITEMS: NavBarItem[] = [
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, hydrated, logout } = useAuth();
+  const { user, hydrated, logout, logoutAllSessions } = useAuth();
   const canAccessAuth = hasAuthCenterAccess(user);
+  const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
 
   const handleLogout = React.useCallback(async () => {
     await logout();
     router.replace("/");
   }, [logout, router]);
+
+  const handleLogoutAll = React.useCallback(async () => {
+    await logoutAllSessions();
+    router.replace("/");
+  }, [logoutAllSessions, router]);
 
   React.useEffect(() => {
     if (hydrated && !canAccessAuth) {
@@ -141,6 +150,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setAppearanceDrawerOpen(true)}>
+                    <Palette className="size-4" />
+                    外观设置
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={handleLogoutAll}>
+                    <LogOut className="size-4" />
+                    退出所有会话
+                  </DropdownMenuItem>
                   <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
                     <LogOut className="size-4" />
                     退出登录
@@ -153,6 +170,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         />
       </PageLayoutHeader>
       <PageLayoutBody>
+        <AppearanceSettingsDrawer
+          open={appearanceDrawerOpen}
+          onOpenChange={setAppearanceDrawerOpen}
+        />
         {isStandaloneSection ? (
           <main className="h-full overflow-auto">
             <PageTransition>{children}</PageTransition>

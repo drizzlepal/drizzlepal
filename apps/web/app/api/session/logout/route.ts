@@ -6,6 +6,7 @@ import {
   REFRESH_TOKEN_COOKIE,
   expiredCookieOptions,
 } from "@/lib/server/session";
+import { setAppearanceCookie } from "@/lib/server/appearance-session";
 
 const backendSessionApi = createBackendSessionApi(serverFetch);
 
@@ -23,5 +24,6 @@ export async function POST(request: NextRequest) {
   const response = NextResponse.json({ ok: true });
   response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
   response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
+  setAppearanceCookie(response, null);
   return response;
 }

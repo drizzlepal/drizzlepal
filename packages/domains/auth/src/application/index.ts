@@ -131,3 +131,7 @@ export interface DataPermissionPolicyPageResponse {
   page: number;
   size: number;
 }
+
+export interface SettingValueRequest {
+  value: unknown;
+}

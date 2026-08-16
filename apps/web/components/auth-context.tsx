@@ -8,6 +8,7 @@ import {
   getOrCreateDeviceId,
   login as apiLogin,
   logout as apiLogout,
+  logoutAllSessions as apiLogoutAllSessions,
 } from "@/lib/auth-api";
 
 interface AuthContextValue {
@@ -15,6 +16,7 @@ interface AuthContextValue {
   hydrated: boolean;
   login: (identifier: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  logoutAllSessions: () => Promise<void>;
 }
 
 const AuthContext = React.createContext<AuthContextValue | undefined>(undefined);
@@ -119,9 +121,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const logoutAllSessions = React.useCallback(async () => {
+    try {
+      await apiLogoutAllSessions();
+    } catch {
+      // ignore backend failures - local session is cleared regardless
+    } finally {
+      persistUser(null);
+      setUser(null);
+    }
+  }, []);
+
   const value = React.useMemo(
-    () => ({ user, hydrated, login, logout }),
-    [user, hydrated, login, logout],
+    () => ({ user, hydrated, login, logout, logoutAllSessions }),
+    [user, hydrated, login, logout, logoutAllSessions],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

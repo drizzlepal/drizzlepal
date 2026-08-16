@@ -19,6 +19,82 @@ import { CodeBlock } from "@/components/code-block";
 </Tabs>`}
 />
 
+## 布局位置
+
+<div className="mt-4 grid gap-3 lg:grid-cols-2">
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">top-left</p>
+    <Playground
+      code={`<Tabs defaultValue="a" placement="top-left">
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
+    导航在上，左对齐。
+  </TabsContent>
+  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
+    内容区在下方。
+  </TabsContent>
+</Tabs>`}
+    />
+  </div>
+
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">top-right</p>
+    <Playground
+      code={`<Tabs defaultValue="a" placement="top-right">
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
+    导航在上，右对齐。
+  </TabsContent>
+  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
+    内容区在下方。
+  </TabsContent>
+</Tabs>`}
+    />
+  </div>
+
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">left-top</p>
+    <Playground
+      code={`<Tabs defaultValue="a" placement="left-top">
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
+    导航在左，内容区在右。
+  </TabsContent>
+  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
+    适合详情侧栏结构。
+  </TabsContent>
+</Tabs>`}
+    />
+  </div>
+
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">right-top</p>
+    <Playground
+      code={`<Tabs defaultValue="a" placement="right-top">
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
+    导航在右，内容区在左。
+  </TabsContent>
+  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
+    适合反向布局。
+  </TabsContent>
+</Tabs>`}
+    />
+  </div>
+</div>
+
 ## 受控用法
 
 <Playground
@@ -50,6 +126,7 @@ render(<Demo />)`}
     { name: "value", type: "string", default: "-", description: "受控当前标签值" },
     { name: "defaultValue", type: "string", default: "-", description: "非受控默认标签值" },
     { name: "onValueChange", type: "(value: string) => void", default: "-", description: "切换标签回调" },
+    { name: "placement", type: '"top-left" | "top-right" | "left-top" | "right-top"', default: '"top-left"', description: "导航位置与内容布局" },
   ]}
 />
 

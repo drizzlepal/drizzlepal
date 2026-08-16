@@ -6,6 +6,7 @@ export {
   getOrCreateDeviceId,
   login,
   logout,
+  logoutAllSessions,
   refresh,
 } from "@workspace/domains-auth/infrastructure";
 export type { SessionUser } from "@workspace/domains-auth/application";

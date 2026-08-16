@@ -10,6 +10,7 @@ vi.mock("@/lib/server/fetch", () => ({
 }));
 
 import { POST as loginPost } from "@/app/api/session/login/route";
+import { POST as logoutAllPost } from "@/app/api/session/logout-all/route";
 import { POST as logoutPost } from "@/app/api/session/logout/route";
 import { POST as refreshPost } from "@/app/api/session/refresh/route";
 import {
@@ -105,6 +106,26 @@ describe("session routes", () => {
     const response = await logoutPost(request);
 
     expect(serverFetchMock).toHaveBeenCalledWith("/api/auth/logout", {
+      method: "POST",
+      token: "access-1",
+      allowUnauthorized: true,
+    });
+    await expect(response.json()).resolves.toEqual({ ok: true });
+    expect(response.cookies.get(ACCESS_TOKEN_COOKIE)?.value).toBe("");
+    expect(response.cookies.get(REFRESH_TOKEN_COOKIE)?.value).toBe("");
+  });
+
+  it("logout-all route clears cookies after calling backend logout-all", async () => {
+    serverFetchMock.mockResolvedValue(undefined);
+
+    const request = new NextRequest("http://localhost/api/session/logout-all", {
+      method: "POST",
+      headers: { cookie: `${ACCESS_TOKEN_COOKIE}=access-1` },
+    });
+
+    const response = await logoutAllPost(request);
+
+    expect(serverFetchMock).toHaveBeenCalledWith("/api/auth/logout-all", {
       method: "POST",
       token: "access-1",
       allowUnauthorized: true,

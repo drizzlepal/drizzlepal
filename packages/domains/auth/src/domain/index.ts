@@ -118,3 +118,21 @@ export const DATA_PERMISSION_SCOPE_TYPE_LABELS: Record<DataPermissionScopeType, 
   TAG_ID_WHITELIST: "标签白名单",
   TAG_ID_BLACKLIST: "标签黑名单",
 };
+
+export type SettingScopeType = "SYSTEM" | "USER";
+
+export interface SettingResponse {
+  key: string;
+  scopeType?: SettingScopeType;
+  scopeId?: string;
+  value?: unknown;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface EffectiveSettingResponse {
+  key: string;
+  value?: unknown;
+}

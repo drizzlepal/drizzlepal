@@ -3,7 +3,8 @@
 export { createAdminApi } from "./admin-api";
 export { createBackendSessionApi } from "./backend-session-api";
 export { createDataPermissionApi } from "./data-permission-api";
-export { AUTH_USER_KEY, getOrCreateDeviceId, login, logout, refresh } from "./session-api";
+export { createSettingsApi } from "./settings-api";
+export { AUTH_USER_KEY, getOrCreateDeviceId, login, logout, logoutAllSessions, refresh } from "./session-api";
 export type {
   AuthToken,
   LoginParams,
@@ -30,3 +31,9 @@ export type {
   DataPermissionPolicyQuery,
   DataPermissionPolicyUpdatePayload,
 } from "./data-permission-api";
+
+export type {
+  EffectiveSettingResponse,
+  SettingResponse,
+  SettingValueRequest,
+} from "./settings-api";

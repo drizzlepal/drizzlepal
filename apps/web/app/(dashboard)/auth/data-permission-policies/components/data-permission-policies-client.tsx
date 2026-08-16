@@ -13,6 +13,7 @@ import {
   updateDataPermissionPolicy,
 } from "@/lib/data-permission-api";
 import type { AdminResource, AdminRole, DataPermissionPolicy } from "@workspace/domains-auth/domain";
+import type { Tag, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 import { DataPermissionPoliciesTable } from "./data-permission-policies-table";
 import { DataPermissionPolicyFormDialog } from "./data-permission-policy-form-dialog";
 import {
@@ -25,6 +26,8 @@ import {
 interface Props {
   roles: AdminRole[];
   resources: AdminResource[];
+  categories: TagCategoryTreeNode[];
+  tags: Tag[];
   initialRecords: DataPermissionPolicy[];
   initialTotal: number;
   initialPage: number;
@@ -34,6 +37,8 @@ interface Props {
 export function DataPermissionPoliciesClient({
   roles,
   resources,
+  categories,
+  tags,
   initialRecords,
   initialTotal,
   initialPage,
@@ -182,6 +187,8 @@ export function DataPermissionPoliciesClient({
         onFormChange={setForm}
         roles={roles}
         resources={resources}
+        categories={categories}
+        tags={tags}
         saving={saving}
         canSubmit={canSubmit}
         onSave={() => {

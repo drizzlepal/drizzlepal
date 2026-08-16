@@ -51,6 +51,14 @@ export const docsRegistry: DocEntry[] = [
     componentNames: ["Providers"],
   },
   {
+    slug: "theme-provider",
+    name: "ThemeProvider",
+    description: "主题上下文提供器，维护 light / dark / system 与 resolvedTheme。",
+    category: "基础",
+    path: "packages/ui/src/components/theme-provider.tsx",
+    componentNames: ["ThemeProvider", "useTheme", "Theme"],
+  },
+  {
     slug: "toast",
     name: "Toaster",
     description: "全局轻提示容器，自动跟随主题，配合 sonner 的 toast 函数使用。",
@@ -391,6 +399,14 @@ export const docsRegistry: DocEntry[] = [
     category: "数据展示",
     path: "packages/business-ui/src/components/tool-card-shell.tsx",
     componentNames: ["ToolCardShell"],
+  },
+  {
+    slug: "tag",
+    name: "Tag",
+    description: "业务标签徽标，支持颜色对比度计算与描述 Tooltip。",
+    category: "数据展示",
+    path: "packages/business-ui/src/components/tag.tsx",
+    componentNames: ["Tag"],
   },
   {
     slug: "slide-deck",

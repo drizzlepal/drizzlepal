@@ -2,6 +2,7 @@ import ButtonDoc from "./button.mdx";
 import BadgeDoc from "./badge.mdx";
 import CardDoc from "./card.mdx";
 import ProvidersDoc from "./providers.mdx";
+import ThemeProviderDoc from "./theme-provider.mdx";
 import ToastDoc from "./toast.mdx";
 import ThemeToggleDoc from "./theme-toggle.mdx";
 import PageLayoutDoc from "./page-layout.mdx";
@@ -41,6 +42,7 @@ import PaginationDoc from "./pagination.mdx";
 import TableDoc from "./table.mdx";
 import TableRowActionDoc from "./table-row-action.mdx";
 import ToolCardShellDoc from "./tool-card-shell.mdx";
+import TagDoc from "./tag.mdx";
 import SlideDeckDoc from "./slide-deck.mdx";
 import DialogDoc from "./dialog.mdx";
 import DrawerDoc from "./drawer.mdx";
@@ -59,6 +61,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   badge: BadgeDoc,
   card: CardDoc,
   providers: ProvidersDoc,
+  "theme-provider": ThemeProviderDoc,
   toast: ToastDoc,
   "theme-toggle": ThemeToggleDoc,
   "page-layout": PageLayoutDoc,
@@ -98,6 +101,7 @@ export const docComponents: Record<string, React.ComponentType> = {
   table: TableDoc,
   "table-row-action": TableRowActionDoc,
   "tool-card-shell": ToolCardShellDoc,
+  tag: TagDoc,
   "slide-deck": SlideDeckDoc,
   dialog: DialogDoc,
   drawer: DrawerDoc,

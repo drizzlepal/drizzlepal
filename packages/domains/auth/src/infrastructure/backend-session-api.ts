@@ -37,6 +37,13 @@ export function createBackendSessionApi(request: ApiRequest) {
         token: accessToken,
         allowUnauthorized: true,
       }),
+
+    logoutAll: (accessToken: string) =>
+      request<void>("/api/auth/logout-all", {
+        method: "POST",
+        token: accessToken,
+        allowUnauthorized: true,
+      }),
   };
 }
 

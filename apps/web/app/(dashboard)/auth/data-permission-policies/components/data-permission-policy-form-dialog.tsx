@@ -16,10 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
-import { Textarea } from "@workspace/ui/components/textarea";
 import { DialogFooterActions } from "@/components/dialog-footer-actions";
 import type { AdminResource, AdminRole, DataPermissionPolicy } from "@workspace/domains-auth/domain";
 import { DATA_PERMISSION_SCOPE_TYPE_LABELS, DATA_PERMISSION_SCOPE_TYPES } from "@workspace/domains-auth/domain";
+import type { Tag, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
+import { DataPermissionScopeSelector } from "./data-permission-scope-selector";
 import type { DataPermissionPolicyFormState } from "./data-permission-policy-form";
 
 interface Props {
@@ -30,6 +31,8 @@ interface Props {
   onFormChange: (next: DataPermissionPolicyFormState) => void;
   roles: AdminRole[];
   resources: AdminResource[];
+  categories: TagCategoryTreeNode[];
+  tags: Tag[];
   saving: boolean;
   canSubmit: boolean;
   onSave: () => void;
@@ -43,6 +46,8 @@ export function DataPermissionPolicyFormDialog({
   onFormChange,
   roles,
   resources,
+  categories,
+  tags,
   saving,
   canSubmit,
   onSave,
@@ -125,11 +130,12 @@ export function DataPermissionPolicyFormDialog({
             <label className="text-sm font-medium" htmlFor="policy-scope-values">
               范围值
             </label>
-            <Textarea
-              id="policy-scope-values"
-              placeholder="每行一个 ID，或用逗号分隔；ALL/SELF 可留空"
-              value={form.scopeValuesText}
-              onChange={(event) => update("scopeValuesText", event.target.value)}
+            <DataPermissionScopeSelector
+              scopeType={form.scopeType}
+              scopeValuesText={form.scopeValuesText}
+              onScopeValuesTextChange={(value) => update("scopeValuesText", value)}
+              categories={categories}
+              tags={tags}
             />
           </div>
         </div>

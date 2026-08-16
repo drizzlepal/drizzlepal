@@ -1,6 +1,7 @@
 import { fetchDataPermissionPolicies } from "@/lib/data-permission-api";
 import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { fetchAllRoles, fetchAllResources } from "@/lib/admin-api";
+import { fetchTagCategoryTree, fetchTags } from "@/lib/tag-api";
 import { DataPermissionPoliciesClient } from "./components/data-permission-policies-client";
 
 interface DataPermissionPoliciesSearchParams {
@@ -23,14 +24,20 @@ export default async function DataPermissionPoliciesPage({
     fetchAllRoles(),
     fetchAllResources(),
   ]);
+  const [categories, tagsPage] = await Promise.all([
+    fetchTagCategoryTree(),
+    fetchTags({ page: 1, size: 1000 }),
+  ]);
 
   return (
-    <DataPermissionPoliciesClient
-      roles={roles}
-      resources={resources}
-      initialRecords={result.records}
-      initialTotal={result.total}
-      initialPage={result.page}
+      <DataPermissionPoliciesClient
+        roles={roles}
+        resources={resources}
+        categories={categories}
+        tags={tagsPage.records}
+        initialRecords={result.records}
+        initialTotal={result.total}
+        initialPage={result.page}
       initialSize={result.size}
     />
   );

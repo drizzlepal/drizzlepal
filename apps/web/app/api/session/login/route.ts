@@ -7,6 +7,7 @@ import {
   accessTokenCookieOptions,
   refreshTokenCookieOptions,
 } from "@/lib/server/session";
+import { syncAppearanceCookie } from "@/lib/server/appearance-session";
 import { getErrorMessage } from "@workspace/commons/errors";
 
 const backendSessionApi = createBackendSessionApi(serverFetch);
@@ -38,6 +39,7 @@ export async function POST(request: NextRequest) {
     if (token.refreshToken) {
       response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, refreshTokenCookieOptions);
     }
+    await syncAppearanceCookie(response, token.accessToken);
     return response;
   } catch (error) {
     return NextResponse.json(

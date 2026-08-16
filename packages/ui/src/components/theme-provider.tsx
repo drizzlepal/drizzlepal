@@ -27,6 +27,12 @@ function readStoredTheme(): Theme | null {
   }
 }
 
+function readSessionTheme(): Theme | null {
+  if (typeof document === "undefined") return null
+  const value = document.documentElement.dataset.sessionTheme
+  return value === "light" || value === "dark" || value === "system" ? value : null
+}
+
 interface ThemeProviderProps {
   children: React.ReactNode
   defaultTheme?: Theme
@@ -46,7 +52,7 @@ export function ThemeProvider({
   const [systemTheme, setSystemTheme] = React.useState<"light" | "dark">(getSystemTheme())
 
   React.useEffect(() => {
-    const storedTheme = readStoredTheme()
+    const storedTheme = readSessionTheme() ?? readStoredTheme()
     if (storedTheme) setThemeState(storedTheme)
 
     const media = window.matchMedia("(prefers-color-scheme: dark)")

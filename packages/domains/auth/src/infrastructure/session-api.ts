@@ -47,4 +47,8 @@ export async function logout(): Promise<void> {
   await postJson("/api/session/logout", {});
 }
 
+export async function logoutAllSessions(): Promise<void> {
+  await postJson("/api/session/logout-all", {});
+}
+
 export type { LoginParams, SessionUser };

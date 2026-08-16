@@ -67,7 +67,7 @@ export function ContentSearchDialog({
                     <div className="min-w-0 flex-1">
                       <HighlightText
                         value={content.highlight?.title || content.title}
-                        className="block truncate text-sm font-semibold [&_em]:rounded-[0.25rem] [&_em]:bg-amber-500/18 [&_em]:px-1 [&_em]:font-semibold [&_em]:not-italic [&_mark]:rounded-[0.25rem] [&_mark]:bg-amber-500/18 [&_mark]:px-1"
+                        className="block truncate text-sm font-semibold [&_em]:rounded-[0.25rem] [&_em]:bg-red-500/12 [&_em]:px-1 [&_em]:font-semibold [&_em]:text-red-600 [&_em]:not-italic dark:[&_em]:text-red-400 [&_mark]:rounded-[0.25rem] [&_mark]:bg-red-500/12 [&_mark]:px-1 [&_mark]:text-red-600 dark:[&_mark]:text-red-400"
                       />
                     </div>
                     <span className="shrink-0 text-xs text-muted-foreground">
@@ -88,14 +88,14 @@ export function ContentSearchDialog({
                   {content.highlight?.summary || content.summary ? (
                     <HighlightText
                       value={content.highlight?.summary || content.summary}
-                      className="block truncate text-xs text-muted-foreground [&_em]:rounded-[0.25rem] [&_em]:bg-amber-500/18 [&_em]:px-1 [&_em]:font-medium [&_em]:not-italic [&_mark]:rounded-[0.25rem] [&_mark]:bg-amber-500/18 [&_mark]:px-1"
+                      className="block truncate text-xs text-muted-foreground [&_em]:rounded-[0.25rem] [&_em]:bg-red-500/12 [&_em]:px-1 [&_em]:font-medium [&_em]:text-red-600 [&_em]:not-italic dark:[&_em]:text-red-400 [&_mark]:rounded-[0.25rem] [&_mark]:bg-red-500/12 [&_mark]:px-1 [&_mark]:text-red-600 dark:[&_mark]:text-red-400"
                     />
                   ) : null}
 
                   {content.highlight?.body ? (
                     <HighlightText
                       value={content.highlight.body}
-                      className="block truncate text-[0.75rem] text-muted-foreground/90 [&_em]:rounded-[0.25rem] [&_em]:bg-amber-500/18 [&_em]:px-1 [&_em]:font-medium [&_em]:not-italic [&_mark]:rounded-[0.25rem] [&_mark]:bg-amber-500/18 [&_mark]:px-1"
+                      className="block truncate text-[0.75rem] text-muted-foreground/90 [&_em]:rounded-[0.25rem] [&_em]:bg-red-500/12 [&_em]:px-1 [&_em]:font-medium [&_em]:text-red-600 [&_em]:not-italic dark:[&_em]:text-red-400 [&_mark]:rounded-[0.25rem] [&_mark]:bg-red-500/12 [&_mark]:px-1 [&_mark]:text-red-600 dark:[&_mark]:text-red-400"
                     />
                   ) : null}
                 </button>

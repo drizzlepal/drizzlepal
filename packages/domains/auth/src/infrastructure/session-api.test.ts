@@ -5,6 +5,7 @@ import {
   getOrCreateDeviceId,
   login,
   logout,
+  logoutAllSessions,
   refresh,
 } from "./session-api";
 
@@ -51,6 +52,7 @@ describe("session-api", () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ({ userId: "u1", username: "admin" }) })
       .mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({}) })
       .mockResolvedValueOnce({ ok: true, json: async () => ({}) });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -60,6 +62,7 @@ describe("session-api", () => {
     });
     await expect(refresh()).resolves.toBeUndefined();
     await expect(logout()).resolves.toBeUndefined();
+    await expect(logoutAllSessions()).resolves.toBeUndefined();
 
     expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/session/login", {
       method: "POST",
@@ -72,6 +75,11 @@ describe("session-api", () => {
       body: JSON.stringify({}),
     });
     expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/session/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(4, "/api/session/logout-all", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({}),
