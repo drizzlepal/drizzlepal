@@ -39,7 +39,7 @@ export function OrganizationTable({
           <TableHead>上级组织</TableHead>
           <TableHead>排序</TableHead>
           <TableHead>状态</TableHead>
-          <TableHead className="text-right">操作</TableHead>
+          <TableHead className="text-center" fixedRight>操作</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -62,8 +62,8 @@ export function OrganizationTable({
                   {ORGANIZATION_STATUS_LABELS[organization.status]}
                 </Badge>
               </TableCell>
-              <TableCell>
-                <div className="flex items-center justify-end gap-1">
+              <TableCell fixedRight>
+                <div className="flex items-center justify-center gap-1">
                   <TableRowAction
                     icon={<Pencil />}
                     label="编辑"

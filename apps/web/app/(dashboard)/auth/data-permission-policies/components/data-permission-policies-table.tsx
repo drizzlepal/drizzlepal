@@ -41,7 +41,7 @@ export function DataPermissionPoliciesTable({
           <TableHead>资源</TableHead>
           <TableHead>策略类型</TableHead>
           <TableHead>范围值</TableHead>
-          <TableHead className="text-right">操作</TableHead>
+          <TableHead className="text-center" fixedRight>操作</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -64,8 +64,8 @@ export function DataPermissionPoliciesTable({
               <TableCell className="max-w-72 truncate">
                 {(policy.scopeValues ?? []).length > 0 ? (policy.scopeValues ?? []).join(", ") : "-"}
               </TableCell>
-              <TableCell>
-                <div className="flex items-center justify-end gap-1">
+              <TableCell fixedRight>
+                <div className="flex items-center justify-center gap-1">
                   <TableRowAction
                     icon={<Pencil />}
                     label="编辑"

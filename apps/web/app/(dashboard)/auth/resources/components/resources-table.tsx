@@ -27,16 +27,15 @@ export function ResourcesTable({
   onDelete,
 }: ResourcesTableProps) {
   return (
-    <Table
-      containerClassName="h-full"
-      className={records.length === 0 ? "h-full" : undefined}
-    >
+    <Table className={records.length === 0 ? "h-full" : undefined}>
       <TableHeader>
         <TableRow>
           <TableHead>资源编码</TableHead>
           <TableHead>资源名称</TableHead>
           <TableHead>类型</TableHead>
-          <TableHead className="text-right">操作</TableHead>
+          <TableHead className="text-center" fixedRight>
+            操作
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -61,8 +60,8 @@ export function ResourcesTable({
                   {TYPE_LABELS[resource.type]}
                 </Badge>
               </TableCell>
-              <TableCell>
-                <div className="flex items-center justify-end gap-1">
+              <TableCell fixedRight>
+                <div className="flex items-center justify-center gap-1">
                   <TableRowAction
                     icon={<Pencil />}
                     label="编辑"
