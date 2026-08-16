@@ -77,6 +77,64 @@ export function Pagination({
       )}
       {...props}
     >
+      <div className="flex items-center gap-1 rounded-full bg-white/54 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:bg-white/6">
+        <Button
+          variant="outline"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
+          onClick={() => onPageChange(1)}
+          disabled={!canGoPrev}
+        >
+          <ChevronsLeft className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="outline"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
+          onClick={() => onPageChange(page - 1)}
+          disabled={!canGoPrev}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
+
+        <Button
+          variant="outline"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
+          onClick={() => onPageChange(page + 1)}
+          disabled={!canGoNext}
+        >
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="outline"
+          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
+          onClick={() => onPageChange(totalPages)}
+          disabled={!canGoNext}
+        >
+          <ChevronsRight className="h-4 w-4" />
+        </Button>
+
+        <div className="flex items-center gap-1 mx-2">
+          <span className="text-sm text-muted-foreground">第</span>
+          <Select
+            value={String(page)}
+            onValueChange={(value) => onPageChange(Number(value))}
+          >
+            <SelectTrigger className="h-(--control-h-xs)">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent side="top">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <SelectItem key={p} value={String(p)}>
+                  {p}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <span className="text-sm text-muted-foreground">
+            / {totalPages} 页
+          </span>
+        </div>
+      </div>
+
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         {showPageSize && (
           <>
@@ -105,64 +163,6 @@ export function Pagination({
         <span>
           / 共 {total} {itemsText}
         </span>
-      </div>
-
-      <div className="flex items-center gap-1 rounded-full bg-white/54 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:bg-white/6">
-        <Button
-          variant="outline"
-          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
-          onClick={() => onPageChange(1)}
-          disabled={!canGoPrev}
-        >
-          <ChevronsLeft className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="outline"
-          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
-          onClick={() => onPageChange(page - 1)}
-          disabled={!canGoPrev}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-
-        <div className="flex items-center gap-1 mx-2">
-          <span className="text-sm text-muted-foreground">第</span>
-          <Select
-            value={String(page)}
-            onValueChange={(value) => onPageChange(Number(value))}
-          >
-            <SelectTrigger className="h-(--control-h-xs)">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent side="top">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <SelectItem key={p} value={String(p)}>
-                  {p}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <span className="text-sm text-muted-foreground">
-            / {totalPages} 页
-          </span>
-        </div>
-
-        <Button
-          variant="outline"
-          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
-          onClick={() => onPageChange(page + 1)}
-          disabled={!canGoNext}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="outline"
-          className="h-(--control-h-xs) w-(--control-h-xs) p-0"
-          onClick={() => onPageChange(totalPages)}
-          disabled={!canGoNext}
-        >
-          <ChevronsRight className="h-4 w-4" />
-        </Button>
       </div>
     </div>
   );
