@@ -20,5 +20,8 @@
     <include file="db/changelog/auth/changes/0014-auth-tag-admin-resource-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0015-auth-data-permission-scope-values.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0016-auth-data-permission-policy-admin-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0017-auth-setting-entries.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0018-auth-system-settings-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0019-auth-ui-appearance-setting-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

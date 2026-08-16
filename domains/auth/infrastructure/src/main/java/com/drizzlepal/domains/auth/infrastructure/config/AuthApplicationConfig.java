@@ -4,9 +4,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationServiceImpl;
+import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
@@ -14,12 +14,16 @@ import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
-import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.application.service.SettingService;
+import com.drizzlepal.domains.auth.application.service.SettingServiceImpl;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingEntryRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Configuration
 public class AuthApplicationConfig {
@@ -51,6 +55,12 @@ public class AuthApplicationConfig {
     public AuthorizationService authorizationService(AuthQueryRepository authQueryRepository,
             DataPermissionPolicyRepository dataPermissionPolicyRepository) {
         return new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository);
+    }
+
+    @Bean
+    public SettingService settingService(SettingEntryRepository settingEntryRepository, DomainLogger domainLogger,
+            ObjectMapper objectMapper) {
+        return new SettingServiceImpl(settingEntryRepository, domainLogger, objectMapper);
     }
 
 }

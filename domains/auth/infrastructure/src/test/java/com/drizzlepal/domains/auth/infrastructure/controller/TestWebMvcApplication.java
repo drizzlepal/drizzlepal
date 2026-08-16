@@ -14,20 +14,23 @@ import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
+import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
 import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
 import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
 import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
 import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
+import com.drizzlepal.domains.auth.application.admin.SystemSettingAdminService;
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
-import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
+import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
+import com.drizzlepal.domains.auth.application.service.SettingService;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingEntryRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 /**
  * @WebMvcTest Web 层测试的配置，使用 mock @Bean 替代 AdminService 和 repository 接口。
@@ -38,6 +41,8 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepository;
         excludeFilters = {
                 @Filter(type = FilterType.ASSIGNABLE_TYPE,
                         classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusConfig.class),
+                @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                        classes = com.drizzlepal.domains.auth.infrastructure.config.AuthApplicationConfig.class),
                 @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AdminApplicationConfig.class) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
@@ -78,6 +83,21 @@ public class TestWebMvcApplication {
     }
 
     @Bean
+    public SystemSettingAdminService systemSettingAdminService() {
+        return org.mockito.Mockito.mock(SystemSettingAdminService.class);
+    }
+
+    @Bean
+    public SettingService settingService() {
+        return org.mockito.Mockito.mock(SettingService.class);
+    }
+
+    @Bean
+    public AuthApplicationService authApplicationService() {
+        return org.mockito.Mockito.mock(AuthApplicationService.class);
+    }
+
+    @Bean
     public UserRepository userRepository() {
         return org.mockito.Mockito.mock(UserRepository.class);
     }
@@ -110,6 +130,11 @@ public class TestWebMvcApplication {
     @Bean
     public DataPermissionPolicyRepository dataPermissionPolicyRepository() {
         return org.mockito.Mockito.mock(DataPermissionPolicyRepository.class);
+    }
+
+    @Bean
+    public SettingEntryRepository settingEntryRepository() {
+        return org.mockito.Mockito.mock(SettingEntryRepository.class);
     }
 
     @Bean
