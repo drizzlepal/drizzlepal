@@ -24,7 +24,7 @@ export function AppearancePageClient() {
 
       <main className="flex min-h-0 flex-1 flex-col overflow-auto p-5">
         <div className="mb-4">
-          <h2 className="text-sm font-semibold tracking-tight">组件文档</h2>
+          <h2 className="text-sm font-semibold tracking-tight">组件预览</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             选择组件分类查看样式样例，调整左侧控件观察实时变化
           </p>
