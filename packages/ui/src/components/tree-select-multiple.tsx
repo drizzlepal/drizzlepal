@@ -382,6 +382,13 @@ export function TreeSelectMultiple({
             isSelected(node.id) && "bg-accent",
           )}
           style={{ paddingLeft: `${level * 16 + 8}px` }}
+          onClick={() => {
+            if (hasChildren) {
+              handleToggleExpand(node.id);
+            } else {
+              toggleSelect(node.id);
+            }
+          }}
         >
           {hasChildren ? (
             <Button

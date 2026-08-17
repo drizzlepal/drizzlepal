@@ -86,6 +86,11 @@ function DialogContent({
   const handleInteractOutside = (event: Event) => {
     if (!closeOnOverlayClick) {
       event.preventDefault()
+      return
+    }
+    const target = (event as PointerEvent).target as HTMLElement | null
+    if (target?.closest("[data-radix-popper-content-wrapper]")) {
+      event.preventDefault()
     }
   }
 
