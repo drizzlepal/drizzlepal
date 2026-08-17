@@ -47,11 +47,11 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={serverTheme === "dark" ? "dark" : undefined}
       data-session-theme={themePreference}
+      style={appearanceVars as React.CSSProperties}
     >
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
         style={{
-          ...(appearanceVars as React.CSSProperties),
           background: "var(--bg)",
           color: "var(--text)",
           minHeight: "100vh",

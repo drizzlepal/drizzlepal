@@ -2,6 +2,42 @@ export type ThemeMode = "light" | "dark";
 export type ThemePreference = ThemeMode | "system";
 export type AppearanceSetting = Record<string, unknown>;
 
+export const APPEARANCE_VAR_NAMES = [
+  "--background",
+  "--foreground",
+  "--card",
+  "--popover",
+  "--primary",
+  "--secondary",
+  "--muted",
+  "--accent",
+  "--destructive",
+  "--border",
+  "--input",
+  "--ring",
+  "--sidebar",
+  "--sidebar-foreground",
+  "--sidebar-border",
+  "--chart-1",
+  "--chart-2",
+  "--chart-3",
+  "--chart-4",
+  "--chart-5",
+  "--bg",
+  "--mint",
+  "--lavender",
+  "--coral",
+  "--text",
+  "--text-muted",
+  "--neu-white",
+  "--neu-border",
+  "--shadow-drop",
+  "--shadow-inner",
+  "--shadow-raise",
+  "--shadow-press",
+  "--shadow-glass",
+] as const;
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
@@ -61,6 +97,10 @@ export function buildAppearanceCssVars(
   const setVar = (name: string, value: string | undefined) => {
     if (value) vars[name] = value;
   };
+
+  if (typeof setting.radius === "string") {
+    setVar("--radius", setting.radius);
+  }
 
   if (base) {
     setVar("--background", themeValue(base.background, theme));

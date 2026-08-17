@@ -61,18 +61,34 @@ import { CodeBlock } from "@/components/code-block";
   <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
     <p className="mb-2 text-xs font-medium text-muted-foreground">left-top</p>
     <Playground
-      code={`<Tabs defaultValue="a" placement="left-top">
-  <TabsList>
-    <TabsTrigger value="a">A</TabsTrigger>
-    <TabsTrigger value="b">B</TabsTrigger>
-  </TabsList>
-  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
-    导航在左，内容区在右。
-  </TabsContent>
-  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
-    适合详情侧栏结构。
-  </TabsContent>
-</Tabs>`}
+      code={`<div className="flex h-72 w-full overflow-hidden rounded-(--neu-radius-lg) border border-border/70 bg-card/70 p-3">
+  <Tabs defaultValue="theme" placement="left-top" className="min-h-0 flex-1 items-stretch">
+    <ResizableContainer defaultSize={10} minSize={8.5} className="h-full shrink-0">
+      <TabsList className="h-full w-full rounded-(--neu-radius-md)">
+        <TabsTrigger value="theme">主题设置</TabsTrigger>
+        <TabsTrigger value="tokens">色彩令牌</TabsTrigger>
+        <TabsTrigger value="shadows">阴影系统</TabsTrigger>
+      </TabsList>
+    </ResizableContainer>
+
+    <div className="min-h-0 flex-1 pl-2">
+      <TabsContent value="theme" className="h-full min-h-0 p-4">
+        <h3 className="text-sm font-semibold">组件文档</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          左侧作为主题设置侧边栏，右侧作为组件文档主内容区域。
+        </p>
+      </TabsContent>
+      <TabsContent value="tokens" className="h-full min-h-0 p-4">
+        <h3 className="text-sm font-semibold">色彩令牌</h3>
+        <p className="mt-2 text-sm text-muted-foreground">展示主色、辅助色和语义色的说明区域。</p>
+      </TabsContent>
+      <TabsContent value="shadows" className="h-full min-h-0 p-4">
+        <h3 className="text-sm font-semibold">阴影系统</h3>
+        <p className="mt-2 text-sm text-muted-foreground">适合放组件说明、代码片段和设计规范。</p>
+      </TabsContent>
+    </div>
+  </Tabs>
+</div>`}
     />
   </div>
 

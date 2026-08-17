@@ -13,6 +13,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@workspace/ui/components/drawer";
+import { ResizableContainer } from "@workspace/ui/components/resizable-container";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { SourceEditor } from "@workspace/ui/components/source-editor";
 
@@ -136,46 +137,56 @@ export function AppearanceSettingsDrawer({
               正在加载外观配置…
             </div>
           ) : (
-            <Tabs defaultValue="effective" className="min-h-0 flex-1">
-              <TabsList>
-                <TabsTrigger value="effective">生效配置</TabsTrigger>
-                <TabsTrigger value="user">个人覆盖</TabsTrigger>
-                <TabsTrigger value="system">系统默认</TabsTrigger>
-              </TabsList>
+            <Tabs
+              defaultValue="effective"
+              placement="left-top"
+              className="min-h-0 flex-1 items-stretch"
+            >
+              <div className="flex min-h-0 flex-1 overflow-hidden rounded-(--neu-radius-lg)">
+                <ResizableContainer defaultSize={9.5} minSize={8.5} className="h-full shrink-0">
+                  <TabsList className="h-full w-full rounded-(--neu-radius-md)">
+                    <TabsTrigger value="effective">生效配置</TabsTrigger>
+                    <TabsTrigger value="user">个人覆盖</TabsTrigger>
+                    <TabsTrigger value="system">系统默认</TabsTrigger>
+                  </TabsList>
+                </ResizableContainer>
 
-              <TabsContent value="effective" className="min-h-0">
-                <SourceEditor
-                  value={formatJson(effectiveSetting?.value)}
-                  onChange={() => undefined}
-                  defaultViewMode="preview"
-                  className="h-[34rem]"
-                  placeholder="当前没有生效的外观配置"
-                />
-              </TabsContent>
+                <div className="min-h-0 flex-1 pl-2">
+                  <TabsContent value="effective" className="h-full min-h-0">
+                    <SourceEditor
+                      value={formatJson(effectiveSetting?.value)}
+                      onChange={() => undefined}
+                      defaultViewMode="preview"
+                      className="h-[34rem]"
+                      placeholder="当前没有生效的外观配置"
+                    />
+                  </TabsContent>
 
-              <TabsContent value="user" className="min-h-0">
-                <SourceEditor
-                  value={userEditor}
-                  onChange={(next) => {
-                    setUserEditor(next);
-                    preview(next, effectiveValue);
-                  }}
-                  className="h-[34rem]"
-                  placeholder='例如：{\n  "defaultTheme": "dark"\n}'
-                />
-              </TabsContent>
+                  <TabsContent value="user" className="h-full min-h-0">
+                    <SourceEditor
+                      value={userEditor}
+                      onChange={(next) => {
+                        setUserEditor(next);
+                        preview(next, effectiveValue);
+                      }}
+                      className="h-[34rem]"
+                      placeholder='例如：{\n  "defaultTheme": "dark"\n}'
+                    />
+                  </TabsContent>
 
-              <TabsContent value="system" className="min-h-0">
-                <SourceEditor
-                  value={systemEditor}
-                  onChange={(next) => {
-                    setSystemEditor(next);
-                    preview(next, effectiveValue);
-                  }}
-                  className="h-[34rem]"
-                  placeholder='例如：{\n  "defaultTheme": "dark"\n}'
-                />
-              </TabsContent>
+                  <TabsContent value="system" className="h-full min-h-0">
+                    <SourceEditor
+                      value={systemEditor}
+                      onChange={(next) => {
+                        setSystemEditor(next);
+                        preview(next, effectiveValue);
+                      }}
+                      className="h-[34rem]"
+                      placeholder='例如：{\n  "defaultTheme": "dark"\n}'
+                    />
+                  </TabsContent>
+                </div>
+              </div>
             </Tabs>
           )}
         </div>

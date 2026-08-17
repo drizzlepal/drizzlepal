@@ -5,6 +5,7 @@ import * as React from "react";
 import { useTheme } from "@workspace/ui/components/theme-provider";
 
 import {
+  APPEARANCE_VAR_NAMES,
   buildAppearanceCssVars,
   resolveAppearanceThemePreference,
   toAppearanceSetting,
@@ -29,9 +30,16 @@ export function AppearanceProvider({
   const [appearance, setAppearanceState] = React.useState<AppearanceSetting | null>(initialAppearance);
 
   React.useEffect(() => {
-    if (!appearance) return;
-
     const root = document.documentElement;
+
+    if (!appearance) {
+      delete root.dataset.sessionTheme;
+      APPEARANCE_VAR_NAMES.forEach((name) => {
+        root.style.removeProperty(name);
+      });
+      return;
+    }
+
     root.dataset.sessionTheme = resolveAppearanceThemePreference(appearance);
     const vars = buildAppearanceCssVars(
       appearance,

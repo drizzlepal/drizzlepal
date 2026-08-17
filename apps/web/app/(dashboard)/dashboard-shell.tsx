@@ -42,6 +42,7 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "organizations", label: "组织管理", icon: Boxes, href: "/auth/organizations" },
   { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
   { key: "settings", label: "设置管理", icon: Settings2, href: "/auth/settings" },
+  { key: "appearance", label: "主题设置", icon: Palette, href: "/settings/appearance" },
 ];
 
 const TOP_NAV_ITEMS: NavBarItem[] = [

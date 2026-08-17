@@ -52,7 +52,7 @@ export function ThemeProvider({
   const [systemTheme, setSystemTheme] = React.useState<"light" | "dark">(getSystemTheme())
 
   React.useEffect(() => {
-    const storedTheme = readSessionTheme() ?? readStoredTheme()
+    const storedTheme = readStoredTheme() ?? readSessionTheme()
     if (storedTheme) setThemeState(storedTheme)
 
     const media = window.matchMedia("(prefers-color-scheme: dark)")
