@@ -31,7 +31,7 @@ try_exec() {
 				./manage.sh logs
 			elif [ "$command" = "proxysql-restart" ]; then
 				echo "重启 ProxySQL"
-				./manage.sh restart
+				./manage.sh reload -y
 			elif [ "$command" = "proxysql-reload" ]; then
 				echo "重载 ProxySQL"
 				./manage.sh reload -y
@@ -66,7 +66,7 @@ try_exec() {
 				./manage.sh logs
 			elif [ "$command" = "restart" ]; then
 				echo "重启 MGR 节点"
-				./manage.sh restart
+				./manage.sh reload -y
 			elif [ "$command" = "reload" ]; then
 				echo "清理 MGR 节点"
 				./manage.sh reload -y
