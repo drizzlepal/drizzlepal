@@ -32,7 +32,13 @@ import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
+import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
 import { PageTransition } from "@/components/page-transition";
+import {
+  fetchCurrentUserSetting,
+  fetchEffectiveSetting,
+  fetchSystemSetting,
+} from "@/lib/settings-api";
 
 const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "users", label: "用户管理", icon: Users, href: "/auth/users" },
@@ -41,8 +47,6 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
   { key: "organizations", label: "组织管理", icon: Boxes, href: "/auth/organizations" },
   { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
-  { key: "settings", label: "设置管理", icon: Settings2, href: "/auth/settings" },
-  { key: "appearance", label: "主题设置", icon: Palette, href: "/settings/appearance" },
 ];
 
 const TOP_NAV_ITEMS: NavBarItem[] = [
@@ -58,6 +62,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { user, hydrated, logout, logoutAllSessions } = useAuth();
   const canAccessAuth = hasAuthCenterAccess(user);
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
+  const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] = React.useState(false);
+  const [initialSystemSettings, setInitialSystemSettings] = React.useState<{
+    key: string;
+    userSetting: Awaited<ReturnType<typeof fetchCurrentUserSetting>> | null;
+    systemSetting: Awaited<ReturnType<typeof fetchSystemSetting>> | null;
+    effectiveSetting: Awaited<ReturnType<typeof fetchEffectiveSetting>> | null;
+  }>({
+    key: "dashboard.layout",
+    userSetting: null,
+    systemSetting: null,
+    effectiveSetting: null,
+  });
 
   const handleLogout = React.useCallback(async () => {
     await logout();
@@ -68,6 +84,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     await logoutAllSessions();
     router.replace("/");
   }, [logoutAllSessions, router]);
+
+  const openSystemSettingsDrawer = React.useCallback(async () => {
+    const key = initialSystemSettings.key;
+    const [userSetting, systemSetting, effectiveSetting] = await Promise.all([
+      fetchCurrentUserSetting(key).catch(() => null),
+      fetchSystemSetting(key).catch(() => null),
+      fetchEffectiveSetting(key).catch(() => null),
+    ]);
+    setInitialSystemSettings({ key, userSetting, systemSetting, effectiveSetting });
+    setSystemSettingsDrawerOpen(true);
+  }, [initialSystemSettings.key]);
 
   React.useEffect(() => {
     if (hydrated && !canAccessAuth) {
@@ -155,6 +182,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     <Palette className="size-4" />
                     外观设置
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(event) => {
+                      event.preventDefault();
+                      openSystemSettingsDrawer().catch(() => undefined);
+                    }}
+                  >
+                    <Settings2 className="size-4" />
+                    系统设置
+                  </DropdownMenuItem>
                   <DropdownMenuItem onSelect={handleLogoutAll}>
                     <LogOut className="size-4" />
                     退出所有会话
@@ -174,6 +210,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <AppearanceSettingsDrawer
           open={appearanceDrawerOpen}
           onOpenChange={setAppearanceDrawerOpen}
+        />
+        <SystemSettingsDrawer
+          open={systemSettingsDrawerOpen}
+          onOpenChange={setSystemSettingsDrawerOpen}
+          initialKey={initialSystemSettings.key}
+          userSetting={initialSystemSettings.userSetting}
+          systemSetting={initialSystemSettings.systemSetting}
+          effectiveSetting={initialSystemSettings.effectiveSetting}
         />
         {isStandaloneSection ? (
           <main className="h-full overflow-auto">

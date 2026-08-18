@@ -34,12 +34,12 @@ function DrawerOverlay({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Overlay>) {
   return (
-      <DrawerPrimitive.Overlay
-        data-slot="drawer-overlay"
-        className={cn(
-          "fixed inset-0 z-50 bg-[rgba(10,10,14,0.5)] data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0",
-          className,
-        )}
+    <DrawerPrimitive.Overlay
+      data-slot="drawer-overlay"
+      className={cn(
+        "fixed inset-0 z-50 bg-[rgba(10,10,14,0.5)] data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0",
+        className,
+      )}
       {...props}
     />
   );
@@ -56,7 +56,7 @@ function DrawerContent({
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          "group/drawer-content fixed z-50 flex h-auto flex-col border border-white/70 bg-background text-sm shadow-[0_1.875rem_5rem_rgba(15,23,42,0.18)] backdrop-blur-2xl data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-(--neu-radius) data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:rounded-r-(--neu-radius) data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:rounded-l-(--neu-radius) data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-(--neu-radius) data-[vaul-drawer-direction=top]:border-b data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm dark:border-white/10 dark:shadow-[0_1.875rem_5.625rem_rgba(0,0,0,0.48)]",
+          "group/drawer-content fixed z-50 flex h-auto flex-col border border-white/70 bg-background text-sm shadow-[0_1.875rem_5rem_rgba(15,23,42,0.18)] backdrop-blur-2xl data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:rounded-t-(--neu-radius) data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:rounded-r-(--neu-radius) data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:rounded-l-(--neu-radius) data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:rounded-b-(--neu-radius) data-[vaul-drawer-direction=top]:border-b dark:border-white/10 dark:shadow-[0_1.875rem_5.625rem_rgba(0,0,0,0.48)]",
           className,
         )}
         {...props}

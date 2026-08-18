@@ -80,7 +80,7 @@ export function AuthSettingsClient({
   return (
     <div className="flex h-full min-h-0 flex-col gap-4 p-4">
       <AdminToolbar
-        title="设置管理"
+        title="系统设置"
         description="按键读取并维护用户设置、系统设置与当前生效配置"
         keyword={keyInput}
         onKeywordChange={setKeyInput}
