@@ -3,7 +3,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOST_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
 source $HOST_DIR/../../../scripts/docker-common.sh
-DOCKER_SUBNET_PREFIX=133.194.15
+DOCKER_SUBNET_PREFIX=${DOCKER_NETWORK_BASE}.15
 COMPOSE_DIR="elasticsearch/8.15"
 HOSTS_FILE=$HOST_DIR/../hosts
 CONFIG_FILE="docker-compose.yaml"

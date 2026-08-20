@@ -3,6 +3,55 @@ echo "加载 通用 脚本..."
 source $DOCKER_COMMON_SCRIPT_DIR/../../bash/shell-common.sh
 echo "加载 静态 IP 脚本..."
 source $DOCKER_COMMON_SCRIPT_DIR/../../bash/setup-static-ip.sh
+# 提前加载环境 .env(common 先于 env-specific, env 覆盖 common),
+# 使 DOCKER_NETWORK_BASE 等在组件脚本计算 DOCKER_SUBNET_PREFIX 之前即可生效。
+_dk_caller="${BASH_SOURCE[1]:-$0}"
+_dk_path="$(cd "$(dirname "$_dk_caller")" && pwd)"
+_dk_env=""
+_dk_common=""
+while [ "$_dk_path" != "/" ]; do
+	_dk_parent="$(dirname "$_dk_path")"
+	if [ "$(basename "$_dk_parent")" = "environment" ]; then
+		_dk_env="$_dk_path"
+		_dk_common="$_dk_parent"
+		break
+	fi
+	_dk_path="$_dk_parent"
+done
+if [ -n "$_dk_env" ]; then
+	# common 先于 env-specific 加载, env-specific 覆盖 common(如 DOCKER_NETWORK_BASE)
+	for _dk_d in "$_dk_common" "$_dk_env"; do
+		[ -f "$_dk_d/.env" ] && source "$_dk_d/.env"
+		[ -f "$_dk_d/.env.local" ] && source "$_dk_d/.env.local"
+	done
+fi
+unset _dk_caller _dk_path _dk_env _dk_common _dk_parent _dk_d
+# 多 WSL 镜像(mirrored)网络实例隔离: 各实例使用不同的网络基址,
+# 避免 Windows 宿主机路由表出现重复网段, 导致流量被导到错误实例。
+# 默认 133.194; 第二个 WSL 实例请在 shell 中 export DOCKER_NETWORK_BASE=133.195 (或任意不冲突的 /16)。
+DOCKER_NETWORK_BASE="${DOCKER_NETWORK_BASE:-133.194}"
+# 清理与目标子网冲突的孤儿网桥。
+# 某些操作后 docker 会残留未被任何 docker network 接管、且处于 DOWN / 无容器接入的桥，
+# 它们若与组件子网（如 133.194.2.0/24）重复，会导致内核路由指向死桥，
+# 进而使宿主机通过 10.10.10.1 等暴露端口访问容器时出现 “No route to host” / 连接被拒。
+# 仅当同时满足“非 docker 接管 + 接口 DOWN + 无 veth 接入”三项时才删除，确保不影响运行中的网络。
+prune_orphan_bridges_on_subnet() {
+	local subnet="$1"
+	local target_net="${subnet%/*}"; target_net="${target_net%.*}"
+	local owned
+	owned=$(docker network ls -q 2>/dev/null | while read id; do echo "br-${id:0:12}"; done)
+	ip -o -4 addr show 2>/dev/null | awk -v tgt="$target_net" '$2 ~ /br-/ {
+		split($4, a, "/"); net=a[1]; sub(/\.[0-9]+$/, "", net);
+		if (net == tgt) print $2
+	}' | while read br; do
+		echo "$owned" | grep -qx "$br" && continue
+		[ "$(bridge link 2>/dev/null | grep -c "$br")" != "0" ] && continue
+		ip -o link show "$br" 2>/dev/null | grep -q 'state DOWN' || continue
+		echo "清理孤儿网桥 $br (子网 $subnet 冲突)"
+		ip link delete "$br" 2>/dev/null || true
+	done
+}
+
 ensure_network() {
 	local net_name="$1"
 	local subnet="$2"
@@ -16,6 +65,7 @@ ensure_network() {
 			echo "docker 网络 ${net_name} 子网 ${subnet} 初始化失败"
 		fi
 	fi
+	prune_orphan_bridges_on_subnet "$subnet"
 }
 
 ensure_normal_network() {
@@ -113,10 +163,10 @@ prepare_common() {
 	HOST_DIR=$1
 	echo "========================================================================================================================"
 	echo "主机目录: $HOST_DIR"
+	COMMON_DIR="$(dirname "$(dirname "$HOST_DIR")")"
+	load_path_env_file $COMMON_DIR
 	ENV_DIR="$(dirname "$HOST_DIR")"
 	load_path_env_file $ENV_DIR
-	COMMON_DIR="$(dirname "$ENV_DIR")"
-	load_path_env_file $COMMON_DIR
 	echo "环境目录: $ENV_DIR"
 	ENV_NAME="$(basename "$(dirname "$HOST_DIR")")"
 	echo "环境名: $ENV_NAME"

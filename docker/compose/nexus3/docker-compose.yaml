@@ -12,3 +12,11 @@ services:
       - /etc/timezone:/etc/timezone:ro
     ports:
       - "28081:8081"
+    networks:
+      drizzlepal-network:
+        ipv4_address: ${NODE_HOST_IP}
+
+networks:
+  drizzlepal-network:
+    name: ${NETWORK_NAME}
+    external: true

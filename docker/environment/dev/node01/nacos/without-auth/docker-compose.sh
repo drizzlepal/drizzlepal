@@ -3,7 +3,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOST_DIR="$(dirname $(dirname "$SCRIPT_DIR"))"
 source $HOST_DIR/../../../scripts/docker-common.sh
-DOCKER_SUBNET_PREFIX=133.194.17
+DOCKER_SUBNET_PREFIX=${DOCKER_NETWORK_BASE}.17
 COMPOSE_DIR="nacos/without-auth"
 HOSTS_FILE=$HOST_DIR/../hosts
 CONFIG_FILE="docker-compose.yaml"

@@ -4,7 +4,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 #!!!!需要根据当前脚本和主机目录实际修改!!!!!
 HOST_DIR="$(dirname $(dirname $(dirname "$SCRIPT_DIR")))"
 source $HOST_DIR/../../../scripts/docker-common.sh
-DOCKER_SUBNET_PREFIX=133.194.2
+DOCKER_SUBNET_PREFIX=${DOCKER_NETWORK_BASE}.2
 COMPOSE_DIR="redis/cluster/7.2"
 HOSTS_FILE=$HOST_DIR/../hosts
 CONFIG_FILE="docker-compose-init.yaml"

@@ -36,3 +36,11 @@
 ## Editing conventions
 - Shell formatting is expected: `.vscode/settings.json` points shell scripts at the vendored formatter `vscode-plugin/shfmt_v3.13.0_linux_amd64`.
 - Many wrapper scripts repeat the comment `#!!!!需要根据当前脚本和主机目录实际修改!!!!!`; keep per-directory path math (`HOST_DIR`, `COMPOSE_DIR`, `DOCKER_SUBNET_PREFIX`) consistent when cloning or refactoring wrappers.
+
+## Additional sub-agent responsibilities
+- The infrastructure sub-agent is the implementation owner for runtime, deployment, and local environment requirements routed into `infrastructure/`.
+- Before changing files, it must analyze the requirement from the infrastructure perspective, identify affected scripts, compose files, env values, and verification commands, and report any backend or frontend dependency to the root agent.
+- It should implement environment and platform changes end to end inside this area, keeping generated files untouched unless they are true source templates.
+- Any behavior change must be covered by the right verification step, such as compose config rendering, container startup checks, or other reproducible checks; if verification cannot be added or run, the blocker and risk must be reported explicitly.
+- After implementation, it must summarize changed files, executed verification, remaining risks, and any runtime contract changes that require root-agent coordination.
+- If infrastructure workflow, conventions, templates, or run commands change, append the new rule into this file instead of replacing existing guidance.
