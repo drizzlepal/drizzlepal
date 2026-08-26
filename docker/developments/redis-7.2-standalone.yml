@@ -7,11 +7,14 @@ services:
     env_file: [./.env]
     network_mode: host
     command:
-      - redis-server
-      - --port=${REDIS72_STANDALONE_PORT}
-      - --requirepass=${REDIS72_PASSWORD}
-      - --appendonly=yes
-      - --bind=0.0.0.0
+      - --port
+      - "${REDIS72_STANDALONE_PORT}"
+      - --requirepass
+      - "${REDIS72_PASSWORD}"
+      - --appendonly
+      - "yes"
+      - --bind
+      - 0.0.0.0
     volumes:
       - ./data/redis72-standalone:/data
-    restart: unless-stopped
+    restart: "no"

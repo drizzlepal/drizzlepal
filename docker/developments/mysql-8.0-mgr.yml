@@ -12,7 +12,7 @@ x-mysql-common: &mysql-common
     volumes:
       - ./mysql/8.0-mgr/my.cnf.tpl:/etc/mysql/my.cnf.tpl:ro
       - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
-  restart: unless-stopped
+  restart: "no"
 
 services:
   mysql-mgr-node1:
@@ -61,10 +61,10 @@ services:
       - ./data/mysql-mgr/node3:/var/lib/mysql
 
   proxysql:
-    image: proxysql/proxysql:2.5
+    image: proxysql/proxysql:2.7.3
     container_name: dev-mysql-proxysql
     env_file: [./.env]
     network_mode: host
     volumes:
       - ./mysql/8.0-mgr/proxysql.cnf:/etc/proxysql.cnf:ro
-    restart: unless-stopped
+    restart: "no"

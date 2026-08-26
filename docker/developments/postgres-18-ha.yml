@@ -1,35 +1,60 @@
 name: dev-postgres-18-ha
 networks: {}
+x-pg-common: &pg-common
+  image: postgres:18.1
+  env_file: [./.env]
+  network_mode: host
+  environment:
+    POSTGRES_USER: ${POSTGRES18_HA_USER}
+    POSTGRES_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+    POSTGRES_DB: devdb
+  restart: "no"
+
 services:
   pg18-ha-node1:
-    image: bitnami/postgresql:18
+    <<: *pg-common
     container_name: dev-pg18-ha-node1
-    env_file: [./.env]
-    network_mode: host
     environment:
-      POSTGRESQL_PORT_NUMBER: ${POSTGRES18_HA_NODE1_PORT}
-      POSTGRESQL_USERNAME: ${POSTGRES18_HA_USER}
-      POSTGRESQL_PASSWORD: ${POSTGRES18_HA_PASSWORD}
-      POSTGRESQL_DATABASE: devdb
-      POSTGRESQL_SYNCHRONOUS_COMMIT_MODE: on
+      POSTGRES_USER: ${POSTGRES18_HA_USER}
+      POSTGRES_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+      POSTGRES_DB: devdb
+    command:
+      - docker-entrypoint.sh
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - hot_standby=on
+      - -c
+      - listen_addresses=0.0.0.0
+      - -p
+      - "${POSTGRES18_HA_NODE1_PORT}"
     volumes:
-      - ./data/pg18-ha/node1:/bitnami/postgresql
-    restart: unless-stopped
+      - ./data/pg18-ha/node1:/var/lib/postgresql
+      - ./postgres/18-ha/primary-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    restart: "no"
 
   pg18-ha-node2:
-    image: bitnami/postgresql:18
+    <<: *pg-common
     container_name: dev-pg18-ha-node2
-    env_file: [./.env]
-    network_mode: host
     environment:
-      POSTGRESQL_PORT_NUMBER: ${POSTGRES18_HA_NODE2_PORT}
-      POSTGRESQL_USERNAME: ${POSTGRES18_HA_USER}
-      POSTGRESQL_PASSWORD: ${POSTGRES18_HA_PASSWORD}
-      POSTGRESQL_DATABASE: devdb
-      POSTGRESQL_SYNCHRONOUS_COMMIT_MODE: on
+      POSTGRES_USER: ${POSTGRES18_HA_USER}
+      POSTGRES_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+      POSTGRES_DB: devdb
+      DEV_HOST_IP: ${DEV_HOST_IP}
+      POSTGRES18_HA_NODE1_PORT: ${POSTGRES18_HA_NODE1_PORT}
+      POSTGRES18_HA_REPL_PASSWORD: ${POSTGRES18_HA_REPL_PASSWORD}
+    command:
+      - bash
+      - /standby-entrypoint.sh
     volumes:
-      - ./data/pg18-ha/node2:/bitnami/postgresql
-    restart: unless-stopped
+      - ./data/pg18-ha/node2:/var/lib/postgresql
+      - ./postgres/18-ha/standby-entrypoint.sh:/standby-entrypoint.sh:ro
+    restart: "no"
 
   pg18-ha-haproxy:
     image: haproxy:2.9
@@ -38,7 +63,7 @@ services:
     network_mode: host
     volumes:
       - ./postgres/18-ha/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
-    restart: unless-stopped
+    restart: "no"
 
   pg18-ha-keepalived:
     image: osixia/keepalived:2.0.20
@@ -54,4 +79,4 @@ services:
       KEEPALIVED_VIRTUAL_IP: ${POSTGRES18_HA_VIRTUAL_IP}
     volumes:
       - ./postgres/18-ha/keepalived.conf:/etc/keepalived/keepalived.conf:ro
-    restart: unless-stopped
+    restart: "no"

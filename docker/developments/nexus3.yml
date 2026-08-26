@@ -7,6 +7,6 @@ services:
     env_file: [./.env]
     network_mode: host
     volumes:
-      - ./nexus3/nexus.properties:/opt/sonatype/nexus/etc/nexus.properties:ro
+      - ./nexus3/nexus.properties:/nexus-data/etc/nexus.properties:ro
       - ./data/nexus3:/nexus-data
-    restart: unless-stopped
+    restart: always

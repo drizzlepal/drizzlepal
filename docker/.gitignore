@@ -1,6 +1,14 @@
 # 运行时数据目录（容器持久化卷），不纳入版本管理
 developments/data/
+developments/data.old/
+developments/**/*.dir.old/
 environments/**/.vagrant/
+
+# 由 dev.sh 从 .tpl 渲染生成的配置文件（保留 .tpl 模板）
+developments/nexus3/nexus.properties
+developments/postgres/18-ha/haproxy.cfg
+developments/postgres/18-ha/keepalived.conf
+developments/mysql/8.0-mgr/proxysql.cnf
 
 # 各 Vagrant 环境的临时文件
 *.log

@@ -8,7 +8,7 @@ x-es-common: &es-common
     memlock:
       soft: -1
       hard: -1
-  restart: unless-stopped
+  restart: "no"
 
 services:
   es-node1:
@@ -22,7 +22,7 @@ services:
       - transport.port=${ES_NODE1_TRANSPORT_PORT}
       - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
       - cluster.initial_master_nodes=es-node1,es-node2,es-node3
-      - xpack.security.enabled=true
+      - xpack.security.enabled=false
       - xpack.security.enrollment.enabled=false
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
@@ -39,7 +39,7 @@ services:
       - transport.port=${ES_NODE2_TRANSPORT_PORT}
       - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
       - cluster.initial_master_nodes=es-node1,es-node2,es-node3
-      - xpack.security.enabled=true
+      - xpack.security.enabled=false
       - xpack.security.enrollment.enabled=false
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
@@ -56,7 +56,7 @@ services:
       - transport.port=${ES_NODE3_TRANSPORT_PORT}
       - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
       - cluster.initial_master_nodes=es-node1,es-node2,es-node3
-      - xpack.security.enabled=true
+      - xpack.security.enabled=false
       - xpack.security.enrollment.enabled=false
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
@@ -73,7 +73,7 @@ services:
       - transport.port=${ES_NODE4_TRANSPORT_PORT}
       - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
       - cluster.initial_master_nodes=es-node1,es-node2,es-node3
-      - xpack.security.enabled=true
+      - xpack.security.enabled=false
       - xpack.security.enrollment.enabled=false
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
@@ -90,7 +90,7 @@ services:
       - transport.port=${ES_NODE5_TRANSPORT_PORT}
       - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
       - cluster.initial_master_nodes=es-node1,es-node2,es-node3
-      - xpack.security.enabled=true
+      - xpack.security.enabled=false
       - xpack.security.enrollment.enabled=false
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
@@ -107,7 +107,7 @@ services:
       - transport.port=${ES_NODE6_TRANSPORT_PORT}
       - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
       - cluster.initial_master_nodes=es-node1,es-node2,es-node3
-      - xpack.security.enabled=true
+      - xpack.security.enabled=false
       - xpack.security.enrollment.enabled=false
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"

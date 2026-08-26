@@ -9,8 +9,11 @@ services:
     environment:
       MODE: standalone
       NACOS_APPLICATION_PORT: ${NACOS_WITHOUT_AUTH_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_WITHOUT_AUTH_CONSOLE_PORT}
       NACOS_AUTH_ENABLE: "false"
-      NACOS_AUTH_TOKEN: "devnacostoken1234567890abcdef"
+      NACOS_AUTH_TOKEN: "${NACOS_AUTH_TOKEN}"
+      NACOS_AUTH_IDENTITY_KEY: "${NACOS_AUTH_IDENTITY_KEY}"
+      NACOS_AUTH_IDENTITY_VALUE: "${NACOS_AUTH_IDENTITY_VALUE}"
     volumes:
       - ./data/nacos-without-auth:/home/nacos/data
-    restart: unless-stopped
+    restart: "no"
