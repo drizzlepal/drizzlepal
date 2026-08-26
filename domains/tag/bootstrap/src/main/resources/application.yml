@@ -1,5 +1,5 @@
 server:
-  port: ${TAG_SERVER_PORT:8081}
+  port: ${TAG_SERVER_PORT:9020}
 
 spring:
   application:
@@ -40,11 +40,11 @@ drizzlepal:
 dubbo:
   application:
     name: ${spring.application.name}
-    qos-port: ${TAG_DUBBO_QOS_PORT:22223}
-    metadata-service-port: ${TAG_DUBBO_METADATA_PORT:20883}
+    qos-port: ${TAG_DUBBO_QOS_PORT:9023}
+    metadata-service-port: ${TAG_DUBBO_METADATA_PORT:9022}
   protocol:
     name: dubbo
-    port: ${TAG_DUBBO_PORT:20881}
+    port: ${TAG_DUBBO_PORT:9021}
   registry:
     address: nacos://${NACOS_SERVER_ADDRS}
     username: ${NACOS_USERNAME}

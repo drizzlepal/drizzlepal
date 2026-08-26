@@ -76,5 +76,5 @@ Workdir: `/home/songyu/data/organization/drizzlepal/backend`
 
 - If `mise where` returns nothing, run `mise install` for the missing tool.
 - If Java version errors occur, verify `JAVA_HOME` points to Java 17 via `mise where java`.
-- If dependency resolution fails, check `settings/settings.xml` and verify the local Nexus mirror (`localhost:28081`) is running.
+- If dependency resolution fails, check `settings/settings.xml` and verify the local Nexus mirror (`localhost:18081`) is running.
 - If a submodule fails, compile it individually to isolate the issue before re-running the full build.

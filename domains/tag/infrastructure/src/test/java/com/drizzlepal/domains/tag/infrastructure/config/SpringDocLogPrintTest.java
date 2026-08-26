@@ -58,13 +58,13 @@ class SpringDocLogPrintTest {
         TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/tag/swagger-ui/index.html"));
         TestIo.output("apiDocsLogged", output.getAll().contains("/docs/tag/v3/api-docs/tag"));
         TestIo.output("gatewaySwaggerUiLogged",
-                output.getAll().contains("http://localhost:8088/docs/tag/swagger-ui/index.html"));
+                output.getAll().contains("http://localhost:9000/docs/tag/swagger-ui/index.html"));
         TestIo.output("gatewayApiDocsLogged",
-                output.getAll().contains("http://localhost:8088/docs/tag/v3/api-docs/tag"));
+                output.getAll().contains("http://localhost:9000/docs/tag/v3/api-docs/tag"));
         assertTrue(output.getAll().contains("/docs/tag/swagger-ui/index.html"));
         assertTrue(output.getAll().contains("/docs/tag/v3/api-docs/tag"));
-        assertTrue(output.getAll().contains("http://localhost:8088/docs/tag/swagger-ui/index.html"));
-        assertTrue(output.getAll().contains("http://localhost:8088/docs/tag/v3/api-docs/tag"));
+        assertTrue(output.getAll().contains("http://localhost:9000/docs/tag/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("http://localhost:9000/docs/tag/v3/api-docs/tag"));
     }
 
     @Test
@@ -77,11 +77,11 @@ class SpringDocLogPrintTest {
         TestIo.output("apiDocsStatus", apiDocs.getStatusCode());
         TestIo.output("swaggerConfigStatus", swaggerConfig.getStatusCode());
         TestIo.output("apiDocsServerUrl",
-                apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:8088"));
+                apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:9000"));
         assertTrue(swaggerUi.getStatusCode() == HttpStatus.OK);
         assertTrue(apiDocs.getStatusCode() == HttpStatus.OK);
         assertTrue(swaggerConfig.getStatusCode() == HttpStatus.OK);
-        assertTrue(apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:8088"));
+        assertTrue(apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:9000"));
     }
 
 }

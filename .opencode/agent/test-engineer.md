@@ -15,7 +15,7 @@ mode: subagent
   ```bash
   /home/songyu/data/mise/installs/mvnd/1.0.6/maven-mvnd-1.0.6-linux-amd64/bin/mvnd
   ```
-- **总是传递** `-s settings/settings.xml`（依赖走本地 Nexus `localhost:28081`）。
+- **总是传递** `-s settings/settings.xml`（依赖走本地 Nexus `localhost:18081`）。
 - **测试时传递** `-Dapi.version=1.44`（Testcontainers 1.20.4 重打包的 docker-java 3.4.0 默认 API 1.32，与 Docker 29.5.2 不兼容）。
 
 ## 运行测试

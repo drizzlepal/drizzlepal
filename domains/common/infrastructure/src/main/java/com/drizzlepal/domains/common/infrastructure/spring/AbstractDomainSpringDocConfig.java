@@ -22,11 +22,11 @@ public abstract class AbstractDomainSpringDocConfig {
     private final String basePackage;
 
     /** 网关监听端口（与 gateway 服务共用 {@code GATEWAY_SERVER_PORT} 环境变量）。 */
-    @Value("${GATEWAY_SERVER_PORT:8088}")
+    @Value("${GATEWAY_SERVER_PORT:9000}")
     private int gatewayPort;
 
     /** 文档中用于 Try it out 的统一网关地址，可通过环境变量覆盖为局域网地址或生产域名。 */
-    @Value("${DRIZZLEPAL_OPENAPI_SERVER_URL:http://localhost:${GATEWAY_SERVER_PORT:8088}}")
+    @Value("${DRIZZLEPAL_OPENAPI_SERVER_URL:http://localhost:${GATEWAY_SERVER_PORT:9000}}")
     private String openApiServerUrl;
 
     protected AbstractDomainSpringDocConfig(String domainGroup, String basePackage) {

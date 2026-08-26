@@ -173,7 +173,7 @@ under the License.
             <!--mirrorOf>*,!cloudera-releases</mirrorOf-->
             <name>nexus</name>
             <!--url>file:///root/repository</url-->
-            <url>http://localhost:28081/repository/maven-public/</url>
+            <url>http://localhost:18081/repository/maven-public/</url>
         </mirror>
         <mirror>
             <id>maven-default-http-blocker</id>
@@ -281,7 +281,7 @@ under the License.
                     <id>maven-common</id>
                     <name>Nexus Central</name>
                     <!-- 虚拟的URL形式,指向镜像的URL-->
-                    <url>http://localhost:28081/repository/maven-public/</url>
+                    <url>http://localhost:18081/repository/maven-public/</url>
                     <!-- 表示可以从这个仓库下载releases版本的构件-->
                     <releases>
                         <enabled>true</enabled>
@@ -296,7 +296,7 @@ under the License.
                 <pluginRepository>
                     <id>maven-common</id>
                     <name>Nexus Central</name>
-                    <url>http://localhost:28081/repository/maven-public/</url>
+                    <url>http://localhost:18081/repository/maven-public/</url>
                     <releases>
                         <enabled>true</enabled>
                     </releases>

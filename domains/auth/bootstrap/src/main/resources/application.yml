@@ -1,5 +1,5 @@
 server:
-  port: ${AUTH_SERVER_PORT:8080}
+  port: ${AUTH_SERVER_PORT:9010}
 
 spring:
   application:
@@ -42,11 +42,11 @@ springdoc:
 dubbo:
   application:
     name: ${spring.application.name}
-    qos-port: ${AUTH_DUBBO_QOS_PORT:22222}
-    metadata-service-port: ${AUTH_DUBBO_METADATA_PORT:20882}
+    qos-port: ${AUTH_DUBBO_QOS_PORT:9013}
+    metadata-service-port: ${AUTH_DUBBO_METADATA_PORT:9012}
   protocol:
     name: dubbo
-    port: ${AUTH_DUBBO_PORT:20880}
+    port: ${AUTH_DUBBO_PORT:9011}
   registry:
     address: nacos://${NACOS_SERVER_ADDRS}
     username: ${NACOS_USERNAME}

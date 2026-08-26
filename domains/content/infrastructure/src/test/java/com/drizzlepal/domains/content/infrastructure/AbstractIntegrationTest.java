@@ -27,13 +27,13 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.liquibase.default-schema", () -> "content");
         registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/content/db.changelog-master.xml");
         registry.add("drizzlepal.content.storage.endpoint",
-                () -> envOrDefault("MINIO_ENDPOINT", "http://127.0.0.1:9000"));
+                () -> envOrDefault("MINIO_ENDPOINT", "http://127.0.0.1:19000"));
         registry.add("drizzlepal.content.storage.access-key", () -> envOrDefault("MINIO_ACCESS_KEY", "minioadmin"));
         registry.add("drizzlepal.content.storage.secret-key", () -> envOrDefault("MINIO_SECRET_KEY", "minioadmin"));
         registry.add("drizzlepal.content.storage.bucket",
                 () -> envOrDefault("MINIO_BUCKET", "drizzlepal-content-test"));
         registry.add("drizzlepal.content.search.host", () -> envOrDefault("ELASTICSEARCH_HOST", "127.0.0.1"));
-        registry.add("drizzlepal.content.search.port", () -> envOrDefault("ELASTICSEARCH_PORT", "9200"));
+        registry.add("drizzlepal.content.search.port", () -> envOrDefault("ELASTICSEARCH_PORT", "19200"));
         registry.add("drizzlepal.content.search.index",
                 () -> envOrDefault("ELASTICSEARCH_CONTENT_INDEX", "drizzlepal-content-test"));
     }

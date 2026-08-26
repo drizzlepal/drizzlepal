@@ -1,5 +1,5 @@
 server:
-  port: ${SCHEDULE_SERVER_PORT:8082}
+  port: ${SCHEDULE_SERVER_PORT:9030}
 
 spring:
   application:
@@ -40,11 +40,11 @@ drizzlepal:
 dubbo:
   application:
     name: ${spring.application.name}
-    qos-port: ${SCHEDULE_DUBBO_QOS_PORT:22224}
-    metadata-service-port: ${SCHEDULE_DUBBO_METADATA_PORT:20885}
+    qos-port: ${SCHEDULE_DUBBO_QOS_PORT:9033}
+    metadata-service-port: ${SCHEDULE_DUBBO_METADATA_PORT:9032}
   protocol:
     name: dubbo
-    port: ${SCHEDULE_DUBBO_PORT:20884}
+    port: ${SCHEDULE_DUBBO_PORT:9031}
   registry:
     address: nacos://${NACOS_SERVER_ADDRS}
     username: ${NACOS_USERNAME}

@@ -76,12 +76,12 @@ description: 按 drizzlepal 规范新建业务领域模块（domains/<name>）�
 
 - `DrizzlepalDomains<Name>Bootstrap`：`@EnableDubbo(scanBasePackages = "com.drizzlepal.domains.<name>")` + `@SpringBootApplication(scanBasePackages = "com.drizzlepal.domains.<name>")`。
 - `application.yml`（参考 schedule/bootstrap）：
-  - `server.port: ${<NAME>_SERVER_PORT:808N}`（避开已用 8081/8082）。
+  - `server.port: ${<NAME>_SERVER_PORT:90NN}`（服务端口统一落在 9000~9999；已用 gateway 9000、auth 9010、tag 9020、schedule 9030、content 9040，新域按 9050+ 每 10 个一段顺延）。
   - datasource：`url: ${POSTGRES_DOMAIN_<NAME>_JDBC_URL}`（带 `currentSchema=<name>`）、`username/password: ${POSTGRES_ENV_MANAGER_USER/PASSWORD}`。
   - nacos discovery：`server-addr/username/password` + `namespace: ${NACOS_NAMESPACE:}` + `group: ${NACOS_GROUP:DEFAULT_GROUP}`。
   - springdoc：`path: /docs/<name>/v3/api-docs`、`swagger-ui: /docs/<name>/swagger-ui.html`。
   - `drizzlepal.security.token-secret: ${AUTH_ACCESS_TOKEN_SECRET:...}`。
-  - dubbo：`application.name=${spring.application.name}`、`qos-port`/`metadata-service-port`/`protocol.port` 用 `${<NAME>_DUBBO_*_PORT}` 且与既有端口不冲突（auth 20880/tag 20881/schedule 20884，qos 22222/22223/22224，metadata 20882/20883/20885），registry `group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo` + `parameters.namespace`。
+  - dubbo：`application.name=${spring.application.name}`、`qos-port`/`metadata-service-port`/`protocol.port` 用 `${<NAME>_DUBBO_*_PORT}` 且与既有端口不冲突（同域内 http 基准 +1/+2/+3：auth 9011/tag 9021/schedule 9031/content 9041，qos 9013/9023/9033/9043，metadata 9012/9022/9032/9042），registry `group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo` + `parameters.namespace`。
 - `.env` **手工维护区**追加：`<NAME>_SERVER_PORT`、三组 Dubbo 端口、`POSTGRES_DOMAIN_<NAME>_JDBC_URL` 及本域特有变量（MinIO/ES 等）；自动脚本区不覆盖此处。
 
 ## 7. 测试（全部用例必须埋 `TestIo.input/output`）
