@@ -1,0 +1,57 @@
+name: dev-postgres-18-ha
+networks: {}
+services:
+  pg18-ha-node1:
+    image: bitnami/postgresql:18
+    container_name: dev-pg18-ha-node1
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      POSTGRESQL_PORT_NUMBER: ${POSTGRES18_HA_NODE1_PORT}
+      POSTGRESQL_USERNAME: ${POSTGRES18_HA_USER}
+      POSTGRESQL_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+      POSTGRESQL_DATABASE: devdb
+      POSTGRESQL_SYNCHRONOUS_COMMIT_MODE: on
+    volumes:
+      - ./data/pg18-ha/node1:/bitnami/postgresql
+    restart: unless-stopped
+
+  pg18-ha-node2:
+    image: bitnami/postgresql:18
+    container_name: dev-pg18-ha-node2
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      POSTGRESQL_PORT_NUMBER: ${POSTGRES18_HA_NODE2_PORT}
+      POSTGRESQL_USERNAME: ${POSTGRES18_HA_USER}
+      POSTGRESQL_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+      POSTGRESQL_DATABASE: devdb
+      POSTGRESQL_SYNCHRONOUS_COMMIT_MODE: on
+    volumes:
+      - ./data/pg18-ha/node2:/bitnami/postgresql
+    restart: unless-stopped
+
+  pg18-ha-haproxy:
+    image: haproxy:2.9
+    container_name: dev-pg18-ha-haproxy
+    env_file: [./.env]
+    network_mode: host
+    volumes:
+      - ./postgres/18-ha/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    restart: unless-stopped
+
+  pg18-ha-keepalived:
+    image: osixia/keepalived:2.0.20
+    container_name: dev-pg18-ha-keepalived
+    env_file: [./.env]
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+      - NET_RAW
+    environment:
+      KEEPALIVED_AUTOCONF: "false"
+      KEEPALIVED_VIRTUAL_IP: ${POSTGRES18_HA_VIRTUAL_IP}
+    volumes:
+      - ./postgres/18-ha/keepalived.conf:/etc/keepalived/keepalived.conf:ro
+    restart: unless-stopped

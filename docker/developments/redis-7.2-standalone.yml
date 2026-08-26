@@ -1,0 +1,17 @@
+name: dev-redis-7.2-standalone
+networks: {}
+services:
+  redis72-standalone:
+    image: redis:7.2
+    container_name: dev-redis72-standalone
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - redis-server
+      - --port=${REDIS72_STANDALONE_PORT}
+      - --requirepass=${REDIS72_PASSWORD}
+      - --appendonly=yes
+      - --bind=0.0.0.0
+    volumes:
+      - ./data/redis72-standalone:/data
+    restart: unless-stopped

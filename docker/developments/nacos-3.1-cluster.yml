@@ -1,0 +1,38 @@
+name: dev-nacos-3.1-cluster
+networks: {}
+x-nacos-common: &nacos-common
+  image: nacos/nacos-server:v3.1.0
+  env_file: [./.env]
+  network_mode: host
+  environment:
+    MODE: cluster
+    NACOS_SERVERS: ${DEV_HOST_IP}:${NACOS_CLUSTER_NODE1_PORT} ${DEV_HOST_IP}:${NACOS_CLUSTER_NODE2_PORT} ${DEV_HOST_IP}:${NACOS_CLUSTER_NODE3_PORT}
+    NACOS_AUTH_ENABLE: "true"
+    NACOS_AUTH_TOKEN: "devnacostoken1234567890abcdef"
+    SPRING_DATASOURCE_PLATFORM: mysql
+    MYSQL_SERVICE_HOST: ${DEV_HOST_IP}
+    MYSQL_SERVICE_PORT: ${MYSQL_MGR_NODE1_PORT}
+    MYSQL_SERVICE_DB_NAME: nacos
+    MYSQL_SERVICE_USER: root
+    MYSQL_SERVICE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+  restart: unless-stopped
+
+services:
+  nacos-node1:
+    <<: *nacos-common
+    container_name: dev-nacos-node1
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE1_PORT}
+      MYSQL_SERVICE_PORT: ${MYSQL_MGR_NODE1_PORT}
+  nacos-node2:
+    <<: *nacos-common
+    container_name: dev-nacos-node2
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE2_PORT}
+      MYSQL_SERVICE_PORT: ${MYSQL_MGR_NODE1_PORT}
+  nacos-node3:
+    <<: *nacos-common
+    container_name: dev-nacos-node3
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE3_PORT}
+      MYSQL_SERVICE_PORT: ${MYSQL_MGR_NODE1_PORT}

@@ -1,0 +1,13 @@
+name: dev-redis-insight
+networks: {}
+services:
+  redis-insight:
+    image: redislabs/redisinsight:2.54
+    container_name: dev-redis-insight
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      RI_PORT: ${REDIS_INSIGHT_PORT}
+    volumes:
+      - ./data/redis-insight:/data
+    restart: unless-stopped

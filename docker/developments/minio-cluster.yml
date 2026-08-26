@@ -1,0 +1,101 @@
+name: dev-minio-cluster
+networks: {}
+x-minio-common: &minio-common
+  image: minio/minio:RELEASE.2024-06-13T22-53-53Z
+  env_file: [./.env]
+  network_mode: host
+  environment:
+    MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+  restart: unless-stopped
+
+services:
+  minio-node1:
+    <<: *minio-common
+    container_name: dev-minio-node1
+    command:
+      - server
+      - http://${DEV_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE1_API_PORT}
+      - --console-address=:${MINIO_NODE1_CONSOLE_PORT}
+    volumes: [./data/minio/node1:/data]
+
+  minio-node2:
+    <<: *minio-common
+    container_name: dev-minio-node2
+    command:
+      - server
+      - http://${DEV_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE2_API_PORT}
+      - --console-address=:${MINIO_NODE2_CONSOLE_PORT}
+    volumes: [./data/minio/node2:/data]
+
+  minio-node3:
+    <<: *minio-common
+    container_name: dev-minio-node3
+    command:
+      - server
+      - http://${DEV_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE3_API_PORT}
+      - --console-address=:${MINIO_NODE3_CONSOLE_PORT}
+    volumes: [./data/minio/node3:/data]
+
+  minio-node4:
+    <<: *minio-common
+    container_name: dev-minio-node4
+    command:
+      - server
+      - http://${DEV_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE4_API_PORT}
+      - --console-address=:${MINIO_NODE4_CONSOLE_PORT}
+    volumes: [./data/minio/node4:/data]
+
+  minio-node5:
+    <<: *minio-common
+    container_name: dev-minio-node5
+    command:
+      - server
+      - http://${DEV_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE5_API_PORT}
+      - --console-address=:${MINIO_NODE5_CONSOLE_PORT}
+    volumes: [./data/minio/node5:/data]
+
+  minio-node6:
+    <<: *minio-common
+    container_name: dev-minio-node6
+    command:
+      - server
+      - http://${DEV_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${DEV_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE6_API_PORT}
+      - --console-address=:${MINIO_NODE6_CONSOLE_PORT}
+    volumes: [./data/minio/node6:/data]

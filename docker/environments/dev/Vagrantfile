@@ -1,0 +1,30 @@
+# 单节点开发环境：只负责把虚拟机的底座准备好，
+# 不做任何业务服务编排。预置内容：
+#   - 固定私有 IP
+#   - 固定主机名
+#   - 安装 Docker
+#   - 配置 SSH 免密登录（密钥登录、禁用密码登录）
+# 启动：vagrant up
+# 登录：ssh vagrant@192.168.56.10   （使用 vagrant 管理的密钥，免密）
+
+NODE_IP = "192.168.56.10"
+NODE_NAME = "dev-node01"
+BOX = "ubuntu/jammy64"
+MEMORY = 8192
+CPUS = 4
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+  config.ssh.insert_key = true
+
+  config.vm.hostname = NODE_NAME
+  config.vm.network "private_network", ip: NODE_IP
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory = MEMORY
+    vb.cpus = CPUS
+    vb.name = NODE_NAME
+  end
+
+  config.vm.provision "shell", path: "common/bootstrap.sh"
+end

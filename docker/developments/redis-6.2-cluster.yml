@@ -1,0 +1,134 @@
+name: dev-redis-6.2-cluster
+networks: {}
+services:
+  redis62-node1:
+    image: redis:6.2
+    container_name: dev-redis62-node1
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - redis-server
+      - --port=${REDIS62_NODE1_PORT}
+      - --cluster-enabled=yes
+      - --cluster-config-file=nodes-1.conf
+      - --cluster-node-timeout=5000
+      - --cluster-announce-ip=${DEV_HOST_IP}
+      - --cluster-announce-port=${REDIS62_NODE1_PORT}
+      - --cluster-announce-bus-port=${REDIS62_NODE1_BUS_PORT}
+      - --appendonly=yes
+      - --requirepass=${REDIS62_PASSWORD}
+      - --masterauth=${REDIS62_PASSWORD}
+      - --bind=0.0.0.0
+    volumes:
+      - ./data/redis62/node1:/data
+    restart: unless-stopped
+
+  redis62-node2:
+    image: redis:6.2
+    container_name: dev-redis62-node2
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - redis-server
+      - --port=${REDIS62_NODE2_PORT}
+      - --cluster-enabled=yes
+      - --cluster-config-file=nodes-2.conf
+      - --cluster-node-timeout=5000
+      - --cluster-announce-ip=${DEV_HOST_IP}
+      - --cluster-announce-port=${REDIS62_NODE2_PORT}
+      - --cluster-announce-bus-port=${REDIS62_NODE2_BUS_PORT}
+      - --appendonly=yes
+      - --requirepass=${REDIS62_PASSWORD}
+      - --masterauth=${REDIS62_PASSWORD}
+      - --bind=0.0.0.0
+    volumes:
+      - ./data/redis62/node2:/data
+    restart: unless-stopped
+
+  redis62-node3:
+    image: redis:6.2
+    container_name: dev-redis62-node3
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - redis-server
+      - --port=${REDIS62_NODE3_PORT}
+      - --cluster-enabled=yes
+      - --cluster-config-file=nodes-3.conf
+      - --cluster-node-timeout=5000
+      - --cluster-announce-ip=${DEV_HOST_IP}
+      - --cluster-announce-port=${REDIS62_NODE3_PORT}
+      - --cluster-announce-bus-port=${REDIS62_NODE3_BUS_PORT}
+      - --appendonly=yes
+      - --requirepass=${REDIS62_PASSWORD}
+      - --masterauth=${REDIS62_PASSWORD}
+      - --bind=0.0.0.0
+    volumes:
+      - ./data/redis62/node3:/data
+    restart: unless-stopped
+
+  redis62-node4:
+    image: redis:6.2
+    container_name: dev-redis62-node4
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - redis-server
+      - --port=${REDIS62_NODE4_PORT}
+      - --cluster-enabled=yes
+      - --cluster-config-file=nodes-4.conf
+      - --cluster-node-timeout=5000
+      - --cluster-announce-ip=${DEV_HOST_IP}
+      - --cluster-announce-port=${REDIS62_NODE4_PORT}
+      - --cluster-announce-bus-port=${REDIS62_NODE4_BUS_PORT}
+      - --appendonly=yes
+      - --requirepass=${REDIS62_PASSWORD}
+      - --masterauth=${REDIS62_PASSWORD}
+      - --bind=0.0.0.0
+    volumes:
+      - ./data/redis62/node4:/data
+    restart: unless-stopped
+
+  redis62-node5:
+    image: redis:6.2
+    container_name: dev-redis62-node5
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - redis-server
+      - --port=${REDIS62_NODE5_PORT}
+      - --cluster-enabled=yes
+      - --cluster-config-file=nodes-5.conf
+      - --cluster-node-timeout=5000
+      - --cluster-announce-ip=${DEV_HOST_IP}
+      - --cluster-announce-port=${REDIS62_NODE5_PORT}
+      - --cluster-announce-bus-port=${REDIS62_NODE5_BUS_PORT}
+      - --appendonly=yes
+      - --requirepass=${REDIS62_PASSWORD}
+      - --masterauth=${REDIS62_PASSWORD}
+      - --bind=0.0.0.0
+    volumes:
+      - ./data/redis62/node5:/data
+    restart: unless-stopped
+
+  redis62-node6:
+    image: redis:6.2
+    container_name: dev-redis62-node6
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - redis-server
+      - --port=${REDIS62_NODE6_PORT}
+      - --cluster-enabled=yes
+      - --cluster-config-file=nodes-6.conf
+      - --cluster-node-timeout=5000
+      - --cluster-announce-ip=${DEV_HOST_IP}
+      - --cluster-announce-port=${REDIS62_NODE6_PORT}
+      - --cluster-announce-bus-port=${REDIS62_NODE6_BUS_PORT}
+      - --appendonly=yes
+      - --requirepass=${REDIS62_PASSWORD}
+      - --masterauth=${REDIS62_PASSWORD}
+      - --bind=0.0.0.0
+    volumes:
+      - ./data/redis62/node6:/data
+    restart: unless-stopped

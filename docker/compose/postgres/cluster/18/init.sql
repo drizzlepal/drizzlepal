@@ -1,2 +1,0 @@
--- Intentionally left blank.
--- Cluster bootstrap work is handled by post_init.sh.

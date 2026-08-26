@@ -1,0 +1,114 @@
+name: dev-elasticsearch-8.15
+networks: {}
+x-es-common: &es-common
+  image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+  env_file: [./.env]
+  network_mode: host
+  ulimits:
+    memlock:
+      soft: -1
+      hard: -1
+  restart: unless-stopped
+
+services:
+  es-node1:
+    <<: *es-common
+    container_name: dev-es-node1
+    environment:
+      - node.name=es-node1
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE1_HTTP_PORT}
+      - transport.port=${ES_NODE1_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=true
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes: [./data/es/node1:/usr/share/elasticsearch/data]
+
+  es-node2:
+    <<: *es-common
+    container_name: dev-es-node2
+    environment:
+      - node.name=es-node2
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE2_HTTP_PORT}
+      - transport.port=${ES_NODE2_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=true
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes: [./data/es/node2:/usr/share/elasticsearch/data]
+
+  es-node3:
+    <<: *es-common
+    container_name: dev-es-node3
+    environment:
+      - node.name=es-node3
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE3_HTTP_PORT}
+      - transport.port=${ES_NODE3_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=true
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes: [./data/es/node3:/usr/share/elasticsearch/data]
+
+  es-node4:
+    <<: *es-common
+    container_name: dev-es-node4
+    environment:
+      - node.name=es-node4
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE4_HTTP_PORT}
+      - transport.port=${ES_NODE4_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=true
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes: [./data/es/node4:/usr/share/elasticsearch/data]
+
+  es-node5:
+    <<: *es-common
+    container_name: dev-es-node5
+    environment:
+      - node.name=es-node5
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE5_HTTP_PORT}
+      - transport.port=${ES_NODE5_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=true
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes: [./data/es/node5:/usr/share/elasticsearch/data]
+
+  es-node6:
+    <<: *es-common
+    container_name: dev-es-node6
+    environment:
+      - node.name=es-node6
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE6_HTTP_PORT}
+      - transport.port=${ES_NODE6_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=true
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes: [./data/es/node6:/usr/share/elasticsearch/data]

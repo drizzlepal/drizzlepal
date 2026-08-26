@@ -1,0 +1,62 @@
+name: dev-etcd-3.5
+networks: {}
+services:
+  etcd-node1:
+    image: quay.io/coreos/etcd:v3.5.11
+    container_name: dev-etcd-node1
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - etcd
+      - --name=${ETCD_NODE1_NAME}
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:${ETCD_NODE1_CLIENT_PORT}
+      - --listen-peer-urls=http://0.0.0.0:${ETCD_NODE1_PEER_PORT}
+      - --advertise-client-urls=http://${DEV_HOST_IP}:${ETCD_NODE1_CLIENT_PORT}
+      - --initial-advertise-peer-urls=http://${DEV_HOST_IP}:${ETCD_NODE1_PEER_PORT}
+      - --initial-cluster=${ETCD_NODE1_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE1_PEER_PORT},${ETCD_NODE2_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE2_PEER_PORT},${ETCD_NODE3_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE3_PEER_PORT}
+      - --initial-cluster-token=${ETCD_CLUSTER_NAME}
+      - --initial-cluster-state=new
+    volumes:
+      - ./data/etcd/node1:/etcd-data
+    restart: unless-stopped
+
+  etcd-node2:
+    image: quay.io/coreos/etcd:v3.5.11
+    container_name: dev-etcd-node2
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - etcd
+      - --name=${ETCD_NODE2_NAME}
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:${ETCD_NODE2_CLIENT_PORT}
+      - --listen-peer-urls=http://0.0.0.0:${ETCD_NODE2_PEER_PORT}
+      - --advertise-client-urls=http://${DEV_HOST_IP}:${ETCD_NODE2_CLIENT_PORT}
+      - --initial-advertise-peer-urls=http://${DEV_HOST_IP}:${ETCD_NODE2_PEER_PORT}
+      - --initial-cluster=${ETCD_NODE1_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE1_PEER_PORT},${ETCD_NODE2_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE2_PEER_PORT},${ETCD_NODE3_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE3_PEER_PORT}
+      - --initial-cluster-token=${ETCD_CLUSTER_NAME}
+      - --initial-cluster-state=new
+    volumes:
+      - ./data/etcd/node2:/etcd-data
+    restart: unless-stopped
+
+  etcd-node3:
+    image: quay.io/coreos/etcd:v3.5.11
+    container_name: dev-etcd-node3
+    env_file: [./.env]
+    network_mode: host
+    command:
+      - etcd
+      - --name=${ETCD_NODE3_NAME}
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:${ETCD_NODE3_CLIENT_PORT}
+      - --listen-peer-urls=http://0.0.0.0:${ETCD_NODE3_PEER_PORT}
+      - --advertise-client-urls=http://${DEV_HOST_IP}:${ETCD_NODE3_CLIENT_PORT}
+      - --initial-advertise-peer-urls=http://${DEV_HOST_IP}:${ETCD_NODE3_PEER_PORT}
+      - --initial-cluster=${ETCD_NODE1_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE1_PEER_PORT},${ETCD_NODE2_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE2_PEER_PORT},${ETCD_NODE3_NAME}=http://${DEV_HOST_IP}:${ETCD_NODE3_PEER_PORT}
+      - --initial-cluster-token=${ETCD_CLUSTER_NAME}
+      - --initial-cluster-state=new
+    volumes:
+      - ./data/etcd/node3:/etcd-data
+    restart: unless-stopped
