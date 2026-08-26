@@ -1,0 +1,6 @@
+# 运行时数据目录（容器持久化卷），不纳入版本管理
+developments/data/
+environments/**/.vagrant/
+
+# 各 Vagrant 环境的临时文件
+*.log
