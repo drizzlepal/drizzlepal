@@ -77,6 +77,15 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/auth",
+        destination: "/auth/organizations",
+        permanent: false,
+      },
+    ];
+  },
 }
 
 export default nextConfig
