@@ -64,6 +64,7 @@ export interface Organization {
   sort: number;
   status: OrganizationStatus;
   description?: string | null;
+  tagIds?: string[];
   createdBy?: string;
   updatedBy?: string;
   createdAt?: string;

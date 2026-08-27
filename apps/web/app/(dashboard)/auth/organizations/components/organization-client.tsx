@@ -13,6 +13,7 @@ import {
   updateOrganization,
 } from "@/lib/admin-api";
 import type { Organization, OrganizationTreeNode } from "@workspace/domains-auth/domain";
+import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { OrganizationTree } from "./organization-tree";
 import { OrganizationTable } from "./organization-table";
 import { OrganizationFormDialog } from "./organization-form-dialog";
@@ -30,6 +31,7 @@ interface OrganizationClientProps {
   initialPage: number;
   initialSize: number;
   initialKeyword: string;
+  tagTree: TreeNodeData[];
 }
 
 export function OrganizationClient({
@@ -39,6 +41,7 @@ export function OrganizationClient({
   initialPage,
   initialSize,
   initialKeyword,
+  tagTree,
 }: OrganizationClientProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -145,6 +148,7 @@ export function OrganizationClient({
       sort: Number(form.sort) || 0,
       status: form.status,
       description: form.description || null,
+      tagIds: form.tagIds.length > 0 ? form.tagIds : undefined,
     };
 
     if (editing) {
@@ -231,6 +235,7 @@ export function OrganizationClient({
         form={form}
         onFormChange={setForm}
         parentOptions={parentOptions}
+        tagTree={tagTree}
         saving={saving}
         canSubmit={canSubmit}
         onSave={() => {

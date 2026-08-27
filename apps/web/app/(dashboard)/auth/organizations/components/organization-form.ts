@@ -14,6 +14,7 @@ export interface OrganizationFormState {
   sort: string;
   status: OrganizationStatus;
   description: string;
+  tagIds: string[];
 }
 
 export const ROOT_VALUE = "__root__";
@@ -25,6 +26,7 @@ export const EMPTY_FORM: OrganizationFormState = {
   sort: "0",
   status: "ACTIVE",
   description: "",
+  tagIds: [],
 };
 
 export function toFormState(organization: Organization): OrganizationFormState {
@@ -35,5 +37,6 @@ export function toFormState(organization: Organization): OrganizationFormState {
     sort: String(organization.sort ?? 0),
     status: organization.status,
     description: organization.description ?? "",
+    tagIds: organization.tagIds ?? [],
   };
 }

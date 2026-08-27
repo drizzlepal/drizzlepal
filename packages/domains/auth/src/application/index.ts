@@ -91,6 +91,7 @@ export interface CreateOrganizationPayload {
   sort?: number;
   status?: OrganizationStatus;
   description?: string | null;
+  tagIds?: string[];
 }
 
 export interface UpdateOrganizationPayload {
@@ -99,6 +100,7 @@ export interface UpdateOrganizationPayload {
   sort?: number;
   status?: OrganizationStatus;
   description?: string | null;
+  tagIds?: string[];
 }
 
 // ============ Data permission policies ============
