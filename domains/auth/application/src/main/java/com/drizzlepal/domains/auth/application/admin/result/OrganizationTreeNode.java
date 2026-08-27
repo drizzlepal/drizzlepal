@@ -19,6 +19,8 @@ public class OrganizationTreeNode {
 
     private final String description;
 
+    private final List<String> tagIds;
+
     private final LocalDateTime createdAt;
 
     private final LocalDateTime updatedAt;
@@ -30,14 +32,15 @@ public class OrganizationTreeNode {
     private final List<OrganizationTreeNode> children;
 
     public OrganizationTreeNode(String id, String name, String parentId, Integer sort, OrganizationStatus status,
-            String description, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy, String updatedBy,
-            List<OrganizationTreeNode> children) {
+            String description, List<String> tagIds, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy,
+            String updatedBy, List<OrganizationTreeNode> children) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.status = status;
         this.description = description;
+        this.tagIds = tagIds;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.createdBy = createdBy;
@@ -67,6 +70,10 @@ public class OrganizationTreeNode {
 
     public String getDescription() {
         return description;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
     }
 
     public LocalDateTime getCreatedAt() {

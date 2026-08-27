@@ -53,9 +53,9 @@ public class OrganizationAdminController {
     @PostMapping
     public ResponseEntity<OrganizationResponse> create(@Valid @RequestBody OrganizationCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/organizations create name={}", request.getName());
-        OrganizationResult result = organizationAdminService
-                .create(new CreateOrganizationCommand(request.getId(), request.getName(), request.getParentId(),
-                        request.getSort(), toStatus(request.getStatus()), request.getDescription()), currentUserId());
+        OrganizationResult result = organizationAdminService.create(new CreateOrganizationCommand(request.getId(),
+                request.getName(), request.getParentId(), request.getSort(), toStatus(request.getStatus()),
+                request.getDescription(), request.getTagIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -64,9 +64,9 @@ public class OrganizationAdminController {
     public ResponseEntity<OrganizationResponse> update(@PathVariable String id,
             @Valid @RequestBody OrganizationUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/organizations/{id} update id={}", id);
-        OrganizationResult result = organizationAdminService.update(new UpdateOrganizationCommand(id, request.getName(),
-                request.getParentId(), request.getSort(), toStatus(request.getStatus()), request.getDescription()),
-                currentUserId());
+        OrganizationResult result = organizationAdminService
+                .update(new UpdateOrganizationCommand(id, request.getName(), request.getParentId(), request.getSort(),
+                        toStatus(request.getStatus()), request.getDescription(), request.getTagIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -120,15 +120,15 @@ public class OrganizationAdminController {
 
     private static OrganizationResponse toResponse(OrganizationResult result) {
         return new OrganizationResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
-                result.getStatus().name(), result.getDescription(), result.getCreatedBy(), result.getUpdatedBy(),
-                result.getCreatedAt(), result.getUpdatedAt());
+                result.getStatus().name(), result.getDescription(), result.getTagIds(), result.getCreatedBy(),
+                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 
     private OrganizationTreeNodeResponse toTreeResponse(OrganizationTreeNode node) {
         List<OrganizationTreeNodeResponse> children = node.getChildren().stream().map(this::toTreeResponse).toList();
         return new OrganizationTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
-                node.getStatus().name(), node.getDescription(), node.getCreatedBy(), node.getUpdatedBy(),
-                node.getCreatedAt(), node.getUpdatedAt(), children);
+                node.getStatus().name(), node.getDescription(), node.getTagIds(), node.getCreatedBy(),
+                node.getUpdatedBy(), node.getCreatedAt(), node.getUpdatedAt(), children);
     }
 
 }

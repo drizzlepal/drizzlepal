@@ -23,5 +23,6 @@
     <include file="db/changelog/auth/changes/0017-auth-setting-entries.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0018-auth-system-settings-resource-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0019-auth-ui-appearance-setting-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0020-auth-organization-tag.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

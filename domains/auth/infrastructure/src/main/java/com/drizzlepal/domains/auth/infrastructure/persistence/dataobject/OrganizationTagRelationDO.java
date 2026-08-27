@@ -1,0 +1,38 @@
+package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
+
+import java.time.LocalDateTime;
+
+/** 组织-标签关联表数据对象。 */
+public class OrganizationTagRelationDO {
+
+    private String organizationId;
+
+    private String tagId;
+
+    private LocalDateTime createdAt;
+
+    public String getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(String organizationId) {
+        this.organizationId = organizationId;
+    }
+
+    public String getTagId() {
+        return tagId;
+    }
+
+    public void setTagId(String tagId) {
+        this.tagId = tagId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+}

@@ -1,6 +1,9 @@
 package com.drizzlepal.domains.auth.application.admin;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.domain.structure.TreeBuilder;
 import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
@@ -15,6 +18,10 @@ import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
+import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
+import com.drizzlepal.domains.auth.domain.port.TagInfo;
+import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
+import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 
@@ -28,12 +35,19 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
 
     private final DomainLogger domainLogger;
 
+    private final TagQueryPort tagQueryPort;
+
+    private final OrganizationTagValidator organizationTagValidator;
+
     public OrganizationAdminServiceImpl(OrganizationRepository organizationRepository,
-            OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger) {
+            OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger,
+            TagQueryPort tagQueryPort, OrganizationTagValidator organizationTagValidator) {
         this.organizationRepository = organizationRepository;
         this.organizationQuery = organizationQuery;
         this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
+        this.tagQueryPort = tagQueryPort;
+        this.organizationTagValidator = organizationTagValidator;
     }
 
     @Override
@@ -44,6 +58,8 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
         Organization organization = new Organization(id, command.getName(), parentId, command.getSort(),
                 command.getStatus(), command.getDescription());
+        organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
+        validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
         domainLogger.operation("创建组织 organizationId={} name={}", id.getValue(), command.getName());
         return toResult(organization);
@@ -57,10 +73,13 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
                 .orElseThrow(() -> new EntityNotFoundException("组织不存在"));
         ensureNameUnique(id, command.getName());
         organization.setName(command.getName());
-        organization.setParentId(command.getParentId() != null ? new OrganizationId(command.getParentId()) : null);
+        OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
+        organization.setParentId(parentId);
         organization.setSort(command.getSort());
         organization.setStatus(command.getStatus());
         organization.setDescription(command.getDescription());
+        organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
+        validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
         domainLogger.operation("更新组织 organizationId={} name={}", id.getValue(), command.getName());
         return toResult(organization);
@@ -100,6 +119,37 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         domainLogger.operation("删除组织 organizationId={}", organizationId.getValue());
     }
 
+    private void validateChildTags(OrganizationId parentId, List<String> childTagIds) {
+        if (parentId == null || childTagIds == null || childTagIds.isEmpty()) {
+            return;
+        }
+        Organization parent = organizationRepository.findById(parentId)
+                .orElseThrow(() -> new EntityNotFoundException("父组织不存在"));
+        List<String> parentTagIds = parent.getTagIds();
+        if (parentTagIds == null || parentTagIds.isEmpty()) {
+            return;
+        }
+        java.util.Set<String> allTagIds = new java.util.HashSet<>();
+        allTagIds.addAll(parentTagIds.stream().filter(id -> id != null && !id.isBlank()).toList());
+        allTagIds.addAll(childTagIds.stream().filter(id -> id != null && !id.isBlank()).toList());
+        if (allTagIds.isEmpty()) {
+            return;
+        }
+        Map<String, TagInfo> tagInfoMap = tagQueryPort.findByIds(new java.util.ArrayList<>(allTagIds)).stream()
+                .collect(Collectors.toMap(TagInfo::getId, t -> t));
+        Set<String> parentCategoryIds = parentTagIds.stream().filter(id -> id != null && !id.isBlank())
+                .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).map(TagInfo::getCategoryId)
+                .collect(Collectors.toSet());
+        Set<String> childCategoryIds = childTagIds.stream().filter(id -> id != null && !id.isBlank())
+                .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).map(TagInfo::getCategoryId)
+                .collect(Collectors.toSet());
+        if (parentCategoryIds.isEmpty() || childCategoryIds.isEmpty()) {
+            return;
+        }
+        List<CategoryInfo> categoryTree = tagQueryPort.findCategoryTree();
+        organizationTagValidator.validateChildTags(parentCategoryIds, childCategoryIds, categoryTree);
+    }
+
     private void ensureNameUnique(OrganizationId id, String name) {
         if (organizationRepository.existsByNameAndIdNot(name, id)) {
             throw new OrganizationNameDuplicateException(name);
@@ -110,16 +160,16 @@ public class OrganizationAdminServiceImpl implements OrganizationAdminService {
         return TreeBuilder.build(all, parentId, Organization::getParentId, Organization::getId,
                 (org, children) -> new OrganizationTreeNode(org.getId().getValue(), org.getName(),
                         org.getParentId() != null ? org.getParentId().getValue() : null, org.getSort(), org.getStatus(),
-                        org.getDescription(), org.getCreatedAt(), org.getUpdatedAt(), org.getCreatedBy(),
-                        org.getUpdatedBy(), children));
+                        org.getDescription(), org.getTagIds(), org.getCreatedAt(), org.getUpdatedAt(),
+                        org.getCreatedBy(), org.getUpdatedBy(), children));
     }
 
     private OrganizationResult toResult(Organization organization) {
         return new OrganizationResult(organization.getId().getValue(), organization.getName(),
                 organization.getParentId() != null ? organization.getParentId().getValue() : null,
                 organization.getSort(), organization.getStatus(), organization.getDescription(),
-                organization.getCreatedAt(), organization.getUpdatedAt(), organization.getCreatedBy(),
-                organization.getUpdatedBy());
+                organization.getTagIds(), organization.getCreatedAt(), organization.getUpdatedAt(),
+                organization.getCreatedBy(), organization.getUpdatedBy());
     }
 
 }

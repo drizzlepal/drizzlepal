@@ -12,14 +12,18 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.OrganizationAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationTagMapper;
 
 @Component
 public class OrganizationQueryImpl implements OrganizationQuery {
 
     private final OrganizationMapper organizationMapper;
 
-    public OrganizationQueryImpl(OrganizationMapper organizationMapper) {
+    private final OrganizationTagMapper organizationTagMapper;
+
+    public OrganizationQueryImpl(OrganizationMapper organizationMapper, OrganizationTagMapper organizationTagMapper) {
         this.organizationMapper = organizationMapper;
+        this.organizationTagMapper = organizationTagMapper;
     }
 
     @Override
@@ -32,7 +36,8 @@ public class OrganizationQueryImpl implements OrganizationQuery {
         }
         wrapper.orderByAsc("sort");
         mpPage = organizationMapper.selectPage(mpPage, wrapper);
-        List<Organization> records = mpPage.getRecords().stream().map(OrganizationAssembler::toDomain).toList();
+        List<Organization> records = mpPage.getRecords().stream().map(dataObject -> OrganizationAssembler
+                .toDomain(dataObject, organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

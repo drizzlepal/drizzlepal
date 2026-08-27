@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin.dto;
 
+import java.util.List;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
@@ -21,6 +23,9 @@ public class OrganizationUpdateRequest {
 
     @Schema(description = "描述")
     private String description;
+
+    @Schema(description = "标签ID列表")
+    private List<String> tagIds;
 
     public String getName() {
         return name;
@@ -60,6 +65,14 @@ public class OrganizationUpdateRequest {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = tagIds;
     }
 
 }

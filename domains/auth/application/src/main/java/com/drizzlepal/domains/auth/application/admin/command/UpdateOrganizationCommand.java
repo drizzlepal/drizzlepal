@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
+import java.util.List;
+
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 
 public class UpdateOrganizationCommand {
@@ -16,14 +18,17 @@ public class UpdateOrganizationCommand {
 
     private final String description;
 
+    private final List<String> tagIds;
+
     public UpdateOrganizationCommand(String id, String name, String parentId, Integer sort, OrganizationStatus status,
-            String description) {
+            String description, List<String> tagIds) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.status = status;
         this.description = description;
+        this.tagIds = tagIds;
     }
 
     public String getId() {
@@ -48,6 +53,10 @@ public class UpdateOrganizationCommand {
 
     public String getDescription() {
         return description;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
     }
 
 }

@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.assembler;
 
+import java.util.List;
+
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
@@ -20,6 +22,7 @@ public class OrganizationAssembler {
         organizationDO.setSort(organization.getSort());
         organizationDO.setStatus(organization.getStatus().name());
         organizationDO.setDescription(organization.getDescription());
+        organizationDO.setDeleted(false);
         return organizationDO;
     }
 
@@ -39,6 +42,14 @@ public class OrganizationAssembler {
         organization.setDeleted(Boolean.TRUE.equals(organizationDO.getDeleted()));
         organization.setDeletedBy(organizationDO.getDeletedBy());
         organization.setDeletedAt(organizationDO.getDeletedAt());
+        return organization;
+    }
+
+    public static Organization toDomain(OrganizationDO organizationDO, List<String> tagIds) {
+        Organization organization = toDomain(organizationDO);
+        if (organization != null) {
+            organization.setTagIds(tagIds);
+        }
         return organization;
     }
 

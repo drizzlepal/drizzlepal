@@ -14,7 +14,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.OrganizationAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationTagRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationTagMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
@@ -24,10 +26,13 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
 
     private final TokenContextProvider tokenContextProvider;
 
-    public OrganizationRepositoryImpl(OrganizationMapper organizationMapper,
-            TokenContextProvider tokenContextProvider) {
+    private final OrganizationTagMapper organizationTagMapper;
+
+    public OrganizationRepositoryImpl(OrganizationMapper organizationMapper, TokenContextProvider tokenContextProvider,
+            OrganizationTagMapper organizationTagMapper) {
         super(organizationMapper);
         this.tokenContextProvider = tokenContextProvider;
+        this.organizationTagMapper = organizationTagMapper;
     }
 
     @Override
@@ -38,12 +43,14 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
         organization.setUpdatedAt(organizationDO.getUpdatedAt());
         organization.setCreatedBy(organizationDO.getCreatedBy());
         organization.setUpdatedBy(organizationDO.getUpdatedBy());
+        replaceTags(organization.getId().getValue(), organization.getTagIds());
         return organization;
     }
 
     @Override
     public Optional<Organization> findById(OrganizationId organizationId) {
-        return findActiveById(organizationId.getValue()).map(OrganizationAssembler::toDomain);
+        return findActiveById(organizationId.getValue()).map(dataObject -> OrganizationAssembler.toDomain(dataObject,
+                organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId())));
     }
 
     @Override
@@ -51,7 +58,8 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
         QueryWrapper<OrganizationDO> wrapper = new QueryWrapper<OrganizationDO>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
-        return mapper.selectList(wrapper).stream().map(OrganizationAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(dataObject -> OrganizationAssembler.toDomain(dataObject,
+                organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId()))).toList();
     }
 
     @Override
@@ -60,7 +68,8 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
         wrapper.eq("parent_id", parentId.getValue());
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
-        return mapper.selectList(wrapper).stream().map(OrganizationAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(dataObject -> OrganizationAssembler.toDomain(dataObject,
+                organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId()))).toList();
     }
 
     @Override
@@ -103,6 +112,21 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
+    }
+
+    private void replaceTags(String organizationId, List<String> tagIds) {
+        organizationTagMapper.deleteByOrganizationId(organizationId);
+        if (tagIds == null || tagIds.isEmpty()) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        for (String tagId : tagIds) {
+            OrganizationTagRelationDO relation = new OrganizationTagRelationDO();
+            relation.setOrganizationId(organizationId);
+            relation.setTagId(tagId);
+            relation.setCreatedAt(now);
+            organizationTagMapper.insert(relation);
+        }
     }
 
 }

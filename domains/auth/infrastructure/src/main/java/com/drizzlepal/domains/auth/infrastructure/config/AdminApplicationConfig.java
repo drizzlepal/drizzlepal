@@ -25,6 +25,8 @@ import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
+import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
@@ -63,10 +65,16 @@ public class AdminApplicationConfig {
     }
 
     @Bean
+    public OrganizationTagValidator organizationTagValidator() {
+        return new OrganizationTagValidator();
+    }
+
+    @Bean
     public OrganizationAdminService organizationAdminService(OrganizationRepository organizationRepository,
-            OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger) {
+            OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger,
+            TagQueryPort tagQueryPort, OrganizationTagValidator organizationTagValidator) {
         return new OrganizationAdminServiceImpl(organizationRepository, organizationQuery, authorizationService,
-                domainLogger);
+                domainLogger, tagQueryPort, organizationTagValidator);
     }
 
     @Bean

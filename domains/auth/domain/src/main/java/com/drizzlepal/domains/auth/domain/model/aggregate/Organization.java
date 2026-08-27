@@ -1,5 +1,8 @@
 package com.drizzlepal.domains.auth.domain.model.aggregate;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
@@ -18,6 +21,8 @@ public class Organization extends AbstractAuditableAggregate {
 
     private String description;
 
+    private List<String> tagIds;
+
     public Organization(OrganizationId id, String name, OrganizationId parentId, Integer sort,
             OrganizationStatus status, String description) {
         this.id = id;
@@ -26,6 +31,7 @@ public class Organization extends AbstractAuditableAggregate {
         this.sort = sort;
         this.status = status;
         this.description = description;
+        this.tagIds = new ArrayList<>();
     }
 
     public OrganizationId getId() {
@@ -74,6 +80,14 @@ public class Organization extends AbstractAuditableAggregate {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = tagIds;
     }
 
 }

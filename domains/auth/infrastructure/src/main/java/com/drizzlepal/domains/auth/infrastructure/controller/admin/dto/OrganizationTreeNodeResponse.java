@@ -26,6 +26,9 @@ public class OrganizationTreeNodeResponse {
     @Schema(description = "描述")
     private String description;
 
+    @Schema(description = "标签ID列表")
+    private List<String> tagIds;
+
     @Schema(description = "创建人")
     private String createdBy;
 
@@ -44,14 +47,15 @@ public class OrganizationTreeNodeResponse {
     public OrganizationTreeNodeResponse() {}
 
     public OrganizationTreeNodeResponse(String id, String name, String parentId, Integer sort, String status,
-            String description, String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt,
-            List<OrganizationTreeNodeResponse> children) {
+            String description, List<String> tagIds, String createdBy, String updatedBy, LocalDateTime createdAt,
+            LocalDateTime updatedAt, List<OrganizationTreeNodeResponse> children) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.status = status;
         this.description = description;
+        this.tagIds = tagIds;
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
@@ -105,6 +109,14 @@ public class OrganizationTreeNodeResponse {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = tagIds;
     }
 
     public String getCreatedBy() {

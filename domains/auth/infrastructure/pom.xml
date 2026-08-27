@@ -31,6 +31,12 @@
             <artifactId>infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 标签领域 API（跨域 Dubbo RPC） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.tag</groupId>
+            <artifactId>api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>

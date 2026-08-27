@@ -37,6 +37,12 @@ public abstract class BaseMybatisPlusRepository<M extends BaseMapper<D>, D exten
             dataObject.setUpdatedAt(now);
             beforeCreate(dataObject, now);
             mapper.insert(dataObject);
+        } else if (Boolean.TRUE.equals(existed.getDeleted())) {
+            dataObject.setDeleted(Boolean.FALSE);
+            dataObject.setCreatedAt(existed.getCreatedAt());
+            dataObject.setUpdatedAt(now);
+            beforeUpdate(existed, dataObject, now);
+            mapper.updateById(dataObject);
         } else {
             dataObject.setCreatedAt(existed.getCreatedAt());
             dataObject.setUpdatedAt(now);

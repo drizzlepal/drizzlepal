@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
+import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,7 +41,8 @@ class OrganizationAdminServiceImplTest {
         organizationRepository = mock(OrganizationRepository.class);
         authorizationService = mock(AuthorizationService.class);
         service = new OrganizationAdminServiceImpl(organizationRepository, mock(OrganizationQuery.class),
-                authorizationService, mock(DomainLogger.class));
+                authorizationService, mock(DomainLogger.class),
+                mock(com.drizzlepal.domains.auth.domain.port.TagQueryPort.class), mock(OrganizationTagValidator.class));
     }
 
     @Test
@@ -50,7 +53,7 @@ class OrganizationAdminServiceImplTest {
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
         assertThrows(OrganizationNameDuplicateException.class,
                 () -> service.create(
-                        new CreateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null),
+                        new CreateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null, List.of()),
                         "admin-1"));
         verify(organizationRepository, never()).save(any(Organization.class));
     }
@@ -67,7 +70,7 @@ class OrganizationAdminServiceImplTest {
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
         assertThrows(OrganizationNameDuplicateException.class,
                 () -> service.update(
-                        new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null),
+                        new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null, List.of()),
                         "admin-1"));
     }
 
@@ -80,7 +83,8 @@ class OrganizationAdminServiceImplTest {
         when(organizationRepository.save(any(Organization.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.update(
-                new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null), "admin-1");
+                new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null, List.of()),
+                "admin-1");
 
         TestIo.input("organizationId", "o1");
         TestIo.input("name", "技术部");

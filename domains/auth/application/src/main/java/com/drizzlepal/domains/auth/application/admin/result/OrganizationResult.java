@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 
@@ -18,6 +19,8 @@ public class OrganizationResult {
 
     private final String description;
 
+    private final List<String> tagIds;
+
     private final LocalDateTime createdAt;
 
     private final LocalDateTime updatedAt;
@@ -27,13 +30,15 @@ public class OrganizationResult {
     private final String updatedBy;
 
     public OrganizationResult(String id, String name, String parentId, Integer sort, OrganizationStatus status,
-            String description, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy, String updatedBy) {
+            String description, List<String> tagIds, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy,
+            String updatedBy) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;
         this.sort = sort;
         this.status = status;
         this.description = description;
+        this.tagIds = tagIds;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.createdBy = createdBy;
@@ -62,6 +67,10 @@ public class OrganizationResult {
 
     public String getDescription() {
         return description;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
     }
 
     public LocalDateTime getCreatedAt() {
