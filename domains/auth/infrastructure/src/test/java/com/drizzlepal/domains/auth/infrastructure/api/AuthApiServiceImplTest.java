@@ -25,7 +25,7 @@ import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfo
 import com.drizzlepal.commons.test.TestIo;
 
 @ExtendWith(MockitoExtension.class)
-class AuthApiServiceFacadeTest {
+class AuthApiServiceImplTest {
 
     @Mock
     private AuthApplicationService authApplicationService;
@@ -33,11 +33,11 @@ class AuthApiServiceFacadeTest {
     @Mock
     private AuthorizationService authorizationService;
 
-    private AuthApiServiceFacade facade;
+    private AuthApiServiceImpl impl;
 
     @BeforeEach
     void setUp() {
-        facade = new AuthApiServiceFacade(authApplicationService, authorizationService);
+        impl = new AuthApiServiceImpl(authApplicationService, authorizationService);
     }
 
     @Test
@@ -51,7 +51,7 @@ class AuthApiServiceFacadeTest {
         when(authApplicationService.getAuthenticationInfo(any(GetAuthenticationInfoCommand.class)))
                 .thenReturn(serviceResult);
 
-        ApiAuthenticationInfoResult result = facade.getAuthenticationInfo(command);
+        ApiAuthenticationInfoResult result = impl.getAuthenticationInfo(command);
 
         TestIo.input("accessToken", accessToken);
         TestIo.output("userId", result.getUserId());
@@ -77,7 +77,7 @@ class AuthApiServiceFacadeTest {
         when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
                 .thenReturn(new ResourceAccessResult(true, scope));
 
-        ApiResourceAccessResult result = facade
+        ApiResourceAccessResult result = impl
                 .resolveResourceAccess(new ApiResolveResourceAccessCommand("user-1", "api.admin.tags.page"));
 
         TestIo.input("userId", "user-1");
@@ -96,7 +96,7 @@ class AuthApiServiceFacadeTest {
         when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
                 .thenReturn(new ResourceAccessResult(false, null));
 
-        ApiResourceAccessResult result = facade
+        ApiResourceAccessResult result = impl
                 .resolveResourceAccess(new ApiResolveResourceAccessCommand("user-1", "api.admin.tags.page"));
 
         TestIo.input("userId", "user-1");

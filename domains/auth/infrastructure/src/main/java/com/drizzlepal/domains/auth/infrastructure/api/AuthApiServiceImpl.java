@@ -3,6 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.api;
 import java.util.List;
 
 import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
@@ -16,14 +17,15 @@ import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
 
+@Component
 @DubboService
-public class AuthApiServiceFacade implements AuthApiService {
+public class AuthApiServiceImpl implements AuthApiService {
 
     private final AuthApplicationService authApplicationService;
 
     private final AuthorizationService authorizationService;
 
-    public AuthApiServiceFacade(AuthApplicationService authApplicationService,
+    public AuthApiServiceImpl(AuthApplicationService authApplicationService,
             AuthorizationService authorizationService) {
         this.authApplicationService = authApplicationService;
         this.authorizationService = authorizationService;

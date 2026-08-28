@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Configuration;
 import com.drizzlepal.domains.common.infrastructure.spring.AbstractDomainSpringDocConfig;
 
 @Configuration
-public class SpringDocConfig extends AbstractDomainSpringDocConfig {
+public class ContentSpringDocConfig extends AbstractDomainSpringDocConfig {
 
-    public SpringDocConfig() {
+    public ContentSpringDocConfig() {
         super("content", "com.drizzlepal.domains.content");
     }
 

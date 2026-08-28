@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.tag.infrastructure.authorization;
 
-import org.apache.dubbo.config.annotation.DubboReference;
+import jakarta.annotation.Resource;
+
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
@@ -13,7 +14,7 @@ import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 @Component
 public class AuthTagAuthorizationPort implements TagAuthorizationPort {
 
-    @DubboReference(check = false)
+    @Resource
     private AuthApiService authApiService;
 
     @Override

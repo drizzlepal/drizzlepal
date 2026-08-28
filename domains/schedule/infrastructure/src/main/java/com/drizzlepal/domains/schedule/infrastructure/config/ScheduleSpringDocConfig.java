@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Configuration;
 import com.drizzlepal.domains.common.infrastructure.spring.AbstractDomainSpringDocConfig;
 
 @Configuration
-public class SpringDocConfig extends AbstractDomainSpringDocConfig {
+public class ScheduleSpringDocConfig extends AbstractDomainSpringDocConfig {
 
-    public SpringDocConfig() {
+    public ScheduleSpringDocConfig() {
         super("schedule", "com.drizzlepal.domains.schedule");
     }
 

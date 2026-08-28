@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-class TagApiServiceFacadeTest {
+class TagApiServiceImplTest {
 
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0);
 
@@ -36,10 +36,9 @@ class TagApiServiceFacadeTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.findById(any(), any())).thenReturn(TAG_RESULT);
-        TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService,
-                tokenContextProvider);
+        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        ApiTagResult result = facade.getTagById(new ApiGetTagByIdCommand("t1"));
+        ApiTagResult result = impl.getTagById(new ApiGetTagByIdCommand("t1"));
 
         TestIo.input("tagId", "t1");
         TestIo.output("name", result.getName());
@@ -54,10 +53,9 @@ class TagApiServiceFacadeTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.findByIds(any(), any())).thenReturn(List.of(TAG_RESULT));
-        TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService,
-                tokenContextProvider);
+        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        var result = facade.getTagsByIds(List.of("t1"));
+        var result = impl.getTagsByIds(List.of("t1"));
 
         TestIo.input("tagIds", "t1");
         TestIo.output("count", result.size());
@@ -74,10 +72,9 @@ class TagApiServiceFacadeTest {
         when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
                 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(new TagCategoryTreeNode("c2", "Java", "c1",
                         2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, List.of())))));
-        TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService,
-                tokenContextProvider);
+        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        var result = facade.getTagCategoryTree();
+        var result = impl.getTagCategoryTree();
 
         TestIo.output("rootCount", result.size());
         TestIo.output("childCount", result.get(0).getChildren().size());
@@ -93,10 +90,9 @@ class TagApiServiceFacadeTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagCategoryAdminService.findTagTree(any())).thenReturn(List.of(new TagCategoryTagTreeNode("c1", "Backend",
                 null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(), List.of(TAG_RESULT))));
-        TagApiServiceFacade facade = new TagApiServiceFacade(tagAdminService, tagCategoryAdminService,
-                tokenContextProvider);
+        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        var result = facade.getTagCategoryTagTree();
+        var result = impl.getTagCategoryTagTree();
 
         TestIo.output("rootCount", result.size());
         TestIo.output("tagName", result.get(0).getTags().get(0).getName());

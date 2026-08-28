@@ -2,7 +2,8 @@ package com.drizzlepal.domains.content.infrastructure.port;
 
 import java.util.List;
 
-import org.apache.dubbo.config.annotation.DubboReference;
+import jakarta.annotation.Resource;
+
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
@@ -12,9 +13,9 @@ import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Component
-public class TagQueryPortImpl implements TagQueryPort {
+public class ContentTagQueryPortImpl implements TagQueryPort {
 
-    @DubboReference(check = false)
+    @Resource
     private TagApiService tagApiService;
 
     @Override

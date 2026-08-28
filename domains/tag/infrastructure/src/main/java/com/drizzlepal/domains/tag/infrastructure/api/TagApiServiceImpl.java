@@ -3,6 +3,7 @@ package com.drizzlepal.domains.tag.infrastructure.api;
 import java.util.List;
 
 import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -17,14 +18,15 @@ import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTagTreeNod
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 
+@Component
 @DubboService
-public class TagApiServiceFacade implements TagApiService {
+public class TagApiServiceImpl implements TagApiService {
 
     private final TagAdminService tagAdminService;
     private final TagCategoryAdminService tagCategoryAdminService;
     private final TokenContextProvider tokenContextProvider;
 
-    public TagApiServiceFacade(TagAdminService tagAdminService, TagCategoryAdminService tagCategoryAdminService,
+    public TagApiServiceImpl(TagAdminService tagAdminService, TagCategoryAdminService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;
         this.tagCategoryAdminService = tagCategoryAdminService;

@@ -1,0 +1,12 @@
+**/target/
+**/.git
+**/.gitignore
+**/node_modules
+**/.idea
+**/.vscode
+**/*.iml
+logs/
+**/logs/
+*.md
+!**/src/main/resources/**
+!**/src/main/java/**

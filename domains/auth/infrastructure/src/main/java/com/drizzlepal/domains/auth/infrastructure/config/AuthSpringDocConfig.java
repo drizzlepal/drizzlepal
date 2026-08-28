@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.tag.infrastructure.config;
+package com.drizzlepal.domains.auth.infrastructure.config;
 
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
@@ -11,14 +11,14 @@ import com.drizzlepal.domains.common.infrastructure.spring.AbstractDomainSpringD
  * bean，自动共存互不干扰。就绪后打印文档访问地址由通用基类 {@link AbstractDomainSpringDocConfig} 处理。
  */
 @Configuration
-public class SpringDocConfig extends AbstractDomainSpringDocConfig {
+public class AuthSpringDocConfig extends AbstractDomainSpringDocConfig {
 
-    public SpringDocConfig() {
-        super("tag", "com.drizzlepal.domains.tag");
+    public AuthSpringDocConfig() {
+        super("auth", "com.drizzlepal.domains.auth");
     }
 
     @Bean
-    public GroupedOpenApi tagGroupedOpenApi() {
+    public GroupedOpenApi authGroupedOpenApi() {
         return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage())
                 .build();
     }
