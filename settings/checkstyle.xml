@@ -69,6 +69,9 @@
             <property name="processJavadoc" value="false" />
         </module>
 
+        <!-- 冗余导入：同包导入、重复导入、java.lang.* 导入 -->
+        <module name="RedundantImport" />
+
         <!-- 方法长度限制 -->
         <module name="MethodLength">
             <property name="max" value="80" />

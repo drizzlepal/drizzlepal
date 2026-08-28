@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.common.application.exception;
 
-import com.drizzlepal.domains.common.application.exception.ApplicationExceptionContract;
-
 /**
  * 应用层异常基类。
  * <p>

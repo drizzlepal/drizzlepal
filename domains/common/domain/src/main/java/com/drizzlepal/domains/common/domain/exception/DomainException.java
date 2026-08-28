@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.common.domain.exception;
 
-import com.drizzlepal.domains.common.domain.exception.DomainExceptionContract;
-
 /**
  * 领域层异常基类。
  * <p>

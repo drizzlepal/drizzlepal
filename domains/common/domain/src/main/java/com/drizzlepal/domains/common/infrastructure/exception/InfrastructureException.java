@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.common.infrastructure.exception;
 
-import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureExceptionContract;
-
 /**
  * 基础设施层异常基类。
  * <p>
