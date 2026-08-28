@@ -11,12 +11,13 @@ import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
 @Configuration
-public class TagApplicationConfig {
+public class TagApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public TagCategoryDomainService tagCategoryDomainService(TagCategoryRepository tagCategoryRepository) {

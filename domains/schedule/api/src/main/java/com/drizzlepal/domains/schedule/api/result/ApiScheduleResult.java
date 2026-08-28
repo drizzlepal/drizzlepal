@@ -1,10 +1,11 @@
 package com.drizzlepal.domains.schedule.api.result;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class ApiScheduleResult implements Serializable {
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+
+public class ApiScheduleResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
 

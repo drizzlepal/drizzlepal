@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.port;
 
-public interface RefreshTokenHasher {
+import com.drizzlepal.domains.common.application.port.ApplicationPort;
+
+public interface RefreshTokenHasher extends ApplicationPort {
 
     String hash(String token);
 

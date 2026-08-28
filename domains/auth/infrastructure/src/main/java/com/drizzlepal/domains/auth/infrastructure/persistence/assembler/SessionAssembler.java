@@ -6,7 +6,9 @@ import com.drizzlepal.domains.auth.application.model.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 
-public final class SessionAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public final class SessionAssembler implements InfrastructureAssembler {
 
     private SessionAssembler() {}
 

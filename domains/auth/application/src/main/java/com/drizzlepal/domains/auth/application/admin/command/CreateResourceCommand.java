@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-public class CreateResourceCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class CreateResourceCommand extends AbstractApplicationCommand {
 
     private final String id;
 

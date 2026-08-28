@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.auth.api.command;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.command.AbstractApiCommand;
 
-public class ApiResolveResourceAccessCommand implements Serializable {
+public class ApiResolveResourceAccessCommand extends AbstractApiCommand {
 
     private static final long serialVersionUID = 1L;
 

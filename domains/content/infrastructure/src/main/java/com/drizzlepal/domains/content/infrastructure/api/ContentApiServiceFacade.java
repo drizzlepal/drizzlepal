@@ -13,9 +13,10 @@ import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.common.api.service.AbstractApiService;
 
 @DubboService
-public class ContentApiServiceFacade implements ContentApiService {
+public class ContentApiServiceFacade extends AbstractApiService implements ContentApiService {
 
     private final ContentQuery contentQuery;
 

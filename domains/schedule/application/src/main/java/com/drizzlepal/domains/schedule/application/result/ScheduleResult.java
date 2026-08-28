@@ -3,9 +3,10 @@ package com.drizzlepal.domains.schedule.application.result;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 
-public class ScheduleResult {
+public class ScheduleResult extends AbstractApplicationResult {
 
     private final String id;
     private final String ownerId;

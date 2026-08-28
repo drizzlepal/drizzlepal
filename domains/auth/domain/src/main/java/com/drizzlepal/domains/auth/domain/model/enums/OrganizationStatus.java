@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.domain.model.enums;
 
-public enum OrganizationStatus {
+import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
+
+public enum OrganizationStatus implements DomainEnum {
 
     ACTIVE, INACTIVE
 

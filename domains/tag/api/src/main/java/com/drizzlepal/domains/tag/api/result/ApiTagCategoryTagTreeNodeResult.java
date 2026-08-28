@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.tag.api.result;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
 import java.util.List;
 
 /** 标签类别树节点结果（含该类别下的标签列表）。 */
-public class ApiTagCategoryTagTreeNodeResult implements Serializable {
+public class ApiTagCategoryTagTreeNodeResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
 

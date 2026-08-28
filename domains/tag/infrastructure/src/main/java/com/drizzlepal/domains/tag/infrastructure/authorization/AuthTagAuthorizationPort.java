@@ -8,11 +8,12 @@ import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.application.port.AbstractApplicationPort;
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 
 @Component
-public class AuthTagAuthorizationPort implements TagAuthorizationPort {
+public class AuthTagAuthorizationPort extends AbstractApplicationPort implements TagAuthorizationPort {
 
     @Resource
     private AuthApiService authApiService;

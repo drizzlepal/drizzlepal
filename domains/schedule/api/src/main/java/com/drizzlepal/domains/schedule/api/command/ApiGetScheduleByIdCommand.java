@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.schedule.api.command;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.command.AbstractApiCommand;
 
-public class ApiGetScheduleByIdCommand implements Serializable {
+public class ApiGetScheduleByIdCommand extends AbstractApiCommand {
 
     private static final long serialVersionUID = 1L;
 

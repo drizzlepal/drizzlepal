@@ -1,15 +1,16 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SettingEntryDO;
 
 @Mapper
-public interface SettingEntryMapper extends BaseMapper<SettingEntryDO> {
+public interface SettingEntryMapper extends InfrastructureMapper<SettingEntryDO> {
 
     @Select("""
             <script>

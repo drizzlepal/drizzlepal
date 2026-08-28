@@ -1,12 +1,14 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.ApplicationService;
+
 import com.drizzlepal.domains.auth.application.admin.command.CreateDataPermissionPolicyCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateDataPermissionPolicyCommand;
 import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 
-public interface DataPermissionPolicyAdminService {
+public interface DataPermissionPolicyAdminService extends ApplicationService {
 
     DataPermissionPolicyResult create(CreateDataPermissionPolicyCommand command, String operatorId);
 

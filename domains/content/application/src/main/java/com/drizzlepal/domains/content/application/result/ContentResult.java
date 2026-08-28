@@ -4,9 +4,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 
 /** 内容结果（含已装配的标签与附件信息）。 */
-public class ContentResult {
+public class ContentResult extends AbstractApplicationResult {
 
     private final String id;
     private final String ownerId;

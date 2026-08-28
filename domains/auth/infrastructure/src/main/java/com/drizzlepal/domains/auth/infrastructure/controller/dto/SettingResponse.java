@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -7,7 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "设置响应")
-public class SettingResponse {
+public class SettingResponse implements InfrastructureResponse {
 
     @Schema(description = "设置键")
     private String key;

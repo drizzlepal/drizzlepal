@@ -5,7 +5,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 
-public final class ResourceAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public final class ResourceAssembler implements InfrastructureAssembler {
 
     private ResourceAssembler() {}
 

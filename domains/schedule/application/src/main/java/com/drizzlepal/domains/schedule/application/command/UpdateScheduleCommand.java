@@ -3,10 +3,11 @@ package com.drizzlepal.domains.schedule.application.command;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 
-public class UpdateScheduleCommand {
+public class UpdateScheduleCommand extends AbstractApplicationCommand {
 
     private final String id;
     private final String title;

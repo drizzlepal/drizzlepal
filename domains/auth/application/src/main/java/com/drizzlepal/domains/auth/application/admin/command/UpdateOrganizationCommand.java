@@ -1,10 +1,12 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
 import java.util.List;
 
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 
-public class UpdateOrganizationCommand {
+public class UpdateOrganizationCommand extends AbstractApplicationCommand {
 
     private final String id;
 

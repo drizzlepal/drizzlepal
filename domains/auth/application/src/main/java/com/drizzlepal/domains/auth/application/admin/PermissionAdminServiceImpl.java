@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,7 +21,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 
-public class PermissionAdminServiceImpl implements PermissionAdminService {
+public class PermissionAdminServiceImpl extends AbstractApplicationService implements PermissionAdminService {
 
     private final PermissionRepository permissionRepository;
 

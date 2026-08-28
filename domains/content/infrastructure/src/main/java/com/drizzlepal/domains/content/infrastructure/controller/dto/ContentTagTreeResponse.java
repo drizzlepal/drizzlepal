@@ -1,9 +1,11 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
 import java.util.List;
 
 /** 内容标签类别树响应。 */
-public class ContentTagTreeResponse {
+public class ContentTagTreeResponse implements InfrastructureResponse {
 
     private final String id;
 

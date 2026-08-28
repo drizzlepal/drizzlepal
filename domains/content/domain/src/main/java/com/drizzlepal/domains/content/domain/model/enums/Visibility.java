@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.domain.model.enums;
 
+import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
+
 /** 可见性。 */
-public enum Visibility {
+public enum Visibility implements DomainEnum {
 
     /** 私有，仅作者可见 */
     PRIVATE,

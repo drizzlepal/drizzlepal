@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.dataobject;
 
 import java.time.LocalDateTime;
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
 /** 内容-标签关联表数据对象。 */
-public class ContentTagRelationDO {
+public class ContentTagRelationDO extends BaseDO {
 
     private String contentId;
 

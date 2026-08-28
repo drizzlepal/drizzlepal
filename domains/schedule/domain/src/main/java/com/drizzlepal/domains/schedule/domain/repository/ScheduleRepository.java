@@ -4,10 +4,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 
-public interface ScheduleRepository {
+public interface ScheduleRepository extends DomainRepository {
 
     Schedule save(Schedule schedule);
 

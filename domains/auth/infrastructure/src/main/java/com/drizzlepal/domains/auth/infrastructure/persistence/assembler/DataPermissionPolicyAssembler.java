@@ -10,7 +10,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
 
-public final class DataPermissionPolicyAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public final class DataPermissionPolicyAssembler implements InfrastructureAssembler {
 
     private DataPermissionPolicyAssembler() {}
 

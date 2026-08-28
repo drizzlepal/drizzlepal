@@ -8,10 +8,11 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleTagRelationDO;
 
 @Mapper
-public interface ScheduleTagMapper {
+public interface ScheduleTagMapper extends InfrastructureMapper {
 
     @Insert("""
             insert into schedule_tag(schedule_id, tag_id, created_at)

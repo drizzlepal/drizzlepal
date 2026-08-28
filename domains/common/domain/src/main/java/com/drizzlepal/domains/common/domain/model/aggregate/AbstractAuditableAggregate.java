@@ -1,16 +1,17 @@
-package com.drizzlepal.domains.common.domain.structure;
+package com.drizzlepal.domains.common.domain.model.aggregate;
 
 import java.time.LocalDateTime;
 
 /**
  * 可审计领域聚合抽象基类。
  * <p>
- * 收敛各业务域聚合根的审计字段（创建人/更新人/删除人及时间戳），统一"谁在何时操作"的领域口径。
- * 审计字段是纯领域概念，不依赖任何基础设施；持久化列的映射由 infrastructure 层的 {@code BaseAuditDO}
- * 承担，本抽象仅表达领域语义，操作人来源由基础设施仓储在落库时统一注入。
+ * 组合两个正交领域特征构成抽象：聚合根身份特征 {@link DomainAggregate}（由
+ * {@link AbstractDomainAggregate} 实现）与审计特征 {@link Auditable}。审计字段
+ * （创建人/更新人/删除人及时间戳）由本类承载，统一"谁在何时操作"的领域口径； 审计字段是纯领域概念，不依赖任何基础设施，持久化列的映射由
+ * infrastructure 层的 {@code BaseAuditDO} 承担，操作人来源由基础设施仓储在落库时统一注入。
  * </p>
  */
-public abstract class AbstractAuditableAggregate {
+public abstract class AbstractAuditableAggregate extends AbstractDomainAggregate implements Auditable {
 
     private String createdBy;
 

@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -23,7 +25,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
-public class UserAdminServiceImpl implements UserAdminService {
+public class UserAdminServiceImpl extends AbstractApplicationService implements UserAdminService {
 
     private final UserRepository userRepository;
 

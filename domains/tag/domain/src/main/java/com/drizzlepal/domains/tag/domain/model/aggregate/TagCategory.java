@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.tag.domain.model.aggregate;
 
-import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 
 /** 标签类别聚合。 */

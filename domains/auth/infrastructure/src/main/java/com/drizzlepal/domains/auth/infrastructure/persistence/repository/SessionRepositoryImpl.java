@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -21,11 +23,14 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapp
 
 @Repository
 @ConditionalOnAuthTokenStoreProvider(value = Provider.DB, matchIfMissing = true)
-public class SessionRepositoryImpl implements SessionRepository {
+public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapper, SessionDO>
+        implements
+            SessionRepository {
 
     private final SessionMapper sessionMapper;
 
     public SessionRepositoryImpl(SessionMapper sessionMapper) {
+        super(sessionMapper);
         this.sessionMapper = sessionMapper;
     }
 

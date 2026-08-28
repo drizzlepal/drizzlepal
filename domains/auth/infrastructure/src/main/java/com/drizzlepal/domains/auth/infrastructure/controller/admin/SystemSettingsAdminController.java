@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,7 +29,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "系统设置管理")
 @RestController
 @RequestMapping("/api/admin/system-settings")
-public class SystemSettingsAdminController {
+public class SystemSettingsAdminController extends AbstractInfrastructureController {
 
     private final SystemSettingAdminService systemSettingAdminService;
 

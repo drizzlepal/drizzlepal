@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.SchedulePageResponse;
@@ -28,7 +29,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "日程管理")
 @RestController
 @RequestMapping("/api/admin/schedules")
-public class ScheduleAdminController {
+public class ScheduleAdminController extends AbstractInfrastructureController {
 
     private final ScheduleAdminService scheduleAdminService;
 

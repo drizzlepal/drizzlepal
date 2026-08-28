@@ -1,15 +1,16 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
+
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
 
 @Mapper
-public interface DataPermissionPolicyMapper extends BaseMapper<DataPermissionPolicyDO> {
+public interface DataPermissionPolicyMapper extends InfrastructureMapper<DataPermissionPolicyDO> {
 
     @Select("""
             <script>

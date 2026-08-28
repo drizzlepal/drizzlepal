@@ -1,10 +1,12 @@
 package com.drizzlepal.domains.auth.application.model;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import java.time.LocalDateTime;
 
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
 
-public class RefreshToken {
+public class RefreshToken extends AbstractDomainValueObject {
 
     private RefreshTokenId id;
 

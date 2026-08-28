@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
 import java.util.Set;
 
-public class UpdateRoleCommand {
+public class UpdateRoleCommand extends AbstractApplicationCommand {
 
     private final String id;
 

@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.domain.port;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 /** 内容全文检索高亮片段。 */
-public final class ContentSearchHighlight {
+public final class ContentSearchHighlight extends AbstractDomainValueObject {
 
     private final String title;
 

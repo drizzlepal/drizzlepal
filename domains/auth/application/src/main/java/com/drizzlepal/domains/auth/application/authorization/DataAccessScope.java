@@ -1,9 +1,11 @@
 package com.drizzlepal.domains.auth.application.authorization;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public class DataAccessScope {
+public class DataAccessScope extends AbstractDomainValueObject {
 
     private final boolean selfOnly;
 

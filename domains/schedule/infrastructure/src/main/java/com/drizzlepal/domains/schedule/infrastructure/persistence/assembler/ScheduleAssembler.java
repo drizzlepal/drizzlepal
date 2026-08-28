@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
@@ -11,7 +12,7 @@ import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
 
 @Component
-public class ScheduleAssembler {
+public class ScheduleAssembler implements InfrastructureAssembler {
 
     public Schedule toDomain(ScheduleDO dataObject) {
         if (dataObject == null) {

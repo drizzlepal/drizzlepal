@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -30,7 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "用户设置")
 @RestController
-public class UserSettingsController {
+public class UserSettingsController extends AbstractInfrastructureController {
 
     private final SettingService settingService;
 

@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.service.command;
 
-public class LoginCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class LoginCommand extends AbstractApplicationCommand {
 
     private final String identifier;
 

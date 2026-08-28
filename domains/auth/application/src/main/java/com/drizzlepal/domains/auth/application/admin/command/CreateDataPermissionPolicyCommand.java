@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
 import java.util.List;
 
-public class CreateDataPermissionPolicyCommand {
+public class CreateDataPermissionPolicyCommand extends AbstractApplicationCommand {
 
     private final String id;
 

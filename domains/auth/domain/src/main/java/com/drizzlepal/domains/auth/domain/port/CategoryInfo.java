@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.auth.domain.port;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
 import java.util.List;
 
 /** 标签类别信息（数据来自标签领域）。 */
-public final class CategoryInfo {
+public final class CategoryInfo extends AbstractDomainValueObject {
 
     private final String id;
 

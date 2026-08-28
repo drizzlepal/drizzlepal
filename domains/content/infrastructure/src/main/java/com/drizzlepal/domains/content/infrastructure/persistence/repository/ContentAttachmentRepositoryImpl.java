@@ -11,9 +11,14 @@ import com.drizzlepal.domains.content.domain.repository.ContentAttachmentReposit
 import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentAttachmentAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentAttachmentDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentAttachmentMapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class ContentAttachmentRepositoryImpl implements ContentAttachmentRepository {
+public class ContentAttachmentRepositoryImpl
+        extends
+            BaseMybatisPlusRepository<ContentAttachmentMapper, ContentAttachmentDO>
+        implements
+            ContentAttachmentRepository {
 
     private final ContentAttachmentMapper contentAttachmentMapper;
 
@@ -21,6 +26,8 @@ public class ContentAttachmentRepositoryImpl implements ContentAttachmentReposit
 
     public ContentAttachmentRepositoryImpl(ContentAttachmentMapper contentAttachmentMapper,
             ContentAttachmentAssembler contentAttachmentAssembler) {
+        super(contentAttachmentMapper);
+
         this.contentAttachmentMapper = contentAttachmentMapper;
         this.contentAttachmentAssembler = contentAttachmentAssembler;
     }

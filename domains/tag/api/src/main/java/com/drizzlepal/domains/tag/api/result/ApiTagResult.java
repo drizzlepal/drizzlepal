@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.tag.api.result;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
 
-public class ApiTagResult implements Serializable {
+public class ApiTagResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
 

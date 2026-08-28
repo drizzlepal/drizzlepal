@@ -10,7 +10,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 
-public final class RoleAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public final class RoleAssembler implements InfrastructureAssembler {
 
     private RoleAssembler() {}
 

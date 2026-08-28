@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -34,7 +36,7 @@ import jakarta.validation.Valid;
 @Tag(name = "角色管理")
 @RestController
 @RequestMapping("/api/admin/roles")
-public class RoleAdminController {
+public class RoleAdminController extends AbstractInfrastructureController {
 
     private final RoleAdminService roleAdminService;
 

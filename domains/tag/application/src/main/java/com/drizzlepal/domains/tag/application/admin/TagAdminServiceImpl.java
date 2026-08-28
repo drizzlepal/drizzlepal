@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
@@ -22,7 +23,7 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 
-public class TagAdminServiceImpl implements TagAdminService {
+public class TagAdminServiceImpl extends AbstractApplicationService implements TagAdminService {
 
     private static final String RESOURCE_CREATE = "api.admin.tags.create";
 

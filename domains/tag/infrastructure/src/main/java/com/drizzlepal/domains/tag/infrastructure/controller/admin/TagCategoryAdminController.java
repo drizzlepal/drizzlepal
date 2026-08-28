@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
@@ -36,7 +37,7 @@ import jakarta.validation.Valid;
 @Tag(name = "标签类别管理")
 @RestController
 @RequestMapping("/api/admin/tag-categories")
-public class TagCategoryAdminController {
+public class TagCategoryAdminController extends AbstractInfrastructureController {
 
     private final TagCategoryAdminService tagCategoryAdminService;
 

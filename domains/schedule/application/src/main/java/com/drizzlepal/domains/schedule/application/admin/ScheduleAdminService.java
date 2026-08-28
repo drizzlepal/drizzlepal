@@ -3,11 +3,12 @@ package com.drizzlepal.domains.schedule.application.admin;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.drizzlepal.domains.common.application.service.ApplicationService;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 
-public interface ScheduleAdminService {
+public interface ScheduleAdminService extends ApplicationService {
 
     ScheduleResult findById(String id);
 

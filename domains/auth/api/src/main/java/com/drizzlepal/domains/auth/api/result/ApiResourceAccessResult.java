@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.auth.api.result;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+
 import java.util.List;
 
-public class ApiResourceAccessResult implements Serializable {
+public class ApiResourceAccessResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
 

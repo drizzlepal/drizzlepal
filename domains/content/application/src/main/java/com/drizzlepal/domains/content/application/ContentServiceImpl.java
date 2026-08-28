@@ -49,8 +49,9 @@ import com.drizzlepal.domains.content.domain.repository.ContentAttachmentReposit
 import com.drizzlepal.domains.content.domain.repository.ContentRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentShareRepository;
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 
-public class ContentServiceImpl implements ContentService {
+public class ContentServiceImpl extends AbstractApplicationService implements ContentService {
 
     private static final String SHARE_PATH = "/api/public/share/";
 

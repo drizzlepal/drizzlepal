@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.service;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -17,7 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-public class SettingServiceImpl implements SettingService {
+public class SettingServiceImpl extends AbstractApplicationService implements SettingService {
 
     private final SettingEntryRepository settingEntryRepository;
 

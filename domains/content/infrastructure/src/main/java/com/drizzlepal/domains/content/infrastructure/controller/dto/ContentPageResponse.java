@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
 import java.util.List;
 
-public class ContentPageResponse {
+public class ContentPageResponse implements InfrastructureResponse {
 
     private final List<ContentResponse> records;
 

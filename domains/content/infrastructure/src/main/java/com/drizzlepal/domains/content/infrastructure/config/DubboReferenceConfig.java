@@ -8,11 +8,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.tag.api.service.TagApiService;
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
 
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.content")
-public class DubboReferenceConfig {
+public class DubboReferenceConfig extends AbstractInfrastructureConfig {
 
     @Bean("tagApiService")
     public ReferenceBean<TagApiService> tagApiService() {

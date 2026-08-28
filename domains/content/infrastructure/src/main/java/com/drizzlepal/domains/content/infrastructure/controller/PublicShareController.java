@@ -19,11 +19,12 @@ import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentTagRe
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 @Tag(name = "公开分享")
 @RestController
 @RequestMapping("/api/public/share")
-public class PublicShareController {
+public class PublicShareController extends AbstractInfrastructureController {
 
     private final ContentService contentService;
 

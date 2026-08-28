@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.content.domain.model.valueobject;
 
 import java.time.LocalDateTime;
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
 
 /** 内容修订版本快照。 */
-public final class ContentRevision {
+public final class ContentRevision extends AbstractDomainValueObject {
 
     private final String id;
 

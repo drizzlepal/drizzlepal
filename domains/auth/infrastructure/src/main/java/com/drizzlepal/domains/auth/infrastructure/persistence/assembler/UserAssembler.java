@@ -11,7 +11,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 
-public final class UserAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public final class UserAssembler implements InfrastructureAssembler {
 
     private UserAssembler() {}
 

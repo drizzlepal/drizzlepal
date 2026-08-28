@@ -9,7 +9,9 @@ import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public class ScheduleCreateRequest {
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+
+public class ScheduleCreateRequest implements InfrastructureRequest {
 
     @NotBlank
     private String title;

@@ -3,9 +3,10 @@ package com.drizzlepal.domains.content.domain.model.valueobject;
 import java.time.LocalDateTime;
 
 import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKind;
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
 
 /** 内容附件元数据。 */
-public final class ContentAttachment {
+public final class ContentAttachment extends AbstractDomainValueObject {
 
     private final String id;
 

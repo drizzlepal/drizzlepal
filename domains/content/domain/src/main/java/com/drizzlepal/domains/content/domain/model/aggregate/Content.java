@@ -3,7 +3,7 @@ package com.drizzlepal.domains.content.domain.model.aggregate;
 import java.util.List;
 import java.util.Objects;
 
-import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;

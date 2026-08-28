@@ -1,10 +1,11 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
 @Schema(description = "认证令牌响应")
-public class AuthTokenResponse {
+public class AuthTokenResponse implements InfrastructureResponse {
 
     @Schema(description = "用户 ID")
     private String userId;

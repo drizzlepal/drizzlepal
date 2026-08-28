@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
 import java.time.LocalDateTime;
 
-public class ResourceResult {
+public class ResourceResult extends AbstractApplicationResult {
 
     private final String id;
 

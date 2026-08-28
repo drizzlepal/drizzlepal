@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
+
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
 
-public interface OrganizationMapper extends BaseMapper<OrganizationDO> {
+public interface OrganizationMapper extends InfrastructureMapper<OrganizationDO> {
 
 }

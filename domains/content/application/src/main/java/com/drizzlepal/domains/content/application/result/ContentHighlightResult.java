@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.application.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
 /** 内容全文检索高亮结果。 */
-public class ContentHighlightResult {
+public class ContentHighlightResult extends AbstractApplicationResult {
 
     private final String title;
 

@@ -1,11 +1,13 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 
-public class OrganizationResult {
+public class OrganizationResult extends AbstractApplicationResult {
 
     private final String id;
 

@@ -1,12 +1,14 @@
 package com.drizzlepal.domains.auth.domain.repository;
 
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
+
 import java.util.List;
 import java.util.Optional;
 
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 
-public interface PermissionRepository {
+public interface PermissionRepository extends DomainRepository<Permission, PermissionId> {
 
     Permission save(Permission permission);
 

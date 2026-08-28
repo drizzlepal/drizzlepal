@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.domain.port;
 
-public interface IdentifierGenerator {
+import com.drizzlepal.domains.common.domain.port.DomainPort;
+
+public interface IdentifierGenerator extends DomainPort {
 
     String generate();
 

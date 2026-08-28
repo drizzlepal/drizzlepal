@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -26,7 +28,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Configuration
-public class AuthApplicationConfig {
+public class AuthApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public AuthDomainService authDomainService(DomainLogger domainLogger) {

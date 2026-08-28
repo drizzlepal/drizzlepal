@@ -8,8 +8,11 @@ import org.springframework.context.annotation.Bean;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-import com.drizzlepal.domains.common.infrastructure.logging.DomainLoggerAdapter;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.logging.DomainLoggerAdapter;
+import com.drizzlepal.domains.common.infrastructure.persistence.translate.AbstractDataSourceExceptionTranslator;
+import com.drizzlepal.domains.common.infrastructure.persistence.translate.DataSourceExceptionTranslator;
 
 /**
  * 通用领域基础设施自动装配： 提供 {@link DomainLogger} 默认适配实现与共享的 MyBatis-Plus
@@ -17,7 +20,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
  * 若某域已显式提供同名 Bean， 经 {@code @ConditionalOnMissingBean} 自动让位。
  */
 @AutoConfiguration
-public class CommonInfrastructureAutoConfiguration {
+public class CommonInfrastructureAutoConfiguration extends AbstractInfrastructureConfig {
 
     @Bean
     @ConditionalOnMissingBean
@@ -32,6 +35,13 @@ public class CommonInfrastructureAutoConfiguration {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.POSTGRE_SQL));
         return interceptor;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public DataSourceExceptionTranslator dataSourceExceptionTranslator() {
+        return new AbstractDataSourceExceptionTranslator() {
+        };
     }
 
 }

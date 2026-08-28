@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.auth.domain.model.aggregate;
 
 import com.drizzlepal.domains.auth.domain.model.enums.SettingScopeType;
-import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 public class SettingEntry extends AbstractAuditableAggregate {
 

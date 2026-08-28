@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,6 +11,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @MapperScan("com.drizzlepal.domains.auth.infrastructure.persistence.mapper")
-public class AuthMybatisPlusConfig {
+public class AuthMybatisPlusConfig extends AbstractInfrastructureConfig {
 
 }

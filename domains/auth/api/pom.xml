@@ -14,4 +14,12 @@
     <name>Drizzlepal Domains Auth Api</name>
     <description>drizzlepal 认证对外接口</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>domain</artifactId>
+            <version>${revision}</version>
+        </dependency>
+    </dependencies>
+
 </project>

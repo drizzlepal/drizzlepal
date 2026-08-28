@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.tag.api.result;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
 import java.util.List;
 
-public class ApiTagCategoryTreeNodeResult implements Serializable {
+public class ApiTagCategoryTreeNodeResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
 

@@ -1,11 +1,13 @@
 package com.drizzlepal.domains.auth.application.model;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import java.time.LocalDateTime;
 
 import com.drizzlepal.domains.auth.domain.exception.InvalidSessionException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 
-public class Session {
+public class Session extends AbstractDomainValueObject {
 
     private SessionId id;
 

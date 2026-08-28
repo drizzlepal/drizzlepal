@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.service.command;
 
-public class LogoutCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class LogoutCommand extends AbstractApplicationCommand {
 
     private final String sessionId;
 

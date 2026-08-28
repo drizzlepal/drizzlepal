@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.ApplicationService;
+
 import java.util.List;
 
 import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
@@ -9,7 +11,7 @@ import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 
-public interface OrganizationAdminService {
+public interface OrganizationAdminService extends ApplicationService {
 
     OrganizationResult create(CreateOrganizationCommand command, String operatorId);
 

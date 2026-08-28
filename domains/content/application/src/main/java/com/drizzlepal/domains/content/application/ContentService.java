@@ -11,8 +11,9 @@ import com.drizzlepal.domains.content.application.result.ContentResult;
 import com.drizzlepal.domains.content.application.result.RevisionResult;
 import com.drizzlepal.domains.content.application.result.ShareResult;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public interface ContentService {
+public interface ContentService extends ApplicationService {
 
     ContentResult create(CreateContentCommand command, String ownerId);
 

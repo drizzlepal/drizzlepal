@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.service.SettingServiceImpl;
 import com.drizzlepal.domains.auth.application.service.command.UpdateSettingCommand;
@@ -9,7 +11,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.SettingScopeType;
 import com.drizzlepal.domains.auth.domain.repository.SettingEntryRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
-public class SystemSettingAdminServiceImpl implements SystemSettingAdminService {
+public class SystemSettingAdminServiceImpl extends AbstractApplicationService implements SystemSettingAdminService {
 
     private final SettingEntryRepository settingEntryRepository;
 

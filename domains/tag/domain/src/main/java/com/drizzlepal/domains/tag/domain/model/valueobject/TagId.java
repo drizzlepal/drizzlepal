@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.tag.domain.model.valueobject;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
 import java.util.Objects;
 
 /** 标签标识。 */
-public final class TagId {
+public final class TagId extends AbstractDomainValueObject {
 
     private final String value;
 

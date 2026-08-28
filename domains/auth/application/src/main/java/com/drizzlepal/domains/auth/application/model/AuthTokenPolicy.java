@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.application.model;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import java.time.Duration;
 
-public class AuthTokenPolicy {
+public class AuthTokenPolicy extends AbstractDomainValueObject {
 
     private final Duration accessTokenTtl;
 

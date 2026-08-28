@@ -1,9 +1,11 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class DataPermissionPolicyResult {
+public class DataPermissionPolicyResult extends AbstractApplicationResult {
 
     private final String id;
 

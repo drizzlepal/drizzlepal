@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.domain.model.valueobject;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 /** 内容标识。 */
-public final class ContentId {
+public final class ContentId extends AbstractDomainValueObject {
 
     private final String value;
 

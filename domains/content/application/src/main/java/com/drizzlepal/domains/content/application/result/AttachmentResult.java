@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.application.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
 /** 内容附件结果（含对象存储预签名访问链接）。 */
-public class AttachmentResult {
+public class AttachmentResult extends AbstractApplicationResult {
 
     private final String id;
     private final String contentId;

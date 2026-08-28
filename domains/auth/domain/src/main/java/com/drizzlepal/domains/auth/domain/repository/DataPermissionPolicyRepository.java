@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.domain.repository;
 
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -9,7 +11,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicy
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 
-public interface DataPermissionPolicyRepository {
+public interface DataPermissionPolicyRepository extends DomainRepository<DataPermissionPolicy, DataPermissionPolicyId> {
 
     DataPermissionPolicy save(DataPermissionPolicy policy);
 

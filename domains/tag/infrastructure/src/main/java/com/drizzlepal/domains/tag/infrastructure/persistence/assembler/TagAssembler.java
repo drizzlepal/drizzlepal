@@ -2,13 +2,14 @@ package com.drizzlepal.domains.tag.infrastructure.persistence.assembler;
 
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 
 @Component
-public class TagAssembler {
+public class TagAssembler implements InfrastructureAssembler {
 
     public Tag toDomain(TagDO dataObject) {
         if (dataObject == null) {

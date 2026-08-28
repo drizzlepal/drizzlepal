@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.service.result;
 
-public class EffectiveSettingResult {
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
+public class EffectiveSettingResult extends AbstractApplicationResult {
 
     private final String key;
 

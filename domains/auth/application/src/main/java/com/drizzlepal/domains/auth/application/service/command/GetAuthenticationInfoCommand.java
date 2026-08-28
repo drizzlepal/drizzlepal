@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.service.command;
 
-public class GetAuthenticationInfoCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class GetAuthenticationInfoCommand extends AbstractApplicationCommand {
 
     private final String accessToken;
 

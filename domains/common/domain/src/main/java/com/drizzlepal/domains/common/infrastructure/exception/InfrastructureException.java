@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.common.infrastructure.exception;
 
+import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureExceptionContract;
+
 /**
  * 基础设施层异常基类。
  * <p>
@@ -8,7 +10,7 @@ package com.drizzlepal.domains.common.infrastructure.exception;
  * 响应。
  * </p>
  */
-public abstract class InfrastructureException extends RuntimeException {
+public abstract class InfrastructureException extends RuntimeException implements InfrastructureExceptionContract {
 
     private final String errorCode;
 

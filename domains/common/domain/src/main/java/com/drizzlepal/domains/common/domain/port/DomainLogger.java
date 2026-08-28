@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.common.domain.port;
 
-public interface DomainLogger {
+public interface DomainLogger extends DomainPort {
 
     void operation(String format, Object... args);
 

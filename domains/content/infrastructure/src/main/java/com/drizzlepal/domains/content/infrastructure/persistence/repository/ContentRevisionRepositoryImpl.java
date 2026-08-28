@@ -10,9 +10,12 @@ import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepositor
 import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentRevisionAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentRevisionDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentRevisionMapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class ContentRevisionRepositoryImpl implements ContentRevisionRepository {
+public class ContentRevisionRepositoryImpl extends BaseMybatisPlusRepository<ContentRevisionMapper, ContentRevisionDO>
+        implements
+            ContentRevisionRepository {
 
     private final ContentRevisionMapper contentRevisionMapper;
 
@@ -20,6 +23,8 @@ public class ContentRevisionRepositoryImpl implements ContentRevisionRepository 
 
     public ContentRevisionRepositoryImpl(ContentRevisionMapper contentRevisionMapper,
             ContentRevisionAssembler contentRevisionAssembler) {
+        super(contentRevisionMapper);
+
         this.contentRevisionMapper = contentRevisionMapper;
         this.contentRevisionAssembler = contentRevisionAssembler;
     }

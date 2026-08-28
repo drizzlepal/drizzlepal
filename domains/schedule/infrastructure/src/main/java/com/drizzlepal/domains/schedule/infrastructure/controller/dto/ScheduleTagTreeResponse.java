@@ -2,8 +2,10 @@ package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 
 import java.util.List;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
 /** 日程标签类别树响应。 */
-public class ScheduleTagTreeResponse {
+public class ScheduleTagTreeResponse implements InfrastructureResponse {
 
     private final String id;
 

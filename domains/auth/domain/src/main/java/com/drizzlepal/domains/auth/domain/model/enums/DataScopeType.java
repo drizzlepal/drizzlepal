@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.domain.model.enums;
 
-public enum DataScopeType {
+import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
+
+public enum DataScopeType implements DomainEnum {
 
     ALL,
 

@@ -2,8 +2,10 @@ package com.drizzlepal.domains.schedule.domain.model.valueobject;
 
 import java.util.List;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 /** 标签类别树节点（含该类别下的标签列表，数据来自标签领域）。 */
-public final class TagCategoryNode {
+public final class TagCategoryNode extends AbstractDomainValueObject {
 
     private final String id;
 

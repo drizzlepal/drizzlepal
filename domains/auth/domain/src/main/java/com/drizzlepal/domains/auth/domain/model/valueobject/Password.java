@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.domain.model.valueobject;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 
-public class Password {
+public class Password extends AbstractDomainValueObject {
 
     private String value;
 

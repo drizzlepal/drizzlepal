@@ -3,11 +3,12 @@ package com.drizzlepal.domains.schedule.application.query;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.drizzlepal.domains.common.application.query.ApplicationQuery;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 
-public interface ScheduleQuery {
+public interface ScheduleQuery extends ApplicationQuery {
 
     Schedule findById(ScheduleId id);
 

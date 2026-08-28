@@ -1,10 +1,11 @@
 package com.drizzlepal.domains.tag.application.admin.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import java.time.LocalDateTime;
 import java.util.List;
 
 /** 标签类别树节点（含该类别下的标签列表）。 */
-public class TagCategoryTagTreeNode {
+public class TagCategoryTagTreeNode extends AbstractApplicationResult {
 
     private final String id;
 

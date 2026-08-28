@@ -10,12 +10,14 @@ import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
 
 import lombok.extern.slf4j.Slf4j;
 
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+
 /**
  * Springdoc OpenAPI 分组配置抽象基类：各业务域继承后仅需提供本域分组名与扫描包， 并注册自身的
  * {@code GroupedOpenApi} Bean，应用就绪后打印本域两份文档访问地址由基类统一处理。
  */
 @Slf4j
-public abstract class AbstractDomainSpringDocConfig {
+public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructureConfig {
 
     private final String domainGroup;
 

@@ -16,9 +16,10 @@ import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
-public class ScheduleAdminServiceImpl implements ScheduleAdminService {
+public class ScheduleAdminServiceImpl extends AbstractApplicationService implements ScheduleAdminService {
 
     private final ScheduleRepository scheduleRepository;
     private final ScheduleQuery scheduleQuery;

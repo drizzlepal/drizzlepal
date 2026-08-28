@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
 /** 内容标签响应。 */
-public class ContentTagResponse {
+public class ContentTagResponse implements InfrastructureResponse {
 
     private final String id;
 

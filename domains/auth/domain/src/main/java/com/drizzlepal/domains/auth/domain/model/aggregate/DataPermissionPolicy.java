@@ -7,7 +7,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 public class DataPermissionPolicy extends AbstractAuditableAggregate {
 

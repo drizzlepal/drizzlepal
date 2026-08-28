@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.structure.TreeBuilder;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
@@ -29,7 +30,7 @@ import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
-public class TagCategoryAdminServiceImpl implements TagCategoryAdminService {
+public class TagCategoryAdminServiceImpl extends AbstractApplicationService implements TagCategoryAdminService {
 
     private static final String RESOURCE_CREATE = "api.admin.tag-categories.create";
 

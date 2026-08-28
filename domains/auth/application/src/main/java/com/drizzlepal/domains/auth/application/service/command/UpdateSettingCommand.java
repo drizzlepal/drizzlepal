@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.service.command;
 
-public class UpdateSettingCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class UpdateSettingCommand extends AbstractApplicationCommand {
 
     private final String key;
 

@@ -7,7 +7,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
 
-public class OrganizationAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public class OrganizationAssembler implements InfrastructureAssembler {
 
     private OrganizationAssembler() {}
 

@@ -6,6 +6,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.common.api.service.AbstractApiService;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
@@ -20,7 +21,7 @@ import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 
 @Component
 @DubboService
-public class TagApiServiceImpl implements TagApiService {
+public class TagApiServiceImpl extends AbstractApiService implements TagApiService {
 
     private final TagAdminService tagAdminService;
     private final TagCategoryAdminService tagCategoryAdminService;

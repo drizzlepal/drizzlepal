@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.application.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
 /** 内容摘要结果（供跨域装配，不含正文与附件）。 */
-public class ContentBriefResult {
+public class ContentBriefResult extends AbstractApplicationResult {
 
     private final String id;
     private final String title;

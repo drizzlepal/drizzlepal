@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.content.api.command;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.command.AbstractApiCommand;
 
 /** 按 id 查询内容的命令。 */
-public class ApiGetContentByIdCommand implements Serializable {
+public class ApiGetContentByIdCommand extends AbstractApiCommand {
 
     private static final long serialVersionUID = 1L;
 

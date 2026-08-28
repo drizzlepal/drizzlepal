@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.service.command;
 
-public class RefreshAccessTokenCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class RefreshAccessTokenCommand extends AbstractApplicationCommand {
 
     private final String refreshToken;
 

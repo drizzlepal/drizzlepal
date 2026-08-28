@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.tag.application.authorization;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public class TagDataScopeResult {
+public class TagDataScopeResult extends AbstractApplicationResult {
 
     private final String operatorId;
 

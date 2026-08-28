@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
-import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 public class Organization extends AbstractAuditableAggregate {
 

@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.domain.port;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 /** 内容检索条件。 */
-public final class ContentSearchCriteria {
+public final class ContentSearchCriteria extends AbstractDomainValueObject {
 
     private final String keyword;
 

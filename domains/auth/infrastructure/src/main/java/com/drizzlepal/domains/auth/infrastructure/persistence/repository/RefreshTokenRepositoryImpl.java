@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
+
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -19,11 +21,14 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshToke
 
 @Repository
 @ConditionalOnAuthTokenStoreProvider(value = Provider.DB, matchIfMissing = true)
-public class RefreshTokenRepositoryImpl implements RefreshTokenRepository {
+public class RefreshTokenRepositoryImpl extends BaseMybatisPlusRepository<RefreshTokenMapper, RefreshTokenDO>
+        implements
+            RefreshTokenRepository {
 
     private final RefreshTokenMapper refreshTokenMapper;
 
     public RefreshTokenRepositoryImpl(RefreshTokenMapper refreshTokenMapper) {
+        super(refreshTokenMapper);
         this.refreshTokenMapper = refreshTokenMapper;
     }
 

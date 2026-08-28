@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
 /** 日程标签响应。 */
-public class ScheduleTagResponse {
+public class ScheduleTagResponse implements InfrastructureResponse {
 
     private final String id;
 

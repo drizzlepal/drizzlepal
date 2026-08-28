@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
@@ -27,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "认证管理")
 @RestController
 @RequestMapping("/api/auth")
-public class AuthController {
+public class AuthController extends AbstractInfrastructureController {
 
     private final AuthApplicationService authApplicationService;
 

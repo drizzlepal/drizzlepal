@@ -3,11 +3,12 @@ package com.drizzlepal.domains.content.infrastructure.persistence.assembler;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKind;
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentAttachmentDO;
 
 @Component
-public class ContentAttachmentAssembler {
+public class ContentAttachmentAssembler implements InfrastructureAssembler {
 
     public ContentAttachment toDomain(ContentAttachmentDO dataObject) {
         if (dataObject == null) {

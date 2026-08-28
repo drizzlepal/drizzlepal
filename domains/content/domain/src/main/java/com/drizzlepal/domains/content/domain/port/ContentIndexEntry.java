@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.domain.port;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 /** 内容全文索引条目（供搜索引擎索引）。 */
-public final class ContentIndexEntry {
+public final class ContentIndexEntry extends AbstractDomainValueObject {
 
     private final String contentId;
 

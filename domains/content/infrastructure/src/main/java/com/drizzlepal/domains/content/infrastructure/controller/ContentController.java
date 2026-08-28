@@ -41,11 +41,12 @@ import com.drizzlepal.domains.content.infrastructure.controller.dto.ShareRespons
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 @Tag(name = "个人内容")
 @RestController
 @RequestMapping("/api/contents")
-public class ContentController {
+public class ContentController extends AbstractInfrastructureController {
 
     private final ContentService contentService;
 

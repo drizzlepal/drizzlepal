@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.application.model;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import java.util.Objects;
 
-public class SessionId {
+public class SessionId extends AbstractDomainValueObject {
 
     private final String value;
 

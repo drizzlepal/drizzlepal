@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,7 +22,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 
-public class RoleAdminServiceImpl implements RoleAdminService {
+public class RoleAdminServiceImpl extends AbstractApplicationService implements RoleAdminService {
 
     private final RoleRepository roleRepository;
 

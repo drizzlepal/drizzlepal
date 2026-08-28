@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.domain.model.valueobject;
 
-public class DataPermissionPolicyId {
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
+public class DataPermissionPolicyId extends AbstractDomainValueObject {
 
     private final String value;
 

@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.schedule.api.result;
 
-import java.io.Serializable;
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
 
 /** 日程标签结果（数据来自标签领域）。 */
-public class ApiScheduleTagResult implements Serializable {
+public class ApiScheduleTagResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
 

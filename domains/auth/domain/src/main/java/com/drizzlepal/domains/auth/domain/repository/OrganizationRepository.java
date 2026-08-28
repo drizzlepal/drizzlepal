@@ -1,12 +1,14 @@
 package com.drizzlepal.domains.auth.domain.repository;
 
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
+
 import java.util.List;
 import java.util.Optional;
 
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 
-public interface OrganizationRepository {
+public interface OrganizationRepository extends DomainRepository<Organization, OrganizationId> {
 
     Organization save(Organization organization);
 

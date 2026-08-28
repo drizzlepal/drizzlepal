@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.port;
 
-public interface RefreshTokenGenerator {
+import com.drizzlepal.domains.common.application.port.ApplicationPort;
+
+public interface RefreshTokenGenerator extends ApplicationPort {
 
     String generate();
 

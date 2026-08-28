@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
 import com.drizzlepal.domains.schedule.application.ScheduleService;
 import com.drizzlepal.domains.schedule.application.ScheduleServiceImpl;
 import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
@@ -13,7 +14,7 @@ import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
 @Configuration
-public class ScheduleApplicationConfig {
+public class ScheduleApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public ScheduleService scheduleService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,

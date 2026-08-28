@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.apache.dubbo.config.spring.reference.ReferenceBeanBuilder;
@@ -12,7 +14,7 @@ import com.drizzlepal.domains.tag.api.service.TagApiService;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.auth")
-public class DubboReferenceConfig {
+public class DubboReferenceConfig extends AbstractInfrastructureConfig {
 
     @Bean("tagApiService")
     public ReferenceBean<TagApiService> tagApiService() {

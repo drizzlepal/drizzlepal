@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.content.application.result;
 
 import java.time.LocalDateTime;
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 
 /** 内容公开分享结果。 */
-public class ShareResult {
+public class ShareResult extends AbstractApplicationResult {
 
     private final String token;
     private final String contentId;

@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
+
 import java.util.List;
 
 import org.apache.ibatis.annotations.Delete;
@@ -11,7 +13,7 @@ import org.apache.ibatis.annotations.Select;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionResourceRelationDO;
 
 @Mapper
-public interface PermissionResourceMapper {
+public interface PermissionResourceMapper extends InfrastructureMapper<PermissionResourceRelationDO> {
 
     @Insert("""
             insert into permission_resources(permission_id, resource_id, created_at)

@@ -14,9 +14,10 @@ import com.drizzlepal.domains.content.domain.repository.ContentAttachmentReposit
 import com.drizzlepal.domains.content.domain.repository.ContentRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentShareRepository;
+import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
 
 @Configuration
-public class ContentApplicationConfig {
+public class ContentApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public ContentService contentService(ContentRepository contentRepository,

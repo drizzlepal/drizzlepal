@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.domain.model.valueobject;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import java.util.Objects;
 
-public class RoleId {
+public class RoleId extends AbstractDomainValueObject {
 
     private final String value;
 

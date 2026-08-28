@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.api;
 
+import com.drizzlepal.domains.common.api.service.AbstractApiService;
+
 import java.util.List;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -19,7 +21,7 @@ import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfo
 
 @Component
 @DubboService
-public class AuthApiServiceImpl implements AuthApiService {
+public class AuthApiServiceImpl extends AbstractApiService implements AuthApiService {
 
     private final AuthApplicationService authApplicationService;
 

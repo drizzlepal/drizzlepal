@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.util.List;
 
 import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
@@ -16,7 +18,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 
-public class ResourceAdminServiceImpl implements ResourceAdminService {
+public class ResourceAdminServiceImpl extends AbstractApplicationService implements ResourceAdminService {
 
     private final ResourceRepository resourceRepository;
 

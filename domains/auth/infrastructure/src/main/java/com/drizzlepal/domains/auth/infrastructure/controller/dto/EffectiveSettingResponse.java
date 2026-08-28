@@ -1,12 +1,13 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "当前生效设置")
-public class EffectiveSettingResponse {
+public class EffectiveSettingResponse implements InfrastructureResponse {
 
     @Schema(description = "设置键")
     private String key;

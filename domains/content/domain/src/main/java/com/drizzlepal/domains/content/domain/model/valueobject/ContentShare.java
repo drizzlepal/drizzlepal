@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.content.domain.model.valueobject;
 
 import java.time.LocalDateTime;
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
 
 /** 内容公开分享链接。 */
-public final class ContentShare {
+public final class ContentShare extends AbstractDomainValueObject {
 
     private final String token;
 

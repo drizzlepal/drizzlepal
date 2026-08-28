@@ -2,8 +2,10 @@ package com.drizzlepal.domains.schedule.domain.model.valueobject;
 
 import java.util.Objects;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 /** 日程标识。 */
-public final class ScheduleId {
+public final class ScheduleId extends AbstractDomainValueObject {
 
     private final String value;
 

@@ -2,11 +2,12 @@ package com.drizzlepal.domains.content.infrastructure.persistence.assembler;
 
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentShareDO;
 
 @Component
-public class ContentShareAssembler {
+public class ContentShareAssembler implements InfrastructureAssembler {
 
     public ContentShare toDomain(ContentShareDO dataObject) {
         if (dataObject == null) {

@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.domain.service;
 
+import com.drizzlepal.domains.common.domain.service.AbstractDomainService;
+
 import java.util.Optional;
 
 import com.drizzlepal.domains.auth.domain.exception.AuthenticationFailedException;
@@ -9,7 +11,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 
-public class AuthDomainService {
+public class AuthDomainService extends AbstractDomainService {
 
     private final DomainLogger domainLogger;
 

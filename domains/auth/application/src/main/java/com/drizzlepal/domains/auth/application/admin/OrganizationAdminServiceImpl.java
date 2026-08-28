@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,7 +27,7 @@ import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 
-public class OrganizationAdminServiceImpl implements OrganizationAdminService {
+public class OrganizationAdminServiceImpl extends AbstractApplicationService implements OrganizationAdminService {
 
     private final OrganizationRepository organizationRepository;
 

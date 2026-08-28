@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.common.application.exception;
 
+import com.drizzlepal.domains.common.application.exception.ApplicationExceptionContract;
+
 /**
  * 应用层异常基类。
  * <p>
@@ -8,7 +10,7 @@ package com.drizzlepal.domains.common.application.exception;
  * MVC 全局异常处理统一映射为 HTTP 响应。
  * </p>
  */
-public abstract class ApplicationException extends RuntimeException {
+public abstract class ApplicationException extends RuntimeException implements ApplicationExceptionContract {
 
     private final String errorCode;
 

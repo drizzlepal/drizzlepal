@@ -1,9 +1,11 @@
 package com.drizzlepal.domains.content.domain.port;
 
+import com.drizzlepal.domains.common.domain.port.DomainPort;
+
 import java.io.InputStream;
 
 /** 对象存储端口（S3 语义抽象，首期由 MinIO 实现）。 */
-public interface ObjectStoragePort {
+public interface ObjectStoragePort extends DomainPort {
 
     void putObject(String objectKey, InputStream inputStream, long size, String contentType);
 

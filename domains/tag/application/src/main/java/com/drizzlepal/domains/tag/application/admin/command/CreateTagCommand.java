@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.tag.application.admin.command;
 
-public class CreateTagCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class CreateTagCommand extends AbstractApplicationCommand {
 
     private final String name;
 

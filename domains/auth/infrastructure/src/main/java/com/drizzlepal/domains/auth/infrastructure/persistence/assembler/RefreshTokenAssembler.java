@@ -5,7 +5,9 @@ import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 
-public final class RefreshTokenAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public final class RefreshTokenAssembler implements InfrastructureAssembler {
 
     private RefreshTokenAssembler() {}
 

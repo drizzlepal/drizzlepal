@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
-public class ContentHighlightResponse {
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
+public class ContentHighlightResponse implements InfrastructureResponse {
 
     private final String title;
 

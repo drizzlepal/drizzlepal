@@ -2,7 +2,7 @@ package com.drizzlepal.domains.auth.domain.model.aggregate;
 
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
-import com.drizzlepal.domains.common.domain.structure.AbstractAuditableAggregate;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 public class Resource extends AbstractAuditableAggregate {
 

@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
 /** 内容附件响应。 */
-public class AttachmentResponse {
+public class AttachmentResponse implements InfrastructureResponse {
 
     private final String id;
     private final String contentId;

@@ -9,9 +9,10 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentTagRelationDO;
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
 @Mapper
-public interface ContentTagMapper {
+public interface ContentTagMapper extends InfrastructureMapper {
 
     @Insert("""
             insert into content_tag(content_id, tag_id, created_at)

@@ -7,10 +7,11 @@ import java.util.Set;
 import com.drizzlepal.domains.tag.domain.exception.InvalidTagCategoryTreeException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
+import com.drizzlepal.domains.common.domain.service.AbstractDomainService;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 
 /** 标签类别领域服务，负责树结构约束。 */
-public class TagCategoryDomainService {
+public class TagCategoryDomainService extends AbstractDomainService {
 
     private final TagCategoryRepository tagCategoryRepository;
 

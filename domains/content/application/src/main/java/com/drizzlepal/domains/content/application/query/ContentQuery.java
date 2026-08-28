@@ -5,8 +5,9 @@ import java.util.List;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
+import com.drizzlepal.domains.common.application.query.ApplicationQuery;
 
-public interface ContentQuery {
+public interface ContentQuery extends ApplicationQuery {
 
     Content findById(ContentId id);
 

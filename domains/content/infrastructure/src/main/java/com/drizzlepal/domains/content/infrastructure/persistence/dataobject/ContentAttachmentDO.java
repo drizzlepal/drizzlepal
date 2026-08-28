@@ -5,9 +5,10 @@ import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
 @TableName("content_attachment")
-public class ContentAttachmentDO {
+public class ContentAttachmentDO extends BaseDO {
 
     @TableId(value = "id", type = IdType.INPUT)
     private String id;

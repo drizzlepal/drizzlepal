@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.content.api.result;
 
-import java.io.Serializable;
 import java.util.List;
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
 
 /** 内容结果（对外 RPC 传输用）。 */
-public class ApiContentResult implements Serializable {
+public class ApiContentResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
 

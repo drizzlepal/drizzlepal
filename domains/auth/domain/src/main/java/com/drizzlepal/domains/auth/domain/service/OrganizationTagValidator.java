@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.domain.service;
 
+import com.drizzlepal.domains.common.domain.service.AbstractDomainService;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -13,7 +15,7 @@ import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
  * 校验规则：子组织标签的类别必须是父组织标签类别的自身或后代。
  * </p>
  */
-public class OrganizationTagValidator {
+public class OrganizationTagValidator extends AbstractDomainService {
 
     /**
      * 校验子组织标签是否合法。

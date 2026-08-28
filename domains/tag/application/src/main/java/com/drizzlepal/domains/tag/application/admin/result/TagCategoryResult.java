@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.tag.application.admin.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import java.time.LocalDateTime;
 
-public class TagCategoryResult {
+public class TagCategoryResult extends AbstractApplicationResult {
 
     private final String id;
 

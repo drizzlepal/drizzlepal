@@ -5,8 +5,9 @@ import java.util.List;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
 
-public class CreateContentCommand {
+public class CreateContentCommand extends AbstractApplicationCommand {
 
     private final ContentType type;
     private final String title;

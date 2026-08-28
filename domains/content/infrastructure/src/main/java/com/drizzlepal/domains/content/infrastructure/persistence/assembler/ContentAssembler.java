@@ -8,11 +8,12 @@ import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
 
 @Component
-public class ContentAssembler {
+public class ContentAssembler implements InfrastructureAssembler {
 
     public Content toDomain(ContentDO dataObject) {
         if (dataObject == null) {

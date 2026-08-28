@@ -4,8 +4,9 @@ import java.util.Optional;
 
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 
-public interface ContentRepository {
+public interface ContentRepository extends DomainRepository {
 
     Content save(Content content);
 

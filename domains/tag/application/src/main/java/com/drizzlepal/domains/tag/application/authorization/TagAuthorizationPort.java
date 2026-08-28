@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.tag.application.authorization;
 
-public interface TagAuthorizationPort {
+import com.drizzlepal.domains.common.application.port.ApplicationPort;
+
+public interface TagAuthorizationPort extends ApplicationPort {
 
     void ensureResourceGranted(String userId, String resourceId);
 

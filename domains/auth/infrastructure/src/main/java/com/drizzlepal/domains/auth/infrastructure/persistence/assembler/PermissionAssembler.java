@@ -9,7 +9,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
 
-public final class PermissionAssembler {
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
+
+public final class PermissionAssembler implements InfrastructureAssembler {
 
     private PermissionAssembler() {}
 

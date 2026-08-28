@@ -5,9 +5,10 @@ import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
 @TableName("content_share")
-public class ContentShareDO {
+public class ContentShareDO extends BaseDO {
 
     @TableId(value = "token", type = IdType.INPUT)
     private String token;

@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.tag.application.admin.command;
 
-public class UpdateTagCategoryCommand {
+import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+
+public class UpdateTagCategoryCommand extends AbstractApplicationCommand {
 
     private final String id;
 

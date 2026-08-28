@@ -2,11 +2,12 @@ package com.drizzlepal.domains.content.infrastructure.persistence.assembler;
 
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentRevisionDO;
 
 @Component
-public class ContentRevisionAssembler {
+public class ContentRevisionAssembler implements InfrastructureAssembler {
 
     public ContentRevision toDomain(ContentRevisionDO dataObject) {
         if (dataObject == null) {

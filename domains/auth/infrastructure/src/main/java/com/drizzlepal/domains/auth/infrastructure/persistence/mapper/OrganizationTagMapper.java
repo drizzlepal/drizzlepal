@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
+
 import java.util.List;
 
 import org.apache.ibatis.annotations.Delete;
@@ -11,7 +13,7 @@ import org.apache.ibatis.annotations.Select;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationTagRelationDO;
 
 @Mapper
-public interface OrganizationTagMapper {
+public interface OrganizationTagMapper extends InfrastructureMapper<OrganizationTagRelationDO> {
 
     @Insert("""
             insert into organization_tag(organization_id, tag_id, created_at)

@@ -1,13 +1,14 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 
 @Mapper
-public interface UserMapper extends BaseMapper<UserDO> {
+public interface UserMapper extends InfrastructureMapper<UserDO> {
 
     @Select("""
             select id, username, password_hash as passwordHash, email, mobile, status,

@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.service;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -39,7 +41,7 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 
-public class AuthApplicationServiceImpl implements AuthApplicationService {
+public class AuthApplicationServiceImpl extends AbstractApplicationService implements AuthApplicationService {
 
     private final UserRepository userRepository;
 

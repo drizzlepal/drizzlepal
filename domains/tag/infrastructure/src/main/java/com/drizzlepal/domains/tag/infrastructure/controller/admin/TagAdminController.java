@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
@@ -32,7 +33,7 @@ import jakarta.validation.Valid;
 @Tag(name = "标签管理")
 @RestController
 @RequestMapping("/api/admin/tags")
-public class TagAdminController {
+public class TagAdminController extends AbstractInfrastructureController {
 
     private final TagAdminService tagAdminService;
 

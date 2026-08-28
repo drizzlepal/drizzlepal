@@ -3,7 +3,9 @@ package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class ScheduleResponse {
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
+public class ScheduleResponse implements InfrastructureResponse {
 
     private final String id;
     private final String ownerId;

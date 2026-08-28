@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -37,7 +39,7 @@ import jakarta.validation.Valid;
 @Tag(name = "组织管理")
 @RestController
 @RequestMapping("/api/admin/organizations")
-public class OrganizationAdminController {
+public class OrganizationAdminController extends AbstractInfrastructureController {
 
     private final OrganizationAdminService organizationAdminService;
 

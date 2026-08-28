@@ -1,9 +1,11 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+
 import java.time.LocalDateTime;
 
 /** 内容分享链接响应。 */
-public class ShareResponse {
+public class ShareResponse implements InfrastructureResponse {
 
     private final String token;
     private final String contentId;

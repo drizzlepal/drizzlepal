@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.authorization;
 
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -13,7 +15,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 
-public class AuthorizationServiceImpl implements AuthorizationService {
+public class AuthorizationServiceImpl extends AbstractApplicationService implements AuthorizationService {
 
     private final AuthQueryRepository authQueryRepository;
 

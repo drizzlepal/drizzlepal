@@ -2,8 +2,10 @@ package com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject;
 
 import java.time.LocalDateTime;
 
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
+
 /** 日程-标签关联表数据对象。 */
-public class ScheduleTagRelationDO {
+public class ScheduleTagRelationDO extends BaseDO {
 
     private String scheduleId;
 

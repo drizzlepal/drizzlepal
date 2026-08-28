@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.auth.application.service.result;
 
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
+
 import java.util.Set;
 
-public class AuthenticationInfoResult {
+public class AuthenticationInfoResult extends AbstractApplicationResult {
 
     private final String userId;
 

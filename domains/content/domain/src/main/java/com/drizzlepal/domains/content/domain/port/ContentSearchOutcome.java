@@ -1,10 +1,12 @@
 package com.drizzlepal.domains.content.domain.port;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 import java.util.List;
 import java.util.Map;
 
 /** 内容检索结果（命中内容 id 列表，顺序即相关性/更新时间序）。 */
-public final class ContentSearchOutcome {
+public final class ContentSearchOutcome extends AbstractDomainValueObject {
 
     private final List<String> contentIds;
 

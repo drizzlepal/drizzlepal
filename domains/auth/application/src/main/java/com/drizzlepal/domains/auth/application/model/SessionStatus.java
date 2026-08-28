@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.application.model;
 
-public enum SessionStatus {
+import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
+
+public enum SessionStatus implements DomainEnum {
 
     ACTIVE, REVOKED, EXPIRED
 

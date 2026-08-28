@@ -1,12 +1,14 @@
 package com.drizzlepal.domains.auth.application.repository;
 
+import com.drizzlepal.domains.common.application.repository.ApplicationRepository;
+
 import java.util.Optional;
 
 import com.drizzlepal.domains.auth.application.model.RefreshToken;
 import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 
-public interface RefreshTokenRepository {
+public interface RefreshTokenRepository extends ApplicationRepository<RefreshToken, RefreshTokenId> {
 
     RefreshToken save(RefreshToken refreshToken);
 

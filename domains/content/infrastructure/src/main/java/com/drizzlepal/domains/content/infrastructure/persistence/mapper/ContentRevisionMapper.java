@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentRevisionDO;
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
-public interface ContentRevisionMapper extends BaseMapper<ContentRevisionDO> {
+public interface ContentRevisionMapper extends InfrastructureMapper<ContentRevisionDO> {
 
 }

@@ -1,7 +1,9 @@
 package com.drizzlepal.domains.auth.domain.port;
 
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
 /** 标签信息（数据来自标签领域）。 */
-public final class TagInfo {
+public final class TagInfo extends AbstractDomainValueObject {
 
     private final String id;
 

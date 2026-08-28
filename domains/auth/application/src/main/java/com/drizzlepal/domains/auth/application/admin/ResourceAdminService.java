@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.admin;
 
+import com.drizzlepal.domains.common.application.service.ApplicationService;
+
 import java.util.List;
 
 import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
@@ -8,7 +10,7 @@ import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 
-public interface ResourceAdminService {
+public interface ResourceAdminService extends ApplicationService {
 
     ResourceResult create(CreateResourceCommand command, String operatorId);
 
