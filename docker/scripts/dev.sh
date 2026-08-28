@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # 开发环境统一操作脚本
 # 用法:
+#   dev.sh                 不带参数进入交互模式: 先选服务, 再选操作(up/down/ps/config)
 #   dev.sh up [服务名]      启动某个服务, 不带服务名时交互式从列表中选择
 #   dev.sh down [服务名]    停止并移除某个服务
 #   dev.sh ps [服务名]      查看某个服务的容器状态
 #   dev.sh config [服务名]  校验渲染某个服务 compose
+#   dev.sh logs [服务名]    跟踪某个服务日志 (logs -f --tail 100)
 #   dev.sh up-all           启动 developments 下全部服务
 #   dev.sh down-all         停止 developments 下全部服务
 # 服务名为 developments/ 下的 yml 文件基名, 例如 etcd-3.5、redis-insight
@@ -16,7 +18,8 @@ ENV_FILE="$DEV_DIR/.env"
 
 run() {
   local action="$1" file="$2"
-  docker compose --env-file "$ENV_FILE" -f "$DEV_DIR/$file.yml" "$action"
+  shift 2
+  docker compose --env-file "$ENV_FILE" -f "$DEV_DIR/$file.yml" "$action" "$@"
 }
 
 # 把模板文件 (.tpl) 用 .env 中的变量渲染成实际配置文件（Docker Compose 不会
@@ -83,7 +86,47 @@ resolve_service() {
   echo "$PICKED"
 }
 
-case "${1:-up-all}" in
+# 不带命令时进入交互模式: 先选服务, 再选操作, 循环直到用户退出
+interactive() {
+  collect_services
+  local svc act sel
+  while true; do
+    pick_service
+    svc="$PICKED"
+    while true; do
+      echo "对服务 '$svc' 执行操作:"
+      echo "  1) up      启动"
+      echo "  2) down    停止并移除"
+      echo "  3) ps      查看状态"
+      echo "  4) config  校验配置"
+      echo "  5) logs    跟踪日志 (logs -f --tail 100)"
+      echo "  r) 重新选择服务"
+      echo "  q) 退出"
+      read -r -p "请选择操作: " sel || { echo ""; exit 1; }
+      case "$sel" in
+        1|up) act=up ;;
+        2|down) act=down ;;
+        3|ps) act=ps ;;
+        4|config) act=config ;;
+        5|logs) act=logs ;;
+        r|R) break ;;
+        q|Q) exit 0 ;;
+        *) echo "错误: 无效选择 '$sel'"; continue ;;
+      esac
+      if [ "$act" = up ]; then
+        render_templates
+      fi
+      if [ "$act" = logs ]; then
+        run logs "$svc" -f --tail 100
+      else
+        run "$act" "$svc"
+      fi
+      break
+    done
+  done
+}
+
+case "${1:-interactive}" in
   up)
     SVC="$(resolve_service "$@")"
     render_templates
@@ -101,6 +144,10 @@ case "${1:-up-all}" in
     SVC="$(resolve_service "$@")"
     run config "$SVC"
     ;;
+  logs)
+    SVC="$(resolve_service "$@")"
+    run logs "$SVC" -f --tail 100
+    ;;
   up-all)
     render_templates
     for f in "$DEV_DIR"/*.yml; do
@@ -113,6 +160,9 @@ case "${1:-up-all}" in
       [ -e "$f" ] || continue
       docker compose --env-file "$ENV_FILE" -f "$f" down || echo "WARN: failed to bring down $f"
     done
+    ;;
+  interactive)
+    interactive
     ;;
   *)
     echo "未知命令: $1"
