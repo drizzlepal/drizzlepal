@@ -8,13 +8,9 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
 import com.drizzlepal.domains.content.domain.repository.ContentShareRepository;
 import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentShareAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentShareMapper;
-import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentShareDO;
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class ContentShareRepositoryImpl extends BaseMybatisPlusRepository<ContentShareMapper, ContentShareDO>
-        implements
-            ContentShareRepository {
+public class ContentShareRepositoryImpl implements ContentShareRepository {
 
     private final ContentShareMapper contentShareMapper;
 
@@ -22,8 +18,6 @@ public class ContentShareRepositoryImpl extends BaseMybatisPlusRepository<Conten
 
     public ContentShareRepositoryImpl(ContentShareMapper contentShareMapper,
             ContentShareAssembler contentShareAssembler) {
-        super(contentShareMapper);
-
         this.contentShareMapper = contentShareMapper;
         this.contentShareAssembler = contentShareAssembler;
     }

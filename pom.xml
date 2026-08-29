@@ -22,6 +22,8 @@
         <maven.compiler.parameters>true</maven.compiler.parameters>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <revision>1.0.0-SNAPSHOT</revision>
+        <!-- 静态分析开关：CI 的 Static Analysis 阶段默认开启；如需跳过可 -Dstatic.analysis.skip=true -->
+        <static.analysis.skip>false</static.analysis.skip>
     </properties>
 
     <dependencyManagement>
@@ -498,6 +500,50 @@
                         -XX:+AllowRedefinitionToAddDeleteMethods
                     </argLine>
                 </configuration>
+            </plugin>
+            <!-- 静态分析：PMD（代码规范/潜在缺陷）。先产出报告、不阻断构建，后续可收紧 failOnViolation -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.21.0</version>
+                <configuration>
+                    <linkXRef>false</linkXRef>
+                    <failOnViolation>false</failOnViolation>
+                    <printFailingErrors>false</printFailingErrors>
+                    <analysisCache>true</analysisCache>
+                    <skip>${static.analysis.skip}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>pmd-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>pmd</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 静态分析：SpotBugs（字节码缺陷/坏味道）。先产出报告、不阻断构建，后续可收紧阈值 -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.8.6.0</version>
+                <configuration>
+                    <failOnError>false</failOnError>
+                    <xmlOutput>true</xmlOutput>
+                    <effort>Max</effort>
+                    <threshold>Low</threshold>
+                    <skip>${static.analysis.skip}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotbugs-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>spotbugs</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

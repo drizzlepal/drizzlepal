@@ -1,0 +1,116 @@
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 120, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    environment {
+        NEXUS_DOCKER = 'localhost:18082'
+        REPO         = 'drizzlepal'
+        // 镜像 tag：有 git tag 用 tag，否则用构建号
+        APP_VERSION  = "${env.TAG_NAME ?: env.BUILD_NUMBER}"
+        MAVEN_OPTS   = '-Dmaven.repo.local=/var/jenkins_home/.m2/repository'
+        // SonarQube 本地服务地址（与 infrastructure sonarqube.yml 的 SONARQUBE_WEB_PORT 对应）
+        SONAR_HOST_URL = 'http://127.0.0.1:18090'
+        SONAR_PROJECT_KEY = 'drizzlepal-backend'
+        SONAR_PROJECT_NAME = 'drizzlepal-backend'
+        // 用独立缓存目录，避免与手动预热的残留文件冲突；trivy 容器以 root 创建并写入
+        TRIVY_CACHE = '/var/jenkins_home/.cache/trivy-scan'
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Compile & Checkstyle') {
+            steps {
+                sh "mvn -s settings/settings.xml -B -q -Dspotless.skip=true -f pom.xml clean compile"
+            }
+        }
+        stage('Unit Tests') {
+            // 仅跑单元测试；集成测试（Testcontainers）因端口冲突需串行，单独处理
+            steps {
+                sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -f pom.xml test -Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dapi.version=1.44"
+            }
+        }
+        stage('Static Analysis (PMD / SpotBugs)') {
+            // 产出 target/pmd.xml、target/spotbugsXml.xml；当前仅报告不阻断构建，后续可收紧阈值
+            steps {
+                sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -Dmaven.test.skip=true -f pom.xml compile pmd:pmd spotbugs:spotbugs"
+            }
+        }
+        stage('Package (fat jars)') {
+            steps {
+                sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -Dspotless.skip=true -f pom.xml package"
+            }
+        }
+        stage('Build & Push Images') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'nexus-docker',
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASS')]) {
+                    sh "docker login ${NEXUS_DOCKER} -u ${NEXUS_USER} -p ${NEXUS_PASS}"
+                    script {
+                        def services = [
+                            [df: 'Dockerfile.bootstrap', ctx: 'bootstrap',                  name: 'bootstrap'],
+                            [df: 'Dockerfile.auth',      ctx: 'domains/auth/bootstrap',     name: 'auth'],
+                            [df: 'Dockerfile.tag',       ctx: 'domains/tag/bootstrap',      name: 'tag'],
+                            [df: 'Dockerfile.schedule',  ctx: 'domains/schedule/bootstrap', name: 'schedule'],
+                            [df: 'Dockerfile.content',   ctx: 'domains/content/bootstrap',  name: 'content'],
+                            [df: 'Dockerfile.gateway',   ctx: 'gateway',                    name: 'gateway'],
+                        ]
+                        for (s in services) {
+                            def tag = "${NEXUS_DOCKER}/${REPO}/${s.name}:${APP_VERSION}"
+                            sh "docker build -f ${s.df} ${s.ctx} -t ${tag}"
+                            sh "docker push ${tag}"
+                        }
+                    }
+                }
+            }
+        }
+        stage('SCA (Trivy 依赖/镜像 CVE 扫描)') {
+            // 复用上一步构建好的本地镜像，扫描 OS + Java 依赖已知漏洞（CVE）。
+            // Trivy 以 sidecar 容器方式运行：agent 已挂载宿主机 docker.sock，可直接访问本地镜像，
+            // 无需在 agent 镜像内预装 Trivy 二进制。
+            // 镜像与漏洞库均取自 ghcr.io：本环境 Docker Hub 大镜像拉取受限、GitHub releases CDN 被限，
+            // 但 ghcr.io 可达，故用 ghcr 镜像 + ghcr 上的 trivy-db / trivy-java-db 作为漏洞库源。
+            steps {
+                sh "mkdir -p ${TRIVY_CACHE}"
+                script {
+                    def services = ['bootstrap','auth','tag','schedule','content','gateway']
+                    for (s in services) {
+                        def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
+                        // --exit-code 0：仅报告不阻断；可按需改为 1 并对 HIGH,CRITICAL 设质量门禁
+                        sh "docker run --rm " +
+                           "-e TRIVY_DB_REPOSITORY=ghcr.io/aquasecurity/trivy-db " +
+                           "-e TRIVY_JAVA_DB_REPOSITORY=ghcr.io/aquasecurity/trivy-java-db " +
+                           "-v /var/run/docker.sock:/var/run/docker.sock " +
+                           "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
+                           "ghcr.io/aquasecurity/trivy:0.57.1 image " +
+                           "--severity HIGH,CRITICAL --exit-code 0 --format table ${tag}"
+                    }
+                }
+            }
+        }
+        stage('SonarQube 质量门禁') {
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -Dmaven.test.skip=true -f pom.xml test-compile " +
+                       "org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar " +
+                       "-Dsonar.host.url=${SONAR_HOST_URL} " +
+                       "-Dsonar.login=${SONAR_TOKEN} " +
+                       "-Dsonar.projectKey=${SONAR_PROJECT_KEY} " +
+                       "-Dsonar.projectName=${SONAR_PROJECT_NAME}"
+                }
+            }
+        }
+    }
+    post {
+        always {
+            cleanWs()
+        }
+    }
+}
