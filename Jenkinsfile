@@ -52,7 +52,7 @@ pipeline {
                     credentialsId: 'nexus-docker',
                     usernameVariable: 'NEXUS_USER',
                     passwordVariable: 'NEXUS_PASS')]) {
-                    sh "docker login ${NEXUS_DOCKER} -u ${NEXUS_USER} -p ${NEXUS_PASS}"
+                    sh 'echo "${NEXUS_PASS}" | docker login ${NEXUS_DOCKER} -u "${NEXUS_USER}" --password-stdin'
                     script {
                         def services = [
                             [df: 'Dockerfile.bootstrap', ctx: 'bootstrap',                  name: 'bootstrap'],
