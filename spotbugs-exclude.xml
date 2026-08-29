@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SpotBugs 排除规则：过滤普遍误报的“暴露可变内部对象”家族（DTO/值对象的 getter 返回集合副本）。
+     这些 EI_* 告警对中性的结构/值对象（如 PageResult）几乎总是误报，按团队规范忽略。 -->
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP" />
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2" />
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_STATIC_REP2" />
+    </Match>
+</FindBugsFilter>
