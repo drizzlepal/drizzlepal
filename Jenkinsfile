@@ -32,7 +32,7 @@ pipeline {
         stage('Unit Tests') {
             // 仅跑单元测试；集成测试（Testcontainers）因端口冲突需串行，单独处理
             steps {
-                sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -f pom.xml test -Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dapi.version=1.44"
+                sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -f pom.xml test -Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dapi.version=1.44"
             }
         }
         stage('Static Analysis (PMD / SpotBugs)') {
@@ -110,7 +110,7 @@ pipeline {
     }
     post {
         always {
-            cleanWs()
+            deleteDir()
         }
     }
 }
