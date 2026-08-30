@@ -32,10 +32,7 @@ import com.drizzlepal.commons.test.TestIo;
 class RedisSessionRepositoryImplIntegrationTest {
 
     @SpringBootConfiguration
-    @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
-            org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
-            org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,
-            org.apache.dubbo.spring.boot.autoconfigure.DubboTripleAutoConfiguration.class, })
+    @EnableAutoConfiguration
     @ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure", excludeFilters = {
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.REGEX,
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.controller\\..*"),

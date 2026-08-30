@@ -16,10 +16,7 @@ import org.springframework.context.annotation.FilterType;
                 classes = com.drizzlepal.domains.auth.infrastructure.controller.TestWebMvcApplication.class),
         @Filter(type = FilterType.REGEX,
                 pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*") })
-@EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
-        org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
-        org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,
-        org.apache.dubbo.spring.boot.autoconfigure.DubboTripleAutoConfiguration.class, })
+@EnableAutoConfiguration
 public class TestAuthInfrastructureApplication {
 
 }
