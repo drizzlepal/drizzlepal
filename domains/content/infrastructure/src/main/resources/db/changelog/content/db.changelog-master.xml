@@ -9,5 +9,6 @@
     <include file="db/changelog/content/changes/0003-content-attachment.xml"/>
     <include file="db/changelog/content/changes/0004-content-revision.xml"/>
     <include file="db/changelog/content/changes/0005-content-share.xml"/>
+    <include file="db/changelog/content/changes/0006-content-deleted-updated-at.xml"/>
 
 </databaseChangeLog>

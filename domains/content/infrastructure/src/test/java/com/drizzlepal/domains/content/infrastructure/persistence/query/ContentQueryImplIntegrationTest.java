@@ -25,6 +25,14 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private ContentRepository contentRepository;
 
+    @Autowired
+    private com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentMapper contentMapper;
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUp() {
+        contentMapper.delete(null);
+    }
+
     @Test
     void findPage_shouldFilterByOwnerIdAndType() {
         contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE));
