@@ -47,9 +47,7 @@ pipeline {
                     sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -f pom.xml test " +
                        "-Dtest='*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false " +
                        "-Dsurefire.rerunFailingTestsCount=1 -DforkCount=1 -Dapi.version=1.44 " +
-                       "-Dspring.profiles.active=microservice " +
-                       "-DNACOS_SERVER_ADDRS=127.0.0.1:18840 " +
-                       "-DAUTH_SERVER_PORT=9110 -DAUTH_DUBBO_PORT=9111 -DAUTH_DUBBO_METADATA_PORT=9112 -DAUTH_DUBBO_QOS_PORT=9113"
+                       "-Dsurefire.argLine='--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -XX:+AllowRedefinitionToAddDeleteMethods -Dspring.profiles.active=microservice -DNACOS_SERVER_ADDRS=127.0.0.1:18840 -DAUTH_SERVER_PORT=9110 -DAUTH_DUBBO_PORT=9111 -DAUTH_DUBBO_METADATA_PORT=9112 -DAUTH_DUBBO_QOS_PORT=9113'"
                 }
             }
         }
