@@ -106,8 +106,9 @@ pipeline {
                         def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
                         sh "docker run --rm " +
                            "--add-host=host.docker.internal:host-gateway " +
-                           "-e TRIVY_DB_REPOSITORY=host.docker.internal:18082/security/trivy-db " +
-                           "-e TRIVY_JAVA_DB_REPOSITORY=host.docker.internal:18082/security/trivy-java-db " +
+                           "-e TRIVY_DB_REPOSITORY=http://host.docker.internal:18082/security/trivy-db " +
+                           "-e TRIVY_JAVA_DB_REPOSITORY=http://host.docker.internal:18082/security/trivy-java-db " +
+                           "-e TRIVY_INSECURE=true " +
                            "-v /var/run/docker.sock:/var/run/docker.sock " +
                            "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
                            "ghcr.io/aquasecurity/trivy:0.57.1 image " +
