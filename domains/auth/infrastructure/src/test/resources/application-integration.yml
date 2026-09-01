@@ -4,14 +4,10 @@ server:
 spring:
   application:
     name: drizzlepal-domains-auth
-  profiles:
-    active: microservice
   cloud:
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDRS:127.0.0.1:18840}
-        username: ${NACOS_USERNAME:}
-        password: ${NACOS_PASSWORD:}
         namespace: ${NACOS_NAMESPACE:}
         group: ${NACOS_GROUP:DEFAULT_GROUP}
 
@@ -25,8 +21,6 @@ dubbo:
     port: ${AUTH_DUBBO_PORT:9111}
   registry:
     address: nacos://${NACOS_SERVER_ADDRS:127.0.0.1:18840}
-    username: ${NACOS_USERNAME:}
-    password: ${NACOS_PASSWORD:}
     group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo
     parameters:
       namespace: ${NACOS_NAMESPACE:}

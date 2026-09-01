@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure;
 
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
@@ -10,6 +11,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = TestAuthInfrastructureApplication.class)
+@ActiveProfiles({"integration", "microservice"})
 public abstract class AbstractIntegrationTest {
 
     @Container
