@@ -91,29 +91,26 @@ pipeline {
             // 复用上一步构建好的本地镜像，扫描 OS + Java 依赖已知漏洞（CVE）。
             // Trivy 以 sidecar 容器方式运行：agent 已挂载宿主机 docker.sock，可直接访问本地镜像，
             // 无需在 agent 镜像内预装 Trivy 二进制。
-            // 镜像与漏洞库均取自 ghcr.io：本环境 Docker Hub 大镜像拉取受限、GitHub releases CDN 被限，
-            // 但 ghcr.io 可达，故用 ghcr 镜像 + ghcr 上的 trivy-db / trivy-java-db 作为漏洞库源。
-            // 注意：漏洞库（trivy-db 约 110MiB）在本环境下载极慢/不稳定，故该阶段设为“尽力而为”：
-            // 若漏洞库不可用，仅标记该阶段 UNSTABLE 而不阻断整体流水线；后续可在可联网环境预置
-            // /root/.cache/trivy 或改用可达的漏洞库镜像后启用硬性门禁。
+            // 漏洞库（trivy-db / trivy-java-db）已预置到 Nexus Docker registry（security/ 目录），
+            // 本地拉取秒级完成，不再依赖 ghcr.io 远程下载。
+            // 高危 CVE（HIGH/CRITICAL）阻断构建（exit-code 1）。
             steps {
-                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                    sh "mkdir -p ${TRIVY_CACHE}"
-                    script {
-                        def services = ['bootstrap','auth','tag','schedule','content','gateway']
-                        for (s in services) {
-                            def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
-                            // --skip-db-update：本环境漏洞库不可达，跳过下载避免长时间挂起；
-                            // 若无本地库，Trivy 会报错并被 catchError 捕获为 UNSTABLE（不阻断构建）。
-                            // --exit-code 0：扫描命中高危项仅报告；如需门禁可改为 1 并配合质量阈。
-                            sh "docker run --rm " +
-                               "-e TRIVY_DB_REPOSITORY=ghcr.io/aquasecurity/trivy-db " +
-                               "-e TRIVY_JAVA_DB_REPOSITORY=ghcr.io/aquasecurity/trivy-java-db " +
-                               "-v /var/run/docker.sock:/var/run/docker.sock " +
-                               "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
-                               "ghcr.io/aquasecurity/trivy:0.57.1 image " +
-                               "--skip-db-update --severity HIGH,CRITICAL --exit-code 0 --format table ${tag}"
-                        }
+                sh "mkdir -p ${TRIVY_CACHE}"
+                script {
+                    def services = ['bootstrap','auth','tag','schedule','content','gateway']
+                    for (s in services) {
+                        def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
+                        sh "docker run --rm " +
+                           "-e TRIVY_DB_REPOSITORY=${NEXUS_DOCKER}/security/trivy-db " +
+                           "-e TRIVY_JAVA_DB_REPOSITORY=${NEXUS_DOCKER}/security/trivy-java-db " +
+                           "-v /var/run/docker.sock:/var/run/docker.sock " +
+                           "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
+                           "ghcr.io/aquasecurity/trivy:0.57.1 image " +
+                           "--severity HIGH,CRITICAL --exit-code 1 --format table ${tag}"
+                    }
+                }
+            }
+        }
                     }
                 }
             }
