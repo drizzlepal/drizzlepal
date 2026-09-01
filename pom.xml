@@ -506,6 +506,14 @@
                             -DAUTH_DUBBO_PORT=9111
                             -DAUTH_DUBBO_METADATA_PORT=9112
                             -DAUTH_DUBBO_QOS_PORT=9113
+                            -Ddubbo.application.name=drizzlepal-domains-auth
+                            -Ddubbo.application.qos-port=9113
+                            -Ddubbo.application.metadata-service-port=9112
+                            -Ddubbo.protocol.name=dubbo
+                            -Ddubbo.protocol.port=9111
+                            -Ddubbo.registry.address=nacos://127.0.0.1:18840
+                            -Ddubbo.registry.group=DEFAULT_GROUP-dubbo
+                            -Ddubbo.registry.parameters.namespace=
                         </argLine>
                     </configuration>
                 </plugin>
