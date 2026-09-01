@@ -111,10 +111,6 @@ pipeline {
                 }
             }
         }
-                    }
-                }
-            }
-        }
         stage('SonarQube 质量门禁') {
             steps {
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
