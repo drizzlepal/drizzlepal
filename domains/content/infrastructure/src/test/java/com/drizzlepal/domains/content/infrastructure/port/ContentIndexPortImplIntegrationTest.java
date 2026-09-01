@@ -56,9 +56,7 @@ class ContentIndexPortImplIntegrationTest {
 
     private String requiredEnv(String key) {
         String value = System.getenv(key);
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Missing env: " + key);
-        }
+        org.junit.jupiter.api.Assumptions.assumeTrue(value != null && !value.isBlank(), "Missing env: " + key);
         return value;
     }
 
