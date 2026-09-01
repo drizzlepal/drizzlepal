@@ -185,7 +185,7 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("hasRolesPageResource", resourceIds.contains(new ResourceId("api.admin.roles.page")));
         TestIo.output("hasOrganizationsTreeResource",
                 resourceIds.contains(new ResourceId("api.admin.organizations.tree")));
-        assertEquals(29, resourceIds.size());
+        assertEquals(48, resourceIds.size());
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.page")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.detail")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.create")));
@@ -215,6 +215,25 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.update")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.delete")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.organizations.tree")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.data-permission-policies.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.data-permission-policies.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.data-permission-policies.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.data-permission-policies.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.data-permission-policies.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.system-settings.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.system-settings.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tag-categories.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tag-categories.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tag-categories.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tag-categories.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tag-categories.tree")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tag-categories.update")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tags.all")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tags.create")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tags.delete")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tags.detail")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tags.page")));
+        assertTrue(resourceIds.contains(new ResourceId("api.admin.tags.update")));
     }
 
 }

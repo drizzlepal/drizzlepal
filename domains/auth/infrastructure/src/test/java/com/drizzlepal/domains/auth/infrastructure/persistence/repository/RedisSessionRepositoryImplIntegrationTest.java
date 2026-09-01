@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -24,12 +25,16 @@ import com.drizzlepal.domains.auth.application.model.Session;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.tag.api.service.TagApiService;
 import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = RedisSessionRepositoryImplIntegrationTest.TestConfig.class,
         properties = { "drizzlepal.auth.tokenStore.provider=REDIS" })
 @Testcontainers(disabledWithoutDocker = true)
 class RedisSessionRepositoryImplIntegrationTest {
+
+    @MockBean
+    private TagApiService tagApiService;
 
     @SpringBootConfiguration
     @EnableAutoConfiguration
