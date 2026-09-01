@@ -13,14 +13,19 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import static org.mockito.Mockito.mock;
 
 @SpringBootConfiguration
 @ComponentScan(basePackages = "com.drizzlepal.domains.tag.infrastructure", excludeFilters = {
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = { com.drizzlepal.domains.tag.infrastructure.controller.TestWebMvcApplication.class }),
         @Filter(type = FilterType.REGEX,
-                pattern = "com\\.drizzlepal\\.domains\\.tag\\.infrastructure\\.config\\.SpringDocLogPrintTest.*") })
+                pattern = "com\\.drizzlepal\\.domains\\.tag\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
+        @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                classes = { com.drizzlepal.domains.tag.infrastructure.authorization.AuthTagAuthorizationPort.class }) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,
@@ -37,6 +42,11 @@ public class TestTagInfrastructureApplication {
         String token = tokenCodec.issue(new AccessToken("operator-1", "session-1", "tester", LocalDateTime.now(),
                 LocalDateTime.now().plusHours(1)));
         return () -> "Bearer " + token;
+    }
+
+    @Bean
+    public TagAuthorizationPort tagAuthorizationPort() {
+        return mock(TagAuthorizationPort.class);
     }
 
 }

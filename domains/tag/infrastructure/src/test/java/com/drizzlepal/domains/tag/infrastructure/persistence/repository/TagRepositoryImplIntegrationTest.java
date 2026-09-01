@@ -17,6 +17,7 @@ import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -31,8 +32,13 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private TagMapper tagMapper;
 
+    @Autowired
+    private TagCategoryMapper tagCategoryMapper;
+
     @BeforeEach
-    void setUpCategory() {
+    void setUp() {
+        tagMapper.delete(null);
+        tagCategoryMapper.delete(null);
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-tag"), "Backend", null, 1, null));
     }
 

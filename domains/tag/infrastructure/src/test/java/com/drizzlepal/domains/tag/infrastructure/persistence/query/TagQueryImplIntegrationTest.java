@@ -28,8 +28,16 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private TagCategoryRepository tagCategoryRepository;
 
+    @Autowired
+    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper tagMapper;
+
+    @Autowired
+    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper tagCategoryMapper;
+
     @BeforeEach
     void setUpData() {
+        tagMapper.delete(null);
+        tagCategoryMapper.delete(null);
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-query"), "Backend", null, 1, null));
         tagRepository.save(new Tag(new TagId("tag-java"), "Java", new TagCategoryId("cat-query"), "#fff000", null));
         tagRepository.save(new Tag(new TagId("tag-go"), "Go", new TagCategoryId("cat-query"), "#00ff00", null));
