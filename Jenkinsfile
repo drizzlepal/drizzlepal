@@ -105,8 +105,9 @@ pipeline {
                     for (s in services) {
                         def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
                         sh "docker run --rm " +
-                           "-e TRIVY_DB_REPOSITORY=${NEXUS_DOCKER}/security/trivy-db " +
-                           "-e TRIVY_JAVA_DB_REPOSITORY=${NEXUS_DOCKER}/security/trivy-java-db " +
+                           "--add-host=host.docker.internal:host-gateway " +
+                           "-e TRIVY_DB_REPOSITORY=host.docker.internal:18082/security/trivy-db " +
+                           "-e TRIVY_JAVA_DB_REPOSITORY=host.docker.internal:18082/security/trivy-java-db " +
                            "-v /var/run/docker.sock:/var/run/docker.sock " +
                            "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
                            "ghcr.io/aquasecurity/trivy:0.57.1 image " +
