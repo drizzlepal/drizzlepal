@@ -16,6 +16,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
+import org.springframework.test.context.ActiveProfiles;
+
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
@@ -36,6 +38,7 @@ import com.drizzlepal.domains.auth.infrastructure.TestAuthInfrastructureApplicat
 import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = TestAuthInfrastructureApplication.class)
+@ActiveProfiles({"integration", "microservice"})
 @Testcontainers(disabledWithoutDocker = true)
 class AuthApplicationServiceIntegrationTest {
 
