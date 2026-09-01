@@ -46,7 +46,11 @@ pipeline {
                 withEnv(['DOCKER_HOST=unix:///var/run/docker.sock']) {
                     sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -f pom.xml test " +
                        "-Dtest='*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false " +
-                       "-Dsurefire.rerunFailingTestsCount=1 -DforkCount=1 -Dapi.version=1.44"
+                       "-Dsurefire.rerunFailingTestsCount=1 -DforkCount=1 -Dapi.version=1.44 " +
+                       "-Ddubbo.config-center.address=N/A " +
+                       "-Ddubbo.registry.address=multicast://224.5.6.7:1234 " +
+                       "-Dspring.cloud.nacos.discovery.server-addr=127.0.0.1:1 " +
+                       "-Dspring.cloud.nacos.config.server-addr=127.0.0.1:1"
                 }
             }
         }
