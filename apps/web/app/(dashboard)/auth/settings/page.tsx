@@ -1,35 +1,20 @@
-import {
-  fetchCurrentUserSetting,
-  fetchEffectiveSetting,
-  fetchSystemSetting,
-} from "@/lib/settings-api";
+import { fetchAllSettings } from "@/lib/settings-api";
+import { fetchTagCategoryTree } from "@/lib/tag-api";
 
-import { AuthSettingsClient } from "./settings-client";
+import { SettingsPageClient } from "./settings-client";
 
 export const dynamic = "force-dynamic";
 
-interface PageProps {
-  searchParams: Promise<{ key?: string }>;
-}
-
-const DEFAULT_KEY = "dashboard.layout";
-
-export default async function AuthSettingsPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const key = params.key?.trim() || DEFAULT_KEY;
-
-  const [userSetting, systemSetting, effectiveSetting] = await Promise.all([
-    fetchCurrentUserSetting(key).catch(() => null),
-    fetchSystemSetting(key).catch(() => null),
-    fetchEffectiveSetting(key).catch(() => null),
+export default async function AuthSettingsPage() {
+  const [settings, tagCategories] = await Promise.all([
+    fetchAllSettings().catch(() => []),
+    fetchTagCategoryTree().catch(() => []),
   ]);
 
   return (
-    <AuthSettingsClient
-      initialKey={key}
-      userSetting={userSetting}
-      systemSetting={systemSetting}
-      effectiveSetting={effectiveSetting}
+    <SettingsPageClient
+      initialSettings={settings}
+      tagCategories={tagCategories}
     />
   );
 }

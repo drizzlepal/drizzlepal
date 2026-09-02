@@ -33,7 +33,11 @@ export type {
 } from "./data-permission-api";
 
 export type {
-  EffectiveSettingResponse,
-  SettingResponse,
-  SettingValueRequest,
-} from "./settings-api";
+  CreateSettingPayload,
+  EffectiveSettingEntry,
+  SettingDef,
+  SettingType,
+  SettingValueEntry,
+  UpdateSettingPayload,
+  UpdateSettingTagsPayload,
+} from "../domain";

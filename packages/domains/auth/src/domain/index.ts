@@ -122,7 +122,26 @@ export const DATA_PERMISSION_SCOPE_TYPE_LABELS: Record<DataPermissionScopeType, 
 
 export type SettingScopeType = "SYSTEM" | "USER";
 
-export interface SettingResponse {
+export type SettingType = "STRING" | "NUMBER" | "BOOLEAN" | "COLOR" | "SELECT" | "JSON";
+
+export interface SettingDef {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  settingType: SettingType;
+  options?: string | null;
+  placeholder?: string | null;
+  required: boolean;
+  sort: number;
+  tagIds: string[];
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SettingValueEntry {
   key: string;
   scopeType?: SettingScopeType;
   scopeId?: string;
@@ -133,7 +152,31 @@ export interface SettingResponse {
   updatedAt?: string;
 }
 
-export interface EffectiveSettingResponse {
+export interface EffectiveSettingEntry {
   key: string;
   value?: unknown;
+}
+
+export interface CreateSettingPayload {
+  code: string;
+  name: string;
+  description?: string | null;
+  settingType: SettingType;
+  options?: string | null;
+  placeholder?: string | null;
+  required?: boolean;
+  sort?: number;
+}
+
+export interface UpdateSettingPayload {
+  name?: string;
+  description?: string | null;
+  options?: string | null;
+  placeholder?: string | null;
+  required?: boolean;
+  sort?: number;
+}
+
+export interface UpdateSettingTagsPayload {
+  tagIds: string[];
 }

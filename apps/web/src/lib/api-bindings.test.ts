@@ -68,19 +68,19 @@ describe("web api bindings", () => {
     await fetchCurrentUserSetting("dashboard.layout");
     await fetchSystemSetting("dashboard.layout");
     await fetchEffectiveSetting("dashboard.layout");
-    await updateCurrentUserSetting("dashboard.layout", { value: { density: "compact" } });
-    await updateSystemSetting("dashboard.layout", { value: { density: "comfortable" } });
+    await updateCurrentUserSetting("dashboard.layout", { density: "compact" });
+    await updateSystemSetting("dashboard.layout", { density: "comfortable" });
 
     expect(serverFetchMock).toHaveBeenNthCalledWith(1, "/api/users/me/settings/dashboard.layout");
     expect(serverFetchMock).toHaveBeenNthCalledWith(2, "/admin/system-settings/dashboard.layout");
     expect(serverFetchMock).toHaveBeenNthCalledWith(3, "/api/settings/dashboard.layout/effective");
     expect(serverFetchMock).toHaveBeenNthCalledWith(4, "/api/users/me/settings/dashboard.layout", {
       method: "PUT",
-      body: JSON.stringify({ value: { density: "compact" } }),
+      body: JSON.stringify({ density: "compact" }),
     });
     expect(serverFetchMock).toHaveBeenNthCalledWith(5, "/admin/system-settings/dashboard.layout", {
       method: "PUT",
-      body: JSON.stringify({ value: { density: "comfortable" } }),
+      body: JSON.stringify({ density: "comfortable" }),
     });
   });
 });

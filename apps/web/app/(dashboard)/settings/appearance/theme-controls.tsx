@@ -196,9 +196,9 @@ export function ThemeControls() {
     }
     try {
       if (scope === "user") {
-        await updateCurrentUserSetting(SETTING_KEY, { value: currentAppearance });
+        await updateCurrentUserSetting(SETTING_KEY, currentAppearance);
       } else {
-        await updateSystemSetting(SETTING_KEY, { value: currentAppearance });
+        await updateSystemSetting(SETTING_KEY, currentAppearance);
       }
       toast.success(scope === "user" ? "个人主题设置已保存" : "系统主题设置已保存");
     } catch (error) {
