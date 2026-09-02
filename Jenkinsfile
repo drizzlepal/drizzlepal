@@ -106,13 +106,14 @@ pipeline {
                     passwordVariable: 'TRIVY_PASS')]) {
                     script {
                         def services = ['bootstrap','auth','tag','schedule','content','gateway']
+                        sh "mkdir -p /tmp/trivy-env"
+                        writeFile file: '/tmp/trivy-env/trivy.env', text: "TRIVY_USERNAME=${TRIVY_USER}\nTRIVY_PASSWORD=${TRIVY_PASS}\n"
                         for (s in services) {
                             def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
                             sh "docker run --rm " +
                                "--add-host=host.docker.internal:host-gateway " +
                                "--user root " +
-                               "-e TRIVY_USERNAME=${TRIVY_USER} " +
-                               "-e TRIVY_PASSWORD=${TRIVY_PASS} " +
+                               "--env-file /tmp/trivy-env/trivy.env " +
                                "-e TRIVY_INSECURE=true " +
                                "-v /var/run/docker.sock:/var/run/docker.sock " +
                                "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
