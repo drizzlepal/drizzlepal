@@ -71,7 +71,12 @@ node scripts/render-test-io-report.mjs domains/auth/infrastructure doc/test-repo
   - commons/gateway (1): `GatewayRedisIntegrationTest`（仅 Redis）
   - auth (8): `UserRepositoryImplIntegrationTest`, `UserQueryImplIntegrationTest`, `RedisSessionRepositoryImplIntegrationTest`, `RedisRefreshTokenRepositoryImplIntegrationTest`, `AuthApplicationServiceIntegrationTest`, `RefreshTokenRepositoryImplIntegrationTest`, `SessionRepositoryImplIntegrationTest`, `AuthQueryRepositoryImplIntegrationTest`
   - tag (3): `TagCategoryRepositoryImplIntegrationTest`, `TagRepositoryImplIntegrationTest`, `TagQueryImplIntegrationTest`
+  - schedule (3): `ScheduleRepositoryImplIntegrationTest`, `ScheduleQueryImplIntegrationTest`, `ScheduleTagQueryPortImplIntegrationTest`
+  - content (10): `ContentRepositoryImplIntegrationTest`, `ContentRevisionRepositoryImplIntegrationTest`, `ContentAttachmentRepositoryImplIntegrationTest`, `ContentShareRepositoryImplIntegrationTest`, `ContentQueryImplIntegrationTest`, `ObjectStoragePortImplIntegrationTest`（需 MinIO env），`ContentIndexPortImplIntegrationTest`（需 ES env）
 - **集成测试 @ComponentScan 陷阱**：`TestAuthInfrastructureApplication` 与两个 Redis 集成测试的 `@ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure")` 会扫描 **test classpath** 上同包树里的所有 `@Configuration`/`@SpringBootConfiguration` 测试配置，其 `@EnableAutoConfiguration(exclude=...)` 会合并进集成上下文。`SpringDocLogPrintTest.MinimalWebApp` 曾因此把 `MybatisPlusAutoConfiguration`/`DataSourceAutoConfiguration`/Liquibase/Redis 排除，导致 `userMapper` 报 `Property 'sqlSessionFactory' or 'sqlSessionTemplate' are required`（上下文启动失败）。新增这类测试内嵌配置时必须同步加到三个扫描点的 `excludeFilters`（REGEX `...config\\.SpringDocLogPrintTest.*`）；`@TestConfiguration` 不会自动生效（手动 `@ComponentScan` 不注册 `TestTypeExcludeFilter`）。
+- **Testcontainers 容器生命周期（MUST）**：`@Container` + `@Testcontainers` 使用 `Lifecycle.PER_CLASS`（JUnit 5 默认），每个测试类启动/停止独立容器。**问题**：动态端口在容器重启后变化，而 Spring `ApplicationContext` 缓存复用上下文导致连接池持有旧端口 → 连接失败。**修复**：所有域的 `AbstractIntegrationTest` 改用 `static {}` 块初始化容器（JVM 级单例），移除 `@Container`/`@Testcontainers`/`@DirtiesContext`，确保所有测试类共享同一容器实例。
+- **跨域 Dubbo 依赖隔离**：各域 `TestXxxInfrastructureApplication` 的 `@ComponentScan` 会扫描到其他域暴露的 `@Component` 端口实现（如 auth 的 `AuthTagQueryPortImpl`、tag 的 `AuthTagAuthorizationPort`、schedule 的 `ScheduleTagQueryPortImpl`），这些端口依赖跨域 Dubbo 调用。修复：在 `@ComponentScan.excludeFilters` 排除这些类，并在测试配置中提供 mock Bean。
+- **MinIO/ES 集成测试**：`ObjectStoragePortImplIntegrationTest` 和 `ContentIndexPortImplIntegrationTest` 依赖外部服务（MinIO `MINIO_ENDPOINT`、ES `ELASTICSEARCH_HOST`），缺少环境变量时用 `Assumptions.assumeTrue()` 跳过（SKIPPED 而非 ERROR）。
 - Unit tests (no containers) can run together:
   - auth/application (16): `UserAdminServiceImplTest,RoleAdminServiceImplTest,PermissionAdminServiceImplTest,OrganizationAdminServiceImplTest,AuthTokenPolicyTest,RefreshTokenIdTest,RefreshTokenTest,SessionIdTest,SessionTest,AuthApplicationServiceImplTest`
   - auth/domain (51): `DomainExceptionTest,OrganizationTest,UserTest,UserStatusTest,PasswordTest,RoleIdTest,UserIdTest,AuthDomainServiceTest`
@@ -132,3 +137,18 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 - All artifacts resolve through local Nexus (`localhost:18081`). If deps fail, check Nexus is up.
 - Javadoc in Chinese; utility classes are static-only (no instantiation).
 - Uses `${revision}` + `flatten-maven-plugin` — never hardcode versions in module POMs.
+
+## Dependency versions
+
+- Spring Boot: **3.5.16**（Tomcat 10.1.55，修复 CVE-2026-41293）
+- Spring Cloud: **2025.0.3**（Gateway 4.3.1，修复 CVE-2025-41243）
+- Base image: `bellsoft/liberica-openjdk-debian:17.0.16-cds`，Dockerfile 中 `apt-get upgrade` 修复 OS 级 CVE
+- BouncyCastle: `bcprov-jdk18on:1.81.1`（修复 CVE-2025-14813，传递依赖）
+
+## SCA (Trivy) 配置
+
+Jenkinsfile SCA 阶段扫描规则：
+- 仅阻断 **CRITICAL** 级别漏洞（`--severity CRITICAL --exit-code 1`）
+- `--ignore-unfixed` 跳过无修复版本的 CVE（如 perl `fix_deferred`、zlib `will_not_fix`）
+- Trivy 容器需要：`--add-host=host.docker.internal:host-gateway`（容器访问宿主 Nexus）、`--env-file` 传递认证（避免密码特殊字符 shell 转义问题）、`--insecure`（HTTP Nexus）
+- 漏洞库通过 Nexus Docker registry 缓存（`host.docker.internal:18082/security/trivy-db`），认证通过 Jenkins `nexus-docker` 凭据

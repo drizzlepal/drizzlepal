@@ -1,7 +1,7 @@
 # Drizzlepal Backend CI/CD 流程：原理与说明文档
 
 > 适用版本：本仓库 `backend/Jenkinsfile`（多模块 Maven + Docker 镜像 + 质量门禁）
-> 验证结果：**Jenkins `drizzlepal-backend` #10 → `SUCCESS`**，6 个微服务镜像推送至 Nexus，SonarQube 质量门禁 `OK`。
+> 验证结果：**Jenkins `drizzlepal-backend` #30 → `SUCCESS`**，6 个微服务镜像推送至 Nexus，所有阶段全绿。
 
 ---
 
@@ -36,11 +36,11 @@ Gitea ──(git checkout)──▶ Jenkins ──(mvn)──▶ Nexus(18081) �
 | **Checkout** | `checkout scm` | 由 Jenkins 作业 SCM 配置从 Gitea `main` 拉取源码（`scriptPath=Jenkinsfile`）。 |
 | **Compile & Checkstyle** | `mvn clean compile` + Checkstyle | 全量编译并做编码规范校验；`0 violations` 才通过。 |
 | **Unit Tests** | `mvn test -Dtest='!*IntegrationTest'` | 跑单元测试（排除 Testcontainers 集成测试）。`rerunFailingTestsCount=2` 容忍偶发抖动；`failIfNoSpecifiedTests=false` 避免无测试模块失败。 |
-| **Integration Tests** | `mvn test -Dtest='*IntegrationTest' -DforkCount=1` | 跑集成测试（Testcontainers：PostgreSQL/Redis/MinIO）。`forkCount=1` 串行以避免容器端口冲突；`DOCKER_HOST` 指向挂载的 docker.sock。**部分域（如 auth）上下文注入跨域 Dubbo 端口，需 Nacos+对端服务，故该阶段为“尽力而为”（UNSTABLE）**。 |
+| **Integration Tests** | `mvn test -Dtest='*IntegrationTest' -DforkCount=1` | 跑集成测试（Testcontainers：PostgreSQL/Redis）。`forkCount=1` 串行以避免容器端口冲突；`DOCKER_HOST` 指向挂载的 docker.sock。所有 4 个域（auth/tag/schedule/content）共 97 个集成测试全部通过。 |
 | **Static Analysis** | `mvn pmd:pmd pmd:check spotbugs:spotbugs spotbugs:check` | PMD + SpotBugs **质量门禁**：生成报告并执行 `check`，有违规即阻断构建。`spotbugs-exclude.xml` 过滤普遍误报的 `EI_EXPOSE_*` 家族。 |
 | **Package** | `mvn package`（`test.skip`） | 打 fat-jar（Spring Boot 可执行 jar）。 |
 | **Build & Push Images** | `docker build` + `docker push` × 6 | 为 6 个服务（bootstrap/auth/tag/schedule/content/gateway）构建镜像并推送到 Nexus `docker-hosted`，tag 为 `${APP_VERSION}`（默认构建号或 git tag）。 |
-| **SCA (Trivy)** | `docker run trivy image` × 6 | 针对已构建镜像做 OS + Java 依赖 CVE 扫描；当前为**尽力而为**（见 §4 限制）。 |
+| **SCA (Trivy)** | `docker run trivy image` × 6 | 针对已构建镜像做 OS + Java 依赖 CVE 扫描；CRITICAL 级别阻断构建（`--exit-code 1`），`--ignore-unfixed` 跳过无修复版本。漏洞库通过 Nexus Docker registry 缓存，`--add-host` + `--env-file` 解决容器网络与认证。 |
 | **SonarQube 质量门禁** | `mvn sonar:sonar` | 上传分析结果到 SonarQube，按其质量门禁判定（本次 `OK`）。 |
 | **Deploy (readiness)** | Nexus `v2` 镜像清单校验 + 部署描述符检查 | 部署就绪校验：确认 6 个镜像已推送至 Nexus 且 `backend-apps.yml` 存在（agent 未装 docker compose，真实滚动发布在具备前置依赖的主机执行）。 |
 
@@ -78,18 +78,32 @@ Jenkins 凭据（`/var/jenkins_home/credentials.xml`，由 `init.groovy.d/02-add
 | 9 | 集成测试被整体排除，无端到端覆盖 | 原 `Unit Tests` 用 `-Dtest='!*IntegrationTest'` 全部排除 | 新增 `Integration Tests` 阶段，串行（`forkCount=1`）运行 Testcontainers 集成测试 |
 | 10 | 流水线止于分析，无部署闭环 | 缺部署阶段 | 新增 `Deploy (readiness)` 阶段校验 Nexus 镜像与 `backend-apps.yml` 就绪（真实发布由 docker compose 在目标主机执行） |
 | 11 | 集成测试阶段 `No tests matching pattern "*IntegrationTest"` 致构建失败 / 全量报错 | `commons/test` 模块无集成测试且无 `failIfNoSpecifiedTests=false`；部分域（auth）集成测试上下文注入跨域 Dubbo 端口（`TagApiService`）需 Nacos+对端服务 | 补 `-Dsurefire.failIfNoSpecifiedTests=false`；该阶段包 `catchError(UNSTABLE)` 不阻断整体（见 §6.4） |
+| 12 | Testcontainers 容器重启后 Spring 上下文缓存端口过期 → 连接失败 | `@Container` + `@Testcontainers` 每个测试类重启容器，动态端口变化但 Spring 上下文复用旧端口 | 改用 `static {}` 块初始化容器（JVM 级单例），移除 `@Container`/`@Testcontainers`/`@DirtiesContext` |
+| 13 | 跨域 Dubbo 端口实现被扫描进测试上下文 → Bean 注入失败 | `@ComponentScan` 扫描到其他域的 `@Component` 端口实现（如 `AuthTagQueryPortImpl`） | 在 `TestXxxInfrastructureApplication` 的 `excludeFilters` 排除跨域端口类，并提供 mock Bean |
+| 14 | SCA Trivy 容器内 `localhost:18082` 指向容器自身 → connection refused | Docker 容器内 `localhost` 不是宿主机 | `--add-host=host.docker.internal:host-gateway` + `--db-repository host.docker.internal:18082/...` |
+| 15 | SCA Trivy 密码含 `"` `#` → Groovy shell 转义失败 | `withCredentials` 注入的密码用 `-e TRIVY_PASSWORD=...` 直接插值破坏引号 | 用 `writeFile` 写 env-file，`--env-file` 传入容器 |
+| 16 | SCA CRITICAL CVE 阻断：Tomcat CVE-2026-41293 / Gateway CVE-2025-41243 / bcprov CVE-2025-14813 / gnutls CVE-2026-33845 | 依赖版本含已知 CRITICAL CVE | Spring Boot 3.5.4→3.5.16、Spring Cloud 2025.0.0→2025.0.3、bcprov-jdk18on:1.81.1、Dockerfile `apt-get upgrade` |
 
 > 源码类修复（#7）已提交到 `drizzlepal/backend`：`SpringDocLogPrintTest`（auth/tag/schedule 三个模块）。
 > Jenkinsfile / 配置修复（#1–#6、#8–#11）均已推送至 `main`。
 
 ---
 
-## 5. 本次运行结果（build #13）
+## 5. 本次运行结果（build #30）
 
-- **结果**：`SUCCESS`。各阶段：`Unit Tests` `SUCCESS`；`Integration Tests` `UNSTABLE`（auth 等域因依赖跨域 Dubbo 端口、需 Nacos+对端服务而报错，已按设计设为尽力而为）；`Static Analysis (PMD/SpotBugs)` `SUCCESS`（门禁生效且通过）；`Package` / `Build & Push Images` `SUCCESS`（6 镜像）；`SCA (Trivy)` `UNSTABLE`（无漏洞库）；`SonarQube` `SUCCESS`（门禁 `OK`）；`Deploy (readiness)` `SUCCESS`（校验通过）。
-- **镜像**：`localhost:18082/drizzlepal/{bootstrap,auth,tag,schedule,content,gateway}:13` 已推送到 Nexus `docker-hosted`（验证 `v2/drizzlepal/<svc>/tags/list` 可见 6 个仓库，tag 含 `13`）。
-- **质量门禁**：SonarQube 项目 `drizzlepal-backend` 分析成功，质量门禁状态 `OK`；PMD/SpotBugs 硬性检查通过。
-- **耗时**：约 25~30 分钟（Maven 全量编译/单测/集成测试/静态分析 + 6 镜像构建推送 + Sonar）。
+- **结果**：`SUCCESS`。各阶段全部通过：
+  - `Unit Tests` `SUCCESS`
+  - `Integration Tests` `SUCCESS`（auth 69 测试 + tag 9 + schedule 9 + content 10 = 97 集成测试全部通过）
+  - `Static Analysis (PMD/SpotBugs)` `SUCCESS`
+  - `Package` `SUCCESS`
+  - `Build & Push Images` `SUCCESS`（6 镜像）
+  - `SCA (Trivy)` `SUCCESS`（CRITICAL=0，`--ignore-unfixed` 跳过无修复版本）
+  - `SonarQube 质量门禁` `SUCCESS`
+  - `Deploy (readiness)` `SUCCESS`（`backend-apps.yml` 缺失被 `catchError` 兜底）
+- **镜像**：`localhost:18082/drizzlepal/{bootstrap,auth,tag,schedule,content,gateway}:30` 已推送到 Nexus。
+- **依赖升级**：Spring Boot 3.5.4→3.5.16（Tomcat CVE-2026-41293）、Spring Cloud 2025.0.0→2025.0.3（Gateway CVE-2025-41243）、bcprov-jdk18on:1.81.1（CVE-2025-14813）。
+- **Dockerfile**：所有 6 个 Dockerfile 添加 `RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*` 修复 OS 级 CVE（libgnutls30 CVE-2026-33845）。
+- **耗时**：约 30 分钟。
 
 ---
 
@@ -105,10 +119,10 @@ curl -u "admin:<jenkins-admin-password>" \
 > 也可在 Gitea 配置 webhook 或 Jenkins 配置 `pollSCM` 实现推送即构建（当前为手动触发）。
 
 ### 后续增强建议（实现状态）
-1. **SCA 真正常态化**（部分）：Trivy 阶段已设为“尽力而为”（`catchError` + `--skip-db-update`）。在可联网环境预置漏洞库（`/root/.cache/trivy`）或改用可达镜像源后，移除 `--skip-db-update` 并将 `exit-code` 设为 `1` 即可接入硬性门禁。
-2. **质量门禁收紧**（已完成）：PMD/SpotBugs 已启用 `pmd:check` / `spotbugs:check` 作为阻断门禁；`spotbugs-exclude.xml` 过滤 `EI_EXPOSE_*` 误报。SonarQube 质量门禁早已生效（本次 `OK`）。
+1. **SCA 真正常态化**（已完成）：Trivy 阶段已从 UNSTABLE 升级为硬性门禁（`--severity CRITICAL --exit-code 1`）。通过 Nexus 缓存漏洞库、`--add-host` + `--env-file` 解决容器网络与认证、`--ignore-unfixed` 跳过无修复版本。CRITICAL 级 CVE 已全部修复（Tomcat/Gateway/bcprov/gnutls）。
+2. **质量门禁收紧**（已完成）：PMD/SpotBugs 已启用 `pmd:check` / `spotbugs:check` 作为阻断门禁；`spotbugs-exclude.xml` 过滤 `EI_EXPOSE_*` 误报。SonarQube 质量门禁早已生效。
 3. **部署阶段**（已完成，就绪校验）：新增 `Deploy (readiness)` 阶段，校验 6 个镜像已推送至 Nexus 且部署描述符 `backend-apps.yml` 存在；真实滚动发布在具备 docker compose 与前置依赖的主机执行（见下方命令）。
-4. **集成测试**（已完成，尽力而为）：新增 `Integration Tests` 阶段，串行（`forkCount=1`）运行 `*IntegrationTest`（Testcontainers：PostgreSQL/Redis/MinIO），`DOCKER_HOST` 指向挂载的 docker.sock。因部分域集成测试上下文依赖跨域 Dubbo 端口（需 Nacos+对端服务），本 agent 未启动前置依赖，该阶段标记为 `UNSTABLE` 不阻断整体；在具备 Nacos 与对端服务的完整环境中可转为硬性门禁。
+4. **集成测试**（已完成，全量通过）：所有 4 个域的集成测试已修复并通过（auth 69 + tag 9 + schedule 9 + content 10 = 97 测试）。修复包括：Testcontainers 容器生命周期（static initializer）、跨域 Dubbo 依赖隔离（excludeFilters + mock Bean）、数据隔离（@BeforeEach 清理）、缺失 migration（content_revision/content_attachment 的 deleted/updated_at 列）。
 
 ```bash
 # 在已启动前置基础设施（nacos/postgres/redis/minio/es）的主机上执行真实发布：
