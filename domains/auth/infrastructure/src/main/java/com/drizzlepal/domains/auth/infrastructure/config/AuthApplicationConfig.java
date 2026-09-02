@@ -16,12 +16,13 @@ import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
-import com.drizzlepal.domains.auth.application.service.SettingService;
-import com.drizzlepal.domains.auth.application.service.SettingServiceImpl;
+import com.drizzlepal.domains.auth.application.service.SettingValueService;
+import com.drizzlepal.domains.auth.application.service.SettingValueServiceImpl;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingEntryRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -60,9 +61,9 @@ public class AuthApplicationConfig extends AbstractInfrastructureConfig {
     }
 
     @Bean
-    public SettingService settingService(SettingEntryRepository settingEntryRepository, DomainLogger domainLogger,
-            ObjectMapper objectMapper) {
-        return new SettingServiceImpl(settingEntryRepository, domainLogger, objectMapper);
+    public SettingValueService settingValueService(SettingRepository settingRepository,
+            SettingValueRepository settingValueRepository, DomainLogger domainLogger, ObjectMapper objectMapper) {
+        return new SettingValueServiceImpl(settingRepository, settingValueRepository, domainLogger, objectMapper);
     }
 
 }

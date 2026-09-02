@@ -3,10 +3,11 @@ package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("setting_entries")
-public class SettingEntryDO extends BaseAuditDO {
+/** 设置值数据对象。 */
+@TableName("setting_value")
+public class SettingValueDO extends BaseAuditDO {
 
-    private String settingKey;
+    private String settingId;
 
     private String scopeType;
 
@@ -14,12 +15,12 @@ public class SettingEntryDO extends BaseAuditDO {
 
     private String value;
 
-    public String getSettingKey() {
-        return settingKey;
+    public String getSettingId() {
+        return settingId;
     }
 
-    public void setSettingKey(String settingKey) {
-        this.settingKey = settingKey;
+    public void setSettingId(String settingId) {
+        this.settingId = settingId;
     }
 
     public String getScopeType() {

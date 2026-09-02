@@ -19,15 +19,16 @@ import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
 import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
 import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
 import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
-import com.drizzlepal.domains.auth.application.admin.SystemSettingAdminService;
+import com.drizzlepal.domains.auth.application.admin.SettingAdminService;
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.service.SettingService;
+import com.drizzlepal.domains.auth.application.service.SettingValueService;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingEntryRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -83,13 +84,13 @@ public class TestWebMvcApplication {
     }
 
     @Bean
-    public SystemSettingAdminService systemSettingAdminService() {
-        return org.mockito.Mockito.mock(SystemSettingAdminService.class);
+    public SettingAdminService settingAdminService() {
+        return org.mockito.Mockito.mock(SettingAdminService.class);
     }
 
     @Bean
-    public SettingService settingService() {
-        return org.mockito.Mockito.mock(SettingService.class);
+    public SettingValueService settingValueService() {
+        return org.mockito.Mockito.mock(SettingValueService.class);
     }
 
     @Bean
@@ -133,8 +134,13 @@ public class TestWebMvcApplication {
     }
 
     @Bean
-    public SettingEntryRepository settingEntryRepository() {
-        return org.mockito.Mockito.mock(SettingEntryRepository.class);
+    public SettingRepository settingRepository() {
+        return org.mockito.Mockito.mock(SettingRepository.class);
+    }
+
+    @Bean
+    public SettingValueRepository settingValueRepository() {
+        return org.mockito.Mockito.mock(SettingValueRepository.class);
     }
 
     @Bean

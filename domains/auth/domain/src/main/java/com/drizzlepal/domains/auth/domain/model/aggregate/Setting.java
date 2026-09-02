@@ -1,0 +1,123 @@
+package com.drizzlepal.domains.auth.domain.model.aggregate;
+
+import java.util.List;
+
+import com.drizzlepal.domains.auth.domain.model.enums.SettingType;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SettingCode;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SettingId;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+
+/** 设置项聚合根。 */
+public class Setting extends AbstractAuditableAggregate {
+
+    private final SettingId id;
+
+    private final SettingCode code;
+
+    private String name;
+
+    private String description;
+
+    private final SettingType settingType;
+
+    /** SELECT 类型的选项列表，JSON 字符串格式 */
+    private String options;
+
+    private String placeholder;
+
+    private boolean required;
+
+    private int sort;
+
+    /** 关联的标签 ID 列表（内存态，不持久化到 setting 表） */
+    private List<String> tagIds;
+
+    public Setting(SettingId id, SettingCode code, String name, String description, SettingType settingType,
+            String options, String placeholder, boolean required, int sort) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("设置项名称不能为空");
+        }
+        if (settingType == null) {
+            throw new IllegalArgumentException("设置项类型不能为空");
+        }
+        this.id = id;
+        this.code = code;
+        this.name = name;
+        this.description = description;
+        this.settingType = settingType;
+        this.options = options;
+        this.placeholder = placeholder;
+        this.required = required;
+        this.sort = sort;
+        this.tagIds = List.of();
+    }
+
+    public SettingId getId() {
+        return id;
+    }
+
+    public SettingCode getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public SettingType getSettingType() {
+        return settingType;
+    }
+
+    public String getOptions() {
+        return options;
+    }
+
+    public void setOptions(String options) {
+        this.options = options;
+    }
+
+    public String getPlaceholder() {
+        return placeholder;
+    }
+
+    public void setPlaceholder(String placeholder) {
+        this.placeholder = placeholder;
+    }
+
+    public boolean isRequired() {
+        return required;
+    }
+
+    public void setRequired(boolean required) {
+        this.required = required;
+    }
+
+    public int getSort() {
+        return sort;
+    }
+
+    public void setSort(int sort) {
+        this.sort = sort;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = tagIds != null ? List.copyOf(tagIds) : List.of();
+    }
+
+}

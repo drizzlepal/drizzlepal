@@ -26,5 +26,8 @@
     <include file="db/changelog/auth/changes/0020-auth-organization-tag.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0021-auth-session-refresh-token-deleted.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0022-auth-refresh-token-updated-at.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0023-auth-setting-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0024-auth-setting-permission-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0025-auth-setting-data-migration.xml" relativeToChangelogFile="false"/>
 
-  </databaseChangeLog>
+</databaseChangeLog>

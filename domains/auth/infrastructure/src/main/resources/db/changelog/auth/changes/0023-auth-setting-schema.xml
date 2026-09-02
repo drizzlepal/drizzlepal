@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- setting 表（设置项定义） -->
+    <changeSet id="0023-auth-setting-table" author="codex">
+        <createTable tableName="setting">
+            <column name="id" type="varchar(64)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="varchar(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="varchar(512)"/>
+            <column name="setting_type" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="options" type="jsonb"/>
+            <column name="placeholder" type="varchar(256)"/>
+            <column name="required" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(128)"/>
+            <column name="updated_by" type="varchar(128)"/>
+            <column name="deleted_by" type="varchar(128)"/>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+
+        <sql dbms="postgresql">
+            CREATE UNIQUE INDEX IF NOT EXISTS uk_setting_code_active
+                ON setting (code) WHERE deleted = false;
+        </sql>
+
+        <rollback>
+            <sql dbms="postgresql">DROP INDEX IF EXISTS uk_setting_code_active;</sql>
+            <dropTable tableName="setting"/>
+        </rollback>
+    </changeSet>
+
+    <!-- setting_value 表（设置值） -->
+    <changeSet id="0023-auth-setting-value-table" author="codex">
+        <createTable tableName="setting_value">
+            <column name="id" type="varchar(64)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="setting_id" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="scope_type" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="scope_id" type="varchar(128)"/>
+            <column name="value" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(128)"/>
+            <column name="updated_by" type="varchar(128)"/>
+            <column name="deleted_by" type="varchar(128)"/>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+
+        <sql dbms="postgresql">
+            CREATE UNIQUE INDEX IF NOT EXISTS uk_setting_value_scope_active
+                ON setting_value (setting_id, scope_type, COALESCE(scope_id, ''))
+                WHERE deleted = false;
+        </sql>
+
+        <createIndex tableName="setting_value" indexName="idx_setting_value_setting_id">
+            <column name="setting_id"/>
+        </createIndex>
+
+        <rollback>
+            <sql dbms="postgresql">DROP INDEX IF EXISTS uk_setting_value_scope_active;</sql>
+            <dropIndex indexName="idx_setting_value_setting_id" tableName="setting_value"/>
+            <dropTable tableName="setting_value"/>
+        </rollback>
+    </changeSet>
+
+    <!-- setting_tag 关联表 -->
+    <changeSet id="0023-auth-setting-tag-table" author="codex">
+        <createTable tableName="setting_tag">
+            <column name="setting_id" type="varchar(64)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="tag_id" type="varchar(64)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="setting_tag" indexName="idx_setting_tag_tag_id">
+            <column name="tag_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex indexName="idx_setting_tag_tag_id" tableName="setting_tag"/>
+            <dropTable tableName="setting_tag"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

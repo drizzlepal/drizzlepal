@@ -38,7 +38,7 @@ import com.drizzlepal.domains.auth.infrastructure.TestAuthInfrastructureApplicat
 import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = TestAuthInfrastructureApplication.class)
-@ActiveProfiles({"integration", "microservice"})
+@ActiveProfiles({ "integration", "microservice" })
 @Testcontainers(disabledWithoutDocker = true)
 class AuthApplicationServiceIntegrationTest {
 

@@ -15,8 +15,8 @@ import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
 import com.drizzlepal.domains.auth.application.admin.ResourceAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
 import com.drizzlepal.domains.auth.application.admin.RoleAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.admin.SystemSettingAdminService;
-import com.drizzlepal.domains.auth.application.admin.SystemSettingAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.admin.SettingAdminService;
+import com.drizzlepal.domains.auth.application.admin.SettingAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.admin.UserAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
@@ -34,7 +34,7 @@ import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingEntryRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
@@ -89,9 +89,9 @@ public class AdminApplicationConfig extends AbstractInfrastructureConfig {
     }
 
     @Bean
-    public SystemSettingAdminService systemSettingAdminService(SettingEntryRepository settingEntryRepository,
+    public SettingAdminService settingAdminService(SettingRepository settingRepository,
             AuthorizationService authorizationService, DomainLogger domainLogger) {
-        return new SystemSettingAdminServiceImpl(settingEntryRepository, authorizationService, domainLogger);
+        return new SettingAdminServiceImpl(settingRepository, authorizationService, domainLogger);
     }
 
 }

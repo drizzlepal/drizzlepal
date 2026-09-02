@@ -3,19 +3,25 @@ package com.drizzlepal.domains.auth.domain.model.aggregate;
 import com.drizzlepal.domains.auth.domain.model.enums.SettingScopeType;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
-public class SettingEntry extends AbstractAuditableAggregate {
+/** 设置值实体。 */
+public class SettingValue extends AbstractAuditableAggregate {
 
-    private final String settingKey;
+    private final String id;
+
+    private final String settingId;
 
     private final SettingScopeType scopeType;
 
     private final String scopeId;
 
-    private final String valueJson;
+    private String value;
 
-    public SettingEntry(String settingKey, SettingScopeType scopeType, String scopeId, String valueJson) {
-        if (settingKey == null || settingKey.isBlank()) {
-            throw new IllegalArgumentException("设置键不能为空");
+    public SettingValue(String id, String settingId, SettingScopeType scopeType, String scopeId, String value) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("设置值 ID 不能为空");
+        }
+        if (settingId == null || settingId.isBlank()) {
+            throw new IllegalArgumentException("设置项 ID 不能为空");
         }
         if (scopeType == null) {
             throw new IllegalArgumentException("设置范围不能为空");
@@ -23,14 +29,19 @@ public class SettingEntry extends AbstractAuditableAggregate {
         if (scopeType == SettingScopeType.USER && (scopeId == null || scopeId.isBlank())) {
             throw new IllegalArgumentException("用户级设置必须指定用户ID");
         }
-        this.settingKey = settingKey;
+        this.id = id;
+        this.settingId = settingId;
         this.scopeType = scopeType;
         this.scopeId = normalize(scopeId);
-        this.valueJson = normalize(valueJson);
+        this.value = normalize(value);
     }
 
-    public String getSettingKey() {
-        return settingKey;
+    public String getId() {
+        return id;
+    }
+
+    public String getSettingId() {
+        return settingId;
     }
 
     public SettingScopeType getScopeType() {
@@ -41,8 +52,12 @@ public class SettingEntry extends AbstractAuditableAggregate {
         return scopeId;
     }
 
-    public String getValueJson() {
-        return valueJson;
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String value) {
+        this.value = normalize(value);
     }
 
     private static String normalize(String value) {
