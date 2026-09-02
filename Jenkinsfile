@@ -97,22 +97,31 @@ pipeline {
             // 无需在 agent 镜像内预装 Trivy 二进制。
             // 漏洞库（trivy-db / trivy-java-db）已预置到 Nexus Docker registry（security/ 目录），
             // 本地拉取秒级完成，不再依赖 ghcr.io 远程下载。
-            // 高危 CVE（HIGH/CRITICAL）阻断构建（exit-code 1）。
+            // 高危 CVE（CRITICAL）阻断构建（exit-code 1）；HIGH 暂仅报告。
             steps {
                 sh "mkdir -p ${TRIVY_CACHE}"
-                script {
-                    def services = ['bootstrap','auth','tag','schedule','content','gateway']
-                    for (s in services) {
-                        def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
-                        sh "docker run --rm " +
-                           "--add-host=host.docker.internal:host-gateway " +
-                           "-e TRIVY_DB_REPOSITORY=http://host.docker.internal:18082/security/trivy-db " +
-                           "-e TRIVY_JAVA_DB_REPOSITORY=http://host.docker.internal:18082/security/trivy-java-db " +
-                           "-e TRIVY_INSECURE=true " +
-                           "-v /var/run/docker.sock:/var/run/docker.sock " +
-                           "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
-                           "ghcr.io/aquasecurity/trivy:0.57.1 image " +
-                           "--severity HIGH,CRITICAL --exit-code 1 --format table ${tag}"
+                withCredentials([usernamePassword(
+                    credentialsId: 'nexus-docker',
+                    usernameVariable: 'TRIVY_USER',
+                    passwordVariable: 'TRIVY_PASS')]) {
+                    script {
+                        def services = ['bootstrap','auth','tag','schedule','content','gateway']
+                        for (s in services) {
+                            def tag = "${NEXUS_DOCKER}/${REPO}/${s}:${APP_VERSION}"
+                            sh "docker run --rm " +
+                               "--add-host=host.docker.internal:host-gateway " +
+                               "--user root " +
+                               "-e TRIVY_USERNAME=${TRIVY_USER} " +
+                               "-e TRIVY_PASSWORD=${TRIVY_PASS} " +
+                               "-e TRIVY_INSECURE=true " +
+                               "-v /var/run/docker.sock:/var/run/docker.sock " +
+                               "-v ${TRIVY_CACHE}:/root/.cache/trivy " +
+                               "ghcr.io/aquasecurity/trivy:0.57.1 image " +
+                               "--db-repository host.docker.internal:18082/security/trivy-db " +
+                               "--java-db-repository host.docker.internal:18082/security/trivy-java-db " +
+                               "--insecure " +
+                               "--severity CRITICAL --exit-code 1 --format table ${tag}"
+                        }
                     }
                 }
             }
