@@ -1,0 +1,64 @@
+name: dev-kafka-cluster
+services:
+  kafka-node1:
+    image: apache/kafka:3.8.0
+    container_name: dev-kafka-node1
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=controller,broker
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@${DEV_HOST_IP}:${KAFKA_NODE1_CONTROLLER_PORT},2@${DEV_HOST_IP}:${KAFKA_NODE2_CONTROLLER_PORT},3@${DEV_HOST_IP}:${KAFKA_NODE3_CONTROLLER_PORT}
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENERS=PLAINTEXT://:${KAFKA_NODE1_PORT},CONTROLLER://:${KAFKA_NODE1_CONTROLLER_PORT}
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://${DEV_HOST_IP}:${KAFKA_NODE1_PORT}
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3
+      - KAFKA_LOG_RETENTION_HOURS=168
+      - KAFKA_LOG_DIRS=/opt/kafka/logs
+      - KAFKA_HEAP_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - ./data/kafka/node1:/opt/kafka/logs
+    restart: "no"
+
+  kafka-node2:
+    image: apache/kafka:3.8.0
+    container_name: dev-kafka-node2
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      - KAFKA_NODE_ID=2
+      - KAFKA_PROCESS_ROLES=controller,broker
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@${DEV_HOST_IP}:${KAFKA_NODE1_CONTROLLER_PORT},2@${DEV_HOST_IP}:${KAFKA_NODE2_CONTROLLER_PORT},3@${DEV_HOST_IP}:${KAFKA_NODE3_CONTROLLER_PORT}
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENERS=PLAINTEXT://:${KAFKA_NODE2_PORT},CONTROLLER://:${KAFKA_NODE2_CONTROLLER_PORT}
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://${DEV_HOST_IP}:${KAFKA_NODE2_PORT}
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3
+      - KAFKA_LOG_RETENTION_HOURS=168
+      - KAFKA_LOG_DIRS=/opt/kafka/logs
+      - KAFKA_HEAP_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - ./data/kafka/node2:/opt/kafka/logs
+    restart: "no"
+
+  kafka-node3:
+    image: apache/kafka:3.8.0
+    container_name: dev-kafka-node3
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      - KAFKA_NODE_ID=3
+      - KAFKA_PROCESS_ROLES=controller,broker
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@${DEV_HOST_IP}:${KAFKA_NODE1_CONTROLLER_PORT},2@${DEV_HOST_IP}:${KAFKA_NODE2_CONTROLLER_PORT},3@${DEV_HOST_IP}:${KAFKA_NODE3_CONTROLLER_PORT}
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENERS=PLAINTEXT://:${KAFKA_NODE3_PORT},CONTROLLER://:${KAFKA_NODE3_CONTROLLER_PORT}
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://${DEV_HOST_IP}:${KAFKA_NODE3_PORT}
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3
+      - KAFKA_LOG_RETENTION_HOURS=168
+      - KAFKA_LOG_DIRS=/opt/kafka/logs
+      - KAFKA_HEAP_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - ./data/kafka/node3:/opt/kafka/logs
+    restart: "no"

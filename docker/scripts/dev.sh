@@ -118,6 +118,8 @@ interactive() {
       fi
       if [ "$act" = logs ]; then
         run logs "$svc" -f --tail 100
+      elif [ "$act" = up ]; then
+        run up "$svc" -d
       else
         run "$act" "$svc"
       fi
@@ -130,7 +132,7 @@ case "${1:-interactive}" in
   up)
     SVC="$(resolve_service "$@")"
     render_templates
-    run up "$SVC"
+    run up "$SVC" -d
     ;;
   down)
     SVC="$(resolve_service "$@")"

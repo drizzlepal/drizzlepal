@@ -4,10 +4,12 @@ services:
     image: redislabs/redisinsight:2.54
     container_name: dev-redis-insight
     env_file: [./.env]
-    # 镜像固定监听 5540 且不支持通过环境变量修改端口, 故不用主机网络,
-    # 通过端口映射把 .env 中声明的 REDIS_INSIGHT_PORT 暴露到宿主机
-    ports:
-      - "${REDIS_INSIGHT_PORT}:5540"
+    network_mode: host
+    command:
+      - node
+      - redisinsight/api/dist/src/main
+    environment:
+      - RI_APP_PORT=${REDIS_INSIGHT_PORT}
     volumes:
       - ./data/redis-insight:/data
     restart: "no"

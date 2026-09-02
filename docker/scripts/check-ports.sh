@@ -11,8 +11,8 @@ declare -A SEEN=()
 fail=0
 
 # 允许超出 10000-39999 的例外(第三方写死端口、无法通过环境变量修改):
-# 当前无例外 —— redis-insight 已改为端口映射方案, 宿主机端口回归区间内
-ALLOW_OUT_OF_RANGE=""
+# kafka-ui 镜像固定监听 8080 且不支持环境变量修改端口
+ALLOW_OUT_OF_RANGE="KAFKA_UI_PORT"
 allowed() { [[ " $ALLOW_OUT_OF_RANGE " == *" $1 "* ]]; }
 
 echo "== 1) 声明端口检查 (.env) =="

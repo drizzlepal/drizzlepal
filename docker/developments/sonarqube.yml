@@ -1,0 +1,52 @@
+name: dev-sonarqube
+networks: {}
+volumes: {}
+services:
+  # SonarQube 2025.1 LTA 仅支持 PostgreSQL 14~17；开发环境现有 PG18 不兼容（schema 迁移报
+  # "column uuid is in a primary key"），故这里单独起一个 PG17 给它用，不污染业务 PG18。
+  sonarpg:
+    image: postgres:17
+    container_name: dev-sonarpg
+    env_file: [./.env]
+    network_mode: host
+    # host 网络下 postgres 默认监听 5432；显式改到 15460 以契合 developments 端口段，
+    # 同时与 SonarQube JDBC 端口（SONARQUBE_PG_PORT）保持一致
+    command: ["postgres", "-c", "port=15460", "-c", "listen_addresses=127.0.0.1"]
+    environment:
+      POSTGRES_USER: ${SONARQUBE_PG_USER}
+      POSTGRES_PASSWORD: ${SONARQUBE_PG_PASSWORD}
+      POSTGRES_DB: sonar
+    volumes:
+      - ./data/sonarpg/data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar -p 15460 -d sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: "no"
+  sonarqube:
+    image: sonarqube:lts
+    container_name: dev-sonarqube
+    env_file: [./.env]
+    network_mode: host
+    depends_on:
+      sonarpg:
+        condition: service_healthy
+    environment:
+      # web 端口避开 9000（gateway 已占用），落在 developments 端口区间
+      SONAR_WEB_PORT: ${SONARQUBE_WEB_PORT}
+      SONAR_JDBC_URL: jdbc:postgresql://127.0.0.1:${SONARQUBE_PG_PORT}/sonar
+      SONAR_JDBC_USERNAME: ${SONARQUBE_PG_USER}
+      SONAR_JDBC_PASSWORD: ${SONARQUBE_PG_PASSWORD}
+      # 容器内 ES 在 host 网络下无 mmap 权限，关闭 mmap 避免启动失败（也绕过 vm.max_map_count 限制）
+      SONAR_SEARCH_JAVAADDITIONALOPTS: -Dnode.store.allow_mmap=false
+    ulimits:
+      nofile:
+        soft: 131072
+        hard: 131072
+      nproc: 8192
+    volumes:
+      - ./data/sonarqube/data:/opt/sonarqube/data
+      - ./data/sonarqube/logs:/opt/sonarqube/logs
+      - ./data/sonarqube/extensions:/opt/sonarqube/extensions
+    restart: "no"
