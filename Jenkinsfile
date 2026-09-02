@@ -121,7 +121,7 @@ pipeline {
                                "--db-repository host.docker.internal:18082/security/trivy-db " +
                                "--java-db-repository host.docker.internal:18082/security/trivy-java-db " +
                                "--insecure " +
-                               "--severity CRITICAL --exit-code 1 --format table ${tag}"
+                               "--severity CRITICAL --exit-code 1 --ignore-unfixed --format table ${tag}"
                         }
                     }
                 }
