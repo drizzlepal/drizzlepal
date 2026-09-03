@@ -21,7 +21,7 @@ class ContentIndexPortImplIntegrationTest {
                 + UUID.randomUUID().toString().substring(0, 8);
         ContentIndexPortImpl portImpl = new ContentIndexPortImpl(host, port, index);
         ContentIndexEntry entry = new ContentIndexEntry("content-es-1", "user-1", "ARTICLE", "ES 测试标题", "ES 摘要",
-                "ES 正文", "PUBLISHED", "PUBLIC", System.currentTimeMillis());
+                "ES 正文", null, "PUBLISHED", "PUBLIC", System.currentTimeMillis());
 
         portImpl.index(entry);
         waitUntilSearchCount(portImpl, 1);

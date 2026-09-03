@@ -22,7 +22,7 @@ class ContentAttachmentRepositoryImplIntegrationTest extends AbstractIntegration
     @Test
     void saveAndFindByContentId_shouldReturnAttachment() {
         ContentAttachment attachment = new ContentAttachment("att-1", "content-1", "content/content-1/att-1.txt",
-                "demo.txt", "text/plain", 4, ContentAttachmentKind.OTHER, null, null, LocalDateTime.now());
+                "demo.txt", "text/plain", 4, ContentAttachmentKind.OTHER, null, null, null, LocalDateTime.now());
         contentAttachmentRepository.save(attachment);
 
         var found = contentAttachmentRepository.findByContentId("content-1");
