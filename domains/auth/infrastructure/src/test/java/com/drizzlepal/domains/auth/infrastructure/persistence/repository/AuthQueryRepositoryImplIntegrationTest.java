@@ -185,7 +185,7 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("hasRolesPageResource", resourceIds.contains(new ResourceId("api.admin.roles.page")));
         TestIo.output("hasOrganizationsTreeResource",
                 resourceIds.contains(new ResourceId("api.admin.organizations.tree")));
-        assertEquals(48, resourceIds.size());
+        assertEquals(54, resourceIds.size());
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.page")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.detail")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.create")));
