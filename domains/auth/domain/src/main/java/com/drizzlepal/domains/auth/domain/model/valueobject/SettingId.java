@@ -20,10 +20,12 @@ public final class SettingId {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof SettingId that))
+        }
+        if (!(o instanceof SettingId that)) {
             return false;
+        }
         return Objects.equals(value, that.value);
     }
 
