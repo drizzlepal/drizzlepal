@@ -20,10 +20,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17 and Maven
+      - name: Verify tools
         run: |
-          apt-get update && apt-get install -y openjdk-17-jdk-headless maven curl docker.io
-          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> $GITHUB_ENV
+          java -version
+          mvn -version
+          docker --version
 
       - name: Configure Maven
         run: |
