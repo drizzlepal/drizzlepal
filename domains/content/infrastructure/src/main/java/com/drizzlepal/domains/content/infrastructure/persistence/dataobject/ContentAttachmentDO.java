@@ -29,6 +29,8 @@ public class ContentAttachmentDO extends BaseDO {
 
     private Integer height;
 
+    private String extractedText;
+
     private LocalDateTime createdAt;
 
     public String getId() {
@@ -101,6 +103,14 @@ public class ContentAttachmentDO extends BaseDO {
 
     public void setHeight(Integer height) {
         this.height = height;
+    }
+
+    public String getExtractedText() {
+        return extractedText;
+    }
+
+    public void setExtractedText(String extractedText) {
+        this.extractedText = extractedText;
     }
 
     public LocalDateTime getCreatedAt() {

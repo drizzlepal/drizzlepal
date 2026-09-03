@@ -47,7 +47,7 @@ public class PublicShareController extends AbstractInfrastructureController {
         ContentHighlightResponse highlight = result.getHighlight() == null
                 ? null
                 : new ContentHighlightResponse(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
-                        result.getHighlight().getBody());
+                        result.getHighlight().getBody(), result.getHighlight().getAttachmentText());
         return new ContentResponse(result.getId(), result.getOwnerId(), result.getType(), result.getTitle(),
                 result.getSummary(), result.getBodyFormat(), result.getBody(), result.getStatus(),
                 result.getVisibility(), result.getCoverObjectKey(), tags, attachments, highlight, result.getCreatedBy(),

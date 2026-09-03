@@ -45,6 +45,7 @@ import com.drizzlepal.domains.content.domain.port.ContentSearchHighlight;
 import com.drizzlepal.domains.content.domain.port.ContentSearchOutcome;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.content.domain.port.TextExtractionPort;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
@@ -65,12 +66,13 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     private final TagQueryPort tagQueryPort;
     private final ObjectStoragePort objectStoragePort;
     private final ContentIndexPort contentIndexPort;
+    private final TextExtractionPort textExtractionPort;
     private final DomainLogger domainLogger;
 
     public ContentServiceImpl(ContentRepository contentRepository, ContentRevisionRepository revisionRepository,
             ContentAttachmentRepository attachmentRepository, ContentShareRepository shareRepository,
             ContentQuery contentQuery, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
-            ContentIndexPort contentIndexPort, DomainLogger domainLogger) {
+            ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort, DomainLogger domainLogger) {
         this.contentRepository = contentRepository;
         this.revisionRepository = revisionRepository;
         this.attachmentRepository = attachmentRepository;
@@ -79,6 +81,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         this.tagQueryPort = tagQueryPort;
         this.objectStoragePort = objectStoragePort;
         this.contentIndexPort = contentIndexPort;
+        this.textExtractionPort = textExtractionPort;
         this.domainLogger = domainLogger;
     }
 
@@ -166,12 +169,25 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     @Override
     public AttachmentResult addAttachment(String contentId, String ownerId, String fileName, String contentType,
             long size, InputStream inputStream) {
-        requireOwnedContent(contentId, ownerId);
+        Content content = requireOwnedContent(contentId, ownerId);
         String objectKey = objectKey(contentId, fileName);
-        objectStoragePort.putObject(objectKey, inputStream, size, contentType);
+        byte[] fileBytes;
+        try {
+            fileBytes = inputStream.readAllBytes();
+        } catch (Exception e) {
+            throw new RuntimeException("读取附件内容失败", e);
+        }
+        objectStoragePort.putObject(objectKey, new java.io.ByteArrayInputStream(fileBytes), size, contentType);
+        ContentAttachmentKind kind = resolveKind(contentType);
+        String extractedText = null;
+        if (kind == ContentAttachmentKind.DOCUMENT) {
+            extractedText = textExtractionPort
+                    .extractText(new java.io.ByteArrayInputStream(fileBytes), contentType);
+        }
         ContentAttachment attachment = new ContentAttachment(UUID.randomUUID().toString(), contentId, objectKey,
-                fileName, contentType, size, resolveKind(contentType), null, null, LocalDateTime.now());
+                fileName, contentType, size, kind, null, null, extractedText, LocalDateTime.now());
         attachment = attachmentRepository.save(attachment);
+        reindexContent(content);
         domainLogger.operation("上传内容附件 contentId={} attachmentId={} fileName={} size={}", contentId, attachment.getId(),
                 fileName, size);
         return toAttachmentResult(attachment);
@@ -336,7 +352,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         if (highlight == null) {
             return null;
         }
-        return new ContentHighlightResult(highlight.getTitle(), highlight.getSummary(), highlight.getBody());
+        return new ContentHighlightResult(highlight.getTitle(), highlight.getSummary(), highlight.getBody(),
+                highlight.getAttachmentText());
     }
 
     private AttachmentResult toAttachmentResult(ContentAttachment attachment) {
@@ -366,6 +383,22 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         }
     }
 
+    private void reindexContent(Content content) {
+        try {
+            contentIndexPort.index(toIndexEntry(content));
+        } catch (RuntimeException e) {
+            domainLogger.warn("内容重新索引失败 contentId={} error={}", content.getId().getValue(), e.getMessage());
+        }
+    }
+
+    private String aggregateAttachmentText(String contentId) {
+        List<ContentAttachment> attachments = attachmentRepository.findByContentId(contentId);
+        return attachments.stream()
+                .filter(a -> a.getExtractedText() != null && !a.getExtractedText().isBlank())
+                .map(ContentAttachment::getExtractedText)
+                .collect(java.util.stream.Collectors.joining("\n"));
+    }
+
     private void removeIndex(String contentId) {
         try {
             contentIndexPort.delete(contentId);
@@ -378,9 +411,10 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         long updatedAt = content.getUpdatedAt() == null
                 ? System.currentTimeMillis()
                 : content.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        String attachmentText = aggregateAttachmentText(content.getId().getValue());
         return new ContentIndexEntry(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
                 content.getTitle(), content.getSummary() == null ? "" : content.getSummary(), content.getBody(),
-                content.getStatus().name(), content.getVisibility().name(), updatedAt);
+                attachmentText, content.getStatus().name(), content.getVisibility().name(), updatedAt);
     }
 
     private String objectKey(String contentId, String fileName) {

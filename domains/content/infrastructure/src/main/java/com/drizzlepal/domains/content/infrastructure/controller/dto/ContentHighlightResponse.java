@@ -10,10 +10,13 @@ public class ContentHighlightResponse implements InfrastructureResponse {
 
     private final String body;
 
-    public ContentHighlightResponse(String title, String summary, String body) {
+    private final String attachmentText;
+
+    public ContentHighlightResponse(String title, String summary, String body, String attachmentText) {
         this.title = title;
         this.summary = summary;
         this.body = body;
+        this.attachmentText = attachmentText;
     }
 
     public String getTitle() {
@@ -26,6 +29,10 @@ public class ContentHighlightResponse implements InfrastructureResponse {
 
     public String getBody() {
         return body;
+    }
+
+    public String getAttachmentText() {
+        return attachmentText;
     }
 
 }

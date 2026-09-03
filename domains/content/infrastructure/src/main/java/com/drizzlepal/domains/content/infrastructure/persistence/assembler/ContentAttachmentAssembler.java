@@ -17,7 +17,7 @@ public class ContentAttachmentAssembler implements InfrastructureAssembler {
         return new ContentAttachment(dataObject.getId(), dataObject.getContentId(), dataObject.getObjectKey(),
                 dataObject.getFileName(), dataObject.getMimeType(), dataObject.getSizeBytes(),
                 ContentAttachmentKind.valueOf(dataObject.getKind()), dataObject.getWidth(), dataObject.getHeight(),
-                dataObject.getCreatedAt());
+                dataObject.getExtractedText(), dataObject.getCreatedAt());
     }
 
     public ContentAttachmentDO toDataObject(ContentAttachment attachment) {
@@ -31,6 +31,7 @@ public class ContentAttachmentAssembler implements InfrastructureAssembler {
         dataObject.setKind(attachment.getKind().name());
         dataObject.setWidth(attachment.getWidth());
         dataObject.setHeight(attachment.getHeight());
+        dataObject.setExtractedText(attachment.getExtractedText());
         dataObject.setCreatedAt(attachment.getCreatedAt());
         return dataObject;
     }

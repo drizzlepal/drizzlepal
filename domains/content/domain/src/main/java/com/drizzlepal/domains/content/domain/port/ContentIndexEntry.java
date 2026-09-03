@@ -17,6 +17,8 @@ public final class ContentIndexEntry extends AbstractDomainValueObject {
 
     private final String body;
 
+    private final String attachmentText;
+
     private final String status;
 
     private final String visibility;
@@ -24,13 +26,14 @@ public final class ContentIndexEntry extends AbstractDomainValueObject {
     private final long updatedAt;
 
     public ContentIndexEntry(String contentId, String ownerId, String type, String title, String summary, String body,
-            String status, String visibility, long updatedAt) {
+            String attachmentText, String status, String visibility, long updatedAt) {
         this.contentId = contentId;
         this.ownerId = ownerId;
         this.type = type;
         this.title = title;
         this.summary = summary;
         this.body = body;
+        this.attachmentText = attachmentText;
         this.status = status;
         this.visibility = visibility;
         this.updatedAt = updatedAt;
@@ -58,6 +61,10 @@ public final class ContentIndexEntry extends AbstractDomainValueObject {
 
     public String getBody() {
         return body;
+    }
+
+    public String getAttachmentText() {
+        return attachmentText;
     }
 
     public String getStatus() {

@@ -26,10 +26,13 @@ public final class ContentAttachment extends AbstractDomainValueObject {
 
     private final Integer height;
 
+    private final String extractedText;
+
     private final LocalDateTime createdAt;
 
     public ContentAttachment(String id, String contentId, String objectKey, String fileName, String mimeType,
-            long sizeBytes, ContentAttachmentKind kind, Integer width, Integer height, LocalDateTime createdAt) {
+            long sizeBytes, ContentAttachmentKind kind, Integer width, Integer height, String extractedText,
+            LocalDateTime createdAt) {
         this.id = id;
         this.contentId = contentId;
         this.objectKey = objectKey;
@@ -39,6 +42,7 @@ public final class ContentAttachment extends AbstractDomainValueObject {
         this.kind = kind;
         this.width = width;
         this.height = height;
+        this.extractedText = extractedText;
         this.createdAt = createdAt;
     }
 
@@ -76,6 +80,10 @@ public final class ContentAttachment extends AbstractDomainValueObject {
 
     public Integer getHeight() {
         return height;
+    }
+
+    public String getExtractedText() {
+        return extractedText;
     }
 
     public LocalDateTime getCreatedAt() {

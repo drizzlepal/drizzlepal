@@ -65,7 +65,8 @@ public class ContentIndexPortImpl implements ContentIndexPort {
                     .search(builder -> builder.index(index).from((criteria.getPage() - 1) * criteria.getSize())
                             .size(criteria.getSize()).query(query -> query.bool(bool -> {
                                 bool.must(must -> must.multiMatch(
-                                        match -> match.fields("title^3", "summary^2", "body").query(keyword)));
+                                        match -> match.fields("title^3", "summary^2", "body^1", "attachmentText^1")
+                                                .query(keyword)));
                                 if (criteria.getOwnerId() != null && !criteria.getOwnerId().isBlank()) {
                                     bool.filter(filter -> filter
                                             .term(term -> term.field("ownerId.keyword").value(criteria.getOwnerId())));
@@ -81,7 +82,8 @@ public class ContentIndexPortImpl implements ContentIndexPort {
                             .highlight(highlight -> highlight.preTags("<em>").postTags("</em>")
                                     .fields("title", field -> field.numberOfFragments(0))
                                     .fields("summary", field -> field.numberOfFragments(0))
-                                    .fields("body", field -> field.fragmentSize(120).numberOfFragments(1))),
+                                    .fields("body", field -> field.fragmentSize(120).numberOfFragments(1))
+                                    .fields("attachmentText", field -> field.fragmentSize(120).numberOfFragments(1))),
                             Map.class);
             List<String> contentIds = response.hits().hits().stream().map(Hit::id).toList();
             Map<String, ContentSearchHighlight> highlights = response.hits().hits().stream()
@@ -89,7 +91,8 @@ public class ContentIndexPortImpl implements ContentIndexPort {
                     .collect(java.util.stream.Collectors.toMap(Hit::id,
                             hit -> new ContentSearchHighlight(firstFragment(hit.highlight(), "title"),
                                     firstFragment(hit.highlight(), "summary"),
-                                    firstFragment(hit.highlight(), "body"))));
+                                    firstFragment(hit.highlight(), "body"),
+                                    firstFragment(hit.highlight(), "attachmentText"))));
             long total = response.hits().total() == null ? 0 : response.hits().total().value();
             return new ContentSearchOutcome(contentIds, total, highlights);
         } catch (Exception e) {

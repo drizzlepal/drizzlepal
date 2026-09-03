@@ -10,6 +10,7 @@ import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.content.domain.port.TextExtractionPort;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
@@ -23,9 +24,10 @@ public class ContentApplicationConfig extends AbstractInfrastructureConfig {
     public ContentService contentService(ContentRepository contentRepository,
             ContentRevisionRepository revisionRepository, ContentAttachmentRepository attachmentRepository,
             ContentShareRepository shareRepository, ContentQuery contentQuery, TagQueryPort tagQueryPort,
-            ObjectStoragePort objectStoragePort, ContentIndexPort contentIndexPort, DomainLogger domainLogger) {
+            ObjectStoragePort objectStoragePort, ContentIndexPort contentIndexPort,
+            TextExtractionPort textExtractionPort, DomainLogger domainLogger) {
         return new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
-                contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, domainLogger);
+                contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort, domainLogger);
     }
 
 }

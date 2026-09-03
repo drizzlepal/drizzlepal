@@ -11,10 +11,13 @@ public class ContentHighlightResult extends AbstractApplicationResult {
 
     private final String body;
 
-    public ContentHighlightResult(String title, String summary, String body) {
+    private final String attachmentText;
+
+    public ContentHighlightResult(String title, String summary, String body, String attachmentText) {
         this.title = title;
         this.summary = summary;
         this.body = body;
+        this.attachmentText = attachmentText;
     }
 
     public String getTitle() {
@@ -27,6 +30,10 @@ public class ContentHighlightResult extends AbstractApplicationResult {
 
     public String getBody() {
         return body;
+    }
+
+    public String getAttachmentText() {
+        return attachmentText;
     }
 
 }
