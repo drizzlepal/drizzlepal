@@ -67,4 +67,5 @@ services:
     network_mode: host
     volumes:
       - ./mysql/8.0-mgr/proxysql.cnf:/etc/proxysql.cnf:ro
+      - ./data/proxysql:/var/lib/proxysql
     restart: "no"

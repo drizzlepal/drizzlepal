@@ -19,7 +19,13 @@ ENV_FILE="$DEV_DIR/.env"
 run() {
   local action="$1" file="$2"
   shift 2
-  docker compose --env-file "$ENV_FILE" -f "$DEV_DIR/$file.yml" "$action" "$@"
+  local compose_file
+  if [[ "$file" == app/* ]]; then
+    compose_file="$DEV_DIR/$file.yml"
+  else
+    compose_file="$DEV_DIR/$file.yml"
+  fi
+  docker compose --env-file "$ENV_FILE" -f "$compose_file" "$action" "$@"
 }
 
 # 把模板文件 (.tpl) 用 .env 中的变量渲染成实际配置文件（Docker Compose 不会
@@ -42,10 +48,16 @@ render_templates() {
 collect_services() {
   SERVICES=()
   local f base
+  # 收集根目录下的 yml
   while IFS= read -r f; do
     base="$(basename "$f" .yml)"
     SERVICES+=("$base")
   done < <(find "$DEV_DIR" -maxdepth 1 -name '*.yml' | sort)
+  # 收集 app/ 子目录下的 yml
+  while IFS= read -r f; do
+    base="$(basename "$f" .yml)"
+    SERVICES+=("app/$base")
+  done < <(find "$DEV_DIR/app" -maxdepth 1 -name '*.yml' 2>/dev/null | sort)
   [ "${#SERVICES[@]}" -gt 0 ] || { echo "错误: $DEV_DIR 下没有找到任何服务"; exit 1; }
 }
 
@@ -156,9 +168,17 @@ case "${1:-interactive}" in
       [ -e "$f" ] || continue
       docker compose --env-file "$ENV_FILE" -f "$f" up -d || echo "WARN: failed to bring up $f"
     done
+    for f in "$DEV_DIR/app"/*.yml; do
+      [ -e "$f" ] || continue
+      docker compose --env-file "$ENV_FILE" -f "$f" up -d || echo "WARN: failed to bring up $f"
+    done
     ;;
   down-all)
     for f in "$DEV_DIR"/*.yml; do
+      [ -e "$f" ] || continue
+      docker compose --env-file "$ENV_FILE" -f "$f" down || echo "WARN: failed to bring down $f"
+    done
+    for f in "$DEV_DIR/app"/*.yml; do
       [ -e "$f" ] || continue
       docker compose --env-file "$ENV_FILE" -f "$f" down || echo "WARN: failed to bring down $f"
     done
