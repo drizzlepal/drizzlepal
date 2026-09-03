@@ -239,7 +239,7 @@ class AuthApplicationServiceIntegrationTest {
         assertEquals(loginResult.getSessionId(), authenticationInfo.getSessionId());
         assertEquals(Set.of("super.admin"), authenticationInfo.getRoleIds());
         assertEquals(Set.of("super.admin.permission"), authenticationInfo.getPermissionIds());
-        assertEquals(48, authenticationInfo.getResourceIds().size());
+        assertEquals(54, authenticationInfo.getResourceIds().size());
     }
 
 }
