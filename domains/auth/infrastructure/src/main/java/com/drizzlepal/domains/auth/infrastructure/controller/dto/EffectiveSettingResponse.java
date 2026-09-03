@@ -4,4 +4,4 @@ import java.time.LocalDateTime;
 
 /** 生效设置响应。 */
 public record EffectiveSettingResponse(String key, String valueJson, LocalDateTime createdAt,
-        LocalDateTime updatedAt) {}
+        LocalDateTime updatedAt) { }
