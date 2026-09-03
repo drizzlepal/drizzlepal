@@ -22,7 +22,7 @@ jobs:
 
       - name: Set up JDK 17 and Maven
         run: |
-          apt-get update && apt-get install -y openjdk-17-jdk-headless maven curl
+          apt-get update && apt-get install -y openjdk-17-jdk-headless maven curl docker.io
           echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> $GITHUB_ENV
 
       - name: Configure Maven
