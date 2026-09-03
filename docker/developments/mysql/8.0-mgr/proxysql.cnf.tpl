@@ -17,20 +17,20 @@ mysql_variables=
     interfaces="0.0.0.0:${PROXYSQL_MYSQL_PORT}"
     default_schema="information_schema"
     stacksize=1048576
-    server_version="8.0.0"
+    server_version="8.0.29"
     connect_timeout_server=3000
 }
 
 mysql_servers =
 (
-    { address="${DEV_HOST_IP}:${MYSQL_MGR_NODE1_PORT}" , port=${MYSQL_MGR_NODE1_PORT} , hostgroup=0 , weight=100 },
-    { address="${DEV_HOST_IP}:${MYSQL_MGR_NODE2_PORT}" , port=${MYSQL_MGR_NODE2_PORT} , hostgroup=0 , weight=100 },
-    { address="${DEV_HOST_IP}:${MYSQL_MGR_NODE3_PORT}" , port=${MYSQL_MGR_NODE3_PORT} , hostgroup=0 , weight=100 }
+    { address="${DEV_HOST_IP}" , port=${MYSQL_MGR_NODE1_PORT} , hostgroup=0 , weight=100 },
+    { address="${DEV_HOST_IP}" , port=${MYSQL_MGR_NODE2_PORT} , hostgroup=0 , weight=100 },
+    { address="${DEV_HOST_IP}" , port=${MYSQL_MGR_NODE3_PORT} , hostgroup=0 , weight=100 }
 )
 
 mysql_users =
 (
-    { username="${MYSQL_ROOT_USER}" , password="${MYSQL_ROOT_PASSWORD}" , default_hostgroup=0 , active=1 }
+    { username="root" , password="${MYSQL_ROOT_PASSWORD}" , default_hostgroup=0 , active=1 }
 )
 
 mysql_replication_hostgroups =
