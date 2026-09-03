@@ -7,7 +7,7 @@
     <changeSet id="0024-auth-setting-permission-seed" author="codex">
         <sql dbms="postgresql">
             -- 新增设置管理权限资源
-            INSERT INTO resource (id, resource_type, name, description) VALUES
+            INSERT INTO resources (id, resource_type, name, description) VALUES
                 ('api.admin.settings.page', 'api', '设置列表', '查看设置列表'),
                 ('api.admin.settings.detail', 'api', '设置详情', '查看设置详情'),
                 ('api.admin.settings.create', 'api', '创建设置', '创建系统设置项'),
@@ -17,9 +17,9 @@
             ON CONFLICT (id) DO NOTHING;
 
             -- 分配给超级管理员角色
-            INSERT INTO role_permission (role_id, permission_id)
+            INSERT INTO role_permissions (role_id, permission_id)
             SELECT r.id, p.id
-            FROM role r, permission p
+            FROM roles r, permissions p
             WHERE r.name = 'super.admin.permission'
             AND p.resource_id IN (
                 'api.admin.settings.page',
@@ -30,7 +30,7 @@
                 'api.admin.settings.tags'
             )
             AND NOT EXISTS (
-                SELECT 1 FROM role_permission rp
+                SELECT 1 FROM role_permissions rp
                 WHERE rp.role_id = r.id AND rp.permission_id = p.id
             );
 
@@ -44,7 +44,7 @@
                 false,
                 CURRENT_TIMESTAMP,
                 CURRENT_TIMESTAMP
-            FROM permission p
+            FROM permissions p
             WHERE p.resource_id IN (
                 'api.admin.settings.page',
                 'api.admin.settings.detail',
@@ -62,11 +62,11 @@
         <rollback>
             <sql dbms="postgresql">
                 DELETE FROM data_permission_policies WHERE id LIKE 'dpp-settings-%';
-                DELETE FROM role_permission WHERE permission_id IN (
-                    SELECT id FROM permission WHERE resource_id LIKE 'api.admin.settings.%'
+                DELETE FROM role_permissions WHERE permission_id IN (
+                    SELECT id FROM permissions WHERE resource_id LIKE 'api.admin.settings.%'
                 );
-                DELETE FROM permission WHERE resource_id LIKE 'api.admin.settings.%';
-                DELETE FROM resource WHERE id LIKE 'api.admin.settings.%';
+                DELETE FROM permissions WHERE resource_id LIKE 'api.admin.settings.%';
+                DELETE FROM resources WHERE id LIKE 'api.admin.settings.%';
             </sql>
         </rollback>
     </changeSet>
