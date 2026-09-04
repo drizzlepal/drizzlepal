@@ -24,7 +24,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
-    restart: "no"
+    restart: always
   sonarqube:
     image: sonarqube:lts
     container_name: dev-sonarqube
@@ -51,4 +51,4 @@ services:
       - ./data/sonarqube/data:/opt/sonarqube/data
       - ./data/sonarqube/logs:/opt/sonarqube/logs
       - ./data/sonarqube/extensions:/opt/sonarqube/extensions
-    restart: "no"
+    restart: always
