@@ -5,11 +5,12 @@ services:
     container_name: dev-redis-insight
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
+      - RI_APP_PORT=${REDIS_INSIGHT_PORT}
     command:
       - node
       - redisinsight/api/dist/src/main
-    environment:
-      - RI_APP_PORT=${REDIS_INSIGHT_PORT}
     volumes:
       - ./data/redis-insight:/data
     restart: "no"

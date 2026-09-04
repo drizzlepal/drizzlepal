@@ -7,6 +7,7 @@ services:
     env_file: [./.env]
     network_mode: host
     environment:
+      TZ: ${TZ}
       PATRONI_NAME: ${POSTGRES18_NODE1_NAME}
       PATRONI_ETCD3_HOSTS: ${DEV_HOST_IP}:${ETCD_NODE1_CLIENT_PORT},${DEV_HOST_IP}:${ETCD_NODE2_CLIENT_PORT},${DEV_HOST_IP}:${ETCD_NODE3_CLIENT_PORT}
       PATRONI_ETCD_SCOPE: ${POSTGRES18_CLUSTER_NAME}
@@ -37,6 +38,7 @@ services:
     env_file: [./.env]
     network_mode: host
     environment:
+      TZ: ${TZ}
       PATRONI_NAME: ${POSTGRES18_NODE2_NAME}
       PATRONI_ETCD3_HOSTS: ${DEV_HOST_IP}:${ETCD_NODE1_CLIENT_PORT},${DEV_HOST_IP}:${ETCD_NODE2_CLIENT_PORT},${DEV_HOST_IP}:${ETCD_NODE3_CLIENT_PORT}
       PATRONI_ETCD_SCOPE: ${POSTGRES18_CLUSTER_NAME}
@@ -67,6 +69,7 @@ services:
     env_file: [./.env]
     network_mode: host
     environment:
+      TZ: ${TZ}
       PATRONI_NAME: ${POSTGRES18_NODE3_NAME}
       PATRONI_ETCD3_HOSTS: ${DEV_HOST_IP}:${ETCD_NODE1_CLIENT_PORT},${DEV_HOST_IP}:${ETCD_NODE2_CLIENT_PORT},${DEV_HOST_IP}:${ETCD_NODE3_CLIENT_PORT}
       PATRONI_ETCD_SCOPE: ${POSTGRES18_CLUSTER_NAME}

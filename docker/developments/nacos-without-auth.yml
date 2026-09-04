@@ -7,6 +7,7 @@ services:
     env_file: [./.env]
     network_mode: host
     environment:
+      TZ: ${TZ}
       MODE: standalone
       NACOS_APPLICATION_PORT: ${NACOS_WITHOUT_AUTH_PORT}
       NACOS_CONSOLE_PORT: ${NACOS_WITHOUT_AUTH_CONSOLE_PORT}

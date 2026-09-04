@@ -5,6 +5,7 @@ x-mysql-common: &mysql-common
   env_file: [./.env]
   network_mode: host
   environment:
+    TZ: ${TZ}
     MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     MYSQL_USER: devuser
     MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -65,6 +66,8 @@ services:
     container_name: dev-mysql-proxysql
     env_file: [./.env]
     network_mode: host
+    environment:
+      TZ: ${TZ}
     volumes:
       - ./mysql/8.0-mgr/proxysql.cnf:/etc/proxysql.cnf:ro
       - ./data/proxysql:/var/lib/proxysql

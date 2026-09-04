@@ -5,6 +5,7 @@ x-minio-common: &minio-common
   env_file: [./.env]
   network_mode: host
   environment:
+    TZ: ${TZ}
     MINIO_ROOT_USER: ${MINIO_ROOT_USER}
     MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
   restart: "no"

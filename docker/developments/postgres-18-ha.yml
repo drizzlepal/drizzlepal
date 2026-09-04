@@ -5,6 +5,7 @@ x-pg-common: &pg-common
   env_file: [./.env]
   network_mode: host
   environment:
+    TZ: ${TZ}
     POSTGRES_USER: ${POSTGRES18_HA_USER}
     POSTGRES_PASSWORD: ${POSTGRES18_HA_PASSWORD}
     POSTGRES_DB: devdb
@@ -61,6 +62,8 @@ services:
     container_name: dev-pg18-ha-haproxy
     env_file: [./.env]
     network_mode: host
+    environment:
+      TZ: ${TZ}
     volumes:
       - ./postgres/18-ha/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
     restart: "no"
@@ -75,6 +78,7 @@ services:
       - NET_BROADCAST
       - NET_RAW
     environment:
+      TZ: ${TZ}
       KEEPALIVED_AUTOCONF: "false"
       KEEPALIVED_VIRTUAL_IP: ${POSTGRES18_HA_VIRTUAL_IP}
     volumes:

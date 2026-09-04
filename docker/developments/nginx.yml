@@ -6,6 +6,8 @@ services:
     container_name: dev-nginx
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro

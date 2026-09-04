@@ -6,6 +6,8 @@ services:
     container_name: dev-redis72-node1
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - --port
       - "${REDIS72_NODE1_PORT}"
@@ -38,6 +40,8 @@ services:
     container_name: dev-redis72-node2
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - --port
       - "${REDIS72_NODE2_PORT}"
@@ -70,6 +74,8 @@ services:
     container_name: dev-redis72-node3
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - --port
       - "${REDIS72_NODE3_PORT}"
@@ -102,6 +108,8 @@ services:
     container_name: dev-redis72-node4
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - --port
       - "${REDIS72_NODE4_PORT}"
@@ -134,6 +142,8 @@ services:
     container_name: dev-redis72-node5
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - --port
       - "${REDIS72_NODE5_PORT}"
@@ -166,6 +176,8 @@ services:
     container_name: dev-redis72-node6
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - --port
       - "${REDIS72_NODE6_PORT}"

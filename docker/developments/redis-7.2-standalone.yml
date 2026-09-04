@@ -6,6 +6,8 @@ services:
     container_name: dev-redis72-standalone
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - --port
       - "${REDIS72_STANDALONE_PORT}"

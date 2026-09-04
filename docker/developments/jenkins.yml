@@ -12,7 +12,7 @@ services:
     env_file: [./.env]
     network_mode: host
     environment:
-      TZ: Asia/Shanghai
+      TZ: ${TZ}
       JENKINS_OPTS: --httpPort=${JENKINS_WEB_PORT}
       JAVA_OPTS: -Djenkins.model.Jenkins.slaveAgentPort=${JENKINS_AGENT_PORT}
       JENKINS_ADMIN_ID: admin

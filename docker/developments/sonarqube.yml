@@ -13,6 +13,7 @@ services:
     # 同时与 SonarQube JDBC 端口（SONARQUBE_PG_PORT）保持一致
     command: ["postgres", "-c", "port=15460", "-c", "listen_addresses=127.0.0.1"]
     environment:
+      TZ: ${TZ}
       POSTGRES_USER: ${SONARQUBE_PG_USER}
       POSTGRES_PASSWORD: ${SONARQUBE_PG_PASSWORD}
       POSTGRES_DB: sonar
@@ -33,6 +34,7 @@ services:
       sonarpg:
         condition: service_healthy
     environment:
+      TZ: ${TZ}
       # web 端口避开 9000（gateway 已占用），落在 developments 端口区间
       SONAR_WEB_PORT: ${SONARQUBE_WEB_PORT}
       SONAR_JDBC_URL: jdbc:postgresql://127.0.0.1:${SONARQUBE_PG_PORT}/sonar

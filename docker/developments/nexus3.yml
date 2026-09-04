@@ -6,6 +6,8 @@ services:
     container_name: dev-nexus3
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     volumes:
       - ./nexus3/nexus.properties:/nexus-data/etc/nexus.properties:ro
       - ./data/nexus3:/nexus-data

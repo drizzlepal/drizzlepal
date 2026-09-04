@@ -7,6 +7,8 @@ x-nacos-common: &nacos-common
     - ./.env
     - ./nacos/nacos-cluster.env
   network_mode: host
+  environment:
+    - TZ=${TZ}
   restart: "no"
 
 services:

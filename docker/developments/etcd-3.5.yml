@@ -6,6 +6,8 @@ services:
     container_name: dev-etcd-node1
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - etcd
       - --name=${ETCD_NODE1_NAME}
@@ -26,6 +28,8 @@ services:
     container_name: dev-etcd-node2
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - etcd
       - --name=${ETCD_NODE2_NAME}
@@ -46,6 +50,8 @@ services:
     container_name: dev-etcd-node3
     env_file: [./.env]
     network_mode: host
+    environment:
+      - TZ=${TZ}
     command:
       - etcd
       - --name=${ETCD_NODE3_NAME}

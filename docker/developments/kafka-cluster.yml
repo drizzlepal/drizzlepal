@@ -6,6 +6,7 @@ services:
     env_file: [./.env]
     network_mode: host
     environment:
+      - TZ=${TZ}
       - KAFKA_NODE_ID=1
       - KAFKA_PROCESS_ROLES=controller,broker
       - KAFKA_CONTROLLER_QUORUM_VOTERS=1@${DEV_HOST_IP}:${KAFKA_NODE1_CONTROLLER_PORT},2@${DEV_HOST_IP}:${KAFKA_NODE2_CONTROLLER_PORT},3@${DEV_HOST_IP}:${KAFKA_NODE3_CONTROLLER_PORT}
