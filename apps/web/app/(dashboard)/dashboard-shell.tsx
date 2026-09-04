@@ -34,11 +34,6 @@ import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
 import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
 import { PageTransition } from "@/components/page-transition";
-import {
-  fetchCurrentUserSetting,
-  fetchEffectiveSetting,
-  fetchSystemSetting,
-} from "@/lib/settings-api";
 
 const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "users", label: "用户管理", icon: Users, href: "/auth/users" },
@@ -63,17 +58,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const canAccessAuth = hasAuthCenterAccess(user);
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
   const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] = React.useState(false);
-  const [initialSystemSettings, setInitialSystemSettings] = React.useState<{
-    key: string;
-    userSetting: Awaited<ReturnType<typeof fetchCurrentUserSetting>> | null;
-    systemSetting: Awaited<ReturnType<typeof fetchSystemSetting>> | null;
-    effectiveSetting: Awaited<ReturnType<typeof fetchEffectiveSetting>> | null;
-  }>({
-    key: "dashboard.layout",
-    userSetting: null,
-    systemSetting: null,
-    effectiveSetting: null,
-  });
 
   const handleLogout = React.useCallback(async () => {
     await logout();
@@ -84,17 +68,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     await logoutAllSessions();
     router.replace("/");
   }, [logoutAllSessions, router]);
-
-  const openSystemSettingsDrawer = React.useCallback(async () => {
-    const key = initialSystemSettings.key;
-    const [userSetting, systemSetting, effectiveSetting] = await Promise.all([
-      fetchCurrentUserSetting(key).catch(() => null),
-      fetchSystemSetting(key).catch(() => null),
-      fetchEffectiveSetting(key).catch(() => null),
-    ]);
-    setInitialSystemSettings({ key, userSetting, systemSetting, effectiveSetting });
-    setSystemSettingsDrawerOpen(true);
-  }, [initialSystemSettings.key]);
 
   React.useEffect(() => {
     if (hydrated && !canAccessAuth) {
@@ -182,12 +155,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     <Palette className="size-4" />
                     外观设置
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(event) => {
-                      event.preventDefault();
-                      openSystemSettingsDrawer().catch(() => undefined);
-                    }}
-                  >
+                  <DropdownMenuItem onSelect={() => setSystemSettingsDrawerOpen(true)}>
                     <Settings2 className="size-4" />
                     系统设置
                   </DropdownMenuItem>
@@ -214,10 +182,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <SystemSettingsDrawer
           open={systemSettingsDrawerOpen}
           onOpenChange={setSystemSettingsDrawerOpen}
-          initialKey={initialSystemSettings.key}
-          userSetting={initialSystemSettings.userSetting}
-          systemSetting={initialSystemSettings.systemSetting}
-          effectiveSetting={initialSystemSettings.effectiveSetting}
         />
         {isStandaloneSection ? (
           <main className="h-full overflow-auto">

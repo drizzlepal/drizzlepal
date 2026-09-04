@@ -111,16 +111,6 @@ export function SettingsPageClient({ initialSettings, tagCategories }: Props) {
     }
   }, [selectedSetting, loadSettingValues]);
 
-  const handleRefreshSettings = React.useCallback(async () => {
-    const updated = await fetchAllSettings().catch(() => null);
-    if (updated) setSettings(updated);
-    handleRefresh();
-  }, [handleRefresh]);
-
-  const handleCreate = React.useCallback(async () => {
-    setSettings(await fetchAllSettings().catch(() => settings));
-  }, [settings]);
-
   return (
     <div className="flex h-full min-h-0 flex-col gap-4 p-4">
       <AdminToolbar
@@ -128,8 +118,8 @@ export function SettingsPageClient({ initialSettings, tagCategories }: Props) {
         description="通过标签分类浏览设置项，支持生效/个人/系统三级配置"
         keyword={keyword}
         onKeywordChange={setKeyword}
-        onCreate={handleRefreshSettings}
-        createLabel="刷新"
+        onCreate={() => router.push("/auth/settings/new")}
+        createLabel="新增设置"
       />
 
       <div className="flex min-h-0 flex-1 gap-3">
