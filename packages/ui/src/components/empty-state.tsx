@@ -45,8 +45,8 @@ function EmptyState({
   return (
     <div data-slot="empty-state" className={cn(emptyStateVariants({ size }), className)} {...props}>
       {icon && (
-        <div className="mb-1 flex size-14 items-center justify-center rounded-[var(--neu-radius-lg)] border border-white/60 bg-white/55 text-muted-foreground shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.8),0_0.5rem_1.5rem_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.06),0_0.625rem_1.625rem_rgba(0,0,0,0.28)]">
-          <span className="[&>svg]:size-6 [&>svg]:stroke-[1.75]">{icon}</span>
+        <div className="ui-empty-icon mb-1 flex size-14 items-center justify-center text-muted-foreground">
+          <span className="[&>svg]:size-6">{icon}</span>
         </div>
       )}
       {title && <p className="text-base font-semibold tracking-[-0.01em] text-foreground">{title}</p>}

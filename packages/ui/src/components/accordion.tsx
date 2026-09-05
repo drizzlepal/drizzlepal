@@ -27,7 +27,7 @@ function AccordionItem({
   return (
       <AccordionPrimitive.Item
         data-slot="accordion-item"
-        className={cn("overflow-hidden rounded-(--neu-radius-lg) border border-white/70 bg-white/62 shadow-[0_0.875rem_2rem_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-white/6 dark:shadow-[0_1.125rem_2.25rem_rgba(0,0,0,0.3)]", className)}
+        className={cn("ui-accordion-surface overflow-hidden backdrop-blur-xl", className)}
         {...props}
       />
   )
@@ -46,7 +46,7 @@ function AccordionTrigger({
         ref={triggerRef}
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger relative flex flex-1 cursor-pointer items-start justify-between rounded-(--neu-radius-md) border border-transparent px-4 py-3.5 text-left text-sm font-semibold tracking-[-0.01em] transition-all duration-150 outline-none hover:-translate-y-[0.0625rem] hover:bg-white/38 active:translate-y-0 active:scale-[0.995] focus-visible:border-ring/40 focus-visible:ring-4 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground dark:hover:bg-white/6",
+          "ui-accordion-trigger group/accordion-trigger relative flex flex-1 cursor-pointer items-start justify-between border border-transparent px-4 py-3.5 text-left font-semibold transition-all duration-150 outline-none hover:-translate-y-[0.0625rem] hover:bg-accent/40 active:translate-y-0 active:scale-[0.995] focus-visible:border-ring/40 focus-visible:ring-4 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
           className
         )}
         {...props}

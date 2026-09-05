@@ -90,7 +90,7 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
 
 function cnThemeButton(className?: string) {
   return [
-    "inline-flex size-(--control-h-md) items-center justify-center rounded-full border border-white/70 bg-white/68 text-foreground shadow-[0_0.75rem_1.75rem_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-[background,border-color,box-shadow,color,transform] duration-150 hover:-translate-y-[0.0625rem] hover:bg-white/86 hover:shadow-[0_1rem_2.125rem_rgba(15,23,42,0.1)] active:translate-y-0 active:scale-[0.97] dark:border-white/10 dark:bg-white/6 dark:shadow-[0_1rem_2.125rem_rgba(0,0,0,0.34)] dark:hover:bg-white/10",
+    "ui-control-surface inline-flex size-(--control-h-md) items-center justify-center backdrop-blur-2xl transition-[background,border-color,box-shadow,color,transform] duration-150 hover:-translate-y-[0.0625rem] hover:bg-accent active:translate-y-0 active:scale-[0.97]",
     className,
   ].filter(Boolean).join(" ")
 }

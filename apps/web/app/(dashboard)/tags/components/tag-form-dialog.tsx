@@ -18,7 +18,7 @@ import {
 } from "@workspace/ui/components/select";
 import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { Textarea } from "@workspace/ui/components/textarea";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 import type { TagFormState } from "@workspace/domains-tag/application";
 

@@ -10,9 +10,9 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
-import { DataTableState } from "@/components/data-table-state";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { Schedule } from "@workspace/domains-schedule/domain";
-import { PriorityBadge, StatusBadge } from "./schedule-badges";
+import { SchedulePriorityBadge as PriorityBadge, ScheduleStatusBadge as StatusBadge } from "@workspace/business-ui/components/schedule-badges";
 import { formatDateTime, parseScheduleDateTime } from "@workspace/commons/utils/date";
 
 interface SchedulesTableProps {

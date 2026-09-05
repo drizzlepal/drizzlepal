@@ -53,7 +53,7 @@ function DialogOverlay({
         ref={overlayRef}
         data-slot="dialog-overlay"
         data-testid="dialog-overlay"
-        className={cn("fixed inset-0 isolate z-50 bg-[rgba(10,10,14,0.5)] duration-150 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0", className)}
+         className={cn("ui-overlay fixed inset-0 isolate z-50 duration-150 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0", className)}
         {...props}
       />
   )
@@ -102,7 +102,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-testid="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-(--neu-radius) border border-white/70 bg-background p-5 text-sm shadow-[0_1.875rem_5rem_rgba(15,23,42,0.18)] backdrop-blur-2xl outline-none duration-100 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 dark:border-white/10 dark:shadow-[0_1.875rem_5.625rem_rgba(0,0,0,0.48)] sm:max-w-md",
+           "ui-popover fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 p-5 text-dp-md outline-none duration-100 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 sm:max-w-md",
           className
         )}
         onInteractOutside={handleInteractOutside}
@@ -145,7 +145,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-5 -mb-5 flex flex-col-reverse gap-2 rounded-b-(--neu-radius) border-t border-white/50 bg-white/38 p-5 backdrop-blur-xl sm:flex-row sm:justify-end dark:border-white/8 dark:bg-white/4",
+        "ui-dialog-footer -mx-5 -mb-5 flex flex-col-reverse gap-2 rounded-b-dp-dialog border-t p-5 backdrop-blur-xl sm:flex-row sm:justify-end",
         className
       )}
       {...props}
@@ -167,7 +167,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-[1.125rem] leading-none font-semibold tracking-[-0.02em]", className)}
+      className={cn("ui-dialog-title tracking-[-0.02em]", className)}
       {...props}
     />
   )

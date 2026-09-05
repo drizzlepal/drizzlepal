@@ -136,7 +136,7 @@ export function ImageUploadDialog({
             ref={containerRef}
             tabIndex={0}
             className={cn(
-              "border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all outline-none",
+              "ui-image-dropzone p-8 text-center cursor-pointer transition-all outline-none",
               "hover:border-primary/50",
               isFocused ? "border-primary ring-2 ring-primary/20" : "border-input",
               selectedFile ? "border-success bg-success/5" : ""
@@ -199,7 +199,7 @@ export function ImageUploadDialog({
                 value={altText}
                 onChange={(e) => setAltText(e.target.value)}
                 placeholder="输入图片描述（可选）"
-                className="w-full px-3 py-2 rounded-md border border-input bg-background"
+                className="ui-control-surface w-full px-3 py-2"
               />
             </div>
           )}

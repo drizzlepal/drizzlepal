@@ -171,9 +171,9 @@ export function DatePicker({
                     !inMonth && "text-muted-foreground/40",
                     inMonth && !selected && "hover:bg-muted/70",
                     selected &&
-                      "bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)]",
+                      "ui-date-day-selected",
                     today && !selected &&
-                      "bg-white/80 text-foreground shadow-[0_0.375rem_1rem_rgba(15,23,42,0.06)] dark:bg-white/10",
+                      "ui-date-day-today",
                     today && "ring-1 ring-inset ring-ring/30",
                   )}
                 >

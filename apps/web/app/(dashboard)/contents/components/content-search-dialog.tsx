@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import type { Content } from "@workspace/domains-content/domain";
-import { BodyFormatBadge, TypeBadge } from "./content-badges";
+import { ContentBodyFormatBadge as BodyFormatBadge, ContentTypeBadge as TypeBadge } from "@workspace/business-ui/components/content-badges";
 import { HighlightText } from "./content-highlight";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 

@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import type { Schedule } from "@workspace/domains-schedule/domain";
-import { PriorityBadge, StatusBadge } from "./schedule-badges";
+import { SchedulePriorityBadge as PriorityBadge, ScheduleStatusBadge as StatusBadge } from "@workspace/business-ui/components/schedule-badges";
 import { formatDate, formatDateTime, parseScheduleDateTime } from "@workspace/commons/utils/date";
 
 interface ScheduleDetailDialogProps {

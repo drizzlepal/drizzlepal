@@ -10,9 +10,9 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
-import { DataTableState } from "@/components/data-table-state";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { Content } from "@workspace/domains-content/domain";
-import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
+import { ContentBodyFormatBadge as BodyFormatBadge, ContentStatusBadge as StatusBadge, ContentTypeBadge as TypeBadge, ContentVisibilityBadge as VisibilityBadge } from "@workspace/business-ui/components/content-badges";
 import { HighlightText } from "./content-highlight";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 

@@ -79,7 +79,7 @@ export function Transfer({
             className="pl-8"
           />
         </div>
-        <div className="border rounded-md max-h-60 overflow-y-auto">
+        <div className="ui-tree-panel max-h-60 overflow-y-auto">
           {sourceItems.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
               暂无数据
@@ -136,7 +136,7 @@ export function Transfer({
             className="pl-8"
           />
         </div>
-        <div className="border rounded-md max-h-60 overflow-y-auto">
+        <div className="ui-tree-panel max-h-60 overflow-y-auto">
           {targetItems.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
               暂无数据

@@ -152,7 +152,7 @@ export function TreeView({
       return (
         <div
           className={cn(
-            "flex items-center gap-1 cursor-pointer py-1 px-2 text-sm rounded-sm transition-colors",
+            "ui-tree-item flex items-center gap-1 cursor-pointer py-1 px-2 transition-colors",
             selected && selectedId !== undefined && "bg-accent text-accent-foreground",
             nodeClassName,
           )}

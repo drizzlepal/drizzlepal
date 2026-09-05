@@ -369,7 +369,7 @@ export function DataTree<T extends { id: string }>({
       )}
 
       {/* Table */}
-      <div className="rounded-md border">
+      <div className="ui-tree-panel">
         <Table>
           <TableHeader>
             <TableRow>

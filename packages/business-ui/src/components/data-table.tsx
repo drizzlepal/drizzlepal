@@ -150,18 +150,18 @@ export function DataTable<T extends { id: string }>({
       {/* Header */}
       {(title || description) && (
         <div className="shrink-0 mb-4">
-          {title && <h1 className="mb-2 text-[1.75rem] font-semibold tracking-[-0.03em]">{title}</h1>}
+          {title && <h1 className="ui-page-title mb-2">{title}</h1>}
           {description && <p className="text-sm leading-6 text-muted-foreground">{description}</p>}
         </div>
       )}
 
       {/* Filters */}
       {filters && (
-        <div className="shrink-0 flex flex-wrap items-center gap-3 rounded-[var(--neu-radius)] border border-white/60 bg-white/40 p-3 backdrop-blur-xl dark:border-white/8 dark:bg-white/4">{filters}</div>
+        <div className="ui-surface-inset shrink-0 flex flex-wrap items-center gap-3 p-3">{filters}</div>
       )}
 
       {/* Actions + Pagination */}
-      <div className="my-4 flex w-full shrink-0 flex-wrap items-center justify-between gap-3 rounded-[var(--neu-radius)] border border-white/60 bg-white/42 p-3 shadow-[0_0.75rem_1.875rem_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-white/8 dark:bg-white/4 dark:shadow-[0_1.125rem_2.125rem_rgba(0,0,0,0.28)]">
+      <div className="ui-surface-inset my-4 flex w-full shrink-0 flex-wrap items-center justify-between gap-3 p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {showPagination && (
             <Pagination

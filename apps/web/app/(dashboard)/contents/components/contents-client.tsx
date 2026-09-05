@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
-import { AdminToolbar } from "@/components/auth/admin-toolbar";
+import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
 import {
   Select,
   SelectContent,

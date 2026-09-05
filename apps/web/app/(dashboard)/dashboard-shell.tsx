@@ -49,6 +49,7 @@ const TOP_NAV_ITEMS: NavBarItem[] = [
   { id: "schedules", label: "日程管理", href: "/schedules" },
   { id: "contents", label: "内容管理", href: "/contents" },
   { id: "tags", label: "标签", href: "/tags" },
+  { id: "task-center", label: "任务中心", href: "/task-center" },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -91,17 +92,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isContentSection =
     pathname === "/contents" || pathname.startsWith("/contents/");
 
+  const isTaskCenterSection =
+    pathname === "/task-center" || pathname.startsWith("/task-center/");
+
   const isStandaloneSection =
-    isTagSection || isScheduleSection || isContentSection;
+    isTagSection || isScheduleSection || isContentSection || isTaskCenterSection;
 
   const selectedKey = AUTH_NAV_ITEMS.find((item) => item.href === pathname)?.key ?? AUTH_NAV_ITEMS[0]?.key;
   const activeTopNavId = isTagSection
     ? "tags"
     : isScheduleSection
       ? "schedules"
-      : isContentSection
-        ? "contents"
-        : "auth";
+        : isContentSection
+          ? "contents"
+        : isTaskCenterSection
+          ? "task-center"
+          : "auth";
   const sidebarTitle = "认证管理后台";
 
   return (
@@ -118,7 +124,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   ? "/schedules"
                   : id === "contents"
                     ? "/contents"
-                    : "/tags",
+                    : id === "tags"
+                      ? "/tags"
+                      : "/task-center",
             )
           }
           brand={

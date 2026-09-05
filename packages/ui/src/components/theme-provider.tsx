@@ -48,13 +48,13 @@ export function ThemeProvider({
   disableTransitionOnChange = true,
   enableColorScheme = true,
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>(defaultTheme)
+  const [theme, setThemeState] = React.useState<Theme>(() => {
+    if (typeof window === "undefined") return defaultTheme
+    return readStoredTheme() ?? readSessionTheme() ?? defaultTheme
+  })
   const [systemTheme, setSystemTheme] = React.useState<"light" | "dark">(getSystemTheme())
 
   React.useEffect(() => {
-    const storedTheme = readStoredTheme() ?? readSessionTheme()
-    if (storedTheme) setThemeState(storedTheme)
-
     const media = window.matchMedia("(prefers-color-scheme: dark)")
     const update = () => setSystemTheme(media.matches ? "dark" : "light")
 

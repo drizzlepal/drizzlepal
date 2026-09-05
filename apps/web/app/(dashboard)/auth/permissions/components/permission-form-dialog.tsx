@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { MultiSelect } from "@workspace/ui/components/multi-select";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { PermissionFormState } from "./permission-form";
 import type { AdminPermission, AdminResource } from "@workspace/domains-auth/domain";
 

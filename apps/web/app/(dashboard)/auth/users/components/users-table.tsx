@@ -8,8 +8,8 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
-import { StatusBadge } from "@/components/auth/status-badge";
-import { DataTableState } from "@/components/data-table-state";
+import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminUser } from "@workspace/domains-auth/domain";
 
 interface UsersTableProps {

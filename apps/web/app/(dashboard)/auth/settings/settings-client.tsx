@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@workspace/ui/lib/sonner";
 
-import { AdminToolbar } from "@/components/auth/admin-toolbar";
+import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
 import { SettingsTree, SettingsList, SettingDetail } from "@/components/settings";
 import type { SettingDef, SettingValueEntry, EffectiveSettingEntry } from "@/lib/settings-api";
 import { fetchAllSettings, fetchCurrentUserSetting, fetchSystemSetting, fetchEffectiveSetting } from "@/lib/settings-api";

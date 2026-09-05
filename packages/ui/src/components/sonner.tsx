@@ -19,10 +19,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
           <InfoIcon className="size-4 text-sky-500" />
         ),
         warning: (
-          <TriangleAlertIcon className="size-4 text-amber-500" />
+          <TriangleAlertIcon className="size-4 text-dp-color-warning" />
         ),
         error: (
-          <OctagonXIcon className="size-4 text-red-500" />
+          <OctagonXIcon className="size-4 text-dp-color-danger" />
         ),
         loading: (
           <Loader2Icon className="size-4 animate-spin" />
@@ -38,7 +38,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast rounded-(--neu-radius) border border-white/60 shadow-[0_24px_60px_rgba(15,23,42,0.16)] backdrop-blur-2xl dark:border-white/10 dark:shadow-[0_24px_60px_rgba(0,0,0,0.42)]",
+          toast: "cn-toast ui-toast",
         },
       }}
       {...props}

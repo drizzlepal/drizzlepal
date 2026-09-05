@@ -69,7 +69,7 @@ export function HtmlPreview({ value, theme, className }: HtmlPreviewProps) {
       title="HTML 预览"
       srcDoc={srcDoc}
       className={cn(
-        "h-80 w-full rounded-md border border-input bg-background",
+        "ui-editor-surface h-80 w-full",
         className,
       )}
     />

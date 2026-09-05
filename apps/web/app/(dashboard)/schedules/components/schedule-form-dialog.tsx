@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { SCHEDULE_PRIORITIES, SCHEDULE_PRIORITY_LABELS, SCHEDULE_STATUSES, SCHEDULE_STATUS_LABELS } from "@workspace/domains-schedule/domain";

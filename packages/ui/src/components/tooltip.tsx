@@ -42,13 +42,13 @@ function TooltipContent({
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) rounded-full border border-white/10 bg-[rgba(28,28,30,0.86)] px-3 py-1.5 text-[0.6875rem] font-medium text-white shadow-[0_1.125rem_2.5rem_rgba(0,0,0,0.28)] backdrop-blur-2xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+          "ui-tooltip-surface z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) px-3 py-1.5 text-dp-xs font-medium data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           className,
         )}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-0.125rem)] rotate-45 rounded-[0.125rem] fill-[rgba(28,28,30,0.86)] bg-[rgba(28,28,30,0.86)]" />
+        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-0.125rem)] rotate-45 fill-(--dp-color-neutral-900) bg-(--dp-color-neutral-900)" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

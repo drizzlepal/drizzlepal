@@ -19,7 +19,7 @@ import {
 import { Textarea } from "@workspace/ui/components/textarea";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { Organization } from "@workspace/domains-auth/domain";
 import {
   ORGANIZATION_STATUSES,

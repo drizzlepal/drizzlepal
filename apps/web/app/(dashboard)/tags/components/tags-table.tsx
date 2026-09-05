@@ -9,7 +9,7 @@ import {
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { Tag } from "@workspace/business-ui/components/tag";
-import { DataTableState } from "@/components/data-table-state";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 
 interface TagsTableProps {

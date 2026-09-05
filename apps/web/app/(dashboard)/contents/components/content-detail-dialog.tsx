@@ -26,7 +26,7 @@ import {
   uploadContentAttachment,
 } from "@/lib/content-api";
 import type { Content, ContentAttachment } from "@workspace/domains-content/domain";
-import { BodyFormatBadge, StatusBadge, TypeBadge, VisibilityBadge } from "./content-badges";
+import { ContentBodyFormatBadge as BodyFormatBadge, ContentStatusBadge as StatusBadge, ContentTypeBadge as TypeBadge, ContentVisibilityBadge as VisibilityBadge } from "@workspace/business-ui/components/content-badges";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
 interface ContentDetailDialogProps {

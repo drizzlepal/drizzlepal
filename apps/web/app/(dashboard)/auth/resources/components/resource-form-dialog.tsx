@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import {
   RESOURCE_TYPES,
   TYPE_LABELS,

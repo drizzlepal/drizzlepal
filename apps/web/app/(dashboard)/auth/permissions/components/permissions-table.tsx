@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
-import { DataTableState } from "@/components/data-table-state";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import type { AdminPermission } from "@workspace/domains-auth/domain";
 

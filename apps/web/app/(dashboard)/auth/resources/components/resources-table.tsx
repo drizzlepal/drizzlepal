@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
-import { DataTableState } from "@/components/data-table-state";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminResource } from "@workspace/domains-auth/domain";
 import { TYPE_LABELS } from "./resource-form";
 

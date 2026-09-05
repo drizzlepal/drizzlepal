@@ -17,21 +17,21 @@ export interface NavBarItem {
 const navbarVariants = cva("flex items-center gap-4 px-4", {
   variants: {
     variant: {
-      default: "h-16 rounded-(--neu-radius) border border-white/70 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] dark:border-white/10 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
+      default: "ui-navbar h-16",
       floating:
-        "h-14 rounded-full border border-white/70 shadow-[0_1.125rem_2.5rem_rgba(15,23,42,0.08)] dark:border-white/10 dark:shadow-[0_1.5rem_3.25rem_rgba(0,0,0,0.34)]",
+        "ui-navbar ui-navbar-floating h-14",
     },
   },
   defaultVariants: { variant: "default" },
 });
 
 const navbarItemVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.8125rem] font-medium tracking-[-0.01em] transition-[background,color,box-shadow,transform] duration-150 hover:-translate-y-[0.0625rem] active:translate-y-0 active:scale-[0.99]",
+  "ui-navbar-item inline-flex shrink-0 cursor-pointer items-center gap-1.5 px-3.5 py-2 font-medium transition-[background,color,box-shadow,transform] duration-150 hover:-translate-y-[0.0625rem] active:translate-y-0 active:scale-[0.99]",
   {
     variants: {
       active: {
-        true: "bg-white/92 text-foreground shadow-[0_0.5rem_1.375rem_rgba(15,23,42,0.08)] dark:bg-white/12",
-        false: "text-muted-foreground hover:bg-white/56 hover:text-foreground dark:hover:bg-white/8",
+        true: "ui-navbar-item-active",
+        false: "ui-navbar-item-inactive",
       },
     },
     defaultVariants: { active: false },

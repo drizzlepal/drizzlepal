@@ -135,7 +135,7 @@ function CascadeFlyout({
             return (
               <div
                 className={cn(
-                  "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 px-3 rounded-md py-2 text-sm transition-colors",
+                  "ui-nav-item flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 px-3 py-2 transition-colors",
                   isSelected
                     ? "bg-accent text-accent-foreground"
                     : isActiveBranch || isAncestor
@@ -364,7 +364,7 @@ export function SidebarNav({
               const itemEl = (
                 <div
                   className={cn(
-                    "mx-auto flex min-h-(--control-h-md) w-(--control-h-md) cursor-pointer items-center justify-center rounded-md transition-colors",
+                    "ui-nav-item mx-auto flex min-h-(--control-h-md) w-(--control-h-md) cursor-pointer items-center justify-center transition-colors",
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isAncestor
@@ -424,7 +424,7 @@ export function SidebarNav({
               return (
                 <div
                   className={cn(
-                    "flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center rounded-sm gap-2 py-2 text-sm transition-colors",
+                    "ui-nav-item flex min-h-(--control-h-md) w-full min-w-0 cursor-pointer items-center gap-2 py-2 transition-colors",
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isAncestor
@@ -439,7 +439,7 @@ export function SidebarNav({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      className="rounded-sm text-muted-foreground hover:bg-accent"
+                      className="text-muted-foreground hover:bg-accent"
                       onClick={(event) => {
                         event.stopPropagation()
                         toggleExpand()

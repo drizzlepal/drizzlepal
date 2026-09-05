@@ -90,7 +90,7 @@ const layoutComponents: Record<SlideLayout, ComponentType<{ content: string; ima
     <div className="flex gap-8 h-full items-center">
       {image && (
         <div className="w-2/5">
-          <img src={image} alt="" className="max-w-full rounded-lg" />
+          <img src={image} alt="" className="max-w-full rounded-dp-surface" />
         </div>
       )}
       <div className="w-3/5 prose prose-invert prose-lg max-w-none">
@@ -105,7 +105,7 @@ const layoutComponents: Record<SlideLayout, ComponentType<{ content: string; ima
       </div>
       {image && (
         <div className="w-2/5">
-          <img src={image} alt="" className="max-w-full rounded-lg" />
+          <img src={image} alt="" className="max-w-full rounded-dp-surface" />
         </div>
       )}
     </div>
@@ -198,7 +198,7 @@ export function SlideDeck({ slides, theme = 'black', transition = 'slide' }: Sli
 
   if (!mounted) {
     return (
-      <div className="w-full h-screen flex items-center justify-center bg-black text-white">
+      <div className="ui-media-canvas w-full h-screen flex items-center justify-center">
         <div className="text-xl">Loading slides...</div>
       </div>
     );

@@ -64,6 +64,10 @@ const nextConfig = {
         destination: `${GATEWAY_BASE_URL}/content/documents/:path*`,
       },
       {
+        source: "/api/task-center/:path*",
+        destination: `${GATEWAY_BASE_URL}/api/admin/task-center/:path*`,
+      },
+      {
         source: "/api/files/:path*",
         destination: `${GATEWAY_BASE_URL}/content/files/:path*`,
       },

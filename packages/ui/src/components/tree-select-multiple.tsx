@@ -378,7 +378,7 @@ export function TreeSelectMultiple({
       <div key={node.id}>
         <div
           className={cn(
-            "flex items-center gap-1 px-2 py-1.5 rounded-md cursor-pointer text-sm hover:bg-accent/50",
+            "ui-tree-item flex items-center gap-1 px-2 py-1.5 cursor-pointer hover:bg-accent/50",
             isSelected(node.id) && "bg-accent",
           )}
           style={{ paddingLeft: `${level * 16 + 8}px` }}
@@ -426,7 +426,7 @@ export function TreeSelectMultiple({
 
           {node.color && (
             <span
-              className="h-3 w-3 rounded-full shrink-0"
+              className="size-3 shrink-0 rounded-dp-pill"
               style={{ backgroundColor: node.color }}
             />
           )}
@@ -485,7 +485,7 @@ export function TreeSelectMultiple({
           </div>
         </div>
 
-        <div className="max-h-75 overflow-auto rounded-md border p-2">
+        <div className="ui-tree-panel max-h-75 overflow-auto p-2">
           {combinedData.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
               暂无数据

@@ -1,0 +1,74 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`TagTreeSelect` 将「分类 + 标签」扁平数据自动建树：分类节点含全部标签，标签挂在其分类下；结果为 `\n` 或 `,` 分隔的标签 id 字符串。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState("");
+  return (
+    <div className="w-full max-w-md">
+      <TagTreeSelect
+        categories={mockTagCategories}
+        tags={mockTags}
+        value={value}
+        onValueChange={setValue}
+      />
+      <p className="mt-3 text-xs text-muted-foreground">当前值：{value || "（空）"}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 分类模式
+
+`categoryMode` 为真时只选择标签分类（节点 id 前带 `cat:` 前缀），适合按分类筛选。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState("");
+  return (
+    <div className="w-full max-w-md">
+      <TagTreeSelect
+        categories={mockTagCategories}
+        tags={mockTags}
+        value={value}
+        onValueChange={setValue}
+        categoryMode
+        placeholder="选择标签分类…"
+      />
+      <p className="mt-3 text-xs text-muted-foreground">当前值：{value || "（空）"}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "categories", type: "TagCategoryTreeNode[]", default: "-", description: "标签分类树" },
+    { name: "tags", type: "Tag[]", default: "-", description: "标签列表，按其 categoryId 挂载到分类下" },
+    { name: "value", type: "string", default: "-", description: "当前选中的标签（或分类）id，以 \\n / , 分隔" },
+    { name: "onValueChange", type: "(value: string) => void", default: "-", description: "选择变化回调" },
+    { name: "placeholder", type: "string", default: '"选择标签…"', description: "输入框占位文案" },
+    { name: "disabled", type: "boolean", default: "false", description: "禁用控件" },
+    { name: "categoryMode", type: "boolean", default: "false", description: "仅选择标签分类" },
+    { name: "className", type: "string", default: "-", description: "附加类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TagTreeSelect } from "@workspace/business-ui/components/tag-tree-select";`}
+/>

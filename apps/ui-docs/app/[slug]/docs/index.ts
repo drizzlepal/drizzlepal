@@ -56,6 +56,14 @@ import NavBarDoc from "./navbar.mdx";
 import MobileNavBarDoc from "./mobile-navbar.mdx";
 import SidebarNavDoc from "./sidebar-nav.mdx";
 import ResizableContainerDoc from "./resizable-container.mdx";
+import AdminToolbarDoc from "./admin-toolbar.mdx";
+import AuthStatusBadgeDoc from "./status-badge.mdx";
+import DataTableStateDoc from "./data-table-state.mdx";
+import DialogFooterActionsDoc from "./dialog-footer-actions.mdx";
+import ScheduleBadgesDoc from "./schedule-badges.mdx";
+import ContentBadgesDoc from "./content-badges.mdx";
+import TagTreeSelectDoc from "./tag-tree-select.mdx";
+import TaskCenterDoc from "./task-center.mdx";
 
 export const docComponents: Record<string, React.ComponentType> = {
   button: ButtonDoc,
@@ -116,4 +124,12 @@ export const docComponents: Record<string, React.ComponentType> = {
   "mobile-navbar": MobileNavBarDoc,
   "sidebar-nav": SidebarNavDoc,
   "resizable-container": ResizableContainerDoc,
+  "admin-toolbar": AdminToolbarDoc,
+  "status-badge": AuthStatusBadgeDoc,
+  "data-table-state": DataTableStateDoc,
+  "dialog-footer-actions": DialogFooterActionsDoc,
+  "schedule-badges": ScheduleBadgesDoc,
+  "content-badges": ContentBadgesDoc,
+  "tag-tree-select": TagTreeSelectDoc,
+  "task-center": TaskCenterDoc,
 };

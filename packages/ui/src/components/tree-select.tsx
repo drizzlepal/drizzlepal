@@ -101,7 +101,7 @@ export function TreeSelect({
       return (
         <div
           className={cn(
-            "flex items-center gap-1 cursor-pointer py-1 px-2 text-sm rounded-sm transition-colors",
+            "ui-tree-item flex items-center gap-1 cursor-pointer py-1 px-2 transition-colors",
             ctx.isSelected && "bg-accent text-accent-foreground",
             nodeClassName,
           )}
@@ -145,7 +145,7 @@ export function TreeSelect({
         sideOffset={4}
         data-testid="tree-select-popover"
       >
-        <div className="max-h-75 overflow-auto rounded-md border">
+        <div className="ui-tree-panel max-h-75 overflow-auto">
           <Tree
             data={treeData}
             selectedKey={value}

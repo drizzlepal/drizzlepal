@@ -17,8 +17,8 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { MultiSelect } from "@workspace/ui/components/multi-select";
-import { StatusBadge } from "@/components/auth/status-badge";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import { ROLE_STATUSES, type RoleFormState } from "./role-form";
 import type { AdminPermission, AdminRole } from "@workspace/domains-auth/domain";
 

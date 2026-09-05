@@ -1,0 +1,63 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`AdminToolbar` 用于后台列表页头部，统一标题、说明、搜索框与「新建」按钮。`keyword` 为受控输入，回车触发 `onSearch`。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [keyword, setKeyword] = React.useState("");
+  return (
+    <AdminToolbar
+      title="标签管理"
+      description="维护内容分类体系"
+      keyword={keyword}
+      onKeywordChange={setKeyword}
+      onSearch={() => {}}
+      onCreate={() => {}}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 自定义操作区
+
+`extra` 可插入任意节点，`createLabel` 修改新建按钮文案。
+
+<Playground
+  code={`<AdminToolbar
+  title="任务中心"
+  description="统一管理任务定义与执行记录"
+  keyword=""
+  onKeywordChange={() => {}}
+  onCreate={() => {}}
+  createLabel="新建任务"
+  extra={<Badge variant="secondary">3 台引擎</Badge>}
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "title", type: "string", default: "-", description: "页面标题" },
+    { name: "description", type: "string", default: "-", description: "标题下方的说明文字" },
+    { name: "keyword", type: "string", default: "-", description: "搜索关键字（受控）" },
+    { name: "onKeywordChange", type: "(keyword: string) => void", default: "-", description: "搜索关键字变化回调" },
+    { name: "onSearch", type: "() => void", default: "-", description: "搜索按钮或回车触发" },
+    { name: "onCreate", type: "() => void", default: "-", description: "新建按钮点击回调" },
+    { name: "createLabel", type: "string", default: '"新建"', description: "新建按钮文案" },
+    { name: "extra", type: "React.ReactNode", default: "-", description: "搜索前插入的自定义操作节点" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";`}
+/>

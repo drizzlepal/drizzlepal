@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
-import { DataTableState } from "@/components/data-table-state";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { Organization } from "@workspace/domains-auth/domain";
 import { ORGANIZATION_STATUS_LABELS } from "@workspace/domains-auth/domain";
 

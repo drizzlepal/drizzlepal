@@ -13,7 +13,7 @@ import {
   StatusBadge,
   TypeBadge,
   VisibilityBadge,
-} from "@/app/(dashboard)/contents/components/content-badges";
+} from "@workspace/business-ui/components/content-badges";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
 interface SharedContentViewProps {

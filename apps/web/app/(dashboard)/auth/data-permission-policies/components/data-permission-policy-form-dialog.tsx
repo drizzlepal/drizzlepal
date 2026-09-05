@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { AdminResource, AdminRole, DataPermissionPolicy } from "@workspace/domains-auth/domain";
 import { DATA_PERMISSION_SCOPE_TYPE_LABELS, DATA_PERMISSION_SCOPE_TYPES } from "@workspace/domains-auth/domain";
 import type { Tag, TagCategoryTreeNode } from "@workspace/domains-tag/domain";

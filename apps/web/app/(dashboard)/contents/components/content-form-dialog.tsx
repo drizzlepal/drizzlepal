@@ -20,7 +20,7 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
 import { RichTextEditor } from "@workspace/ui/components/rich-text-editor";
 import { SourceEditor } from "@workspace/ui/components/source-editor";
-import { DialogFooterActions } from "@/components/dialog-footer-actions";
+import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { CONTENT_BODY_FORMATS, CONTENT_STATUSES, CONTENT_STATUS_LABELS, CONTENT_TYPES, CONTENT_TYPE_LABELS, CONTENT_VISIBILITIES, CONTENT_VISIBILITY_LABELS } from "@workspace/domains-content/domain";

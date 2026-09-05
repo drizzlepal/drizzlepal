@@ -168,7 +168,7 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        "flex h-full w-full flex-col rounded-md border border-input bg-background",
+        "ui-editor-surface flex h-full w-full flex-col",
         className,
       )}
       style={minHeight ? { minHeight } : undefined}

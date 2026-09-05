@@ -306,11 +306,11 @@ export function DateTimeRangePicker({
                   "relative flex aspect-square w-full select-none items-center justify-center rounded-(--neu-radius-md) text-base font-medium transition-colors",
                   !inMonth && "text-muted-foreground/40",
                   inMonth && !inRange && !singleSelected && "hover:bg-muted/70",
-                  inRange && !singleSelected && "rounded-none bg-primary/10 text-foreground",
-                  isStart && !singleSelected && "rounded-l-(--neu-radius-md) bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)]",
-                  isEnd && !singleSelected && "rounded-r-(--neu-radius-md) bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)]",
-                  singleSelected && "rounded-(--neu-radius-md) bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)]",
-                  today && !inRange && !singleSelected && "bg-white/80 text-foreground shadow-[0_0.375rem_1rem_rgba(15,23,42,0.06)] dark:bg-white/10",
+                  inRange && !singleSelected && "ui-date-day-range rounded-none",
+                  isStart && !singleSelected && "ui-date-day-selected rounded-l-(--neu-radius-md)",
+                  isEnd && !singleSelected && "ui-date-day-selected rounded-r-(--neu-radius-md)",
+                  singleSelected && "ui-date-day-selected",
+                  today && !inRange && !singleSelected && "ui-date-day-today",
                   today && "ring-1 ring-inset ring-ring/30",
                 )}
               >

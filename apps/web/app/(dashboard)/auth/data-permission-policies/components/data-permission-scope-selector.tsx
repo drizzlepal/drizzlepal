@@ -2,7 +2,7 @@
 
 import type { Tag, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 import type { DataPermissionScopeType } from "@workspace/domains-auth/domain";
-import { TagTreeSelect } from "@/components/tag-tree-select";
+import { TagTreeSelect } from "@workspace/business-ui/components/tag-tree-select";
 
 interface Props {
   scopeType: DataPermissionScopeType;

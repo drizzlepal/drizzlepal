@@ -11,7 +11,7 @@ function Card({
     <div
       data-slot="card"
       data-size={size}
-      className={cn("group/card flex flex-col gap-5 overflow-hidden rounded-(--neu-radius) border border-white/70 bg-card py-5 text-sm text-card-foreground shadow-[0_1.125rem_3rem_rgba(15,23,42,0.08)] backdrop-blur-2xl has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3.5 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-(--neu-radius) *:[img:last-child]:rounded-b-(--neu-radius) dark:border-white/10 dark:shadow-[0_1.375rem_3.25rem_rgba(0,0,0,0.34)]", className)}
+      className={cn("ui-surface group/card flex flex-col gap-5 overflow-hidden py-5 text-sm text-card-foreground has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3.5 data-[size=sm]:py-4 *:[img:first-child]:rounded-dp-surface *:[img:last-child]:rounded-dp-surface", className)}
       {...props}
     />
   )
@@ -34,7 +34,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("text-[1.0625rem] leading-snug font-semibold tracking-[-0.02em] group-data-[size=sm]/card:text-[0.9375rem]", className)}
+      className={cn("ui-card-title tracking-[-0.02em] group-data-[size=sm]/card:text-dp-md", className)}
       {...props}
     />
   )
@@ -77,7 +77,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
-      className={cn("flex items-center rounded-b-(--neu-radius) border-t border-white/50 bg-white/38 p-5 backdrop-blur-xl group-data-[size=sm]/card:p-4 dark:border-white/8 dark:bg-white/4", className)}
+      className={cn("ui-card-footer flex items-center rounded-b-dp-surface border-t p-5 backdrop-blur-xl group-data-[size=sm]/card:p-4", className)}
       {...props}
     />
   )

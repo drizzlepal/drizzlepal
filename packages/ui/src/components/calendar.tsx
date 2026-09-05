@@ -173,7 +173,7 @@ export function Calendar({
       data-slot="calendar"
       className={cn(
         "w-fit rounded-(--neu-radius-md) border border-border/70 bg-background p-3",
-        "shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] dark:shadow-[0_1.5rem_3rem_rgba(0,0,0,0.34)]",
+        "shadow-(--dp-shadow-surface)",
         className,
       )}
     >
@@ -205,7 +205,7 @@ export function Calendar({
         {weekdayLabels.map((label, index) => (
           <div
             key={index}
-            className="select-none text-center text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="select-none text-center text-dp-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             {label}
           </div>
@@ -276,13 +276,13 @@ export function Calendar({
                 onMouseEnter={() => setHoverDate(date)}
                 onMouseLeave={() => setHoverDate(null)}
                 className={cn(
-                  "size-9 select-none rounded-(--neu-radius-xs) p-0 text-[0.8125rem] font-medium",
+                  "ui-date-day size-9 select-none p-0 font-medium",
                   isOutside && "text-muted-foreground opacity-50",
                   isToday &&
                     "text-primary ring-1 ring-primary/40 ring-inset",
                   isDisabled && "text-muted-foreground opacity-40",
                   (isStart || isEnd || isPreviewEnd) &&
-                    "bg-primary text-primary-foreground shadow-[0_0.625rem_1.375rem_rgba(0,113,227,0.24)] hover:bg-primary hover:text-primary-foreground",
+                    "ui-date-day-selected hover:bg-primary hover:text-primary-foreground",
                   isBetween &&
                     "bg-primary/10 text-foreground hover:bg-accent",
                   isPreviewBetween &&

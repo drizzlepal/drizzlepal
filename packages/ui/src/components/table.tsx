@@ -36,7 +36,7 @@ function Table({
         ref={containerRef}
         data-slot="table-container"
         className={cn(
-          "relative h-full w-full overflow-x-auto overflow-y-auto rounded-md rounded-b-md border border-white/70 bg-white/62 p-0 shadow-[0_1.125rem_2.625rem_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-[0_1.375rem_3rem_rgba(0,0,0,0.32)]",
+          "ui-table-surface relative h-full w-full overflow-x-auto overflow-y-auto p-0",
           containerClassName,
         )}
       >
@@ -56,9 +56,9 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "sticky top-0 z-20 bg-white [&_tr]:border-b [&_tr]:border-white/45 [&_tr:hover]:bg-transparent dark:bg-[#17171b] dark:[&_tr]:border-white/8 dark:[&_tr:hover]:bg-transparent",
+        "ui-table-header sticky top-0 z-20 [&_tr]:border-b [&_tr]:border-border/70 [&_tr:hover]:bg-transparent",
         hasVScroll &&
-        "shadow-[0_0.75rem_1rem_-0.375rem_rgba(15,23,42,0.16)] dark:shadow-[0_0.75rem_1rem_-0.375rem_rgba(0,0,0,0.55)]",
+        "shadow-(--dp-shadow-control)",
         className,
       )}
       {...props}
@@ -80,7 +80,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t border-white/50 bg-white/34 font-medium backdrop-blur-xl [&>tr]:last:border-b-0 dark:border-white/8 dark:bg-white/4", className)}
+      className={cn("border-t border-border/70 bg-(--dp-surface-2) font-medium backdrop-blur-xl [&>tr]:last:border-b-0", className)}
       {...props}
     />
   )
@@ -90,7 +90,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("group border-b border-white/45 transition-colors hover:bg-white/42 data-[state=selected]:bg-white/58 dark:border-white/8 dark:hover:bg-white/6 dark:data-[state=selected]:bg-white/10", className)}
+      className={cn("ui-table-row group border-b transition-colors data-[state=selected]:bg-accent/60", className)}
       {...props}
     />
   )
@@ -109,11 +109,9 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-(--control-h-lg) px-4 text-left align-middle text-[0.75rem] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
-        fixedLeft &&
-        "sticky left-0 z-30 bg-white shadow-[inset_0.0625rem_0_0_rgba(148,163,184,0.6),0.75rem_0_1rem_-0.375rem_rgba(15,23,42,0.16)] dark:bg-[#17171b] dark:shadow-[inset_0.0625rem_0_0_rgba(255,255,255,0.18),0.75rem_0_1rem_-0.375rem_rgba(0,0,0,0.55)]",
-        fixedRight &&
-        "sticky right-0 z-30 bg-white shadow-[inset_-0.0625rem_0_0_rgba(148,163,184,0.6),-0.75rem_0_1rem_-0.375rem_rgba(15,23,42,0.16)] dark:bg-[#17171b] dark:shadow-[inset_-0.0625rem_0_0_rgba(255,255,255,0.18),-0.75rem_0_1rem_-0.375rem_rgba(0,0,0,0.55)]",
+        "h-(--control-h-lg) px-4 text-left align-middle text-dp-xs font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        fixedLeft && "ui-table-sticky-left sticky left-0 z-30",
+        fixedRight && "ui-table-sticky-right sticky right-0 z-30",
         className,
       )}
       {...props}
@@ -135,10 +133,8 @@ function TableCell({
       data-slot="table-cell"
       className={cn(
         "px-4 py-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
-        fixedLeft &&
-        "sticky left-0 z-10 bg-white shadow-[inset_0.0625rem_0_0_rgba(148,163,184,0.6),0.75rem_0_1rem_-0.375rem_rgba(15,23,42,0.16)] dark:bg-[#17171b] dark:shadow-[inset_0.0625rem_0_0_rgba(255,255,255,0.18),0.75rem_0_1rem_-0.375rem_rgba(0,0,0,0.55)]",
-        fixedRight &&
-        "sticky right-0 z-10 bg-white shadow-[inset_-0.0625rem_0_0_rgba(148,163,184,0.6),-0.75rem_0_1rem_-0.375rem_rgba(15,23,42,0.16)] dark:bg-[#17171b] dark:shadow-[inset_-0.0625rem_0_0_rgba(255,255,255,0.18),-0.75rem_0_1rem_-0.375rem_rgba(0,0,0,0.55)]",
+        fixedLeft && "ui-table-cell-sticky-left sticky left-0 z-10",
+        fixedRight && "ui-table-cell-sticky-right sticky right-0 z-10",
         className,
       )}
       {...props}
