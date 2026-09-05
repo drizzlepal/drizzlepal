@@ -58,7 +58,7 @@ public class JwtTokenCodec implements TokenCodec {
             }
             Map<String, Object> payload = decodePayload(parts[1]);
             AccessToken accessToken = mapPayload(payload);
-            if (!accessToken.getExpiresAt().isAfter(LocalDateTime.now())) {
+            if (!accessToken.getExpiresAt().isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
                 throw new IllegalArgumentException("访问令牌已过期");
             }
             return accessToken;

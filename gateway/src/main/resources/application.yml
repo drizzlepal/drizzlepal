@@ -51,6 +51,14 @@ spring:
               uri: lb://drizzlepal-domains-content
               predicates:
                 - Path=/docs/content/**
+            - id: taskcenter
+              uri: lb://drizzlepal-domains-taskcenter
+              predicates:
+                - Path=/api/admin/task-center/**
+            - id: taskcenter-docs
+              uri: lb://drizzlepal-domains-taskcenter
+              predicates:
+                - Path=/docs/taskcenter/**
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDRS}
