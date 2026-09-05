@@ -93,6 +93,32 @@ export function ThemeControls() {
 
   return (
     <div className="flex flex-col gap-7">
+      <div className="sticky top-0 z-10 flex flex-col gap-1.5 border-b border-border/50 bg-background/95 py-2 backdrop-blur-sm">
+        <Button
+          onClick={() => saveSetting("user")}
+          disabled={savingUser}
+          size="sm"
+          className="w-full gap-2"
+        >
+          <Save className="size-4" />
+          {savingUser ? "保存中…" : "保存个人设置"}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => saveSetting("system")}
+          disabled={savingSystem}
+          className="w-full gap-2"
+        >
+          <Save className="size-4" />
+          {savingSystem ? "保存中…" : "保存系统设置"}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={handleReset} className="w-full gap-2">
+          <RotateCcw className="size-4" />
+          恢复默认预览
+        </Button>
+      </div>
+
       <ModeControls controls={controls} />
 
       <BrandControls controls={controls} />
@@ -109,26 +135,6 @@ export function ThemeControls() {
       <TypographyControls controls={controls} />
       <DensityControls controls={controls} />
       <ShadowControls controls={controls} />
-
-      <div className="flex flex-col gap-2 border-t border-border/50 pt-4">
-        <Button onClick={() => saveSetting("user")} disabled={savingUser} className="w-full gap-2">
-          <Save className="size-4" />
-          {savingUser ? "保存中…" : "保存个人设置"}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() => saveSetting("system")}
-          disabled={savingSystem}
-          className="w-full gap-2"
-        >
-          <Save className="size-4" />
-          {savingSystem ? "保存中…" : "保存系统设置"}
-        </Button>
-        <Button variant="ghost" onClick={handleReset} className="w-full gap-2">
-          <RotateCcw className="size-4" />
-          恢复默认预览
-        </Button>
-      </div>
     </div>
   );
 }

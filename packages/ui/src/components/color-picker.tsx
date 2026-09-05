@@ -476,7 +476,7 @@ export function ColorPicker({
           </span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={8} className="w-72 p-3">
+      <PopoverContent align="start" sideOffset={8} className="w-80 p-3">
         <div className="flex w-full flex-col gap-3">
           {/* Color wheel */}
           <ColorWheel h={h} s={s} v={v} onHueSatChange={handleWheelChange} />
@@ -698,7 +698,7 @@ function ChannelInput({
           const raw = parseInt(e.target.value, 10);
           if (!Number.isNaN(raw)) onChange(clamp(raw, min, max));
         }}
-        className="h-(--control-h-sm) w-full px-0 text-center"
+        className="h-(--control-h-sm) w-full px-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
     </div>
   );

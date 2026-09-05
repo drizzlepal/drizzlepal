@@ -11,7 +11,7 @@ export function AppearancePageClient() {
       <ResizableContainer direction="horizontal" defaultSize={30} minSize={30} className="shrink-0">
         <aside className="flex h-full min-h-0 flex-col border-r border-border/50 p-5">
           <div className="mb-5 shrink-0">
-            <h1 className="text-sm font-semibold tracking-tight">主题设置</h1>
+            <h1 className="text-sm font-semibold tracking-tight">外观设置</h1>
             <p className="mt-1 text-xs text-muted-foreground">
               调整主题参数，实时预览组件效果
             </p>
