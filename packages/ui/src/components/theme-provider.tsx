@@ -50,6 +50,10 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [theme, setThemeState] = React.useState<Theme>(() => {
     if (typeof window === "undefined") return defaultTheme
+    // The user's last chosen preference (localStorage, kept in sync whenever
+    // they toggle) drives both the rendered scheme and the active per-mode
+    // token set. The session/SSR theme (from the saved appearance cookie) is
+    // only the fallback for first load / fresh browsers.
     return readStoredTheme() ?? readSessionTheme() ?? defaultTheme
   })
   const [systemTheme, setSystemTheme] = React.useState<"light" | "dark">(getSystemTheme())

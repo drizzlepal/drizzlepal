@@ -9,7 +9,7 @@ import { Button } from "@workspace/ui/components/button";
 import { useTheme } from "@workspace/ui/components/theme-provider";
 
 import { useAppearance } from "@/components/appearance-provider";
-import type { AppearanceSetting } from "@/lib/appearance";
+import { resolveAppearanceThemePreference, type AppearanceSetting } from "@/lib/appearance";
 import { updateCurrentUserSetting, updateSystemSetting } from "@/lib/settings-api";
 
 import { BrandControls, EmphasisControls, StatusControls, TextControls } from "./controls/color-controls";
@@ -42,6 +42,8 @@ export function ThemeControls() {
     [appearance],
   );
 
+  const pref = resolveAppearanceThemePreference(currentAppearance);
+
   const updateAppearance = React.useCallback(
     (updater: (current: AppearanceSetting) => AppearanceSetting) => {
       setAppearance(updater(ensureAppearance(appearance)));
@@ -52,10 +54,11 @@ export function ThemeControls() {
   const controls = React.useMemo<ControlContext>(
     () => ({
       themeMode,
+      pref,
       appearance: currentAppearance,
       update: updateAppearance,
     }),
-    [themeMode, currentAppearance, updateAppearance],
+    [themeMode, pref, currentAppearance, updateAppearance],
   );
 
   const handleReset = () => {

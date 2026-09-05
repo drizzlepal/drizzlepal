@@ -1,6 +1,11 @@
 "use client";
 
-import { appearanceGroupToken, patchThemeValue, readThemeToken } from "@/lib/appearance";
+import {
+  modeColorValue,
+  modeSetToken,
+  modeTokenSet,
+  readThemeToken,
+} from "@/lib/appearance";
 
 import {
   ColorRow,
@@ -142,11 +147,20 @@ export function PanelSurfaceControls({ controls }: { controls: ControlContext })
 }
 
 export function OverlayControls({ controls }: { controls: ControlContext }) {
-  const overlayToken = appearanceGroupToken(controls.appearance, "surface", ["overlay"]);
+  const modeSet = modeTokenSet(controls.appearance, controls.pref);
+  const overlayToken = modeSetToken(modeSet, "surface", ["overlay"]);
   const overlayFallback =
     controls.themeMode === "dark" ? "rgba(10, 10, 14, 0.68)" : "rgba(10, 10, 14, 0.5)";
   const overlayValue = readThemeToken(overlayToken, controls.themeMode) || overlayFallback;
   const overlayAlpha = parseAlpha(overlayValue);
+
+  const writeOverlay = (next: string) =>
+    setGroupPath(
+      controls.update,
+      "modes",
+      [controls.pref, "surface", "overlay"],
+      modeColorValue(controls.pref, overlayToken, next, controls.themeMode),
+    );
 
   return (
     <Section title="遮罩层">
@@ -160,7 +174,7 @@ export function OverlayControls({ controls }: { controls: ControlContext }) {
         formatter={(value) => String(Math.round(value * 100))}
         onChange={(value) => {
           const next = setAlpha(overlayValue, roundAlpha(value));
-          setGroupPath(controls.update, "surface", ["overlay"], next);
+          writeOverlay(next);
         }}
       />
       <ColorRow
@@ -169,14 +183,7 @@ export function OverlayControls({ controls }: { controls: ControlContext }) {
         token={overlayToken}
         varName="--dp-overlay"
         fallback={overlayFallback}
-        onChange={(color) => {
-          setGroupPath(
-            controls.update,
-            "surface",
-            ["overlay"],
-            patchThemeValue(overlayToken, color),
-          );
-        }}
+        onChange={(color) => writeOverlay(color)}
       />
     </Section>
   );

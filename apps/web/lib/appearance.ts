@@ -1,5 +1,6 @@
 export type ThemeMode = "light" | "dark";
 export type ThemePreference = ThemeMode | "system";
+export type ModeSetName = ThemePreference;
 export type ShadowPreset = "subtle" | "soft" | "bold" | "glass";
 export type AppearanceSetting = Record<string, unknown>;
 
@@ -133,7 +134,76 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function toAppearanceSetting(value: unknown): AppearanceSetting | null {
-  return isRecord(value) ? value : null;
+  const setting = isRecord(value) ? value : null;
+  if (!setting) return null;
+  return normalizeAppearanceSetting(setting);
+}
+
+const MODE_COLOR_GROUPS = ["base", "brand", "status", "surface", "border"] as const;
+
+function isColorPair(value: unknown): value is { light?: unknown; dark?: unknown } {
+  return isRecord(value) && (typeof value.light === "string" || typeof value.dark === "string");
+}
+
+function splitLegacyColorTree(
+  node: Record<string, unknown>,
+): { light: Record<string, unknown>; dark: Record<string, unknown> } {
+  const light: Record<string, unknown> = {};
+  const dark: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (isColorPair(value)) {
+      if (typeof value.light === "string") light[key] = value.light;
+      if (typeof value.dark === "string") dark[key] = value.dark;
+    } else if (isRecord(value)) {
+      const sub = splitLegacyColorTree(value);
+      if (Object.keys(sub.light).length > 0) light[key] = sub.light;
+      if (Object.keys(sub.dark).length > 0) dark[key] = sub.dark;
+    } else if (typeof value === "string") {
+      light[key] = value;
+      dark[key] = value;
+    }
+  }
+  return { light, dark };
+}
+
+/**
+ * Migrate the legacy `tokens.base/brand/...` tree (each color stored as a
+ * `{ light, dark }` pair) into three independent mode sets:
+ * `tokens.modes.light`, `tokens.modes.dark` and `tokens.modes.system`.
+ * The system set keeps the original pair so it can follow the OS light/dark.
+ */
+export function normalizeAppearanceSetting(setting: AppearanceSetting): AppearanceSetting {
+  const tokens = isRecord(setting.tokens) ? setting.tokens : {};
+  if (isRecord(tokens.modes)) return setting;
+
+  const legacy: Record<string, unknown> = {};
+  let hasLegacy = false;
+  for (const group of MODE_COLOR_GROUPS) {
+    if (isRecord(tokens[group])) {
+      legacy[group] = tokens[group];
+      hasLegacy = true;
+    }
+  }
+  if (!hasLegacy) return setting;
+
+  const light: Record<string, unknown> = {};
+  const dark: Record<string, unknown> = {};
+  for (const [group, tree] of Object.entries(legacy)) {
+    if (!isRecord(tree)) continue;
+    const parts = splitLegacyColorTree(tree);
+    if (Object.keys(parts.light).length > 0) light[group] = parts.light;
+    if (Object.keys(parts.dark).length > 0) dark[group] = parts.dark;
+  }
+
+  const modes: Record<string, unknown> = { system: { ...legacy } };
+  if (Object.keys(light).length > 0) modes.light = light;
+  if (Object.keys(dark).length > 0) modes.dark = dark;
+
+  const nextTokens: Record<string, unknown> = { ...tokens, modes };
+  for (const group of MODE_COLOR_GROUPS) {
+    delete nextTokens[group];
+  }
+  return { ...setting, tokens: nextTokens };
 }
 
 function readPath(source: Record<string, unknown>, path: string[]): unknown {
@@ -197,17 +267,80 @@ export function shadowPresetValue(value: unknown): ShadowPreset {
 }
 
 /**
- * Build a { light, dark } color pair for a token, keeping the untouched theme's
- * existing value and applying the new color to the current theme. When neither
- * side was configured before, both sides adopt the new color.
+ * Patch ONLY the given theme's side of a color-pair token (used by the
+ * "system" mode set). The untouched side keeps its existing value or stays
+ * empty, so "系统" edits never leak into the other OS scheme.
  */
 export function patchThemeValue(
   value: unknown,
   next: string,
-): { light: string; dark: string } {
-  const light = isRecord(value) && typeof value.light === "string" ? value.light : next;
-  const dark = isRecord(value) && typeof value.dark === "string" ? value.dark : next;
-  return { light: next || light, dark: next || dark };
+  theme: ThemeMode,
+): Record<string, string> {
+  const prev = isRecord(value) ? value : {};
+  const result: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(prev)) {
+    if (typeof entry === "string") result[key] = entry;
+  }
+  result[theme] = next;
+  return result;
+}
+
+/**
+ * Resolve a token read from the active mode set: plain string for the
+ * light/dark sets, `{ [theme]: value }` side for the system set.
+ */
+export function readModeToken(
+  modes: Record<string, unknown> | null,
+  pref: ThemePreference,
+  theme: ThemeMode,
+  group: string,
+  path: string[],
+): string {
+  if (!modes) return "";
+  const set = isRecord(modes[pref]) ? modes[pref] : null;
+  if (!set) return "";
+  const value = readPath(set, [group, ...path]);
+  if (pref === "system") return themeValue(value, theme) ?? "";
+  return typeof value === "string" ? value : "";
+}
+
+/**
+ * Returns the active per-mode token set (`tokens.modes.light|dark|system`).
+ */
+export function modeTokenSet(
+  appearance: AppearanceSetting,
+  pref: ThemePreference,
+): Record<string, unknown> {
+  const tokens = isRecord(appearance.tokens) ? appearance.tokens : {};
+  const modes = isRecord(tokens.modes) ? tokens.modes : {};
+  const set = isRecord(modes[pref]) ? modes[pref] : {};
+  return set;
+}
+
+/**
+ * Read a raw token inside a specific mode set (path relative to the group).
+ */
+export function modeSetToken(
+  modeSet: Record<string, unknown> | null,
+  group: string,
+  path: string[],
+): unknown {
+  if (!modeSet) return undefined;
+  return readPath(modeSet, [group, ...path]);
+}
+
+/**
+ * Shape a color write for the active mode set: plain string when editing the
+ * light/dark sets, a `{ light, dark }` pair (only the current side touched)
+ * when editing the system set.
+ */
+export function modeColorValue(
+  modeSet: ModeSetName,
+  prev: unknown,
+  next: string,
+  theme: ThemeMode,
+): unknown {
+  return modeSet === "system" ? patchThemeValue(prev, next, theme) : next;
 }
 
 export interface ShadowShadeToken {
@@ -277,102 +410,99 @@ export function resolveAppearanceServerMode(
   return setting.defaultTheme === "light" ? "light" : "dark";
 }
 
+/**
+ * Build the CSS variable overrides for the active appearance.
+ * `pref` is the actively chosen mode preference; when omitted it falls back to
+ * the value persisted in the setting (used for the server-rendered first
+ * paint). The active per-mode token set is always selected by `pref` so tokens
+ * always match the rendered scheme.
+ */
 export function buildAppearanceCssVars(
   setting: AppearanceSetting | null,
   theme: ThemeMode,
+  pref?: ThemePreference,
 ): Record<string, string> {
   if (!setting) return {};
 
   const tokens = isRecord(setting.tokens) ? setting.tokens : null;
-  const base = tokens && isRecord(tokens.base) ? tokens.base : null;
-  const brand = tokens && isRecord(tokens.brand) ? tokens.brand : null;
-  const shadowGroup = tokens && isRecord(tokens.shadow) ? tokens.shadow : null;
-  const status = tokens && isRecord(tokens.status) ? tokens.status : null;
-  const surface = tokens && isRecord(tokens.surface) ? tokens.surface : null;
-  const borderGroup = tokens && isRecord(tokens.border) ? tokens.border : null;
+  const modes = tokens && isRecord(tokens.modes) ? tokens.modes : null;
+  const effectivePref = pref ?? resolveAppearanceThemePreference(setting);
   const radius = tokens && isRecord(tokens.radius) ? tokens.radius : null;
   const type = tokens && isRecord(tokens.type) ? tokens.type : null;
   const density = tokens && isRecord(tokens.density) ? tokens.density : null;
+  const shadowGroup = tokens && isRecord(tokens.shadow) ? tokens.shadow : null;
   const vars: Record<string, string> = {};
 
   const setVar = (name: string, value: string | number | undefined | null) => {
     if (value !== undefined && value !== null && value !== "") vars[name] = String(value);
   };
 
+  const get = (group: string, path: string[]) =>
+    readModeToken(modes, effectivePref, theme, group, path);
+
   if (typeof setting.radius === "string") {
     setVar("--radius", setting.radius);
   }
 
-  if (base) {
-    const get = (path: string[]) => themeValue(readPath(base, path), theme);
-    setVar("--background", get(["background"]));
-    setVar("--foreground", get(["foreground"]));
-    setVar("--card", get(["card"]));
-    setVar("--popover", get(["popover"]));
-    setVar("--primary", get(["primary"]));
-    setVar("--secondary", get(["secondary"]));
-    setVar("--muted", get(["muted"]));
-    setVar("--accent", get(["accent"]));
-    setVar("--destructive", get(["destructive"]));
-    setVar("--border", get(["border"]));
-    setVar("--input", get(["input"]));
-    setVar("--ring", get(["ring"]));
-    setVar("--muted-foreground", get(["mutedForeground"]));
-    setVar("--secondary-foreground", get(["secondaryForeground"]));
-    setVar("--accent-foreground", get(["accentForeground"]));
-    setVar("--sidebar", get(["sidebar", "background"]));
-    setVar("--sidebar-foreground", get(["sidebar", "foreground"]));
-    setVar("--sidebar-border", get(["sidebar", "border"]));
-    setVar("--sidebar-accent", get(["sidebar", "accent"]));
+  setVar("--background", get("base", ["background"]));
+  setVar("--foreground", get("base", ["foreground"]));
+  setVar("--card", get("base", ["card"]));
+  setVar("--popover", get("base", ["popover"]));
+  setVar("--primary", get("base", ["primary"]));
+  setVar("--secondary", get("base", ["secondary"]));
+  setVar("--muted", get("base", ["muted"]));
+  setVar("--accent", get("base", ["accent"]));
+  setVar("--destructive", get("base", ["destructive"]));
+  setVar("--border", get("base", ["border"]));
+  setVar("--input", get("base", ["input"]));
+  setVar("--ring", get("base", ["ring"]));
+  setVar("--muted-foreground", get("base", ["mutedForeground"]));
+  setVar("--secondary-foreground", get("base", ["secondaryForeground"]));
+  setVar("--accent-foreground", get("base", ["accentForeground"]));
+  setVar("--sidebar", get("base", ["sidebar", "background"]));
+  setVar("--sidebar-foreground", get("base", ["sidebar", "foreground"]));
+  setVar("--sidebar-border", get("base", ["sidebar", "border"]));
+  setVar("--sidebar-accent", get("base", ["sidebar", "accent"]));
 
-    // Legacy Apple-style aliases so older surfaces stay in sync.
-    setVar("--bg", get(["background"]));
-    setVar("--text", get(["foreground"]));
-    setVar("--text-muted", get(["mutedForeground"]));
-    setVar("--neu-white", get(["card"]));
-    setVar("--neu-border", get(["border"]));
+  // Legacy Apple-style aliases so older surfaces stay in sync.
+  setVar("--bg", get("base", ["background"]));
+  setVar("--text", get("base", ["foreground"]));
+  setVar("--text-muted", get("base", ["mutedForeground"]));
+  setVar("--neu-white", get("base", ["card"]));
+  setVar("--neu-border", get("base", ["border"]));
 
-    // Chart palette: write both the shadcn and the dp token namespaces.
-    for (const i of ["1", "2", "3", "4", "5"] as const) {
-      const chart = get(["chart", i]);
-      setVar(`--chart-${i}`, chart);
-      setVar(`--dp-color-chart-${i}`, chart);
-    }
+  // Chart palette: write both the shadcn and the dp token namespaces.
+  for (const i of ["1", "2", "3", "4", "5"] as const) {
+    const chart = get("base", ["chart", i]);
+    setVar(`--chart-${i}`, chart);
+    setVar(`--dp-color-chart-${i}`, chart);
   }
 
-  if (brand) {
-    setVar("--bg", themeValue(brand.bg, theme));
-    setVar("--mint", themeValue(brand.mint, theme));
-    setVar("--lavender", themeValue(brand.lavender, theme));
-    setVar("--coral", themeValue(brand.coral, theme));
-    setVar("--text", themeValue(brand.text, theme));
-    setVar("--text-muted", themeValue(brand.textMuted, theme));
-    setVar("--neu-white", themeValue(brand.neuWhite, theme));
-    setVar("--neu-border", themeValue(brand.neuBorder, theme));
-  }
+  setVar("--bg", get("brand", ["bg"]));
+  setVar("--mint", get("brand", ["mint"]));
+  setVar("--lavender", get("brand", ["lavender"]));
+  setVar("--coral", get("brand", ["coral"]));
+  setVar("--text", get("brand", ["text"]));
+  setVar("--text-muted", get("brand", ["textMuted"]));
+  setVar("--neu-white", get("brand", ["neuWhite"]));
+  setVar("--neu-border", get("brand", ["neuBorder"]));
 
-  if (status) {
-    setVar("--dp-status-success", themeValue(status.success, theme));
-    setVar("--dp-status-running", themeValue(status.running, theme));
-    setVar("--dp-status-warning", themeValue(status.warning, theme));
-    setVar("--dp-status-danger", themeValue(status.danger, theme));
-  }
+  setVar("--dp-status-success", get("status", ["success"]));
+  setVar("--dp-status-running", get("status", ["running"]));
+  setVar("--dp-status-warning", get("status", ["warning"]));
+  setVar("--dp-status-danger", get("status", ["danger"]));
 
-  if (surface) {
-    setVar("--dp-surface-1", themeValue(surface.surface1, theme));
-    setVar("--dp-surface-2", themeValue(surface.surface2, theme));
-    setVar("--dp-surface-inset", themeValue(surface.inset, theme));
-    setVar("--dp-table-header", themeValue(surface.tableHeader, theme));
-    setVar("--dp-table-row-hover", themeValue(surface.tableRowHover, theme));
-    setVar("--dp-overlay", themeValue(surface.overlay, theme));
-    setVar("--neu-white", themeValue(surface.surface1, theme));
-  }
+  setVar("--dp-surface-1", get("surface", ["surface1"]));
+  setVar("--dp-surface-2", get("surface", ["surface2"]));
+  setVar("--dp-surface-inset", get("surface", ["inset"]));
+  setVar("--dp-table-header", get("surface", ["tableHeader"]));
+  setVar("--dp-table-row-hover", get("surface", ["tableRowHover"]));
+  setVar("--dp-overlay", get("surface", ["overlay"]));
+  setVar("--neu-white", get("surface", ["surface1"]));
 
-  if (borderGroup) {
-    setVar("--dp-border-subtle", themeValue(borderGroup.subtle, theme));
-    setVar("--dp-border-strong", themeValue(borderGroup.strong, theme));
-    setVar("--neu-border", themeValue(borderGroup.subtle, theme));
-  }
+  setVar("--dp-border-subtle", get("border", ["subtle"]));
+  setVar("--dp-border-strong", get("border", ["strong"]));
+  setVar("--neu-border", get("border", ["subtle"]));
 
   if (radius) {
     const control = toRem(toNumber(radius.control, RADIUS_DEFAULT.control));

@@ -1,6 +1,6 @@
 "use client";
 
-import { appearanceGroupToken, patchThemeValue } from "@/lib/appearance";
+import { modeColorValue, modeSetToken, modeTokenSet } from "@/lib/appearance";
 
 import {
   ColorRow,
@@ -149,48 +149,59 @@ export function BrandControls({ controls }: { controls: ControlContext }) {
       <ColorRowGroup
         controls={controls}
         defs={BRAND_ROWS}
-        onPatch={(def, color, pair) =>
-          def.path[0] === "primary" ? [{ group: "base", path: ["ring"], value: pair }] : []
-        }
+        onPatch={(def, color, ctx) => {
+          if (def.path[0] !== "primary") return [];
+          const prevRing = modeSetToken(
+            modeTokenSet(controls.appearance, ctx.modeSet),
+            def.group,
+            ["ring"],
+          );
+          return [
+            {
+              path: ["ring"],
+              value: modeColorValue(ctx.modeSet, prevRing, color, ctx.theme),
+            },
+          ];
+        }}
       />
     </Section>
   );
 }
 
 export function EmphasisControls({ controls }: { controls: ControlContext }) {
+  const modeSet = modeTokenSet(controls.appearance, controls.pref);
+  const textToken = modeSetToken(modeSet, "brand", ["text"]);
+  const textMutedToken = modeSetToken(modeSet, "brand", ["textMuted"]);
   return (
     <Section title="强调面板" hint="历史配色兼容">
       <ColorRowGroup controls={controls} defs={EMPHASIS_ROWS} />
       <ColorRow
         theme={controls.themeMode}
         label="强调文字"
-        token={appearanceGroupToken(controls.appearance, "brand", ["text"])}
+        token={textToken}
         varName="--text"
         fallback={controls.themeMode === "dark" ? "rgba(245, 245, 247, 1)" : "rgba(29, 29, 31, 1)"}
         onChange={(color) =>
           setGroupPath(
             controls.update,
-            "brand",
-            ["text"],
-            patchThemeValue(appearanceGroupToken(controls.appearance, "brand", ["text"]), color),
+            "modes",
+            [controls.pref, "brand", "text"],
+            modeColorValue(controls.pref, textToken, color, controls.themeMode),
           )
         }
       />
       <ColorRow
         theme={controls.themeMode}
         label="强调次要文字"
-        token={appearanceGroupToken(controls.appearance, "brand", ["textMuted"])}
+        token={textMutedToken}
         varName="--text-muted"
         fallback={controls.themeMode === "dark" ? "rgba(152, 152, 157, 1)" : "rgba(110, 110, 115, 1)"}
         onChange={(color) =>
           setGroupPath(
             controls.update,
-            "brand",
-            ["textMuted"],
-            patchThemeValue(
-              appearanceGroupToken(controls.appearance, "brand", ["textMuted"]),
-              color,
-            ),
+            "modes",
+            [controls.pref, "brand", "textMuted"],
+            modeColorValue(controls.pref, textMutedToken, color, controls.themeMode),
           )
         }
       />

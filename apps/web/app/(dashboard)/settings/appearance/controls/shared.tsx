@@ -12,16 +12,19 @@ import {
 } from "@workspace/ui/components/select";
 
 import {
-  appearanceGroupToken,
   isRecord,
-  patchThemeValue,
+  modeColorValue,
+  modeSetToken,
+  modeTokenSet,
   readThemeToken,
   type AppearanceSetting,
+  type ModeSetName,
   type ThemeMode,
 } from "@/lib/appearance";
 
 export interface ControlContext {
   themeMode: ThemeMode;
+  pref: ModeSetName;
   appearance: AppearanceSetting;
   update: (updater: (current: AppearanceSetting) => AppearanceSetting) => void;
 }
@@ -40,24 +43,7 @@ export function ensureAppearance(setting: AppearanceSetting | null): AppearanceS
     defaultTheme: "dark",
     enableSystemTheme: false,
     radius: "1rem",
-    tokens: {
-      base: {
-        primary: {
-          light: "rgba(59, 130, 246, 1)",
-          dark: "rgba(96, 165, 250, 1)",
-        },
-        card: {
-          light: "rgba(255,255,255,0.74)",
-          dark: "rgba(28,28,30,0.72)",
-        },
-        sidebar: {
-          background: {
-            light: "rgba(255,255,255,0.72)",
-            dark: "rgba(28,28,30,0.74)",
-          },
-        },
-      },
-    },
+    tokens: { modes: {} },
   };
 }
 
@@ -265,7 +251,7 @@ export function ColorRow({
 }
 
 export interface ColorPatchEntry {
-  group: string;
+  /** Path relative to the row's token group, e.g. ["ring"] */
   path: string[];
   value: unknown;
 }
@@ -280,9 +266,10 @@ export interface ColorRowDef {
 }
 
 /**
- * Renders a list of color rows driven by the shared { light, dark } token
- * scheme. `onPatch` returns extra entries to commit in the SAME state update
- * (e.g. keeping `--ring` in sync with `--primary`).
+ * Renders a list of color rows driven by the active per-mode token set
+ * (`tokens.modes.light|dark|system`). Edits only touch the active set, so the
+ * three modes never interfere. `onPatch` returns extra entries to commit in
+ * the SAME state update (e.g. keeping `--ring` in sync with `--primary`).
  */
 export function ColorRowGroup({
   controls,
@@ -291,31 +278,41 @@ export function ColorRowGroup({
 }: {
   controls: ControlContext;
   defs: ColorRowDef[];
-  onPatch?: (def: ColorRowDef, color: string, pair: { light: string; dark: string }) => ColorPatchEntry[];
+  onPatch?: (
+    def: ColorRowDef,
+    color: string,
+    ctx: { modeSet: ModeSetName; theme: ThemeMode },
+  ) => ColorPatchEntry[];
 }) {
+  const { themeMode, pref, appearance, update } = controls;
+  const modeSet = modeTokenSet(appearance, pref);
   return (
     <div className="space-y-2">
-      {defs.map((def) => (
-        <ColorRow
-          key={`${def.group}-${def.path.join(".")}`}
-          theme={controls.themeMode}
-          label={def.label}
-          token={appearanceGroupToken(controls.appearance, def.group, def.path)}
-          varName={def.varName}
-          fallback={controls.themeMode === "dark" ? def.dark : def.light}
-          onChange={(color) => {
-            const pair = patchThemeValue(
-              appearanceGroupToken(controls.appearance, def.group, def.path),
-              color,
-            );
-            const extras = onPatch?.(def, color, pair) ?? [];
-            setGroupPaths(controls.update, [
-              { group: def.group, path: def.path, value: pair },
-              ...extras,
-            ]);
-          }}
-        />
-      ))}
+      {defs.map((def) => {
+        const prev = modeSetToken(modeSet, def.group, def.path);
+        return (
+          <ColorRow
+            key={`${def.group}-${def.path.join(".")}`}
+            theme={themeMode}
+            label={def.label}
+            token={prev}
+            varName={def.varName}
+            fallback={themeMode === "dark" ? def.dark : def.light}
+            onChange={(color) => {
+              const value = modeColorValue(pref, prev, color, themeMode);
+              const extras = onPatch?.(def, color, { modeSet: pref, theme: themeMode }) ?? [];
+              setGroupPaths(update, [
+                { group: "modes", path: [pref, def.group, ...def.path], value },
+                ...extras.map((extra) => ({
+                  group: "modes",
+                  path: [pref, ...extra.path],
+                  value: extra.value,
+                })),
+              ]);
+            }}
+          />
+        );
+      })}
     </div>
   );
 }

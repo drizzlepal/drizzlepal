@@ -7,7 +7,6 @@ import { useTheme } from "@workspace/ui/components/theme-provider";
 import {
   APPEARANCE_VAR_NAMES,
   buildAppearanceCssVars,
-  resolveAppearanceThemePreference,
   toAppearanceSetting,
   type AppearanceSetting,
 } from "@/lib/appearance";
@@ -26,7 +25,7 @@ export function AppearanceProvider({
   children: React.ReactNode;
   initialAppearance: AppearanceSetting | null;
 }) {
-  const { resolvedTheme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
   const [appearance, setAppearanceState] = React.useState<AppearanceSetting | null>(initialAppearance);
 
   React.useEffect(() => {
@@ -40,15 +39,16 @@ export function AppearanceProvider({
       return;
     }
 
-    root.dataset.sessionTheme = resolveAppearanceThemePreference(appearance);
+    root.dataset.sessionTheme = theme;
     const vars = buildAppearanceCssVars(
       appearance,
       resolvedTheme === "light" ? "light" : "dark",
+      theme,
     );
     Object.entries(vars).forEach(([key, value]) => {
       root.style.setProperty(key, value);
     });
-  }, [appearance, resolvedTheme]);
+  }, [appearance, resolvedTheme, theme]);
 
   const setAppearance = React.useCallback(
     (setting: AppearanceSetting | null) => setAppearanceState(toAppearanceSetting(setting)),
