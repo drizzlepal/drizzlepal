@@ -48,10 +48,10 @@ public class AuthApplicationConfig extends AbstractInfrastructureConfig {
             AuthQueryRepository authQueryRepository, PasswordEncoder passwordEncoder,
             IdentifierGenerator identifierGenerator, RefreshTokenGenerator refreshTokenGenerator,
             RefreshTokenHasher refreshTokenHasher, TokenCodec tokenCodec, AuthTokenPolicy authTokenPolicy,
-            AuthDomainService authDomainService, DomainLogger domainLogger) {
+            AuthDomainService authDomainService, SettingValueService settingValueService, DomainLogger domainLogger) {
         return new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                tokenCodec, authTokenPolicy, authDomainService, domainLogger);
+                tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger);
     }
 
     @Bean

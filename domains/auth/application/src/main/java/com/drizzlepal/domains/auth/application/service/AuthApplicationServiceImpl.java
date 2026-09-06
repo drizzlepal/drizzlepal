@@ -2,8 +2,10 @@ package com.drizzlepal.domains.auth.application.service;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import com.drizzlepal.commons.security.AccessToken;
@@ -26,6 +28,8 @@ import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
 import com.drizzlepal.domains.auth.application.service.command.RefreshAccessTokenCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.application.service.result.SettingResult;
+import com.drizzlepal.domains.auth.domain.exception.AccountLockedException;
 import com.drizzlepal.domains.auth.domain.exception.AuthenticationFailedException;
 import com.drizzlepal.domains.auth.domain.exception.InactiveUserException;
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
@@ -42,6 +46,16 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 
 public class AuthApplicationServiceImpl extends AbstractApplicationService implements AuthApplicationService {
+
+    private static final String CODE_SESSION_TTL = "auth.security.sessionTtl";
+
+    private static final String CODE_MAX_LOGIN_ATTEMPTS = "auth.security.maxLoginAttempts";
+
+    private static final String CODE_LOCKOUT_MINUTES = "auth.security.lockoutMinutes";
+
+    private static final long DEFAULT_MAX_LOGIN_ATTEMPTS = 5L;
+
+    private static final long DEFAULT_LOCKOUT_MINUTES = 30L;
 
     private final UserRepository userRepository;
 
@@ -65,13 +79,16 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
 
     private final AuthDomainService authDomainService;
 
+    private final SettingValueService settingValueService;
+
     private final DomainLogger domainLogger;
 
     public AuthApplicationServiceImpl(UserRepository userRepository, SessionRepository sessionRepository,
             RefreshTokenRepository refreshTokenRepository, AuthQueryRepository authQueryRepository,
             PasswordEncoder passwordEncoder, IdentifierGenerator identifierGenerator,
             RefreshTokenGenerator refreshTokenGenerator, RefreshTokenHasher refreshTokenHasher, TokenCodec tokenCodec,
-            AuthTokenPolicy authTokenPolicy, AuthDomainService authDomainService, DomainLogger domainLogger) {
+            AuthTokenPolicy authTokenPolicy, AuthDomainService authDomainService,
+            SettingValueService settingValueService, DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -83,6 +100,7 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         this.tokenCodec = tokenCodec;
         this.authTokenPolicy = authTokenPolicy;
         this.authDomainService = authDomainService;
+        this.settingValueService = settingValueService;
         this.domainLogger = domainLogger;
     }
 
@@ -104,16 +122,26 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
 
     @Override
     public AuthTokenResult login(LoginCommand command) {
+        LocalDateTime now = LocalDateTime.now();
+        int maxLoginAttempts = (int) readLongSystemSetting(CODE_MAX_LOGIN_ATTEMPTS, DEFAULT_MAX_LOGIN_ATTEMPTS);
+        Duration lockoutDuration = Duration.ofMinutes(
+                readLongSystemSetting(CODE_LOCKOUT_MINUTES, DEFAULT_LOCKOUT_MINUTES));
+        Optional<User> candidate = userRepository.findByUsernameOrId(command.getIdentifier());
         User user;
         try {
-            user = authDomainService.authenticate(userRepository.findByUsernameOrId(command.getIdentifier()),
-                    command.getPassword(), passwordEncoder);
+            user = authDomainService.authenticate(candidate, command.getPassword(), passwordEncoder, maxLoginAttempts,
+                    lockoutDuration, now);
+        } catch (AccountLockedException e) {
+            candidate.ifPresent(userRepository::save);
+            domainLogger.audit("登录失败（锁定） identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
+            throw e;
         } catch (AuthenticationFailedException | InactiveUserException e) {
+            candidate.ifPresent(userRepository::save);
             domainLogger.audit("登录失败 identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
             throw e;
         }
-        LocalDateTime now = LocalDateTime.now();
-        Session session = buildSession(user, command, now);
+        userRepository.save(user);
+        Session session = buildSession(user, command, now, resolveSessionTtl());
         String rawRefreshToken = refreshTokenGenerator.generate();
         RefreshToken refreshToken = buildRefreshToken(session.getId(), rawRefreshToken, null, now);
         sessionRepository.save(session);
@@ -161,8 +189,8 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         domainLogger.operation("退出全部登录 userId={}", userId.getValue());
     }
 
-    private Session buildSession(User user, LoginCommand command, LocalDateTime now) {
-        LocalDateTime expiresAt = now.plus(authTokenPolicy.getSessionTtl());
+    private Session buildSession(User user, LoginCommand command, LocalDateTime now, Duration sessionTtl) {
+        LocalDateTime expiresAt = now.plus(sessionTtl);
         return new Session(new SessionId(identifierGenerator.generate()), user.getId(), command.getDeviceType(),
                 command.getDeviceId(), command.getClientIp(), command.getUserAgent(), SessionStatus.ACTIVE, now, now,
                 expiresAt, null);
@@ -231,6 +259,40 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
             resourceIds.add(resourceId.getValue());
         }
         return resourceIds;
+    }
+
+    /**
+     * 解析会话有效期：优先取系统设置 {@code auth.security.sessionTtl}（分钟），未设置/非法时回落为配置默认值。
+     */
+    private Duration resolveSessionTtl() {
+        long minutes = readLongSystemSetting(CODE_SESSION_TTL, -1);
+        if (minutes <= 0) {
+            return authTokenPolicy.getSessionTtl();
+        }
+        return Duration.ofMinutes(minutes);
+    }
+
+    /**
+     * 读取系统级设置项的数值，未设置、设置缺失或解析失败时返回 fallback。
+     */
+    private long readLongSystemSetting(String code, long fallback) {
+        if (settingValueService == null) {
+            return fallback;
+        }
+        try {
+            SettingResult result = settingValueService.getSystemSetting(code);
+            if (result == null || result.valueJson() == null || result.valueJson().isBlank()) {
+                return fallback;
+            }
+            String raw = result.valueJson().trim();
+            if ((raw.startsWith("\"") && raw.endsWith("\"")) || (raw.startsWith("'") && raw.endsWith("'"))) {
+                raw = raw.substring(1, raw.length() - 1).trim();
+            }
+            return Long.parseLong(raw);
+        } catch (RuntimeException e) {
+            domainLogger.warn("读取系统设置失败 code={} fallback={}", code, fallback);
+            return fallback;
+        }
     }
 
 }

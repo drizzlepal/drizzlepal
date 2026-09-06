@@ -25,13 +25,16 @@ public final class UserAssembler implements InfrastructureAssembler {
         userDO.setEmail(user.getEmail());
         userDO.setMobile(user.getMobile());
         userDO.setStatus(user.getStatus().name());
+        userDO.setFailedLoginCount(user.getFailedLoginCount());
+        userDO.setLockoutUntil(user.getLockoutUntil());
         return userDO;
     }
 
     public static User toDomain(UserDO userDO, List<String> roleIds) {
         Set<RoleId> roles = toRoleIds(roleIds);
         User user = new User(new UserId(userDO.getId()), userDO.getUsername(), new Password(userDO.getPasswordHash()),
-                userDO.getEmail(), userDO.getMobile(), roles, UserStatus.valueOf(userDO.getStatus()));
+                userDO.getEmail(), userDO.getMobile(), roles, UserStatus.valueOf(userDO.getStatus()),
+                userDO.getFailedLoginCount() == null ? 0 : userDO.getFailedLoginCount(), userDO.getLockoutUntil());
         user.setCreatedAt(userDO.getCreatedAt());
         user.setUpdatedAt(userDO.getUpdatedAt());
         user.setCreatedBy(userDO.getCreatedBy());

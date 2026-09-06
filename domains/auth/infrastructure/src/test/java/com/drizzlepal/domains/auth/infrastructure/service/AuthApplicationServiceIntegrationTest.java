@@ -27,6 +27,7 @@ import com.drizzlepal.domains.auth.application.service.command.RefreshAccessToke
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.domain.exception.AccountLockedException;
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
@@ -155,6 +156,25 @@ class AuthApplicationServiceIntegrationTest {
         TestIo.input("rawPassword", "WrongPass!");
         TestIo.output("exception", RuntimeException.class.getSimpleName());
         assertThrows(RuntimeException.class, () -> authApplicationService.login(command));
+    }
+
+    @Test
+    void login_shouldLockAccountAfterMaxFailedAttempts() {
+        int maxAttempts = 5;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            LoginCommand bad = new LoginCommand(username, "WrongPass!", "WEB", null, "127.0.0.1", "test-agent");
+            TestIo.input("failedAttempt", attempt);
+            assertThrows(RuntimeException.class, () -> authApplicationService.login(bad));
+        }
+
+        User persisted = userRepository.findById(testUser.getId()).orElseThrow();
+        TestIo.output("failedLoginCountAfterAttempts", persisted.getFailedLoginCount());
+        TestIo.output("lockedAfterAttempts", persisted.isLocked(LocalDateTime.now()));
+
+        LoginCommand correct = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
+        TestIo.input("correctPasswordAfterLock", rawPassword);
+        TestIo.output("exceptionAfterLock", AccountLockedException.class.getSimpleName());
+        assertThrows(AccountLockedException.class, () -> authApplicationService.login(correct));
     }
 
     @Test

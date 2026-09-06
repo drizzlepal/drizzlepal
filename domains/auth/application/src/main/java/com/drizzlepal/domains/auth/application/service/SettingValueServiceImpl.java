@@ -96,12 +96,34 @@ public class SettingValueServiceImpl extends AbstractApplicationService implemen
         return new EffectiveSettingsResult(merged);
     }
 
+    @Override
+    public SettingResult getSystemSetting(String code) {
+        Setting setting = settingRepository.findByCode(code).orElseThrow(() -> new SettingNotFoundException(code));
+        SettingValue value = settingValueRepository.findSystemValue(setting.getId().getValue()).orElse(null);
+        return toResult(setting, value);
+    }
+
+    @Override
+    public SettingResult updateSystemSetting(String code, String valueJson, String operatorId) {
+        Setting setting = settingRepository.findByCode(code).orElseThrow(() -> new SettingNotFoundException(code));
+        validateJson(valueJson);
+        SettingValue value = settingValueRepository.findSystemValue(setting.getId().getValue())
+                .orElse(new SettingValue(java.util.UUID.randomUUID().toString(), setting.getId().getValue(),
+                        SettingScopeType.SYSTEM, null, valueJson));
+        value.setValue(valueJson);
+        value.markUpdated(operatorId);
+        settingValueRepository.save(value);
+        domainLogger.operation("更新系统设置 operatorId={} code={}", operatorId, code);
+        return toResult(setting, value);
+    }
+
     private SettingResult toResult(Setting setting, SettingValue value) {
         return new SettingResult(setting.getId().getValue(), setting.getCode().getValue(), setting.getName(),
                 setting.getDescription(), setting.getSettingType(), setting.getOptions(), setting.getPlaceholder(),
                 setting.isRequired(), setting.getSort(), setting.getTagIds(),
                 value == null ? null : value.getCreatedBy(), value == null ? null : value.getUpdatedBy(),
-                value == null ? null : value.getCreatedAt(), value == null ? null : value.getUpdatedAt());
+                value == null ? null : value.getCreatedAt(), value == null ? null : value.getUpdatedAt(),
+                value == null ? null : value.getValue());
     }
 
     private void validateJson(String valueJson) {

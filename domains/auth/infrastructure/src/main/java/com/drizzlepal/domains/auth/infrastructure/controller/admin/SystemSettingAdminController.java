@@ -1,0 +1,76 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.admin;
+
+import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.auth.application.service.SettingValueService;
+import com.drizzlepal.domains.auth.application.service.result.SettingResult;
+import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingValueDto;
+import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingValueRequest;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** 系统级设置值管理接口。 */
+@Tag(name = "系统设置管理")
+@RestController
+@RequestMapping("/api/admin/system-settings")
+public class SystemSettingAdminController extends AbstractInfrastructureController {
+
+    private final SettingValueService settingValueService;
+
+    private final TokenContextProvider tokenContextProvider;
+
+    private final ObjectMapper objectMapper;
+
+    public SystemSettingAdminController(SettingValueService settingValueService,
+            TokenContextProvider tokenContextProvider, ObjectMapper objectMapper) {
+        this.settingValueService = settingValueService;
+        this.tokenContextProvider = tokenContextProvider;
+        this.objectMapper = objectMapper;
+    }
+
+    @Operation(summary = "获取系统级设置值")
+    @GetMapping("/{key}")
+    public ResponseEntity<SettingValueDto> get(@PathVariable String key) {
+        String operatorId = currentOperatorId();
+        LogUtils.interfaceLog("接口调用 GET /api/admin/system-settings/{} operatorId={}", key, operatorId);
+        SettingResult result = settingValueService.getSystemSetting(key);
+        return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
+    }
+
+    @Operation(summary = "更新系统级设置值")
+    @PutMapping("/{key}")
+    public ResponseEntity<SettingValueDto> update(@PathVariable String key, @RequestBody SettingValueRequest request) {
+        String operatorId = currentOperatorId();
+        LogUtils.interfaceLog("接口调用 PUT /api/admin/system-settings/{} operatorId={}", key, operatorId);
+        String valueJson = request.value() == null ? "{}" : request.value().toString();
+        SettingResult result = settingValueService.updateSystemSetting(key, valueJson, operatorId);
+        return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
+    }
+
+    private Object parse(String valueJson) {
+        if (valueJson == null || valueJson.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(valueJson, Object.class);
+        } catch (Exception e) {
+            return valueJson;
+        }
+    }
+
+    private String currentOperatorId() {
+        return tokenContextProvider.getUserId()
+                .orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
+    }
+
+}

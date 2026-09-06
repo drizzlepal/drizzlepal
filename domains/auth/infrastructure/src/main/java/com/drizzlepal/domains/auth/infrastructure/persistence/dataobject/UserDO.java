@@ -1,5 +1,9 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 
+import java.time.LocalDateTime;
+
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
@@ -15,6 +19,11 @@ public class UserDO extends BaseAuditDO {
     private String mobile;
 
     private String status;
+
+    private Integer failedLoginCount;
+
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private LocalDateTime lockoutUntil;
 
     public String getUsername() {
         return username;
@@ -54,6 +63,22 @@ public class UserDO extends BaseAuditDO {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Integer getFailedLoginCount() {
+        return failedLoginCount;
+    }
+
+    public void setFailedLoginCount(Integer failedLoginCount) {
+        this.failedLoginCount = failedLoginCount;
+    }
+
+    public LocalDateTime getLockoutUntil() {
+        return lockoutUntil;
+    }
+
+    public void setLockoutUntil(LocalDateTime lockoutUntil) {
+        this.lockoutUntil = lockoutUntil;
     }
 
 }

@@ -7,5 +7,6 @@
     <include file="db/changelog/tag/changes/0001-tag-category.xml"/>
     <include file="db/changelog/tag/changes/0002-tag.xml"/>
     <include file="db/changelog/tag/changes/0003-tag-unique-name.xml"/>
+    <include file="db/changelog/tag/changes/0004-tag-auth-category-seed.xml"/>
 
 </databaseChangeLog>

@@ -21,4 +21,10 @@ public interface SettingValueService extends ApplicationService {
     /** 获取所有生效设置。 */
     EffectiveSettingsResult getEffectiveSettings(String userId);
 
+    /** 获取系统级设置值。 */
+    SettingResult getSystemSetting(String code);
+
+    /** 更新系统级设置值。 */
+    SettingResult updateSystemSetting(String code, String valueJson, String operatorId);
+
 }
