@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { cn } from "../lib/utils";
+import { isJsonPathQuery, resolveJsonPathLines } from "../lib/json-path";
 import { Button } from "./button";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { Input } from "./input";
@@ -286,6 +287,7 @@ export function JsonEditor({
 
   const matchLines = useMemo(() => {
     if (!query) return [] as number[];
+    if (isJsonPathQuery(query)) return resolveJsonPathLines(value, query);
     return value.split("\n").reduce<number[]>((acc, line, index) => {
       if (line.includes(query)) acc.push(index);
       return acc;
@@ -482,6 +484,11 @@ export function JsonEditor({
 
         {searchOpen && (
           <div className="flex shrink-0 items-center gap-1.5 border-b border-input bg-muted/40 px-3 py-1.5">
+            {isJsonPathQuery(query) && (
+              <span className="shrink-0 rounded-[0.25rem] bg-primary/15 px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-none text-primary">
+                JSONPath
+              </span>
+            )}
             <Input
               value={query}
               onChange={(event) => {
@@ -489,10 +496,15 @@ export function JsonEditor({
                 setQuery(nextQuery);
                 setActiveIndex(0);
                 if (nextQuery) {
-                  const idx = value
-                    .split("\n")
-                    .findIndex((line) => line.includes(nextQuery));
-                  if (idx >= 0) scrollToLine(idx);
+                  let first = -1;
+                  if (isJsonPathQuery(nextQuery)) {
+                    first = resolveJsonPathLines(value, nextQuery)[0] ?? -1;
+                  } else {
+                    first = value
+                      .split("\n")
+                      .findIndex((line) => line.includes(nextQuery));
+                  }
+                  if (first >= 0) scrollToLine(first);
                 }
               }}
               onKeyDown={(event) => {
@@ -501,7 +513,11 @@ export function JsonEditor({
                   nextMatch();
                 }
               }}
-              placeholder="搜索"
+              placeholder={
+                isJsonPathQuery(query)
+                  ? "JSONPath：如 $.tokens.shadow 或 $..light"
+                  : "搜索"
+              }
               autoComplete="off"
               spellCheck={false}
               className="h-7 min-h-0 flex-1"
