@@ -3,12 +3,24 @@
 import * as React from "react";
 import { toast } from "@workspace/ui/lib/sonner";
 import { Button } from "@workspace/ui/components/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@workspace/ui/components/tabs";
 import { Badge } from "@workspace/ui/components/badge";
 
 import { getErrorMessage } from "@workspace/commons/errors";
-import type { SettingDef, EffectiveSettingEntry, SettingValueEntry } from "@/lib/settings-api";
-import { updateCurrentUserSetting, updateSystemSetting } from "@/lib/settings-api";
+import type {
+  SettingDef,
+  EffectiveSettingEntry,
+  SettingValueEntry,
+} from "@/lib/settings-api";
+import {
+  updateCurrentUserSetting,
+  updateSystemSetting,
+} from "@/lib/settings-api";
 import { SettingTypeInput } from "./setting-type-input";
 
 const SETTING_TYPE_LABELS: Record<string, string> = {
@@ -28,10 +40,18 @@ interface SettingDetailProps {
   onRefresh: () => void;
 }
 
-function SettingRow({ label, children }: { label: string; children: React.ReactNode }) {
+function SettingRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex items-center gap-3 py-2">
-      <span className="w-[6rem] shrink-0 text-[0.8125rem] text-muted-foreground">{label}</span>
+      <span className="w-[6rem] shrink-0 text-[0.8125rem] text-muted-foreground">
+        {label}
+      </span>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -39,7 +59,9 @@ function SettingRow({ label, children }: { label: string; children: React.ReactN
 
 function EffectiveValueView({ value }: { value: unknown }) {
   if (value == null) {
-    return <p className="text-[0.8125rem] text-muted-foreground">暂无生效配置</p>;
+    return (
+      <p className="text-[0.8125rem] text-muted-foreground">暂无生效配置</p>
+    );
   }
   if (typeof value === "object") {
     return (
@@ -58,8 +80,12 @@ export function SettingDetail({
   systemSetting,
   onRefresh,
 }: SettingDetailProps) {
-  const [userValue, setUserValue] = React.useState<unknown>(() => userSetting?.value ?? null);
-  const [systemValue, setSystemValue] = React.useState<unknown>(() => systemSetting?.value ?? null);
+  const [userValue, setUserValue] = React.useState<unknown>(
+    () => userSetting?.value ?? null,
+  );
+  const [systemValue, setSystemValue] = React.useState<unknown>(
+    () => systemSetting?.value ?? null,
+  );
   const [savingUser, setSavingUser] = React.useState(false);
   const [savingSystem, setSavingSystem] = React.useState(false);
 
@@ -104,17 +130,23 @@ export function SettingDetail({
             {SETTING_TYPE_LABELS[setting.settingType] || setting.settingType}
           </Badge>
           {setting.required && (
-            <Badge variant="destructive" className="text-[0.6875rem]">必填</Badge>
+            <Badge variant="destructive" className="text-[0.6875rem]">
+              必填
+            </Badge>
           )}
         </div>
         {setting.description && (
-          <p className="text-[0.8125rem] text-muted-foreground">{setting.description}</p>
+          <p className="text-[0.8125rem] text-muted-foreground">
+            {setting.description}
+          </p>
         )}
         <SettingRow label="编码">
           <code className="text-[0.8125rem]">{setting.code}</code>
         </SettingRow>
         <SettingRow label="占位符">
-          <span className="text-[0.8125rem] text-muted-foreground">{setting.placeholder || "-"}</span>
+          <span className="text-[0.8125rem] text-muted-foreground">
+            {setting.placeholder || "-"}
+          </span>
         </SettingRow>
         <SettingRow label="选项">
           <span className="text-[0.8125rem] text-muted-foreground line-clamp-2">
@@ -131,8 +163,8 @@ export function SettingDetail({
           <TabsTrigger value="system">系统设置</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="effective" className="min-h-0">
-          <div className="flex min-h-[12rem] flex-col rounded-[0.75rem] border border-border/70 bg-card/70 p-3 shadow-sm backdrop-blur">
+        <TabsContent value="effective" className="min-h-0 w-full">
+          <div className="flex min-h-[12rem] w-full flex-col rounded-[0.75rem] border border-border/70 bg-card/70 p-3 shadow-sm backdrop-blur">
             <p className="mb-2 text-[0.75rem] text-muted-foreground">
               用户设置覆盖系统设置后的最终结果
             </p>
@@ -140,8 +172,8 @@ export function SettingDetail({
           </div>
         </TabsContent>
 
-        <TabsContent value="user" className="min-h-0">
-          <div className="flex min-h-[12rem] flex-col rounded-[0.75rem] border border-border/70 bg-card/70 p-3 shadow-sm backdrop-blur">
+        <TabsContent value="user" className="min-h-0 w-full">
+          <div className="flex min-h-[12rem] w-full flex-col rounded-[0.75rem] border border-border/70 bg-card/70 p-3 shadow-sm backdrop-blur">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[0.75rem] text-muted-foreground">
                 当前登录用户私有配置
@@ -160,13 +192,17 @@ export function SettingDetail({
           </div>
         </TabsContent>
 
-        <TabsContent value="system" className="min-h-0">
-          <div className="flex min-h-[12rem] flex-col rounded-[0.75rem] border border-border/70 bg-card/70 p-3 shadow-sm backdrop-blur">
+        <TabsContent value="system" className="min-h-0 w-full">
+          <div className="flex min-h-[12rem] w-full flex-col rounded-[0.75rem] border border-border/70 bg-card/70 p-3 shadow-sm backdrop-blur">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[0.75rem] text-muted-foreground">
                 系统级默认配置
               </p>
-              <Button size="sm" onClick={handleSaveSystem} disabled={savingSystem}>
+              <Button
+                size="sm"
+                onClick={handleSaveSystem}
+                disabled={savingSystem}
+              >
                 {savingSystem ? "保存中…" : "保存"}
               </Button>
             </div>

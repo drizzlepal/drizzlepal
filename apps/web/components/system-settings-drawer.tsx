@@ -86,21 +86,32 @@ const emptyDraft: DraftSetting = {
   tagIds: [],
 };
 
-export function SystemSettingsDrawer({ open, onOpenChange }: SystemSettingsDrawerProps) {
+export function SystemSettingsDrawer({
+  open,
+  onOpenChange,
+}: SystemSettingsDrawerProps) {
   const [settings, setSettings] = React.useState<SettingDef[]>([]);
-  const [settingValues, setSettingValues] = React.useState<Map<string, SettingWithValues>>(new Map());
+  const [settingValues, setSettingValues] = React.useState<
+    Map<string, SettingWithValues>
+  >(new Map());
   const [tagTree, setTagTree] = React.useState<TagCategoryTreeNode[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [savingKey, setSavingKey] = React.useState<string | null>(null);
-  const [selectedCategoryId, setSelectedCategoryId] = React.useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = React.useState<
+    string | null
+  >(null);
   const [searchQuery, setSearchQuery] = React.useState("");
 
   const [adding, setAdding] = React.useState(false);
-  const [addDraft, setAddDraft] = React.useState<DraftSetting>({ ...emptyDraft });
+  const [addDraft, setAddDraft] = React.useState<DraftSetting>({
+    ...emptyDraft,
+  });
   const [addingSaving, setAddingSaving] = React.useState(false);
 
   const [editingId, setEditingId] = React.useState<string | null>(null);
-  const [editDraft, setEditDraft] = React.useState<DraftSetting>({ ...emptyDraft });
+  const [editDraft, setEditDraft] = React.useState<DraftSetting>({
+    ...emptyDraft,
+  });
   const [editSaving, setEditSaving] = React.useState(false);
 
   const allTags = React.useMemo(() => flattenTags(tagTree), [tagTree]);
@@ -144,42 +155,59 @@ export function SystemSettingsDrawer({ open, onOpenChange }: SystemSettingsDrawe
     if (open) loadAll();
   }, [open, loadAll]);
 
-  const handleDraftChange = React.useCallback((code: string, value: unknown) => {
-    setSettingValues((prev) => {
-      const next = new Map(prev);
-      const entry = next.get(code);
-      if (entry) next.set(code, { ...entry, draftValue: value });
-      return next;
-    });
-  }, []);
-
-  const handleSaveValue = React.useCallback(async (code: string) => {
-    const entry = settingValues.get(code);
-    if (!entry) return;
-    setSavingKey(code);
-    try {
-      await updateCurrentUserSetting(code, entry.draftValue);
-      toast.success(`"${entry.setting.name}" 已保存`);
-      const [userVal, effVal] = await Promise.all([
-        fetchCurrentUserSetting(code).catch(() => null),
-        fetchEffectiveSetting(code).catch(() => null),
-      ]);
+  const handleDraftChange = React.useCallback(
+    (code: string, value: unknown) => {
       setSettingValues((prev) => {
         const next = new Map(prev);
-        const e = next.get(code);
-        if (e) next.set(code, { ...e, userValue: userVal?.value ?? null, effectiveValue: effVal?.value ?? null });
+        const entry = next.get(code);
+        if (entry) next.set(code, { ...entry, draftValue: value });
         return next;
       });
-    } catch (error) {
-      toast.error("保存失败", { description: getErrorMessage(error) });
-    } finally {
-      setSavingKey(null);
-    }
-  }, [settingValues]);
+    },
+    [],
+  );
+
+  const handleSaveValue = React.useCallback(
+    async (code: string) => {
+      const entry = settingValues.get(code);
+      if (!entry) return;
+      setSavingKey(code);
+      try {
+        await updateCurrentUserSetting(code, entry.draftValue);
+        toast.success(`"${entry.setting.name}" 已保存`);
+        const [userVal, effVal] = await Promise.all([
+          fetchCurrentUserSetting(code).catch(() => null),
+          fetchEffectiveSetting(code).catch(() => null),
+        ]);
+        setSettingValues((prev) => {
+          const next = new Map(prev);
+          const e = next.get(code);
+          if (e)
+            next.set(code, {
+              ...e,
+              userValue: userVal?.value ?? null,
+              effectiveValue: effVal?.value ?? null,
+            });
+          return next;
+        });
+      } catch (error) {
+        toast.error("保存失败", { description: getErrorMessage(error) });
+      } finally {
+        setSavingKey(null);
+      }
+    },
+    [settingValues],
+  );
 
   const handleAdd = React.useCallback(async () => {
-    if (!addDraft.code.trim()) { toast.error("编码不能为空"); return; }
-    if (!addDraft.name.trim()) { toast.error("名称不能为空"); return; }
+    if (!addDraft.code.trim()) {
+      toast.error("编码不能为空");
+      return;
+    }
+    if (!addDraft.name.trim()) {
+      toast.error("名称不能为空");
+      return;
+    }
     setAddingSaving(true);
     try {
       await createSetting({
@@ -220,7 +248,10 @@ export function SystemSettingsDrawer({ open, onOpenChange }: SystemSettingsDrawe
 
   const handleSaveEdit = React.useCallback(async () => {
     if (!editingId) return;
-    if (!editDraft.name.trim()) { toast.error("名称不能为空"); return; }
+    if (!editDraft.name.trim()) {
+      toast.error("名称不能为空");
+      return;
+    }
     setEditSaving(true);
     try {
       await updateSetting(editingId, {
@@ -242,16 +273,19 @@ export function SystemSettingsDrawer({ open, onOpenChange }: SystemSettingsDrawe
     }
   }, [editingId, editDraft, loadAll]);
 
-  const handleDelete = React.useCallback(async (s: SettingDef) => {
-    if (!window.confirm(`确定删除设置「${s.name}」？`)) return;
-    try {
-      await deleteSetting(s.id);
-      toast.success("已删除");
-      await loadAll();
-    } catch (error) {
-      toast.error("删除失败", { description: getErrorMessage(error) });
-    }
-  }, [loadAll]);
+  const handleDelete = React.useCallback(
+    async (s: SettingDef) => {
+      if (!window.confirm(`确定删除设置「${s.name}」？`)) return;
+      try {
+        await deleteSetting(s.id);
+        toast.success("已删除");
+        await loadAll();
+      } catch (error) {
+        toast.error("删除失败", { description: getErrorMessage(error) });
+      }
+    },
+    [loadAll],
+  );
 
   const filteredSettings = React.useMemo(() => {
     let list = settings;
@@ -281,7 +315,9 @@ export function SystemSettingsDrawer({ open, onOpenChange }: SystemSettingsDrawe
 
         <div className="flex h-[calc(100dvh-2rem)] min-h-0">
           <aside className="hidden w-[14rem] shrink-0 border-r border-border p-3 lg:block">
-            <p className="mb-2 text-[0.75rem] font-medium text-muted-foreground">分类</p>
+            <p className="mb-2 text-[0.75rem] font-medium text-muted-foreground">
+              分类
+            </p>
             <button
               onClick={() => setSelectedCategoryId(null)}
               className={`mb-1 block w-full rounded-md px-2 py-1 text-left text-[0.8125rem] hover:bg-accent ${
@@ -322,7 +358,9 @@ export function SystemSettingsDrawer({ open, onOpenChange }: SystemSettingsDrawe
 
             <div className="flex-1 overflow-auto">
               {loading ? (
-                <div className="flex items-center justify-center py-16 text-muted-foreground">加载中…</div>
+                <div className="flex items-center justify-center py-16 text-muted-foreground">
+                  加载中…
+                </div>
               ) : (
                 <div className="divide-y divide-border">
                   {adding && (
@@ -330,13 +368,18 @@ export function SystemSettingsDrawer({ open, onOpenChange }: SystemSettingsDrawe
                       draft={addDraft}
                       onChange={setAddDraft}
                       onSave={handleAdd}
-                      onCancel={() => { setAdding(false); setAddDraft({ ...emptyDraft }); }}
+                      onCancel={() => {
+                        setAdding(false);
+                        setAddDraft({ ...emptyDraft });
+                      }}
                       saving={addingSaving}
                       allTags={allTags}
                     />
                   )}
                   {filteredSettings.length === 0 && !adding ? (
-                    <div className="flex items-center justify-center py-16 text-muted-foreground">暂无设置</div>
+                    <div className="flex items-center justify-center py-16 text-muted-foreground">
+                      暂无设置
+                    </div>
                   ) : (
                     filteredSettings.map((s) => {
                       const sv = settingValues.get(s.code);
@@ -398,7 +441,12 @@ function InlineAddForm({
         <Button size="sm" onClick={onSave} disabled={saving}>
           {saving ? "…" : "创建"}
         </Button>
-        <Button size="sm" variant="outline" onClick={onCancel} disabled={saving}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onCancel}
+          disabled={saving}
+        >
           取消
         </Button>
       </div>
@@ -424,12 +472,22 @@ function InlineEditForm({
   return (
     <div className="bg-muted/50 px-4 py-3">
       <p className="mb-2 text-[0.8125rem] font-medium">编辑设置项</p>
-      <SettingFormFields draft={draft} onChange={onChange} allTags={allTags} codeDisabled />
+      <SettingFormFields
+        draft={draft}
+        onChange={onChange}
+        allTags={allTags}
+        codeDisabled
+      />
       <div className="mt-2 flex items-center gap-2">
         <Button size="sm" onClick={onSave} disabled={saving}>
           {saving ? "…" : "保存"}
         </Button>
-        <Button size="sm" variant="outline" onClick={onCancel} disabled={saving}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onCancel}
+          disabled={saving}
+        >
           取消
         </Button>
       </div>
@@ -448,12 +506,15 @@ function SettingFormFields({
   allTags: { id: string; name: string }[];
   codeDisabled?: boolean;
 }) {
-  const update = (patch: Partial<DraftSetting>) => onChange({ ...draft, ...patch });
+  const update = (patch: Partial<DraftSetting>) =>
+    onChange({ ...draft, ...patch });
 
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.8125rem]">
       <div className="flex items-center gap-2">
-        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">编码</label>
+        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+          编码
+        </label>
         <Input
           value={draft.code}
           onChange={(e) => update({ code: e.target.value })}
@@ -463,7 +524,9 @@ function SettingFormFields({
         />
       </div>
       <div className="flex items-center gap-2">
-        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">名称</label>
+        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+          名称
+        </label>
         <Input
           value={draft.name}
           onChange={(e) => update({ name: e.target.value })}
@@ -472,7 +535,9 @@ function SettingFormFields({
         />
       </div>
       <div className="col-span-2 flex items-center gap-2">
-        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">描述</label>
+        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+          描述
+        </label>
         <Input
           value={draft.description}
           onChange={(e) => update({ description: e.target.value })}
@@ -481,18 +546,29 @@ function SettingFormFields({
         />
       </div>
       <div className="flex items-center gap-2">
-        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">类型</label>
-        <Select value={draft.settingType} onValueChange={(v) => update({ settingType: v as SettingType })}>
-          <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+          类型
+        </label>
+        <Select
+          value={draft.settingType}
+          onValueChange={(v) => update({ settingType: v as SettingType })}
+        >
+          <SelectTrigger className="h-8">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             {SETTING_TYPES.map((t) => (
-              <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+              <SelectItem key={t.value} value={t.value}>
+                {t.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
       <div className="flex items-center gap-2">
-        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">占位符</label>
+        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+          占位符
+        </label>
         <Input
           value={draft.placeholder}
           onChange={(e) => update({ placeholder: e.target.value })}
@@ -502,7 +578,9 @@ function SettingFormFields({
       </div>
       {draft.settingType === "SELECT" && (
         <div className="col-span-2 flex items-center gap-2">
-          <label className="w-[4rem] shrink-0 text-right text-muted-foreground">选项</label>
+          <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+            选项
+          </label>
           <Input
             value={draft.options}
             onChange={(e) => update({ options: e.target.value })}
@@ -512,7 +590,9 @@ function SettingFormFields({
         </div>
       )}
       <div className="flex items-center gap-2">
-        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">排序</label>
+        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+          排序
+        </label>
         <Input
           type="number"
           value={draft.sort}
@@ -521,7 +601,9 @@ function SettingFormFields({
         />
       </div>
       <div className="flex items-center gap-2">
-        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">必填</label>
+        <label className="w-[4rem] shrink-0 text-right text-muted-foreground">
+          必填
+        </label>
         <Checkbox
           checked={draft.required}
           onCheckedChange={(v) => update({ required: v === true })}
@@ -529,7 +611,9 @@ function SettingFormFields({
       </div>
       {allTags.length > 0 && (
         <div className="col-span-2 flex items-start gap-2">
-          <label className="w-[4rem] shrink-0 pt-1 text-right text-muted-foreground">标签</label>
+          <label className="w-[4rem] shrink-0 pt-1 text-right text-muted-foreground">
+            标签
+          </label>
           <div className="flex flex-wrap gap-1">
             {allTags.map((tag) => (
               <button
@@ -582,15 +666,31 @@ function SettingRow({
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
           <span className="text-[0.8125rem] font-medium">{setting.name}</span>
-          {setting.required && <span className="text-[0.625rem] text-destructive">*</span>}
-          <Badge variant="outline" className="text-[0.625rem]">{setting.settingType}</Badge>
-          {hasUserOverride && <Badge variant="secondary" className="text-[0.625rem]">已覆盖</Badge>}
-          <span className="ml-auto text-[0.625rem] text-muted-foreground font-mono">{setting.code}</span>
+          {setting.required && (
+            <span className="text-[0.625rem] text-destructive">*</span>
+          )}
+          <Badge variant="outline" className="text-[0.625rem]">
+            {setting.settingType}
+          </Badge>
+          {hasUserOverride && (
+            <Badge variant="secondary" className="text-[0.625rem]">
+              已覆盖
+            </Badge>
+          )}
+          <span className="ml-auto text-[0.625rem] text-muted-foreground font-mono">
+            {setting.code}
+          </span>
         </div>
         {setting.description && (
-          <p className="mb-1.5 text-[0.75rem] text-muted-foreground">{setting.description}</p>
+          <p className="mb-1.5 text-[0.75rem] text-muted-foreground">
+            {setting.description}
+          </p>
         )}
-        <div className="max-w-[24rem]">
+        <div
+          className={
+            setting.settingType === "JSON" ? undefined : "max-w-[24rem]"
+          }
+        >
           <SettingTypeInput
             settingType={setting.settingType}
             value={draftValue}
@@ -602,13 +702,28 @@ function SettingRow({
       </div>
 
       <div className="flex shrink-0 items-center gap-1 pt-1">
-        <Button variant="ghost" size="sm" onClick={onEdit} className="h-7 px-1.5">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onEdit}
+          className="h-7 px-1.5"
+        >
           <Pencil className="size-3" />
         </Button>
-        <Button variant="ghost" size="sm" onClick={onDelete} className="h-7 px-1.5 text-destructive hover:text-destructive">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onDelete}
+          className="h-7 px-1.5 text-destructive hover:text-destructive"
+        >
           <Trash2 className="size-3" />
         </Button>
-        <Button size="sm" onClick={() => onSave(setting.code)} disabled={saving} className="h-7">
+        <Button
+          size="sm"
+          onClick={() => onSave(setting.code)}
+          disabled={saving}
+          className="h-7"
+        >
           {saving ? "…" : "保存"}
         </Button>
       </div>
@@ -641,7 +756,10 @@ function CategoryButton({
       >
         {hasChildren && (
           <span
-            onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpanded(!expanded);
+            }}
             className="mr-0.5 inline-block w-3 shrink-0 cursor-pointer text-center text-[0.625rem] text-muted-foreground"
           >
             {expanded ? "▼" : "▶"}
@@ -650,14 +768,23 @@ function CategoryButton({
         {!hasChildren && <span className="mr-0.5 inline-block w-3 shrink-0" />}
         <span className="truncate">{node.name}</span>
       </button>
-      {expanded && node.children.map((child) => (
-        <CategoryButton key={child.id} node={child} depth={depth + 1} selectedId={selectedId} onSelect={onSelect} />
-      ))}
+      {expanded &&
+        node.children.map((child) => (
+          <CategoryButton
+            key={child.id}
+            node={child}
+            depth={depth + 1}
+            selectedId={selectedId}
+            onSelect={onSelect}
+          />
+        ))}
     </div>
   );
 }
 
-function flattenTags(nodes: TagCategoryTreeNode[]): { id: string; name: string }[] {
+function flattenTags(
+  nodes: TagCategoryTreeNode[],
+): { id: string; name: string }[] {
   const result: { id: string; name: string }[] = [];
   for (const n of nodes) {
     result.push({ id: n.id, name: n.name });
@@ -666,7 +793,10 @@ function flattenTags(nodes: TagCategoryTreeNode[]): { id: string; name: string }
   return result;
 }
 
-function findCategoryNode(nodes: TagCategoryTreeNode[], id: string): TagCategoryTreeNode | null {
+function findCategoryNode(
+  nodes: TagCategoryTreeNode[],
+  id: string,
+): TagCategoryTreeNode | null {
   for (const n of nodes) {
     if (n.id === id) return n;
     const found = findCategoryNode(n.children, id);
@@ -675,7 +805,10 @@ function findCategoryNode(nodes: TagCategoryTreeNode[], id: string): TagCategory
   return null;
 }
 
-function flattenCategoryIds(nodes: TagCategoryTreeNode[], parentId: string): string[] {
+function flattenCategoryIds(
+  nodes: TagCategoryTreeNode[],
+  parentId: string,
+): string[] {
   const ids: string[] = [parentId];
   const node = findCategoryNode(nodes, parentId);
   if (node) {

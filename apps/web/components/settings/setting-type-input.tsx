@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { Input } from "@workspace/ui/components/input";
-import { Textarea } from "@workspace/ui/components/textarea";
+import { JsonEditor } from "@workspace/ui/components/json-editor";
 import {
   Select,
   SelectContent,
@@ -23,14 +23,21 @@ interface SettingTypeInputProps {
   disabled?: boolean;
 }
 
-function parseOptions(optionsStr: string | null | undefined): { label: string; value: string }[] {
+function parseOptions(
+  optionsStr: string | null | undefined,
+): { label: string; value: string }[] {
   if (!optionsStr) return [];
   try {
     const parsed = JSON.parse(optionsStr);
     if (Array.isArray(parsed)) {
       return parsed.map((item) => {
         if (typeof item === "string") return { label: item, value: item };
-        if (item && typeof item === "object" && "label" in item && "value" in item) {
+        if (
+          item &&
+          typeof item === "object" &&
+          "label" in item &&
+          "value" in item
+        ) {
           return { label: String(item.label), value: String(item.value) };
         }
         return { label: String(item), value: String(item) };
@@ -110,7 +117,13 @@ export function SettingTypeInput({
       return (
         <Input
           type="number"
-          value={typeof value === "number" ? value : typeof value === "string" ? value : ""}
+          value={
+            typeof value === "number"
+              ? value
+              : typeof value === "string"
+                ? value
+                : ""
+          }
           onChange={(e) => {
             const num = Number(e.target.value);
             onChange(Number.isNaN(num) ? e.target.value : num);
@@ -122,12 +135,18 @@ export function SettingTypeInput({
 
     case "JSON":
       return (
-        <Textarea
-          value={typeof value === "string" ? value : value != null ? JSON.stringify(value, null, 2) : ""}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder || '{}'}
-          disabled={disabled}
-          className="font-mono text-[0.8125rem] min-h-[6rem]"
+        <JsonEditor
+          value={
+            typeof value === "string"
+              ? value
+              : value != null
+                ? JSON.stringify(value, null, 2)
+                : ""
+          }
+          onChange={onChange}
+          placeholder={placeholder || "{}"}
+          readOnly={disabled}
+          minHeight="14rem"
         />
       );
 
