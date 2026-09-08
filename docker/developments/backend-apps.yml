@@ -7,6 +7,9 @@ volumes: {}
 #   kafka-cluster(29092~29096)。
 # 所有服务用 network_mode: host，直接监听各自端口（9000~9999），并通过 127.0.0.1 访问上述基础设施。
 # 应用环境变量契约直接复用 backend/.env（含 NACOS/PG/Redis/MinIO/ES 地址与 JWT 密钥）。
+# 注意：Dubbo/Nacos 注册地址由各服务自动探测宿主机 IP；宿主机切换网络（休眠恢复/换网段）后
+# 旧注册地址会失效（跨服务 Dubbo 调用报 No provider / 500），需 `docker compose -f backend-apps.yml restart`
+# 重建注册（taskcenter 服务已随领域删除移除）。
 services:
   gateway:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/gateway:${BACKEND_IMAGE_TAG:-latest}
@@ -53,9 +56,9 @@ services:
       - TZ=${TZ}
     restart: unless-stopped
 
-  taskcenter:
-    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/taskcenter:${BACKEND_IMAGE_TAG:-latest}
-    container_name: drizzlepal-taskcenter
+  workflow:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/workflow:${BACKEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-workflow
     network_mode: host
     env_file: [../../../backend/.env]
     environment:
