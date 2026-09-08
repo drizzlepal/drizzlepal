@@ -14,7 +14,9 @@ export const APPEARANCE_SETTING_KEY = "ui.appearance";
 
 export const appearanceCookieOptions = {
   ...cookieOptions,
-  maxAge: 60 * 60 * 12,
+  // 30 天：不重新登录也能持续生效；后端 ui.appearance 用户设置为权威源，
+  // 登录/刷新令牌时会重新同步。
+  maxAge: 60 * 60 * 24 * 30,
 };
 
 export function serializeAppearanceSetting(setting: AppearanceSetting): string {

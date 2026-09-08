@@ -27,6 +27,7 @@ export function AppearanceProvider({
 }) {
   const { theme, resolvedTheme } = useTheme();
   const [appearance, setAppearanceState] = React.useState<AppearanceSetting | null>(initialAppearance);
+  const persistTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     const root = document.documentElement;
@@ -50,10 +51,34 @@ export function AppearanceProvider({
     });
   }, [appearance, resolvedTheme, theme]);
 
-  const setAppearance = React.useCallback(
-    (setting: AppearanceSetting | null) => setAppearanceState(toAppearanceSetting(setting)),
-    [],
-  );
+  React.useEffect(() => {
+    return () => {
+      if (persistTimerRef.current !== null) {
+        window.clearTimeout(persistTimerRef.current);
+      }
+    };
+  }, []);
+
+  const setAppearance = React.useCallback((setting: AppearanceSetting | null) => {
+    const normalized = toAppearanceSetting(setting);
+    setAppearanceState(normalized);
+
+    // 持久化：写入后端用户设置并刷新 drizzlepal_appearance cookie（SSR 直读）。
+    // 控件连续调整时用尾部防抖合并请求；未登录时后端返回 401，静默忽略（仅会话内生效）。
+    if (persistTimerRef.current !== null) {
+      window.clearTimeout(persistTimerRef.current);
+    }
+    persistTimerRef.current = window.setTimeout(() => {
+      persistTimerRef.current = null;
+      void fetch("/api/session/appearance", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(normalized ?? null),
+      }).catch(() => {
+        // 网络失败时保留本地会话内的设置，不打断交互
+      });
+    }, 800);
+  }, []);
 
   const value = React.useMemo(
     () => ({ appearance, setAppearance }),
