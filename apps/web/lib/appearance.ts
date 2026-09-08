@@ -4,6 +4,36 @@ export type ModeSetName = ThemePreference;
 export type ShadowPreset = "subtle" | "soft" | "bold" | "glass";
 export type AppearanceSetting = Record<string, unknown>;
 
+/**
+ * 缩放比例阶梯：控制根节点 font-size（rem 基准 px = 16px × zoom），
+ * 所有 rem 尺寸随之下缩放。仅允许这五档。
+ */
+export const ZOOM_LEVELS = [0.8, 0.9, 1, 1.1, 1.25] as const;
+export type ZoomLevel = (typeof ZOOM_LEVELS)[number];
+export const ZOOM_DEFAULT: ZoomLevel = 1;
+
+/** 把任意输入吸附到最近的合法缩放档位。 */
+export function normalizeZoom(value: unknown): ZoomLevel {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    let closest: ZoomLevel = ZOOM_DEFAULT;
+    let best = Number.POSITIVE_INFINITY;
+    for (const level of ZOOM_LEVELS) {
+      const distance = Math.abs(level - value);
+      if (distance < best) {
+        best = distance;
+        closest = level;
+      }
+    }
+    return closest;
+  }
+  return ZOOM_DEFAULT;
+}
+
+/** 缩放档位对应的根节点 font-size。 */
+export function rootFontSizeForZoom(zoom: number): string {
+  return `${round3(16 * zoom)}px`;
+}
+
 export const TYPE_LEVELS = ["xs", "sm", "md", "lg", "xl", "display"] as const;
 export type TypeLevel = (typeof TYPE_LEVELS)[number];
 
@@ -136,7 +166,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 export function toAppearanceSetting(value: unknown): AppearanceSetting | null {
   const setting = isRecord(value) ? value : null;
   if (!setting) return null;
-  return normalizeAppearanceSetting(setting);
+  return { ...normalizeAppearanceSetting(setting), zoom: normalizeZoom(setting.zoom) };
 }
 
 const MODE_COLOR_GROUPS = ["base", "brand", "status", "surface", "border"] as const;

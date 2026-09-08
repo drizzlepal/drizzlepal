@@ -12,8 +12,11 @@ import { AuthProvider } from "@/components/auth-context";
 import { AppearanceProvider } from "@/components/appearance-provider";
 import {
   buildAppearanceCssVars,
+  normalizeZoom,
   resolveAppearanceServerMode,
   resolveAppearanceThemePreference,
+  rootFontSizeForZoom,
+  ZOOM_DEFAULT,
 } from "@/lib/appearance";
 import { getAppearanceSettingFromCookie } from "@/lib/server/appearance-session";
 
@@ -40,6 +43,8 @@ export default async function RootLayout({
   const appearanceVars = appearance && serverTheme
     ? buildAppearanceCssVars(appearance, serverTheme)
     : {};
+  const zoom = appearance ? normalizeZoom(appearance.zoom) : ZOOM_DEFAULT;
+  const rootFontSize = zoom !== ZOOM_DEFAULT ? rootFontSizeForZoom(zoom) : undefined;
 
   return (
     <html
@@ -47,7 +52,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={serverTheme === "dark" ? "dark" : undefined}
       data-session-theme={themePreference}
-      style={appearanceVars as React.CSSProperties}
+      style={{ ...appearanceVars, fontSize: rootFontSize } as React.CSSProperties}
     >
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}

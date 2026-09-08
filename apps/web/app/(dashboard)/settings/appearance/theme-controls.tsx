@@ -17,6 +17,7 @@ import { BorderControls, ChartControls } from "./controls/border-chart-controls"
 import { DensityControls } from "./controls/density-controls";
 import { ModeControls } from "./controls/mode-controls";
 import { RadiusControls } from "./controls/radius-controls";
+import { ScaleControls } from "./controls/scale-controls";
 import { ensureAppearance, type ControlContext } from "./controls/shared";
 import { ShadowControls } from "./controls/shadow-controls";
 import { OverlayControls, PanelSurfaceControls } from "./controls/surface-controls";
@@ -123,6 +124,8 @@ export function ThemeControls() {
       </div>
 
       <ModeControls controls={controls} />
+
+      <ScaleControls controls={controls} />
 
       <BrandControls controls={controls} />
       <StatusControls controls={controls} />

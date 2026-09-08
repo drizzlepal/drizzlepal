@@ -43,6 +43,7 @@ export function ensureAppearance(setting: AppearanceSetting | null): AppearanceS
     defaultTheme: "dark",
     enableSystemTheme: false,
     radius: "1rem",
+    zoom: 1,
     tokens: { modes: {} },
   };
 }

@@ -7,13 +7,19 @@ import { useTheme } from "@workspace/ui/components/theme-provider";
 import {
   APPEARANCE_VAR_NAMES,
   buildAppearanceCssVars,
+  normalizeZoom,
+  rootFontSizeForZoom,
   toAppearanceSetting,
   type AppearanceSetting,
+  ZOOM_DEFAULT,
 } from "@/lib/appearance";
 
 interface AppearanceContextValue {
   appearance: AppearanceSetting | null;
+  /** 应用外观（会持久化到后端 + cookie） */
   setAppearance: (setting: AppearanceSetting | null) => void;
+  /** 仅应用外观（如登录后拉取远端设置），不触发持久化 */
+  applyAppearance: (setting: AppearanceSetting | null) => void;
 }
 
 const AppearanceContext = React.createContext<AppearanceContextValue | undefined>(undefined);
@@ -34,6 +40,7 @@ export function AppearanceProvider({
 
     if (!appearance) {
       delete root.dataset.sessionTheme;
+      root.style.removeProperty("font-size");
       APPEARANCE_VAR_NAMES.forEach((name) => {
         root.style.removeProperty(name);
       });
@@ -41,6 +48,13 @@ export function AppearanceProvider({
     }
 
     root.dataset.sessionTheme = theme;
+    // 缩放比例：改根节点 font-size（rem 基准），全局 rem 尺寸随之缩放
+    const zoom = normalizeZoom(appearance.zoom);
+    if (zoom === ZOOM_DEFAULT) {
+      root.style.removeProperty("font-size");
+    } else {
+      root.style.fontSize = rootFontSizeForZoom(zoom);
+    }
     const vars = buildAppearanceCssVars(
       appearance,
       resolvedTheme === "light" ? "light" : "dark",
@@ -57,6 +71,10 @@ export function AppearanceProvider({
         window.clearTimeout(persistTimerRef.current);
       }
     };
+  }, []);
+
+  const applyAppearance = React.useCallback((setting: AppearanceSetting | null) => {
+    setAppearanceState(toAppearanceSetting(setting));
   }, []);
 
   const setAppearance = React.useCallback((setting: AppearanceSetting | null) => {
@@ -81,8 +99,8 @@ export function AppearanceProvider({
   }, []);
 
   const value = React.useMemo(
-    () => ({ appearance, setAppearance }),
-    [appearance, setAppearance],
+    () => ({ appearance, setAppearance, applyAppearance }),
+    [appearance, setAppearance, applyAppearance],
   );
 
   return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;
