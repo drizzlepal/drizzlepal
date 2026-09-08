@@ -5,10 +5,20 @@ import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "@workspace/ui/lib/utils";
 
+/**
+ * 抽屉容器。
+ * @param dismissible 是否允许用户交互关闭——拖拽手柄/内容拖动、点击遮罩、ESC、
+ *   内嵌 DrawerClose 按钮（vaul 在 false 时拦截一切内部关闭）。
+ *   设为 false 后只能通过受控 open/onOpenChange 关闭（自建关闭按钮调用
+ *   onOpenChange(false)），默认 true。
+ */
 function Drawer({
+  dismissible = true,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+  return (
+    <DrawerPrimitive.Root data-slot="drawer" dismissible={dismissible} {...props} />
+  );
 }
 
 function DrawerTrigger({

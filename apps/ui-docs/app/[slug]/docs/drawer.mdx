@@ -63,6 +63,7 @@ render(<Demo />)`}
     { name: "open", type: "boolean", default: "-", description: "受控打开状态" },
     { name: "onOpenChange", type: "(open: boolean) => void", default: "-", description: "打开状态变化回调" },
     { name: "direction", type: '"top" | "right" | "bottom" | "left"', default: '"bottom"', description: "抽屉滑出方向" },
+    { name: "dismissible", type: "boolean", default: "true", description: "是否允许拖拽/点遮罩/ESC/DrawerClose 关闭；false 时 vaul 拦截一切内部关闭，只能通过受控 open/onOpenChange 关闭（自建关闭按钮调用 onOpenChange(false)）" },
   ]}
 />
 

@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
@@ -10,7 +11,6 @@ import {
 } from "@workspace/ui/components/drawer";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
-import { Textarea } from "@workspace/ui/components/textarea";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { Badge } from "@workspace/ui/components/badge";
 import {
@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
-import { Plus, Pencil, Trash2, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
 import { getErrorMessage } from "@workspace/commons/errors";
 
@@ -312,8 +312,19 @@ export function SystemSettingsDrawer({
           <DrawerTitle>系统设置</DrawerTitle>
           <DrawerDescription>管理设置项定义和配置值</DrawerDescription>
         </DrawerHeader>
+        <DrawerClose asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="关闭系统设置"
+            className="absolute top-3 right-3 z-10"
+          >
+            <X className="size-4" />
+          </Button>
+        </DrawerClose>
 
-        <div className="flex h-[calc(100dvh-2rem)] min-h-0">
+        {/* 顶部留白让出关闭按钮区域，避免与搜索行/新增按钮重叠 */}
+        <div className="flex h-[calc(100dvh-2rem)] min-h-0 pt-12">
           <aside className="hidden w-[14rem] shrink-0 border-r border-border p-3 lg:block">
             <p className="mb-2 text-[0.75rem] font-medium text-muted-foreground">
               分类
