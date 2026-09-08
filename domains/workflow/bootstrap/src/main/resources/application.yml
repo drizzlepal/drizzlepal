@@ -1,0 +1,59 @@
+server:
+  port: ${WORKFLOW_SERVER_PORT:9060}
+
+spring:
+  application:
+    name: drizzlepal-domains-workflow
+  datasource:
+    url: ${POSTGRES_DOMAIN_WORKFLOW_JDBC_URL}
+    username: ${POSTGRES_ENV_MANAGER_USER}
+    password: ${POSTGRES_ENV_MANAGER_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      max-lifetime: ${DB_POOL_MAX_LIFETIME:120000}
+      keepalive-time: ${DB_POOL_KEEPALIVE_TIME:45000}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT:60000}
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/workflow/db.changelog-master.xml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /docs/workflow/v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /docs/workflow/swagger-ui.html
+
+drizzlepal:
+  security:
+    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+  workflow:
+    llm-base-url: ${WORKFLOW_LLM_BASE_URL:${LLM_BASE_URL:https://api.openai.com/v1}}
+    llm-api-key: ${WORKFLOW_LLM_API_KEY:${LLM_API_KEY:}}
+    llm-model: ${WORKFLOW_LLM_MODEL:${LLM_MODEL:gpt-4o-mini}}
+    http-timeout-seconds: ${WORKFLOW_HTTP_TIMEOUT_SECONDS:180}
+
+dubbo:
+  application:
+    name: ${spring.application.name}
+    qos-port: ${WORKFLOW_DUBBO_QOS_PORT:9063}
+    metadata-service-port: ${WORKFLOW_DUBBO_METADATA_PORT:9062}
+  protocol:
+    name: dubbo
+    port: ${WORKFLOW_DUBBO_PORT:9061}
+  registry:
+    address: nacos://${NACOS_SERVER_ADDRS}
+    username: ${NACOS_USERNAME}
+    password: ${NACOS_PASSWORD}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo
+    parameters:
+      namespace: ${NACOS_NAMESPACE:}

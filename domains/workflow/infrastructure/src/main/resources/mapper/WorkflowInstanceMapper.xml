@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drizzlepal.domains.workflow.infrastructure.persistence.mapper.WorkflowInstanceMapper">
+
+    <resultMap id="BaseResultMap" type="com.drizzlepal.domains.workflow.infrastructure.persistence.dataobject.WorkflowInstanceDO">
+        <id column="id" property="id" jdbcType="VARCHAR"/>
+        <result column="workflow_definition_id" property="workflowDefinitionId" jdbcType="VARCHAR"/>
+        <result column="code" property="code" jdbcType="VARCHAR"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="trigger_source" property="triggerSource" jdbcType="VARCHAR"/>
+        <result column="operator_id" property="operatorId" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="graph_json" property="graphJson" jdbcType="LONGVARCHAR"/>
+        <result column="nodes_json" property="nodesJson" jdbcType="LONGVARCHAR"/>
+        <result column="started_at" property="startedAt" jdbcType="TIMESTAMP"/>
+        <result column="finished_at" property="finishedAt" jdbcType="TIMESTAMP"/>
+        <result column="version" property="version" jdbcType="INTEGER"/>
+        <result column="created_by" property="createdBy" jdbcType="VARCHAR"/>
+        <result column="updated_by" property="updatedBy" jdbcType="VARCHAR"/>
+        <result column="deleted_by" property="deletedBy" jdbcType="VARCHAR"/>
+        <result column="deleted" property="deleted" jdbcType="BOOLEAN"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <result column="deleted_at" property="deletedAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="SelectColumns">
+        id, workflow_definition_id, code, name, trigger_source, operator_id,
+        status, graph_json, nodes_json, started_at, finished_at, version,
+        created_by, updated_by, deleted_by, deleted, created_at, updated_at, deleted_at
+    </sql>
+
+    <sql id="WhereClause">
+        <where>
+            <if test="code != null and code != ''">
+                AND code = #{code}
+            </if>
+            <if test="operatorId != null and operatorId != ''">
+                AND operator_id = #{operatorId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            AND deleted = false
+        </where>
+    </sql>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="SelectColumns"/>
+        FROM workflow_instance
+        <include refid="WhereClause"/>
+        ORDER BY created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="selectPageCount" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM workflow_instance
+        <include refid="WhereClause"/>
+    </select>
+
+    <select id="selectActiveByDefinitionId" resultMap="BaseResultMap">
+        SELECT <include refid="SelectColumns"/>
+        FROM workflow_instance
+        WHERE workflow_definition_id = #{workflowDefinitionId}
+          AND deleted = false
+          AND status NOT IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
+    </select>
+
+</mapper>

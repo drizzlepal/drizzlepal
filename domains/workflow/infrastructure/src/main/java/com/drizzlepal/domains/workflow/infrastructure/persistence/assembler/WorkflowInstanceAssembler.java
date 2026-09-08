@@ -1,0 +1,213 @@
+package com.drizzlepal.domains.workflow.infrastructure.persistence.assembler;
+
+import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
+import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus;
+import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
+import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowNodeExecution;
+import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
+import com.drizzlepal.domains.workflow.infrastructure.persistence.dataobject.WorkflowInstanceDO;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * 工作流实例组装器（DO <-> 领域模型转换）。
+ */
+public class WorkflowInstanceAssembler {
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    /**
+     * DO -> 领域聚合
+     */
+    public static WorkflowInstance toDomain(WorkflowInstanceDO doObj) {
+        if (doObj == null) {
+            return null;
+        }
+
+        // 反序列化图
+        WorkflowGraph graph = parseGraph(doObj.getGraphJson());
+
+        // 反序列化节点执行
+        Map<String, WorkflowNodeExecution> nodeExecutions = parseNodes(doObj.getNodesJson());
+
+        // 构建实例（使用反射或包私有构造器）
+        WorkflowInstance instance = new WorkflowInstance();
+        instance.setId(doObj.getId());
+        instance.setWorkflowDefinitionId(doObj.getWorkflowDefinitionId());
+        instance.setCode(doObj.getCode());
+        instance.setName(doObj.getName());
+        instance.setTriggerSource(
+                doObj.getTriggerSource() == null ? null : WorkflowTriggerSource.valueOf(doObj.getTriggerSource()));
+        instance.setOperatorId(doObj.getOperatorId());
+        instance.setStatus(WorkflowInstanceStatus.valueOf(doObj.getStatus()));
+        instance.setVersion(doObj.getVersion() == null ? 0 : doObj.getVersion());
+        instance.setStartedAt(doObj.getStartedAt());
+        instance.setFinishedAt(doObj.getFinishedAt());
+
+        // 通过反射设置私有字段
+        setField(instance, "graph", graph);
+        setField(instance, "nodeExecutions", new LinkedHashMap<>(nodeExecutions));
+
+        return instance;
+    }
+
+    /**
+     * 领域聚合 -> DO
+     */
+    public static WorkflowInstanceDO toDO(WorkflowInstance instance) {
+        WorkflowInstanceDO doObj = new WorkflowInstanceDO();
+        doObj.setId(instance.getId());
+        doObj.setWorkflowDefinitionId(instance.getWorkflowDefinitionId());
+        doObj.setCode(instance.getCode());
+        doObj.setName(instance.getName());
+        doObj.setTriggerSource(instance.getTriggerSource() == null ? null : instance.getTriggerSource().name());
+        doObj.setOperatorId(instance.getOperatorId());
+        doObj.setStatus(instance.getStatus().name());
+        doObj.setGraphJson(toJson(instance.getGraph()));
+        doObj.setNodesJson(toJson(instance.getNodeExecutions()));
+        doObj.setStartedAt(instance.getStartedAt());
+        doObj.setFinishedAt(instance.getFinishedAt());
+        doObj.setVersion(instance.getVersion());
+        return doObj;
+    }
+
+    /**
+     * 序列化图为 JSON
+     */
+    public static String toJson(WorkflowGraph graph) {
+        if (graph == null) {
+            return "{}";
+        }
+        try {
+            var nodesJson = graph
+                    .getNodes().stream().map(n -> Map.of("key", n.getKey(), "name", n.getName(), "type",
+                            n.getType().name(), "config", n.getConfig(), "x", n.getX(), "y", n.getY()))
+                    .collect(Collectors.toList());
+            var edgesJson = graph.getEdges().stream().map(e -> Map.of("from", e.getFrom(), "to", e.getTo()))
+                    .collect(Collectors.toList());
+            return OBJECT_MAPPER.writeValueAsString(Map.of("nodes", nodesJson, "edges", edgesJson));
+        } catch (Exception e) {
+            throw new RuntimeException("图序列化失败", e);
+        }
+    }
+
+    /**
+     * 序列化节点执行列表为 JSON
+     */
+    public static String toJson(Map<String, WorkflowNodeExecution> nodes) {
+        if (nodes == null || nodes.isEmpty()) {
+            return "{}";
+        }
+        try {
+            var map = new LinkedHashMap<String, Object>();
+            for (var entry : nodes.entrySet()) {
+                var exec = entry.getValue();
+                var entryMap = new LinkedHashMap<String, Object>();
+                entryMap.put("nodeKey", exec.getNodeKey());
+                entryMap.put("nodeName", exec.getNodeName());
+                entryMap.put("nodeType", exec.getNodeType());
+                entryMap.put("nodeConfig", exec.getNodeConfig());
+                entryMap.put("status", exec.getStatus().name());
+                entryMap.put("output", exec.getOutput());
+                entryMap.put("error", exec.getError());
+                entryMap.put("startedAt", exec.getStartedAt() == null ? null : exec.getStartedAt().toString());
+                entryMap.put("finishedAt", exec.getFinishedAt() == null ? null : exec.getFinishedAt().toString());
+                map.put(entry.getKey(), entryMap);
+            }
+            return OBJECT_MAPPER.writeValueAsString(map);
+        } catch (Exception e) {
+            throw new RuntimeException("节点执行序列化失败", e);
+        }
+    }
+
+    /**
+     * 反序列化图
+     */
+    private static WorkflowGraph parseGraph(String json) {
+        if (json == null || json.isBlank()) {
+            throw new RuntimeException("实例图数据缺失: graphJson 为空");
+        }
+        try {
+            var node = OBJECT_MAPPER.readTree(json);
+            var nodes = node.get("nodes");
+            var edges = node.get("edges");
+
+            var nodeSpecs = new java.util.ArrayList<com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec>();
+            for (var n : nodes) {
+                var type = com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType
+                        .valueOf(n.path("type").asText());
+                nodeSpecs.add(new com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec(n.path("key").asText(),
+                        n.path("name").asText(), type,
+                        OBJECT_MAPPER.convertValue(n.get("config"), new TypeReference<Map<String, Object>>() {
+                        }), n.path("x").asInt(0), n.path("y").asInt(0)));
+            }
+
+            var edgeSpecs = new java.util.ArrayList<com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec>();
+            for (var m : edges) {
+                edgeSpecs.add(new com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec(m.path("from").asText(),
+                        m.path("to").asText()));
+            }
+
+            return new WorkflowGraph(nodeSpecs, edgeSpecs);
+        } catch (Exception e) {
+            throw new RuntimeException("图反序列化失败", e);
+        }
+    }
+
+    /**
+     * 反序列化节点执行
+     */
+    private static Map<String, WorkflowNodeExecution> parseNodes(String json) {
+        if (json == null || json.isBlank()) {
+            return Collections.emptyMap();
+        }
+        try {
+            var node = OBJECT_MAPPER.readTree(json);
+            var map = new LinkedHashMap<String, WorkflowNodeExecution>();
+            node.fields().forEachRemaining(entry -> {
+                var v = entry.getValue();
+                var exec = new WorkflowNodeExecution(v.get("nodeKey").asText(), v.get("nodeName").asText(),
+                        v.get("nodeType").asText(), OBJECT_MAPPER.convertValue(v.get("nodeConfig"), Map.class),
+                        com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus.valueOf(
+                                v.get("status").asText()),
+                        OBJECT_MAPPER.convertValue(v.get("output"), Map.class),
+                        v.has("error") && !v.get("error").isNull() ? v.get("error").asText() : null,
+                        parseDateTime(v.get("startedAt")), parseDateTime(v.get("finishedAt")));
+                map.put(entry.getKey(), exec);
+            });
+            return map;
+        } catch (Exception e) {
+            throw new RuntimeException("节点执行反序列化失败", e);
+        }
+    }
+
+    /**
+     * 解析 ISO 时间字符串为 LocalDateTime。
+     */
+    private static LocalDateTime parseDateTime(com.fasterxml.jackson.databind.JsonNode node) {
+        if (node == null || node.isNull() || node.asText().isBlank()) {
+            return null;
+        }
+        return LocalDateTime.parse(node.asText());
+    }
+
+    /**
+     * 反射设置私有字段
+     */
+    private static void setField(Object target, String fieldName, Object value) {
+        try {
+            var field = target.getClass().getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(target, value);
+        } catch (Exception e) {
+            throw new RuntimeException("设置字段失败: " + fieldName, e);
+        }
+    }
+}
