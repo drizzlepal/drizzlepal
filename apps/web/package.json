@@ -18,6 +18,9 @@
     "e2e:headed": "playwright test --headed"
   },
   "dependencies": {
+    "@flowgram.ai/free-layout-editor": "1.0.15",
+    "@flowgram.ai/free-snap-plugin": "1.0.15",
+    "@flowgram.ai/minimap-plugin": "1.0.15",
     "@workspace/business-ui": "workspace:*",
     "@workspace/ui": "workspace:*",
     "axios": "^1.13.6",

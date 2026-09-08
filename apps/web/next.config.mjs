@@ -14,6 +14,12 @@ const nextConfig = {
   transpilePackages: ["@workspace/ui"],
   output: "standalone",
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  // flowgram.ai's PlaygroundReactProvider does side-effectful work (container
+  // creation + inversify module loading) inside useMemo factories, which is not
+  // idempotent. React StrictMode's dev-only double-invocation loads every
+  // ContainerModule twice into the same container and crashes with
+  // "Ambiguous match found for serviceIdentifier: FlowRendererRegistry".
+  reactStrictMode: false,
   turbopack: {
     root: workspaceRoot,
   },
@@ -54,10 +60,6 @@ const nextConfig = {
       {
         source: "/api/settings/:path*",
         destination: `${GATEWAY_BASE_URL}/auth/settings/:path*`,
-      },
-      {
-        source: "/api/schedules/:path*",
-        destination: `${GATEWAY_BASE_URL}/api/schedules/:path*`,
       },
       {
         source: "/api/documents/:path*",

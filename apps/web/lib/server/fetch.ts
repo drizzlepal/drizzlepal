@@ -28,6 +28,7 @@ function resolveBackendUrl(path: string): string {
   }
   if (path.startsWith("/tag-categories/")) return `${BACKEND_BASE}/tag/categories/${path.slice("/tag-categories/".length)}`;
   if (path.startsWith("/tags/")) return `${BACKEND_BASE}/tag/${path.slice("/tags/".length)}`;
+  if (path.startsWith("/workflow/")) return `${BACKEND_BASE}/api/workflow/${path.slice("/workflow/".length)}`;
   return `${BACKEND_BASE}${path}`;
 }
 
