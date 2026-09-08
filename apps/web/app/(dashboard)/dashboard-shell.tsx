@@ -2,37 +2,15 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Boxes,
-  ChevronDown,
-  KeyRound,
-  LayoutGrid,
-  LogOut,
-  Palette,
-  Settings2,
-  Shield,
-  Users,
-} from "lucide-react";
+import { Boxes, KeyRound, Shield, Users } from "lucide-react";
 import {
   PageLayout,
   PageLayoutBody,
   PageLayoutHeader,
 } from "@workspace/ui/components/page-layout";
-import { Button } from "@workspace/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu";
-import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
-import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
-import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
-import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
+import { AppTopNav } from "@/components/app-top-nav";
 import { PageTransition } from "@/components/page-transition";
 
 const AUTH_NAV_ITEMS: NavItem[] = [
@@ -44,31 +22,11 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
 ];
 
-const TOP_NAV_ITEMS: NavBarItem[] = [
-  { id: "auth", label: "认证中心", href: "/auth" },
-  { id: "schedules", label: "日程管理", href: "/schedules" },
-  { id: "contents", label: "内容管理", href: "/contents" },
-  { id: "tags", label: "标签", href: "/tags" },
-  { id: "task-center", label: "任务中心", href: "/task-center" },
-];
-
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, hydrated, logout, logoutAllSessions } = useAuth();
+  const { user, hydrated } = useAuth();
   const canAccessAuth = hasAuthCenterAccess(user);
-  const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
-  const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] = React.useState(false);
-
-  const handleLogout = React.useCallback(async () => {
-    await logout();
-    router.replace("/");
-  }, [logout, router]);
-
-  const handleLogoutAll = React.useCallback(async () => {
-    await logoutAllSessions();
-    router.replace("/");
-  }, [logoutAllSessions, router]);
 
   React.useEffect(() => {
     if (hydrated && !canAccessAuth) {
@@ -92,105 +50,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isContentSection =
     pathname === "/contents" || pathname.startsWith("/contents/");
 
-  const isTaskCenterSection =
-    pathname === "/task-center" || pathname.startsWith("/task-center/");
+  const isWorkflowSection =
+    pathname === "/workflow" || pathname.startsWith("/workflow/");
 
   const isStandaloneSection =
-    isTagSection || isScheduleSection || isContentSection || isTaskCenterSection;
+    isTagSection || isScheduleSection || isContentSection || isWorkflowSection;
 
   const selectedKey = AUTH_NAV_ITEMS.find((item) => item.href === pathname)?.key ?? AUTH_NAV_ITEMS[0]?.key;
-  const activeTopNavId = isTagSection
-    ? "tags"
-    : isScheduleSection
-      ? "schedules"
-        : isContentSection
-          ? "contents"
-        : isTaskCenterSection
-          ? "task-center"
-          : "auth";
   const sidebarTitle = "认证管理后台";
 
   return (
     <PageLayout className="h-screen">
       <PageLayoutHeader inset={false} className="border-b-0">
-        <NavBar
-          items={TOP_NAV_ITEMS}
-          activeId={activeTopNavId}
-          onNavigate={(id) =>
-            router.push(
-              id === "auth"
-                ? "/auth"
-                : id === "schedules"
-                  ? "/schedules"
-                  : id === "contents"
-                    ? "/contents"
-                    : id === "tags"
-                      ? "/tags"
-                      : "/task-center",
-            )
-          }
-          brand={
-            <div className="flex min-w-0 items-center gap-3">
-              <LayoutGrid className="size-5 shrink-0" />
-              <div className="min-w-0">
-                <div className="truncate text-[0.9375rem] font-semibold tracking-[-0.02em]">
-                  DrizzlePal
-                </div>
-              </div>
-            </div>
-          }
-          actions={
-            <>
-              <ThemeToggle />
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" aria-label="用户菜单">
-                    <Settings2 className="size-4" />
-                    <ChevronDown className="size-4 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 min-w-72">
-                  <DropdownMenuLabel className="px-2.5 py-2">
-                    <div className="flex flex-col gap-1">
-                      <span className="text-sm font-medium">{user?.username ?? "当前用户"}</span>
-                      <span className="text-xs font-normal text-muted-foreground">
-                        系统级操作
-                      </span>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => setAppearanceDrawerOpen(true)}>
-                    <Palette className="size-4" />
-                    外观设置
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setSystemSettingsDrawerOpen(true)}>
-                    <Settings2 className="size-4" />
-                    系统设置
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={handleLogoutAll}>
-                    <LogOut className="size-4" />
-                    退出所有会话
-                  </DropdownMenuItem>
-                  <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
-                    <LogOut className="size-4" />
-                    退出登录
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
-          }
-          className="h-16 shrink-0 rounded-none border-x-0 border-t-0 border-b border-border px-5 shadow-none"
-        />
+        <AppTopNav />
       </PageLayoutHeader>
       <PageLayoutBody>
-        <AppearanceSettingsDrawer
-          open={appearanceDrawerOpen}
-          onOpenChange={setAppearanceDrawerOpen}
-        />
-        <SystemSettingsDrawer
-          open={systemSettingsDrawerOpen}
-          onOpenChange={setSystemSettingsDrawerOpen}
-        />
         {isStandaloneSection ? (
           <main className="h-full overflow-auto">
             <PageTransition>{children}</PageTransition>
