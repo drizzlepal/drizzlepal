@@ -7,9 +7,30 @@ import { serverFetch } from "@/lib/server/fetch";
 import { getAccessToken } from "@/lib/server/session";
 import {
   APPEARANCE_SETTING_KEY,
+  fetchEffectiveAppearanceSetting,
   setAppearanceCookie,
 } from "@/lib/server/appearance-session";
 import { toAppearanceSetting } from "@/lib/appearance";
+
+/**
+ * 读取当前生效外观（系统 + 用户合并）。登录后 SPA 不会重跑 SSR 读 cookie，
+ * 客户端用该接口主动拉取并应用，避免登录后要手动刷新。
+ */
+export async function GET() {
+  const token = await getAccessToken();
+  if (!token) {
+    return NextResponse.json({ message: "当前未登录" }, { status: 401 });
+  }
+  try {
+    const setting = await fetchEffectiveAppearanceSetting(token);
+    return NextResponse.json({ success: true, data: setting });
+  } catch (error) {
+    return NextResponse.json(
+      { message: getErrorMessage(error, "读取外观设置失败") },
+      { status: 502 },
+    );
+  }
+}
 
 /**
  * 保存当前用户的外观设置：

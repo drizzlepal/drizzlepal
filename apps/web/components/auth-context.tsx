@@ -3,6 +3,8 @@
 import * as React from "react";
 import type { AuthUser } from "@workspace/domains-auth/domain";
 import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
+import { useAppearance } from "@/components/appearance-provider";
+import type { AppearanceSetting } from "@/lib/appearance";
 import {
   AUTH_USER_KEY,
   getOrCreateDeviceId,
@@ -80,6 +82,23 @@ function readStoredUser(): AuthUser | null {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [hydrated, setHydrated] = React.useState(false);
+  const { applyAppearance } = useAppearance();
+
+  /**
+   * 登录/恢复会话后主动拉取生效外观并应用。
+   * 登录接口虽会写入外观 cookie，但 SPA 跳转不会重跑 SSR 读 cookie，
+   * 不主动拉取的话登录后要手动刷新才能看到已保存的外观。
+   */
+  const refreshAppearance = React.useCallback(async () => {
+    try {
+      const res = await fetch("/api/session/appearance");
+      if (!res.ok) return;
+      const json = (await res.json()) as { data?: AppearanceSetting | null };
+      applyAppearance(json.data ?? null);
+    } catch {
+      // 忽略：外观缺失时回落到 SSR cookie / 默认值
+    }
+  }, [applyAppearance]);
 
   React.useEffect(() => {
     const storedUser = readStoredUser();
@@ -91,9 +110,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           persistUser(nextUser);
         });
       }
+      void refreshAppearance();
     }
     setHydrated(true);
-  }, []);
+  }, [refreshAppearance]);
 
   const login = React.useCallback(async (identifier: string, password: string) => {
     const session = await apiLogin({
@@ -107,8 +127,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     persistUser(nextUser);
     setUser(nextUser);
+    void refreshAppearance();
     return nextUser;
-  }, []);
+  }, [refreshAppearance]);
 
   const logout = React.useCallback(async () => {
     try {
