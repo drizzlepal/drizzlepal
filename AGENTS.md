@@ -27,7 +27,6 @@
 
 - Browser API calls go through `apps/web/lib/client.ts`; default base URL is `process.env.NEXT_PUBLIC_API_URL || "/api"`.
 - That Axios client unwraps backend responses shaped like `{ success, data, message }` and turns `success: false` into rejected requests with toast errors. Preserve that contract when touching API helpers.
-- Agent endpoints in `apps/web/app/api/agent/*/route.ts` are thin proxies to `process.env.NEXT_PUBLIC_AGENT_API_URL || "http://127.0.0.1:9840"`.
 
 ## UI Package Conventions
 

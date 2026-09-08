@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@workspace/ui": "workspace:*",
-    "@workspace/domains-taskcenter": "workspace:*",
     "@workspace/domains-tag": "workspace:*",
     "@workspace/domains-schedule": "workspace:*",
     "@workspace/domains-content": "workspace:*",
@@ -31,7 +30,6 @@
   },
   "exports": {
     "./lib/*": "./src/lib/*.ts",
-    "./components/task-center": "./src/components/task-center.ts",
     "./components": "./src/components/index.ts",
     "./components/*": "./src/components/*.tsx"
   }

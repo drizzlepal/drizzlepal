@@ -63,7 +63,6 @@ import DialogFooterActionsDoc from "./dialog-footer-actions.mdx";
 import ScheduleBadgesDoc from "./schedule-badges.mdx";
 import ContentBadgesDoc from "./content-badges.mdx";
 import TagTreeSelectDoc from "./tag-tree-select.mdx";
-import TaskCenterDoc from "./task-center.mdx";
 
 export const docComponents: Record<string, React.ComponentType> = {
   button: ButtonDoc,
@@ -131,5 +130,4 @@ export const docComponents: Record<string, React.ComponentType> = {
   "schedule-badges": ScheduleBadgesDoc,
   "content-badges": ContentBadgesDoc,
   "tag-tree-select": TagTreeSelectDoc,
-  "task-center": TaskCenterDoc,
 };

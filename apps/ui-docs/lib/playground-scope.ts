@@ -181,32 +181,7 @@ import { DialogFooterActions } from "@workspace/business-ui/components/dialog-fo
 import { SchedulePriorityBadge, ScheduleStatusBadge } from "@workspace/business-ui/components/schedule-badges";
 import { ContentTypeBadge, ContentStatusBadge, ContentVisibilityBadge, ContentBodyFormatBadge } from "@workspace/business-ui/components/content-badges";
 import { TagTreeSelect } from "@workspace/business-ui/components/tag-tree-select";
-import { TaskCenterMetric } from "@workspace/business-ui/components/task-center";
-import { TaskCenterStatus, TaskCenterLogLevel, TaskCenterEngineBadge } from "@workspace/business-ui/components/task-center";
-import { TaskDefinitionTable, TaskExecutionTable } from "@workspace/business-ui/components/task-center";
-import { TaskDefinitionDialog } from "@workspace/business-ui/components/task-center";
-import { TaskExecutionLogsDialog } from "@workspace/business-ui/components/task-center";
-import type { TaskDefinition, TaskExecution, TaskLog } from "@workspace/domains-taskcenter/domain";
 import type { Tag as DomainTag, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
-
-const mockTaskDefinitions: TaskDefinition[] = [
-  { id: "def-1", code: "trivy-db-sync", name: "漏洞库同步", taskType: "CRON", cronExpression: "0 12 * * * ?", handlerName: "trivySyncHandler", enabled: true, providerType: "LOCAL" },
-  { id: "def-2", code: "report-generate", name: "周报生成", taskType: "FIXED_RATE", handlerName: "reportHandler", timeoutSeconds: 300, maxRetries: 2, enabled: true, providerType: "XXL" },
-  { id: "def-3", code: "clean-expired", name: "过期数据清理", taskType: "CRON", cronExpression: "0 0 3 * * ?", handlerName: "cleanupHandler", enabled: false, providerType: "DOLPHIN" },
-];
-
-const mockTaskExecutions: TaskExecution[] = [
-  { id: "exec-10001", taskDefinitionId: "def-1", taskDefinitionCode: "trivy-db-sync", triggerSource: "SCHEDULED", status: "SUCCESS", startAt: "2026-09-05T04:00:00Z", endAt: "2026-09-05T04:02:10Z", durationMillis: 130000, retryCount: 0 },
-  { id: "exec-10002", taskDefinitionId: "def-1", taskDefinitionCode: "trivy-db-sync", triggerSource: "MANUAL", status: "RUNNING", startAt: "2026-09-05T04:10:00Z" },
-  { id: "exec-10003", taskDefinitionId: "def-2", taskDefinitionCode: "report-generate", triggerSource: "API", status: "FAILED", startAt: "2026-09-05T03:30:00Z", endAt: "2026-09-05T03:31:05Z", durationMillis: 65000, retryCount: 1, errorMessage: "timeout" },
-];
-
-const mockTaskLogs: TaskLog[] = [
-  { id: "log-1", taskExecutionId: "exec-10001", level: "INFO", message: "任务开始执行", createdAt: "2026-09-05T04:00:00Z" },
-  { id: "log-2", taskExecutionId: "exec-10001", level: "INFO", message: "拉取 trivy-db 最新镜像层", createdAt: "2026-09-05T04:00:48Z" },
-  { id: "log-3", taskExecutionId: "exec-10001", level: "WARN", message: "ghcr.io 拉取超时，切换重试", createdAt: "2026-09-05T04:01:10Z" },
-  { id: "log-4", taskExecutionId: "exec-10001", level: "INFO", message: "任务执行成功，耗时 130000ms", createdAt: "2026-09-05T04:02:10Z" },
-];
 
 const mockTagCategories: TagCategoryTreeNode[] = [
   { id: "cat-1", name: "技术栈", sort: 1, children: [{ id: "cat-2", name: "前端", sort: 1, children: [] }, { id: "cat-3", name: "后端", sort: 2, children: [] }] },
@@ -388,17 +363,6 @@ export const playgroundScope: Record<string, unknown> = {
   ContentVisibilityBadge,
   ContentBodyFormatBadge,
   TagTreeSelect,
-  TaskCenterMetric,
-  TaskCenterStatus,
-  TaskCenterLogLevel,
-  TaskCenterEngineBadge,
-  TaskDefinitionTable,
-  TaskExecutionTable,
-  TaskDefinitionDialog,
-  TaskExecutionLogsDialog,
-  mockTaskDefinitions,
-  mockTaskExecutions,
-  mockTaskLogs,
   mockTagCategories,
   mockTags,
 };

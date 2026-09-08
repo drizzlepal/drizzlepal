@@ -6,8 +6,7 @@
     "paths": {
       "@workspace/business-ui/*": ["./src/*"],
       "@workspace/ui/*": ["../ui/src/*"],
-      "@workspace/domains-taskcenter/*": ["../domains/taskcenter/src/*"]
-      ,"@workspace/domains-tag/*": ["../domains/tag/src/*"]
+      "@workspace/domains-tag/*": ["../domains/tag/src/*"]
       ,"@workspace/domains-schedule/*": ["../domains/schedule/src/*"]
       ,"@workspace/domains-content/*": ["../domains/content/src/*"]
       ,"@workspace/domains-auth/*": ["../domains/auth/src/*"]

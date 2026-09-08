@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // so the cookie name is duplicated intentionally.
 const ACCESS_TOKEN_COOKIE = "drizzlepal_access_token";
 
-const PROTECTED_PREFIXES = ["/auth", "/contents", "/schedules", "/settings", "/tags", "/task-center"];
+const PROTECTED_PREFIXES = ["/auth", "/contents", "/schedules", "/settings", "/tags", "/workflow"];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -33,6 +33,6 @@ export const config = {
     "/schedules/:path*",
     "/settings/:path*",
     "/tags/:path*",
-    "/task-center/:path*",
+    "/workflow/:path*",
   ],
 };

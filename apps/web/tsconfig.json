@@ -11,7 +11,7 @@
       "@workspace/domains-tag/*": ["../../packages/domains/tag/src/*"],
       "@workspace/domains-schedule/*": ["../../packages/domains/schedule/src/*"],
       "@workspace/domains-content/*": ["../../packages/domains/content/src/*"],
-      "@workspace/domains-taskcenter/*": ["../../packages/domains/taskcenter/src/*"]
+      "@workspace/domains-workflow/*": ["../../packages/domains/workflow/src/*"]
     },
     "plugins": [
       {
