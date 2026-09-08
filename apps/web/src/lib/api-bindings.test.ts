@@ -76,11 +76,11 @@ describe("web api bindings", () => {
     expect(serverFetchMock).toHaveBeenNthCalledWith(3, "/api/settings/dashboard.layout/effective");
     expect(serverFetchMock).toHaveBeenNthCalledWith(4, "/api/users/me/settings/dashboard.layout", {
       method: "PUT",
-      body: JSON.stringify({ density: "compact" }),
+      body: JSON.stringify({ value: { density: "compact" } }),
     });
     expect(serverFetchMock).toHaveBeenNthCalledWith(5, "/admin/system-settings/dashboard.layout", {
       method: "PUT",
-      body: JSON.stringify({ density: "comfortable" }),
+      body: JSON.stringify({ value: { density: "comfortable" } }),
     });
   });
 });
