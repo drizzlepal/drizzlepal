@@ -19,8 +19,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import static org.mockito.Mockito.mock;
 
 @SpringBootConfiguration
-@ComponentScan(basePackages = "com.drizzlepal.domains.content.infrastructure", excludeFilters = {
-        @Filter(type = FilterType.ASSIGNABLE_TYPE,
+@ComponentScan(basePackages = "com.drizzlepal.domains.content.infrastructure",
+        excludeFilters = { @Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = { com.drizzlepal.domains.content.infrastructure.port.ContentTagQueryPortImpl.class }) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,

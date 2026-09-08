@@ -93,7 +93,8 @@ class AuthApplicationServiceImplTest {
         roleIds.add(new RoleId("r1"));
         User user = new User(userId, "testuser", mock(Password.class), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
         when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
-        when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class), any(LocalDateTime.class))).thenReturn(user);
+        when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
+                any(LocalDateTime.class))).thenReturn(user);
         when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
         when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
         when(refreshTokenHasher.hash("raw-rt")).thenReturn("hashed-rt");
@@ -117,7 +118,8 @@ class AuthApplicationServiceImplTest {
         assertEquals("jwt-token", result.getAccessToken());
         assertEquals("raw-rt", result.getRefreshToken());
         verify(userRepository).findByUsernameOrId("testuser");
-        verify(authDomainService).authenticate(any(), eq("password"), eq(passwordEncoder), anyInt(), any(Duration.class), any(LocalDateTime.class));
+        verify(authDomainService).authenticate(any(), eq("password"), eq(passwordEncoder), anyInt(),
+                any(Duration.class), any(LocalDateTime.class));
         verify(sessionRepository).save(any(Session.class));
         verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
@@ -130,7 +132,8 @@ class AuthApplicationServiceImplTest {
         roleIds.add(new RoleId("r1"));
         User user = new User(userId, "testuser", mock(Password.class), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
         when(userRepository.findByUsernameOrId("u1")).thenReturn(Optional.of(user));
-        when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class), any(LocalDateTime.class))).thenReturn(user);
+        when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
+                any(LocalDateTime.class))).thenReturn(user);
         when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
         when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
         when(refreshTokenHasher.hash("raw-rt")).thenReturn("hashed-rt");

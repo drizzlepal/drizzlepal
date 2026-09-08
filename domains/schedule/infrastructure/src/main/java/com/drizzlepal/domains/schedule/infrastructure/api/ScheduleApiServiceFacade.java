@@ -5,31 +5,58 @@ import java.util.List;
 import org.apache.dubbo.config.annotation.DubboService;
 
 import com.drizzlepal.domains.common.api.service.AbstractApiService;
+import com.drizzlepal.domains.schedule.api.command.ApiCreateScheduleCommand;
 import com.drizzlepal.domains.schedule.api.command.ApiGetScheduleByIdCommand;
 import com.drizzlepal.domains.schedule.api.result.ApiScheduleResult;
 import com.drizzlepal.domains.schedule.api.result.ApiScheduleTagResult;
 import com.drizzlepal.domains.schedule.api.service.ScheduleApiService;
+import com.drizzlepal.domains.schedule.application.ScheduleService;
 import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
+import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 
 @DubboService
 public class ScheduleApiServiceFacade extends AbstractApiService implements ScheduleApiService {
 
     private final ScheduleAdminService scheduleAdminService;
 
-    public ScheduleApiServiceFacade(ScheduleAdminService scheduleAdminService) {
+    private final ScheduleService scheduleService;
+
+    public ScheduleApiServiceFacade(ScheduleAdminService scheduleAdminService, ScheduleService scheduleService) {
         this.scheduleAdminService = scheduleAdminService;
+        this.scheduleService = scheduleService;
     }
 
     @Override
     public ApiScheduleResult getScheduleById(ApiGetScheduleByIdCommand command) {
-        ScheduleResult result = scheduleAdminService.findById(command.getId());
+        return toApiResult(scheduleAdminService.findById(command.getId()));
+    }
+
+    @Override
+    public ApiScheduleResult createSchedule(ApiCreateScheduleCommand command) {
+        CreateScheduleCommand createCommand = new CreateScheduleCommand(command.getTitle(), command.getDescription(),
+                command.getStartTime(), command.getEndTime(), command.isAllDay(), command.getLocation(),
+                parseEnum(SchedulePriority.class, command.getPriority()),
+                parseEnum(ScheduleStatus.class, command.getStatus()), command.getTagIds());
+        return toApiResult(scheduleService.create(createCommand, command.getOwnerId()));
+    }
+
+    private ApiScheduleResult toApiResult(ScheduleResult result) {
         List<ApiScheduleTagResult> tags = result.getTags().stream()
                 .map(tag -> new ApiScheduleTagResult(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor()))
                 .toList();
         return new ApiScheduleResult(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
                 result.getPriority(), result.getStatus(), tags);
+    }
+
+    private <E extends Enum<E>> E parseEnum(Class<E> enumType, String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return Enum.valueOf(enumType, value.toUpperCase());
     }
 
 }

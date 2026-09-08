@@ -181,8 +181,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         ContentAttachmentKind kind = resolveKind(contentType);
         String extractedText = null;
         if (kind == ContentAttachmentKind.DOCUMENT) {
-            extractedText = textExtractionPort
-                    .extractText(new java.io.ByteArrayInputStream(fileBytes), contentType);
+            extractedText = textExtractionPort.extractText(new java.io.ByteArrayInputStream(fileBytes), contentType);
         }
         ContentAttachment attachment = new ContentAttachment(UUID.randomUUID().toString(), contentId, objectKey,
                 fileName, contentType, size, kind, null, null, extractedText, LocalDateTime.now());
@@ -393,10 +392,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
 
     private String aggregateAttachmentText(String contentId) {
         List<ContentAttachment> attachments = attachmentRepository.findByContentId(contentId);
-        return attachments.stream()
-                .filter(a -> a.getExtractedText() != null && !a.getExtractedText().isBlank())
-                .map(ContentAttachment::getExtractedText)
-                .collect(java.util.stream.Collectors.joining("\n"));
+        return attachments.stream().filter(a -> a.getExtractedText() != null && !a.getExtractedText().isBlank())
+                .map(ContentAttachment::getExtractedText).collect(java.util.stream.Collectors.joining("\n"));
     }
 
     private void removeIndex(String contentId) {

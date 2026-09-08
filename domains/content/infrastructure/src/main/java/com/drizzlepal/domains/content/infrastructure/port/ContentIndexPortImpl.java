@@ -64,9 +64,8 @@ public class ContentIndexPortImpl implements ContentIndexPort {
             SearchResponse<Map> response = elasticsearchClient
                     .search(builder -> builder.index(index).from((criteria.getPage() - 1) * criteria.getSize())
                             .size(criteria.getSize()).query(query -> query.bool(bool -> {
-                                bool.must(must -> must.multiMatch(
-                                        match -> match.fields("title^3", "summary^2", "body^1", "attachmentText^1")
-                                                .query(keyword)));
+                                bool.must(must -> must.multiMatch(match -> match
+                                        .fields("title^3", "summary^2", "body^1", "attachmentText^1").query(keyword)));
                                 if (criteria.getOwnerId() != null && !criteria.getOwnerId().isBlank()) {
                                     bool.filter(filter -> filter
                                             .term(term -> term.field("ownerId.keyword").value(criteria.getOwnerId())));
@@ -90,8 +89,7 @@ public class ContentIndexPortImpl implements ContentIndexPort {
                     .filter(hit -> hit.highlight() != null && !hit.highlight().isEmpty())
                     .collect(java.util.stream.Collectors.toMap(Hit::id,
                             hit -> new ContentSearchHighlight(firstFragment(hit.highlight(), "title"),
-                                    firstFragment(hit.highlight(), "summary"),
-                                    firstFragment(hit.highlight(), "body"),
+                                    firstFragment(hit.highlight(), "summary"), firstFragment(hit.highlight(), "body"),
                                     firstFragment(hit.highlight(), "attachmentText"))));
             long total = response.hits().total() == null ? 0 : response.hits().total().value();
             return new ContentSearchOutcome(contentIds, total, highlights);

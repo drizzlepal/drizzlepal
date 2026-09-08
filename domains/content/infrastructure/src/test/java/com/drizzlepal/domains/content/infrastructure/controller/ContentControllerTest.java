@@ -147,8 +147,8 @@ class ContentControllerTest {
     private ContentResult contentResultWithHighlight(String id, String title, String highlightTitle) {
         return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null,
                 List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", null)), List.of(),
-                new com.drizzlepal.domains.content.application.result.ContentHighlightResult(highlightTitle, null,
-                        null, null),
+                new com.drizzlepal.domains.content.application.result.ContentHighlightResult(highlightTitle, null, null,
+                        null),
                 "user-1", "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }
 

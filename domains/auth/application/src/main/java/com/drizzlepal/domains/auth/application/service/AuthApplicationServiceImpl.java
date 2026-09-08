@@ -124,8 +124,8 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
     public AuthTokenResult login(LoginCommand command) {
         LocalDateTime now = LocalDateTime.now();
         int maxLoginAttempts = (int) readLongSystemSetting(CODE_MAX_LOGIN_ATTEMPTS, DEFAULT_MAX_LOGIN_ATTEMPTS);
-        Duration lockoutDuration = Duration.ofMinutes(
-                readLongSystemSetting(CODE_LOCKOUT_MINUTES, DEFAULT_LOCKOUT_MINUTES));
+        Duration lockoutDuration = Duration
+                .ofMinutes(readLongSystemSetting(CODE_LOCKOUT_MINUTES, DEFAULT_LOCKOUT_MINUTES));
         Optional<User> candidate = userRepository.findByUsernameOrId(command.getIdentifier());
         User user;
         try {

@@ -100,8 +100,7 @@ public class SettingValueController extends AbstractInfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId()
-                .orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
 }
