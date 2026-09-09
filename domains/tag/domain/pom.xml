@@ -5,24 +5,24 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>tag</artifactId>
+        <artifactId>drizzlepal-domains-tag</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.tag</groupId>
-    <artifactId>domain</artifactId>
+    <artifactId>drizzlepal-domains-tag-domain</artifactId>
     <name>Drizzlepal Domains Tag Domain</name>
     <description>drizzlepal 标签领域核心</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>domain</artifactId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal</groupId>
-        <artifactId>commons</artifactId>
+        <artifactId>drizzlepal-commons</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.commons</groupId>
-    <artifactId>logging</artifactId>
+    <artifactId>drizzlepal-commons-logging</artifactId>
     <name>Drizzlepal Commons Logging</name>
     <description>drizzlepal 自定义日志 Appender（按域写入滚动文件）</description>
 
@@ -34,7 +34,7 @@
         <!-- 测试基础设施（junit 等测试依赖随本模块透传） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

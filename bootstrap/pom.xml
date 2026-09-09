@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal</groupId>
-        <artifactId>parent</artifactId>
+        <artifactId>drizzlepal-parent</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal</groupId>
-    <artifactId>bootstrap</artifactId>
+    <artifactId>drizzlepal-bootstrap</artifactId>
     <name>Drizzlepal Bootstrap</name>
     <description>drizzlepal 单体启动编排模块（所有领域服务 + 网关横切能力，排除 Dubbo）</description>
 
@@ -18,13 +18,13 @@
         <!-- ==================== 网关横切能力（MVC Servlet 运行时自动装配） ==================== -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>gateway</artifactId>
+            <artifactId>drizzlepal-commons-gateway</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 日志（LogUtils/TraceId） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>logging</artifactId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
             <version>${revision}</version>
         </dependency>
 
@@ -32,7 +32,7 @@
         <!-- auth 域 -->
         <dependency>
             <groupId>com.drizzlepal.domains.auth</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-auth-infrastructure</artifactId>
             <version>${revision}</version>
             <exclusions>
                 <exclusion>
@@ -48,7 +48,7 @@
         <!-- tag 域 -->
         <dependency>
             <groupId>com.drizzlepal.domains.tag</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-tag-infrastructure</artifactId>
             <version>${revision}</version>
             <exclusions>
                 <exclusion>
@@ -64,7 +64,7 @@
         <!-- schedule 域 -->
         <dependency>
             <groupId>com.drizzlepal.domains.schedule</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-schedule-infrastructure</artifactId>
             <version>${revision}</version>
             <exclusions>
                 <exclusion>
@@ -80,7 +80,7 @@
         <!-- content 域 -->
         <dependency>
             <groupId>com.drizzlepal.domains.content</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-content-infrastructure</artifactId>
             <version>${revision}</version>
             <exclusions>
                 <exclusion>
@@ -96,7 +96,7 @@
         <!-- 共享领域基础设施（提供 BaseMybatisPlusRepository、MybatisPlusConfig、DomainLogger 等） -->
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
             <exclusions>
                 <exclusion>
@@ -113,19 +113,19 @@
         <!-- ==================== 跨域 API 模块（提供 API 接口定义，供直接 bean 注入） ==================== -->
         <dependency>
             <groupId>com.drizzlepal.domains.tag</groupId>
-            <artifactId>api</artifactId>
+            <artifactId>drizzlepal-domains-tag-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.auth</groupId>
-            <artifactId>api</artifactId>
+            <artifactId>drizzlepal-domains-auth-api</artifactId>
             <version>${revision}</version>
         </dependency>
 
         <!-- ==================== 测试 ==================== -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
@@ -136,14 +136,21 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>3.5.5</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                    </execution>
-                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.drizzlepal.bootstrap.DrizzlepalApplication</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

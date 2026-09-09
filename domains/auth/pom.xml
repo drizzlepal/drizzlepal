@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal</groupId>
-        <artifactId>domains</artifactId>
+        <artifactId>drizzlepal-domains</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains</groupId>
-    <artifactId>auth</artifactId>
+    <artifactId>drizzlepal-domains-auth</artifactId>
     <packaging>pom</packaging>
     <modules>
         <module>api</module>

@@ -5,40 +5,40 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>schedule</artifactId>
+        <artifactId>drizzlepal-domains-schedule</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.schedule</groupId>
-    <artifactId>infrastructure</artifactId>
+    <artifactId>drizzlepal-domains-schedule-infrastructure</artifactId>
     <name>Drizzlepal Domains Schedule Infrastructure</name>
     <description>drizzlepal 日程基础设施</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.schedule</groupId>
-            <artifactId>api</artifactId>
+            <artifactId>drizzlepal-domains-schedule-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.schedule</groupId>
-            <artifactId>application</artifactId>
+            <artifactId>drizzlepal-domains-schedule-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 消费标签领域 Dubbo 服务所需接口 -->
         <dependency>
             <groupId>com.drizzlepal.domains.tag</groupId>
-            <artifactId>api</artifactId>
+            <artifactId>drizzlepal-domains-tag-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

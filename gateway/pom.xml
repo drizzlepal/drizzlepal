@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal</groupId>
-        <artifactId>parent</artifactId>
+        <artifactId>drizzlepal-parent</artifactId>
         <version>${revision}</version>
     </parent>
 
-    <groupId>com.drizzlepal.gateway</groupId>
-    <artifactId>gateway</artifactId>
+    <groupId>com.drizzlepal</groupId>
+    <artifactId>drizzlepal-gateway</artifactId>
     <name>Drizzlepal Gateway</name>
     <description>drizzlepal API 网关（Spring Cloud Gateway），统一入口路由到各业务域服务</description>
 
@@ -23,13 +23,13 @@
         <!-- 网关横切能力（接口日志/流量统计/限流），Reactive 运行时自动装配 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>gateway</artifactId>
+            <artifactId>drizzlepal-commons-gateway</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 日志（LogUtils/TraceId） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>logging</artifactId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- Redis（流量统计/限流依赖，ReactiveStringRedisTemplate） -->
@@ -50,7 +50,7 @@
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
@@ -71,14 +71,21 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>3.5.5</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                    </execution>
-                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.drizzlepal.gateway.bootstrap.GatewayBootstrap</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

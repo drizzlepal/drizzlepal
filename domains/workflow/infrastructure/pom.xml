@@ -5,49 +5,49 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>workflow</artifactId>
+        <artifactId>drizzlepal-domains-workflow</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.workflow</groupId>
-    <artifactId>infrastructure</artifactId>
+    <artifactId>drizzlepal-domains-workflow-infrastructure</artifactId>
     <name>Drizzlepal Domains Workflow Infrastructure</name>
     <description>drizzlepal 工作流基础设施</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.workflow</groupId>
-            <artifactId>api</artifactId>
+            <artifactId>drizzlepal-domains-workflow-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.workflow</groupId>
-            <artifactId>application</artifactId>
+            <artifactId>drizzlepal-domains-workflow-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>logging</artifactId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>security</artifactId>
+            <artifactId>drizzlepal-commons-security</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>web</artifactId>
+            <artifactId>drizzlepal-commons-web</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

@@ -5,19 +5,19 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>content</artifactId>
+        <artifactId>drizzlepal-domains-content</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.content</groupId>
-    <artifactId>bootstrap</artifactId>
+    <artifactId>drizzlepal-domains-content-bootstrap</artifactId>
     <name>Drizzlepal Domains Content Bootstrap</name>
     <description>drizzlepal 内容启动编排</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.content</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-content-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
@@ -26,7 +26,7 @@
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
@@ -37,14 +37,21 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>3.5.5</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                    </execution>
-                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.drizzlepal.domains.content.bootstrap.DrizzlepalDomainsContentBootstrap</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

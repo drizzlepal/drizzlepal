@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal</groupId>
-        <artifactId>commons</artifactId>
+        <artifactId>drizzlepal-commons</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.commons</groupId>
-    <artifactId>gateway</artifactId>
+    <artifactId>drizzlepal-commons-gateway</artifactId>
     <name>Drizzlepal Commons Gateway</name>
     <description>drizzlepal 网关横切能力（接口日志/流量统计/限流），同时支持 MVC Servlet 与 WebFlux 双运行时</description>
 
@@ -18,13 +18,13 @@
         <!-- 日志（TraceId/LogUtils） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>logging</artifactId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 共享值对象（ErrorResponse） -->
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>domain</artifactId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 流量统计与限流依赖 Redis -->
@@ -65,7 +65,7 @@
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

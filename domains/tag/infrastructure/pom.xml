@@ -5,42 +5,42 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>tag</artifactId>
+        <artifactId>drizzlepal-domains-tag</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.tag</groupId>
-    <artifactId>infrastructure</artifactId>
+    <artifactId>drizzlepal-domains-tag-infrastructure</artifactId>
     <name>Drizzlepal Domains Tag Infrastructure</name>
     <description>drizzlepal 标签基础设施</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.tag</groupId>
-            <artifactId>api</artifactId>
+            <artifactId>drizzlepal-domains-tag-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.tag</groupId>
-            <artifactId>application</artifactId>
+            <artifactId>drizzlepal-domains-tag-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 共享领域基础设施：web/rpc/security/mybatis-plus/liquibase/postgresql/dubbo 等依赖随其透传 -->
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 授权查询：走 Dubbo 调 auth 的 AuthorizationService 门面 -->
         <dependency>
             <groupId>com.drizzlepal.domains.auth</groupId>
-            <artifactId>api</artifactId>
+            <artifactId>drizzlepal-domains-auth-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

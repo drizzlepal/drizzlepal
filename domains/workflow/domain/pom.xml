@@ -5,19 +5,19 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>workflow</artifactId>
+        <artifactId>drizzlepal-domains-workflow</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.workflow</groupId>
-    <artifactId>domain</artifactId>
+    <artifactId>drizzlepal-domains-workflow-domain</artifactId>
     <name>Drizzlepal Domains Workflow Domain</name>
     <description>drizzlepal 工作流领域核心</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>domain</artifactId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

@@ -5,40 +5,40 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>common</artifactId>
+        <artifactId>drizzlepal-domains-common</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.common</groupId>
-    <artifactId>infrastructure</artifactId>
+    <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
     <name>Drizzlepal Domains Common Infrastructure</name>
     <description>drizzlepal 通用领域基础设施抽象与共享装配</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>domain</artifactId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>logging</artifactId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 跨域共享的公共能力模块（security/web/rpc），随本模块透传给各业务域 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>security</artifactId>
+            <artifactId>drizzlepal-commons-security</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>web</artifactId>
+            <artifactId>drizzlepal-commons-web</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>rpc</artifactId>
+            <artifactId>drizzlepal-commons-rpc</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
@@ -93,7 +93,7 @@
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

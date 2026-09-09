@@ -5,24 +5,24 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>auth</artifactId>
+        <artifactId>drizzlepal-domains-auth</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.auth</groupId>
-    <artifactId>bootstrap</artifactId>
+    <artifactId>drizzlepal-domains-auth-bootstrap</artifactId>
     <name>Drizzlepal Domains Auth Bootstrap</name>
     <description>drizzlepal 认证启动编排</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.auth</groupId>
-            <artifactId>infrastructure</artifactId>
+            <artifactId>drizzlepal-domains-auth-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>logging</artifactId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- Nacos 服务发现（注册 HTTP 服务供 Gateway lb:// 路由） -->
@@ -33,7 +33,7 @@
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
@@ -44,14 +44,21 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>3.5.5</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                    </execution>
-                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.drizzlepal.domains.auth.bootstrap.DrizzlepalDomainsAuthBootstrap</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

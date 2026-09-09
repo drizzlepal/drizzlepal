@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal</groupId>
-        <artifactId>commons</artifactId>
+        <artifactId>drizzlepal-commons</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.commons</groupId>
-    <artifactId>utils</artifactId>
+    <artifactId>drizzlepal-commons-utils</artifactId>
     <name>Drizzlepal Commons Utils</name>
     <description>drizzlepal 公共工具包</description>
 
@@ -39,7 +39,7 @@
         <!-- 测试基础设施（junit 等测试依赖随本模块透传） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>test</artifactId>
+            <artifactId>drizzlepal-commons-test</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

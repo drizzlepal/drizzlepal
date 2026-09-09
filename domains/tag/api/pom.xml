@@ -5,19 +5,19 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.drizzlepal.domains</groupId>
-        <artifactId>tag</artifactId>
+        <artifactId>drizzlepal-domains-tag</artifactId>
         <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.tag</groupId>
-    <artifactId>api</artifactId>
+    <artifactId>drizzlepal-domains-tag-api</artifactId>
     <name>Drizzlepal Domains Tag Api</name>
     <description>drizzlepal 标签对外接口</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>domain</artifactId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
             <version>${revision}</version>
         </dependency>
     </dependencies>
