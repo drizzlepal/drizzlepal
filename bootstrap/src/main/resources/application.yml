@@ -11,6 +11,9 @@ spring:
   cloud:
     gateway:
       enabled: false
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.xml
   datasource:
     url: ${POSTGRES_DEFAULT_JDBC_URL}
     username: ${POSTGRES_ENV_MANAGER_USER}
