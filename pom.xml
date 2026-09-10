@@ -24,6 +24,8 @@
         <revision>1.0.0-SNAPSHOT</revision>
         <!-- 静态分析开关：CI 的 Static Analysis 阶段默认开启；如需跳过可 -Dstatic.analysis.skip=true -->
         <static.analysis.skip>false</static.analysis.skip>
+        <!-- CVE-2026-75595: netty-handler CRITICAL，覆盖 Spring Boot 管理的 4.1.135.Final -->
+        <netty.version>4.1.137.Final</netty.version>
     </properties>
 
     <dependencyManagement>
