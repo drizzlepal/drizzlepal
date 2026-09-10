@@ -83,13 +83,15 @@ Jenkins 凭据（`/var/jenkins_home/credentials.xml`，由 `init.groovy.d/02-add
 | 14 | SCA Trivy 容器内 `localhost:18082` 指向容器自身 → connection refused | Docker 容器内 `localhost` 不是宿主机 | `--add-host=host.docker.internal:host-gateway` + `--db-repository host.docker.internal:18082/...` |
 | 15 | SCA Trivy 密码含 `"` `#` → Groovy shell 转义失败 | `withCredentials` 注入的密码用 `-e TRIVY_PASSWORD=...` 直接插值破坏引号 | 用 `writeFile` 写 env-file，`--env-file` 传入容器 |
 | 16 | SCA CRITICAL CVE 阻断：Tomcat CVE-2026-41293 / Gateway CVE-2025-41243 / bcprov CVE-2025-14813 / gnutls CVE-2026-33845 | 依赖版本含已知 CRITICAL CVE | Spring Boot 3.5.4→3.5.16、Spring Cloud 2025.0.0→2025.0.3、bcprov-jdk18on:1.81.1、Dockerfile `apt-get upgrade` |
+| 17 | SCA CRITICAL CVE 阻断：netty CVE-2026-75595（4.1.135.Final） | Spring Boot BOM 硬编码 netty 4.1.135.Final；`<netty.version>` 属性对依赖树无效 | 在根 `pom.xml` `dependencyManagement` 显式声明 io.netty 各 artifact `<version>4.1.137.Final</version>`（覆盖 BOM） |
+| 18 | SCA CRITICAL CVE 阻断：Tomcat CVE-2026-65182（10.1.55） | 版本升级被 BOM 管理；且 10.1.58 未发布到 Maven Central（Nexus 404） | `dependencyManagement` 覆盖 Tomcat 各 artifact 为 **10.1.59**（10.1.58 跳过未发版） |
+| 19 | SonarQube 阶段 `Could not find credentials entry with ID 'sonar-token'` | `sonar-token` 凭据从未持久化到 Jenkins | 生成真实 SonarQube 用户令牌（`jenkins-ci`，admin 用户下发）写入 `credentials.xml`；web 触发脚本须用 `--data-urlencode json@<file>` 且 crumb 用 `node` 解析（agent 无 `python3`） |
 
-> 源码类修复（#7）已提交到 `drizzlepal/backend`：`SpringDocLogPrintTest`（auth/tag/schedule 三个模块）。
-> Jenkinsfile / 配置修复（#1–#6、#8–#11）均已推送至 `main`。
+> 源码类修复已提交到 `drizzlepal/backend`；Jenkinsfile / 配置修复均已推送至 `main`。（本表 #1–#6、#8–#16 为旧流水线落地期记录，#17–#19 为瘦 jar 布局重建后全量回归时新增。）
 
 ---
 
-## 5. 本次运行结果（build #30）
+## 5. 本次运行结果（build #18）
 
 - **结果**：`SUCCESS`。各阶段全部通过：
   - `Unit Tests` `SUCCESS`
@@ -100,10 +102,11 @@ Jenkins 凭据（`/var/jenkins_home/credentials.xml`，由 `init.groovy.d/02-add
   - `SCA (Trivy)` `SUCCESS`（CRITICAL=0，`--ignore-unfixed` 跳过无修复版本）
   - `SonarQube 质量门禁` `SUCCESS`
   - `Deploy (readiness)` `SUCCESS`（`backend-apps.yml` 缺失被 `catchError` 兜底）
-- **镜像**：`localhost:18082/drizzlepal/{bootstrap,auth,tag,schedule,content,gateway}:30` 已推送到 Nexus。
-- **依赖升级**：Spring Boot 3.5.4→3.5.16（Tomcat CVE-2026-41293）、Spring Cloud 2025.0.0→2025.0.3（Gateway CVE-2025-41243）、bcprov-jdk18on:1.81.1（CVE-2025-14813）。
+- **镜像**：`localhost:18082/drizzlepal/{bootstrap,auth,tag,schedule,content,gateway}:18` 已推送到 Nexus。
+- **依赖升级**：netty 4.1.135→4.1.137（CVE-2026-75595）、Tomcat 10.1.55→**10.1.59**（CVE-2026-65182，10.1.58 未发版）；此前已升级 Spring Boot 3.5.4→3.5.16（CVE-2026-41293）、Spring Cloud 2025.0.0→2025.0.3（CVE-2025-41243）、bcprov-jdk18on:1.81.1（CVE-2025-14813）。
 - **Dockerfile**：所有 6 个 Dockerfile 添加 `RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*` 修复 OS 级 CVE（libgnutls30 CVE-2026-33845）。
-- **耗时**：约 30 分钟。
+- **审计口子**：`sonar-token` 凭据已用真实 SonarQube 令牌持久化到 Jenkins；`netty`/`Tomcat` 版本覆盖经 `dependencyManagement` 生效（见根 `pom.xml`）。
+- **耗时**：约 19-30 分钟（随依赖缓存热但度波动）。
 
 ---
 
@@ -111,12 +114,18 @@ Jenkins 凭据（`/var/jenkins_home/credentials.xml`，由 `init.groovy.d/02-add
 
 ### 触发构建
 ```bash
-# 通过 REST（需 crumb + Basic Auth）
-curl -u "admin:<jenkins-admin-password>" \
-  -H "Jenkins-Crumb:$(curl -s -c c -u admin:<pw> 'http://127.0.0.1:18880/crumbIssuer/api/xml?xpath=concat(//crumbRequestField,":",//crumb)')" \
-  -X POST http://127.0.0.1:18880/job/drizzlepal-backend/build
+# 通过 REST（需 crumb + API Token；Jenkins 2.426+ 拒绝 CLI 因反向代理 crumb 校验，脚本必须用 API Token）
+TOKEN=<jenkins_api_token>   # admin 用户在 WebUI「API Token」生成
+CRUMB=$(curl -s -u "admin:$TOKEN" 'http://127.0.0.1:18880/crumbIssuer/api/json' \
+  | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.crumbRequestField+': '+j.crumb)})")
+curl -s -w "HTTP %{http_code}\n" -u "admin:$TOKEN" -H "$CRUMB" -X POST \
+  http://127.0.0.1:18880/job/drizzlepal-backend/build    # 期望 HTTP 201
+# 轮询结果（直到 result 非 RUNNING）：
+while :; do sleep 10; curl -s -u "admin:$TOKEN" \
+  'http://127.0.0.1:18880/job/drizzlepal-backend/lastBuild/api/json?tree=number,result,duration' \
+  | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log('#'+j.number,j.result||'RUNNING',Math.round(j.duration/60000)+'m')})"; done
 ```
-> 也可在 Gitea 配置 webhook 或 Jenkins 配置 `pollSCM` 实现推送即构建（当前为手动触发）。
+> 注意：agent（宿主机 shell）无 `python3`，JSON 解析用 `node`。也可在 Gitea 配置 webhook 或 Jenkins 配置 `pollSCM` 实现推送即构建（当前为手动触发）。
 
 ### 后续增强建议（实现状态）
 1. **SCA 真正常态化**（已完成）：Trivy 阶段已从 UNSTABLE 升级为硬性门禁（`--severity CRITICAL --exit-code 1`）。通过 Nexus 缓存漏洞库、`--add-host` + `--env-file` 解决容器网络与认证、`--ignore-unfixed` 跳过无修复版本。CRITICAL 级 CVE 已全部修复（Tomcat/Gateway/bcprov/gnutls）。
