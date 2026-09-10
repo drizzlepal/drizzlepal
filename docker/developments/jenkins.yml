@@ -18,6 +18,6 @@ services:
       JENKINS_ADMIN_ID: admin
       JENKINS_ADMIN_PASSWORD: ${COMMON_PASSWORD}
     volumes:
-      - jenkins_home:/var/jenkins_home
+      - ./data/jenkins:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
     restart: always
