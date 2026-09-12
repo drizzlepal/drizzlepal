@@ -1,50 +1,78 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Shield } from "lucide-react";
-import { PageLayout, PageLayoutBody, PageLayoutHeader } from "@workspace/ui/components/page-layout";
-import { Button } from "@workspace/ui/components/button";
-import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
-import { AppTopNav } from "@/components/app-top-nav";
+import * as React from "react";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, Clock } from "lucide-react";
+import { Badge } from "@workspace/ui/components/badge";
+import { BlogShell } from "@/components/blog-shell";
+import { BLOG_AUTHOR, getAllBlogPosts, formatBlogDate } from "@/lib/blog-data";
 
 export default function HomePage() {
-  const router = useRouter();
-  const { user } = useAuth();
-  const canAccessAuthCenter = hasAuthCenterAccess(user);
+  const posts = React.useMemo(() => getAllBlogPosts(), []);
 
   return (
-    <PageLayout className="min-h-screen">
-      <PageLayoutHeader inset={false} className="border-b border-border">
-        <AppTopNav />
-      </PageLayoutHeader>
-      <PageLayoutBody>
-        <main className="flex min-h-full items-center justify-center px-8 py-16">
-          <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 text-center">
-            <div className="flex size-16 items-center justify-center rounded-3xl border border-border">
-              <Shield className="size-8 text-primary" />
+    <BlogShell>
+      <div className="min-h-full bg-background text-foreground">
+        <div className="mx-auto w-full max-w-3xl px-6 pb-24">
+          <section className="flex flex-col gap-5 border-b border-border/70 py-16">
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                Hi, I'm {BLOG_AUTHOR}
+              </span>
+              <h1 className="text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
+                记录工程实践、产品思考与日常随笔
+              </h1>
             </div>
-            <div className="space-y-3">
-              <h1 className="text-4xl font-semibold tracking-[-0.03em]">统一认证与权限入口</h1>
-              <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground">
-                这里是系统首页。登录后，如果当前用户具备认证相关权限，顶部会显示“认证中心”，也可以在系统下拉中进入后台。
-              </p>
+            <p className="max-w-xl text-base leading-7 text-muted-foreground">
+              这里是我的个人博客。会写一些折腾过程中的心得，偶尔也聊聊代码以外的想法。
+            </p>
+          </section>
+
+          <section className="flex flex-col gap-1 py-12">
+            <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+              <ArrowRight className="size-4" />
+              最新文章
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              {user ? (
-                canAccessAuthCenter ? (
-                  <Button onClick={() => router.push("/auth")}>进入认证中心</Button>
-                ) : (
-                  <Button variant="outline" disabled>
-                    当前账号暂无认证中心权限
-                  </Button>
-                )
-              ) : (
-                <Button onClick={() => router.push("/login")}>登录</Button>
-              )}
-            </div>
+
+            {posts.map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="group -mx-3 flex flex-col gap-2.5 rounded-2xl px-3 py-5 transition-colors hover:bg-muted/50"
+              >
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays className="size-3.5" />
+                    {formatBlogDate(post.date)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="size-3.5" />
+                    {post.readingMinutes} 分钟阅读
+                  </span>
+                  <span className="flex flex-wrap gap-1.5">
+                    {post.tags.map((tag) => (
+                      <Badge key={tag} variant="secondary">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </span>
+                </div>
+
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary">
+                  {post.title}
+                </h2>
+                <p className="text-sm leading-6 text-muted-foreground">{post.summary}</p>
+              </Link>
+            ))}
+          </section>
+        </div>
+
+        <footer className="border-t border-border/70 py-8">
+          <div className="mx-auto w-full max-w-3xl px-6 text-xs text-muted-foreground">
+            © {new Date().getFullYear()} {BLOG_AUTHOR} · DrizzlePal
           </div>
-        </main>
-      </PageLayoutBody>
-    </PageLayout>
+        </footer>
+      </div>
+    </BlogShell>
   );
 }

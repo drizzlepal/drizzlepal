@@ -35,6 +35,9 @@ function resolveActiveId(pathname: string) {
   if (pathname === "/tag-categories" || pathname.startsWith("/tag-categories/")) {
     return "tags";
   }
+  if (pathname === "/" || pathname.startsWith("/blog/")) {
+    return "";
+  }
   return "auth";
 }
 
