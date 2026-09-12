@@ -1,29 +1,77 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  ACCESS_TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE,
+  accessTokenCookieOptions,
+  cookieMaxAgeSeconds,
+  expiredCookieOptions,
+  isAccessTokenExpired,
+  refreshTokenCookieOptions,
+  refreshTokens,
+} from "./src/lib/server/proxy-auth-core";
 
-// Keep in sync with ACCESS_TOKEN_COOKIE in lib/server/session.ts.
-// Importing that module here would pull in next/headers (unavailable on the edge),
-// so the cookie name is duplicated intentionally.
-const ACCESS_TOKEN_COOKIE = "drizzlepal_access_token";
+// Keep in sync with lib/server/session.ts. Importing that module here would pull
+// in next/headers (unavailable in the proxy runtime), so the auth logic lives in
+// a runtime-agnostic core module (src/lib/server/proxy-auth-core.ts).
 
 const PROTECTED_PREFIXES = ["/auth", "/contents", "/schedules", "/settings", "/tags", "/workflow"];
 
-export function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  const isProtected = PROTECTED_PREFIXES.some(
+const BACKEND_BASE =
+  process.env.GATEWAY_BASE_URL ||
+  process.env.NEXT_PUBLIC_GATEWAY_BASE_URL ||
+  "http://127.0.0.1:8088";
+
+function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(prefix + "/"),
   );
-  if (!isProtected) {
+}
+
+export async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (!isProtectedPath(pathname)) {
     return NextResponse.next();
   }
 
-  const token = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
-  if (!token) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/";
-    return NextResponse.redirect(url);
+  const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+  const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+
+  // Fresh enough token present — nothing to do.
+  if (accessToken && !isAccessTokenExpired(accessToken)) {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  // Access token expired (or missing) but we still have a refresh token: try an
+  // automatic rotation before bouncing to the login page.
+  if (refreshToken) {
+    const bundle = await refreshTokens(refreshToken, BACKEND_BASE);
+    if (bundle) {
+      const response = NextResponse.next();
+      response.cookies.set(ACCESS_TOKEN_COOKIE, bundle.accessToken, {
+        ...accessTokenCookieOptions(),
+        maxAge: cookieMaxAgeSeconds(bundle.accessTokenExpiresAt),
+      });
+      if (bundle.refreshToken) {
+        response.cookies.set(REFRESH_TOKEN_COOKIE, bundle.refreshToken, {
+          ...refreshTokenCookieOptions(),
+          maxAge: cookieMaxAgeSeconds(bundle.refreshTokenExpiresAt),
+        });
+      }
+      return response;
+    }
+
+    // Refresh failed — the session is genuinely dead. Drop the stale cookies so
+    // the login page starts clean.
+    const response = NextResponse.redirect(new URL("/login?reason=expired", req.url));
+    response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
+    response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
+    return response;
+  }
+
+  // No refresh token at all — never signed in (or cookies were cleared).
+  const url = req.nextUrl.clone();
+  url.pathname = "/";
+  return NextResponse.redirect(url);
 }
 
 export const config = {
