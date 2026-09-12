@@ -80,6 +80,7 @@ pipeline {
                             [df: 'Dockerfile.tag',       ctx: 'domains/tag/bootstrap',      name: 'tag'],
                             [df: 'Dockerfile.schedule',  ctx: 'domains/schedule/bootstrap', name: 'schedule'],
                             [df: 'Dockerfile.content',   ctx: 'domains/content/bootstrap',  name: 'content'],
+                            [df: 'Dockerfile.workflow',  ctx: 'domains/workflow/bootstrap', name: 'workflow'],
                             [df: 'Dockerfile.gateway',   ctx: 'gateway',                    name: 'gateway'],
                         ]
                         for (s in services) {
