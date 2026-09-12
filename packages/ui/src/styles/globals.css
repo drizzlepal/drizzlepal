@@ -849,7 +849,7 @@
   .ui-nav-surface {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-surface);
     backdrop-filter: blur(1.5rem);
   }
@@ -1015,7 +1015,7 @@
   .ui-navbar {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-surface);
     backdrop-filter: blur(1.5rem);
   }
@@ -1040,7 +1040,7 @@
   }
   .ui-mobile-navbar {
     border-color: var(--dp-border-subtle);
-    background: var(--dp-surface-1);
+    background: var(--card);
     backdrop-filter: blur(1.5rem);
   }
   .ui-mobile-navbar-floating {
@@ -1081,7 +1081,7 @@
   .ui-picker-panel {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
   }
   .ui-tree-item {
     border-radius: var(--dp-radius-control);
@@ -1090,7 +1090,7 @@
   .ui-tree-panel {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-control);
-    background: var(--dp-surface-1);
+    background: var(--card);
   }
   .ui-image-dropzone {
     border: 0.125rem dashed var(--dp-border-strong);
@@ -1109,7 +1109,7 @@
   .ui-toast {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-overlay);
     backdrop-filter: blur(1.5rem);
   }
