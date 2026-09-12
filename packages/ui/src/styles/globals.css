@@ -892,7 +892,7 @@
   .ui-pagination {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-control);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-surface);
   }
   .ui-tab-trigger-active {
