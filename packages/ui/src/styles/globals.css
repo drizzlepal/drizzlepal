@@ -578,7 +578,7 @@
   .ui-surface {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-surface);
     backdrop-filter: blur(1.5rem);
   }
@@ -833,7 +833,7 @@
   .ui-table-surface {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-surface);
     backdrop-filter: blur(1.5rem);
   }
@@ -924,7 +924,7 @@
   .ui-calendar-surface {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-surface);
   }
   .ui-calendar-day {
@@ -1071,7 +1071,7 @@
   .ui-accordion-surface {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-surface);
-    background: var(--dp-surface-1);
+    background: var(--card);
     box-shadow: var(--dp-shadow-surface);
   }
   .ui-accordion-trigger {

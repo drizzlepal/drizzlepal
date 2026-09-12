@@ -20,10 +20,10 @@ import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
 
 /** 全局顶部导航唯一数据源：所有页面共用这一份列表。 */
 export const TOP_NAV_ITEMS: NavBarItem[] = [
+  { id: "tags", label: "标签", href: "/tags" },
   { id: "auth", label: "认证中心", href: "/auth" },
   { id: "schedules", label: "日程管理", href: "/schedules" },
   { id: "contents", label: "内容管理", href: "/contents" },
-  { id: "tags", label: "标签", href: "/tags" },
   { id: "workflow", label: "工作流", href: "/workflow" },
 ];
 
@@ -133,7 +133,7 @@ export function AppTopNav() {
             </DropdownMenu>
           </>
         }
-        className="h-16 shrink-0 rounded-none border-x-0 border-t-0 border-b border-border px-5 shadow-none"
+        className="h-16 shrink-0 rounded-none border-x-0 border-t-0 border-b border-border px-5 mx-4 mt-4 shadow-none"
       />
       <AppearanceSettingsDrawer
         open={appearanceDrawerOpen}

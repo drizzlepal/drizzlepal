@@ -491,8 +491,8 @@ export function SidebarNav({
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full overflow-hidden bg-(--bg)">
-      <div className="relative shrink-0 border-r border-border bg-card/50 backdrop-blur-xl" style={asideStyle}>
+    <div className="flex h-full min-h-0 w-full overflow-hidden bg-(--bg) p-4">
+      <div className="relative shrink-0 border-r border-border bg-card/50 backdrop-blur-xl rounded-[1.25rem]" style={asideStyle}>
         {renderSidebar(true)}
         <Tooltip>
           <TooltipTrigger asChild>
@@ -524,7 +524,7 @@ export function SidebarNav({
             <div className="min-w-0 flex-1">{header}</div>
           </div>
         )}
-        <div className="flex min-h-0 flex-1 flex-col px-4 py-4">
+        <div className="flex min-h-0 flex-1 flex-col pl-4">
           <div className="min-h-0 flex-1">{children}</div>
           {footer && (
             <div className="shrink-0 border-t border-border pt-4">{footer}</div>

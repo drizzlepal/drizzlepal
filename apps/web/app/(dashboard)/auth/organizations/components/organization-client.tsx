@@ -182,7 +182,7 @@ export function OrganizationClient({
   const canSubmit = Boolean(form.id && form.name);
 
   return (
-    <div className="flex h-full min-h-0 gap-4 p-4">
+    <div className="flex h-full min-h-0 gap-4">
       <OrganizationTree
         tree={tree}
         selectedKey={ROOT_VALUE}

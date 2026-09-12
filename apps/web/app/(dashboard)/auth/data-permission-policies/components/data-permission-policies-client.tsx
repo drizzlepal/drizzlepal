@@ -147,7 +147,7 @@ export function DataPermissionPoliciesClient({
   const canSubmit = Boolean(form.id && form.roleId && form.resourceId && form.scopeType);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <AdminToolbar
         title="数据权限策略"
         description="按角色和资源控制数据可见范围"
