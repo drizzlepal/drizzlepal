@@ -143,7 +143,8 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         userRepository.save(user);
         Session session = buildSession(user, command, now, resolveSessionTtl());
         String rawRefreshToken = refreshTokenGenerator.generate();
-        RefreshToken refreshToken = buildRefreshToken(session.getId(), rawRefreshToken, null, now);
+        RefreshToken refreshToken = buildRefreshToken(session.getId(), rawRefreshToken, null, now,
+                session.getExpiresAt());
         sessionRepository.save(session);
         refreshTokenRepository.save(refreshToken);
         domainLogger.operation("登录成功 userId={} sessionId={} username={} deviceType={} clientIp={}",
@@ -164,7 +165,7 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         sessionRepository.save(updatedSession);
         String nextRawRefreshToken = refreshTokenGenerator.generate();
         RefreshToken nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken, refreshToken.getId(),
-                now);
+                now, updatedSession.getExpiresAt());
         refreshTokenRepository.save(nextRefreshToken);
         domainLogger.operation("刷新令牌成功 userId={} sessionId={}", user.getId().getValue(),
                 updatedSession.getId().getValue());
@@ -197,20 +198,28 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
     }
 
     private RefreshToken buildRefreshToken(SessionId sessionId, String rawRefreshToken, RefreshTokenId rotatedFromId,
-            LocalDateTime now) {
+            LocalDateTime now, LocalDateTime sessionExpiresAt) {
+        LocalDateTime expiresAt = cap(now.plus(authTokenPolicy.getRefreshTokenTtl()), sessionExpiresAt);
         return new RefreshToken(new RefreshTokenId(identifierGenerator.generate()), sessionId,
-                refreshTokenHasher.hash(rawRefreshToken), now.plus(authTokenPolicy.getRefreshTokenTtl()), rotatedFromId,
-                null);
+                refreshTokenHasher.hash(rawRefreshToken), expiresAt, rotatedFromId, null);
     }
 
     private AuthTokenResult buildTokenResult(User user, Session session, String rawRefreshToken,
             LocalDateTime refreshTokenExpiresAt, LocalDateTime now) {
-        LocalDateTime accessTokenExpiresAt = now.plus(authTokenPolicy.getAccessTokenTtl());
+        LocalDateTime accessTokenExpiresAt = cap(now.plus(authTokenPolicy.getAccessTokenTtl()), session.getExpiresAt());
         AccessToken payload = new AccessToken(user.getId().getValue(), session.getId().getValue(), user.getUsername(),
                 now, accessTokenExpiresAt);
         String accessToken = tokenCodec.issue(payload);
         return new AuthTokenResult(user.getId().getValue(), session.getId().getValue(), accessToken,
                 accessTokenExpiresAt, rawRefreshToken, refreshTokenExpiresAt);
+    }
+
+    /**
+     * 将到期时间限制在会话到期时间内：任何令牌都不得比会话存活更久，保证 系统设置 {@code auth.security.sessionTtl}
+     * 作为整体会话时长的语义有效。
+     */
+    private LocalDateTime cap(LocalDateTime expiresAt, LocalDateTime sessionExpiresAt) {
+        return expiresAt.isAfter(sessionExpiresAt) ? sessionExpiresAt : expiresAt;
     }
 
     private RefreshToken loadRefreshToken(String rawRefreshToken, LocalDateTime now) {

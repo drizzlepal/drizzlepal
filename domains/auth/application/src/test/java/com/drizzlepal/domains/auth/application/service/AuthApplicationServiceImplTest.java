@@ -3,6 +3,7 @@ package com.drizzlepal.domains.auth.application.service;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -26,7 +27,9 @@ import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
 import com.drizzlepal.domains.auth.application.service.command.RefreshAccessTokenCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
+import com.drizzlepal.domains.auth.application.service.result.SettingResult;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
+import com.drizzlepal.domains.auth.domain.model.enums.SettingType;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
@@ -265,6 +268,48 @@ class AuthApplicationServiceImplTest {
         verify(authDomainService).ensureUserActive(user);
         verify(authQueryRepository).findPermissionIdsByUserId(userId);
         verify(authQueryRepository).findResourceIdsByUserId(userId);
+    }
+
+    @Test
+    void loginCapsTokenExpiryAtSystemSessionTtl() {
+        LoginCommand command = new LoginCommand("testuser", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
+        UserId userId = new UserId("u1");
+        Set<RoleId> roleIds = new LinkedHashSet<>();
+        roleIds.add(new RoleId("r1"));
+        User user = new User(userId, "testuser", mock(Password.class), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
+        when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
+        when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
+                any(LocalDateTime.class))).thenReturn(user);
+        when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
+        when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
+        when(refreshTokenHasher.hash("raw-rt")).thenReturn("hashed-rt");
+        when(authTokenPolicy.getSessionTtl()).thenReturn(Duration.ofDays(30));
+        when(authTokenPolicy.getRefreshTokenTtl()).thenReturn(Duration.ofDays(7));
+        when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
+        when(tokenCodec.issue(any(AccessToken.class))).thenReturn("jwt-token");
+
+        SettingResult sessionTtlSetting = new SettingResult("sett-auth-session-ttl", "auth.security.sessionTtl",
+                "认证过期时间", "会话有效期（分钟）", SettingType.NUMBER, null, null, true, 1, List.of(), "SYSTEM", "SYSTEM",
+                LocalDateTime.now(), LocalDateTime.now(), "5");
+        when(settingValueService.getSystemSetting("auth.security.sessionTtl")).thenReturn(sessionTtlSetting);
+
+        LocalDateTime before = LocalDateTime.now();
+        AuthTokenResult result = service.login(command);
+
+        TestIo.input("systemSessionTtlMinutes", 5);
+        TestIo.input("configuredAccessTokenTtlMinutes", 30);
+        TestIo.input("configuredRefreshTokenTtlMinutes", 10080);
+        TestIo.output("accessTokenExpiresAt", result.getAccessTokenExpiresAt().toString());
+        TestIo.output("refreshTokenExpiresAt", result.getRefreshTokenExpiresAt().toString());
+        assertNotNull(result);
+        LocalDateTime accessExpiryLimit = before.plusMinutes(5);
+        assertFalse(result.getAccessTokenExpiresAt().isAfter(accessExpiryLimit.plusSeconds(2)),
+                "access token 不得晚于系统 sessionTtl");
+        assertFalse(result.getAccessTokenExpiresAt().isEqual(before.plusMinutes(30)), "access token 到期时间不应是配置的 30 分钟");
+        LocalDateTime refreshExpiryLimit = before.plusMinutes(5);
+        assertFalse(result.getRefreshTokenExpiresAt().isAfter(refreshExpiryLimit.plusSeconds(2)),
+                "refresh token 不得晚于系统 sessionTtl");
+        assertFalse(result.getRefreshTokenExpiresAt().isEqual(before.plusDays(7)), "refresh token 到期时间不应是配置的 7 天");
     }
 
 }
