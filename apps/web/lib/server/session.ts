@@ -15,6 +15,18 @@ export const cookieOptions = {
   path: "/",
 };
 
+/**
+ * 根据后端返回的令牌到期时间计算 cookie maxAge（秒）。后端"认证过期时间"
+ * 设置（auth.security.sessionTtl）控制整体会话时长，令牌实际到期时间随之
+ * 变化，cookie 生命周期须与其对齐；解析失败时回落默认时长。
+ */
+export function cookieMaxAgeFrom(expiresAt?: string | null, fallbackSeconds?: number): number {
+  if (!expiresAt) return fallbackSeconds ?? ACCESS_TOKEN_MAX_AGE;
+  const ms = Date.parse(expiresAt);
+  if (Number.isNaN(ms)) return fallbackSeconds ?? ACCESS_TOKEN_MAX_AGE;
+  return Math.max(1, Math.round((ms - Date.now()) / 1000));
+}
+
 export async function getAccessToken(): Promise<string | null> {
   const store = await cookies();
   return store.get(ACCESS_TOKEN_COOKIE)?.value ?? null;

@@ -5,6 +5,7 @@ import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
   accessTokenCookieOptions,
+  cookieMaxAgeFrom,
   expiredCookieOptions,
   refreshTokenCookieOptions,
 } from "@/lib/server/session";
@@ -23,9 +24,15 @@ export async function POST(request: NextRequest) {
     const token = await backendSessionApi.refresh(refreshToken);
 
     const response = NextResponse.json({ ok: true });
-    response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, accessTokenCookieOptions);
+    response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, {
+      ...accessTokenCookieOptions,
+      maxAge: cookieMaxAgeFrom(token.accessTokenExpiresAt),
+    });
     if (token.refreshToken) {
-      response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, refreshTokenCookieOptions);
+      response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, {
+        ...refreshTokenCookieOptions,
+        maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
+      });
     }
     await syncAppearanceCookie(response, token.accessToken);
     return response;

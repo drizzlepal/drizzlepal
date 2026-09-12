@@ -5,6 +5,7 @@ import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
   accessTokenCookieOptions,
+  cookieMaxAgeFrom,
   refreshTokenCookieOptions,
 } from "@/lib/server/session";
 import { syncAppearanceCookie } from "@/lib/server/appearance-session";
@@ -35,9 +36,15 @@ export async function POST(request: NextRequest) {
       sessionId: token.sessionId,
       username: identifier,
     });
-    response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, accessTokenCookieOptions);
+    response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, {
+      ...accessTokenCookieOptions,
+      maxAge: cookieMaxAgeFrom(token.accessTokenExpiresAt),
+    });
     if (token.refreshToken) {
-      response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, refreshTokenCookieOptions);
+      response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, {
+        ...refreshTokenCookieOptions,
+        maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
+      });
     }
     await syncAppearanceCookie(response, token.accessToken);
     return response;
