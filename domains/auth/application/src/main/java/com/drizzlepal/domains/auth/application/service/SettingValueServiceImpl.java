@@ -50,10 +50,14 @@ public class SettingValueServiceImpl extends AbstractApplicationService implemen
     public SettingResult updateUserSetting(String code, String valueJson, String userId) {
         Setting setting = settingRepository.findByCode(code).orElseThrow(() -> new SettingNotFoundException(code));
         validateJson(valueJson);
+        boolean isNew = settingValueRepository.findUserValue(setting.getId().getValue(), userId).isEmpty();
         SettingValue value = settingValueRepository.findUserValue(setting.getId().getValue(), userId)
                 .orElse(new SettingValue(java.util.UUID.randomUUID().toString(), setting.getId().getValue(),
                         SettingScopeType.USER, userId, valueJson));
         value.setValue(valueJson);
+        if (isNew) {
+            value.markCreated(userId);
+        }
         value.markUpdated(userId);
         settingValueRepository.save(value);
         domainLogger.operation("更新用户设置 userId={} code={}", userId, code);
@@ -107,10 +111,14 @@ public class SettingValueServiceImpl extends AbstractApplicationService implemen
     public SettingResult updateSystemSetting(String code, String valueJson, String operatorId) {
         Setting setting = settingRepository.findByCode(code).orElseThrow(() -> new SettingNotFoundException(code));
         validateJson(valueJson);
+        boolean isNew = settingValueRepository.findSystemValue(setting.getId().getValue()).isEmpty();
         SettingValue value = settingValueRepository.findSystemValue(setting.getId().getValue())
                 .orElse(new SettingValue(java.util.UUID.randomUUID().toString(), setting.getId().getValue(),
                         SettingScopeType.SYSTEM, null, valueJson));
         value.setValue(valueJson);
+        if (isNew) {
+            value.markCreated(operatorId);
+        }
         value.markUpdated(operatorId);
         settingValueRepository.save(value);
         domainLogger.operation("更新系统设置 operatorId={} code={}", operatorId, code);
