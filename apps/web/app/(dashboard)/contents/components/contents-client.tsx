@@ -216,7 +216,7 @@ export function ContentsClient({
     }
   }, [router, viewing]);
 
-  const canSubmit = Boolean(form.title.trim());
+  const canSubmit = Boolean(form.title.trim() && form.summary.trim());
 
   return (
     <div className="flex h-full min-h-0 gap-4 p-4">
