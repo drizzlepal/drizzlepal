@@ -83,7 +83,7 @@ export function ContentFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="flex flex-col h-[calc(100vh-3rem)] sm:max-w-6xl"
+        className="flex h-[63vh] w-[63vw] flex-col sm:max-w-none"
         closeOnOverlayClick={false}
       >
         <DialogHeader>
