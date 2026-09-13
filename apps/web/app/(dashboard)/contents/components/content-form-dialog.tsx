@@ -82,7 +82,10 @@ export function ContentFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl" closeOnOverlayClick={false}>
+      <DialogContent
+        className="flex flex-col h-[calc(100vh-3rem)] sm:max-w-6xl"
+        closeOnOverlayClick={false}
+      >
         <DialogHeader>
           <DialogTitle>{editing ? "编辑内容" : "新建内容"}</DialogTitle>
           <DialogDescription>
@@ -94,7 +97,7 @@ export function ContentFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-4">
           {STEPS.map((item, index) => {
             const active = step === item.id;
             const done = index < STEPS.findIndex((s) => s.id === step);
@@ -124,6 +127,7 @@ export function ContentFormDialog({
           })}
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         {step === "info" ? (
           <div className="grid gap-4">
             <div className="space-y-2">
@@ -242,7 +246,7 @@ export function ContentFormDialog({
             ) : null}
           </div>
         ) : (
-          <div className="grid gap-4">
+          <div className="flex h-full min-h-0 flex-col gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="content-body">
                 正文格式
@@ -272,35 +276,38 @@ export function ContentFormDialog({
                 </Select>
               </div>
             </div>
-            <div className="space-y-2">
+<div className="flex min-h-0 flex-1 flex-col space-y-2">
               <label className="text-sm font-medium" htmlFor="content-body-editor">
                 正文
               </label>
-              {form.bodyFormat === "MARKDOWN" ? (
-                <MarkdownEditor
-                  value={form.body}
-                  onChange={(body) => update("body", body)}
-                  className="h-80"
-                  placeholder={"# 标题\n\n正文内容…"}
-                />
-              ) : form.bodyFormat === "HTML" ? (
-                <RichTextEditor
-                  value={form.body}
-                  onChange={(body) => update("body", body)}
-                  className="h-80"
-                  placeholder="输入或粘贴 HTML 内容…"
-                />
-              ) : (
-                <SourceEditor
-                  value={form.body}
-                  onChange={(body) => update("body", body)}
-                  className="h-80"
-                  placeholder="输入正文内容…"
-                />
-              )}
+              <div className="min-h-0 flex-1">
+                {form.bodyFormat === "MARKDOWN" ? (
+                  <MarkdownEditor
+                    value={form.body}
+                    onChange={(body) => update("body", body)}
+                    className="h-full min-h-80"
+                    placeholder={"# 标题\n\n正文内容…"}
+                  />
+                ) : form.bodyFormat === "HTML" ? (
+                  <RichTextEditor
+                    value={form.body}
+                    onChange={(body) => update("body", body)}
+                    className="h-full min-h-80"
+                    placeholder="输入或粘贴 HTML 内容…"
+                  />
+                ) : (
+                  <SourceEditor
+                    value={form.body}
+                    onChange={(body) => update("body", body)}
+                    className="h-full min-h-80"
+                    placeholder="输入正文内容…"
+                  />
+                )}
+              </div>
             </div>
           </div>
         )}
+      </div>
 
         <DialogFooter>
           {step === "info" ? (
