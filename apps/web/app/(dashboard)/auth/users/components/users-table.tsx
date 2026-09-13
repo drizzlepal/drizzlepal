@@ -1,4 +1,4 @@
-import { Inbox, Pencil, Trash2 } from "lucide-react";
+import { Inbox, Lock, LockOpen, Pencil, Power, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,12 +12,15 @@ import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/component
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminUser } from "@workspace/domains-auth/domain";
 
+type UserTransition = "activate" | "deactivate" | "lock" | "unlock";
+
 interface UsersTableProps {
   records: AdminUser[];
   loading: boolean;
   roleName: (id: string) => string;
   onEdit: (user: AdminUser) => void;
   onDelete: (user: AdminUser) => void;
+  onTransition?: (user: AdminUser, action: UserTransition) => void;
 }
 
 export function UsersTable({
@@ -26,7 +29,58 @@ export function UsersTable({
   roleName,
   onEdit,
   onDelete,
+  onTransition,
 }: UsersTableProps) {
+  const renderTransitionActions = (user: AdminUser) => {
+    if (!onTransition) return null;
+    if (user.status === "ACTIVE") {
+      return (
+        <>
+          <TableRowAction
+            icon={<Power />}
+            label="停用"
+            tooltip="停用"
+            onClick={() => onTransition(user, "deactivate")}
+          />
+          <TableRowAction
+            icon={<Lock />}
+            label="锁定"
+            tooltip="锁定"
+            onClick={() => onTransition(user, "lock")}
+          />
+        </>
+      );
+    }
+    if (user.status === "INACTIVE") {
+      return (
+        <TableRowAction
+          icon={<Power />}
+          label="启用"
+          tooltip="启用"
+          onClick={() => onTransition(user, "activate")}
+        />
+      );
+    }
+    if (user.status === "LOCKED") {
+      return (
+        <>
+          <TableRowAction
+            icon={<LockOpen />}
+            label="解锁"
+            tooltip="解锁"
+            onClick={() => onTransition(user, "unlock")}
+          />
+          <TableRowAction
+            icon={<Power />}
+            label="停用"
+            tooltip="停用"
+            onClick={() => onTransition(user, "deactivate")}
+          />
+        </>
+      );
+    }
+    return null;
+  };
   return (
     <Table
       containerClassName="h-full"
@@ -81,6 +135,7 @@ export function UsersTable({
               </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
+                  {renderTransitionActions(user)}
                   <TableRowAction
                     icon={<Pencil />}
                     label="编辑"

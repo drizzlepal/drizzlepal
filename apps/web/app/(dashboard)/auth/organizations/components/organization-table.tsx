@@ -1,6 +1,6 @@
 "use client";
 
-import { Inbox, Pencil, Trash2 } from "lucide-react";
+import { Inbox, Pencil, Power, Trash2 } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import {
   Table,
@@ -15,12 +15,15 @@ import { DataTableState } from "@workspace/business-ui/components/data-table-sta
 import type { Organization } from "@workspace/domains-auth/domain";
 import { ORGANIZATION_STATUS_LABELS } from "@workspace/domains-auth/domain";
 
+type OrganizationTransition = "activate" | "deactivate";
+
 interface OrganizationTableProps {
   records: Organization[];
   loading: boolean;
   parentName: (id?: string | null) => string;
   onEdit: (organization: Organization) => void;
   onDelete: (organization: Organization) => void;
+  onTransition?: (organization: Organization, action: OrganizationTransition) => void;
 }
 
 export function OrganizationTable({
@@ -29,7 +32,32 @@ export function OrganizationTable({
   parentName,
   onEdit,
   onDelete,
+  onTransition,
 }: OrganizationTableProps) {
+  const renderTransitionActions = (organization: Organization) => {
+    if (!onTransition) return null;
+    if (organization.status === "ACTIVE") {
+      return (
+        <TableRowAction
+          icon={<Power />}
+          label="停用"
+          tooltip="停用"
+          onClick={() => onTransition(organization, "deactivate")}
+        />
+      );
+    }
+    if (organization.status === "INACTIVE") {
+      return (
+        <TableRowAction
+          icon={<Power />}
+          label="启用"
+          tooltip="启用"
+          onClick={() => onTransition(organization, "activate")}
+        />
+      );
+    }
+    return null;
+  };
   return (
     <Table containerClassName="h-full" className={records.length === 0 ? "h-full" : undefined}>
       <TableHeader>
@@ -64,6 +92,7 @@ export function OrganizationTable({
               </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
+                  {renderTransitionActions(organization)}
                   <TableRowAction
                     icon={<Pencil />}
                     label="编辑"

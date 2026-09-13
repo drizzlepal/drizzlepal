@@ -9,17 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
 import { MultiSelect } from "@workspace/ui/components/multi-select";
-import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
-import { USER_STATUSES, type UserFormState } from "./user-form";
+import type { UserFormState } from "./user-form";
 import type { AdminRole, AdminUser } from "@workspace/domains-auth/domain";
 
 interface UserFormDialogProps {
@@ -124,24 +116,6 @@ export function UserFormDialog({
                 onChange={(event) => update("mobile", event.target.value)}
               />
             </div>
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">状态</label>
-            <Select
-              value={form.status}
-              onValueChange={(value) => update("status", value as UserFormState["status"])}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="选择状态" />
-              </SelectTrigger>
-              <SelectContent>
-                {USER_STATUSES.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    <StatusBadge status={status} />
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">角色</label>

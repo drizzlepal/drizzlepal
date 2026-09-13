@@ -11,6 +11,8 @@ import {
   createOrganization,
   deleteOrganization,
   updateOrganization,
+  activateOrganization,
+  deactivateOrganization,
 } from "@/lib/admin-api";
 import type { Organization, OrganizationTreeNode } from "@workspace/domains-auth/domain";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
@@ -146,7 +148,6 @@ export function OrganizationClient({
       name: form.name,
       parentId: form.parentId === ROOT_VALUE ? null : form.parentId,
       sort: Number(form.sort) || 0,
-      status: form.status,
       description: form.description || null,
       tagIds: form.tagIds.length > 0 ? form.tagIds : undefined,
     };
@@ -176,6 +177,29 @@ export function OrganizationClient({
     if (!ok) return;
     await deleteOrganization(organization.id);
     toast.success("组织已删除");
+    refresh();
+  };
+
+  const handleTransition = async (
+    organization: Organization,
+    action: "activate" | "deactivate",
+  ) => {
+    const labels = {
+      activate: "启用",
+      deactivate: "停用",
+    } as const;
+    const ok = await confirm({
+      title: `${labels[action]}组织`,
+      description: `确定要${labels[action]}组织「${organization.name}」吗？`,
+      confirmText: labels[action],
+    });
+    if (!ok) return;
+    const perform = {
+      activate: activateOrganization,
+      deactivate: deactivateOrganization,
+    }[action];
+    await perform(organization.id);
+    toast.success(`组织已${labels[action]}`);
     refresh();
   };
 
@@ -223,6 +247,9 @@ export function OrganizationClient({
             onEdit={openEdit}
             onDelete={(organization) => {
               handleDelete(organization).catch(() => undefined);
+            }}
+            onTransition={(organization, action) => {
+              handleTransition(organization, action).catch(() => undefined);
             }}
           />
         </div>

@@ -11,6 +11,8 @@ import {
   createRole,
   deleteRole,
   updateRole,
+  activateRole,
+  deactivateRole,
 } from "@/lib/admin-api";
 import type { AdminPermission, AdminRole } from "@workspace/domains-auth/domain";
 import { RolesTable } from "./roles-table";
@@ -113,7 +115,6 @@ export function RolesClient({
     if (editing) {
       await updateRole(editing.id, {
         name: form.name,
-        status: form.status,
         permissionIds: form.permissionIds,
       });
       toast.success("角色已更新");
@@ -121,12 +122,34 @@ export function RolesClient({
       await createRole({
         id: form.id,
         name: form.name,
-        status: form.status,
         permissionIds: form.permissionIds,
       });
       toast.success("角色已创建");
     }
     setDialogOpen(false);
+    refresh();
+  };
+
+  const handleTransition = async (
+    role: AdminRole,
+    action: "activate" | "deactivate",
+  ) => {
+    const labels = {
+      activate: "启用",
+      deactivate: "停用",
+    } as const;
+    const ok = await confirm({
+      title: `${labels[action]}角色`,
+      description: `确定要${labels[action]}角色「${role.name}」吗？`,
+      confirmText: labels[action],
+    });
+    if (!ok) return;
+    const perform = {
+      activate: activateRole,
+      deactivate: deactivateRole,
+    }[action];
+    await perform(role.id);
+    toast.success(`角色已${labels[action]}`);
     refresh();
   };
 
@@ -175,6 +198,9 @@ export function RolesClient({
           onEdit={openEdit}
           onDelete={(role) => {
             handleDelete(role).catch(() => undefined);
+          }}
+          onTransition={(role, action) => {
+            handleTransition(role, action).catch(() => undefined);
           }}
         />
       </div>

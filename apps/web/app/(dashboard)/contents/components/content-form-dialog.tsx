@@ -27,8 +27,6 @@ import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple
 import {
   CONTENT_BODY_FORMATS,
   CONTENT_BODY_FORMAT_LABELS,
-  CONTENT_STATUSES,
-  CONTENT_STATUS_LABELS,
   CONTENT_TYPES,
   CONTENT_TYPE_LABELS,
   CONTENT_VISIBILITIES,
@@ -59,7 +57,7 @@ const STEPS: { id: Step; label: string }[] = [
 
 const STEP_DESCRIPTIONS: Record<Step, string> = {
   type: "选择内容类型，并填写标题与描述（必填）",
-  info: "填写内容的基本信息：状态、可见性、标签等",
+  info: "填写内容的基本信息：可见性、标签等",
   body: "选择正文格式，并按所选格式编写正文内容",
 };
 
@@ -188,47 +186,25 @@ export function ContentFormDialog({
             </div>
           ) : step === "info" ? (
             <div className="grid gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">状态</label>
-                  <Select
-                    value={form.status}
-                    onValueChange={(value) =>
-                      update("status", value as ContentFormState["status"])
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="选择状态" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CONTENT_STATUSES.map((status) => (
-                        <SelectItem key={status} value={status}>
-                          {CONTENT_STATUS_LABELS[status]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">可见性</label>
-                  <Select
-                    value={form.visibility}
-                    onValueChange={(value) =>
-                      update("visibility", value as ContentFormState["visibility"])
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="选择可见性" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CONTENT_VISIBILITIES.map((visibility) => (
-                        <SelectItem key={visibility} value={visibility}>
-                          {CONTENT_VISIBILITY_LABELS[visibility]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">可见性</label>
+                <Select
+                  value={form.visibility}
+                  onValueChange={(value) =>
+                    update("visibility", value as ContentFormState["visibility"])
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="选择可见性" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CONTENT_VISIBILITIES.map((visibility) => (
+                      <SelectItem key={visibility} value={visibility}>
+                        {CONTENT_VISIBILITY_LABELS[visibility]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">标签</label>

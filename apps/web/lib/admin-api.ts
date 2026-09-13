@@ -13,11 +13,17 @@ export const fetchUsers = api.fetchUsers;
 export const createUser = api.createUser;
 export const updateUser = api.updateUser;
 export const deleteUser = api.deleteUser;
+export const activateUser = api.activateUser;
+export const deactivateUser = api.deactivateUser;
+export const lockUser = api.lockUser;
+export const unlockUser = api.unlockUser;
 export const fetchRoles = api.fetchRoles;
 export const fetchAllRoles = api.fetchAllRoles;
 export const createRole = api.createRole;
 export const updateRole = api.updateRole;
 export const deleteRole = api.deleteRole;
+export const activateRole = api.activateRole;
+export const deactivateRole = api.deactivateRole;
 export const fetchPermissions = api.fetchPermissions;
 export const fetchAllPermissions = api.fetchAllPermissions;
 export const createPermission = api.createPermission;
@@ -33,6 +39,8 @@ export const fetchOrganizationTree = api.fetchOrganizationTree;
 export const createOrganization = api.createOrganization;
 export const updateOrganization = api.updateOrganization;
 export const deleteOrganization = api.deleteOrganization;
+export const activateOrganization = api.activateOrganization;
+export const deactivateOrganization = api.deactivateOrganization;
 
 export type { PageResult } from "@workspace/domains-common/domain";
 

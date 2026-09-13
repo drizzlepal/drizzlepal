@@ -22,9 +22,7 @@ import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { Organization } from "@workspace/domains-auth/domain";
 import {
-  ORGANIZATION_STATUSES,
   ROOT_VALUE,
-  STATUS_LABELS,
   type OrganizationFormState,
 } from "./organization-form";
 
@@ -93,38 +91,21 @@ export function OrganizationFormDialog({
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">上级组织</label>
-              <Select value={form.parentId} onValueChange={(value) => update("parentId", value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="选择上级组织" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ROOT_VALUE}>根组织</SelectItem>
-                  {parentOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">状态</label>
-              <Select value={form.status} onValueChange={(value) => update("status", value as OrganizationFormState["status"])}>
-                <SelectTrigger>
-                  <SelectValue placeholder="选择状态" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ORGANIZATION_STATUSES.map((status) => (
-                    <SelectItem key={status} value={status}>
-                      {STATUS_LABELS[status]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">上级组织</label>
+            <Select value={form.parentId} onValueChange={(value) => update("parentId", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="选择上级组织" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ROOT_VALUE}>根组织</SelectItem>
+                {parentOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">

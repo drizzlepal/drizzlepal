@@ -20,10 +20,14 @@ import {
   fetchContentById,
   fetchContentPage,
   updateContent,
+  publishContent,
+  unpublishContent,
+  archiveContent,
+  unarchiveContent,
 } from "@/lib/content-api";
 import type { Content, ContentTagTreeNode, ContentType } from "@workspace/domains-content/domain";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@workspace/domains-content/domain";
-import { ContentsTable } from "./contents-table";
+import { ContentsTable, type ContentTransition } from "./contents-table";
 import { ContentSidebar } from "./content-sidebar";
 import { ContentFormDialog } from "./content-form-dialog";
 import { ContentDetailDialog } from "./content-detail-dialog";
@@ -207,6 +211,34 @@ export function ContentsClient({
     refresh();
   };
 
+  const handleTransition = async (
+    content: Content,
+    action: ContentTransition,
+  ) => {
+    const labels: Record<ContentTransition, string> = {
+      publish: "发布",
+      unpublish: "取消发布",
+      archive: "归档",
+      unarchive: "恢复",
+    };
+    const ok = await confirm({
+      title: `${labels[action]}内容`,
+      description: `确定要${labels[action]}内容「${content.title}」吗？`,
+      confirmText: labels[action],
+    });
+    if (!ok) return;
+    const perform = {
+      publish: publishContent,
+      unpublish: unpublishContent,
+      archive: archiveContent,
+      unarchive: unarchiveContent,
+    }[action];
+    const updated = await perform(content.id);
+    toast.success(`内容已${labels[action]}`);
+    if (viewing?.id === content.id) setViewing(updated);
+    refresh();
+  };
+
   const reloadViewing = React.useCallback(() => {
     startTransition(() => router.refresh());
     if (viewing) {
@@ -280,6 +312,9 @@ export function ContentsClient({
             onEdit={openEdit}
             onDelete={(content) => {
               handleDelete(content).catch(() => undefined);
+            }}
+            onTransition={(content, action) => {
+              handleTransition(content, action).catch(() => undefined);
             }}
           />
         </div>

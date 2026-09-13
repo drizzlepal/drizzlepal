@@ -52,6 +52,26 @@ export function createContentApi(request: ApiRequest) {
       await request<void>(`/api/contents/${id}`, { method: "DELETE" });
     },
 
+    publishContent: (id: string) =>
+      request<Content>(`/api/contents/${id}/publish`, {
+        method: "POST",
+      }),
+
+    unpublishContent: (id: string) =>
+      request<Content>(`/api/contents/${id}/unpublish`, {
+        method: "POST",
+      }),
+
+    archiveContent: (id: string) =>
+      request<Content>(`/api/contents/${id}/archive`, {
+        method: "POST",
+      }),
+
+    unarchiveContent: (id: string) =>
+      request<Content>(`/api/contents/${id}/unarchive`, {
+        method: "POST",
+      }),
+
     fetchContentAttachments: (id: string) =>
       request<ContentAttachment[]>(`/api/contents/${id}/attachments`),
 

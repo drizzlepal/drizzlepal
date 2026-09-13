@@ -63,6 +63,26 @@ export function createAdminApi(request: ApiRequest) {
       await request<void>(`/admin/users/${id}`, { method: "DELETE" });
     },
 
+    activateUser: (id: string) =>
+      request<AdminUser>(`/admin/users/${id}/activate`, {
+        method: "POST",
+      }),
+
+    deactivateUser: (id: string) =>
+      request<AdminUser>(`/admin/users/${id}/deactivate`, {
+        method: "POST",
+      }),
+
+    lockUser: (id: string) =>
+      request<AdminUser>(`/admin/users/${id}/lock`, {
+        method: "POST",
+      }),
+
+    unlockUser: (id: string) =>
+      request<AdminUser>(`/admin/users/${id}/unlock`, {
+        method: "POST",
+      }),
+
     // ============ Roles API ============
 
     fetchRoles: (query?: PageQuery) =>
@@ -85,6 +105,16 @@ export function createAdminApi(request: ApiRequest) {
     deleteRole: async (id: string) => {
       await request<void>(`/admin/roles/${id}`, { method: "DELETE" });
     },
+
+    activateRole: (id: string) =>
+      request<AdminRole>(`/admin/roles/${id}/activate`, {
+        method: "POST",
+      }),
+
+    deactivateRole: (id: string) =>
+      request<AdminRole>(`/admin/roles/${id}/deactivate`, {
+        method: "POST",
+      }),
 
     // ============ Permissions API ============
 
@@ -161,6 +191,16 @@ export function createAdminApi(request: ApiRequest) {
     deleteOrganization: async (id: string) => {
       await request<void>(`/admin/organizations/${id}`, { method: "DELETE" });
     },
+
+    activateOrganization: (id: string) =>
+      request<Organization>(`/admin/organizations/${id}/activate`, {
+        method: "POST",
+      }),
+
+    deactivateOrganization: (id: string) =>
+      request<Organization>(`/admin/organizations/${id}/deactivate`, {
+        method: "POST",
+      }),
   };
 }
 

@@ -1,11 +1,4 @@
-import type { AdminUser, UserStatus } from "@workspace/domains-auth/domain";
-
-export const USER_STATUSES: UserStatus[] = [
-  "ACTIVE",
-  "INACTIVE",
-  "LOCKED",
-  "DELETED",
-];
+import type { AdminUser } from "@workspace/domains-auth/domain";
 
 export interface UserFormState {
   id: string;
@@ -13,7 +6,6 @@ export interface UserFormState {
   password: string;
   email: string;
   mobile: string;
-  status: UserStatus;
   roleIds: string[];
 }
 
@@ -23,7 +15,6 @@ export const EMPTY_FORM: UserFormState = {
   password: "",
   email: "",
   mobile: "",
-  status: "ACTIVE",
   roleIds: [],
 };
 
@@ -34,7 +25,6 @@ export function toFormState(user: AdminUser): UserFormState {
     password: "",
     email: user.email ?? "",
     mobile: user.mobile ?? "",
-    status: user.status,
     roleIds: user.roleIds ?? [],
   };
 }

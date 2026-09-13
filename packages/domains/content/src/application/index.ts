@@ -1,12 +1,7 @@
 // Content application layer - command / query DTOs and form use-case logic
 // that bound the content domain to HTTP contracts and UI form state.
 
-import type {
-  Content,
-  ContentStatus,
-  ContentType,
-  ContentVisibility,
-} from "../domain";
+import type { Content, ContentType, ContentVisibility } from "../domain";
 
 export interface ContentPayload {
   type: ContentType;
@@ -14,7 +9,6 @@ export interface ContentPayload {
   summary?: string;
   bodyFormat?: string;
   body?: string;
-  status?: ContentStatus;
   visibility?: ContentVisibility;
   coverObjectKey?: string;
   tagIds?: string[];
@@ -55,7 +49,6 @@ export interface ContentFormState {
   summary: string;
   bodyFormat: string;
   body: string;
-  status: ContentStatus;
   visibility: ContentVisibility;
   tagIds: string[];
   changeNote: string;
@@ -67,7 +60,6 @@ export const EMPTY_FORM: ContentFormState = {
   summary: "",
   bodyFormat: "MARKDOWN",
   body: "",
-  status: "DRAFT",
   visibility: "PRIVATE",
   tagIds: [],
   changeNote: "",
@@ -80,7 +72,6 @@ export function toFormState(content: Content): ContentFormState {
     summary: content.summary ?? "",
     bodyFormat: content.bodyFormat || "MARKDOWN",
     body: content.body ?? "",
-    status: content.status ?? "DRAFT",
     visibility: content.visibility ?? "PRIVATE",
     tagIds: content.tags?.map((tag) => tag.id) ?? [],
     changeNote: "",
@@ -97,7 +88,6 @@ export function toPayload(
     summary: form.summary.trim() || undefined,
     bodyFormat: form.bodyFormat || undefined,
     body: form.body || undefined,
-    status: form.status,
     visibility: form.visibility,
     tagIds: form.tagIds.length > 0 ? form.tagIds : undefined,
     ...(editing && form.changeNote.trim()

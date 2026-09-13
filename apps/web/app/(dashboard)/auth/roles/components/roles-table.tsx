@@ -1,4 +1,4 @@
-import { Inbox, Pencil, Trash2 } from "lucide-react";
+import { Inbox, Pencil, Power, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,12 +12,15 @@ import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/component
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminRole } from "@workspace/domains-auth/domain";
 
+type RoleTransition = "activate" | "deactivate";
+
 interface RolesTableProps {
   records: AdminRole[];
   loading: boolean;
   permissionName: (id: string) => string;
   onEdit: (role: AdminRole) => void;
   onDelete: (role: AdminRole) => void;
+  onTransition?: (role: AdminRole, action: RoleTransition) => void;
 }
 
 export function RolesTable({
@@ -26,7 +29,32 @@ export function RolesTable({
   permissionName,
   onEdit,
   onDelete,
+  onTransition,
 }: RolesTableProps) {
+  const renderTransitionActions = (role: AdminRole) => {
+    if (!onTransition) return null;
+    if (role.status === "ACTIVE") {
+      return (
+        <TableRowAction
+          icon={<Power />}
+          label="停用"
+          tooltip="停用"
+          onClick={() => onTransition(role, "deactivate")}
+        />
+      );
+    }
+    if (role.status === "INACTIVE") {
+      return (
+        <TableRowAction
+          icon={<Power />}
+          label="启用"
+          tooltip="启用"
+          onClick={() => onTransition(role, "activate")}
+        />
+      );
+    }
+    return null;
+  };
   return (
     <Table
       containerClassName="h-full"
@@ -77,6 +105,7 @@ export function RolesTable({
               </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
+                  {renderTransitionActions(role)}
                   <TableRowAction
                     icon={<Pencil />}
                     label="编辑"

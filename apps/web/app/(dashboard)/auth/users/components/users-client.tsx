@@ -11,6 +11,10 @@ import {
   createUser,
   deleteUser,
   updateUser,
+  activateUser,
+  deactivateUser,
+  lockUser,
+  unlockUser,
 } from "@/lib/admin-api";
 import type { AdminRole, AdminUser } from "@workspace/domains-auth/domain";
 import { UsersTable } from "./users-table";
@@ -115,7 +119,6 @@ export function UsersClient({
       await updateUser(editing.id, {
         email: form.email || null,
         mobile: form.mobile || null,
-        status: form.status,
         roleIds: form.roleIds,
       });
       toast.success("用户已更新");
@@ -126,7 +129,6 @@ export function UsersClient({
         password: form.password,
         email: form.email || null,
         mobile: form.mobile || null,
-        status: form.status,
         roleIds: form.roleIds,
       });
       toast.success("用户已创建");
@@ -145,6 +147,33 @@ export function UsersClient({
     if (!ok) return;
     await deleteUser(user.id);
     toast.success("用户已删除");
+    refresh();
+  };
+
+  const handleTransition = async (
+    user: AdminUser,
+    action: "activate" | "deactivate" | "lock" | "unlock",
+  ) => {
+    const labels = {
+      activate: "启用",
+      deactivate: "停用",
+      lock: "锁定",
+      unlock: "解锁",
+    } as const;
+    const ok = await confirm({
+      title: `${labels[action]}用户`,
+      description: `确定要${labels[action]}用户「${user.username}」吗？`,
+      confirmText: labels[action],
+    });
+    if (!ok) return;
+    const perform = {
+      activate: activateUser,
+      deactivate: deactivateUser,
+      lock: lockUser,
+      unlock: unlockUser,
+    }[action];
+    await perform(user.id);
+    toast.success(`用户已${labels[action]}`);
     refresh();
   };
 
@@ -180,6 +209,9 @@ export function UsersClient({
           onEdit={openEdit}
           onDelete={(user) => {
             handleDelete(user).catch(() => undefined);
+          }}
+          onTransition={(user, action) => {
+            handleTransition(user, action).catch(() => undefined);
           }}
         />
       </div>

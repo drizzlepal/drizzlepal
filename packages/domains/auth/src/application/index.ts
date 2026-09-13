@@ -6,9 +6,6 @@ import type {
   AuthResourceType,
   DataPermissionPolicy,
   DataPermissionScopeType,
-  OrganizationStatus,
-  RoleStatus,
-  UserStatus,
 } from "../domain";
 
 export interface SessionUser {
@@ -30,14 +27,12 @@ export interface CreateUserPayload {
   password: string;
   email?: string | null;
   mobile?: string | null;
-  status?: UserStatus;
   roleIds?: string[];
 }
 
 export interface UpdateUserPayload {
   email?: string | null;
   mobile?: string | null;
-  status: UserStatus;
   roleIds?: string[];
 }
 
@@ -46,13 +41,11 @@ export interface UpdateUserPayload {
 export interface CreateRolePayload {
   id: string;
   name: string;
-  status?: RoleStatus;
   permissionIds?: string[];
 }
 
 export interface UpdateRolePayload {
   name: string;
-  status?: RoleStatus;
   permissionIds?: string[];
 }
 
@@ -89,7 +82,6 @@ export interface CreateOrganizationPayload {
   name: string;
   parentId?: string | null;
   sort?: number;
-  status?: OrganizationStatus;
   description?: string | null;
   tagIds?: string[];
 }
@@ -98,7 +90,6 @@ export interface UpdateOrganizationPayload {
   name: string;
   parentId?: string | null;
   sort?: number;
-  status?: OrganizationStatus;
   description?: string | null;
   tagIds?: string[];
 }

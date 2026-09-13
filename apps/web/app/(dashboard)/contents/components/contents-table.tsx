@@ -1,4 +1,4 @@
-import { Inbox, Pencil, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Inbox, Pencil, Send, Trash2, Undo2 } from "lucide-react";
 import { Eye } from "lucide-react";
 import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import {
@@ -16,12 +16,19 @@ import { ContentBodyFormatBadge as BodyFormatBadge, ContentStatusBadge as Status
 import { HighlightText } from "./content-highlight";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
+export type ContentTransition =
+  | "publish"
+  | "unpublish"
+  | "archive"
+  | "unarchive";
+
 interface ContentsTableProps {
   records: Content[];
   loading: boolean;
   onView: (content: Content) => void;
   onEdit: (content: Content) => void;
   onDelete: (content: Content) => void;
+  onTransition?: (content: Content, action: ContentTransition) => void;
 }
 
 export function ContentsTable({
@@ -30,7 +37,47 @@ export function ContentsTable({
   onView,
   onEdit,
   onDelete,
+  onTransition,
 }: ContentsTableProps) {
+  const renderTransitionActions = (content: Content) => {
+    if (!onTransition) return null;
+    if (content.status === "DRAFT") {
+      return (
+        <TableRowAction
+          icon={<Send />}
+          label="发布"
+          tooltip="发布"
+          onClick={() => onTransition(content, "publish")}
+        />
+      );
+    }
+    if (content.status === "PUBLISHED") {
+      return (
+        <>
+          <TableRowAction
+            icon={<Undo2 />}
+            label="取消发布"
+            tooltip="取消发布"
+            onClick={() => onTransition(content, "unpublish")}
+          />
+          <TableRowAction
+            icon={<Archive />}
+            label="归档"
+            tooltip="归档"
+            onClick={() => onTransition(content, "archive")}
+          />
+        </>
+      );
+    }
+    return (
+      <TableRowAction
+        icon={<ArchiveRestore />}
+        label="恢复"
+        tooltip="恢复"
+        onClick={() => onTransition(content, "unarchive")}
+      />
+    );
+  };
   return (
     <Table
       containerClassName="h-full"
@@ -118,6 +165,7 @@ export function ContentsTable({
                     tooltip="详情"
                     onClick={() => onView(content)}
                   />
+                  {renderTransitionActions(content)}
                   <TableRowAction
                     icon={<Pencil />}
                     label="编辑"

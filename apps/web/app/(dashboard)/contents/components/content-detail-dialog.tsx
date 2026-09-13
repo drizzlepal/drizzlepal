@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FileText, History, Link2, Loader2, Trash2, Upload } from "lucide-react";
+import { Archive, ArchiveRestore, FileText, History, Link2, Loader2, Send, Trash2, Undo2, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "@workspace/ui/lib/sonner";
 import { Tag } from "@workspace/business-ui/components/tag";
@@ -24,6 +24,10 @@ import {
   fetchContentAttachmentUrl,
   deleteContentAttachment,
   uploadContentAttachment,
+  publishContent,
+  unpublishContent,
+  archiveContent,
+  unarchiveContent,
 } from "@/lib/content-api";
 import type { Content, ContentAttachment } from "@workspace/domains-content/domain";
 import { ContentBodyFormatBadge as BodyFormatBadge, ContentStatusBadge as StatusBadge, ContentTypeBadge as TypeBadge, ContentVisibilityBadge as VisibilityBadge } from "@workspace/business-ui/components/content-badges";
@@ -54,6 +58,45 @@ export function ContentDetailDialog({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const canShare =
     content?.status === "PUBLISHED" && content?.visibility === "PUBLIC";
+  const [transitioning, setTransitioning] = React.useState<
+    "publish" | "unpublish" | "archive" | "unarchive" | null
+  >(null);
+
+  const handleTransition = async (
+    action: "publish" | "unpublish" | "archive" | "unarchive",
+  ) => {
+    if (!content) return;
+    const labels = {
+      publish: "发布",
+      unpublish: "取消发布",
+      archive: "归档",
+      unarchive: "恢复",
+    } as const;
+    const ok = await confirm({
+      title: `${labels[action]}内容`,
+      description: `确定要${labels[action]}内容「${content.title}」吗？`,
+      confirmText: labels[action],
+    });
+    if (!ok) return;
+    setTransitioning(action);
+    try {
+      const perform = {
+        publish: publishContent,
+        unpublish: unpublishContent,
+        archive: archiveContent,
+        unarchive: unarchiveContent,
+      }[action];
+      await perform(content.id);
+      toast.success(`内容已${labels[action]}`);
+      onChanged?.();
+    } catch (error) {
+      toast.error(`${labels[action]}失败`, {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    } finally {
+      setTransitioning(null);
+    }
+  };
 
   const loadAttachments = React.useCallback(async () => {
     if (!content) {
@@ -272,7 +315,71 @@ export function ContentDetailDialog({
           </div>
         ) : null}
         <DialogFooter className="justify-between gap-2 sm:justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {content?.status === "DRAFT" ? (
+              <Button
+                variant="outline"
+                disabled={transitioning !== null}
+                onClick={() => {
+                  handleTransition("publish").catch(() => undefined);
+                }}
+              >
+                {transitioning === "publish" ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Send className="size-4" />
+                )}
+                发布
+              </Button>
+            ) : null}
+            {content?.status === "PUBLISHED" ? (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={transitioning !== null}
+                  onClick={() => {
+                    handleTransition("unpublish").catch(() => undefined);
+                  }}
+                >
+                  {transitioning === "unpublish" ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Undo2 className="size-4" />
+                  )}
+                  取消发布
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={transitioning !== null}
+                  onClick={() => {
+                    handleTransition("archive").catch(() => undefined);
+                  }}
+                >
+                  {transitioning === "archive" ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Archive className="size-4" />
+                  )}
+                  归档
+                </Button>
+              </>
+            ) : null}
+            {content?.status === "ARCHIVED" ? (
+              <Button
+                variant="outline"
+                disabled={transitioning !== null}
+                onClick={() => {
+                  handleTransition("unarchive").catch(() => undefined);
+                }}
+              >
+                {transitioning === "unarchive" ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <ArchiveRestore className="size-4" />
+                )}
+                恢复
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               disabled={!canShare}

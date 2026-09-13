@@ -9,17 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
 import { MultiSelect } from "@workspace/ui/components/multi-select";
-import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
-import { ROLE_STATUSES, type RoleFormState } from "./role-form";
+import type { RoleFormState } from "./role-form";
 import type { AdminPermission, AdminRole } from "@workspace/domains-auth/domain";
 
 interface RoleFormDialogProps {
@@ -86,26 +78,6 @@ export function RoleFormDialog({
                 onChange={(event) => update("name", event.target.value)}
               />
             </div>
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">状态</label>
-            <Select
-              value={form.status}
-              onValueChange={(value) =>
-                update("status", value as RoleFormState["status"])
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="选择状态" />
-              </SelectTrigger>
-              <SelectContent>
-                {ROLE_STATUSES.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    <StatusBadge status={status} />
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">权限</label>
