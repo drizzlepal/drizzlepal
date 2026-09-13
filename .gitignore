@@ -5,3 +5,6 @@ apps/web/.next
 apps/web/next-env.d.ts
 .turbo
 .playwright-mcp
+# Playwright artifacts (not for commit)
+test-results
+playwright-report
