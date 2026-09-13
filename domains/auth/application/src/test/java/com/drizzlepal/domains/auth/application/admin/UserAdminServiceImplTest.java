@@ -12,6 +12,7 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
@@ -56,8 +57,7 @@ class UserAdminServiceImplTest {
     void createSavesUserAndReturnsResult() {
         Set<String> roleIds = new LinkedHashSet<>();
         roleIds.add("r1");
-        CreateUserCommand command = new CreateUserCommand("u1", "testuser", "plain-pwd", "t@t.com", "123456", "ACTIVE",
-                roleIds);
+        CreateUserCommand command = new CreateUserCommand("u1", "testuser", "plain-pwd", "t@t.com", "123456", roleIds);
         when(passwordEncoder.encode("plain-pwd")).thenReturn("encoded-pwd");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -83,7 +83,7 @@ class UserAdminServiceImplTest {
 
     @Test
     void createThrowsWhenUsernameTaken() {
-        CreateUserCommand command = new CreateUserCommand("u2", "taken", "plain-pwd", "t@t.com", "123456", "ACTIVE",
+        CreateUserCommand command = new CreateUserCommand("u2", "taken", "plain-pwd", "t@t.com", "123456",
                 new LinkedHashSet<>());
         when(userRepository.existsByUsername("taken")).thenReturn(true);
 
@@ -95,7 +95,7 @@ class UserAdminServiceImplTest {
 
     @Test
     void createThrowsWhenNotGranted() {
-        CreateUserCommand command = new CreateUserCommand("u2", "nogrant", "plain-pwd", "t@t.com", "123456", "ACTIVE",
+        CreateUserCommand command = new CreateUserCommand("u2", "nogrant", "plain-pwd", "t@t.com", "123456",
                 new LinkedHashSet<>());
         doThrow(new AccessDeniedException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
                 "api.admin.users.create");
@@ -110,7 +110,7 @@ class UserAdminServiceImplTest {
     void updateFindsThenSavesUser() {
         Set<String> roleIds = new LinkedHashSet<>();
         roleIds.add("r2");
-        UpdateUserCommand command = new UpdateUserCommand("u1", "new@t.com", "999", "ACTIVE", roleIds);
+        UpdateUserCommand command = new UpdateUserCommand("u1", "new@t.com", "999", roleIds);
         UserId userId = new UserId("u1");
         Set<RoleId> existingRoles = new LinkedHashSet<>();
         existingRoles.add(new RoleId("r1"));
@@ -200,6 +200,99 @@ class UserAdminServiceImplTest {
         TestIo.input("userId", "u1");
         TestIo.output("deleted", true);
         verify(userRepository).deleteById(new UserId("u1"));
+    }
+
+    private User buildExistingUser(String id, UserStatus status) {
+        return new User(new UserId(id), "testuser", new Password("pwd"), "t@t.com", "123", new LinkedHashSet<>(),
+                status);
+    }
+
+    @Test
+    void activateTransitionsInactiveToActive() {
+        User user = buildExistingUser("u1", UserStatus.INACTIVE);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserResult result = service.activate("u1", "admin-1");
+
+        TestIo.input("userId", "u1");
+        TestIo.input("targetStatus", "ACTIVE");
+        TestIo.output("status", result.getStatus());
+        assertEquals(UserStatus.ACTIVE.name(), result.getStatus());
+        verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    void activateRejectsLockedUser() {
+        User user = buildExistingUser("u1", UserStatus.LOCKED);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+
+        TestIo.input("userId", "u1");
+        TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
+        assertThrows(IllegalStateTransitionException.class, () -> service.activate("u1", "admin-1"));
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void deactivateTransitionsActiveToInactive() {
+        User user = buildExistingUser("u1", UserStatus.ACTIVE);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserResult result = service.deactivate("u1", "admin-1");
+
+        TestIo.input("userId", "u1");
+        TestIo.input("targetStatus", "INACTIVE");
+        TestIo.output("status", result.getStatus());
+        assertEquals(UserStatus.INACTIVE.name(), result.getStatus());
+    }
+
+    @Test
+    void lockTransitionsActiveToLocked() {
+        User user = buildExistingUser("u1", UserStatus.ACTIVE);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserResult result = service.lock("u1", "admin-1");
+
+        TestIo.input("userId", "u1");
+        TestIo.input("targetStatus", "LOCKED");
+        TestIo.output("status", result.getStatus());
+        assertEquals(UserStatus.LOCKED.name(), result.getStatus());
+    }
+
+    @Test
+    void lockRejectsInactiveUser() {
+        User user = buildExistingUser("u1", UserStatus.INACTIVE);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+
+        TestIo.input("userId", "u1");
+        TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
+        assertThrows(IllegalStateTransitionException.class, () -> service.lock("u1", "admin-1"));
+    }
+
+    @Test
+    void unlockTransitionsLockedToActive() {
+        User user = buildExistingUser("u1", UserStatus.LOCKED);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserResult result = service.unlock("u1", "admin-1");
+
+        TestIo.input("userId", "u1");
+        TestIo.input("targetStatus", "ACTIVE");
+        TestIo.output("status", result.getStatus());
+        assertEquals(UserStatus.ACTIVE.name(), result.getStatus());
+    }
+
+    @Test
+    void unlockRejectsInactiveUser() {
+        User user = buildExistingUser("u1", UserStatus.INACTIVE);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+
+        TestIo.input("userId", "u1");
+        TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
+        assertThrows(IllegalStateTransitionException.class, () -> service.unlock("u1", "admin-1"));
     }
 
 }

@@ -20,4 +20,12 @@ public interface UserAdminService extends ApplicationService {
 
     void delete(String id, String operatorId);
 
+    UserResult activate(String id, String operatorId);
+
+    UserResult deactivate(String id, String operatorId);
+
+    UserResult lock(String id, String operatorId);
+
+    UserResult unlock(String id, String operatorId);
+
 }

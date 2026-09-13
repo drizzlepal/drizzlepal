@@ -19,6 +19,7 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
+import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
 import com.drizzlepal.domains.auth.domain.port.TagInfo;
@@ -59,7 +60,7 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
         OrganizationId id = new OrganizationId(command.getId());
         OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
         Organization organization = new Organization(id, command.getName(), parentId, command.getSort(),
-                command.getStatus(), command.getDescription());
+                OrganizationStatus.ACTIVE, command.getDescription());
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
@@ -78,7 +79,6 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
         OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
         organization.setParentId(parentId);
         organization.setSort(command.getSort());
-        organization.setStatus(command.getStatus());
         organization.setDescription(command.getDescription());
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
@@ -119,6 +119,29 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
         OrganizationId organizationId = new OrganizationId(id);
         organizationRepository.deleteById(organizationId);
         domainLogger.operation("删除组织 organizationId={}", organizationId.getValue());
+    }
+
+    @Override
+    public OrganizationResult activate(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "启用", Organization::activate);
+    }
+
+    @Override
+    public OrganizationResult deactivate(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "停用", Organization::deactivate);
+    }
+
+    private OrganizationResult applyStatusTransition(String id, String operatorId, String action,
+            java.util.function.Consumer<Organization> transition) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
+        OrganizationId organizationId = new OrganizationId(id);
+        Organization organization = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new EntityNotFoundException("组织不存在"));
+        transition.accept(organization);
+        organizationRepository.save(organization);
+        domainLogger.operation("{}组织 organizationId={} status={}", action, organizationId.getValue(),
+                organization.getStatus().name());
+        return toResult(organization);
     }
 
     private void validateChildTags(OrganizationId parentId, List<String> childTagIds) {

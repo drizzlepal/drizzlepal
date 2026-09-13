@@ -10,14 +10,11 @@ public class CreateRoleCommand extends AbstractApplicationCommand {
 
     private final String name;
 
-    private final String status;
-
     private final Set<String> permissionIds;
 
-    public CreateRoleCommand(String id, String name, String status, Set<String> permissionIds) {
+    public CreateRoleCommand(String id, String name, Set<String> permissionIds) {
         this.id = id;
         this.name = name;
-        this.status = status;
         this.permissionIds = permissionIds;
     }
 
@@ -27,10 +24,6 @@ public class CreateRoleCommand extends AbstractApplicationCommand {
 
     public String getName() {
         return name;
-    }
-
-    public String getStatus() {
-        return status;
     }
 
     public Set<String> getPermissionIds() {

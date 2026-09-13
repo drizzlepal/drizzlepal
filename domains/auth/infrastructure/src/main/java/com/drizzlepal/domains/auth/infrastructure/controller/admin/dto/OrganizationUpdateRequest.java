@@ -18,9 +18,6 @@ public class OrganizationUpdateRequest {
     @Schema(description = "排序号")
     private Integer sort;
 
-    @Schema(description = "状态: ACTIVE, INACTIVE")
-    private String status;
-
     @Schema(description = "描述")
     private String description;
 
@@ -49,14 +46,6 @@ public class OrganizationUpdateRequest {
 
     public void setSort(Integer sort) {
         this.sort = sort;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 
     public String getDescription() {

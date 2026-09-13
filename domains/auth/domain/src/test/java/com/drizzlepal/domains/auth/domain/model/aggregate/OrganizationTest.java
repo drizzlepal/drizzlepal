@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.domain.model.aggregate;
 
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
@@ -55,11 +56,9 @@ class OrganizationTest {
         OrganizationId newParentId = new OrganizationId("parent-2");
         org.setParentId(newParentId);
         org.setSort(2);
-        org.setStatus(OrganizationStatus.INACTIVE);
         org.setDescription("NewDesc");
         TestIo.input("newName", "NewName");
         TestIo.input("newSort", 2);
-        TestIo.input("newStatus", OrganizationStatus.INACTIVE);
         TestIo.output("id", org.getId().getValue());
         TestIo.output("name", org.getName());
         TestIo.output("parentId", org.getParentId().getValue());
@@ -70,8 +69,24 @@ class OrganizationTest {
         assertEquals("NewName", org.getName());
         assertEquals(newParentId, org.getParentId());
         assertEquals(2, org.getSort());
-        assertEquals(OrganizationStatus.INACTIVE, org.getStatus());
+        assertEquals(OrganizationStatus.ACTIVE, org.getStatus());
         assertEquals("NewDesc", org.getDescription());
+    }
+
+    @Test
+    void shouldTransitionViaStateMachineMethods() {
+        Organization org = new Organization(new OrganizationId("org-1"), "Name", null, 1, OrganizationStatus.ACTIVE,
+                null);
+        TestIo.input("fromStatus", OrganizationStatus.ACTIVE);
+        org.deactivate();
+        TestIo.output("deactivated", org.getStatus());
+        assertEquals(OrganizationStatus.INACTIVE, org.getStatus());
+        org.activate();
+        TestIo.output("activated", org.getStatus());
+        assertEquals(OrganizationStatus.ACTIVE, org.getStatus());
+        org.deactivate();
+        assertThrows(IllegalStateTransitionException.class, org::deactivate);
+        TestIo.output("illegalDeactivateThrown", true);
     }
 
 }

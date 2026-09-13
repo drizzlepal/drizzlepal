@@ -89,8 +89,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     public ContentResult create(CreateContentCommand command, String ownerId) {
         List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
         Content content = new Content(new ContentId(UUID.randomUUID().toString()), ownerId, command.getType(),
-                command.getTitle(), command.getSummary(), command.getBodyFormat(), command.getBody(),
-                command.getStatus(), command.getVisibility(), command.getCoverObjectKey(), command.getTagIds());
+                command.getTitle(), command.getSummary(), command.getBodyFormat(), command.getBody(), null,
+                command.getVisibility(), command.getCoverObjectKey(), command.getTagIds());
         content = contentRepository.save(content);
         snapshotCurrent(content, "初始创建", ownerId);
         indexContent(content);
@@ -109,7 +109,6 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         content.setSummary(command.getSummary());
         content.setBodyFormat(command.getBodyFormat());
         content.setBody(command.getBody());
-        content.setStatus(command.getStatus());
         content.setVisibility(command.getVisibility());
         content.setCoverObjectKey(command.getCoverObjectKey());
         content.setTagIds(command.getTagIds());
@@ -239,6 +238,26 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     }
 
     @Override
+    public ContentResult publish(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::publish, "发布");
+    }
+
+    @Override
+    public ContentResult unpublish(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::unpublish, "取消发布");
+    }
+
+    @Override
+    public ContentResult archive(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::archive, "归档");
+    }
+
+    @Override
+    public ContentResult unarchive(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::unarchive, "取消归档");
+    }
+
+    @Override
     public ShareResult createShare(String contentId, String ownerId) {
         Content content = requireOwnedContent(contentId, ownerId);
         if (content.getStatus() != ContentStatus.PUBLISHED || content.getVisibility() != Visibility.PUBLIC) {
@@ -289,6 +308,17 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             throw new ContentNotBelongToUserException(id);
         }
         return content;
+    }
+
+    private ContentResult applyTransition(String id, String ownerId, java.util.function.Consumer<Content> transition,
+            String action) {
+        Content content = requireOwnedContent(id, ownerId);
+        transition.accept(content);
+        content = contentRepository.save(content);
+        indexContent(content);
+        domainLogger.operation("{}内容 contentId={} ownerId={} status={}", action, content.getId().getValue(), ownerId,
+                content.getStatus().name());
+        return detailResult(content);
     }
 
     private ContentAttachment requireAttachment(String contentId, String attachmentId) {

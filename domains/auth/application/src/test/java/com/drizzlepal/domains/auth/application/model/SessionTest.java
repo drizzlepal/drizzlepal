@@ -86,4 +86,47 @@ class SessionTest {
         assertThrows(InvalidSessionException.class, () -> session.ensureSessionValid(LocalDateTime.now()));
     }
 
+    @Test
+    void revokeTransitionsActiveToRevoked() {
+        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.ACTIVE,
+                LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
+        TestIo.input("fromStatus", SessionStatus.ACTIVE);
+        session.revoke();
+        TestIo.output("status", session.getStatus());
+        TestIo.output("revokedAt", session.getRevokedAt());
+        assertEquals(SessionStatus.REVOKED, session.getStatus());
+        assertNotNull(session.getRevokedAt());
+    }
+
+    @Test
+    void revokeIsIdempotentOnTerminalStates() {
+        Session revoked = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.REVOKED,
+                LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1),
+                LocalDateTime.now());
+        TestIo.input("fromStatus", SessionStatus.REVOKED);
+        revoked.revoke();
+        TestIo.output("status", revoked.getStatus());
+        assertEquals(SessionStatus.REVOKED, revoked.getStatus());
+
+        Session expired = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.EXPIRED,
+                LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
+        expired.revoke();
+        TestIo.output("expiredStatus", expired.getStatus());
+        assertEquals(SessionStatus.EXPIRED, expired.getStatus());
+    }
+
+    @Test
+    void expireTransitionsActiveToExpired() {
+        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.ACTIVE,
+                LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
+        TestIo.input("fromStatus", SessionStatus.ACTIVE);
+        session.expire();
+        TestIo.output("status", session.getStatus());
+        assertEquals(SessionStatus.EXPIRED, session.getStatus());
+
+        session.expire();
+        TestIo.output("expireIdempotent", session.getStatus());
+        assertEquals(SessionStatus.EXPIRED, session.getStatus());
+    }
+
 }

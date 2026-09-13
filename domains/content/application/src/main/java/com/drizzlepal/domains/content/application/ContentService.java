@@ -44,6 +44,14 @@ public interface ContentService extends ApplicationService {
 
     ContentResult revert(String contentId, int revNo, String ownerId);
 
+    ContentResult publish(String id, String ownerId);
+
+    ContentResult unpublish(String id, String ownerId);
+
+    ContentResult archive(String id, String ownerId);
+
+    ContentResult unarchive(String id, String ownerId);
+
     ShareResult createShare(String contentId, String ownerId);
 
     ContentResult getSharedContent(String token);

@@ -4,7 +4,6 @@ import com.drizzlepal.domains.common.infrastructure.controller.dto.Infrastructur
 
 import java.util.List;
 
-import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
 
@@ -24,8 +23,6 @@ public class ContentUpdateRequest implements InfrastructureRequest {
     private String bodyFormat;
 
     private String body;
-
-    private ContentStatus status;
 
     private Visibility visibility;
 
@@ -73,14 +70,6 @@ public class ContentUpdateRequest implements InfrastructureRequest {
 
     public void setBody(String body) {
         this.body = body;
-    }
-
-    public ContentStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ContentStatus status) {
-        this.status = status;
     }
 
     public Visibility getVisibility() {

@@ -16,9 +16,6 @@ public class RoleCreateRequest {
     @Schema(description = "角色名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
-    @Schema(description = "状态: ACTIVE, INACTIVE, DELETED")
-    private String status;
-
     @Schema(description = "权限编码集合")
     private Set<String> permissionIds;
 
@@ -36,14 +33,6 @@ public class RoleCreateRequest {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 
     public Set<String> getPermissionIds() {

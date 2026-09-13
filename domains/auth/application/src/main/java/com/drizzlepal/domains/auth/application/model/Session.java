@@ -91,6 +91,27 @@ public class Session extends AbstractDomainValueObject {
         return revokedAt;
     }
 
+    /**
+     * 撤销会话：启用 → 已撤销。启用时才发生迁移，已撤销/已过期视为终止态幂等，避免重复登出报错。
+     */
+    public void revoke() {
+        if (this.status != SessionStatus.ACTIVE) {
+            return;
+        }
+        this.status = SessionStatus.REVOKED;
+        this.revokedAt = LocalDateTime.now();
+    }
+
+    /**
+     * 将会话置为过期：启用 → 已过期。启用时才发生迁移，已撤销/已过期视为终止态幂等。
+     */
+    public void expire() {
+        if (this.status != SessionStatus.ACTIVE) {
+            return;
+        }
+        this.status = SessionStatus.EXPIRED;
+    }
+
     public void ensureSessionValid(LocalDateTime now) {
         if (this.getStatus() != SessionStatus.ACTIVE) {
             throw new InvalidSessionException("会话已失效");

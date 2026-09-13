@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 public class Organization extends AbstractAuditableAggregate {
@@ -70,8 +71,20 @@ public class Organization extends AbstractAuditableAggregate {
         return status;
     }
 
-    public void setStatus(OrganizationStatus status) {
-        this.status = status;
+    /**
+     * 启用组织：停用 → 启用；已启用时幂等。
+     */
+    public void activate() {
+        requireStatusIn(OrganizationStatus.INACTIVE, "启用");
+        this.status = OrganizationStatus.ACTIVE;
+    }
+
+    /**
+     * 停用组织：启用 → 停用；已停用时幂等。
+     */
+    public void deactivate() {
+        requireStatusIn(OrganizationStatus.ACTIVE, "停用");
+        this.status = OrganizationStatus.INACTIVE;
     }
 
     public String getDescription() {
@@ -88,6 +101,13 @@ public class Organization extends AbstractAuditableAggregate {
 
     public void setTagIds(List<String> tagIds) {
         this.tagIds = tagIds;
+    }
+
+    private void requireStatusIn(OrganizationStatus allowedFrom, String action) {
+        if (this.status != allowedFrom) {
+            throw new IllegalStateTransitionException(
+                    String.format("非法状态迁移：组织 %s 当前状态 %s 不允许执行 %s 操作", id.getValue(), this.status, action));
+        }
     }
 
 }

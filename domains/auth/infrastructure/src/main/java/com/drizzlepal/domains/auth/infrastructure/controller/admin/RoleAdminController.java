@@ -51,8 +51,8 @@ public class RoleAdminController extends AbstractInfrastructureController {
     @PostMapping
     public ResponseEntity<RoleResponse> create(@Valid @RequestBody RoleCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/roles create name={}", request.getName());
-        RoleResult result = roleAdminService.create(new CreateRoleCommand(request.getId(), request.getName(),
-                request.getStatus(), request.getPermissionIds()), currentUserId());
+        RoleResult result = roleAdminService.create(
+                new CreateRoleCommand(request.getId(), request.getName(), request.getPermissionIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -60,9 +60,8 @@ public class RoleAdminController extends AbstractInfrastructureController {
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(@PathVariable String id, @Valid @RequestBody RoleUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/roles/{id} update id={}", id);
-        RoleResult result = roleAdminService.update(
-                new UpdateRoleCommand(id, request.getName(), request.getStatus(), request.getPermissionIds()),
-                currentUserId());
+        RoleResult result = roleAdminService
+                .update(new UpdateRoleCommand(id, request.getName(), request.getPermissionIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -99,6 +98,20 @@ public class RoleAdminController extends AbstractInfrastructureController {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/roles/{id} delete id={}", id);
         roleAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "启用角色")
+    @PostMapping("/{id}/activate")
+    public ResponseEntity<RoleResponse> activate(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/roles/{id}/activate id={}", id);
+        return ResponseEntity.ok(toResponse(roleAdminService.activate(id, currentUserId())));
+    }
+
+    @Operation(summary = "停用角色")
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<RoleResponse> deactivate(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/roles/{id}/deactivate id={}", id);
+        return ResponseEntity.ok(toResponse(roleAdminService.deactivate(id, currentUserId())));
     }
 
     private String currentUserId() {

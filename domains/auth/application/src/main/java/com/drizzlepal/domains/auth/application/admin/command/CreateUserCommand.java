@@ -16,18 +16,15 @@ public class CreateUserCommand extends AbstractApplicationCommand {
 
     private final String mobile;
 
-    private final String status;
-
     private final Set<String> roleIds;
 
-    public CreateUserCommand(String id, String username, String password, String email, String mobile, String status,
+    public CreateUserCommand(String id, String username, String password, String email, String mobile,
             Set<String> roleIds) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.email = email;
         this.mobile = mobile;
-        this.status = status;
         this.roleIds = roleIds;
     }
 
@@ -49,10 +46,6 @@ public class CreateUserCommand extends AbstractApplicationCommand {
 
     public String getMobile() {
         return mobile;
-    }
-
-    public String getStatus() {
-        return status;
     }
 
     public Set<String> getRoleIds() {

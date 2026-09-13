@@ -104,6 +104,34 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "发布内容")
+    @PostMapping("/{id}/publish")
+    public ResponseEntity<ContentResponse> publish(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/publish id={}", id);
+        return ResponseEntity.ok(toContentResponse(contentService.publish(id, currentUserId())));
+    }
+
+    @Operation(summary = "取消发布内容")
+    @PostMapping("/{id}/unpublish")
+    public ResponseEntity<ContentResponse> unpublish(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/unpublish id={}", id);
+        return ResponseEntity.ok(toContentResponse(contentService.unpublish(id, currentUserId())));
+    }
+
+    @Operation(summary = "归档内容")
+    @PostMapping("/{id}/archive")
+    public ResponseEntity<ContentResponse> archive(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/archive id={}", id);
+        return ResponseEntity.ok(toContentResponse(contentService.archive(id, currentUserId())));
+    }
+
+    @Operation(summary = "取消归档内容")
+    @PostMapping("/{id}/unarchive")
+    public ResponseEntity<ContentResponse> unarchive(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/unarchive id={}", id);
+        return ResponseEntity.ok(toContentResponse(contentService.unarchive(id, currentUserId())));
+    }
+
     @Operation(summary = "查询内容附件列表")
     @GetMapping("/{id}/attachments")
     public ResponseEntity<List<AttachmentResponse>> listAttachments(@PathVariable String id) {
@@ -189,14 +217,14 @@ public class ContentController extends AbstractInfrastructureController {
 
     private CreateContentCommand toCreateCommand(ContentCreateRequest request) {
         return new CreateContentCommand(request.getType(), request.getTitle(), request.getSummary(),
-                request.getBodyFormat(), request.getBody(), request.getStatus(), request.getVisibility(),
-                request.getCoverObjectKey(), request.getTagIds());
+                request.getBodyFormat(), request.getBody(), request.getVisibility(), request.getCoverObjectKey(),
+                request.getTagIds());
     }
 
     private UpdateContentCommand toUpdateCommand(String id, ContentUpdateRequest request) {
         return new UpdateContentCommand(id, request.getType(), request.getTitle(), request.getSummary(),
-                request.getBodyFormat(), request.getBody(), request.getStatus(), request.getVisibility(),
-                request.getCoverObjectKey(), request.getTagIds(), request.getChangeNote());
+                request.getBodyFormat(), request.getBody(), request.getVisibility(), request.getCoverObjectKey(),
+                request.getTagIds(), request.getChangeNote());
     }
 
     private ContentResponse toContentResponse(ContentResult result) {

@@ -15,6 +15,7 @@ import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 
@@ -50,7 +51,7 @@ class RoleAdminServiceImplTest {
         TestIo.input("name", "管理员");
         TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
         assertThrows(RoleNameDuplicateException.class,
-                () -> service.create(new CreateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1"));
+                () -> service.create(new CreateRoleCommand("r1", "管理员", new LinkedHashSet<>()), "admin-1"));
         verify(roleRepository, never()).save(any(Role.class));
     }
 
@@ -64,7 +65,7 @@ class RoleAdminServiceImplTest {
         TestIo.input("name", "管理员");
         TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
         assertThrows(RoleNameDuplicateException.class,
-                () -> service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1"));
+                () -> service.update(new UpdateRoleCommand("r1", "管理员", new LinkedHashSet<>()), "admin-1"));
     }
 
     @Test
@@ -74,7 +75,7 @@ class RoleAdminServiceImplTest {
         when(roleRepository.existsByNameAndIdNot("管理员", new RoleId("r1"))).thenReturn(false);
         when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1");
+        var result = service.update(new UpdateRoleCommand("r1", "管理员", new LinkedHashSet<>()), "admin-1");
 
         TestIo.input("roleId", "r1");
         TestIo.input("name", "管理员");
@@ -90,8 +91,48 @@ class RoleAdminServiceImplTest {
         TestIo.input("roleId", "r1");
         TestIo.output("denied", true);
         assertThrows(RuntimeException.class,
-                () -> service.update(new UpdateRoleCommand("r1", "管理员", "ACTIVE", new LinkedHashSet<>()), "admin-1"));
+                () -> service.update(new UpdateRoleCommand("r1", "管理员", new LinkedHashSet<>()), "admin-1"));
         verify(roleRepository, never()).findById(any(RoleId.class));
+    }
+
+    @Test
+    void activateTransitionsInactiveToActive() {
+        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.INACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.activate("r1", "admin-1");
+
+        TestIo.input("roleId", "r1");
+        TestIo.input("targetStatus", "ACTIVE");
+        TestIo.output("status", result.getStatus());
+        assertEquals(RoleStatus.ACTIVE.name(), result.getStatus());
+        verify(roleRepository).save(any(Role.class));
+    }
+
+    @Test
+    void deactivateTransitionsActiveToInactive() {
+        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.deactivate("r1", "admin-1");
+
+        TestIo.input("roleId", "r1");
+        TestIo.input("targetStatus", "INACTIVE");
+        TestIo.output("status", result.getStatus());
+        assertEquals(RoleStatus.INACTIVE.name(), result.getStatus());
+    }
+
+    @Test
+    void activateRejectsActiveRole() {
+        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+
+        TestIo.input("roleId", "r1");
+        TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
+        assertThrows(IllegalStateTransitionException.class, () -> service.activate("r1", "admin-1"));
+        verify(roleRepository, never()).save(any(Role.class));
     }
 
 }

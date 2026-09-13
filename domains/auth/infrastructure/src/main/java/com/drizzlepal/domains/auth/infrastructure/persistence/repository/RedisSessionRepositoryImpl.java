@@ -81,22 +81,18 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
 
     @Override
     public void revokeById(SessionId sessionId) {
-        readSession(sessionId).ifPresent(sessionDO -> {
-            sessionDO.setStatus(SessionStatus.REVOKED.name());
-            sessionDO.setRevokedAt(LocalDateTime.now());
-            sessionDO.setUpdatedAt(LocalDateTime.now());
-            writeSession(sessionDO);
+        findById(sessionId).ifPresent(session -> {
+            session.revoke();
+            save(session);
         });
     }
 
     @Override
     public void revokeByUserId(UserId userId) {
-        List<String> sessionIds = new ArrayList<>();
-        Optional.ofNullable(stringRedisTemplate.opsForSet().members(userSessionsKey(userId)))
-                .ifPresent(sessionIds::addAll);
-        for (String sessionId : sessionIds) {
-            revokeById(new SessionId(sessionId));
-        }
+        findActiveByUserId(userId).forEach(session -> {
+            session.revoke();
+            save(session);
+        });
     }
 
     private Optional<SessionDO> readSession(SessionId sessionId) {

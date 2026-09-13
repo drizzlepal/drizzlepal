@@ -24,4 +24,8 @@ public interface RoleAdminService extends ApplicationService {
 
     void delete(String id, String operatorId);
 
+    RoleResult activate(String id, String operatorId);
+
+    RoleResult deactivate(String id, String operatorId);
+
 }

@@ -3,6 +3,7 @@ package com.drizzlepal.domains.content.domain.model.aggregate;
 import java.util.List;
 import java.util.Objects;
 
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
@@ -106,8 +107,36 @@ public class Content extends AbstractAuditableAggregate {
         return status;
     }
 
-    public void setStatus(ContentStatus status) {
-        this.status = status == null ? ContentStatus.DRAFT : status;
+    /**
+     * 发布内容：草稿 → 已发布；非草稿状态抛出 {@link IllegalStateTransitionException}。
+     */
+    public void publish() {
+        requireStatusIn(ContentStatus.DRAFT, "发布");
+        this.status = ContentStatus.PUBLISHED;
+    }
+
+    /**
+     * 取消发布：已发布 → 草稿；非已发布状态抛出 {@link IllegalStateTransitionException}。
+     */
+    public void unpublish() {
+        requireStatusIn(ContentStatus.PUBLISHED, "取消发布");
+        this.status = ContentStatus.DRAFT;
+    }
+
+    /**
+     * 归档内容：草稿或已发布 → 已归档；其余状态抛出 {@link IllegalStateTransitionException}。
+     */
+    public void archive() {
+        requireStatusIn(ContentStatus.DRAFT, ContentStatus.PUBLISHED, "归档");
+        this.status = ContentStatus.ARCHIVED;
+    }
+
+    /**
+     * 取消归档：已归档 → 草稿；非已归档状态抛出 {@link IllegalStateTransitionException}。
+     */
+    public void unarchive() {
+        requireStatusIn(ContentStatus.ARCHIVED, "取消归档");
+        this.status = ContentStatus.DRAFT;
     }
 
     public Visibility getVisibility() {
@@ -139,6 +168,24 @@ public class Content extends AbstractAuditableAggregate {
             return List.of();
         }
         return tagIds.stream().filter(Objects::nonNull).distinct().toList();
+    }
+
+    private void requireStatusIn(ContentStatus expected1, String action) {
+        requireStatusIn(new ContentStatus[]{ expected1 }, action);
+    }
+
+    private void requireStatusIn(ContentStatus expected1, ContentStatus expected2, String action) {
+        requireStatusIn(new ContentStatus[]{ expected1, expected2 }, action);
+    }
+
+    private void requireStatusIn(ContentStatus[] allowedFrom, String action) {
+        for (ContentStatus s : allowedFrom) {
+            if (this.status == s) {
+                return;
+            }
+        }
+        throw new IllegalStateTransitionException(
+                String.format("非法状态迁移：%s 当前状态 %s 不允许执行 %s 操作", getId().getValue(), this.status, action));
     }
 
     private String requireText(String value, String message) {

@@ -10,6 +10,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 public class User extends AbstractAuditableAggregate {
@@ -105,6 +106,38 @@ public class User extends AbstractAuditableAggregate {
         return status;
     }
 
+    /**
+     * 启用用户：停用 → 启用；已启用时幂等。
+     */
+    public void activate() {
+        requireStatusIn(UserStatus.INACTIVE, "启用");
+        this.status = UserStatus.ACTIVE;
+    }
+
+    /**
+     * 停用用户：启用或锁定 → 停用；已停用时幂等。已删除（软删除）状态为终态，不允许转入。
+     */
+    public void deactivate() {
+        requireStatusIn(UserStatus.ACTIVE, UserStatus.LOCKED, "停用");
+        this.status = UserStatus.INACTIVE;
+    }
+
+    /**
+     * 锁定用户：启用 → 锁定；已锁定时幂等。
+     */
+    public void lock() {
+        requireStatusIn(UserStatus.ACTIVE, "锁定");
+        this.status = UserStatus.LOCKED;
+    }
+
+    /**
+     * 解锁用户：锁定 → 启用；已启用时幂等。
+     */
+    public void unlock() {
+        requireStatusIn(UserStatus.LOCKED, "解锁");
+        this.status = UserStatus.ACTIVE;
+    }
+
     public int getFailedLoginCount() {
         return failedLoginCount;
     }
@@ -144,6 +177,24 @@ public class User extends AbstractAuditableAggregate {
     public void recordLoginSuccess() {
         failedLoginCount = 0;
         lockoutUntil = null;
+    }
+
+    private void requireStatusIn(UserStatus allowedFrom, String action) {
+        requireStatusIn(new UserStatus[]{ allowedFrom }, action);
+    }
+
+    private void requireStatusIn(UserStatus allowedFrom1, UserStatus allowedFrom2, String action) {
+        requireStatusIn(new UserStatus[]{ allowedFrom1, allowedFrom2 }, action);
+    }
+
+    private void requireStatusIn(UserStatus[] allowedFrom, String action) {
+        for (UserStatus s : allowedFrom) {
+            if (this.status == s) {
+                return;
+            }
+        }
+        throw new IllegalStateTransitionException(
+                String.format("非法状态迁移：用户 %s 当前状态 %s 不允许执行 %s 操作", id.getValue(), this.status, action));
     }
 
     /**

@@ -51,10 +51,8 @@ public class UserAdminController extends AbstractInfrastructureController {
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users create username={}", request.getUsername());
-        UserResult result = userAdminService.create(
-                new CreateUserCommand(request.getId(), request.getUsername(), request.getPassword(), request.getEmail(),
-                        request.getMobile(), request.getStatus(), request.getRoleIds()),
-                currentUserId());
+        UserResult result = userAdminService.create(new CreateUserCommand(request.getId(), request.getUsername(),
+                request.getPassword(), request.getEmail(), request.getMobile(), request.getRoleIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -63,8 +61,8 @@ public class UserAdminController extends AbstractInfrastructureController {
     public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/users/{id} update id={}", id);
         String operatorId = currentUserId();
-        UserResult result = userAdminService.update(new UpdateUserCommand(id, request.getEmail(), request.getMobile(),
-                request.getStatus(), request.getRoleIds()), operatorId);
+        UserResult result = userAdminService.update(
+                new UpdateUserCommand(id, request.getEmail(), request.getMobile(), request.getRoleIds()), operatorId);
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -93,6 +91,34 @@ public class UserAdminController extends AbstractInfrastructureController {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/users/{id} delete id={}", id);
         userAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "启用用户")
+    @PostMapping("/{id}/activate")
+    public ResponseEntity<UserResponse> activate(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/activate id={}", id);
+        return ResponseEntity.ok(toResponse(userAdminService.activate(id, currentUserId())));
+    }
+
+    @Operation(summary = "停用用户")
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<UserResponse> deactivate(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/deactivate id={}", id);
+        return ResponseEntity.ok(toResponse(userAdminService.deactivate(id, currentUserId())));
+    }
+
+    @Operation(summary = "锁定用户")
+    @PostMapping("/{id}/lock")
+    public ResponseEntity<UserResponse> lock(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/lock id={}", id);
+        return ResponseEntity.ok(toResponse(userAdminService.lock(id, currentUserId())));
+    }
+
+    @Operation(summary = "解锁用户")
+    @PostMapping("/{id}/unlock")
+    public ResponseEntity<UserResponse> unlock(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/unlock id={}", id);
+        return ResponseEntity.ok(toResponse(userAdminService.unlock(id, currentUserId())));
     }
 
     private String currentUserId() {

@@ -26,9 +26,6 @@ public class UserCreateRequest {
     @Schema(description = "手机号")
     private String mobile;
 
-    @Schema(description = "状态: ACTIVE, INACTIVE, LOCKED, DELETED")
-    private String status;
-
     @Schema(description = "角色编码集合")
     private Set<String> roleIds;
 
@@ -70,14 +67,6 @@ public class UserCreateRequest {
 
     public void setMobile(String mobile) {
         this.mobile = mobile;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 
     public Set<String> getRoleIds() {

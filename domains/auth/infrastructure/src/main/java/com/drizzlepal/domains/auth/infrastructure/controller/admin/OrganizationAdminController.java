@@ -23,7 +23,6 @@ import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationResponse;
@@ -55,9 +54,9 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
     @PostMapping
     public ResponseEntity<OrganizationResponse> create(@Valid @RequestBody OrganizationCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/organizations create name={}", request.getName());
-        OrganizationResult result = organizationAdminService.create(new CreateOrganizationCommand(request.getId(),
-                request.getName(), request.getParentId(), request.getSort(), toStatus(request.getStatus()),
-                request.getDescription(), request.getTagIds()), currentUserId());
+        OrganizationResult result = organizationAdminService
+                .create(new CreateOrganizationCommand(request.getId(), request.getName(), request.getParentId(),
+                        request.getSort(), request.getDescription(), request.getTagIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -66,9 +65,9 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
     public ResponseEntity<OrganizationResponse> update(@PathVariable String id,
             @Valid @RequestBody OrganizationUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/organizations/{id} update id={}", id);
-        OrganizationResult result = organizationAdminService
-                .update(new UpdateOrganizationCommand(id, request.getName(), request.getParentId(), request.getSort(),
-                        toStatus(request.getStatus()), request.getDescription(), request.getTagIds()), currentUserId());
+        OrganizationResult result = organizationAdminService.update(new UpdateOrganizationCommand(id, request.getName(),
+                request.getParentId(), request.getSort(), request.getDescription(), request.getTagIds()),
+                currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -109,15 +108,22 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
         return ResponseEntity.noContent().build();
     }
 
-    private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
+    @Operation(summary = "启用组织")
+    @PostMapping("/{id}/activate")
+    public ResponseEntity<OrganizationResponse> activate(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/organizations/{id}/activate id={}", id);
+        return ResponseEntity.ok(toResponse(organizationAdminService.activate(id, currentUserId())));
     }
 
-    private static OrganizationStatus toStatus(String status) {
-        if (status == null) {
-            return OrganizationStatus.ACTIVE;
-        }
-        return OrganizationStatus.valueOf(status);
+    @Operation(summary = "停用组织")
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<OrganizationResponse> deactivate(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/organizations/{id}/deactivate id={}", id);
+        return ResponseEntity.ok(toResponse(organizationAdminService.deactivate(id, currentUserId())));
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private static OrganizationResponse toResponse(OrganizationResult result) {

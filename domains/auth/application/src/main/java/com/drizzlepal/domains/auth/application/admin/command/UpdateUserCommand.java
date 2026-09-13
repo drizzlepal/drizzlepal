@@ -12,15 +12,12 @@ public class UpdateUserCommand extends AbstractApplicationCommand {
 
     private final String mobile;
 
-    private final String status;
-
     private final Set<String> roleIds;
 
-    public UpdateUserCommand(String id, String email, String mobile, String status, Set<String> roleIds) {
+    public UpdateUserCommand(String id, String email, String mobile, Set<String> roleIds) {
         this.id = id;
         this.email = email;
         this.mobile = mobile;
-        this.status = status;
         this.roleIds = roleIds;
     }
 
@@ -34,10 +31,6 @@ public class UpdateUserCommand extends AbstractApplicationCommand {
 
     public String getMobile() {
         return mobile;
-    }
-
-    public String getStatus() {
-        return status;
     }
 
     public Set<String> getRoleIds() {

@@ -15,6 +15,7 @@ import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateExc
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
@@ -52,9 +53,7 @@ class OrganizationAdminServiceImplTest {
         TestIo.input("name", "技术部");
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
         assertThrows(OrganizationNameDuplicateException.class,
-                () -> service.create(
-                        new CreateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null, List.of()),
-                        "admin-1"));
+                () -> service.create(new CreateOrganizationCommand("o1", "技术部", null, 1, null, List.of()), "admin-1"));
         verify(organizationRepository, never()).save(any(Organization.class));
     }
 
@@ -69,9 +68,7 @@ class OrganizationAdminServiceImplTest {
         TestIo.input("name", "技术部");
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
         assertThrows(OrganizationNameDuplicateException.class,
-                () -> service.update(
-                        new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null, List.of()),
-                        "admin-1"));
+                () -> service.update(new UpdateOrganizationCommand("o1", "技术部", null, 1, null, List.of()), "admin-1"));
     }
 
     @Test
@@ -82,14 +79,55 @@ class OrganizationAdminServiceImplTest {
         when(organizationRepository.existsByNameAndIdNot("技术部", new OrganizationId("o1"))).thenReturn(false);
         when(organizationRepository.save(any(Organization.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(
-                new UpdateOrganizationCommand("o1", "技术部", null, 1, OrganizationStatus.ACTIVE, null, List.of()),
-                "admin-1");
+        var result = service.update(new UpdateOrganizationCommand("o1", "技术部", null, 1, null, List.of()), "admin-1");
 
         TestIo.input("organizationId", "o1");
         TestIo.input("name", "技术部");
         TestIo.output("name", result.getName());
         assertEquals("技术部", result.getName());
+    }
+
+    @Test
+    void activateTransitionsInactiveToActive() {
+        Organization existing = new Organization(new OrganizationId("o1"), "技术部", null, 1, OrganizationStatus.INACTIVE,
+                null);
+        when(organizationRepository.findById(new OrganizationId("o1"))).thenReturn(Optional.of(existing));
+        when(organizationRepository.save(any(Organization.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.activate("o1", "admin-1");
+
+        TestIo.input("organizationId", "o1");
+        TestIo.input("targetStatus", "ACTIVE");
+        TestIo.output("status", result.getStatus());
+        assertEquals(OrganizationStatus.ACTIVE, result.getStatus());
+        verify(organizationRepository).save(any(Organization.class));
+    }
+
+    @Test
+    void deactivateTransitionsActiveToInactive() {
+        Organization existing = new Organization(new OrganizationId("o1"), "技术部", null, 1, OrganizationStatus.ACTIVE,
+                null);
+        when(organizationRepository.findById(new OrganizationId("o1"))).thenReturn(Optional.of(existing));
+        when(organizationRepository.save(any(Organization.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.deactivate("o1", "admin-1");
+
+        TestIo.input("organizationId", "o1");
+        TestIo.input("targetStatus", "INACTIVE");
+        TestIo.output("status", result.getStatus());
+        assertEquals(OrganizationStatus.INACTIVE, result.getStatus());
+    }
+
+    @Test
+    void deactivateRejectsInactiveOrganization() {
+        Organization existing = new Organization(new OrganizationId("o2"), "产品部", null, 1, OrganizationStatus.INACTIVE,
+                null);
+        when(organizationRepository.findById(new OrganizationId("o2"))).thenReturn(Optional.of(existing));
+
+        TestIo.input("organizationId", "o2");
+        TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
+        assertThrows(IllegalStateTransitionException.class, () -> service.deactivate("o2", "admin-1"));
+        verify(organizationRepository, never()).save(any(Organization.class));
     }
 
     @Test

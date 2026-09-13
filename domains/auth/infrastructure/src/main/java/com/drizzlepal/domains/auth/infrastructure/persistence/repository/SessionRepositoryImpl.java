@@ -9,7 +9,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.drizzlepal.domains.auth.application.model.Session;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
@@ -81,17 +80,18 @@ public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapp
 
     @Override
     public void revokeById(SessionId sessionId) {
-        sessionMapper.update(null, new LambdaUpdateWrapper<SessionDO>().eq(SessionDO::getId, sessionId.getValue())
-                .set(SessionDO::getStatus, SessionStatus.REVOKED.name())
-                .set(SessionDO::getRevokedAt, LocalDateTime.now()).set(SessionDO::getUpdatedAt, LocalDateTime.now()));
+        findById(sessionId).ifPresent(session -> {
+            session.revoke();
+            save(session);
+        });
     }
 
     @Override
     public void revokeByUserId(UserId userId) {
-        sessionMapper.update(null, new LambdaUpdateWrapper<SessionDO>().eq(SessionDO::getUserId, userId.getValue())
-                .eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
-                .set(SessionDO::getStatus, SessionStatus.REVOKED.name())
-                .set(SessionDO::getRevokedAt, LocalDateTime.now()).set(SessionDO::getUpdatedAt, LocalDateTime.now()));
+        findActiveByUserId(userId).forEach(session -> {
+            session.revoke();
+            save(session);
+        });
     }
 
 }

@@ -46,10 +46,10 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
         ensureNameUnique(null, command.getName());
         RoleId id = new RoleId(command.getId());
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
-        Role role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
+        Role role = new Role(id, command.getName(), RoleStatus.ACTIVE, permissionIds);
         roleRepository.save(role);
         domainLogger.operation("创建角色 roleId={} name={} status={}", id.getValue(), command.getName(),
-                command.getStatus());
+                role.getStatus().name());
         return toResult(role);
     }
 
@@ -60,10 +60,10 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
         Role role = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
         ensureNameUnique(id, command.getName());
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
-        role = new Role(id, command.getName(), RoleStatus.valueOf(command.getStatus()), permissionIds);
+        role = new Role(id, command.getName(), role.getStatus(), permissionIds);
         roleRepository.save(role);
         domainLogger.operation("更新角色 roleId={} name={} status={}", id.getValue(), command.getName(),
-                command.getStatus());
+                role.getStatus().name());
         return toResult(role);
     }
 
@@ -95,6 +95,27 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
         RoleId roleId = new RoleId(id);
         roleRepository.deleteById(roleId);
         domainLogger.operation("删除角色 roleId={}", roleId.getValue());
+    }
+
+    @Override
+    public RoleResult activate(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "启用", Role::activate);
+    }
+
+    @Override
+    public RoleResult deactivate(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "停用", Role::deactivate);
+    }
+
+    private RoleResult applyStatusTransition(String id, String operatorId, String action,
+            java.util.function.Consumer<Role> transition) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
+        RoleId roleId = new RoleId(id);
+        Role role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
+        transition.accept(role);
+        roleRepository.save(role);
+        domainLogger.operation("{}角色 roleId={} status={}", action, roleId.getValue(), role.getStatus().name());
+        return toResult(role);
     }
 
     private void ensureNameUnique(RoleId id, String name) {

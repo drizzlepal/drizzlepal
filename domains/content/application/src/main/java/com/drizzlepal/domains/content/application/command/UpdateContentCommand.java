@@ -2,7 +2,6 @@ package com.drizzlepal.domains.content.application.command;
 
 import java.util.List;
 
-import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
 import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
@@ -10,27 +9,33 @@ import com.drizzlepal.domains.common.application.command.AbstractApplicationComm
 public class UpdateContentCommand extends AbstractApplicationCommand {
 
     private final String id;
+
     private final ContentType type;
+
     private final String title;
+
     private final String summary;
+
     private final String bodyFormat;
+
     private final String body;
-    private final ContentStatus status;
+
     private final Visibility visibility;
+
     private final String coverObjectKey;
+
     private final List<String> tagIds;
+
     private final String changeNote;
 
     public UpdateContentCommand(String id, ContentType type, String title, String summary, String bodyFormat,
-            String body, ContentStatus status, Visibility visibility, String coverObjectKey, List<String> tagIds,
-            String changeNote) {
+            String body, Visibility visibility, String coverObjectKey, List<String> tagIds, String changeNote) {
         this.id = id;
         this.type = type;
         this.title = title;
         this.summary = summary;
         this.bodyFormat = bodyFormat;
         this.body = body;
-        this.status = status;
         this.visibility = visibility;
         this.coverObjectKey = coverObjectKey;
         this.tagIds = tagIds;
@@ -59,10 +64,6 @@ public class UpdateContentCommand extends AbstractApplicationCommand {
 
     public String getBody() {
         return body;
-    }
-
-    public ContentStatus getStatus() {
-        return status;
     }
 
     public Visibility getVisibility() {

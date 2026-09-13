@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.workflow.domain.model.aggregate;
 
+import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+import com.drizzlepal.domains.workflow.domain.exception.WorkflowGraphException;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowDefinitionId;
@@ -74,17 +76,41 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
         this.graph = graph;
     }
 
-    /** 发布：图必须可用（非空且通过 DAG 校验），状态置为已发布。 */
+    /**
+     * 发布：图必须可用（非空且通过 DAG 校验），状态置为已发布。 仅 DRAFT/DISABLED 可迁移到 ENABLED；已发布视为幂等。
+     */
     public void publish() {
+        if (status == WorkflowDefinitionStatus.ENABLED) {
+            return;
+        }
+        requireTransitionTo(WorkflowDefinitionStatus.ENABLED);
         if (graph == null) {
-            throw new com.drizzlepal.domains.workflow.domain.exception.WorkflowGraphException("图不能为空");
+            throw new WorkflowGraphException("图不能为空");
         }
         this.status = WorkflowDefinitionStatus.ENABLED;
     }
 
-    /** 停用。 */
+    /**
+     * 停用：仅 ENABLED 可迁移到 DISABLED；已停用视为幂等。
+     */
     public void disable() {
+        if (status == WorkflowDefinitionStatus.DISABLED) {
+            return;
+        }
+        requireTransitionTo(WorkflowDefinitionStatus.DISABLED);
         this.status = WorkflowDefinitionStatus.DISABLED;
+    }
+
+    private void requireTransitionTo(WorkflowDefinitionStatus target) {
+        boolean allowed = switch (target) {
+            case ENABLED -> status == WorkflowDefinitionStatus.DRAFT || status == WorkflowDefinitionStatus.DISABLED;
+            case DISABLED -> status == WorkflowDefinitionStatus.ENABLED;
+            case DRAFT -> false;
+        };
+        if (!allowed) {
+            throw new IllegalStateTransitionException(
+                    String.format("非法状态迁移：流程定义 %s 当前状态 %s 不允许迁移到 %s", id.getValue(), status, target));
+        }
     }
 
     private String requireText(String value, String message) {

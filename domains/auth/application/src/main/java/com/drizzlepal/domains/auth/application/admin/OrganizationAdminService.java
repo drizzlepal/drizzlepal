@@ -25,4 +25,8 @@ public interface OrganizationAdminService extends ApplicationService {
 
     void delete(String id, String operatorId);
 
+    OrganizationResult activate(String id, String operatorId);
+
+    OrganizationResult deactivate(String id, String operatorId);
+
 }

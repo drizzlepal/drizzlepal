@@ -148,4 +148,43 @@ class UserAdminControllerTest {
         verify(userAdminService).delete("user-1", "admin-2");
     }
 
+    @Test
+    void activate_shouldReturn200() throws Exception {
+        UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+                Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
+        when(userAdminService.activate("user-1", "admin-2")).thenReturn(result);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
+
+        TestIo.input("userId", "user-1");
+        TestIo.output("status", 200);
+        TestIo.output("resultStatus", "ACTIVE");
+        mockMvc.perform(post("/api/admin/users/user-1/activate")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("user-1")).andExpect(jsonPath("$.status").value("ACTIVE"));
+        verify(userAdminService).activate("user-1", "admin-2");
+    }
+
+    @Test
+    void deactivateLockUnlock_shouldReturn200() throws Exception {
+        UserResult inactive = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "INACTIVE",
+                Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
+        UserResult locked = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "LOCKED",
+                Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
+        when(userAdminService.deactivate("user-1", "admin-2")).thenReturn(inactive);
+        when(userAdminService.lock("user-1", "admin-2")).thenReturn(locked);
+        when(userAdminService.unlock("user-1", "admin-2")).thenReturn(inactive);
+
+        TestIo.input("userId", "user-1");
+        TestIo.output("status", 200);
+        mockMvc.perform(post("/api/admin/users/user-1/deactivate")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("INACTIVE"));
+        mockMvc.perform(post("/api/admin/users/user-1/lock")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("LOCKED"));
+        mockMvc.perform(post("/api/admin/users/user-1/unlock")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("INACTIVE"));
+        verify(userAdminService).deactivate("user-1", "admin-2");
+        verify(userAdminService).lock("user-1", "admin-2");
+        verify(userAdminService).unlock("user-1", "admin-2");
+    }
+
 }

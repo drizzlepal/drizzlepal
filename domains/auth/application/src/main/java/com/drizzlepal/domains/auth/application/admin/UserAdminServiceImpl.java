@@ -56,10 +56,10 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
         Password password = Password.fromPlainText(command.getPassword(), passwordEncoder);
         Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());
         User user = new User(id, command.getUsername(), password, command.getEmail(), command.getMobile(), roleIds,
-                UserStatus.valueOf(command.getStatus()));
+                UserStatus.ACTIVE);
         userRepository.save(user);
         domainLogger.operation("创建用户 userId={} username={} status={}", id.getValue(), command.getUsername(),
-                command.getStatus());
+                user.getStatus().name());
         return toResult(user);
     }
 
@@ -70,9 +70,9 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
         Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());
         user = new User(id, user.getUsername(), user.getPassword(), command.getEmail(), command.getMobile(), roleIds,
-                UserStatus.valueOf(command.getStatus()));
+                user.getStatus(), user.getFailedLoginCount(), user.getLockoutUntil());
         userRepository.save(user);
-        domainLogger.operation("更新用户 userId={} status={}", id.getValue(), command.getStatus());
+        domainLogger.operation("更新用户 userId={} status={}", id.getValue(), user.getStatus().name());
         return toResult(user);
     }
 
@@ -104,6 +104,37 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
         authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
         userRepository.deleteById(userId);
         domainLogger.operation("删除用户 userId={}", userId.getValue());
+    }
+
+    @Override
+    public UserResult activate(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "api.admin.users.update", "启用", User::activate);
+    }
+
+    @Override
+    public UserResult deactivate(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "api.admin.users.update", "停用", User::deactivate);
+    }
+
+    @Override
+    public UserResult lock(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "api.admin.users.update", "锁定", User::lock);
+    }
+
+    @Override
+    public UserResult unlock(String id, String operatorId) {
+        return applyStatusTransition(id, operatorId, "api.admin.users.update", "解锁", User::unlock);
+    }
+
+    private UserResult applyStatusTransition(String id, String operatorId, String resource, String action,
+            java.util.function.Consumer<User> transition) {
+        authorizationService.ensureUserScope(operatorId, id, resource);
+        UserId userId = new UserId(id);
+        User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
+        transition.accept(user);
+        userRepository.save(user);
+        domainLogger.operation("{}用户 userId={} status={}", action, userId.getValue(), user.getStatus().name());
+        return toResult(user);
     }
 
     private static Set<RoleId> mapRoleIds(Set<String> ids) {
