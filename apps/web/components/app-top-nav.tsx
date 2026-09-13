@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LayoutGrid, LogIn, LogOut, Palette, Settings2 } from "lucide-react";
 import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
@@ -73,14 +74,14 @@ export function AppTopNav() {
           if (item?.href) router.push(item.href);
         }}
         brand={
-          <div className="flex min-w-0 items-center gap-3">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
             <LayoutGrid className="size-5 shrink-0" />
             <div className="min-w-0">
               <div className="truncate text-[0.9375rem] font-semibold tracking-[-0.02em]">
                 DrizzlePal
               </div>
             </div>
-          </div>
+          </Link>
         }
         actions={
           <>
