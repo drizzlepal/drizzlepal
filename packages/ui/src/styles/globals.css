@@ -583,6 +583,13 @@
     backdrop-filter: blur(1.5rem);
   }
 
+  /* 导航/菜单/标题图标默认主题色，排除已显式指定颜色的图标 */
+  .ui-navbar-item svg:not([class*="text-"]),
+  .ui-nav-item svg:not([class*="text-"]),
+  .ui-card-title svg:not([class*="text-"]) {
+    color: var(--primary);
+  }
+
   .ui-surface-inset {
     border: 0.0625rem solid var(--dp-border-subtle);
     border-radius: var(--dp-radius-control);
