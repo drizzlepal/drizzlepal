@@ -44,6 +44,9 @@ public class ChatRequest {
     /** 扩展参数（provider 专有字段） */
     private Map<String, Object> extra;
 
+    /** 工具定义列表（传给 LLM 的 function 描述） */
+    private List<ToolDefinition> tools;
+
     public ChatRequest() {}
 
     public String getProvider() {
@@ -140,5 +143,13 @@ public class ChatRequest {
 
     public void setExtra(Map<String, Object> extra) {
         this.extra = extra;
+    }
+
+    public List<ToolDefinition> getTools() {
+        return tools;
+    }
+
+    public void setTools(List<ToolDefinition> tools) {
+        this.tools = tools;
     }
 }

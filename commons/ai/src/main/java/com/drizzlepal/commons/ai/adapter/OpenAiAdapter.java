@@ -11,6 +11,8 @@ import com.drizzlepal.commons.ai.model.ChatRequest;
 import com.drizzlepal.commons.ai.model.ChatResponse;
 import com.drizzlepal.commons.ai.model.ChatRole;
 import com.drizzlepal.commons.ai.model.ModelInfo;
+import com.drizzlepal.commons.ai.model.ToolCallRequest;
+import com.drizzlepal.commons.ai.model.ToolDefinition;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -76,6 +78,10 @@ public class OpenAiAdapter implements AiAdapter {
         if (request.getExtra() != null) {
             body.putAll(request.getExtra());
         }
+        // tools
+        if (request.getTools() != null && !request.getTools().isEmpty()) {
+            body.put("tools", toOpenAiTools(request.getTools()));
+        }
         return body;
     }
 
@@ -97,6 +103,22 @@ public class OpenAiAdapter implements AiAdapter {
                 Object reasoning = msg.get("reasoning_content");
                 if (reasoning != null) {
                     resp.setReasoningContent(reasoning.toString());
+                }
+                // tool_calls
+                Object toolCallsObj = msg.get("tool_calls");
+                if (toolCallsObj instanceof List<?> tcList && !tcList.isEmpty()) {
+                    List<ToolCallRequest> toolCalls = new ArrayList<>();
+                    for (Object tc : tcList) {
+                        if (tc instanceof Map<?, ?> tcMap) {
+                            String id = getString(tcMap, "id");
+                            Object fn = tcMap.get("function");
+                            if (fn instanceof Map<?, ?> fnMap) {
+                                toolCalls.add(new ToolCallRequest(id, getString(fnMap, "name"),
+                                        getString(fnMap, "arguments")));
+                            }
+                        }
+                    }
+                    resp.setToolCalls(toolCalls);
                 }
             }
             resp.setFinishReason(getString(first, "finish_reason"));
@@ -190,6 +212,49 @@ public class OpenAiAdapter implements AiAdapter {
             result.add(m);
         }
         return result;
+    }
+
+    private List<Map<String, Object>> toOpenAiTools(List<ToolDefinition> tools) {
+        List<Map<String, Object>> result = new ArrayList<>(tools.size());
+        for (ToolDefinition tool : tools) {
+            Map<String, Object> fn = new LinkedHashMap<>();
+            fn.put("name", tool.getName());
+            fn.put("description", tool.getDescription());
+            if (tool.getParameters() != null) {
+                fn.put("parameters", toToolParamSchema(tool.getParameters()));
+            }
+            Map<String, Object> wrapper = new LinkedHashMap<>();
+            wrapper.put("type", "function");
+            wrapper.put("function", fn);
+            result.add(wrapper);
+        }
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> toToolParamSchema(com.drizzlepal.commons.ai.model.ToolParameter param) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", param.getType());
+        if (param.getDescription() != null) {
+            schema.put("description", param.getDescription());
+        }
+        if (param.getEnumValues() != null) {
+            schema.put("enum", List.of(param.getEnumValues()));
+        }
+        if (param.getProperties() != null) {
+            Map<String, Object> props = new LinkedHashMap<>();
+            for (var entry : param.getProperties().entrySet()) {
+                props.put(entry.getKey(), toToolParamSchema(entry.getValue()));
+            }
+            schema.put("properties", props);
+        }
+        if (param.getRequired() != null) {
+            schema.put("required", List.of(param.getRequired()));
+        }
+        if (param.getItems() != null) {
+            schema.put("items", toToolParamSchema(param.getItems()));
+        }
+        return schema;
     }
 
     private List<Map<String, Object>> toOpenAiContentParts(List<ChatMessage.ContentPart> parts) {

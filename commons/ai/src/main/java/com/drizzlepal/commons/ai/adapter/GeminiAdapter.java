@@ -11,6 +11,8 @@ import com.drizzlepal.commons.ai.model.ChatRequest;
 import com.drizzlepal.commons.ai.model.ChatResponse;
 import com.drizzlepal.commons.ai.model.ChatRole;
 import com.drizzlepal.commons.ai.model.ModelInfo;
+import com.drizzlepal.commons.ai.model.ToolCallRequest;
+import com.drizzlepal.commons.ai.model.ToolDefinition;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -87,6 +89,20 @@ public class GeminiAdapter implements AiAdapter {
         if (request.getExtra() != null) {
             body.putAll(request.getExtra());
         }
+        // tools
+        if (request.getTools() != null && !request.getTools().isEmpty()) {
+            body.put("tools", toGeminiTools(request.getTools()));
+        }
+        // system instructions
+        List<String> systemPrompts = new ArrayList<>();
+        for (ChatMessage msg : request.getMessages()) {
+            if (msg.getRole() == ChatRole.SYSTEM && msg.getContent() != null) {
+                systemPrompts.add(msg.getContent());
+            }
+        }
+        if (!systemPrompts.isEmpty()) {
+            body.put("systemInstruction", Map.of("parts", List.of(Map.of("text", String.join("\n\n", systemPrompts)))));
+        }
         return body;
     }
 
@@ -106,12 +122,20 @@ public class GeminiAdapter implements AiAdapter {
                 if (parts instanceof List<?> partList) {
                     StringBuilder textBuilder = new StringBuilder();
                     StringBuilder thoughtBuilder = new StringBuilder();
+                    List<ToolCallRequest> toolCalls = new ArrayList<>();
+                    int tcIndex = 0;
                     for (Object part : partList) {
                         if (part instanceof Map<?, ?> p) {
                             Object text = p.get("text");
                             Object thought = p.get("thought");
+                            Object functionCall = p.get("functionCall");
                             if (Boolean.TRUE.equals(thought) && text != null) {
                                 thoughtBuilder.append(text);
+                            } else if (functionCall instanceof Map<?, ?> fc) {
+                                String name = getString(fc, "name");
+                                Object args = fc.get("args");
+                                String argsStr = args != null ? objectMapper.valueToTree(args).toString() : "{}";
+                                toolCalls.add(new ToolCallRequest("tc-" + (tcIndex++), name, argsStr));
                             } else if (text != null) {
                                 textBuilder.append(text);
                             }
@@ -119,6 +143,9 @@ public class GeminiAdapter implements AiAdapter {
                     }
                     resp.setContent(textBuilder.length() > 0 ? textBuilder.toString() : null);
                     resp.setReasoningContent(thoughtBuilder.length() > 0 ? thoughtBuilder.toString() : null);
+                    if (!toolCalls.isEmpty()) {
+                        resp.setToolCalls(toolCalls);
+                    }
                 }
             }
             Object finishReason = first.get("finishReason");
@@ -208,10 +235,19 @@ public class GeminiAdapter implements AiAdapter {
         }
         List<Map<String, Object>> contents = new ArrayList<>();
         for (ChatMessage msg : messages) {
+            // Gemini: system 通过 systemInstruction 处理，跳过
+            if (msg.getRole() == ChatRole.SYSTEM) {
+                continue;
+            }
             Map<String, Object> content = new LinkedHashMap<>();
             content.put("role", mapRole(msg.getRole()));
-            // 支持多模态 parts
-            if (msg.getContentParts() != null && !msg.getContentParts().isEmpty()) {
+            // 工具调用结果
+            if (msg.getRole() == ChatRole.TOOL) {
+                Map<String, Object> fnResponse = new LinkedHashMap<>();
+                fnResponse.put("name", msg.getName());
+                fnResponse.put("response", Map.of("result", msg.getContent()));
+                content.put("parts", List.of(Map.of("functionResponse", fnResponse)));
+            } else if (msg.getContentParts() != null && !msg.getContentParts().isEmpty()) {
                 content.put("parts", toGeminiParts(msg.getContentParts()));
             } else {
                 content.put("parts", List.of(Map.of("text", msg.getContent())));
@@ -219,6 +255,50 @@ public class GeminiAdapter implements AiAdapter {
             contents.add(content);
         }
         return contents;
+    }
+
+    private List<Map<String, Object>> toGeminiTools(List<ToolDefinition> tools) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        Map<String, Object> funcDeclarations = new LinkedHashMap<>();
+        List<Map<String, Object>> funcs = new ArrayList<>();
+        for (ToolDefinition tool : tools) {
+            Map<String, Object> fn = new LinkedHashMap<>();
+            fn.put("name", tool.getName());
+            fn.put("description", tool.getDescription());
+            if (tool.getParameters() != null) {
+                fn.put("parameters", toToolParamSchema(tool.getParameters()));
+            }
+            funcs.add(fn);
+        }
+        funcDeclarations.put("functionDeclarations", funcs);
+        result.add(funcDeclarations);
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> toToolParamSchema(com.drizzlepal.commons.ai.model.ToolParameter param) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", param.getType());
+        if (param.getDescription() != null) {
+            schema.put("description", param.getDescription());
+        }
+        if (param.getEnumValues() != null) {
+            schema.put("enum", List.of(param.getEnumValues()));
+        }
+        if (param.getProperties() != null) {
+            Map<String, Object> props = new LinkedHashMap<>();
+            for (var entry : param.getProperties().entrySet()) {
+                props.put(entry.getKey(), toToolParamSchema(entry.getValue()));
+            }
+            schema.put("properties", props);
+        }
+        if (param.getRequired() != null) {
+            schema.put("required", List.of(param.getRequired()));
+        }
+        if (param.getItems() != null) {
+            schema.put("items", toToolParamSchema(param.getItems()));
+        }
+        return schema;
     }
 
     private List<Map<String, Object>> toGeminiParts(List<ChatMessage.ContentPart> parts) {

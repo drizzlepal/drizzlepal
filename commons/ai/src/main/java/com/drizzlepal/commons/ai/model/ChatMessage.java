@@ -57,6 +57,20 @@ public class ChatMessage {
         return msg;
     }
 
+    /**
+     * 创建工具调用结果消息。
+     *
+     * @param toolCallId
+     *        对应的工具调用 ID
+     * @param content
+     *        工具执行结果
+     */
+    public static ChatMessage toolResult(String toolCallId, String content) {
+        ChatMessage msg = new ChatMessage(ChatRole.TOOL, content);
+        msg.setName(toolCallId);
+        return msg;
+    }
+
     public ChatRole getRole() {
         return role;
     }

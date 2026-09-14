@@ -10,6 +10,8 @@ import com.drizzlepal.commons.ai.model.ChatMessage;
 import com.drizzlepal.commons.ai.model.ChatRequest;
 import com.drizzlepal.commons.ai.model.ChatResponse;
 import com.drizzlepal.commons.ai.model.ChatRole;
+import com.drizzlepal.commons.ai.model.ToolCallRequest;
+import com.drizzlepal.commons.ai.model.ToolDefinition;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -63,6 +65,16 @@ public class AnthropicAdapter implements AiAdapter {
         for (ChatMessage msg : request.getMessages()) {
             if (msg.getRole() == ChatRole.SYSTEM) {
                 systemPrompts.add(msg.getContent());
+            } else if (msg.getRole() == ChatRole.TOOL) {
+                // Anthropic: tool results 作为 user message 的 content block
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("role", "user");
+                Map<String, Object> block = new LinkedHashMap<>();
+                block.put("type", "tool_result");
+                block.put("tool_use_id", msg.getName());
+                block.put("content", msg.getContent());
+                m.put("content", List.of(block));
+                messages.add(m);
             } else {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("role", mapRole(msg.getRole()));
@@ -101,6 +113,10 @@ public class AnthropicAdapter implements AiAdapter {
         if (request.getExtra() != null) {
             body.putAll(request.getExtra());
         }
+        // tools
+        if (request.getTools() != null && !request.getTools().isEmpty()) {
+            body.put("tools", toAnthropicTools(request.getTools()));
+        }
         return body;
     }
 
@@ -112,11 +128,12 @@ public class AnthropicAdapter implements AiAdapter {
         resp.setModel(getString(raw, "model"));
         resp.setRaw(raw);
 
-        // content blocks: 提取 text 和 thinking
+        // content blocks: 提取 text、thinking 和 tool_use
         Object content = raw.get("content");
         if (content instanceof List<?> list) {
             StringBuilder textBuilder = new StringBuilder();
             StringBuilder thinkingBuilder = new StringBuilder();
+            List<ToolCallRequest> toolCalls = new ArrayList<>();
             for (Object item : list) {
                 if (item instanceof Map<?, ?> block) {
                     String type = block.get("type") != null ? block.get("type").toString() : null;
@@ -124,11 +141,20 @@ public class AnthropicAdapter implements AiAdapter {
                         textBuilder.append(block.get("text"));
                     } else if ("thinking".equals(type)) {
                         thinkingBuilder.append(block.get("thinking"));
+                    } else if ("tool_use".equals(type)) {
+                        String id = getString(block, "id");
+                        String name = getString(block, "name");
+                        Object input = block.get("input");
+                        String args = input != null ? objectMapper.valueToTree(input).toString() : "{}";
+                        toolCalls.add(new ToolCallRequest(id, name, args));
                     }
                 }
             }
             resp.setContent(textBuilder.length() > 0 ? textBuilder.toString() : null);
             resp.setReasoningContent(thinkingBuilder.length() > 0 ? thinkingBuilder.toString() : null);
+            if (!toolCalls.isEmpty()) {
+                resp.setToolCalls(toolCalls);
+            }
         }
 
         resp.setFinishReason(getString(raw, "stop_reason"));
@@ -175,6 +201,46 @@ public class AnthropicAdapter implements AiAdapter {
             log.warn("Anthropic SSE chunk 解析失败: {}", sseData, e);
             return null;
         }
+    }
+
+    private List<Map<String, Object>> toAnthropicTools(List<ToolDefinition> tools) {
+        List<Map<String, Object>> result = new ArrayList<>(tools.size());
+        for (ToolDefinition tool : tools) {
+            Map<String, Object> t = new LinkedHashMap<>();
+            t.put("name", tool.getName());
+            t.put("description", tool.getDescription());
+            if (tool.getParameters() != null) {
+                t.put("input_schema", toToolParamSchema(tool.getParameters()));
+            }
+            result.add(t);
+        }
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> toToolParamSchema(com.drizzlepal.commons.ai.model.ToolParameter param) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", param.getType());
+        if (param.getDescription() != null) {
+            schema.put("description", param.getDescription());
+        }
+        if (param.getEnumValues() != null) {
+            schema.put("enum", List.of(param.getEnumValues()));
+        }
+        if (param.getProperties() != null) {
+            Map<String, Object> props = new LinkedHashMap<>();
+            for (var entry : param.getProperties().entrySet()) {
+                props.put(entry.getKey(), toToolParamSchema(entry.getValue()));
+            }
+            schema.put("properties", props);
+        }
+        if (param.getRequired() != null) {
+            schema.put("required", List.of(param.getRequired()));
+        }
+        if (param.getItems() != null) {
+            schema.put("items", toToolParamSchema(param.getItems()));
+        }
+        return schema;
     }
 
     private List<Map<String, Object>> toAnthropicContent(List<ChatMessage.ContentPart> parts) {

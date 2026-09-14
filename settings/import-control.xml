@@ -38,4 +38,8 @@
     <subpackage name="commons.ai">
         <allow pkg="org.slf4j" />
     </subpackage>
+
+    <subpackage name="commons.agent">
+        <allow pkg="org.slf4j" />
+    </subpackage>
 </import-control>

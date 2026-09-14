@@ -28,6 +28,9 @@ public class ChatResponse {
     /** 原始响应（provider 专有字段） */
     private Map<String, Object> raw;
 
+    /** 模型返回的工具调用列表（finish_reason=tool_calls 时有值） */
+    private java.util.List<ToolCallRequest> toolCalls;
+
     public ChatResponse() {}
 
     public String getId() {
@@ -84,6 +87,21 @@ public class ChatResponse {
 
     public void setRaw(Map<String, Object> raw) {
         this.raw = raw;
+    }
+
+    public java.util.List<ToolCallRequest> getToolCalls() {
+        return toolCalls;
+    }
+
+    public void setToolCalls(java.util.List<ToolCallRequest> toolCalls) {
+        this.toolCalls = toolCalls;
+    }
+
+    /**
+     * 是否包含工具调用。
+     */
+    public boolean hasToolCalls() {
+        return toolCalls != null && !toolCalls.isEmpty();
     }
 
     /**
