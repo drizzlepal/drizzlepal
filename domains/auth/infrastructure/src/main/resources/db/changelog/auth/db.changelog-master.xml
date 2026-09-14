@@ -33,5 +33,6 @@
     <include file="db/changelog/auth/changes/0027-auth-permission-ui-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0028-auth-built-in-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0029-auth-resource-tag.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0030-auth-resource-tag-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
