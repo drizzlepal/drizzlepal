@@ -11,6 +11,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import type { AdminPermission } from "@workspace/domains-auth/domain";
+import { Permission } from "@/components/permission";
 
 interface PermissionsTableProps {
   records: AdminPermission[];
@@ -54,7 +55,16 @@ export function PermissionsTable({
               <TableCell className="font-mono text-[0.8125rem]">
                 {permission.id}
               </TableCell>
-              <TableCell className="font-medium">{permission.name}</TableCell>
+              <TableCell className="font-medium">
+                <span className="inline-flex items-center gap-2">
+                  {permission.name}
+                  {permission.builtIn && (
+                    <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
+                      内置
+                    </span>
+                  )}
+                </span>
+              </TableCell>
               <TableCell>
                 {(permission.resourceIds ?? []).length === 0 ? (
                   <span className="text-muted-foreground">-</span>
@@ -70,19 +80,25 @@ export function PermissionsTable({
               </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(permission)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(permission)}
-                  />
+                  <Permission resource="button.admin.permissions.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(permission)}
+                    />
+                  </Permission>
+                  {!permission.builtIn && (
+                    <Permission resource="button.admin.permissions.delete">
+                      <TableRowAction
+                        icon={<Trash2 />}
+                        label="删除"
+                        tooltip="删除"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(permission)}
+                      />
+                    </Permission>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

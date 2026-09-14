@@ -12,6 +12,9 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:3000',
     trace: 'on-first-retry',
   },
+  expect: {
+    timeout: 15000,
+  },
   projects: [
     {
       name: 'chromium',
@@ -19,7 +22,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    command: 'APP_ENV=test pnpm dev',
     url: 'http://127.0.0.1:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

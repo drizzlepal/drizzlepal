@@ -13,6 +13,7 @@ export interface AdminUser {
   mobile?: string | null;
   status: UserStatus;
   roleIds: string[];
+  builtIn: boolean;
 }
 
 export interface AdminRole {
@@ -20,18 +21,22 @@ export interface AdminRole {
   name: string;
   status: RoleStatus;
   permissionIds: string[];
+  builtIn: boolean;
 }
 
 export interface AdminPermission {
   id: string;
   name: string;
   resourceIds: string[];
+  builtIn: boolean;
 }
 
 export interface AdminResource {
   id: string;
   type: AuthResourceType;
   name: string;
+  builtIn: boolean;
+  tagId?: string | null;
 }
 
 export interface AuthToken {
@@ -55,6 +60,20 @@ export interface AuthUser {
   username: string;
   roleIds?: string[];
   permissionIds?: string[];
+  resourceIds?: string[];
+}
+
+/**
+ * GET /api/auth/info 返回的用户认证信息（角色/权限/动作级资源码），
+ * 供菜单（menu.*）与按钮（button.*）级别的权限控制使用。
+ */
+export interface SessionAuthInfo {
+  userId: string;
+  username: string;
+  sessionId?: string;
+  roleIds?: string[];
+  permissionIds?: string[];
+  resourceIds?: string[];
 }
 
 export interface Organization {

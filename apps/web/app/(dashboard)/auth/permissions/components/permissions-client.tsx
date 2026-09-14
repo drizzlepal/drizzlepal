@@ -13,6 +13,7 @@ import {
   updatePermission,
 } from "@/lib/admin-api";
 import type { AdminPermission, AdminResource } from "@workspace/domains-auth/domain";
+import { useHasResource } from "@/components/permission";
 import { PermissionsTable } from "./permissions-table";
 import { PermissionFormDialog } from "./permission-form-dialog";
 import {
@@ -41,6 +42,8 @@ export function PermissionsClient({
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
+
+  const canCreate = useHasResource("button.admin.permissions.create");
 
   const page = initialPage;
   const size = initialSize;
@@ -161,6 +164,7 @@ export function PermissionsClient({
         }}
         onCreate={openCreate}
         createLabel="新建权限"
+        createAccess={canCreate}
       />
 
       <Pagination

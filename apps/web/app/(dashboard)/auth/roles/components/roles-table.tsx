@@ -11,6 +11,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminRole } from "@workspace/domains-auth/domain";
+import { Permission } from "@/components/permission";
 
 type RoleTransition = "activate" | "deactivate";
 
@@ -83,7 +84,16 @@ export function RolesTable({
               <TableCell className="font-mono text-[0.8125rem]">
                 {role.id}
               </TableCell>
-              <TableCell className="font-medium">{role.name}</TableCell>
+              <TableCell className="font-medium">
+                <span className="inline-flex items-center gap-2">
+                  {role.name}
+                  {role.builtIn && (
+                    <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
+                      内置
+                    </span>
+                  )}
+                </span>
+              </TableCell>
               <TableCell>
                 <div className="flex max-w-64 flex-wrap gap-1">
                   {(role.permissionIds ?? []).length === 0 ? (
@@ -106,19 +116,25 @@ export function RolesTable({
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
                   {renderTransitionActions(role)}
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(role)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(role)}
-                  />
+                  <Permission resource="button.admin.roles.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(role)}
+                    />
+                  </Permission>
+                  {!role.builtIn && (
+                    <Permission resource="button.admin.roles.delete">
+                      <TableRowAction
+                        icon={<Trash2 />}
+                        label="删除"
+                        tooltip="删除"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(role)}
+                      />
+                    </Permission>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

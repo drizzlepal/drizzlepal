@@ -14,6 +14,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { DataPermissionPolicy } from "@workspace/domains-auth/domain";
 import { DATA_PERMISSION_SCOPE_TYPE_LABELS } from "@workspace/domains-auth/domain";
+import { Permission } from "@/components/permission";
 
 interface Props {
   records: DataPermissionPolicy[];
@@ -66,19 +67,23 @@ export function DataPermissionPoliciesTable({
               </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(policy)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(policy)}
-                  />
+                  <Permission resource="button.admin.data-permission-policies.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(policy)}
+                    />
+                  </Permission>
+                  <Permission resource="button.admin.data-permission-policies.delete">
+                    <TableRowAction
+                      icon={<Trash2 />}
+                      label="删除"
+                      tooltip="删除"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(policy)}
+                    />
+                  </Permission>
                 </div>
               </TableCell>
             </TableRow>

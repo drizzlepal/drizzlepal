@@ -16,6 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
+import { TreeSelect } from "@workspace/ui/components/tree-select";
+import type { TreeNode } from "@workspace/ui/components/tree-select";
+import { Button } from "@workspace/ui/components/button";
+import { X } from "lucide-react";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import {
   RESOURCE_TYPES,
@@ -32,6 +36,7 @@ interface ResourceFormDialogProps {
   onFormChange: (next: ResourceFormState) => void;
   saving: boolean;
   canSubmit: boolean;
+  tagTree: TreeNode[];
   onSave: () => void;
 }
 
@@ -43,6 +48,7 @@ export function ResourceFormDialog({
   onFormChange,
   saving,
   canSubmit,
+  tagTree,
   onSave,
 }: ResourceFormDialogProps) {
   const update = <K extends keyof ResourceFormState>(
@@ -104,6 +110,32 @@ export function ResourceFormDialog({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="flex items-end gap-2">
+            <div className="flex-1 space-y-2">
+              <label className="text-sm font-medium">标签</label>
+              <TreeSelect
+                data={tagTree}
+                value={form.tagId ? `tag:${form.tagId}` : undefined}
+                placeholder={tagTree.length ? "按分类选择标签…" : "暂无可用标签"}
+                disabled={!tagTree.length}
+                onValueChange={(value) => {
+                  if (!value || !value.startsWith("tag:")) return;
+                  update("tagId", value.slice("tag:".length));
+                }}
+              />
+            </div>
+            {form.tagId && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="清除标签"
+                onClick={() => update("tagId", "")}
+              >
+                <X />
+              </Button>
+            )}
           </div>
         </div>
         <DialogFooter>

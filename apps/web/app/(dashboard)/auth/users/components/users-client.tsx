@@ -17,6 +17,7 @@ import {
   unlockUser,
 } from "@/lib/admin-api";
 import type { AdminRole, AdminUser } from "@workspace/domains-auth/domain";
+import { useHasResource } from "@/components/permission";
 import { UsersTable } from "./users-table";
 import { UserFormDialog } from "./user-form-dialog";
 import { EMPTY_FORM, toFormState, type UserFormState } from "./user-form";
@@ -41,6 +42,8 @@ export function UsersClient({
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
+
+  const canCreate = useHasResource("button.admin.users.create");
 
   const page = initialPage;
   const size = initialSize;
@@ -190,6 +193,7 @@ export function UsersClient({
         }}
         onCreate={openCreate}
         createLabel="新建用户"
+        createAccess={canCreate}
       />
 
       <Pagination

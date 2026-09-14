@@ -15,6 +15,7 @@ import {
   deactivateRole,
 } from "@/lib/admin-api";
 import type { AdminPermission, AdminRole } from "@workspace/domains-auth/domain";
+import { useHasResource } from "@/components/permission";
 import { RolesTable } from "./roles-table";
 import { RoleFormDialog } from "./role-form-dialog";
 import { EMPTY_FORM, toFormState, type RoleFormState } from "./role-form";
@@ -39,6 +40,8 @@ export function RolesClient({
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
+
+  const canCreate = useHasResource("button.admin.roles.create");
 
   const page = initialPage;
   const size = initialSize;
@@ -179,6 +182,7 @@ export function RolesClient({
         }}
         onCreate={openCreate}
         createLabel="新建角色"
+        createAccess={canCreate}
       />
 
       <Pagination

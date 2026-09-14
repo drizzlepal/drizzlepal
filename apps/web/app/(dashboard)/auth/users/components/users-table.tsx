@@ -11,6 +11,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminUser } from "@workspace/domains-auth/domain";
+import { Permission } from "@/components/permission";
 
 type UserTransition = "activate" | "deactivate" | "lock" | "unlock";
 
@@ -36,46 +37,56 @@ export function UsersTable({
     if (user.status === "ACTIVE") {
       return (
         <>
-          <TableRowAction
-            icon={<Power />}
-            label="停用"
-            tooltip="停用"
-            onClick={() => onTransition(user, "deactivate")}
-          />
-          <TableRowAction
-            icon={<Lock />}
-            label="锁定"
-            tooltip="锁定"
-            onClick={() => onTransition(user, "lock")}
-          />
+          <Permission resource="button.admin.users.deactivate">
+            <TableRowAction
+              icon={<Power />}
+              label="停用"
+              tooltip="停用"
+              onClick={() => onTransition(user, "deactivate")}
+            />
+          </Permission>
+          <Permission resource="button.admin.users.lock">
+            <TableRowAction
+              icon={<Lock />}
+              label="锁定"
+              tooltip="锁定"
+              onClick={() => onTransition(user, "lock")}
+            />
+          </Permission>
         </>
       );
     }
     if (user.status === "INACTIVE") {
       return (
-        <TableRowAction
-          icon={<Power />}
-          label="启用"
-          tooltip="启用"
-          onClick={() => onTransition(user, "activate")}
-        />
+        <Permission resource="button.admin.users.activate">
+          <TableRowAction
+            icon={<Power />}
+            label="启用"
+            tooltip="启用"
+            onClick={() => onTransition(user, "activate")}
+          />
+        </Permission>
       );
     }
     if (user.status === "LOCKED") {
       return (
         <>
-          <TableRowAction
-            icon={<LockOpen />}
-            label="解锁"
-            tooltip="解锁"
-            onClick={() => onTransition(user, "unlock")}
-          />
-          <TableRowAction
-            icon={<Power />}
-            label="停用"
-            tooltip="停用"
-            onClick={() => onTransition(user, "deactivate")}
-          />
+          <Permission resource="button.admin.users.unlock">
+            <TableRowAction
+              icon={<LockOpen />}
+              label="解锁"
+              tooltip="解锁"
+              onClick={() => onTransition(user, "unlock")}
+            />
+          </Permission>
+          <Permission resource="button.admin.users.deactivate">
+            <TableRowAction
+              icon={<Power />}
+              label="停用"
+              tooltip="停用"
+              onClick={() => onTransition(user, "deactivate")}
+            />
+          </Permission>
         </>
       );
     }
@@ -111,7 +122,16 @@ export function UsersTable({
               <TableCell className="font-mono text-[0.8125rem]">
                 {user.id}
               </TableCell>
-              <TableCell className="font-medium">{user.username}</TableCell>
+              <TableCell className="font-medium">
+                <span className="inline-flex items-center gap-2">
+                  {user.username}
+                  {user.builtIn && (
+                    <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
+                      内置
+                    </span>
+                  )}
+                </span>
+              </TableCell>
               <TableCell>{user.email || "-"}</TableCell>
               <TableCell>{user.mobile || "-"}</TableCell>
               <TableCell>
@@ -136,19 +156,25 @@ export function UsersTable({
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
                   {renderTransitionActions(user)}
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(user)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(user)}
-                  />
+                  <Permission resource="button.admin.users.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(user)}
+                    />
+                  </Permission>
+                  {!user.builtIn && (
+                    <Permission resource="button.admin.users.delete">
+                      <TableRowAction
+                        icon={<Trash2 />}
+                        label="删除"
+                        tooltip="删除"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(user)}
+                      />
+                    </Permission>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

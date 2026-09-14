@@ -11,6 +11,7 @@ import {
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
+import { Permission } from "@/components/permission";
 import type { Schedule } from "@workspace/domains-schedule/domain";
 import { SchedulePriorityBadge as PriorityBadge, ScheduleStatusBadge as StatusBadge } from "@workspace/business-ui/components/schedule-badges";
 import { formatDateTime, parseScheduleDateTime } from "@workspace/commons/utils/date";
@@ -122,13 +123,15 @@ export function SchedulesTable({
                     tooltip="编辑"
                     onClick={() => onEdit(schedule)}
                   />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(schedule)}
-                  />
+                  <Permission resource="button.admin.schedules.delete">
+                    <TableRowAction
+                      icon={<Trash2 />}
+                      label="删除"
+                      tooltip="删除"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(schedule)}
+                    />
+                  </Permission>
                 </div>
               </TableCell>
             </TableRow>

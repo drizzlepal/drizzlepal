@@ -8,6 +8,7 @@ import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
+import { useHasResource } from "@/components/permission";
 import {
   createTag,
   createTagCategory,
@@ -74,6 +75,8 @@ export function TagsClient({
   );
 
   const { confirm, ConfirmDialog } = useConfirm();
+
+  const canCreateTags = useHasResource("button.admin.tags.create");
 
   React.useEffect(() => {
     setKeywordInput(keyword);
@@ -299,6 +302,7 @@ export function TagsClient({
           }}
           onCreate={openCreateTag}
           createLabel="新建标签"
+          createAccess={canCreateTags}
           extra={
             selectedCategoryKey !== ALL_CATEGORIES ? (
               <Badge variant="secondary" className="h-10 rounded-full px-4 text-sm">

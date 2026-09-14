@@ -68,11 +68,13 @@ export interface CreateResourcePayload {
   id: string;
   type: AuthResourceType;
   name: string;
+  tagId?: string | null;
 }
 
 export interface UpdateResourcePayload {
   type: AuthResourceType;
   name: string;
+  tagId?: string | null;
 }
 
 // ============ Organization commands ============

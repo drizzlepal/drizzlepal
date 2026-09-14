@@ -15,6 +15,7 @@ import {
   deactivateOrganization,
 } from "@/lib/admin-api";
 import type { Organization, OrganizationTreeNode } from "@workspace/domains-auth/domain";
+import { useHasResource } from "@/components/permission";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { OrganizationTree } from "./organization-tree";
 import { OrganizationTable } from "./organization-table";
@@ -48,6 +49,8 @@ export function OrganizationClient({
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
+
+  const canCreate = useHasResource("button.admin.organizations.create");
 
   const page = initialPage;
   const size = initialSize;
@@ -228,6 +231,7 @@ export function OrganizationClient({
           }}
           onCreate={openCreate}
           createLabel="新建组织"
+          createAccess={canCreate}
         />
 
         <Pagination

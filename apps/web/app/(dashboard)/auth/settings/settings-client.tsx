@@ -6,6 +6,7 @@ import { toast } from "@workspace/ui/lib/sonner";
 
 import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
 import { SettingsTree, SettingsList, SettingDetail } from "@/components/settings";
+import { useHasResource } from "@/components/permission";
 import type { SettingDef, SettingValueEntry, EffectiveSettingEntry } from "@/lib/settings-api";
 import { fetchAllSettings, fetchCurrentUserSetting, fetchSystemSetting, fetchEffectiveSetting } from "@/lib/settings-api";
 
@@ -49,6 +50,7 @@ function buildCategoryTree(categories: TagCategoryTreeNode[], settings: SettingD
 
 export function SettingsPageClient({ initialSettings, tagCategories }: Props) {
   const router = useRouter();
+  const canCreate = useHasResource("button.admin.settings.create");
   const [settings, setSettings] = React.useState<SettingDef[]>(initialSettings);
   const [selectedCategoryId, setSelectedCategoryId] = React.useState<string | null>(null);
   const [selectedSetting, setSelectedSetting] = React.useState<SettingDef | null>(null);
@@ -120,6 +122,7 @@ export function SettingsPageClient({ initialSettings, tagCategories }: Props) {
         onKeywordChange={setKeyword}
         onCreate={() => router.push("/auth/settings/new")}
         createLabel="新增设置"
+        createAccess={canCreate}
       />
 
       <div className="flex min-h-0 flex-1 gap-3">

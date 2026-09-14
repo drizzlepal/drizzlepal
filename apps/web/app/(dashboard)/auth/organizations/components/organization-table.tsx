@@ -14,6 +14,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { Organization } from "@workspace/domains-auth/domain";
 import { ORGANIZATION_STATUS_LABELS } from "@workspace/domains-auth/domain";
+import { Permission } from "@/components/permission";
 
 type OrganizationTransition = "activate" | "deactivate";
 
@@ -93,19 +94,23 @@ export function OrganizationTable({
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
                   {renderTransitionActions(organization)}
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(organization)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(organization)}
-                  />
+                  <Permission resource="button.admin.organizations.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(organization)}
+                    />
+                  </Permission>
+                  <Permission resource="button.admin.organizations.delete">
+                    <TableRowAction
+                      icon={<Trash2 />}
+                      label="删除"
+                      tooltip="删除"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(organization)}
+                    />
+                  </Permission>
                 </div>
               </TableCell>
             </TableRow>

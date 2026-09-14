@@ -12,10 +12,12 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminResource } from "@workspace/domains-auth/domain";
 import { TYPE_LABELS } from "./resource-form";
+import { Permission } from "@/components/permission";
 
 interface ResourcesTableProps {
   records: AdminResource[];
   loading: boolean;
+  tagNames: Record<string, string>;
   onEdit: (resource: AdminResource) => void;
   onDelete: (resource: AdminResource) => void;
 }
@@ -23,6 +25,7 @@ interface ResourcesTableProps {
 export function ResourcesTable({
   records,
   loading,
+  tagNames,
   onEdit,
   onDelete,
 }: ResourcesTableProps) {
@@ -33,6 +36,7 @@ export function ResourcesTable({
           <TableHead>资源编码</TableHead>
           <TableHead>资源名称</TableHead>
           <TableHead>类型</TableHead>
+          <TableHead>标签</TableHead>
           <TableHead className="text-center" fixedRight>
             操作
           </TableHead>
@@ -42,7 +46,7 @@ export function ResourcesTable({
         <DataTableState
           loading={loading}
           isEmpty={records.length === 0}
-          colSpan={4}
+          colSpan={5}
           emptyTitle="暂无数据"
           emptyDescription="当前没有可展示的资源，试试调整筛选条件或新建。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
@@ -52,7 +56,16 @@ export function ResourcesTable({
               <TableCell className="font-mono text-[0.8125rem]">
                 {resource.id}
               </TableCell>
-              <TableCell className="font-medium">{resource.name}</TableCell>
+              <TableCell className="font-medium">
+                <span className="inline-flex items-center gap-2">
+                  {resource.name}
+                  {resource.builtIn && (
+                    <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
+                      内置
+                    </span>
+                  )}
+                </span>
+              </TableCell>
               <TableCell>
                 <Badge
                   variant={resource.type === "API" ? "default" : "secondary"}
@@ -60,21 +73,36 @@ export function ResourcesTable({
                   {TYPE_LABELS[resource.type]}
                 </Badge>
               </TableCell>
+              <TableCell>
+                {resource.tagId ? (
+                  <Badge variant="outline">
+                    {tagNames[resource.tagId] ?? resource.tagId}
+                  </Badge>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(resource)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(resource)}
-                  />
+                  <Permission resource="button.admin.resources.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(resource)}
+                    />
+                  </Permission>
+                  {!resource.builtIn && (
+                    <Permission resource="button.admin.resources.delete">
+                      <TableRowAction
+                        icon={<Trash2 />}
+                        label="删除"
+                        tooltip="删除"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(resource)}
+                      />
+                    </Permission>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

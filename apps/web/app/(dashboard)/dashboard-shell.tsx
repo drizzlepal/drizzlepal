@@ -10,6 +10,7 @@ import {
 } from "@workspace/ui/components/page-layout";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
+import { hasResourceAccess } from "@/components/permission";
 import { AppTopNav } from "@/components/app-top-nav";
 import { PageTransition } from "@/components/page-transition";
 
@@ -22,11 +23,23 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
 ];
 
+const AUTH_MENU_RESOURCES: Record<string, string> = {
+  users: "menu.admin.users",
+  roles: "menu.admin.roles",
+  permissions: "menu.admin.permissions",
+  resources: "menu.admin.resources",
+  organizations: "menu.admin.organizations",
+  "data-permission-policies": "menu.admin.data-permission-policies",
+};
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, hydrated } = useAuth();
   const canAccessAuth = hasAuthCenterAccess(user);
+  const visibleNavItems = AUTH_NAV_ITEMS.filter((item) =>
+    hasResourceAccess(user, AUTH_MENU_RESOURCES[item.key] ?? ""),
+  );
 
   React.useEffect(() => {
     if (hydrated && !canAccessAuth) {
@@ -56,7 +69,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isStandaloneSection =
     isTagSection || isScheduleSection || isContentSection || isWorkflowSection;
 
-  const selectedKey = AUTH_NAV_ITEMS.find((item) => item.href === pathname)?.key ?? AUTH_NAV_ITEMS[0]?.key;
+  const selectedKey = visibleNavItems.find((item) => item.href === pathname)?.key ?? visibleNavItems[0]?.key;
   const sidebarTitle = "认证管理后台";
 
   return (
@@ -71,7 +84,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </main>
         ) : (
           <SidebarNav
-            items={AUTH_NAV_ITEMS}
+            items={visibleNavItems}
             selectedKey={selectedKey}
             onSelect={(item) => item.href && router.push(item.href)}
             brand={(collapsed) =>

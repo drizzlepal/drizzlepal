@@ -10,6 +10,7 @@ import {
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { Tag } from "@workspace/business-ui/components/tag";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
+import { Permission } from "@/components/permission";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 
 interface TagsTableProps {
@@ -66,19 +67,23 @@ export function TagsTable({
               </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(tag)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(tag)}
-                  />
+                  <Permission resource="button.admin.tags.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(tag)}
+                    />
+                  </Permission>
+                  <Permission resource="button.admin.tags.delete">
+                    <TableRowAction
+                      icon={<Trash2 />}
+                      label="删除"
+                      tooltip="删除"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(tag)}
+                    />
+                  </Permission>
                 </div>
               </TableCell>
             </TableRow>

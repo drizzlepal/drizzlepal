@@ -46,7 +46,7 @@ test.describe('Login Flow', () => {
 })
 
 test.describe('Logout Flow', () => {
-  test('logout redirects to login page', async ({ page }) => {
+  test('logout clears session and returns to home', async ({ page }) => {
     await page.goto('/login')
     
     await page.getByPlaceholder('用户名或用户编码').fill('admin')
@@ -58,8 +58,11 @@ test.describe('Logout Flow', () => {
     await page.getByRole('button', { name: '用户菜单' }).click()
     await page.getByText('退出登录').click()
 
+    // 会话已清除：回到首页，用户菜单内显示“访客”与“登录”入口，登出项消失
     await expect(page).toHaveURL('/')
-    await expect(page.getByRole('button', { name: '登录' })).toBeVisible()
+    await page.getByRole('button', { name: '用户菜单' }).click()
+    await expect(page.getByText('访客')).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: '登录' })).toBeVisible()
     await expect(page.getByText('退出登录')).toHaveCount(0)
   })
 })

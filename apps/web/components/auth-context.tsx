@@ -5,6 +5,7 @@ import type { AuthUser } from "@workspace/domains-auth/domain";
 import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
 import { useAppearance } from "@/components/appearance-provider";
 import type { AppearanceSetting } from "@/lib/appearance";
+import { fetchSessionAuthInfo } from "@/lib/session-auth-info";
 import {
   AUTH_USER_KEY,
   getOrCreateDeviceId,
@@ -32,7 +33,7 @@ function persistUser(user: AuthUser | null) {
   sessionStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
 }
 
-async function hydrateUserAccess(user: AuthUser): Promise<AuthUser> {
+async function hydrateUserAccessFromAdmin(user: AuthUser): Promise<AuthUser> {
   try {
     const [usersPage, roles] = await Promise.all([
       fetchUsers({ page: 1, size: 100, keyword: user.username }),
@@ -61,6 +62,25 @@ async function hydrateUserAccess(user: AuthUser): Promise<AuthUser> {
   } catch {
     return user;
   }
+}
+
+async function hydrateUserAccess(user: AuthUser): Promise<AuthUser> {
+  try {
+    const info = await fetchSessionAuthInfo();
+    if (info) {
+      return {
+        ...user,
+        userId: info.userId,
+        username: info.username,
+        roleIds: info.roleIds ?? [],
+        permissionIds: info.permissionIds ?? [],
+        resourceIds: info.resourceIds ?? [],
+      };
+    }
+  } catch {
+    // 忽略：info 接口不可用时回落到 admin 接口
+  }
+  return hydrateUserAccessFromAdmin(user);
 }
 
 export function hasAuthCenterAccess(user: AuthUser | null) {

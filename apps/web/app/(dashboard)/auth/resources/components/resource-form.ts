@@ -13,12 +13,14 @@ export interface ResourceFormState {
   id: string;
   type: AuthResourceType;
   name: string;
+  tagId: string;
 }
 
 export const EMPTY_FORM: ResourceFormState = {
   id: "",
   type: "API",
   name: "",
+  tagId: "",
 };
 
 export function toFormState(resource: AdminResource): ResourceFormState {
@@ -26,5 +28,6 @@ export function toFormState(resource: AdminResource): ResourceFormState {
     id: resource.id,
     type: resource.type,
     name: resource.name,
+    tagId: resource.tagId ?? "",
   };
 }

@@ -14,6 +14,7 @@ import {
 } from "@/lib/data-permission-api";
 import type { AdminResource, AdminRole, DataPermissionPolicy } from "@workspace/domains-auth/domain";
 import type { Tag, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
+import { useHasResource } from "@/components/permission";
 import { DataPermissionPoliciesTable } from "./data-permission-policies-table";
 import { DataPermissionPolicyFormDialog } from "./data-permission-policy-form-dialog";
 import {
@@ -47,6 +48,8 @@ export function DataPermissionPoliciesClient({
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
+
+  const canCreate = useHasResource("button.admin.data-permission-policies.create");
 
   const page = initialPage;
   const size = initialSize;
@@ -155,6 +158,7 @@ export function DataPermissionPoliciesClient({
         onKeywordChange={() => undefined}
         onCreate={openCreate}
         createLabel="新建策略"
+        createAccess={canCreate}
       />
 
       <Pagination

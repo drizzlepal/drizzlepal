@@ -15,6 +15,7 @@ import { ResizableContainer } from "@workspace/ui/components/resizable-container
 import { Tree } from "@workspace/ui/components/Tree";
 import { cn } from "@workspace/ui/lib/utils";
 import type { TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
+import { Permission } from "@/components/permission";
 import {
   buildCategoryTreeData,
   type CategoryTreeData,
@@ -53,10 +54,12 @@ export function CategoryTree({
             <h1 className="text-base font-semibold tracking-[-0.02em]">标签分类</h1>
             <p className="mt-1 text-sm text-muted-foreground">侧边树维护分类层级</p>
           </div>
-          <Button size="sm" onClick={() => onCreate(selectedKey)}>
-            <Plus />
-            新建
-          </Button>
+          <Permission resource="button.admin.tag-categories.create">
+            <Button size="sm" onClick={() => onCreate(selectedKey)}>
+              <Plus />
+              新建
+            </Button>
+          </Permission>
         </div>
         <div className="mt-4 flex min-h-0 flex-1 flex-col rounded-2xl border border-border/60 bg-background/70 p-2">
           {rootNode?.children?.length ? (
@@ -100,26 +103,30 @@ export function CategoryTree({
                     <span className="flex-1 truncate">{item?.name ?? node.key}</span>
                     {!isRoot ? (
                       <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                        <button
-                          type="button"
-                          className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onEdit(item as TagCategory);
-                          }}
-                        >
-                          <Pencil className="size-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onDelete(item as TagCategory);
-                          }}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
+                        <Permission resource="button.admin.tag-categories.update">
+                          <button
+                            type="button"
+                            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onEdit(item as TagCategory);
+                            }}
+                          >
+                            <Pencil className="size-3.5" />
+                          </button>
+                        </Permission>
+                        <Permission resource="button.admin.tag-categories.delete">
+                          <button
+                            type="button"
+                            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onDelete(item as TagCategory);
+                            }}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </Permission>
                       </div>
                     ) : null}
                   </div>

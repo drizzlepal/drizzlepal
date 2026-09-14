@@ -13,6 +13,9 @@ import {
   updateResource,
 } from "@/lib/admin-api";
 import type { AdminResource } from "@workspace/domains-auth/domain";
+import { useHasResource } from "@/components/permission";
+import type { TreeNode } from "@workspace/ui/components/tree-select";
+import { ResourcesSidebar, type CategoryTreeNode } from "./resources-sidebar";
 import { ResourcesTable } from "./resources-table";
 import { ResourceFormDialog } from "./resource-form-dialog";
 import { EMPTY_FORM, toFormState, type ResourceFormState } from "./resource-form";
@@ -23,6 +26,11 @@ interface ResourcesClientProps {
   initialPage: number;
   initialSize: number;
   initialKeyword: string;
+  category: string;
+  categoryTree: CategoryTreeNode[];
+  counts: Record<string, number>;
+  tagTree: TreeNode[];
+  tagNames: Record<string, string>;
 }
 
 export function ResourcesClient({
@@ -31,10 +39,17 @@ export function ResourcesClient({
   initialPage,
   initialSize,
   initialKeyword,
+  category,
+  categoryTree,
+  counts,
+  tagTree,
+  tagNames,
 }: ResourcesClientProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
+
+  const canCreate = useHasResource("button.admin.resources.create");
 
   const page = initialPage;
   const size = initialSize;
@@ -57,6 +72,7 @@ export function ResourcesClient({
       const params = new URLSearchParams();
       const entries: Record<string, string | number | null> = {
         keyword: keyword || null,
+        category: category || null,
         page: page === 1 ? null : page,
         size: size === 20 ? null : size,
         ...patch,
@@ -74,7 +90,7 @@ export function ResourcesClient({
         });
       });
     },
-    [keyword, page, pathname, router, size],
+    [keyword, category, page, pathname, router, size],
   );
 
   React.useEffect(() => {
@@ -107,6 +123,7 @@ export function ResourcesClient({
       await updateResource(editing.id, {
         type: form.type,
         name: form.name,
+        tagId: form.tagId || null,
       });
       toast.success("资源已更新");
     } else {
@@ -114,6 +131,7 @@ export function ResourcesClient({
         id: form.id,
         type: form.type,
         name: form.name,
+        tagId: form.tagId || null,
       });
       toast.success("资源已创建");
     }
@@ -136,38 +154,60 @@ export function ResourcesClient({
 
   const canSubmit = Boolean(form.id && form.name);
 
+  const handleCategorySelect = React.useCallback(
+    (key: string) => {
+      if (key === "__all__") {
+        updateParams({ category: null, page: 1 });
+      } else {
+        updateParams({ category: key, page: 1 });
+      }
+    },
+    [updateParams],
+  );
+
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
-      <AdminToolbar
-        title="资源管理"
-        description="维护 API 与菜单等资源"
-        keyword={keywordInput}
-        onKeywordChange={(value) => {
-          setKeywordInput(value);
-        }}
-        onCreate={openCreate}
-        createLabel="新建资源"
+    <div className="flex h-full min-h-0 gap-4">
+      <ResourcesSidebar
+        categories={categoryTree}
+        counts={counts}
+        selectedKey={category || "__all__"}
+        onSelect={handleCategorySelect}
       />
 
-      <Pagination
-        className="shrink-0"
-        total={initialTotal}
-        page={page}
-        pageSize={size}
-        onPageChange={(nextPage) => updateParams({ page: nextPage })}
-        onPageSizeChange={(nextSize) => updateParams({ size: nextSize, page: 1 })}
-      />
-
-      <div className="min-h-0 flex-1">
-        <ResourcesTable
-          records={initialRecords}
-          loading={isPending}
-          onEdit={openEdit}
-          onDelete={(resource) => {
-            handleDelete(resource).catch(() => undefined);
+      <section className="flex min-w-0 flex-1 flex-col gap-4">
+        <AdminToolbar
+          title="资源管理"
+          description="维护 API 与菜单等资源"
+          keyword={keywordInput}
+          onKeywordChange={(value) => {
+            setKeywordInput(value);
           }}
+          onCreate={openCreate}
+          createLabel="新建资源"
+          createAccess={canCreate}
         />
-      </div>
+
+        <Pagination
+          className="shrink-0"
+          total={initialTotal}
+          page={page}
+          pageSize={size}
+          onPageChange={(nextPage) => updateParams({ page: nextPage })}
+          onPageSizeChange={(nextSize) => updateParams({ size: nextSize, page: 1 })}
+        />
+
+        <div className="min-h-0 flex-1">
+          <ResourcesTable
+            records={initialRecords}
+            loading={isPending}
+            tagNames={tagNames}
+            onEdit={openEdit}
+            onDelete={(resource) => {
+              handleDelete(resource).catch(() => undefined);
+            }}
+          />
+        </div>
+      </section>
 
       <ResourceFormDialog
         open={dialogOpen}
@@ -177,6 +217,7 @@ export function ResourcesClient({
         onFormChange={setForm}
         saving={saving}
         canSubmit={canSubmit}
+        tagTree={tagTree}
         onSave={() => {
           setSaving(true);
           handleSave()
