@@ -176,10 +176,14 @@ export function TreeSelect({
         return renderNode(node, ctx.level, { collapsed: !ctx.isExpanded, selected: ctx.isSelected });
       }
       const hasChildren = !!node.children?.length;
+      const nodeSelectable = !selectable || selectable(node);
       return (
         <div
           className={cn(
             "ui-tree-item flex items-center gap-1 cursor-pointer py-1 px-2 transition-colors",
+            nodeSelectable
+              ? "hover:bg-accent hover:text-accent-foreground"
+              : "hover:bg-accent/50",
             ctx.isSelected && "bg-accent text-accent-foreground",
             nodeClassName,
           )}
@@ -205,7 +209,7 @@ export function TreeSelect({
         </div>
       );
     },
-    [renderNode, nodeClassName],
+    [renderNode, nodeClassName, selectable],
   );
 
   const showEmpty = data.length === 0;

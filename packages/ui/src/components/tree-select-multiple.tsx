@@ -378,7 +378,7 @@ export function TreeSelectMultiple({
       <div key={node.id}>
         <div
           className={cn(
-            "ui-tree-item flex items-center gap-1 px-2 py-1.5 cursor-pointer hover:bg-accent/50",
+            "ui-tree-item flex items-center gap-1 px-2 py-1.5 cursor-pointer hover:bg-accent hover:text-accent-foreground",
             isSelected(node.id) && "bg-accent",
           )}
           style={{ paddingLeft: `${level * 16 + 8}px` }}
