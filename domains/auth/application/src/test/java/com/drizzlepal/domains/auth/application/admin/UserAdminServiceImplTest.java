@@ -12,6 +12,7 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
@@ -196,10 +197,23 @@ class UserAdminServiceImplTest {
 
     @Test
     void deleteById() {
+        User user = buildExistingUser("u1", UserStatus.ACTIVE);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
         service.delete("u1", "admin-1");
         TestIo.input("userId", "u1");
         TestIo.output("deleted", true);
         verify(userRepository).deleteById(new UserId("u1"));
+    }
+
+    @Test
+    void deleteRejectsBuiltInUser() {
+        User user = buildExistingUser("u1", UserStatus.ACTIVE);
+        user.setBuiltIn(true);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        TestIo.input("userId", "u1");
+        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("u1", "admin-1"));
+        verify(userRepository, never()).deleteById(any(UserId.class));
     }
 
     private User buildExistingUser(String id, UserStatus status) {

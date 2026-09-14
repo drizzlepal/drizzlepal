@@ -29,10 +29,13 @@ public class PermissionResponse {
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    @Schema(description = "是否系统内置")
+    private boolean builtIn;
+
     public PermissionResponse() {}
 
     public PermissionResponse(String id, String name, Set<String> resourceIds, String createdBy, String updatedBy,
-            LocalDateTime createdAt, LocalDateTime updatedAt) {
+            LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;
         this.resourceIds = resourceIds;
@@ -40,6 +43,7 @@ public class PermissionResponse {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
     }
 
     public String getId() {
@@ -96,6 +100,14 @@ public class PermissionResponse {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
 }

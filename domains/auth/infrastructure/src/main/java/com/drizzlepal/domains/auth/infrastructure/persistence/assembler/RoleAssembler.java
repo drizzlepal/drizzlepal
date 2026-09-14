@@ -21,6 +21,7 @@ public final class RoleAssembler implements InfrastructureAssembler {
         roleDO.setId(role.getId().getValue());
         roleDO.setName(role.getName());
         roleDO.setStatus(role.getStatus().name());
+        roleDO.setBuiltIn(role.isBuiltIn());
         return roleDO;
     }
 
@@ -35,6 +36,7 @@ public final class RoleAssembler implements InfrastructureAssembler {
         role.setDeleted(Boolean.TRUE.equals(roleDO.getDeleted()));
         role.setDeletedBy(roleDO.getDeletedBy());
         role.setDeletedAt(roleDO.getDeletedAt());
+        role.setBuiltIn(Boolean.TRUE.equals(roleDO.getBuiltIn()));
         return role;
     }
 

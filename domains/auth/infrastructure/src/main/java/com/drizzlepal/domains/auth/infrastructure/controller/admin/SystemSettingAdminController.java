@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
 import com.drizzlepal.domains.auth.application.service.result.SettingResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingValueDto;
@@ -29,12 +30,16 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
 
     private final TokenContextProvider tokenContextProvider;
 
+    private final AuthorizationService authorizationService;
+
     private final ObjectMapper objectMapper;
 
     public SystemSettingAdminController(SettingValueService settingValueService,
-            TokenContextProvider tokenContextProvider, ObjectMapper objectMapper) {
+            TokenContextProvider tokenContextProvider, AuthorizationService authorizationService,
+            ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
         this.tokenContextProvider = tokenContextProvider;
+        this.authorizationService = authorizationService;
         this.objectMapper = objectMapper;
     }
 
@@ -42,6 +47,7 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
     @GetMapping("/{key}")
     public ResponseEntity<SettingValueDto> get(@PathVariable String key) {
         String operatorId = currentOperatorId();
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.detail");
         LogUtils.interfaceLog("接口调用 GET /api/admin/system-settings/{} operatorId={}", key, operatorId);
         SettingResult result = settingValueService.getSystemSetting(key);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
@@ -51,6 +57,7 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
     @PutMapping("/{key}")
     public ResponseEntity<SettingValueDto> update(@PathVariable String key, @RequestBody SettingValueRequest request) {
         String operatorId = currentOperatorId();
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.update");
         LogUtils.interfaceLog("接口调用 PUT /api/admin/system-settings/{} operatorId={}", key, operatorId);
         String valueJson = request.value() == null ? "{}" : request.value().toString();
         SettingResult result = settingValueService.updateSystemSetting(key, valueJson, operatorId);

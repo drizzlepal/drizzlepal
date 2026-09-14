@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -33,15 +35,19 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
 
     private final ScheduleAdminService scheduleAdminService;
 
-    public ScheduleAdminController(ScheduleAdminService scheduleAdminService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public ScheduleAdminController(ScheduleAdminService scheduleAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Operation(summary = "查询日程详情")
     @GetMapping("/{id}")
     public ResponseEntity<ScheduleResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/schedules/{id} findById id={}", id);
-        return ResponseEntity.ok(toResponse(scheduleAdminService.findById(id)));
+        return ResponseEntity.ok(toResponse(scheduleAdminService.findById(id, currentOperatorId())));
     }
 
     @Operation(summary = "分页查询日程")
@@ -57,7 +63,7 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
                         + "tagIds={}",
                 page, size, keyword, ownerId, startTime, endTime, tagIds);
         PageResult<ScheduleResult> result = scheduleAdminService.page(new Pageable(page, size), keyword, ownerId,
-                startTime, endTime, tagIds);
+                startTime, endTime, tagIds, currentOperatorId());
         return ResponseEntity.ok(new SchedulePageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -66,8 +72,12 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/schedules/{id} delete id={}", id);
-        scheduleAdminService.delete(id);
+        scheduleAdminService.delete(id, currentOperatorId());
         return ResponseEntity.noContent().build();
+    }
+
+    private String currentOperatorId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private ScheduleResponse toResponse(ScheduleResult result) {

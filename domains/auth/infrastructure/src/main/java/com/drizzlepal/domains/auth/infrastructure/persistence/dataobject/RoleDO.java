@@ -10,6 +10,8 @@ public class RoleDO extends BaseAuditDO {
 
     private String status;
 
+    private Boolean builtIn;
+
     public String getName() {
         return name;
     }
@@ -24,6 +26,14 @@ public class RoleDO extends BaseAuditDO {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Boolean getBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(Boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
 }

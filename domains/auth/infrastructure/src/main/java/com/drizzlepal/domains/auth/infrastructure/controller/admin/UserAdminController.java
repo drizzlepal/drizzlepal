@@ -128,7 +128,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     private static UserResponse toResponse(UserResult result) {
         return new UserResponse(result.getId(), result.getUsername(), result.getEmail(), result.getMobile(),
                 result.getStatus(), result.getRoleIds(), result.getCreatedBy(), result.getUpdatedBy(),
-                result.getCreatedAt(), result.getUpdatedAt());
+                result.getCreatedAt(), result.getUpdatedAt(), result.isBuiltIn());
     }
 
 }

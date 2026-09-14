@@ -111,7 +111,7 @@ public class PermissionAdminController extends AbstractInfrastructureController 
 
     private static PermissionResponse toResponse(PermissionResult result) {
         return new PermissionResponse(result.getId(), result.getName(), result.getResourceIds(), result.getCreatedBy(),
-                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
+                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(), result.isBuiltIn());
     }
 
 }

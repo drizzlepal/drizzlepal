@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
@@ -57,10 +58,12 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
     public RoleResult update(UpdateRoleCommand command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleId id = new RoleId(command.getId());
-        Role role = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
+        Role existed = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
+        boolean builtIn = existed.isBuiltIn();
         ensureNameUnique(id, command.getName());
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
-        role = new Role(id, command.getName(), role.getStatus(), permissionIds);
+        Role role = new Role(id, command.getName(), existed.getStatus(), permissionIds);
+        role.setBuiltIn(builtIn);
         roleRepository.save(role);
         domainLogger.operation("更新角色 roleId={} name={} status={}", id.getValue(), command.getName(),
                 role.getStatus().name());
@@ -93,6 +96,10 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.delete");
         RoleId roleId = new RoleId(id);
+        Role role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
+        if (role.isBuiltIn()) {
+            throw new BuiltInEntityProtectedException("角色", id);
+        }
         roleRepository.deleteById(roleId);
         domainLogger.operation("删除角色 roleId={}", roleId.getValue());
     }
@@ -141,7 +148,7 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
             permissionIds.add(pid.getValue());
         }
         return new RoleResult(role.getId().getValue(), role.getName(), role.getStatus().name(), permissionIds,
-                role.getCreatedAt(), role.getUpdatedAt(), role.getCreatedBy(), role.getUpdatedBy());
+                role.getCreatedAt(), role.getUpdatedAt(), role.getCreatedBy(), role.getUpdatedBy(), role.isBuiltIn());
     }
 
 }

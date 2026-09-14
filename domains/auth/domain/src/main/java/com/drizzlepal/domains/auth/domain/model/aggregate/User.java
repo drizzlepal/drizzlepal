@@ -60,6 +60,11 @@ public class User extends AbstractAuditableAggregate {
      */
     private LocalDateTime lockoutUntil;
 
+    /**
+     * 系统内置标记：内置实体禁止删除且主键不可变
+     */
+    private boolean builtIn;
+
     public User(UserId id, String username, Password password, String email, String mobile, Set<RoleId> roleIds,
             UserStatus status) {
         this(id, username, password, email, mobile, roleIds, status, 0, null);
@@ -80,6 +85,14 @@ public class User extends AbstractAuditableAggregate {
 
     public UserId getId() {
         return id;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
     public String getUsername() {

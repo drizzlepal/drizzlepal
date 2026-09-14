@@ -13,6 +13,7 @@ public interface UserMapper extends InfrastructureMapper<UserDO> {
     @Select("""
             select id, username, password_hash as passwordHash, email, mobile, status,
                    failed_login_count as failedLoginCount, lockout_until as lockoutUntil,
+                   built_in as builtIn,
                    deleted, created_by as createdBy, updated_by as updatedBy, deleted_by as deletedBy,
                    created_at as createdAt, updated_at as updatedAt, deleted_at as deletedAt
             from users

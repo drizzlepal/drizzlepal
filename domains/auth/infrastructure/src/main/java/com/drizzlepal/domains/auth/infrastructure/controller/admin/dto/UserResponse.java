@@ -38,10 +38,13 @@ public class UserResponse {
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    @Schema(description = "是否系统内置")
+    private boolean builtIn;
+
     public UserResponse() {}
 
     public UserResponse(String id, String username, String email, String mobile, String status, Set<String> roleIds,
-            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -52,6 +55,7 @@ public class UserResponse {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
     }
 
     public String getId() {
@@ -132,6 +136,14 @@ public class UserResponse {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
 }

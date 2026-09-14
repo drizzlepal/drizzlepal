@@ -27,6 +27,7 @@ public final class UserAssembler implements InfrastructureAssembler {
         userDO.setStatus(user.getStatus().name());
         userDO.setFailedLoginCount(user.getFailedLoginCount());
         userDO.setLockoutUntil(user.getLockoutUntil());
+        userDO.setBuiltIn(user.isBuiltIn());
         return userDO;
     }
 
@@ -42,6 +43,7 @@ public final class UserAssembler implements InfrastructureAssembler {
         user.setDeleted(Boolean.TRUE.equals(userDO.getDeleted()));
         user.setDeletedBy(userDO.getDeletedBy());
         user.setDeletedAt(userDO.getDeletedAt());
+        user.setBuiltIn(Boolean.TRUE.equals(userDO.getBuiltIn()));
         return user;
     }
 

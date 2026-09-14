@@ -15,6 +15,7 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
@@ -55,11 +56,12 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
     public PermissionResult update(UpdatePermissionCommand command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.update");
         PermissionId id = new PermissionId(command.getId());
-        Permission permission = permissionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
+        Permission existed = permissionRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("权限不存在"));
+        boolean builtIn = existed.isBuiltIn();
         ensureNameUnique(id, command.getName());
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
-        permission = new Permission(id, command.getName(), resourceIds);
+        Permission permission = new Permission(id, command.getName(), resourceIds);
+        permission.setBuiltIn(builtIn);
         permissionRepository.save(permission);
         domainLogger.operation("更新权限 permissionId={} name={}", id.getValue(), command.getName());
         return toResult(permission);
@@ -93,6 +95,11 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.delete");
         PermissionId permissionId = new PermissionId(id);
+        Permission permission = permissionRepository.findById(permissionId)
+                .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
+        if (permission.isBuiltIn()) {
+            throw new BuiltInEntityProtectedException("权限", id);
+        }
         permissionRepository.deleteById(permissionId);
         domainLogger.operation("删除权限 permissionId={}", permissionId.getValue());
     }
@@ -121,7 +128,7 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
         }
         return new PermissionResult(permission.getId().getValue(), permission.getName(), resourceIds,
                 permission.getCreatedAt(), permission.getUpdatedAt(), permission.getCreatedBy(),
-                permission.getUpdatedBy());
+                permission.getUpdatedBy(), permission.isBuiltIn());
     }
 
 }

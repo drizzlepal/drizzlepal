@@ -30,5 +30,8 @@
     <include file="db/changelog/auth/changes/0024-auth-setting-permission-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0025-auth-setting-data-migration.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/0026-auth-login-security-settings.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0027-auth-permission-ui-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0028-auth-built-in-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0029-auth-resource-tag.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

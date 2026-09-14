@@ -18,6 +18,11 @@ public class Role extends AbstractAuditableAggregate {
 
     private Set<PermissionId> permissionIds;
 
+    /**
+     * 系统内置标记：内置实体禁止删除且主键不可变
+     */
+    private boolean builtIn;
+
     public Role(RoleId id, String name, RoleStatus status, Set<PermissionId> permissionIds) {
         this.id = id;
         this.name = name;
@@ -27,6 +32,14 @@ public class Role extends AbstractAuditableAggregate {
 
     public RoleId getId() {
         return id;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
     public String getName() {

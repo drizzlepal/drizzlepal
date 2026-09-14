@@ -19,6 +19,7 @@ public final class PermissionAssembler implements InfrastructureAssembler {
         PermissionDO permissionDO = new PermissionDO();
         permissionDO.setId(permission.getId().getValue());
         permissionDO.setName(permission.getName());
+        permissionDO.setBuiltIn(permission.isBuiltIn());
         return permissionDO;
     }
 
@@ -33,6 +34,7 @@ public final class PermissionAssembler implements InfrastructureAssembler {
         permission.setDeleted(Boolean.TRUE.equals(permissionDO.getDeleted()));
         permission.setDeletedBy(permissionDO.getDeletedBy());
         permission.setDeletedAt(permissionDO.getDeletedAt());
+        permission.setBuiltIn(Boolean.TRUE.equals(permissionDO.getBuiltIn()));
         return permission;
     }
 

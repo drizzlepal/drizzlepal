@@ -14,6 +14,11 @@ public class Permission extends AbstractAuditableAggregate {
 
     private Set<ResourceId> resourceIds;
 
+    /**
+     * 系统内置标记：内置实体禁止删除且主键不可变
+     */
+    private boolean builtIn;
+
     public Permission(PermissionId id, String name, Set<ResourceId> resourceIds) {
         this.id = id;
         this.name = name;
@@ -22,6 +27,14 @@ public class Permission extends AbstractAuditableAggregate {
 
     public PermissionId getId() {
         return id;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
     public String getName() {

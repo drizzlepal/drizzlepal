@@ -102,6 +102,7 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
+        current.setBuiltIn(existed.getBuiltIn());
     }
 
 }

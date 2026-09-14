@@ -28,10 +28,16 @@ public class ResourceResponse {
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    @Schema(description = "是否系统内置")
+    private boolean builtIn;
+
+    @Schema(description = "唯一标签ID（最多一个，来自 tag 域）")
+    private String tagId;
+
     public ResourceResponse() {}
 
     public ResourceResponse(String id, String type, String name, String createdBy, String updatedBy,
-            LocalDateTime createdAt, LocalDateTime updatedAt) {
+            LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn, String tagId) {
         this.id = id;
         this.type = type;
         this.name = name;
@@ -39,6 +45,8 @@ public class ResourceResponse {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
+        this.tagId = tagId;
     }
 
     public String getId() {
@@ -95,6 +103,22 @@ public class ResourceResponse {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
+    }
+
+    public String getTagId() {
+        return tagId;
+    }
+
+    public void setTagId(String tagId) {
+        this.tagId = tagId;
     }
 
 }

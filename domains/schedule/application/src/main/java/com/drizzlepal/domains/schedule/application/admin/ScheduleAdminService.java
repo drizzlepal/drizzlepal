@@ -10,11 +10,11 @@ import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 
 public interface ScheduleAdminService extends ApplicationService {
 
-    ScheduleResult findById(String id);
+    ScheduleResult findById(String id, String operatorId);
 
     PageResult<ScheduleResult> page(Pageable pageable, String keyword, String ownerId, LocalDateTime startTime,
-            LocalDateTime endTime, List<String> tagIds);
+            LocalDateTime endTime, List<String> tagIds, String operatorId);
 
-    void delete(String id);
+    void delete(String id, String operatorId);
 
 }

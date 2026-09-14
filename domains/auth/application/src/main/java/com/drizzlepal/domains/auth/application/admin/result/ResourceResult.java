@@ -20,8 +20,12 @@ public class ResourceResult extends AbstractApplicationResult {
 
     private final String updatedBy;
 
+    private final boolean builtIn;
+
+    private final String tagId;
+
     public ResourceResult(String id, String type, String name, LocalDateTime createdAt, LocalDateTime updatedAt,
-            String createdBy, String updatedBy) {
+            String createdBy, String updatedBy, boolean builtIn, String tagId) {
         this.id = id;
         this.type = type;
         this.name = name;
@@ -29,6 +33,8 @@ public class ResourceResult extends AbstractApplicationResult {
         this.updatedAt = updatedAt;
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
+        this.builtIn = builtIn;
+        this.tagId = tagId;
     }
 
     public String getId() {
@@ -57,6 +63,14 @@ public class ResourceResult extends AbstractApplicationResult {
 
     public String getUpdatedBy() {
         return updatedBy;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public String getTagId() {
+        return tagId;
     }
 
 }

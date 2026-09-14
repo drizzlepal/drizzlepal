@@ -22,6 +22,8 @@ public class UserDO extends BaseAuditDO {
 
     private Integer failedLoginCount;
 
+    private Boolean builtIn;
+
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime lockoutUntil;
 
@@ -71,6 +73,14 @@ public class UserDO extends BaseAuditDO {
 
     public void setFailedLoginCount(Integer failedLoginCount) {
         this.failedLoginCount = failedLoginCount;
+    }
+
+    public Boolean getBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(Boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
     public LocalDateTime getLockoutUntil() {

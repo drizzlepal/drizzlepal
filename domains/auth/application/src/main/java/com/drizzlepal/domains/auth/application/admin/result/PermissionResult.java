@@ -21,8 +21,10 @@ public class PermissionResult extends AbstractApplicationResult {
 
     private final String updatedBy;
 
+    private final boolean builtIn;
+
     public PermissionResult(String id, String name, Set<String> resourceIds, LocalDateTime createdAt,
-            LocalDateTime updatedAt, String createdBy, String updatedBy) {
+            LocalDateTime updatedAt, String createdBy, String updatedBy, boolean builtIn) {
         this.id = id;
         this.name = name;
         this.resourceIds = resourceIds;
@@ -30,6 +32,7 @@ public class PermissionResult extends AbstractApplicationResult {
         this.updatedAt = updatedAt;
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
+        this.builtIn = builtIn;
     }
 
     public String getId() {
@@ -58,6 +61,10 @@ public class PermissionResult extends AbstractApplicationResult {
 
     public String getUpdatedBy() {
         return updatedBy;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
     }
 
 }

@@ -120,7 +120,8 @@ public class RoleAdminController extends AbstractInfrastructureController {
 
     private static RoleResponse toResponse(RoleResult result) {
         return new RoleResponse(result.getId(), result.getName(), result.getStatus(), result.getPermissionIds(),
-                result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
+                result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(),
+                result.isBuiltIn());
     }
 
 }

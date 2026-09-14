@@ -12,6 +12,7 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
@@ -133,6 +134,30 @@ class RoleAdminServiceImplTest {
         TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
         assertThrows(IllegalStateTransitionException.class, () -> service.activate("r1", "admin-1"));
         verify(roleRepository, never()).save(any(Role.class));
+    }
+
+    @Test
+    void deleteByIdDeletesRegularRole() {
+        Role existing = new Role(new RoleId("r1"), "普通角色", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+
+        service.delete("r1", "admin-1");
+
+        TestIo.input("roleId", "r1");
+        TestIo.output("deleted", true);
+        verify(roleRepository).deleteById(new RoleId("r1"));
+    }
+
+    @Test
+    void deleteRejectsBuiltInRole() {
+        Role existing = new Role(new RoleId("super.admin"), "超级管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        existing.setBuiltIn(true);
+        when(roleRepository.findById(new RoleId("super.admin"))).thenReturn(Optional.of(existing));
+
+        TestIo.input("roleId", "super.admin");
+        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("super.admin", "admin-1"));
+        verify(roleRepository, never()).deleteById(any(RoleId.class));
     }
 
 }

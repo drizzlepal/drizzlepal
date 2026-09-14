@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
+import java.util.List;
+
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 import com.drizzlepal.commons.security.AccessToken;
@@ -9,7 +11,10 @@ import com.drizzlepal.domains.auth.application.service.command.LoginCommand;
 import com.drizzlepal.domains.auth.application.service.command.LogoutAllCommand;
 import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
 import com.drizzlepal.domains.auth.application.service.command.RefreshAccessTokenCommand;
+import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
+import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthInfoResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthTokenResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.LoginRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.RefreshTokenRequest;
@@ -21,6 +26,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,6 +56,19 @@ public class AuthController extends AbstractInfrastructureController {
                 .login(new LoginCommand(request.getIdentifier(), request.getPassword(), request.getDeviceType(),
                         request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("User-Agent")));
         return ResponseEntity.ok(toResponse(result));
+    }
+
+    @Operation(summary = "获取当前用户认证信息", description = "从 Authorization header（Bearer token）解析会话并返回角色/权限/资源编码")
+    @GetMapping("/info")
+    public ResponseEntity<AuthInfoResponse> info(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
+            description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
+        String accessToken = extractToken(servletRequest);
+        LogUtils.interfaceLog("接口调用 GET /api/auth/info");
+        AuthenticationInfoResult result = authApplicationService
+                .getAuthenticationInfo(new GetAuthenticationInfoCommand(accessToken));
+        return ResponseEntity.ok(new AuthInfoResponse(result.getUserId(), result.getUsername(), result.getSessionId(),
+                List.copyOf(result.getRoleIds()), List.copyOf(result.getPermissionIds()),
+                List.copyOf(result.getResourceIds())));
     }
 
     @Operation(summary = "刷新访问令牌")

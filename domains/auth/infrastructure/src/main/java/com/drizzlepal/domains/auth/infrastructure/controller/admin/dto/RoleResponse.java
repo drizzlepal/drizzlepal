@@ -32,10 +32,13 @@ public class RoleResponse {
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    @Schema(description = "是否系统内置")
+    private boolean builtIn;
+
     public RoleResponse() {}
 
     public RoleResponse(String id, String name, String status, Set<String> permissionIds, String createdBy,
-            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;
         this.status = status;
@@ -44,6 +47,7 @@ public class RoleResponse {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
     }
 
     public String getId() {
@@ -108,6 +112,14 @@ public class RoleResponse {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
 }

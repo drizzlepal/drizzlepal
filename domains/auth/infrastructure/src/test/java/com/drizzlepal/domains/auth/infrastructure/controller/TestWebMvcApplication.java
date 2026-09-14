@@ -99,6 +99,12 @@ public class TestWebMvcApplication {
     }
 
     @Bean
+    public com.drizzlepal.domains.auth.application.authorization.AuthorizationService authorizationService() {
+        return org.mockito.Mockito
+                .mock(com.drizzlepal.domains.auth.application.authorization.AuthorizationService.class);
+    }
+
+    @Bean
     public UserRepository userRepository() {
         return org.mockito.Mockito.mock(UserRepository.class);
     }

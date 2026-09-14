@@ -27,8 +27,10 @@ public class UserResult extends AbstractApplicationResult {
 
     private final String updatedBy;
 
+    private final boolean builtIn;
+
     public UserResult(String id, String username, String email, String mobile, String status, Set<String> roleIds,
-            LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy, String updatedBy) {
+            LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy, String updatedBy, boolean builtIn) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -39,6 +41,7 @@ public class UserResult extends AbstractApplicationResult {
         this.updatedAt = updatedAt;
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
+        this.builtIn = builtIn;
     }
 
     public String getId() {
@@ -79,6 +82,10 @@ public class UserResult extends AbstractApplicationResult {
 
     public String getUpdatedBy() {
         return updatedBy;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
     }
 
 }

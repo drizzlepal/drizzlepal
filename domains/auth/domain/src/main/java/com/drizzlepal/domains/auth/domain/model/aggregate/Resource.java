@@ -12,6 +12,16 @@ public class Resource extends AbstractAuditableAggregate {
 
     private String name;
 
+    /**
+     * 系统内置标记：内置实体禁止删除且主键不可变
+     */
+    private boolean builtIn;
+
+    /**
+     * 唯一标签（最多一个，来自 tag 域统一分类树）；为空表示未绑定标签
+     */
+    private String tagId;
+
     public Resource(ResourceId id, ResourceType type, String name) {
         this.id = id;
         this.type = type;
@@ -22,12 +32,28 @@ public class Resource extends AbstractAuditableAggregate {
         return id;
     }
 
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
+    }
+
     public ResourceType getType() {
         return type;
     }
 
     public String getName() {
         return name;
+    }
+
+    public String getTagId() {
+        return tagId;
+    }
+
+    public void setTagId(String tagId) {
+        this.tagId = tagId;
     }
 
 }

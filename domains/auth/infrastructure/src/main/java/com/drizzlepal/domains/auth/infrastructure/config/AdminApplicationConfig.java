@@ -62,8 +62,9 @@ public class AdminApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public ResourceAdminService resourceAdminService(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
-            AuthorizationService authorizationService, DomainLogger domainLogger) {
-        return new ResourceAdminServiceImpl(resourceRepository, resourceQuery, authorizationService, domainLogger);
+            AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+        return new ResourceAdminServiceImpl(resourceRepository, resourceQuery, authorizationService, domainLogger,
+                tagQueryPort);
     }
 
     @Bean

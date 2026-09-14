@@ -10,10 +10,13 @@ public class CreateResourceCommand extends AbstractApplicationCommand {
 
     private final String name;
 
-    public CreateResourceCommand(String id, String type, String name) {
+    private final String tagId;
+
+    public CreateResourceCommand(String id, String type, String name, String tagId) {
         this.id = id;
         this.type = type;
         this.name = name;
+        this.tagId = tagId;
     }
 
     public String getId() {
@@ -26,6 +29,10 @@ public class CreateResourceCommand extends AbstractApplicationCommand {
 
     public String getName() {
         return name;
+    }
+
+    public String getTagId() {
+        return tagId;
     }
 
 }

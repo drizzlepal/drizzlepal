@@ -8,6 +8,7 @@ import java.util.Set;
 
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
@@ -67,10 +68,12 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
     public UserResult update(UpdateUserCommand command, String operatorId) {
         authorizationService.ensureUserScope(operatorId, command.getId(), "api.admin.users.update");
         UserId id = new UserId(command.getId());
-        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
+        User existed = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
+        boolean builtIn = existed.isBuiltIn();
         Set<RoleId> roleIds = mapRoleIds(command.getRoleIds());
-        user = new User(id, user.getUsername(), user.getPassword(), command.getEmail(), command.getMobile(), roleIds,
-                user.getStatus(), user.getFailedLoginCount(), user.getLockoutUntil());
+        User user = new User(id, existed.getUsername(), existed.getPassword(), command.getEmail(), command.getMobile(),
+                roleIds, existed.getStatus(), existed.getFailedLoginCount(), existed.getLockoutUntil());
+        user.setBuiltIn(builtIn);
         userRepository.save(user);
         domainLogger.operation("更新用户 userId={} status={}", id.getValue(), user.getStatus().name());
         return toResult(user);
@@ -102,6 +105,10 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
     public void delete(String id, String operatorId) {
         UserId userId = new UserId(id);
         authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
+        User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
+        if (user.isBuiltIn()) {
+            throw new BuiltInEntityProtectedException("用户", id);
+        }
         userRepository.deleteById(userId);
         domainLogger.operation("删除用户 userId={}", userId.getValue());
     }
@@ -155,7 +162,7 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
         }
         return new UserResult(user.getId().getValue(), user.getUsername(), user.getEmail(), user.getMobile(),
                 user.getStatus().name(), roleIds, user.getCreatedAt(), user.getUpdatedAt(), user.getCreatedBy(),
-                user.getUpdatedBy());
+                user.getUpdatedBy(), user.isBuiltIn());
     }
 
 }

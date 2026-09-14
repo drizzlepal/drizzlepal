@@ -40,8 +40,9 @@ class ScheduleAdminControllerTest {
 
     @Test
     void page_shouldReturnPagedResult() throws Exception {
-        when(scheduleAdminService.page(any(), any(), any(), any(), any(), any()))
+        when(scheduleAdminService.page(any(), any(), any(), any(), any(), any(), anyString()))
                 .thenReturn(new PageResult<>(List.of(scheduleResult("sch-1", "评审会议")), 1, 1, 20));
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("op-1"));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/schedules").param("ownerId", "user-1").param("tagIds", "tag-1"))
@@ -51,7 +52,8 @@ class ScheduleAdminControllerTest {
 
     @Test
     void findById_shouldReturnDetail() throws Exception {
-        when(scheduleAdminService.findById(anyString())).thenReturn(scheduleResult("sch-1", "评审会议"));
+        when(scheduleAdminService.findById(anyString(), anyString())).thenReturn(scheduleResult("sch-1", "评审会议"));
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("op-1"));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/schedules/sch-1")).andExpect(status().isOk())

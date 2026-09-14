@@ -15,8 +15,11 @@ import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
+import com.drizzlepal.domains.auth.domain.port.TagInfo;
+import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
 
 public class ResourceAdminServiceImpl extends AbstractApplicationService implements ResourceAdminService {
 
@@ -28,19 +31,24 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
 
     private final DomainLogger domainLogger;
 
+    private final TagQueryPort tagQueryPort;
+
     public ResourceAdminServiceImpl(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
-            AuthorizationService authorizationService, DomainLogger domainLogger) {
+            AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort) {
         this.resourceRepository = resourceRepository;
         this.resourceQuery = resourceQuery;
         this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
+        this.tagQueryPort = tagQueryPort;
     }
 
     @Override
     public ResourceResult create(CreateResourceCommand command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.create");
+        ensureTagExists(command.getTagId());
         ResourceId id = new ResourceId(command.getId());
         Resource resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
+        resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         domainLogger.operation("创建资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
                 command.getType());
@@ -50,9 +58,13 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
     @Override
     public ResourceResult update(UpdateResourceCommand command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.update");
+        ensureTagExists(command.getTagId());
         ResourceId id = new ResourceId(command.getId());
-        Resource resource = resourceRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("资源不存在"));
-        resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
+        Resource existed = resourceRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("资源不存在"));
+        boolean builtIn = existed.isBuiltIn();
+        Resource resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
+        resource.setBuiltIn(builtIn);
+        resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         domainLogger.operation("更新资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
                 command.getType());
@@ -86,13 +98,29 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.delete");
         ResourceId resourceId = new ResourceId(id);
+        Resource resource = resourceRepository.findById(resourceId)
+                .orElseThrow(() -> new EntityNotFoundException("资源不存在"));
+        if (resource.isBuiltIn()) {
+            throw new BuiltInEntityProtectedException("资源", id);
+        }
         resourceRepository.deleteById(resourceId);
         domainLogger.operation("删除资源 resourceId={}", resourceId.getValue());
     }
 
     private ResourceResult toResult(Resource resource) {
         return new ResourceResult(resource.getId().getValue(), resource.getType().name(), resource.getName(),
-                resource.getCreatedAt(), resource.getUpdatedAt(), resource.getCreatedBy(), resource.getUpdatedBy());
+                resource.getCreatedAt(), resource.getUpdatedAt(), resource.getCreatedBy(), resource.getUpdatedBy(),
+                resource.isBuiltIn(), resource.getTagId());
+    }
+
+    private void ensureTagExists(String tagId) {
+        if (tagId == null || tagId.isBlank()) {
+            return;
+        }
+        List<TagInfo> tags = tagQueryPort.findByIds(List.of(tagId));
+        if (tags.isEmpty()) {
+            throw new EntityNotFoundException("标签不存在");
+        }
     }
 
 }

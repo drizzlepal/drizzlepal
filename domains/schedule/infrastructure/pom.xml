@@ -36,6 +36,12 @@
             <artifactId>drizzlepal-domains-tag-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 资源级授权查询：走 Dubbo 调 auth 的 AuthorizationService 门面 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
             <artifactId>drizzlepal-commons-test</artifactId>

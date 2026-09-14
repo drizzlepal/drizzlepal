@@ -12,6 +12,7 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCom
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -89,6 +90,32 @@ class PermissionAdminServiceImplTest {
         TestIo.input("permissionId", "p1");
         TestIo.output("denied", true);
         assertThrows(RuntimeException.class, () -> service.delete("p1", "admin-1"));
+        verify(permissionRepository, never()).deleteById(any(PermissionId.class));
+    }
+
+    @Test
+    void deleteByIdDeletesRegularPermission() {
+        Permission existing = new Permission(new PermissionId("p1"), "普通权限", new LinkedHashSet<>());
+        when(permissionRepository.findById(new PermissionId("p1"))).thenReturn(Optional.of(existing));
+
+        service.delete("p1", "admin-1");
+
+        TestIo.input("permissionId", "p1");
+        TestIo.output("deleted", true);
+        verify(permissionRepository).deleteById(new PermissionId("p1"));
+    }
+
+    @Test
+    void deleteRejectsBuiltInPermission() {
+        Permission existing = new Permission(new PermissionId("super.admin.permission"), "超级管理员权限",
+                new LinkedHashSet<>());
+        existing.setBuiltIn(true);
+        when(permissionRepository.findById(new PermissionId("super.admin.permission")))
+                .thenReturn(Optional.of(existing));
+
+        TestIo.input("permissionId", "super.admin.permission");
+        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("super.admin.permission", "admin-1"));
         verify(permissionRepository, never()).deleteById(any(PermissionId.class));
     }
 

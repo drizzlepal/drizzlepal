@@ -114,6 +114,7 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
+        current.setBuiltIn(existed.getBuiltIn());
     }
 
 }

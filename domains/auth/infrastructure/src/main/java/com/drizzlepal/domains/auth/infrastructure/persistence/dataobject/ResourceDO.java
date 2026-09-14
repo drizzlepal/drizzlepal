@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
@@ -9,6 +11,14 @@ public class ResourceDO extends BaseAuditDO {
     private String type;
 
     private String name;
+
+    private Boolean builtIn;
+
+    /**
+     * 唯一标签（最多一个）；置空即清除，更新时需显式写回 null
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String tagId;
 
     public String getType() {
         return type;
@@ -24,6 +34,22 @@ public class ResourceDO extends BaseAuditDO {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public Boolean getBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(Boolean builtIn) {
+        this.builtIn = builtIn;
+    }
+
+    public String getTagId() {
+        return tagId;
+    }
+
+    public void setTagId(String tagId) {
+        this.tagId = tagId;
     }
 
 }

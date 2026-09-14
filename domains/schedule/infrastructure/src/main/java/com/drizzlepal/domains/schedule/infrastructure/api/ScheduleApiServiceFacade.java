@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.apache.dubbo.config.annotation.DubboService;
 
+import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.api.service.AbstractApiService;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.schedule.api.command.ApiCreateScheduleCommand;
 import com.drizzlepal.domains.schedule.api.command.ApiGetScheduleByIdCommand;
 import com.drizzlepal.domains.schedule.api.result.ApiScheduleResult;
@@ -24,14 +26,18 @@ public class ScheduleApiServiceFacade extends AbstractApiService implements Sche
 
     private final ScheduleService scheduleService;
 
-    public ScheduleApiServiceFacade(ScheduleAdminService scheduleAdminService, ScheduleService scheduleService) {
+    private final TokenContextProvider tokenContextProvider;
+
+    public ScheduleApiServiceFacade(ScheduleAdminService scheduleAdminService, ScheduleService scheduleService,
+            TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;
         this.scheduleService = scheduleService;
+        this.tokenContextProvider = tokenContextProvider;
     }
 
     @Override
     public ApiScheduleResult getScheduleById(ApiGetScheduleByIdCommand command) {
-        return toApiResult(scheduleAdminService.findById(command.getId()));
+        return toApiResult(scheduleAdminService.findById(command.getId(), currentOperatorId()));
     }
 
     @Override
@@ -57,6 +63,10 @@ public class ScheduleApiServiceFacade extends AbstractApiService implements Sche
             return null;
         }
         return Enum.valueOf(enumType, value.toUpperCase());
+    }
+
+    private String currentOperatorId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
 }

@@ -54,7 +54,8 @@ public class ResourceAdminController extends AbstractInfrastructureController {
         LogUtils.interfaceLog("接口调用 POST /api/admin/resources create type={} name={}", request.getType(),
                 request.getName());
         ResourceResult result = resourceAdminService.create(
-                new CreateResourceCommand(request.getId(), request.getType(), request.getName()), currentUserId());
+                new CreateResourceCommand(request.getId(), request.getType(), request.getName(), request.getTagId()),
+                currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -63,8 +64,9 @@ public class ResourceAdminController extends AbstractInfrastructureController {
     public ResponseEntity<ResourceResponse> update(@PathVariable String id,
             @Valid @RequestBody ResourceUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/resources/{id} update id={}", id);
-        ResourceResult result = resourceAdminService
-                .update(new UpdateResourceCommand(id, request.getType(), request.getName()), currentUserId());
+        ResourceResult result = resourceAdminService.update(
+                new UpdateResourceCommand(id, request.getType(), request.getName(), request.getTagId()),
+                currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -111,7 +113,8 @@ public class ResourceAdminController extends AbstractInfrastructureController {
 
     private static ResourceResponse toResponse(ResourceResult result) {
         return new ResourceResponse(result.getId(), result.getType(), result.getName(), result.getCreatedBy(),
-                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
+                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(), result.isBuiltIn(),
+                result.getTagId());
     }
 
 }

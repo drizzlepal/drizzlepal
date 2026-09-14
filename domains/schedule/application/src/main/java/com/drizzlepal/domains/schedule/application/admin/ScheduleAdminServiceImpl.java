@@ -17,6 +17,7 @@ import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+import com.drizzlepal.domains.schedule.application.authorization.ScheduleAuthorizationPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
 public class ScheduleAdminServiceImpl extends AbstractApplicationService implements ScheduleAdminService {
@@ -25,23 +26,27 @@ public class ScheduleAdminServiceImpl extends AbstractApplicationService impleme
     private final ScheduleQuery scheduleQuery;
     private final DomainLogger domainLogger;
     private final TagQueryPort tagQueryPort;
+    private final ScheduleAuthorizationPort scheduleAuthorizationPort;
 
     public ScheduleAdminServiceImpl(ScheduleRepository scheduleRepository, ScheduleQuery scheduleQuery,
-            DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+            DomainLogger domainLogger, TagQueryPort tagQueryPort, ScheduleAuthorizationPort scheduleAuthorizationPort) {
         this.scheduleRepository = scheduleRepository;
         this.scheduleQuery = scheduleQuery;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
+        this.scheduleAuthorizationPort = scheduleAuthorizationPort;
     }
 
     @Override
-    public ScheduleResult findById(String id) {
+    public ScheduleResult findById(String id, String operatorId) {
+        scheduleAuthorizationPort.ensureResourceGranted(operatorId, "api.admin.schedules.detail");
         return toResult(scheduleQuery.findById(new ScheduleId(id)));
     }
 
     @Override
     public PageResult<ScheduleResult> page(Pageable pageable, String keyword, String ownerId, LocalDateTime startTime,
-            LocalDateTime endTime, List<String> tagIds) {
+            LocalDateTime endTime, List<String> tagIds, String operatorId) {
+        scheduleAuthorizationPort.ensureResourceGranted(operatorId, "api.admin.schedules.page");
         PageResult<Schedule> result = scheduleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, ownerId,
                 startTime, endTime, tagIds);
         List<Schedule> records = result.getRecords();
@@ -52,7 +57,8 @@ public class ScheduleAdminServiceImpl extends AbstractApplicationService impleme
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id, String operatorId) {
+        scheduleAuthorizationPort.ensureResourceGranted(operatorId, "api.admin.schedules.delete");
         scheduleRepository.deleteById(new ScheduleId(id));
         domainLogger.operation("管理员删除日程 scheduleId={}", id);
     }

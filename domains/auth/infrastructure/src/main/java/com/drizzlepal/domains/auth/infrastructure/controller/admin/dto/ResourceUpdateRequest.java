@@ -14,6 +14,9 @@ public class ResourceUpdateRequest {
     @Schema(description = "资源名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
+    @Schema(description = "唯一标签ID（可选，最多一个；空表示清除标签）")
+    private String tagId;
+
     public String getType() {
         return type;
     }
@@ -28,6 +31,14 @@ public class ResourceUpdateRequest {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getTagId() {
+        return tagId;
+    }
+
+    public void setTagId(String tagId) {
+        this.tagId = tagId;
     }
 
 }
