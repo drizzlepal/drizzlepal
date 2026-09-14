@@ -1,5 +1,6 @@
 import { fetchResources } from "@/lib/admin-api";
 import { fetchTagCategoryTree, fetchTags } from "@/lib/tag-api";
+import { RESOURCE_TAG_CATEGORY_ID } from "@workspace/domains-tag/domain";
 import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import type { TreeNode } from "@workspace/ui/components/tree-select";
 import type { CategoryTreeNode } from "./components/resources-sidebar";
@@ -16,6 +17,7 @@ interface SerializableTag {
   id: string;
   name: string;
   categoryId: string;
+  color?: string | null;
 }
 
 interface SerializableCategory {
@@ -41,11 +43,13 @@ function toSerializableCategories(
 function buildTagTree(
   categories: SerializableCategory[],
   tags: SerializableTag[],
-): { tree: TreeNode[]; names: Record<string, string> } {
+): { tree: TreeNode[]; names: Record<string, string>; colors: Record<string, string | null> } {
   const names: Record<string, string> = {};
+  const colors: Record<string, string | null> = {};
   const tagByCategory = new Map<string, SerializableTag[]>();
   for (const tag of tags) {
     names[tag.id] = tag.name;
+    colors[tag.id] = tag.color ?? null;
     const list = tagByCategory.get(tag.categoryId) ?? [];
     list.push(tag);
     tagByCategory.set(tag.categoryId, list);
@@ -68,7 +72,7 @@ function buildTagTree(
     }
     return nodes;
   };
-  return { tree: pushCategories(categories), names };
+  return { tree: pushCategories(categories), names, colors };
 }
 
 function buildCategoryTree(categories: SerializableCategory[]): CategoryTreeNode[] {
@@ -77,6 +81,26 @@ function buildCategoryTree(categories: SerializableCategory[]): CategoryTreeNode
     name: category.name,
     children: buildCategoryTree(category.children),
   }));
+}
+
+function collectDescendantIds(category: SerializableCategory): string[] {
+  const ids: string[] = [category.id];
+  for (const child of category.children) {
+    ids.push(...collectDescendantIds(child));
+  }
+  return ids;
+}
+
+function buildDescendantMap(categories: SerializableCategory[]): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  const visit = (nodes: SerializableCategory[]) => {
+    for (const node of nodes) {
+      map.set(node.id, collectDescendantIds(node));
+      visit(node.children);
+    }
+  };
+  visit(categories);
+  return map;
 }
 
 export default async function ResourcesPage({
@@ -103,13 +127,33 @@ export default async function ResourcesPage({
   const serializableCategories = toSerializableCategories(
     tagCategoryTree as unknown as Array<{ id: string; name: string; parentId?: string | null; children: unknown[] }>,
   );
-  const serializableTags: SerializableTag[] = tagsResult.records.map((t) => ({
+
+  const descendantMap = buildDescendantMap(serializableCategories);
+  const resTagDescendants = new Set(descendantMap.get(RESOURCE_TAG_CATEGORY_ID) ?? []);
+
+  const allTags: SerializableTag[] = tagsResult.records.map((t) => ({
     id: t.id,
     name: t.name,
     categoryId: t.categoryId,
+    color: t.color,
   }));
-  const { tree: tagTree, names: tagNames } = buildTagTree(serializableCategories, serializableTags);
-  const categoryTree = buildCategoryTree(serializableCategories);
+  const serializableTags = allTags.filter((t) => resTagDescendants.has(t.categoryId));
+
+  const findCategoryById = (
+    categories: SerializableCategory[],
+    id: string,
+  ): SerializableCategory | null => {
+    for (const cat of categories) {
+      if (cat.id === id) return cat;
+      const found = findCategoryById(cat.children, id);
+      if (found) return found;
+    }
+    return null;
+  };
+  const resTagRoot = findCategoryById(serializableCategories, RESOURCE_TAG_CATEGORY_ID);
+  const resTagCategories = resTagRoot ? [resTagRoot] : [];
+  const { tree: tagTree, names: tagNames, colors: tagColors } = buildTagTree(resTagCategories, serializableTags);
+  const categoryTree = buildCategoryTree(resTagCategories);
 
   const categoryIdByTag = new Map(serializableTags.map((t) => [t.id, t.categoryId]));
   const allResources = result.records;
@@ -117,17 +161,25 @@ export default async function ResourcesPage({
   const counts: Record<string, number> = { __all: allResources.length };
   for (const resource of allResources) {
     if (resource.tagId) {
-      const categoryId = categoryIdByTag.get(resource.tagId);
-      if (categoryId) {
-        counts[categoryId] = (counts[categoryId] ?? 0) + 1;
+      const tagCategoryId = categoryIdByTag.get(resource.tagId);
+      if (tagCategoryId) {
+        for (const [catId, descendants] of descendantMap) {
+          if (descendants.includes(tagCategoryId)) {
+            counts[catId] = (counts[catId] ?? 0) + 1;
+          }
+        }
       }
     }
   }
 
   const visible = category
-    ? allResources.filter(
-        (resource) => resource.tagId && categoryIdByTag.get(resource.tagId) === category,
-      )
+    ? allResources.filter((resource) => {
+        if (!resource.tagId) return false;
+        const tagCategoryId = categoryIdByTag.get(resource.tagId);
+        if (!tagCategoryId) return false;
+        const descendants = descendantMap.get(category);
+        return descendants?.includes(tagCategoryId) ?? false;
+      })
     : allResources;
   const total = visible.length;
   const records = visible.slice((page - 1) * size, page * size);
@@ -144,6 +196,7 @@ export default async function ResourcesPage({
       counts={counts}
       tagTree={tagTree}
       tagNames={tagNames}
+      tagColors={tagColors}
     />
   );
 }

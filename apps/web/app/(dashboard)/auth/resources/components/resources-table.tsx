@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { Tag } from "@workspace/business-ui/components/tag";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminResource } from "@workspace/domains-auth/domain";
 import { TYPE_LABELS } from "./resource-form";
@@ -18,6 +19,7 @@ interface ResourcesTableProps {
   records: AdminResource[];
   loading: boolean;
   tagNames: Record<string, string>;
+  tagColors: Record<string, string | null>;
   onEdit: (resource: AdminResource) => void;
   onDelete: (resource: AdminResource) => void;
 }
@@ -26,6 +28,7 @@ export function ResourcesTable({
   records,
   loading,
   tagNames,
+  tagColors,
   onEdit,
   onDelete,
 }: ResourcesTableProps) {
@@ -75,9 +78,10 @@ export function ResourcesTable({
               </TableCell>
               <TableCell>
                 {resource.tagId ? (
-                  <Badge variant="outline">
-                    {tagNames[resource.tagId] ?? resource.tagId}
-                  </Badge>
+                  <Tag
+                    name={tagNames[resource.tagId] ?? resource.tagId}
+                    color={tagColors[resource.tagId]}
+                  />
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 )}

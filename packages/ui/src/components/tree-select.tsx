@@ -31,6 +31,10 @@ export interface TreeSelectProps {
   placeholder?: string;
   /** Whether the component is disabled */
   disabled?: boolean;
+  /** Function to determine if a node is selectable. If false, clicking expands instead of selecting */
+  selectable?: (node: TreeNode) => boolean;
+  /** Expand tree nodes down to this depth on open */
+  defaultExpandLevel?: number;
   /** Class name for the trigger button */
   triggerClassName?: string;
   /** Class name applied to each tree node row */
@@ -51,6 +55,8 @@ export function TreeSelect({
   onValueChange,
   placeholder = "Select an item",
   disabled = false,
+  selectable,
+  defaultExpandLevel,
   triggerClassName,
   nodeClassName,
   className,
@@ -85,10 +91,13 @@ export function TreeSelect({
 
   const handleSelect = React.useCallback(
     (node: TreeTreeNode<TreeNode>) => {
+      if (selectable && !selectable(node.data!)) {
+        return;
+      }
       onValueChange?.(node.data!.id);
       setOpen(false);
     },
-    [onValueChange],
+    [onValueChange, selectable],
   );
 
   const renderTreeNode = React.useCallback(
@@ -149,6 +158,7 @@ export function TreeSelect({
           <Tree
             data={treeData}
             selectedKey={value}
+            defaultExpandLevel={defaultExpandLevel}
             onSelect={handleSelect}
             renderNode={renderTreeNode}
             className={className}

@@ -1,6 +1,12 @@
 // Tag domain - entities, domain constants and the tag-category tree service.
 // Pure domain layer: no framework, no transport, no runtime dependencies.
 
+/**
+ * 「资源标签」子树根类别 ID（由 tag 域 0005 迁移种子固定）。
+ * 资源管理页仅展示该子树下的标签类别与标签。
+ */
+export const RESOURCE_TAG_CATEGORY_ID = "cat-res";
+
 export interface TagCategory {
   id: string;
   name: string;

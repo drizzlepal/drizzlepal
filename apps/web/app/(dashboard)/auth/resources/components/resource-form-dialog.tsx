@@ -119,6 +119,8 @@ export function ResourceFormDialog({
                 value={form.tagId ? `tag:${form.tagId}` : undefined}
                 placeholder={tagTree.length ? "按分类选择标签…" : "暂无可用标签"}
                 disabled={!tagTree.length}
+                selectable={(node) => node.id.startsWith("tag:")}
+                defaultExpandLevel={99}
                 onValueChange={(value) => {
                   if (!value || !value.startsWith("tag:")) return;
                   update("tagId", value.slice("tag:".length));

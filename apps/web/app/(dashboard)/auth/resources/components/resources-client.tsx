@@ -31,6 +31,7 @@ interface ResourcesClientProps {
   counts: Record<string, number>;
   tagTree: TreeNode[];
   tagNames: Record<string, string>;
+  tagColors: Record<string, string | null>;
 }
 
 export function ResourcesClient({
@@ -44,6 +45,7 @@ export function ResourcesClient({
   counts,
   tagTree,
   tagNames,
+  tagColors,
 }: ResourcesClientProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -197,11 +199,12 @@ export function ResourcesClient({
         />
 
         <div className="min-h-0 flex-1">
-          <ResourcesTable
-            records={initialRecords}
-            loading={isPending}
-            tagNames={tagNames}
-            onEdit={openEdit}
+<ResourcesTable
+          records={initialRecords}
+          loading={isPending}
+          tagNames={tagNames}
+          tagColors={tagColors}
+          onEdit={openEdit}
             onDelete={(resource) => {
               handleDelete(resource).catch(() => undefined);
             }}
