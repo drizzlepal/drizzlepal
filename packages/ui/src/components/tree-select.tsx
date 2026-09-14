@@ -212,7 +212,7 @@ export function TreeSelect({
   const showNoMatch = !showEmpty && treeData.length === 0;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
         <Button
           variant="outline"

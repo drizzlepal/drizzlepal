@@ -446,7 +446,7 @@ export function TreeSelectMultiple({
   const hasSearchResults = searchQuery.trim() === "" || filteredData.length > 0;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
