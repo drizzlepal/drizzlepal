@@ -21,6 +21,18 @@ public class RolePageResponse {
 
     public RolePageResponse() {}
 
+    /**
+     * 构造 角色分页响应。
+     *
+     * @param records
+     *        数据列表
+     * @param total
+     *        总记录数
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     */
     public RolePageResponse(List<RoleResponse> records, long total, int page, int size) {
         this.records = records;
         this.total = total;

@@ -34,6 +34,16 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
 
     private final AuthProperties authProperties;
 
+    /**
+     * 构造 Redis 刷新令牌仓储实现。
+     *
+     * @param stringRedisTemplate
+     *        Redis 字符串模板
+     * @param objectMapper
+     *        JSON 对象映射器
+     * @param authProperties
+     *        认证配置
+     */
     public RedisRefreshTokenRepositoryImpl(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthProperties authProperties) {
         this.stringRedisTemplate = stringRedisTemplate;

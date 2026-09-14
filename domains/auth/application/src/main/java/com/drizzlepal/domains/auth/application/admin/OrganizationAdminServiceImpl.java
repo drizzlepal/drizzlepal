@@ -42,6 +42,22 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
 
     private final OrganizationTagValidator organizationTagValidator;
 
+    /**
+     * 构造组织管理服务。
+     *
+     * @param organizationRepository
+     *        组织仓储
+     * @param organizationQuery
+     *        组织查询
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
+     * @param tagQueryPort
+     *        标签查询端口
+     * @param organizationTagValidator
+     *        组织标签校验器
+     */
     public OrganizationAdminServiceImpl(OrganizationRepository organizationRepository,
             OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger,
             TagQueryPort tagQueryPort, OrganizationTagValidator organizationTagValidator) {

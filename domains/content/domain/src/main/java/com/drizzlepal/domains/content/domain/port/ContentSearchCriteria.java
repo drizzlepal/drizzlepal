@@ -15,6 +15,20 @@ public final class ContentSearchCriteria extends AbstractDomainValueObject {
 
     private final int size;
 
+    /**
+     * 构造内容检索条件。
+     *
+     * @param keyword
+     *        检索关键词
+     * @param ownerId
+     *        归属用户标识
+     * @param type
+     *        内容类型
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     */
     public ContentSearchCriteria(String keyword, String ownerId, String type, int page, int size) {
         this.keyword = keyword;
         this.ownerId = ownerId;

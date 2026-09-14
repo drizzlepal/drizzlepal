@@ -17,6 +17,11 @@ public class TokenContextProvider {
         this.tokenCodec = tokenCodec;
     }
 
+    /**
+     * 获取当前访问令牌载荷，优先从线程缓存读取，否则从请求/RPC 上下文懒加载并解析。
+     *
+     * @return 访问令牌载荷；若上下文中无令牌或解析失败则返回空
+     */
     public Optional<AccessToken> get() {
         AccessToken cached = TokenContext.get();
         if (cached != null) {

@@ -19,6 +19,16 @@ public class Permission extends AbstractAuditableAggregate {
      */
     private boolean builtIn;
 
+    /**
+     * 构造权限聚合根。
+     *
+     * @param id
+     *        权限ID
+     * @param name
+     *        权限名称
+     * @param resourceIds
+     *        关联资源ID集合
+     */
     public Permission(PermissionId id, String name, Set<ResourceId> resourceIds) {
         this.id = id;
         this.name = name;

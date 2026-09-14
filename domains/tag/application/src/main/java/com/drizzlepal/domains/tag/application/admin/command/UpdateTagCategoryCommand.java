@@ -14,6 +14,20 @@ public class UpdateTagCategoryCommand extends AbstractApplicationCommand {
 
     private final String description;
 
+    /**
+     * 构造更新标签类别命令。
+     *
+     * @param id
+     *        类别ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID
+     * @param sort
+     *        排序
+     * @param description
+     *        描述
+     */
     public UpdateTagCategoryCommand(String id, String name, String parentId, int sort, String description) {
         this.id = id;
         this.name = name;

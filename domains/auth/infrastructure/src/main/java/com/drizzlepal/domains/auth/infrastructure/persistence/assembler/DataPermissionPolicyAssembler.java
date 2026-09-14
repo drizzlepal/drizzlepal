@@ -16,6 +16,13 @@ public final class DataPermissionPolicyAssembler implements InfrastructureAssemb
 
     private DataPermissionPolicyAssembler() {}
 
+    /**
+     * 将数据对象转换为领域聚合。
+     *
+     * @param dataObject
+     *        数据权限策略数据对象
+     * @return 数据权限策略聚合
+     */
     public static DataPermissionPolicy toDomain(DataPermissionPolicyDO dataObject) {
         DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId(dataObject.getId()),
                 new RoleId(dataObject.getRoleId()), new ResourceId(dataObject.getResourceId()),
@@ -30,6 +37,13 @@ public final class DataPermissionPolicyAssembler implements InfrastructureAssemb
         return policy;
     }
 
+    /**
+     * 将领域聚合转换为数据对象。
+     *
+     * @param policy
+     *        数据权限策略聚合
+     * @return 数据权限策略数据对象
+     */
     public static DataPermissionPolicyDO toDO(DataPermissionPolicy policy) {
         DataPermissionPolicyDO dataObject = new DataPermissionPolicyDO();
         dataObject.setId(policy.getId().getValue());

@@ -15,6 +15,13 @@ import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.Cont
 @Component
 public class ContentAssembler implements InfrastructureAssembler {
 
+    /**
+     * 将内容数据对象转换为领域对象。
+     *
+     * @param dataObject
+     *        内容数据对象
+     * @return 内容领域对象
+     */
     public Content toDomain(ContentDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -33,6 +40,15 @@ public class ContentAssembler implements InfrastructureAssembler {
         return content;
     }
 
+    /**
+     * 将内容数据对象转换为领域对象并绑定标签。
+     *
+     * @param dataObject
+     *        内容数据对象
+     * @param tagIds
+     *        标签 ID 列表
+     * @return 内容领域对象
+     */
     public Content toDomain(ContentDO dataObject, List<String> tagIds) {
         Content content = toDomain(dataObject);
         if (content != null) {
@@ -41,6 +57,13 @@ public class ContentAssembler implements InfrastructureAssembler {
         return content;
     }
 
+    /**
+     * 将内容领域对象转换为数据对象。
+     *
+     * @param content
+     *        内容领域对象
+     * @return 内容数据对象
+     */
     public ContentDO toDataObject(Content content) {
         ContentDO dataObject = new ContentDO();
         dataObject.setId(content.getId().getValue());

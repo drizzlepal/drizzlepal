@@ -8,6 +8,7 @@ import org.slf4j.MDC;
 /**
  * 通用链路追踪标识（traceId）工具：基于 SLF4J MDC 维护当前线程的 traceId， 供日志 Appender 通过
  * {@code %X{traceId}} 输出，实现一次请求（或一次业务事务）内所有日志的关联。
+ *
  * <p>
  * 典型用法：
  * <ul>

@@ -4,6 +4,13 @@ import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 
 public enum ResourceType implements DomainEnum {
 
-    API, MENU, PAGE, BUTTON
+    /** 接口 */
+    API,
+    /** 菜单 */
+    MENU,
+    /** 页面 */
+    PAGE,
+    /** 按钮 */
+    BUTTON
 
 }

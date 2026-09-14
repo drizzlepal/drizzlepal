@@ -25,6 +25,16 @@ public class ContentQueryImpl implements ContentQuery {
 
     private final ContentAssembler contentAssembler;
 
+    /**
+     * 构造 ContentQueryImpl。
+     *
+     * @param contentMapper
+     *        内容 Mapper
+     * @param contentTagMapper
+     *        内容标签关联 Mapper
+     * @param contentAssembler
+     *        内容装配器
+     */
     public ContentQueryImpl(ContentMapper contentMapper, ContentTagMapper contentTagMapper,
             ContentAssembler contentAssembler) {
         this.contentMapper = contentMapper;

@@ -52,6 +52,9 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "INFRASTRUCTURE", ex.getErrorCode(), ex.getMessage());
     }
 
+    /**
+     * 处理 Spring MVC 参数校验异常（{@code @Valid} 绑定失败）。
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
         String message = ex.getBindingResult().getFieldErrors().stream()
@@ -60,6 +63,9 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_PARAMETER", message);
     }
 
+    /**
+     * 处理 Jakarta Validation 约束校验异常（{@code @Validated} 方法级校验失败）。
+     */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
         String message = ex.getConstraintViolations().stream()
@@ -105,6 +111,9 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "REQUEST", "NOT_FOUND", "请求资源不存在: " + ex.getResourcePath());
     }
 
+    /**
+     * 兜底处理未预期的异常，先递归查找已知分层异常再转换为统一错误响应。
+     */
     @ExceptionHandler(Throwable.class)
     public ResponseEntity<ErrorResponse> handleException(Throwable ex) {
         Throwable cause = findKnownCause(ex);

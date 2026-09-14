@@ -4,6 +4,11 @@ import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 
 public enum SchedulePriority implements DomainEnum {
 
-    LOW, MEDIUM, HIGH
+    /** 低优先级。 */
+    LOW,
+    /** 中优先级。 */
+    MEDIUM,
+    /** 高优先级。 */
+    HIGH
 
 }

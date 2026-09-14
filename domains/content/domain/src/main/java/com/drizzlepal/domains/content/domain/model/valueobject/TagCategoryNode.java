@@ -20,6 +20,24 @@ public final class TagCategoryNode extends AbstractDomainValueObject {
 
     private final List<TagInfo> tags;
 
+    /**
+     * 构造标签类别树节点。
+     *
+     * @param id
+     *        类别标识
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别标识，为 null 表示根节点
+     * @param sort
+     *        排序序号
+     * @param description
+     *        类别描述
+     * @param children
+     *        子类别节点列表
+     * @param tags
+     *        该类别下的标签列表
+     */
     public TagCategoryNode(String id, String name, String parentId, int sort, String description,
             List<TagCategoryNode> children, List<TagInfo> tags) {
         this.id = id;

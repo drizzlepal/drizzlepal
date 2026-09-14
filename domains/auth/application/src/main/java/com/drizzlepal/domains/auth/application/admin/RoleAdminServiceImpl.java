@@ -33,6 +33,18 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
 
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造角色管理服务。
+     *
+     * @param roleRepository
+     *        角色仓储
+     * @param roleQuery
+     *        角色查询
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
+     */
     public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery,
             AuthorizationService authorizationService, DomainLogger domainLogger) {
         this.roleRepository = roleRepository;

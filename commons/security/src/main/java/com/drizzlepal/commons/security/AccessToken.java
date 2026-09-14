@@ -17,6 +17,20 @@ public class AccessToken {
 
     private final LocalDateTime expiresAt;
 
+    /**
+     * 构造访问令牌载荷。
+     *
+     * @param userId
+     *        用户 ID
+     * @param sessionId
+     *        会话 ID
+     * @param username
+     *        用户名
+     * @param issuedAt
+     *        签发时间
+     * @param expiresAt
+     *        过期时间
+     */
     public AccessToken(String userId, String sessionId, String username, LocalDateTime issuedAt,
             LocalDateTime expiresAt) {
         this.userId = userId;

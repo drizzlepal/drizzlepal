@@ -17,6 +17,20 @@ public class Tag extends AbstractAuditableAggregate {
 
     private String description;
 
+    /**
+     * 构造标签聚合。
+     *
+     * @param id
+     *        标签标识
+     * @param name
+     *        名称
+     * @param categoryId
+     *        所属类别标识
+     * @param color
+     *        颜色
+     * @param description
+     *        描述
+     */
     public Tag(TagId id, String name, TagCategoryId categoryId, String color, String description) {
         this.id = id;
         this.name = name;

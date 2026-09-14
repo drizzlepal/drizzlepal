@@ -15,10 +15,24 @@ public class TagCategoryDomainService extends AbstractDomainService {
 
     private final TagCategoryRepository tagCategoryRepository;
 
+    /**
+     * 构造标签类别领域服务。
+     *
+     * @param tagCategoryRepository
+     *        标签类别仓储
+     */
     public TagCategoryDomainService(TagCategoryRepository tagCategoryRepository) {
         this.tagCategoryRepository = tagCategoryRepository;
     }
 
+    /**
+     * 校验父类别合法性（非自身引用、非循环引用）。
+     *
+     * @param categoryId
+     *        当前类别标识
+     * @param parentId
+     *        候选父类别标识
+     */
     public void validateParent(TagCategoryId categoryId, TagCategoryId parentId) {
         if (parentId == null) {
             return;

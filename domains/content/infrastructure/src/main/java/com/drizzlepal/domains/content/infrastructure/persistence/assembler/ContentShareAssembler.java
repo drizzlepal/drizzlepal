@@ -9,6 +9,13 @@ import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.Cont
 @Component
 public class ContentShareAssembler implements InfrastructureAssembler {
 
+    /**
+     * 将内容分享数据对象转换为领域对象。
+     *
+     * @param dataObject
+     *        内容分享数据对象
+     * @return 内容分享领域对象
+     */
     public ContentShare toDomain(ContentShareDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -17,6 +24,13 @@ public class ContentShareAssembler implements InfrastructureAssembler {
                 dataObject.getCreatedAt());
     }
 
+    /**
+     * 将内容分享领域对象转换为数据对象。
+     *
+     * @param share
+     *        内容分享领域对象
+     * @return 内容分享数据对象
+     */
     public ContentShareDO toDataObject(ContentShare share) {
         ContentShareDO dataObject = new ContentShareDO();
         dataObject.setToken(share.getToken());

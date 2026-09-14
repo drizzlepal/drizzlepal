@@ -27,6 +27,16 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     private final UserRoleMapper userRoleMapper;
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造 用户仓储实现。
+     *
+     * @param userMapper
+     *        用户 Mapper
+     * @param userRoleMapper
+     *        用户角色关系 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public UserRepositoryImpl(UserMapper userMapper, UserRoleMapper userRoleMapper,
             TokenContextProvider tokenContextProvider) {
         super(userMapper);

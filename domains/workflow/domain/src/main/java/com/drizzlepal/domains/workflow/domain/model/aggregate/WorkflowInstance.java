@@ -19,6 +19,7 @@ import com.drizzlepal.domains.workflow.domain.exception.WorkflowInstanceExceptio
 
 /**
  * 工作流实例聚合根。
+ *
  * <p>
  * 负责管理实例的生命周期、节点执行状态流转、并发控制。 线程不安全，外部需自行同步或使用乐观锁。
  * </p>
@@ -84,6 +85,12 @@ public class WorkflowInstance implements Serializable {
         this.nodeExecutions = new HashMap<>();
     }
 
+    /**
+     * 标记实例已创建，设置创建时间与操作人。
+     *
+     * @param operatorId
+     *        操作人标识
+     */
     public void markCreated(String operatorId) {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
@@ -91,11 +98,23 @@ public class WorkflowInstance implements Serializable {
         this.updatedBy = operatorId;
     }
 
+    /**
+     * 标记实例已更新，刷新更新时间与操作人。
+     *
+     * @param operatorId
+     *        操作人标识
+     */
     public void markUpdated(String operatorId) {
         this.updatedAt = LocalDateTime.now();
         this.updatedBy = operatorId;
     }
 
+    /**
+     * 标记实例已删除（软删除预留）。
+     *
+     * @param operatorId
+     *        操作人标识
+     */
     public void markDeleted(String operatorId) {
         // 软删除标记，如果需要的话
     }
@@ -277,6 +296,11 @@ public class WorkflowInstance implements Serializable {
         markUpdated(operatorId);
     }
 
+    /**
+     * 判断实例是否处于终态（已成功、已失败或已取消）。
+     *
+     * @return 是否终态
+     */
     public boolean isTerminal() {
         return status == WorkflowInstanceStatus.SUCCEEDED || status == WorkflowInstanceStatus.FAILED
                 || status == WorkflowInstanceStatus.CANCELLED;

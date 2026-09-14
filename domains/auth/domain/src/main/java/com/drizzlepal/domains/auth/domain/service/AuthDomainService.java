@@ -62,6 +62,12 @@ public class AuthDomainService extends AbstractDomainService {
         return user;
     }
 
+    /**
+     * 校验用户是否处于可用状态，不可用时抛出异常。
+     *
+     * @param user
+     *        待校验用户
+     */
     public void ensureUserActive(User user) {
         if (user.getStatus() != UserStatus.ACTIVE) {
             domainLogger.audit("用户状态不可登录 userId={} status={}", user.getId().getValue(), user.getStatus());

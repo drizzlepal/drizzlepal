@@ -12,6 +12,13 @@ public final class SessionAssembler implements InfrastructureAssembler {
 
     private SessionAssembler() {}
 
+    /**
+     * 将会话转换为数据对象。
+     *
+     * @param session
+     *        会话
+     * @return 会话数据对象
+     */
     public static SessionDO toDO(Session session) {
         SessionDO sessionDO = new SessionDO();
         sessionDO.setId(session.getId().getValue());
@@ -28,6 +35,13 @@ public final class SessionAssembler implements InfrastructureAssembler {
         return sessionDO;
     }
 
+    /**
+     * 将会话数据对象转换为领域模型。
+     *
+     * @param sessionDO
+     *        会话数据对象
+     * @return 会话
+     */
     public static Session toDomain(SessionDO sessionDO) {
         return new Session(new SessionId(sessionDO.getId()), new UserId(sessionDO.getUserId()),
                 sessionDO.getDeviceType(), sessionDO.getDeviceId(), sessionDO.getClientIp(), sessionDO.getUserAgent(),

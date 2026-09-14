@@ -43,6 +43,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
+/** 个人内容 HTTP 控制器。 */
 @Tag(name = "个人内容")
 @RestController
 @RequestMapping("/api/contents")
@@ -52,11 +53,26 @@ public class ContentController extends AbstractInfrastructureController {
 
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造 ContentController。
+     *
+     * @param contentService
+     *        内容应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public ContentController(ContentService contentService, TokenContextProvider tokenContextProvider) {
         this.contentService = contentService;
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建个人内容。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的内容
+     */
     @Operation(summary = "创建个人内容")
     @PostMapping
     public ResponseEntity<ContentResponse> create(@Valid @RequestBody ContentCreateRequest request) {
@@ -64,6 +80,15 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.create(toCreateCommand(request), currentUserId())));
     }
 
+    /**
+     * 更新个人内容。
+     *
+     * @param id
+     *        内容 ID
+     * @param request
+     *        更新请求
+     * @return 更新后的内容
+     */
     @Operation(summary = "更新个人内容")
     @PutMapping("/{id}")
     public ResponseEntity<ContentResponse> update(@PathVariable String id,
@@ -73,6 +98,13 @@ public class ContentController extends AbstractInfrastructureController {
                 .ok(toContentResponse(contentService.update(toUpdateCommand(id, request), currentUserId())));
     }
 
+    /**
+     * 查询个人内容详情。
+     *
+     * @param id
+     *        内容 ID
+     * @return 内容详情
+     */
     @Operation(summary = "查询个人内容详情")
     @GetMapping("/{id}")
     public ResponseEntity<ContentResponse> findById(@PathVariable String id) {
@@ -80,6 +112,23 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.findById(id, currentUserId())));
     }
 
+    /**
+     * 分页或模糊查询个人内容。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
+     * @param search
+     *        是否使用全文检索
+     * @return 内容分页结果
+     */
     @Operation(summary = "分页/模糊查询个人内容")
     @GetMapping
     public ResponseEntity<ContentPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -96,6 +145,13 @@ public class ContentController extends AbstractInfrastructureController {
                         result.getTotal(), result.getPage(), result.getSize()));
     }
 
+    /**
+     * 删除个人内容。
+     *
+     * @param id
+     *        内容 ID
+     * @return 空响应
+     */
     @Operation(summary = "删除个人内容")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
@@ -104,6 +160,13 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * 发布内容。
+     *
+     * @param id
+     *        内容 ID
+     * @return 发布后的内容
+     */
     @Operation(summary = "发布内容")
     @PostMapping("/{id}/publish")
     public ResponseEntity<ContentResponse> publish(@PathVariable String id) {
@@ -111,6 +174,13 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.publish(id, currentUserId())));
     }
 
+    /**
+     * 取消发布内容。
+     *
+     * @param id
+     *        内容 ID
+     * @return 取消发布后的内容
+     */
     @Operation(summary = "取消发布内容")
     @PostMapping("/{id}/unpublish")
     public ResponseEntity<ContentResponse> unpublish(@PathVariable String id) {
@@ -118,6 +188,13 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.unpublish(id, currentUserId())));
     }
 
+    /**
+     * 归档内容。
+     *
+     * @param id
+     *        内容 ID
+     * @return 归档后的内容
+     */
     @Operation(summary = "归档内容")
     @PostMapping("/{id}/archive")
     public ResponseEntity<ContentResponse> archive(@PathVariable String id) {
@@ -125,6 +202,13 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.archive(id, currentUserId())));
     }
 
+    /**
+     * 取消归档内容。
+     *
+     * @param id
+     *        内容 ID
+     * @return 取消归档后的内容
+     */
     @Operation(summary = "取消归档内容")
     @PostMapping("/{id}/unarchive")
     public ResponseEntity<ContentResponse> unarchive(@PathVariable String id) {
@@ -132,6 +216,13 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.unarchive(id, currentUserId())));
     }
 
+    /**
+     * 查询内容附件列表。
+     *
+     * @param id
+     *        内容 ID
+     * @return 附件列表
+     */
     @Operation(summary = "查询内容附件列表")
     @GetMapping("/{id}/attachments")
     public ResponseEntity<List<AttachmentResponse>> listAttachments(@PathVariable String id) {
@@ -140,6 +231,15 @@ public class ContentController extends AbstractInfrastructureController {
                 contentService.listAttachments(id, currentUserId()).stream().map(this::toAttachmentResponse).toList());
     }
 
+    /**
+     * 上传内容附件。
+     *
+     * @param id
+     *        内容 ID
+     * @param file
+     *        上传文件
+     * @return 附件信息
+     */
     @Operation(summary = "上传内容附件")
     @PostMapping("/{id}/attachments")
     public ResponseEntity<AttachmentResponse> addAttachment(@PathVariable String id,
@@ -156,6 +256,15 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toAttachmentResponse(result));
     }
 
+    /**
+     * 获取附件访问直链。
+     *
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @return 附件信息（含访问直链）
+     */
     @Operation(summary = "获取附件访问直链")
     @GetMapping("/{id}/attachments/{attachmentId}/url")
     public ResponseEntity<AttachmentResponse> getAttachmentUrl(@PathVariable String id,
@@ -166,6 +275,15 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(new AttachmentResponse(attachmentId, id, null, null, 0, null, url));
     }
 
+    /**
+     * 删除内容附件。
+     *
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @return 空响应
+     */
     @Operation(summary = "删除内容附件")
     @DeleteMapping("/{id}/attachments/{attachmentId}")
     public ResponseEntity<Void> deleteAttachment(@PathVariable String id, @PathVariable String attachmentId) {
@@ -175,6 +293,13 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * 查询内容修订历史。
+     *
+     * @param id
+     *        内容 ID
+     * @return 修订版本列表
+     */
     @Operation(summary = "查询内容修订历史")
     @GetMapping("/{id}/revisions")
     public ResponseEntity<List<RevisionResponse>> listRevisions(@PathVariable String id) {
@@ -183,6 +308,15 @@ public class ContentController extends AbstractInfrastructureController {
                 .ok(contentService.listRevisions(id, currentUserId()).stream().map(this::toRevisionResponse).toList());
     }
 
+    /**
+     * 查询内容指定修订版本。
+     *
+     * @param id
+     *        内容 ID
+     * @param revNo
+     *        修订版本号
+     * @return 指定修订版本
+     */
     @Operation(summary = "查询内容指定修订版本")
     @GetMapping("/{id}/revisions/{revNo}")
     public ResponseEntity<RevisionResponse> getRevision(@PathVariable String id, @PathVariable int revNo) {
@@ -190,6 +324,15 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toRevisionResponse(contentService.getRevision(id, revNo, currentUserId())));
     }
 
+    /**
+     * 回滚内容到指定版本。
+     *
+     * @param id
+     *        内容 ID
+     * @param revNo
+     *        修订版本号
+     * @return 回滚后的内容
+     */
     @Operation(summary = "回滚内容到指定版本")
     @PostMapping("/{id}/revisions/{revNo}/revert")
     public ResponseEntity<ContentResponse> revert(@PathVariable String id, @PathVariable int revNo) {
@@ -197,6 +340,11 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.revert(id, revNo, currentUserId())));
     }
 
+    /**
+     * 获取内容标签类别树（含标签）。
+     *
+     * @return 标签类别树
+     */
     @Operation(summary = "获取内容标签类别树（含标签）")
     @GetMapping("/tags/tree")
     public ResponseEntity<List<ContentTagTreeResponse>> getTagTree() {
@@ -204,6 +352,13 @@ public class ContentController extends AbstractInfrastructureController {
         return ResponseEntity.ok(contentService.getTagTree().stream().map(this::toTagTreeResponse).toList());
     }
 
+    /**
+     * 创建内容公开分享链接。
+     *
+     * @param id
+     *        内容 ID
+     * @return 分享链接
+     */
     @Operation(summary = "创建内容公开分享链接")
     @PostMapping("/{id}/shares")
     public ResponseEntity<ShareResponse> createShare(@PathVariable String id) {

@@ -13,6 +13,18 @@ public final class ContentSearchHighlight extends AbstractDomainValueObject {
 
     private final String attachmentText;
 
+    /**
+     * 构造检索高亮片段。
+     *
+     * @param title
+     *        标题高亮
+     * @param summary
+     *        摘要高亮
+     * @param body
+     *        正文高亮
+     * @param attachmentText
+     *        附件文本高亮
+     */
     public ContentSearchHighlight(String title, String summary, String body, String attachmentText) {
         this.title = title;
         this.summary = summary;

@@ -48,6 +48,13 @@ public class ResourceAdminController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建资源。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的资源
+     */
     @Operation(summary = "创建资源")
     @PostMapping
     public ResponseEntity<ResourceResponse> create(@Valid @RequestBody ResourceCreateRequest request) {
@@ -59,6 +66,15 @@ public class ResourceAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 更新资源。
+     *
+     * @param id
+     *        资源编码
+     * @param request
+     *        更新请求
+     * @return 更新后的资源
+     */
     @Operation(summary = "更新资源")
     @PutMapping("/{id}")
     public ResponseEntity<ResourceResponse> update(@PathVariable String id,
@@ -70,6 +86,13 @@ public class ResourceAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询资源详情。
+     *
+     * @param id
+     *        资源编码
+     * @return 资源详情
+     */
     @Operation(summary = "查询资源详情")
     @GetMapping("/{id}")
     public ResponseEntity<ResourceResponse> findById(@PathVariable String id) {
@@ -78,6 +101,11 @@ public class ResourceAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询所有资源。
+     *
+     * @return 资源列表
+     */
     @Operation(summary = "查询所有资源")
     @GetMapping("/all")
     public ResponseEntity<List<ResourceResponse>> findAll() {
@@ -86,6 +114,17 @@ public class ResourceAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(results.stream().map(ResourceAdminController::toResponse).toList());
     }
 
+    /**
+     * 分页查询资源。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @return 资源分页结果
+     */
     @Operation(summary = "分页查询资源")
     @GetMapping
     public ResponseEntity<ResourcePageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -99,6 +138,13 @@ public class ResourceAdminController extends AbstractInfrastructureController {
                 new ResourcePageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
     }
 
+    /**
+     * 删除资源。
+     *
+     * @param id
+     *        资源编码
+     * @return 无内容响应
+     */
     @Operation(summary = "删除资源")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

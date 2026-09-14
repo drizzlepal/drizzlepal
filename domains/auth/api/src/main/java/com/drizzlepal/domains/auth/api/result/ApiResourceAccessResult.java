@@ -22,6 +22,24 @@ public class ApiResourceAccessResult extends AbstractApiResult {
 
     private final List<String> tagBlacklist;
 
+    /**
+     * 构造资源访问结果。
+     *
+     * @param granted
+     *        是否授权
+     * @param scopeConfigured
+     *        是否配置了数据范围
+     * @param selfOnly
+     *        是否仅允许访问自有数据
+     * @param categoryWhitelist
+     *        标签类别白名单
+     * @param categoryBlacklist
+     *        标签类别黑名单
+     * @param tagWhitelist
+     *        标签白名单
+     * @param tagBlacklist
+     *        标签黑名单
+     */
     public ApiResourceAccessResult(boolean granted, boolean scopeConfigured, boolean selfOnly,
             List<String> categoryWhitelist, List<String> categoryBlacklist, List<String> tagWhitelist,
             List<String> tagBlacklist) {

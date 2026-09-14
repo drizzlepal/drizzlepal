@@ -20,6 +20,7 @@ import ch.qos.logback.core.util.OptionHelper;
 
 /**
  * 默认输出策略：按域写入滚动日志文件，并按 {@link Marker} 分类拆分为不同文件。
+ *
  * <p>
  * 日志写入 {logPath}/{domain}/{fileName}.log，按天 + 大小滚动压缩，可配置保留天数与总量上限。带分类 Marker
  * 的日志 写入与 Marker 同名的文件（Marker 名小写），如 OPERATION → operation.log、AUDIT →
@@ -48,6 +49,28 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
     private String baseFileName;
     private final Map<String, RollingFileAppender<ILoggingEvent>> delegates = new ConcurrentHashMap<>();
 
+    /**
+     * 创建文件日志输出策略。
+     *
+     * @param domain
+     *        日志域（用于子目录隔离）
+     * @param logPath
+     *        日志根路径
+     * @param fileName
+     *        默认日志文件名（不含扩展名）
+     * @param maxFileSize
+     *        单文件最大体积
+     * @param maxHistory
+     *        保留天数
+     * @param totalSizeCap
+     *        总滚动上限
+     * @param pattern
+     *        自定义日志格式（null 使用内置默认格式）
+     * @param charset
+     *        文件字符集
+     * @param markerFileNames
+     *        Marker 到自定义文件名的映射（null 忽略）
+     */
     public FileLogOutputStrategy(String domain, String logPath, String fileName, String maxFileSize, int maxHistory,
             String totalSizeCap, String pattern, String charset, Map<String, String> markerFileNames) {
         this.domain = domain;

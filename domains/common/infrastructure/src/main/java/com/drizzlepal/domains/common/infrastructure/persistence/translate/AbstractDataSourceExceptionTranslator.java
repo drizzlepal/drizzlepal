@@ -8,6 +8,7 @@ import com.drizzlepal.domains.common.infrastructure.exception.RepositoryExceptio
 /**
  * 数据源异常翻译抽象基类，按 SQLState 与各厂商错误特征将 {@link SQLException} 映射为
  * {@link RepositoryException} 体系。
+ *
  * <p>
  * 支持 PostgreSQL(23505)、MySQL(23000/1062)、SQL
  * Server(23000)、Oracle(23000/ORA-00001) 的 唯一键冲突归一化为
@@ -26,6 +27,13 @@ public abstract class AbstractDataSourceExceptionTranslator implements DataSourc
         return new RepositoryException(context + " 数据访问失败", ex);
     }
 
+    /**
+     * 判断异常是否为唯一键冲突。
+     *
+     * @param ex
+     *        数据库异常
+     * @return 是唯一键冲突返回 {@code true}
+     */
     protected boolean isDuplicateKey(SQLException ex) {
         String sqlState = ex.getSQLState();
         if ("23505".equals(sqlState) || "23000".equals(sqlState)) {

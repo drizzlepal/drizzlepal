@@ -17,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * 流程图（有向无环图 DAG）。
+ *
  * <p>
  * 本对象只承载图的编排信息（节点与边），并负责图结构校验（节点唯一性、边端点存在、无环）。 图的真正执行由 Python 工作流引擎完成，Java
  * 侧仅将其以 JSON 快照交给引擎。
@@ -30,6 +31,14 @@ public class WorkflowGraph implements Serializable {
 
     private final List<WorkflowEdgeSpec> edges;
 
+    /**
+     * 构造流程图（DAG），自动执行图结构校验。
+     *
+     * @param nodes
+     *        节点列表，不能为空
+     * @param edges
+     *        边列表，可为 null（视为无边）
+     */
     @JsonCreator
     public WorkflowGraph(@JsonProperty("nodes") List<WorkflowNodeSpec> nodes,
             @JsonProperty("edges") List<WorkflowEdgeSpec> edges) {

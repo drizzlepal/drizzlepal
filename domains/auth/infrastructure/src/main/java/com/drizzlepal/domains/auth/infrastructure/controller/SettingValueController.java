@@ -36,6 +36,16 @@ public class SettingValueController extends AbstractInfrastructureController {
 
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造 设置值控制器。
+     *
+     * @param settingValueService
+     *        设置值服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param objectMapper
+     *        JSON 对象映射器
+     */
     public SettingValueController(SettingValueService settingValueService, TokenContextProvider tokenContextProvider,
             ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
@@ -43,6 +53,13 @@ public class SettingValueController extends AbstractInfrastructureController {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * 获取当前用户个人设置值。
+     *
+     * @param key
+     *        设置项键
+     * @return 设置值
+     */
     @Operation(summary = "获取当前用户个人设置值")
     @GetMapping("/users/me/settings/{key}")
     public ResponseEntity<SettingValueDto> getMySetting(@PathVariable String key) {
@@ -52,6 +69,15 @@ public class SettingValueController extends AbstractInfrastructureController {
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
     }
 
+    /**
+     * 更新当前用户个人设置值。
+     *
+     * @param key
+     *        设置项键
+     * @param request
+     *        设置值请求
+     * @return 更新后的设置值
+     */
     @Operation(summary = "更新当前用户个人设置值")
     @PutMapping("/users/me/settings/{key}")
     public ResponseEntity<SettingValueDto> updateMySetting(@PathVariable String key,
@@ -63,6 +89,13 @@ public class SettingValueController extends AbstractInfrastructureController {
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
     }
 
+    /**
+     * 获取生效设置值（系统 + 用户合并）。
+     *
+     * @param key
+     *        设置项键
+     * @return 生效设置值
+     */
     @Operation(summary = "获取生效设置值（系统 + 用户合并）")
     @GetMapping("/settings/{key}/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSetting(@PathVariable String key) {
@@ -75,6 +108,11 @@ public class SettingValueController extends AbstractInfrastructureController {
         return ResponseEntity.ok(body);
     }
 
+    /**
+     * 获取所有生效设置值。
+     *
+     * @return 生效设置值集合
+     */
     @Operation(summary = "获取所有生效设置值")
     @GetMapping("/settings/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSettings() {

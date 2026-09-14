@@ -11,6 +11,13 @@ import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 @Component
 public class TagAssembler implements InfrastructureAssembler {
 
+    /**
+     * 将标签数据对象转换为领域模型。
+     *
+     * @param dataObject
+     *        标签数据对象
+     * @return 标签领域模型
+     */
     public Tag toDomain(TagDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -27,6 +34,13 @@ public class TagAssembler implements InfrastructureAssembler {
         return tag;
     }
 
+    /**
+     * 将标签领域模型转换为数据对象。
+     *
+     * @param tag
+     *        标签领域模型
+     * @return 标签数据对象
+     */
     public TagDO toDataObject(Tag tag) {
         TagDO dataObject = new TagDO();
         dataObject.setId(tag.getId().getValue());

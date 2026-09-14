@@ -40,6 +40,32 @@ public class Content extends AbstractAuditableAggregate {
         this(id, ownerId, type, title, summary, bodyFormat, body, status, visibility, coverObjectKey, List.of());
     }
 
+    /**
+     * 构造内容聚合。
+     *
+     * @param id
+     *        内容标识
+     * @param ownerId
+     *        归属用户标识
+     * @param type
+     *        内容类型
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param bodyFormat
+     *        正文格式，默认 MARKDOWN
+     * @param body
+     *        正文内容
+     * @param status
+     *        内容状态，默认 DRAFT
+     * @param visibility
+     *        可见性，默认 PRIVATE
+     * @param coverObjectKey
+     *        封面对象存储键
+     * @param tagIds
+     *        标签标识列表
+     */
     public Content(ContentId id, String ownerId, ContentType type, String title, String summary, String bodyFormat,
             String body, ContentStatus status, Visibility visibility, String coverObjectKey, List<String> tagIds) {
         this.id = id;

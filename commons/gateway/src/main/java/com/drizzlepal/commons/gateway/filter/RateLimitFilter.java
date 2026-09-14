@@ -33,6 +33,9 @@ public class RateLimitFilter implements Filter {
     private final RateLimit config;
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造 Servlet 限流过滤器。
+     */
     public RateLimitFilter(RateLimitService rateLimitService, RateLimit config, ObjectMapper objectMapper) {
         this.rateLimitService = rateLimitService;
         this.config = config;

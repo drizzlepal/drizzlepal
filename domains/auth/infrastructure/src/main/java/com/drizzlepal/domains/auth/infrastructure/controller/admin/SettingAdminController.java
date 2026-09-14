@@ -44,6 +44,11 @@ public class SettingAdminController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 查询所有设置项。
+     *
+     * @return 设置项列表
+     */
     @Operation(summary = "查询所有设置项")
     @GetMapping
     public ResponseEntity<List<SettingResponse>> findAll() {
@@ -54,6 +59,13 @@ public class SettingAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(responses);
     }
 
+    /**
+     * 根据 ID 查询设置项。
+     *
+     * @param id
+     *        设置项编码
+     * @return 设置项响应
+     */
     @Operation(summary = "根据 ID 查询设置项")
     @GetMapping("/{id}")
     public ResponseEntity<SettingResponse> findById(@PathVariable String id) {
@@ -63,6 +75,13 @@ public class SettingAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(SettingResponse.from(result));
     }
 
+    /**
+     * 创建设置项。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的设置项响应
+     */
     @Operation(summary = "创建设置项")
     @PostMapping
     public ResponseEntity<SettingResponse> create(@RequestBody CreateSettingRequest request) {
@@ -74,6 +93,15 @@ public class SettingAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(SettingResponse.from(result));
     }
 
+    /**
+     * 更新设置项。
+     *
+     * @param id
+     *        设置项编码
+     * @param request
+     *        更新请求
+     * @return 更新后的设置项响应
+     */
     @Operation(summary = "更新设置项")
     @PutMapping("/{id}")
     public ResponseEntity<SettingResponse> update(@PathVariable String id, @RequestBody UpdateSettingRequest request) {
@@ -85,6 +113,13 @@ public class SettingAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(SettingResponse.from(result));
     }
 
+    /**
+     * 删除设置项。
+     *
+     * @param id
+     *        设置项编码
+     * @return 无内容响应
+     */
     @Operation(summary = "删除设置项")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
@@ -94,6 +129,13 @@ public class SettingAdminController extends AbstractInfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * 获取设置项标签。
+     *
+     * @param id
+     *        设置项编码
+     * @return 标签 ID 列表
+     */
     @Operation(summary = "获取设置项标签")
     @GetMapping("/{id}/tags")
     public ResponseEntity<List<String>> getTags(@PathVariable String id) {
@@ -103,6 +145,15 @@ public class SettingAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(tagIds);
     }
 
+    /**
+     * 更新设置项标签。
+     *
+     * @param id
+     *        设置项编码
+     * @param request
+     *        更新标签请求
+     * @return 无内容响应
+     */
     @Operation(summary = "更新设置项标签")
     @PutMapping("/{id}/tags")
     public ResponseEntity<Void> updateTags(@PathVariable String id, @RequestBody UpdateSettingTagsRequest request) {

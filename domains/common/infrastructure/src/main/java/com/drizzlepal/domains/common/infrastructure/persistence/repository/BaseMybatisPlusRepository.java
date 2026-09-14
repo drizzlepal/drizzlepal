@@ -21,6 +21,7 @@ public abstract class BaseMybatisPlusRepository<M extends BaseMapper<D>, D exten
         extends
             AbstractInfrastructureComponent {
 
+    /** MyBatis-Plus Mapper 实例。 */
     protected final M mapper;
 
     protected BaseMybatisPlusRepository(M mapper) {

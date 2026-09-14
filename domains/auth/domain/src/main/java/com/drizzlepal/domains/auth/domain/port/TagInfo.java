@@ -15,6 +15,20 @@ public final class TagInfo extends AbstractDomainValueObject {
 
     private final String description;
 
+    /**
+     * 构造标签信息值对象。
+     *
+     * @param id
+     *        标签ID
+     * @param name
+     *        标签名称
+     * @param categoryId
+     *        所属类别ID
+     * @param color
+     *        标签颜色
+     * @param description
+     *        标签描述
+     */
     public TagInfo(String id, String name, String categoryId, String color, String description) {
         this.id = id;
         this.name = name;

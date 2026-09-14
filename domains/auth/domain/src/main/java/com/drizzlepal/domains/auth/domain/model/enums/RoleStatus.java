@@ -4,6 +4,11 @@ import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 
 public enum RoleStatus implements DomainEnum {
 
-    ACTIVE, INACTIVE, DELETED
+    /** 启用 */
+    ACTIVE,
+    /** 停用 */
+    INACTIVE,
+    /** 已删除 */
+    DELETED
 
 }

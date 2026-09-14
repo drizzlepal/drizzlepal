@@ -2,6 +2,7 @@ package com.drizzlepal.domains.common.infrastructure.exception;
 
 /**
  * 基础设施层异常基类。
+ *
  * <p>
  * 数据库、Redis、远程调用等技术性故障抛出该异常及其子类。{@link #getErrorCode()} 由具体子类 简单类名派生，例如
  * {@code RedisAccessException} 派生为 {@code RedisAccess}， 供 MVC 全局异常处理统一映射为 HTTP

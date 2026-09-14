@@ -8,6 +8,12 @@ public class RefreshTokenId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造刷新令牌ID。
+     *
+     * @param value
+     *        刷新令牌标识值
+     */
     public RefreshTokenId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("刷新令牌ID不能为空");

@@ -19,6 +19,32 @@ public class ScheduleResponse implements InfrastructureResponse {
     private final String status;
     private final List<ScheduleTagResponse> tags;
 
+    /**
+     * 构造日程响应。
+     *
+     * @param id
+     *        日程标识
+     * @param ownerId
+     *        归属人标识
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        起始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     * @param tags
+     *        标签列表
+     */
     public ScheduleResponse(String id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, String priority, String status,
             List<ScheduleTagResponse> tags) {

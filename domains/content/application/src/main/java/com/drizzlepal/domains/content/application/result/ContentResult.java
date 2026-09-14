@@ -27,6 +27,44 @@ public class ContentResult extends AbstractApplicationResult {
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
 
+    /**
+     * 构造内容结果。
+     *
+     * @param id
+     *        内容ID
+     * @param ownerId
+     *        拥有者ID
+     * @param type
+     *        内容类型
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param bodyFormat
+     *        正文格式
+     * @param body
+     *        正文
+     * @param status
+     *        内容状态
+     * @param visibility
+     *        可见性
+     * @param coverObjectKey
+     *        封面对象键
+     * @param tags
+     *        标签列表
+     * @param attachments
+     *        附件列表
+     * @param highlight
+     *        检索高亮结果
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     */
     public ContentResult(String id, String ownerId, String type, String title, String summary, String bodyFormat,
             String body, String status, String visibility, String coverObjectKey, List<TagInfo> tags,
             List<AttachmentResult> attachments, ContentHighlightResult highlight, String createdBy, String updatedBy,

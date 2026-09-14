@@ -27,6 +27,16 @@ public class TagApiServiceImpl extends AbstractApiService implements TagApiServi
     private final TagCategoryAdminService tagCategoryAdminService;
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造标签 API 服务实现。
+     *
+     * @param tagAdminService
+     *        标签管理服务
+     * @param tagCategoryAdminService
+     *        标签类别管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public TagApiServiceImpl(TagAdminService tagAdminService, TagCategoryAdminService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;

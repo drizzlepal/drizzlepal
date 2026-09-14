@@ -6,6 +6,12 @@ public class DataPermissionPolicyId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造数据权限策略ID值对象。
+     *
+     * @param value
+     *        数据权限策略编码
+     */
     public DataPermissionPolicyId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("数据权限策略编码不能为空");

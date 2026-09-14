@@ -11,10 +11,13 @@ import org.apache.dubbo.rpc.RpcContext;
  */
 public final class DubboAttachmentContext {
 
+    /** 统一 RPC 附件 envelope 的 key。 */
     public static final String ATTACHMENT_KEY = "drizzlepal-rpc-context";
 
+    /** envelope 内 traceId 字段的 key。 */
     public static final String TRACE_ID_KEY = "traceId";
 
+    /** envelope 内 authorization 字段的 key。 */
     public static final String AUTHORIZATION_KEY = "authorization";
 
     private DubboAttachmentContext() {}

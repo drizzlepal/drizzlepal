@@ -28,6 +28,16 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
 
     private final OrganizationTagMapper organizationTagMapper;
 
+    /**
+     * 构造 组织仓储实现。
+     *
+     * @param organizationMapper
+     *        组织 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param organizationTagMapper
+     *        组织标签关系 Mapper
+     */
     public OrganizationRepositoryImpl(OrganizationMapper organizationMapper, TokenContextProvider tokenContextProvider,
             OrganizationTagMapper organizationTagMapper) {
         super(organizationMapper);

@@ -31,6 +31,18 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
 
     private final SessionMapper sessionMapper;
 
+    /**
+     * 构造 认证查询仓储实现。
+     *
+     * @param userRoleMapper
+     *        用户角色关系 Mapper
+     * @param rolePermissionMapper
+     *        角色权限关系 Mapper
+     * @param permissionResourceMapper
+     *        权限资源关系 Mapper
+     * @param sessionMapper
+     *        会话 Mapper
+     */
     public AuthQueryRepositoryImpl(UserRoleMapper userRoleMapper, RolePermissionMapper rolePermissionMapper,
             PermissionResourceMapper permissionResourceMapper, SessionMapper sessionMapper) {
         this.userRoleMapper = userRoleMapper;

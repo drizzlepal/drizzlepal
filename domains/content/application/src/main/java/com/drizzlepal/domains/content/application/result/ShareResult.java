@@ -11,6 +11,18 @@ public class ShareResult extends AbstractApplicationResult {
     private final LocalDateTime expiresAt;
     private final String shareUrl;
 
+    /**
+     * 构造内容公开分享结果。
+     *
+     * @param token
+     *        分享令牌
+     * @param contentId
+     *        内容ID
+     * @param expiresAt
+     *        过期时间
+     * @param shareUrl
+     *        分享链接
+     */
     public ShareResult(String token, String contentId, LocalDateTime expiresAt, String shareUrl) {
         this.token = token;
         this.contentId = contentId;

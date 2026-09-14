@@ -31,6 +31,12 @@ public class WorkflowInstanceResult implements Serializable {
     private final LocalDateTime startedAt;
     private final LocalDateTime finishedAt;
 
+    /**
+     * 构造工作流实例结果。
+     *
+     * @param instance
+     *        工作流实例聚合根
+     */
     public WorkflowInstanceResult(WorkflowInstance instance) {
         this.id = instance.getId();
         this.workflowDefinitionId = instance.getWorkflowDefinitionId();
@@ -118,6 +124,28 @@ public class WorkflowInstanceResult implements Serializable {
         private final java.time.LocalDateTime startedAt;
         private final java.time.LocalDateTime finishedAt;
 
+        /**
+         * 构造节点执行结果。
+         *
+         * @param nodeKey
+         *        节点标识
+         * @param nodeName
+         *        节点名称
+         * @param nodeType
+         *        节点类型
+         * @param nodeConfig
+         *        节点配置
+         * @param status
+         *        执行状态
+         * @param output
+         *        输出数据
+         * @param error
+         *        错误信息
+         * @param startedAt
+         *        开始时间
+         * @param finishedAt
+         *        完成时间
+         */
         public NodeExecutionResult(String nodeKey, String nodeName, String nodeType, Map<String, Object> nodeConfig,
                 WorkflowNodeExecutionStatus status, Map<String, Object> output, String error,
                 java.time.LocalDateTime startedAt, java.time.LocalDateTime finishedAt) {

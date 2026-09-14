@@ -21,11 +21,37 @@ public class DataPermissionPolicy extends AbstractAuditableAggregate {
 
     private final List<String> scopeValues;
 
+    /**
+     * 构造数据权限策略（无作用域值）。
+     *
+     * @param id
+     *        策略ID
+     * @param roleId
+     *        角色ID
+     * @param resourceId
+     *        资源ID
+     * @param scopeType
+     *        数据范围类型
+     */
     public DataPermissionPolicy(DataPermissionPolicyId id, RoleId roleId, ResourceId resourceId,
             DataScopeType scopeType) {
         this(id, roleId, resourceId, scopeType, List.of());
     }
 
+    /**
+     * 构造数据权限策略。
+     *
+     * @param id
+     *        策略ID
+     * @param roleId
+     *        角色ID
+     * @param resourceId
+     *        资源ID
+     * @param scopeType
+     *        数据范围类型
+     * @param scopeValues
+     *        作用域值列表（白/黑名单对应的ID集合）
+     */
     public DataPermissionPolicy(DataPermissionPolicyId id, RoleId roleId, ResourceId resourceId,
             DataScopeType scopeType, List<String> scopeValues) {
         this.id = id;

@@ -29,6 +29,18 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
 
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造 ContentRepositoryImpl。
+     *
+     * @param contentMapper
+     *        内容 Mapper
+     * @param contentAssembler
+     *        内容装配器
+     * @param contentTagMapper
+     *        内容标签关联 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public ContentRepositoryImpl(ContentMapper contentMapper, ContentAssembler contentAssembler,
             ContentTagMapper contentTagMapper, TokenContextProvider tokenContextProvider) {
         super(contentMapper);

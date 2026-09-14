@@ -15,6 +15,13 @@ public final class PermissionAssembler implements InfrastructureAssembler {
 
     private PermissionAssembler() {}
 
+    /**
+     * 将权限聚合转换为数据对象。
+     *
+     * @param permission
+     *        权限聚合
+     * @return 权限数据对象
+     */
     public static PermissionDO toDO(Permission permission) {
         PermissionDO permissionDO = new PermissionDO();
         permissionDO.setId(permission.getId().getValue());
@@ -23,6 +30,15 @@ public final class PermissionAssembler implements InfrastructureAssembler {
         return permissionDO;
     }
 
+    /**
+     * 将权限数据对象转换为领域聚合。
+     *
+     * @param permissionDO
+     *        权限数据对象
+     * @param resourceIds
+     *        资源 ID 列表
+     * @return 权限聚合
+     */
     public static Permission toDomain(PermissionDO permissionDO, List<String> resourceIds) {
         Set<ResourceId> resources = toResourceIds(resourceIds);
         Permission permission = new Permission(new PermissionId(permissionDO.getId()), permissionDO.getName(),

@@ -8,9 +8,11 @@ import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 
 /**
  * Reactive 场景下请求上下文与 {@link ServerWebExchange} 的桥接工具。
+ *
  * <p>
  * 上下文通过 {@link #put} 存入 exchange 的 attributes map，由 Reactive 过滤器通过
  * {@link #from} 读取，无需 ThreadLocal。
+ * </p>
  */
 public final class GatewayExchangeContext {
 

@@ -30,6 +30,9 @@ public class RateLimitWebFilter implements WebFilter, Ordered {
     private final RateLimit config;
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造 Reactive 限流过滤器。
+     */
     public RateLimitWebFilter(ReactiveRateLimitService rateLimitService, RateLimit config, ObjectMapper objectMapper) {
         this.rateLimitService = rateLimitService;
         this.config = config;

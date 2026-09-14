@@ -50,6 +50,16 @@ public class WorkflowController extends AbstractInfrastructureController {
 
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造工作流控制器。
+     *
+     * @param workflowDefinitionAdminService
+     *        流程定义管理服务
+     * @param workflowExecutionService
+     *        工作流执行服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public WorkflowController(WorkflowDefinitionAdminService workflowDefinitionAdminService,
             WorkflowExecutionService workflowExecutionService, TokenContextProvider tokenContextProvider) {
         this.workflowDefinitionAdminService = workflowDefinitionAdminService;
@@ -65,6 +75,15 @@ public class WorkflowController extends AbstractInfrastructureController {
         return ResponseEntity.ok(workflowDefinitionAdminService.create(command, currentUserId()));
     }
 
+    /**
+     * 更新流程定义。
+     *
+     * @param id
+     *        流程定义标识
+     * @param command
+     *        更新命令
+     * @return 更新后的流程定义
+     */
     @Operation(summary = "更新流程定义")
     @PutMapping("/definitions/{id}")
     public ResponseEntity<WorkflowDefinitionResult> updateDefinition(@PathVariable String id,
@@ -115,6 +134,13 @@ public class WorkflowController extends AbstractInfrastructureController {
         return ResponseEntity.ok(List.of(WorkflowDefinitionStatus.values()));
     }
 
+    /**
+     * 触发流程运行。
+     *
+     * @param id
+     *        流程定义标识
+     * @return 流程运行结果
+     */
     @Operation(summary = "触发流程运行")
     @PostMapping("/definitions/{id}/run")
     public ResponseEntity<RunWorkflowResult> runDefinition(@PathVariable String id) {
@@ -125,6 +151,21 @@ public class WorkflowController extends AbstractInfrastructureController {
         return ResponseEntity.ok(result);
     }
 
+    /**
+     * 工作流实例分页。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param code
+     *        流程编码
+     * @param operatorId
+     *        操作人标识
+     * @param status
+     *        实例状态
+     * @return 实例分页结果
+     */
     @Operation(summary = "工作流实例分页")
     @GetMapping("/instances")
     public ResponseEntity<PageResult<WorkflowInstanceResult>> pageInstances(@RequestParam(defaultValue = "1") int page,

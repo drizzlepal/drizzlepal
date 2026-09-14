@@ -14,6 +14,13 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.Sch
 @Component
 public class ScheduleAssembler implements InfrastructureAssembler {
 
+    /**
+     * 数据对象转领域聚合。
+     *
+     * @param dataObject
+     *        日程数据对象
+     * @return 日程领域聚合，入参为空时返回 null
+     */
     public Schedule toDomain(ScheduleDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -32,6 +39,15 @@ public class ScheduleAssembler implements InfrastructureAssembler {
         return schedule;
     }
 
+    /**
+     * 数据对象转领域聚合，并附加标签标识列表。
+     *
+     * @param dataObject
+     *        日程数据对象
+     * @param tagIds
+     *        标签标识列表
+     * @return 日程领域聚合
+     */
     public Schedule toDomain(ScheduleDO dataObject, List<String> tagIds) {
         Schedule schedule = toDomain(dataObject);
         if (schedule != null) {
@@ -40,6 +56,13 @@ public class ScheduleAssembler implements InfrastructureAssembler {
         return schedule;
     }
 
+    /**
+     * 领域聚合转数据对象。
+     *
+     * @param schedule
+     *        日程领域聚合
+     * @return 日程数据对象
+     */
     public ScheduleDO toDataObject(Schedule schedule) {
         ScheduleDO dataObject = new ScheduleDO();
         dataObject.setId(schedule.getId().getValue());

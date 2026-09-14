@@ -37,6 +37,14 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
 
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造日程管理控制器。
+     *
+     * @param scheduleAdminService
+     *        日程管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public ScheduleAdminController(ScheduleAdminService scheduleAdminService,
             TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;
@@ -50,6 +58,25 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(scheduleAdminService.findById(id, currentOperatorId())));
     }
 
+    /**
+     * 分页查询日程。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param keyword
+     *        标题关键字
+     * @param ownerId
+     *        归属人标识
+     * @param startTime
+     *        起始时间
+     * @param endTime
+     *        结束时间
+     * @param tagIds
+     *        标签标识列表
+     * @return 日程分页响应
+     */
     @Operation(summary = "分页查询日程")
     @GetMapping
     public ResponseEntity<SchedulePageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -68,6 +95,13 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
                 result.getTotal(), result.getPage(), result.getSize()));
     }
 
+    /**
+     * 删除日程。
+     *
+     * @param id
+     *        日程标识
+     * @return 无内容响应
+     */
     @Operation(summary = "删除日程")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

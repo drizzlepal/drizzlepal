@@ -16,6 +16,22 @@ public class LoginCommand extends AbstractApplicationCommand {
 
     private final String userAgent;
 
+    /**
+     * 构造登录命令。
+     *
+     * @param identifier
+     *        用户标识（用户名或用户ID）
+     * @param password
+     *        密码
+     * @param deviceType
+     *        设备类型
+     * @param deviceId
+     *        设备标识
+     * @param clientIp
+     *        客户端IP
+     * @param userAgent
+     *        用户代理
+     */
     public LoginCommand(String identifier, String password, String deviceType, String deviceId, String clientIp,
             String userAgent) {
         this.identifier = identifier;

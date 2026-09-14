@@ -25,6 +25,30 @@ public final class ContentIndexEntry extends AbstractDomainValueObject {
 
     private final long updatedAt;
 
+    /**
+     * 构造内容全文索引条目。
+     *
+     * @param contentId
+     *        内容标识
+     * @param ownerId
+     *        归属用户标识
+     * @param type
+     *        内容类型
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param body
+     *        正文
+     * @param attachmentText
+     *        附件提取文本
+     * @param status
+     *        内容状态
+     * @param visibility
+     *        可见性
+     * @param updatedAt
+     *        最后更新时间戳
+     */
     public ContentIndexEntry(String contentId, String ownerId, String type, String title, String summary, String body,
             String attachmentText, String status, String visibility, long updatedAt) {
         this.contentId = contentId;

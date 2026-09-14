@@ -5,6 +5,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.dto.Infrastructur
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 内容详情响应。 */
 public class ContentResponse implements InfrastructureResponse {
 
     private final String id;
@@ -25,6 +26,44 @@ public class ContentResponse implements InfrastructureResponse {
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
 
+    /**
+     * 构造 ContentResponse。
+     *
+     * @param id
+     *        内容 ID
+     * @param ownerId
+     *        属主 ID
+     * @param type
+     *        内容类型
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param bodyFormat
+     *        正文格式
+     * @param body
+     *        正文
+     * @param status
+     *        状态
+     * @param visibility
+     *        可见性
+     * @param coverObjectKey
+     *        封面对象键
+     * @param tags
+     *        标签列表
+     * @param attachments
+     *        附件列表
+     * @param highlight
+     *        搜索高亮
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     */
     public ContentResponse(String id, String ownerId, String type, String title, String summary, String bodyFormat,
             String body, String status, String visibility, String coverObjectKey, List<ContentTagResponse> tags,
             List<AttachmentResponse> attachments, ContentHighlightResponse highlight, String createdBy,
@@ -48,70 +87,155 @@ public class ContentResponse implements InfrastructureResponse {
         this.updatedAt = updatedAt;
     }
 
+    /**
+     * 获取内容 ID。
+     *
+     * @return 内容 ID
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 获取属主 ID。
+     *
+     * @return 属主 ID
+     */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /**
+     * 获取内容类型。
+     *
+     * @return 内容类型
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 获取标题。
+     *
+     * @return 标题
+     */
     public String getTitle() {
         return title;
     }
 
+    /**
+     * 获取摘要。
+     *
+     * @return 摘要
+     */
     public String getSummary() {
         return summary;
     }
 
+    /**
+     * 获取正文格式。
+     *
+     * @return 正文格式
+     */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /**
+     * 获取正文。
+     *
+     * @return 正文
+     */
     public String getBody() {
         return body;
     }
 
+    /**
+     * 获取状态。
+     *
+     * @return 状态
+     */
     public String getStatus() {
         return status;
     }
 
+    /**
+     * 获取可见性。
+     *
+     * @return 可见性
+     */
     public String getVisibility() {
         return visibility;
     }
 
+    /**
+     * 获取封面对象键。
+     *
+     * @return 封面对象键
+     */
     public String getCoverObjectKey() {
         return coverObjectKey;
     }
 
+    /**
+     * 获取标签列表。
+     *
+     * @return 标签列表
+     */
     public List<ContentTagResponse> getTags() {
         return tags;
     }
 
+    /**
+     * 获取附件列表。
+     *
+     * @return 附件列表
+     */
     public List<AttachmentResponse> getAttachments() {
         return attachments;
     }
 
+    /**
+     * 获取搜索高亮。
+     *
+     * @return 搜索高亮
+     */
     public ContentHighlightResponse getHighlight() {
         return highlight;
     }
 
+    /**
+     * 获取创建人。
+     *
+     * @return 创建人
+     */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /**
+     * 获取更新人。
+     *
+     * @return 更新人
+     */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /**
+     * 获取创建时间。
+     *
+     * @return 创建时间
+     */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /**
+     * 获取更新时间。
+     *
+     * @return 更新时间
+     */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }

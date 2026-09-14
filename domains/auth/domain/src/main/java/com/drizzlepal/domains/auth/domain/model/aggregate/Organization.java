@@ -24,6 +24,22 @@ public class Organization extends AbstractAuditableAggregate {
 
     private List<String> tagIds;
 
+    /**
+     * 构造组织聚合根。
+     *
+     * @param id
+     *        组织ID
+     * @param name
+     *        组织名称
+     * @param parentId
+     *        父组织ID（顶层组织可为空）
+     * @param sort
+     *        排序值
+     * @param status
+     *        组织状态
+     * @param description
+     *        描述
+     */
     public Organization(OrganizationId id, String name, OrganizationId parentId, Integer sort,
             OrganizationStatus status, String description) {
         this.id = id;

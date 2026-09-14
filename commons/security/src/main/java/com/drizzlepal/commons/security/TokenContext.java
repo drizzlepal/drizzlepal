@@ -15,6 +15,12 @@ public final class TokenContext {
         return HOLDER.get();
     }
 
+    /**
+     * 将访问令牌载荷放入当前线程上下文。
+     *
+     * @param token
+     *        访问令牌载荷，为 null 时等同于 {@link #clear()}
+     */
     public static void put(AccessToken token) {
         if (token == null) {
             clear();
@@ -27,6 +33,17 @@ public final class TokenContext {
         HOLDER.remove();
     }
 
+    /**
+     * 在指定令牌上下文中执行操作，操作完成后恢复原始上下文。
+     *
+     * @param token
+     *        临时使用的访问令牌载荷
+     * @param action
+     *        需要在令牌上下文中执行的操作
+     * @param <T>
+     *        操作返回值类型
+     * @return 操作的返回值
+     */
     public static <T> T withToken(AccessToken token, Supplier<T> action) {
         AccessToken previous = get();
         put(token);

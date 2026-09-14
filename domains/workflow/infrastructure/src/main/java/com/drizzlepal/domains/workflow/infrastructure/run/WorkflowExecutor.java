@@ -20,6 +20,7 @@ import org.springframework.web.client.RestClient;
 
 /**
  * 工作流执行器（基础设施层实现）。
+ *
  * <p>
  * 负责按拓扑顺序执行 DAG 节点，支持四类节点：
  * <ul>
@@ -45,6 +46,14 @@ public class WorkflowExecutor {
     // 当前 execute() 调用中已提交但未完成的任务数
     private final AtomicInteger inFlight = new AtomicInteger();
 
+    /**
+     * 构造工作流执行器。
+     *
+     * @param restClientBuilder
+     *        REST 客户端构建器
+     * @param properties
+     *        工作流配置属性
+     */
     public WorkflowExecutor(RestClient.Builder restClientBuilder, WorkflowProperties properties) {
         this.restClient = restClientBuilder.build();
         this.properties = properties;
@@ -58,6 +67,7 @@ public class WorkflowExecutor {
 
     /**
      * 执行工作流实例（阻塞直到实例达到终态或阻塞态）。
+     *
      * <p>
      * 具备幂等性：重复调用会继续推进所有当前可运行的 PENDING 节点， 因此 MANUAL 审批通过后再次调用即从被阻塞节点继续执行下游。
      * </p>

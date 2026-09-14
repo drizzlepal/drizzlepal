@@ -8,6 +8,12 @@ public class RoleId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造角色ID值对象。
+     *
+     * @param value
+     *        角色ID
+     */
     public RoleId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("角色ID不能为空");

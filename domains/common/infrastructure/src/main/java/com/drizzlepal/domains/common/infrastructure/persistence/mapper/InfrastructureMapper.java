@@ -5,6 +5,7 @@ import com.drizzlepal.domains.common.infrastructure.component.InfrastructureComp
 
 /**
  * 持久化 Mapper 契约（泛型化）。
+ *
  * <p>
  * 收敛各业务域 Mapper 对 MyBatis-Plus {@link BaseMapper} 与基础设施组件标记
  * {@link InfrastructureComponent} 的双重继承：以单个泛型参数表达所映射的数据对象类型， 业务 Mapper 只需

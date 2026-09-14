@@ -29,6 +29,16 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     private final RolePermissionMapper rolePermissionMapper;
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造 角色仓储实现。
+     *
+     * @param roleMapper
+     *        角色 Mapper
+     * @param rolePermissionMapper
+     *        角色权限关系 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public RoleRepositoryImpl(RoleMapper roleMapper, RolePermissionMapper rolePermissionMapper,
             TokenContextProvider tokenContextProvider) {
         super(roleMapper);

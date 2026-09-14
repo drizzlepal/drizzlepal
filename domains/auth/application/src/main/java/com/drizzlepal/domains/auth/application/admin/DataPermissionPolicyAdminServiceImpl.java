@@ -33,6 +33,18 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
 
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造数据权限策略管理服务。
+     *
+     * @param dataPermissionPolicyRepository
+     *        数据权限策略仓储
+     * @param dataPermissionPolicyQuery
+     *        数据权限策略查询
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
+     */
     public DataPermissionPolicyAdminServiceImpl(DataPermissionPolicyRepository dataPermissionPolicyRepository,
             DataPermissionPolicyQuery dataPermissionPolicyQuery, AuthorizationService authorizationService,
             DomainLogger domainLogger) {

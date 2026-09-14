@@ -12,6 +12,18 @@ public class CreateTagCommand extends AbstractApplicationCommand {
 
     private final String description;
 
+    /**
+     * 构造创建标签命令。
+     *
+     * @param name
+     *        标签名称
+     * @param categoryId
+     *        所属类别ID
+     * @param color
+     *        标签颜色
+     * @param description
+     *        描述
+     */
     public CreateTagCommand(String name, String categoryId, String color, String description) {
         this.name = name;
         this.categoryId = categoryId;

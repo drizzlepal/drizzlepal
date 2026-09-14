@@ -22,6 +22,22 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
 
     private WorkflowGraph graph;
 
+    /**
+     * 构造流程定义聚合。
+     *
+     * @param id
+     *        流程定义标识
+     * @param code
+     *        流程编码
+     * @param name
+     *        流程名称
+     * @param description
+     *        流程描述
+     * @param status
+     *        流程状态，默认 DRAFT
+     * @param graph
+     *        流程图
+     */
     public WorkflowDefinition(WorkflowDefinitionId id, String code, String name, String description,
             WorkflowDefinitionStatus status, WorkflowGraph graph) {
         this.id = id;

@@ -8,6 +8,12 @@ public class SessionId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造会话ID。
+     *
+     * @param value
+     *        会话标识值
+     */
     public SessionId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("会话ID不能为空");

@@ -27,6 +27,16 @@ public class SettingAdminServiceImpl extends AbstractApplicationService implemen
 
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造设置管理服务。
+     *
+     * @param settingRepository
+     *        设置仓储
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
+     */
     public SettingAdminServiceImpl(SettingRepository settingRepository, AuthorizationService authorizationService,
             DomainLogger domainLogger) {
         this.settingRepository = settingRepository;

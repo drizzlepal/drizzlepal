@@ -29,6 +29,32 @@ public class TagCategoryTagTreeNode extends AbstractApplicationResult {
 
     private final List<TagResult> tags;
 
+    /**
+     * 构造标签类别树节点（含标签列表）。
+     *
+     * @param id
+     *        类别ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID
+     * @param sort
+     *        排序
+     * @param description
+     *        描述
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param children
+     *        子节点列表
+     * @param tags
+     *        标签列表
+     */
     public TagCategoryTagTreeNode(String id, String name, String parentId, int sort, String description,
             String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt,
             List<TagCategoryTagTreeNode> children, List<TagResult> tags) {

@@ -19,6 +19,28 @@ public class CreateScheduleCommand extends AbstractApplicationCommand {
     private final ScheduleStatus status;
     private final List<String> tagIds;
 
+    /**
+     * 构造创建日程命令。
+     *
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        开始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     * @param tagIds
+     *        标签ID列表
+     */
     public CreateScheduleCommand(String title, String description, LocalDateTime startTime, LocalDateTime endTime,
             boolean allDay, String location, SchedulePriority priority, ScheduleStatus status, List<String> tagIds) {
         this.title = title;

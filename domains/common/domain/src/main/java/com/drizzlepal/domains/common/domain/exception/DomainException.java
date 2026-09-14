@@ -2,6 +2,7 @@ package com.drizzlepal.domains.common.domain.exception;
 
 /**
  * 领域层异常基类。
+ *
  * <p>
  * 领域规则校验失败等业务错误抛出该异常及其子类。{@link #getErrorCode()} 由具体子类简单类名派生， 例如
  * {@code AuthenticationFailedException} 派生为 {@code AuthenticationFailed}， 供 MVC

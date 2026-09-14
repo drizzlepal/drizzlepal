@@ -8,6 +8,7 @@ import ch.qos.logback.core.util.OptionHelper;
 
 /**
  * 日志输出策略注册表：按策略名解析 {@link LogOutputStrategy}。
+ *
  * <p>
  * 解析顺序：先查注册表（Spring 容器 Bean 由自动配置在容器就绪后批量注册，也可手动调用 {@link #register}），再回退到
  * {@link LogOutputStrategyProvider} SPI。

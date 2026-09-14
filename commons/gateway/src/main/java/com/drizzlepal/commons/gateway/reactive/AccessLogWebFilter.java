@@ -13,9 +13,11 @@ import reactor.core.publisher.Mono;
 /**
  * Reactive 接口访问日志 WebFilter：在请求结束后统一记录 method/uri/status/耗时/客户端 IP/traceId，落在
  * {@code interface.log}（带 INTERFACE Marker）。
+ *
  * <p>
  * 请求信息优先取用 {@link GatewayRequestContext}（由 {@link RequestContextWebFilter} 提供），
  * 无上下文时回退到从 exchange 请求对象解析。
+ * </p>
  */
 public class AccessLogWebFilter implements WebFilter, Ordered {
 

@@ -15,6 +15,7 @@ import ch.qos.logback.core.util.OptionHelper;
 
 /**
  * 异步日志 Appender：日志事件先进入有界队列，由后台工作线程批量投递给输出策略，调用方不阻塞。
+ *
  * <p>
  * 默认使用文件策略 {@link FileLogOutputStrategy} 按域写滚动日志；通过 &lt;strategy&gt; 可切换为其他策略
  * （Spring Bean 自动注册 或 {@link LogOutputStrategyProvider} SPI）。支持按 {@link Marker}

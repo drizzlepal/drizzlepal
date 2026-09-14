@@ -8,6 +8,12 @@ public class ResourceId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造资源ID值对象。
+     *
+     * @param value
+     *        资源ID
+     */
     public ResourceId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("资源ID不能为空");

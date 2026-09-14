@@ -40,6 +40,16 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     // 本地运行中实例缓存（用于异步执行时的状态查询，实际生产建议用 Redis 分布式缓存）
     private final ConcurrentHashMap<String, WorkflowInstance> runningInstances = new ConcurrentHashMap<>();
 
+    /**
+     * 构造工作流执行应用服务实现。
+     *
+     * @param workflowDefinitionRepository
+     *        流程定义仓储
+     * @param workflowInstanceRepository
+     *        工作流实例仓储
+     * @param workflowExecutor
+     *        工作流执行器
+     */
     public WorkflowExecutionServiceImpl(WorkflowDefinitionRepository workflowDefinitionRepository,
             WorkflowInstanceRepository workflowInstanceRepository, WorkflowExecutor workflowExecutor) {
         this.workflowDefinitionRepository = workflowDefinitionRepository;

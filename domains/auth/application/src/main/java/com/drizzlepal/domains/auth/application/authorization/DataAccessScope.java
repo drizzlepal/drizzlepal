@@ -17,6 +17,20 @@ public class DataAccessScope extends AbstractDomainValueObject {
 
     private final Set<String> tagBlacklist;
 
+    /**
+     * 构造数据访问范围。
+     *
+     * @param selfOnly
+     *        是否仅限自身数据
+     * @param categoryWhitelist
+     *        类别白名单
+     * @param categoryBlacklist
+     *        类别黑名单
+     * @param tagWhitelist
+     *        标签白名单
+     * @param tagBlacklist
+     *        标签黑名单
+     */
     public DataAccessScope(boolean selfOnly, Set<String> categoryWhitelist, Set<String> categoryBlacklist,
             Set<String> tagWhitelist, Set<String> tagBlacklist) {
         this.selfOnly = selfOnly;

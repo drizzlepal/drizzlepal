@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * JUnit 扩展：为每个测试用例记录类名、方法名、参数、输入输出、耗时与结果，按 JSON Lines 追加写入
  * target/test-io/test-io.json。
+ *
  * <p>
  * 通过 {@code META-INF/services/org.junit.jupiter.api.extension.Extension}
  * 自动注册（需在 junit-platform.properties 开启

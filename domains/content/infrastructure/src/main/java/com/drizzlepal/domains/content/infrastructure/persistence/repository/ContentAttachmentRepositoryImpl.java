@@ -24,6 +24,14 @@ public class ContentAttachmentRepositoryImpl
 
     private final ContentAttachmentAssembler contentAttachmentAssembler;
 
+    /**
+     * 构造 ContentAttachmentRepositoryImpl。
+     *
+     * @param contentAttachmentMapper
+     *        内容附件 Mapper
+     * @param contentAttachmentAssembler
+     *        内容附件装配器
+     */
     public ContentAttachmentRepositoryImpl(ContentAttachmentMapper contentAttachmentMapper,
             ContentAttachmentAssembler contentAttachmentAssembler) {
         super(contentAttachmentMapper);

@@ -21,10 +21,23 @@ public class WorkflowAssembler implements InfrastructureAssembler {
 
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
+    /**
+     * 构造工作流装配器。
+     *
+     * @param objectMapper
+     *        JSON 序列化器
+     */
     public WorkflowAssembler(com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * 数据对象转领域聚合。
+     *
+     * @param dataObject
+     *        流程定义数据对象
+     * @return 流程定义领域聚合，入参为空时返回 null
+     */
     public WorkflowDefinition toDomain(WorkflowDefinitionDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -45,6 +58,13 @@ public class WorkflowAssembler implements InfrastructureAssembler {
         return definition;
     }
 
+    /**
+     * 领域聚合转数据对象。
+     *
+     * @param definition
+     *        流程定义领域聚合
+     * @return 流程定义数据对象
+     */
     public WorkflowDefinitionDO toDataObject(WorkflowDefinition definition) {
         WorkflowDefinitionDO dataObject = new WorkflowDefinitionDO();
         dataObject.setId(definition.getId().getValue());

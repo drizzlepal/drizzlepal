@@ -9,6 +9,18 @@ public class TagPageResponse {
     private final int page;
     private final int size;
 
+    /**
+     * 构造标签分页响应。
+     *
+     * @param records
+     *        标签记录列表
+     * @param total
+     *        总记录数
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     */
     public TagPageResponse(List<TagResponse> records, long total, int page, int size) {
         this.records = records;
         this.total = total;

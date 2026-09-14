@@ -23,6 +23,18 @@ public class Role extends AbstractAuditableAggregate {
      */
     private boolean builtIn;
 
+    /**
+     * 构造角色聚合根。
+     *
+     * @param id
+     *        角色ID
+     * @param name
+     *        角色名称
+     * @param status
+     *        角色状态
+     * @param permissionIds
+     *        关联权限ID集合
+     */
     public Role(RoleId id, String name, RoleStatus status, Set<PermissionId> permissionIds) {
         this.id = id;
         this.name = name;

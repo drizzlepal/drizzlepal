@@ -5,6 +5,7 @@ import ch.qos.logback.core.Context;
 
 /**
  * 日志输出策略 SPI：决定日志事件最终写到哪里、以何种格式。
+ *
  * <p>
  * 内置文件策略 {@link FileLogOutputStrategy} 默认使用；消息中间件、数据库等扩展策略由各模块实现 并注册（Spring
  * Bean 自动注册 或 {@link LogOutputStrategyProvider} SPI），配置时通过策略名选用。

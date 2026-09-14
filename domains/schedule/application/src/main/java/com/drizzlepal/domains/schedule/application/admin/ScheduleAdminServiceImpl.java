@@ -28,6 +28,20 @@ public class ScheduleAdminServiceImpl extends AbstractApplicationService impleme
     private final TagQueryPort tagQueryPort;
     private final ScheduleAuthorizationPort scheduleAuthorizationPort;
 
+    /**
+     * 构造日程管理服务。
+     *
+     * @param scheduleRepository
+     *        日程仓储
+     * @param scheduleQuery
+     *        日程查询
+     * @param domainLogger
+     *        领域日志
+     * @param tagQueryPort
+     *        标签查询端口
+     * @param scheduleAuthorizationPort
+     *        日程授权端口
+     */
     public ScheduleAdminServiceImpl(ScheduleRepository scheduleRepository, ScheduleQuery scheduleQuery,
             DomainLogger domainLogger, TagQueryPort tagQueryPort, ScheduleAuthorizationPort scheduleAuthorizationPort) {
         this.scheduleRepository = scheduleRepository;

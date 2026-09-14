@@ -36,6 +36,28 @@ public class ResourceResponse {
 
     public ResourceResponse() {}
 
+    /**
+     * 构造 资源响应。
+     *
+     * @param id
+     *        资源编码
+     * @param type
+     *        资源类型
+     * @param name
+     *        资源名称
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
+     * @param tagId
+     *        唯一标签ID
+     */
     public ResourceResponse(String id, String type, String name, String createdBy, String updatedBy,
             LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn, String tagId) {
         this.id = id;

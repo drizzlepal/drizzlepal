@@ -4,6 +4,9 @@ import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 
 public enum OrganizationStatus implements DomainEnum {
 
-    ACTIVE, INACTIVE
+    /** 启用 */
+    ACTIVE,
+    /** 停用 */
+    INACTIVE
 
 }

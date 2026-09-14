@@ -31,6 +31,14 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
     @Value("${DRIZZLEPAL_OPENAPI_SERVER_URL:http://localhost:${GATEWAY_SERVER_PORT:9000}}")
     private String openApiServerUrl;
 
+    /**
+     * 构造 Springdoc OpenAPI 分组配置。
+     *
+     * @param domainGroup
+     *        本域 OpenAPI 分组名
+     * @param basePackage
+     *        本域扫描的包前缀
+     */
     protected AbstractDomainSpringDocConfig(String domainGroup, String basePackage) {
         this.domainGroup = domainGroup;
         this.basePackage = basePackage;
@@ -46,6 +54,11 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
         return basePackage;
     }
 
+    /**
+     * 本域 OpenAPI 自定义器：填充标题与网关入口地址。
+     *
+     * @return 全局 OpenAPI 自定义器
+     */
     @Bean
     public GlobalOpenApiCustomizer domainOpenApiCustomizer() {
         return openApi -> {
@@ -57,6 +70,12 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
         };
     }
 
+    /**
+     * 应用就绪后打印本域 OpenAPI 文档访问地址。
+     *
+     * @param event
+     *        应用就绪事件
+     */
     @EventListener
     public void printOpenApiUrls(ApplicationReadyEvent event) {
         if (!(event.getApplicationContext() instanceof WebServerApplicationContext context)) {

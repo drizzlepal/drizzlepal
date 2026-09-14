@@ -14,6 +14,18 @@ public final class ContentShare extends AbstractDomainValueObject {
 
     private final LocalDateTime createdAt;
 
+    /**
+     * 构造内容分享链接。
+     *
+     * @param token
+     *        分享令牌
+     * @param contentId
+     *        内容标识
+     * @param expiresAt
+     *        过期时间，为 null 表示永不过期
+     * @param createdAt
+     *        创建时间
+     */
     public ContentShare(String token, String contentId, LocalDateTime expiresAt, LocalDateTime createdAt) {
         this.token = token;
         this.contentId = contentId;

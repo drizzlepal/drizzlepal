@@ -32,6 +32,28 @@ public class Setting extends AbstractAuditableAggregate {
     /** 关联的标签 ID 列表（内存态，不持久化到 setting 表） */
     private List<String> tagIds;
 
+    /**
+     * 构造设置项聚合根。
+     *
+     * @param id
+     *        设置项ID
+     * @param code
+     *        设置项编码
+     * @param name
+     *        设置项名称
+     * @param description
+     *        设置项描述
+     * @param settingType
+     *        设置项类型
+     * @param options
+     *        SELECT类型选项列表（JSON格式）
+     * @param placeholder
+     *        占位提示文本
+     * @param required
+     *        是否必填
+     * @param sort
+     *        排序值
+     */
     public Setting(SettingId id, SettingCode code, String name, String description, SettingType settingType,
             String options, String placeholder, boolean required, int sort) {
         if (name == null || name.isBlank()) {

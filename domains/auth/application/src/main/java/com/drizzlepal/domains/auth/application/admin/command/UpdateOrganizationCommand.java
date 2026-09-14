@@ -18,6 +18,22 @@ public class UpdateOrganizationCommand extends AbstractApplicationCommand {
 
     private final List<String> tagIds;
 
+    /**
+     * 构造更新组织命令。
+     *
+     * @param id
+     *        组织ID
+     * @param name
+     *        组织名称
+     * @param parentId
+     *        父组织ID
+     * @param sort
+     *        排序值
+     * @param description
+     *        描述
+     * @param tagIds
+     *        标签ID列表
+     */
     public UpdateOrganizationCommand(String id, String name, String parentId, Integer sort, String description,
             List<String> tagIds) {
         this.id = id;

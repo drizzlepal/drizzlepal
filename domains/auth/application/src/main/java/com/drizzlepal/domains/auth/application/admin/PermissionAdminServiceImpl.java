@@ -32,6 +32,18 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
 
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造权限管理服务。
+     *
+     * @param permissionRepository
+     *        权限仓储
+     * @param permissionQuery
+     *        权限查询
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
+     */
     public PermissionAdminServiceImpl(PermissionRepository permissionRepository, PermissionQuery permissionQuery,
             AuthorizationService authorizationService, DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;

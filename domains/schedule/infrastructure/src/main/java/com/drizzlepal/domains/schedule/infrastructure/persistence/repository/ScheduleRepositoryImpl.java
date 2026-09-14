@@ -29,6 +29,18 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
 
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造日程仓储实现。
+     *
+     * @param scheduleMapper
+     *        日程 Mapper
+     * @param scheduleAssembler
+     *        日程装配器
+     * @param scheduleTagMapper
+     *        日程标签关联 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public ScheduleRepositoryImpl(ScheduleMapper scheduleMapper, ScheduleAssembler scheduleAssembler,
             ScheduleTagMapper scheduleTagMapper, TokenContextProvider tokenContextProvider) {
         super(scheduleMapper);

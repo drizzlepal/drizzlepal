@@ -34,6 +34,18 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
 
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造 系统设置管理控制器。
+     *
+     * @param settingValueService
+     *        设置值服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param authorizationService
+     *        授权服务
+     * @param objectMapper
+     *        JSON 对象映射器
+     */
     public SystemSettingAdminController(SettingValueService settingValueService,
             TokenContextProvider tokenContextProvider, AuthorizationService authorizationService,
             ObjectMapper objectMapper) {
@@ -43,6 +55,13 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * 获取系统级设置值。
+     *
+     * @param key
+     *        设置项键
+     * @return 系统级设置值
+     */
     @Operation(summary = "获取系统级设置值")
     @GetMapping("/{key}")
     public ResponseEntity<SettingValueDto> get(@PathVariable String key) {
@@ -53,6 +72,15 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
     }
 
+    /**
+     * 更新系统级设置值。
+     *
+     * @param key
+     *        设置项键
+     * @param request
+     *        更新请求
+     * @return 更新后的系统级设置值
+     */
     @Operation(summary = "更新系统级设置值")
     @PutMapping("/{key}")
     public ResponseEntity<SettingValueDto> update(@PathVariable String key, @RequestBody SettingValueRequest request) {

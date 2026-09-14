@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 可审计领域聚合抽象基类。
+ *
  * <p>
  * 组合两个正交领域特征构成抽象：聚合根身份特征 {@link DomainAggregate}（由
  * {@link AbstractDomainAggregate} 实现）与审计特征 {@link Auditable}。审计字段

@@ -8,6 +8,12 @@ public final class TagId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造标签标识。
+     *
+     * @param value
+     *        标识值
+     */
     public TagId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("标签标识不能为空");

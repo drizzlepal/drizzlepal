@@ -33,6 +33,34 @@ public class OrganizationTreeNode extends AbstractApplicationResult {
 
     private final List<OrganizationTreeNode> children;
 
+    /**
+     * 构造组织树节点。
+     *
+     * @param id
+     *        组织ID
+     * @param name
+     *        组织名称
+     * @param parentId
+     *        父组织ID
+     * @param sort
+     *        排序值
+     * @param status
+     *        组织状态
+     * @param description
+     *        描述
+     * @param tagIds
+     *        标签ID列表
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param children
+     *        子节点列表
+     */
     public OrganizationTreeNode(String id, String name, String parentId, Integer sort, OrganizationStatus status,
             String description, List<String> tagIds, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy,
             String updatedBy, List<OrganizationTreeNode> children) {

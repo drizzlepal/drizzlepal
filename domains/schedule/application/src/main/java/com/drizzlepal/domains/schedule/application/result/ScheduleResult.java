@@ -20,6 +20,32 @@ public class ScheduleResult extends AbstractApplicationResult {
     private final String status;
     private final List<TagInfo> tags;
 
+    /**
+     * 构造日程结果。
+     *
+     * @param id
+     *        日程ID
+     * @param ownerId
+     *        拥有者ID
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        开始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     * @param tags
+     *        标签列表
+     */
     public ScheduleResult(String id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, String priority, String status,
             List<TagInfo> tags) {

@@ -34,6 +34,16 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
 
     private final AuthProperties authProperties;
 
+    /**
+     * 构造 Redis 会话仓储实现。
+     *
+     * @param stringRedisTemplate
+     *        Redis 字符串模板
+     * @param objectMapper
+     *        JSON 对象映射器
+     * @param authProperties
+     *        认证配置
+     */
     public RedisSessionRepositoryImpl(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthProperties authProperties) {
         this.stringRedisTemplate = stringRedisTemplate;

@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.drizzlepal.domains.common.api.command.AbstractApiCommand;
 
+/** 创建日程命令。 */
 public class ApiCreateScheduleCommand extends AbstractApiCommand {
 
     private static final long serialVersionUID = 1L;
@@ -20,6 +21,30 @@ public class ApiCreateScheduleCommand extends AbstractApiCommand {
     private final String status;
     private final List<String> tagIds;
 
+    /**
+     * 构造创建日程命令。
+     *
+     * @param ownerId
+     *        归属用户标识
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        开始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     * @param tagIds
+     *        关联标签标识列表
+     */
     public ApiCreateScheduleCommand(String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, String priority, String status,
             List<String> tagIds) {

@@ -30,6 +30,32 @@ public final class ContentAttachment extends AbstractDomainValueObject {
 
     private final LocalDateTime createdAt;
 
+    /**
+     * 构造内容附件元数据。
+     *
+     * @param id
+     *        附件标识
+     * @param contentId
+     *        所属内容标识
+     * @param objectKey
+     *        对象存储键
+     * @param fileName
+     *        文件名
+     * @param mimeType
+     *        MIME 类型
+     * @param sizeBytes
+     *        文件大小（字节）
+     * @param kind
+     *        附件类型
+     * @param width
+     *        图片宽度，非图片时为 null
+     * @param height
+     *        图片高度，非图片时为 null
+     * @param extractedText
+     *        提取的文本内容，无可提取文本时为 null
+     * @param createdAt
+     *        创建时间
+     */
     public ContentAttachment(String id, String contentId, String objectKey, String fileName, String mimeType,
             long sizeBytes, ContentAttachmentKind kind, Integer width, Integer height, String extractedText,
             LocalDateTime createdAt) {

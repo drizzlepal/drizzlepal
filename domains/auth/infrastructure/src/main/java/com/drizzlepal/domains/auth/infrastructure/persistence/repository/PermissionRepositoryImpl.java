@@ -31,6 +31,16 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     private final PermissionResourceMapper permissionResourceMapper;
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造 权限仓储实现。
+     *
+     * @param permissionMapper
+     *        权限 Mapper
+     * @param permissionResourceMapper
+     *        权限资源关系 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public PermissionRepositoryImpl(PermissionMapper permissionMapper,
             PermissionResourceMapper permissionResourceMapper, TokenContextProvider tokenContextProvider) {
         super(permissionMapper);

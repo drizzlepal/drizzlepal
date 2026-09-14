@@ -48,6 +48,13 @@ public class PermissionAdminController extends AbstractInfrastructureController 
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建权限。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的权限
+     */
     @Operation(summary = "创建权限")
     @PostMapping
     public ResponseEntity<PermissionResponse> create(@Valid @RequestBody PermissionCreateRequest request) {
@@ -58,6 +65,15 @@ public class PermissionAdminController extends AbstractInfrastructureController 
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 更新权限。
+     *
+     * @param id
+     *        权限编码
+     * @param request
+     *        更新请求
+     * @return 更新后的权限
+     */
     @Operation(summary = "更新权限")
     @PutMapping("/{id}")
     public ResponseEntity<PermissionResponse> update(@PathVariable String id,
@@ -68,6 +84,13 @@ public class PermissionAdminController extends AbstractInfrastructureController 
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询权限详情。
+     *
+     * @param id
+     *        权限编码
+     * @return 权限详情
+     */
     @Operation(summary = "查询权限详情")
     @GetMapping("/{id}")
     public ResponseEntity<PermissionResponse> findById(@PathVariable String id) {
@@ -76,6 +99,11 @@ public class PermissionAdminController extends AbstractInfrastructureController 
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询所有权限。
+     *
+     * @return 权限列表
+     */
     @Operation(summary = "查询所有权限")
     @GetMapping("/all")
     public ResponseEntity<List<PermissionResponse>> findAll() {
@@ -84,6 +112,17 @@ public class PermissionAdminController extends AbstractInfrastructureController 
         return ResponseEntity.ok(results.stream().map(PermissionAdminController::toResponse).toList());
     }
 
+    /**
+     * 分页查询权限。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @return 权限分页结果
+     */
     @Operation(summary = "分页查询权限")
     @GetMapping
     public ResponseEntity<PermissionPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -97,6 +136,13 @@ public class PermissionAdminController extends AbstractInfrastructureController 
                 new PermissionPageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
     }
 
+    /**
+     * 删除权限。
+     *
+     * @param id
+     *        权限编码
+     * @return 无内容响应
+     */
     @Operation(summary = "删除权限")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

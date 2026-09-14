@@ -37,6 +37,28 @@ public class DataPermissionPolicyResponse {
 
     public DataPermissionPolicyResponse() {}
 
+    /**
+     * 构造 数据权限策略响应。
+     *
+     * @param id
+     *        策略编码
+     * @param roleId
+     *        角色ID
+     * @param resourceId
+     *        资源ID
+     * @param scopeType
+     *        策略类型
+     * @param scopeValues
+     *        白/黑名单 ID 集合
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     */
     public DataPermissionPolicyResponse(String id, String roleId, String resourceId, String scopeType,
             List<String> scopeValues, String createdBy, String updatedBy, LocalDateTime createdAt,
             LocalDateTime updatedAt) {

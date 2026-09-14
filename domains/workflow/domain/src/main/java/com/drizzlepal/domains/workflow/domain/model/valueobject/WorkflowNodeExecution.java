@@ -25,6 +25,28 @@ public class WorkflowNodeExecution implements Serializable {
     private final LocalDateTime startedAt;
     private final LocalDateTime finishedAt;
 
+    /**
+     * 构造工作流节点执行记录。
+     *
+     * @param nodeKey
+     *        节点标识
+     * @param nodeName
+     *        节点名称
+     * @param nodeType
+     *        节点类型
+     * @param nodeConfig
+     *        节点配置
+     * @param status
+     *        执行状态
+     * @param output
+     *        输出结果
+     * @param error
+     *        错误信息
+     * @param startedAt
+     *        开始时间
+     * @param finishedAt
+     *        结束时间
+     */
     @JsonCreator
     public WorkflowNodeExecution(@JsonProperty("nodeKey") String nodeKey, @JsonProperty("nodeName") String nodeName,
             @JsonProperty("nodeType") String nodeType, @JsonProperty("nodeConfig") Map<String, Object> nodeConfig,

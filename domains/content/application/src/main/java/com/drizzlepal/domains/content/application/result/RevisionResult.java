@@ -14,6 +14,24 @@ public class RevisionResult extends AbstractApplicationResult {
     private final String updatedBy;
     private final LocalDateTime createdAt;
 
+    /**
+     * 构造内容修订版本结果。
+     *
+     * @param revNo
+     *        版本号
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param body
+     *        正文
+     * @param changeNote
+     *        变更说明
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     */
     public RevisionResult(int revNo, String title, String summary, String body, String changeNote, String updatedBy,
             LocalDateTime createdAt) {
         this.revNo = revNo;

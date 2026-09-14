@@ -24,6 +24,16 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
     private final TagAssembler tagAssembler;
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造标签仓储实现。
+     *
+     * @param tagMapper
+     *        标签 Mapper
+     * @param tagAssembler
+     *        标签装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public TagRepositoryImpl(TagMapper tagMapper, TagAssembler tagAssembler,
             TokenContextProvider tokenContextProvider) {
         super(tagMapper);

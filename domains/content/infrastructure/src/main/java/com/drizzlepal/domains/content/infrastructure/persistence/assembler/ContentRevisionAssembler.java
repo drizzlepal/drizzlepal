@@ -9,6 +9,13 @@ import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.Cont
 @Component
 public class ContentRevisionAssembler implements InfrastructureAssembler {
 
+    /**
+     * 将内容修订数据对象转换为领域对象。
+     *
+     * @param dataObject
+     *        内容修订数据对象
+     * @return 内容修订领域对象
+     */
     public ContentRevision toDomain(ContentRevisionDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -18,6 +25,13 @@ public class ContentRevisionAssembler implements InfrastructureAssembler {
                 dataObject.getUpdatedBy(), dataObject.getCreatedAt());
     }
 
+    /**
+     * 将内容修订领域对象转换为数据对象。
+     *
+     * @param revision
+     *        内容修订领域对象
+     * @return 内容修订数据对象
+     */
     public ContentRevisionDO toDataObject(ContentRevision revision) {
         ContentRevisionDO dataObject = new ContentRevisionDO();
         dataObject.setId(revision.getId());

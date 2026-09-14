@@ -11,6 +11,7 @@ import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
 
 /**
  * 组织标签类别校验服务。
+ *
  * <p>
  * 校验规则：子组织标签的类别必须是父组织标签类别的自身或后代。
  * </p>

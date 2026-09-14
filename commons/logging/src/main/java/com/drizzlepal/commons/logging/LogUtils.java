@@ -12,6 +12,7 @@ import ch.qos.logback.classic.Logger;
 
 /**
  * 日志工具类：封装带分类 Marker 的日志记录能力。
+ *
  * <p>
  * 提供操作日志（{@link #operation}）、接口日志（{@link #interfaceLog}）、审计日志（{@link #audit}）
  * 等分类方法，也提供不带分类的常规日志方法。所有方法默认使用调用方所在类作为 Logger 名称， 方便结合

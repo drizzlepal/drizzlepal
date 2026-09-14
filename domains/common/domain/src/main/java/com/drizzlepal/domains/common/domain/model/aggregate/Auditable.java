@@ -4,11 +4,13 @@ import java.time.LocalDateTime;
 
 /**
  * 可审计特征接口。
+ *
  * <p>
  * 将"谁在何时创建/更新/删除"的审计语义表达为单一领域特征，与聚合根身份特征 {@link DomainAggregate}
  * 正交。聚合抽象基类可以自由组合 {@code DomainAggregate} + {@code Auditable} 两个特征构成不同的抽象（如
  * {@link AbstractAuditableAggregate}）， 而不需要审计的领域对象只需组合 {@code DomainAggregate}。
  * </p>
+ *
  * <p>
  * 接口只声明审计契约（不持有实例字段，实例状态由实现类承载）。审计字段是纯领域概念， 不依赖任何基础设施；持久化列的映射由 infrastructure
  * 层的 {@code BaseAuditDO} 承担。

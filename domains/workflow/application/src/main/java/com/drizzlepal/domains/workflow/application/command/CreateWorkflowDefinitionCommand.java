@@ -14,6 +14,18 @@ public class CreateWorkflowDefinitionCommand extends AbstractApplicationCommand 
 
     private final WorkflowGraph graph;
 
+    /**
+     * 构造创建流程定义命令。
+     *
+     * @param code
+     *        流程编码
+     * @param name
+     *        流程名称
+     * @param description
+     *        描述
+     * @param graph
+     *        流程图
+     */
     public CreateWorkflowDefinitionCommand(String code, String name, String description, WorkflowGraph graph) {
         this.code = code;
         this.name = name;

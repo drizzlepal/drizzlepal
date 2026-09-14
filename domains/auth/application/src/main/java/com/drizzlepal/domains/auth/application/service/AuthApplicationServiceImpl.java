@@ -83,6 +83,36 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
 
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造认证应用服务。
+     *
+     * @param userRepository
+     *        用户仓储
+     * @param sessionRepository
+     *        会话仓储
+     * @param refreshTokenRepository
+     *        刷新令牌仓储
+     * @param authQueryRepository
+     *        认证查询仓储
+     * @param passwordEncoder
+     *        密码编码器
+     * @param identifierGenerator
+     *        标识生成器
+     * @param refreshTokenGenerator
+     *        刷新令牌生成器
+     * @param refreshTokenHasher
+     *        刷新令牌哈希器
+     * @param tokenCodec
+     *        令牌编解码器
+     * @param authTokenPolicy
+     *        令牌策略
+     * @param authDomainService
+     *        认证领域服务
+     * @param settingValueService
+     *        设置值服务
+     * @param domainLogger
+     *        领域日志
+     */
     public AuthApplicationServiceImpl(UserRepository userRepository, SessionRepository sessionRepository,
             RefreshTokenRepository refreshTokenRepository, AuthQueryRepository authQueryRepository,
             PasswordEncoder passwordEncoder, IdentifierGenerator identifierGenerator,

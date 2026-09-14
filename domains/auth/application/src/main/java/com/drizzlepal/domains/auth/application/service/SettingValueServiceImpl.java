@@ -31,6 +31,18 @@ public class SettingValueServiceImpl extends AbstractApplicationService implemen
 
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造设置值服务。
+     *
+     * @param settingRepository
+     *        设置仓储
+     * @param settingValueRepository
+     *        设置值仓储
+     * @param domainLogger
+     *        领域日志
+     * @param objectMapper
+     *        JSON对象映射器
+     */
     public SettingValueServiceImpl(SettingRepository settingRepository, SettingValueRepository settingValueRepository,
             DomainLogger domainLogger, ObjectMapper objectMapper) {
         this.settingRepository = settingRepository;

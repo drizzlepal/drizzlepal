@@ -5,6 +5,7 @@ import java.util.Map;
 
 /**
  * 测试输入输出记录器。
+ *
  * <p>
  * 在测试方法内调用 {@link #input(String, Object)} / {@link #output(String, Object)}
  * 记录用例的输入与结果， 由 {@link TestIoExtension} 在每个用例执行结束后统一落盘到 test-io.json，供报告渲染器展示。

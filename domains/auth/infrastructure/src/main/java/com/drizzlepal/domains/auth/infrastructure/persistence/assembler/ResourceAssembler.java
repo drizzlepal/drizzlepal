@@ -11,6 +11,13 @@ public final class ResourceAssembler implements InfrastructureAssembler {
 
     private ResourceAssembler() {}
 
+    /**
+     * 将资源聚合转换为数据对象。
+     *
+     * @param resource
+     *        资源聚合
+     * @return 资源数据对象
+     */
     public static ResourceDO toDO(Resource resource) {
         ResourceDO resourceDO = new ResourceDO();
         resourceDO.setId(resource.getId().getValue());
@@ -21,6 +28,13 @@ public final class ResourceAssembler implements InfrastructureAssembler {
         return resourceDO;
     }
 
+    /**
+     * 将资源数据对象转换为领域聚合。
+     *
+     * @param resourceDO
+     *        资源数据对象
+     * @return 资源聚合
+     */
     public static Resource toDomain(ResourceDO resourceDO) {
         Resource resource = new Resource(new ResourceId(resourceDO.getId()), ResourceType.valueOf(resourceDO.getType()),
                 resourceDO.getName());

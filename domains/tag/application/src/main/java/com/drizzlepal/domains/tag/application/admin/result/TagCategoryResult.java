@@ -23,6 +23,28 @@ public class TagCategoryResult extends AbstractApplicationResult {
 
     private final LocalDateTime updatedAt;
 
+    /**
+     * 构造标签类别结果。
+     *
+     * @param id
+     *        类别ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID
+     * @param sort
+     *        排序
+     * @param description
+     *        描述
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     */
     public TagCategoryResult(String id, String name, String parentId, int sort, String description, String createdBy,
             String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;

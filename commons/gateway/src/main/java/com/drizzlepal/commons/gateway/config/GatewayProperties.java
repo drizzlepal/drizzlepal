@@ -4,9 +4,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * 网关横切能力配置项（前缀 {@code drizzlepal.gateway}）。
+ *
  * <p>
- * 接口日志无需 Redis，默认开启；流量统计与限流依赖 Redis，默认关闭，显式开启且 上下文存在
- * {@code StringRedisTemplate} 时才注册对应 Bean。
+ * 接口日志无需 Redis，默认开启；流量统计与限流依赖 Redis，默认关闭，显式开启且上下文存在 {@code StringRedisTemplate}
+ * 时才注册对应 Bean。
+ * </p>
  */
 @ConfigurationProperties(prefix = "drizzlepal.gateway")
 public class GatewayProperties {

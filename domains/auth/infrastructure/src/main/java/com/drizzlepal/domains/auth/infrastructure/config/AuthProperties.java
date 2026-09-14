@@ -118,8 +118,10 @@ public class AuthProperties {
 
         public enum Provider {
 
+            /** 数据库存储。 */
             DB,
 
+            /** Redis 存储。 */
             REDIS
         }
     }

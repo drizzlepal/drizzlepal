@@ -25,6 +25,26 @@ public class WorkflowDefinitionResult extends AbstractApplicationResult {
 
     private final LocalDateTime updatedAt;
 
+    /**
+     * 构造流程定义结果。
+     *
+     * @param id
+     *        流程定义ID
+     * @param code
+     *        流程编码
+     * @param name
+     *        流程名称
+     * @param description
+     *        描述
+     * @param status
+     *        流程状态
+     * @param graph
+     *        流程图
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     */
     public WorkflowDefinitionResult(String id, String code, String name, String description,
             WorkflowDefinitionStatus status, WorkflowGraph graph, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;

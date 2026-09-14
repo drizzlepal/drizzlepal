@@ -43,6 +43,32 @@ public class OrganizationResponse {
 
     public OrganizationResponse() {}
 
+    /**
+     * 构造 组织响应。
+     *
+     * @param id
+     *        组织编码
+     * @param name
+     *        组织名称
+     * @param parentId
+     *        父组织编码
+     * @param sort
+     *        排序号
+     * @param status
+     *        状态
+     * @param description
+     *        描述
+     * @param tagIds
+     *        标签ID列表
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     */
     public OrganizationResponse(String id, String name, String parentId, Integer sort, String status,
             String description, List<String> tagIds, String createdBy, String updatedBy, LocalDateTime createdAt,
             LocalDateTime updatedAt) {

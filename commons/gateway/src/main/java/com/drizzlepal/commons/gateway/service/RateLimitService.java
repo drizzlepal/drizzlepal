@@ -8,9 +8,11 @@ import org.springframework.data.redis.core.script.RedisScript;
 
 /**
  * 基于 Redis ZSet 滑动窗口的限流服务。
+ *
  * <p>
- * 每个限流 key 维护一个窗口内的请求时间戳集合，通过一段 Lua 脚本原子完成 「清理过期成员 → 校验计数 →
+ * 每个限流 key 维护一个窗口内的请求时间戳集合，通过一段 Lua 脚本原子完成「清理过期成员 → 校验计数 →
  * 写入本次请求」三步，避免并发下的计数竞态。
+ * </p>
  */
 public class RateLimitService {
 

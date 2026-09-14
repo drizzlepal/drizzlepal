@@ -33,6 +33,20 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
 
     private final TagQueryPort tagQueryPort;
 
+    /**
+     * 构造资源管理服务。
+     *
+     * @param resourceRepository
+     *        资源仓储
+     * @param resourceQuery
+     *        资源查询
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
+     * @param tagQueryPort
+     *        标签查询端口
+     */
     public ResourceAdminServiceImpl(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
             AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort) {
         this.resourceRepository = resourceRepository;

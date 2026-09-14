@@ -16,6 +16,20 @@ public class UpdateDataPermissionPolicyCommand extends AbstractApplicationComman
 
     private final List<String> scopeValues;
 
+    /**
+     * 构造更新数据权限策略命令。
+     *
+     * @param id
+     *        策略ID
+     * @param roleId
+     *        角色ID
+     * @param resourceId
+     *        资源ID
+     * @param scopeType
+     *        数据范围类型
+     * @param scopeValues
+     *        数据范围值列表
+     */
     public UpdateDataPermissionPolicyCommand(String id, String roleId, String resourceId, String scopeType,
             List<String> scopeValues) {
         this.id = id;

@@ -8,6 +8,12 @@ public class PermissionId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造权限ID值对象。
+     *
+     * @param value
+     *        权限ID
+     */
     public PermissionId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("权限ID不能为空");

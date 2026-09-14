@@ -8,6 +8,12 @@ public class UserId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造用户ID值对象。
+     *
+     * @param value
+     *        用户ID
+     */
     public UserId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("用户ID不能为空");

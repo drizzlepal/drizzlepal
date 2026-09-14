@@ -50,6 +50,13 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建组织。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的组织
+     */
     @Operation(summary = "创建组织")
     @PostMapping
     public ResponseEntity<OrganizationResponse> create(@Valid @RequestBody OrganizationCreateRequest request) {
@@ -60,6 +67,15 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 更新组织。
+     *
+     * @param id
+     *        组织编码
+     * @param request
+     *        更新请求
+     * @return 更新后的组织
+     */
     @Operation(summary = "更新组织")
     @PutMapping("/{id}")
     public ResponseEntity<OrganizationResponse> update(@PathVariable String id,
@@ -71,6 +87,13 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询组织详情。
+     *
+     * @param id
+     *        组织编码
+     * @return 组织详情
+     */
     @Operation(summary = "查询组织详情")
     @GetMapping("/{id}")
     public ResponseEntity<OrganizationResponse> findById(@PathVariable String id) {
@@ -79,6 +102,11 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询组织树。
+     *
+     * @return 组织树节点列表
+     */
     @Operation(summary = "查询组织树")
     @GetMapping("/tree")
     public ResponseEntity<List<OrganizationTreeNodeResponse>> findTree() {
@@ -87,6 +115,17 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
         return ResponseEntity.ok(tree.stream().map(this::toTreeResponse).toList());
     }
 
+    /**
+     * 分页查询组织。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @return 组织分页结果
+     */
     @Operation(summary = "分页查询组织")
     @GetMapping
     public ResponseEntity<OrganizationPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -100,6 +139,13 @@ public class OrganizationAdminController extends AbstractInfrastructureControlle
                 resultPage.getSize()));
     }
 
+    /**
+     * 删除组织。
+     *
+     * @param id
+     *        组织编码
+     * @return 无内容响应
+     */
     @Operation(summary = "删除组织")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

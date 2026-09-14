@@ -69,6 +69,30 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     private final TextExtractionPort textExtractionPort;
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造内容应用服务。
+     *
+     * @param contentRepository
+     *        内容仓储
+     * @param revisionRepository
+     *        版本仓储
+     * @param attachmentRepository
+     *        附件仓储
+     * @param shareRepository
+     *        分享仓储
+     * @param contentQuery
+     *        内容查询
+     * @param tagQueryPort
+     *        标签查询端口
+     * @param objectStoragePort
+     *        对象存储端口
+     * @param contentIndexPort
+     *        内容索引端口
+     * @param textExtractionPort
+     *        文本提取端口
+     * @param domainLogger
+     *        领域日志
+     */
     public ContentServiceImpl(ContentRepository contentRepository, ContentRevisionRepository revisionRepository,
             ContentAttachmentRepository attachmentRepository, ContentShareRepository shareRepository,
             ContentQuery contentQuery, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,

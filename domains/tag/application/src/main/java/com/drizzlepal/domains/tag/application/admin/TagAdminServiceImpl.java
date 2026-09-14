@@ -47,6 +47,20 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
 
     private final TagAuthorizationPort tagAuthorizationPort;
 
+    /**
+     * 构造标签管理服务。
+     *
+     * @param tagRepository
+     *        标签仓储
+     * @param tagCategoryRepository
+     *        标签类别仓储
+     * @param tagQuery
+     *        标签查询
+     * @param domainLogger
+     *        领域日志
+     * @param tagAuthorizationPort
+     *        标签授权端口
+     */
     public TagAdminServiceImpl(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
             TagQuery tagQuery, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
         this.tagRepository = tagRepository;

@@ -21,6 +21,7 @@
         <module>logging</module>
         <module>security</module>
         <module>gateway</module>
+        <module>ai</module>
     </modules>
     <name>Drizzlepal Commons</name>
     <description>drizzlepal 公共包</description>

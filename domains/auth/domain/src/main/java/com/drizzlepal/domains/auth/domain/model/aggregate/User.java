@@ -65,11 +65,51 @@ public class User extends AbstractAuditableAggregate {
      */
     private boolean builtIn;
 
+    /**
+     * 构造用户聚合根（默认失败计数与锁定状态）。
+     *
+     * @param id
+     *        用户ID
+     * @param username
+     *        用户名
+     * @param password
+     *        密码
+     * @param email
+     *        邮箱
+     * @param mobile
+     *        手机号
+     * @param roleIds
+     *        角色ID集合
+     * @param status
+     *        用户状态
+     */
     public User(UserId id, String username, Password password, String email, String mobile, Set<RoleId> roleIds,
             UserStatus status) {
         this(id, username, password, email, mobile, roleIds, status, 0, null);
     }
 
+    /**
+     * 构造用户聚合根。
+     *
+     * @param id
+     *        用户ID
+     * @param username
+     *        用户名
+     * @param password
+     *        密码
+     * @param email
+     *        邮箱
+     * @param mobile
+     *        手机号
+     * @param roleIds
+     *        角色ID集合
+     * @param status
+     *        用户状态
+     * @param failedLoginCount
+     *        连续登录失败次数
+     * @param lockoutUntil
+     *        密码错误锁定截止时间（null表示未锁定）
+     */
     public User(UserId id, String username, Password password, String email, String mobile, Set<RoleId> roleIds,
             UserStatus status, int failedLoginCount, LocalDateTime lockoutUntil) {
         this.id = id;

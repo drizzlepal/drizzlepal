@@ -37,6 +37,28 @@ public class RoleResponse {
 
     public RoleResponse() {}
 
+    /**
+     * 构造 角色响应。
+     *
+     * @param id
+     *        角色编码
+     * @param name
+     *        角色名称
+     * @param status
+     *        状态
+     * @param permissionIds
+     *        权限编码集合
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
+     */
     public RoleResponse(String id, String name, String status, Set<String> permissionIds, String createdBy,
             String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;

@@ -15,6 +15,28 @@ public class TagResult extends AbstractApplicationResult {
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
 
+    /**
+     * 构造标签结果。
+     *
+     * @param id
+     *        标签ID
+     * @param name
+     *        标签名称
+     * @param categoryId
+     *        所属类别ID
+     * @param color
+     *        标签颜色
+     * @param description
+     *        描述
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     */
     public TagResult(String id, String name, String categoryId, String color, String description, String createdBy,
             String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;

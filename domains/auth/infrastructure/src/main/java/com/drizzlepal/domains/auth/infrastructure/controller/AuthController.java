@@ -46,6 +46,15 @@ public class AuthController extends AbstractInfrastructureController {
         this.tokenCodec = tokenCodec;
     }
 
+    /**
+     * 用户登录。
+     *
+     * @param request
+     *        登录请求
+     * @param servletRequest
+     *        Servlet 请求
+     * @return 认证令牌响应
+     */
     @Operation(summary = "用户登录")
     @PostMapping("/login")
     public ResponseEntity<AuthTokenResponse> login(@Valid @RequestBody LoginRequest request,
@@ -58,6 +67,13 @@ public class AuthController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 获取当前用户认证信息。
+     *
+     * @param servletRequest
+     *        Servlet 请求
+     * @return 用户认证信息响应
+     */
     @Operation(summary = "获取当前用户认证信息", description = "从 Authorization header（Bearer token）解析会话并返回角色/权限/资源编码")
     @GetMapping("/info")
     public ResponseEntity<AuthInfoResponse> info(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
@@ -71,6 +87,13 @@ public class AuthController extends AbstractInfrastructureController {
                 List.copyOf(result.getResourceIds())));
     }
 
+    /**
+     * 刷新访问令牌。
+     *
+     * @param request
+     *        刷新令牌请求
+     * @return 认证令牌响应
+     */
     @Operation(summary = "刷新访问令牌")
     @PostMapping("/refresh")
     public ResponseEntity<AuthTokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
@@ -80,6 +103,13 @@ public class AuthController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 登出。
+     *
+     * @param servletRequest
+     *        Servlet 请求
+     * @return 无内容响应
+     */
     @Operation(summary = "登出", description = "从 Authorization header（Bearer token）中解析 session 并吊销")
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
@@ -91,6 +121,13 @@ public class AuthController extends AbstractInfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * 全员登出。
+     *
+     * @param servletRequest
+     *        Servlet 请求
+     * @return 无内容响应
+     */
     @Operation(summary = "全员登出", description = "吊销该用户所有 session")
     @PostMapping("/logout-all")
     public ResponseEntity<Void> logoutAll(@Parameter(in = ParameterIn.HEADER, name = "Authorization",

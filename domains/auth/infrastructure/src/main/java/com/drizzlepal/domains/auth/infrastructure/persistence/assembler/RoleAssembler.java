@@ -16,6 +16,13 @@ public final class RoleAssembler implements InfrastructureAssembler {
 
     private RoleAssembler() {}
 
+    /**
+     * 将角色聚合转换为数据对象。
+     *
+     * @param role
+     *        角色聚合
+     * @return 角色数据对象
+     */
     public static RoleDO toDO(Role role) {
         RoleDO roleDO = new RoleDO();
         roleDO.setId(role.getId().getValue());
@@ -25,6 +32,15 @@ public final class RoleAssembler implements InfrastructureAssembler {
         return roleDO;
     }
 
+    /**
+     * 将角色数据对象转换为领域聚合。
+     *
+     * @param roleDO
+     *        角色数据对象
+     * @param permissionIds
+     *        权限 ID 列表
+     * @return 角色聚合
+     */
     public static Role toDomain(RoleDO roleDO, List<String> permissionIds) {
         Set<PermissionId> permissions = toPermissionIds(permissionIds);
         Role role = new Role(new RoleId(roleDO.getId()), roleDO.getName(), RoleStatus.valueOf(roleDO.getStatus()),

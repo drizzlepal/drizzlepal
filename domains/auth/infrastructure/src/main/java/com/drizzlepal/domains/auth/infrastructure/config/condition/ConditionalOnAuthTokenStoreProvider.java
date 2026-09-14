@@ -16,7 +16,9 @@ import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenSto
 @Conditional(AuthTokenStoreProviderCondition.class)
 public @interface ConditionalOnAuthTokenStoreProvider {
 
+    /** 未匹配到提供者时是否放行。 @return 是否放行 */
     boolean matchIfMissing() default false;
 
+    /** 令牌存储提供者类型。 @return 提供者类型 */
     Provider value();
 }

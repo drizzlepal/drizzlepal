@@ -47,6 +47,13 @@ public class UserAdminController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建用户。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的用户
+     */
     @Operation(summary = "创建用户")
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
@@ -56,6 +63,15 @@ public class UserAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 更新用户。
+     *
+     * @param id
+     *        用户编码
+     * @param request
+     *        更新请求
+     * @return 更新后的用户
+     */
     @Operation(summary = "更新用户")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserUpdateRequest request) {
@@ -66,6 +82,13 @@ public class UserAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询用户详情。
+     *
+     * @param id
+     *        用户编码
+     * @return 用户详情
+     */
     @Operation(summary = "查询用户详情")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findById(@PathVariable String id) {
@@ -74,6 +97,17 @@ public class UserAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 分页查询用户。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @return 用户分页结果
+     */
     @Operation(summary = "分页查询用户")
     @GetMapping
     public ResponseEntity<UserPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -85,6 +119,13 @@ public class UserAdminController extends AbstractInfrastructureController {
                 .ok(new UserPageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
     }
 
+    /**
+     * 删除用户。
+     *
+     * @param id
+     *        用户编码
+     * @return 无内容响应
+     */
     @Operation(summary = "删除用户")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

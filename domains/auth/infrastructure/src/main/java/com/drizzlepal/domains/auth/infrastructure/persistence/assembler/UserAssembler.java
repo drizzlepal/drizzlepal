@@ -17,6 +17,13 @@ public final class UserAssembler implements InfrastructureAssembler {
 
     private UserAssembler() {}
 
+    /**
+     * 将用户聚合转换为数据对象。
+     *
+     * @param user
+     *        用户聚合
+     * @return 用户数据对象
+     */
     public static UserDO toDO(User user) {
         UserDO userDO = new UserDO();
         userDO.setId(user.getId().getValue());
@@ -31,6 +38,15 @@ public final class UserAssembler implements InfrastructureAssembler {
         return userDO;
     }
 
+    /**
+     * 将用户数据对象转换为领域聚合。
+     *
+     * @param userDO
+     *        用户数据对象
+     * @param roleIds
+     *        角色 ID 列表
+     * @return 用户聚合
+     */
     public static User toDomain(UserDO userDO, List<String> roleIds) {
         Set<RoleId> roles = toRoleIds(roleIds);
         User user = new User(new UserId(userDO.getId()), userDO.getUsername(), new Password(userDO.getPasswordHash()),

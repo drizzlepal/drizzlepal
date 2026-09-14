@@ -18,6 +18,22 @@ public class AuthTokenResult extends AbstractApplicationResult {
 
     private final LocalDateTime refreshTokenExpiresAt;
 
+    /**
+     * 构造认证令牌结果。
+     *
+     * @param userId
+     *        用户ID
+     * @param sessionId
+     *        会话ID
+     * @param accessToken
+     *        访问令牌
+     * @param accessTokenExpiresAt
+     *        访问令牌过期时间
+     * @param refreshToken
+     *        刷新令牌
+     * @param refreshTokenExpiresAt
+     *        刷新令牌过期时间
+     */
     public AuthTokenResult(String userId, String sessionId, String accessToken, LocalDateTime accessTokenExpiresAt,
             String refreshToken, LocalDateTime refreshTokenExpiresAt) {
         this.userId = userId;

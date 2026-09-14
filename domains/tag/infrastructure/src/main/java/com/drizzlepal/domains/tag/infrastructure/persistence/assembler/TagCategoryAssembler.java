@@ -10,6 +10,13 @@ import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCateg
 @Component
 public class TagCategoryAssembler implements InfrastructureAssembler {
 
+    /**
+     * 将标签类别数据对象转换为领域模型。
+     *
+     * @param dataObject
+     *        标签类别数据对象
+     * @return 标签类别领域模型
+     */
     public TagCategory toDomain(TagCategoryDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -27,6 +34,13 @@ public class TagCategoryAssembler implements InfrastructureAssembler {
         return category;
     }
 
+    /**
+     * 将标签类别领域模型转换为数据对象。
+     *
+     * @param category
+     *        标签类别领域模型
+     * @return 标签类别数据对象
+     */
     public TagCategoryDO toDataObject(TagCategory category) {
         TagCategoryDO dataObject = new TagCategoryDO();
         dataObject.setId(category.getId().getValue());

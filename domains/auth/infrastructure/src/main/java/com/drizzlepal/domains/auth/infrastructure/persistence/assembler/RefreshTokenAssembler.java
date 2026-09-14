@@ -11,6 +11,13 @@ public final class RefreshTokenAssembler implements InfrastructureAssembler {
 
     private RefreshTokenAssembler() {}
 
+    /**
+     * 将刷新令牌转换为数据对象。
+     *
+     * @param refreshToken
+     *        刷新令牌
+     * @return 刷新令牌数据对象
+     */
     public static RefreshTokenDO toDO(RefreshToken refreshToken) {
         RefreshTokenDO refreshTokenDO = new RefreshTokenDO();
         refreshTokenDO.setId(refreshToken.getId().getValue());
@@ -23,6 +30,13 @@ public final class RefreshTokenAssembler implements InfrastructureAssembler {
         return refreshTokenDO;
     }
 
+    /**
+     * 将刷新令牌数据对象转换为领域模型。
+     *
+     * @param refreshTokenDO
+     *        刷新令牌数据对象
+     * @return 刷新令牌
+     */
     public static RefreshToken toDomain(RefreshTokenDO refreshTokenDO) {
         return new RefreshToken(new RefreshTokenId(refreshTokenDO.getId()),
                 new SessionId(refreshTokenDO.getSessionId()), refreshTokenDO.getTokenHash(),

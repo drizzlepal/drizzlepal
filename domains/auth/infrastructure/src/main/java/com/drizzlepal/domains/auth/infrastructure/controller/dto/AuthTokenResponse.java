@@ -27,6 +27,22 @@ public class AuthTokenResponse implements InfrastructureResponse {
 
     public AuthTokenResponse() {}
 
+    /**
+     * 构造 认证令牌响应。
+     *
+     * @param userId
+     *        用户 ID
+     * @param sessionId
+     *        会话 ID
+     * @param accessToken
+     *        访问令牌
+     * @param accessTokenExpiresAt
+     *        访问令牌过期时间
+     * @param refreshToken
+     *        刷新令牌
+     * @param refreshTokenExpiresAt
+     *        刷新令牌过期时间
+     */
     public AuthTokenResponse(String userId, String sessionId, String accessToken, LocalDateTime accessTokenExpiresAt,
             String refreshToken, LocalDateTime refreshTokenExpiresAt) {
         this.userId = userId;

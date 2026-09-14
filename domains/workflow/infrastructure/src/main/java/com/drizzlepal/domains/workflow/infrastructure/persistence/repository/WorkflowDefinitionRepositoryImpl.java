@@ -32,6 +32,16 @@ public class WorkflowDefinitionRepositoryImpl
 
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造流程定义仓储实现。
+     *
+     * @param mapper
+     *        流程定义 Mapper
+     * @param assembler
+     *        工作流装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public WorkflowDefinitionRepositoryImpl(WorkflowDefinitionMapper mapper, WorkflowAssembler assembler,
             TokenContextProvider tokenContextProvider) {
         super(mapper);

@@ -5,6 +5,15 @@ import cn.hutool.core.date.DateUtil;
 
 public class DateUtils {
 
+    /**
+     * 将日期字符串按指定格式进行转换。
+     *
+     * @param date
+     *        日期字符串，为空时直接返回原值
+     * @param format
+     *        目标格式，为空时直接返回原值
+     * @return 转换后的日期字符串，解析失败时返回原值
+     */
     public static String transformTo(String date, String format) {
         if (StringUtils.isBlank(date) || StringUtils.isBlank(format)) {
             return date;

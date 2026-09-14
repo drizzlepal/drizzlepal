@@ -14,6 +14,14 @@ public class WorkflowEdgeSpec implements Serializable {
 
     private final String to;
 
+    /**
+     * 构造流程图有向边。
+     *
+     * @param from
+     *        来源节点标识
+     * @param to
+     *        目标节点标识
+     */
     @JsonCreator
     public WorkflowEdgeSpec(@JsonProperty("from") String from, @JsonProperty("to") String to) {
         if (from == null || from.isBlank() || to == null || to.isBlank()) {

@@ -43,6 +43,32 @@ public class UserResponse {
 
     public UserResponse() {}
 
+    /**
+     * 构造 用户响应。
+     *
+     * @param id
+     *        用户编码
+     * @param username
+     *        用户名
+     * @param email
+     *        邮箱
+     * @param mobile
+     *        手机号
+     * @param status
+     *        状态
+     * @param roleIds
+     *        角色编码集合
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
+     */
     public UserResponse(String id, String username, String email, String mobile, String status, Set<String> roleIds,
             String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;

@@ -16,6 +16,20 @@ public class SettingValue extends AbstractAuditableAggregate {
 
     private String value;
 
+    /**
+     * 构造设置值实体。
+     *
+     * @param id
+     *        设置值ID
+     * @param settingId
+     *        关联设置项ID
+     * @param scopeType
+     *        设置范围类型
+     * @param scopeId
+     *        作用域ID（用户级时为用户ID，系统级可为空）
+     * @param value
+     *        设置值
+     */
     public SettingValue(String id, String settingId, SettingScopeType scopeType, String scopeId, String value) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("设置值 ID 不能为空");

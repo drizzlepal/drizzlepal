@@ -30,6 +30,16 @@ public class ScheduleServiceImpl extends AbstractApplicationService implements S
     private final DomainLogger domainLogger;
     private final TagQueryPort tagQueryPort;
 
+    /**
+     * 构造日程应用服务。
+     *
+     * @param scheduleRepository
+     *        日程仓储
+     * @param domainLogger
+     *        领域日志
+     * @param tagQueryPort
+     *        标签查询端口
+     */
     public ScheduleServiceImpl(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
             TagQueryPort tagQueryPort) {
         this.scheduleRepository = scheduleRepository;

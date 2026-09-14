@@ -18,6 +18,16 @@ public final class ContentSearchOutcome extends AbstractDomainValueObject {
         this(contentIds, total, Map.of());
     }
 
+    /**
+     * 构造内容检索结果。
+     *
+     * @param contentIds
+     *        命中的内容标识列表
+     * @param total
+     *        总命中数
+     * @param highlights
+     *        各内容的高亮片段映射
+     */
     public ContentSearchOutcome(List<String> contentIds, long total, Map<String, ContentSearchHighlight> highlights) {
         this.contentIds = contentIds;
         this.total = total;

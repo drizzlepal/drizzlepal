@@ -38,6 +38,20 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
 
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造用户管理服务。
+     *
+     * @param userRepository
+     *        用户仓储
+     * @param userQuery
+     *        用户查询
+     * @param passwordEncoder
+     *        密码编码器
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
+     */
     public UserAdminServiceImpl(UserRepository userRepository, UserQuery userQuery, PasswordEncoder passwordEncoder,
             AuthorizationService authorizationService, DomainLogger domainLogger) {
         this.userRepository = userRepository;

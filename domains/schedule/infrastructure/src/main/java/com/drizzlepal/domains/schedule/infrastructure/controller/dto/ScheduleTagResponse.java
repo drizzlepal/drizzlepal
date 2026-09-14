@@ -15,6 +15,20 @@ public class ScheduleTagResponse implements InfrastructureResponse {
 
     private final String description;
 
+    /**
+     * 构造日程标签响应。
+     *
+     * @param id
+     *        标签标识
+     * @param name
+     *        标签名称
+     * @param categoryId
+     *        标签类别标识
+     * @param color
+     *        颜色
+     * @param description
+     *        描述
+     */
     public ScheduleTagResponse(String id, String name, String categoryId, String color, String description) {
         this.id = id;
         this.name = name;

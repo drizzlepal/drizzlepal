@@ -35,11 +35,61 @@ public class Schedule extends AbstractAuditableAggregate {
 
     private List<String> tagIds;
 
+    /**
+     * 构造日程聚合（无标签）。
+     *
+     * @param id
+     *        日程标识
+     * @param ownerId
+     *        归属用户标识
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        开始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     */
     public Schedule(ScheduleId id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, SchedulePriority priority, ScheduleStatus status) {
         this(id, ownerId, title, description, startTime, endTime, allDay, location, priority, status, List.of());
     }
 
+    /**
+     * 构造日程聚合（含标签）。
+     *
+     * @param id
+     *        日程标识
+     * @param ownerId
+     *        归属用户标识
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        开始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     * @param tagIds
+     *        关联标签标识列表
+     */
     public Schedule(ScheduleId id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, SchedulePriority priority, ScheduleStatus status,
             List<String> tagIds) {
@@ -85,6 +135,12 @@ public class Schedule extends AbstractAuditableAggregate {
         return startTime;
     }
 
+    /**
+     * 设置开始时间（同时校验时间范围合法性）。
+     *
+     * @param startTime
+     *        开始时间
+     */
     public void setStartTime(LocalDateTime startTime) {
         LocalDateTime newStartTime = requireTime(startTime, "日程开始时间不能为空");
         validateTimeRange(newStartTime, endTime);
@@ -95,6 +151,12 @@ public class Schedule extends AbstractAuditableAggregate {
         return endTime;
     }
 
+    /**
+     * 设置结束时间（同时校验时间范围合法性）。
+     *
+     * @param endTime
+     *        结束时间
+     */
     public void setEndTime(LocalDateTime endTime) {
         LocalDateTime newEndTime = requireTime(endTime, "日程结束时间不能为空");
         validateTimeRange(startTime, newEndTime);

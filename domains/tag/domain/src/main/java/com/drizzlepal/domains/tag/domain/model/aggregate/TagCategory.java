@@ -16,6 +16,20 @@ public class TagCategory extends AbstractAuditableAggregate {
 
     private String description;
 
+    /**
+     * 构造标签类别聚合。
+     *
+     * @param id
+     *        类别标识
+     * @param name
+     *        名称
+     * @param parentId
+     *        父类别标识
+     * @param sort
+     *        排序值
+     * @param description
+     *        描述
+     */
     public TagCategory(TagCategoryId id, String name, TagCategoryId parentId, int sort, String description) {
         this.id = id;
         this.name = name;

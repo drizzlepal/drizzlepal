@@ -29,6 +29,32 @@ public class UserResult extends AbstractApplicationResult {
 
     private final boolean builtIn;
 
+    /**
+     * 构造用户查询结果。
+     *
+     * @param id
+     *        用户ID
+     * @param username
+     *        用户名
+     * @param email
+     *        邮箱
+     * @param mobile
+     *        手机号
+     * @param status
+     *        用户状态
+     * @param roleIds
+     *        角色ID集合
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param builtIn
+     *        是否内建
+     */
     public UserResult(String id, String username, String email, String mobile, String status, Set<String> roleIds,
             LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy, String updatedBy, boolean builtIn) {
         this.id = id;

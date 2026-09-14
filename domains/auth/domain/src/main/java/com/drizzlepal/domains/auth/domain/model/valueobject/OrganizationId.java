@@ -8,6 +8,12 @@ public class OrganizationId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /**
+     * 构造组织ID值对象。
+     *
+     * @param value
+     *        组织ID
+     */
     public OrganizationId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("OrganizationId must not be blank");

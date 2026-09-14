@@ -22,6 +22,16 @@ public class Resource extends AbstractAuditableAggregate {
      */
     private String tagId;
 
+    /**
+     * 构造资源聚合根。
+     *
+     * @param id
+     *        资源ID
+     * @param type
+     *        资源类型
+     * @param name
+     *        资源名称
+     */
     public Resource(ResourceId id, ResourceType type, String name) {
         this.id = id;
         this.type = type;

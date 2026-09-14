@@ -44,6 +44,13 @@ public class TagAdminController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建标签。
+     *
+     * @param request
+     *        创建标签请求
+     * @return 创建后的标签响应
+     */
     @Operation(summary = "创建标签")
     @PostMapping
     public ResponseEntity<TagResponse> create(@Valid @RequestBody TagCreateRequest request) {
@@ -53,6 +60,15 @@ public class TagAdminController extends AbstractInfrastructureController {
                 request.getCategoryId(), request.getColor(), request.getDescription()), currentUserId())));
     }
 
+    /**
+     * 更新标签。
+     *
+     * @param id
+     *        标签ID
+     * @param request
+     *        更新标签请求
+     * @return 更新后的标签响应
+     */
     @Operation(summary = "更新标签")
     @PutMapping("/{id}")
     public ResponseEntity<TagResponse> update(@PathVariable String id, @Valid @RequestBody TagUpdateRequest request) {
@@ -68,6 +84,19 @@ public class TagAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(tagAdminService.findById(id, currentUserId())));
     }
 
+    /**
+     * 分页查询标签。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @param categoryId
+     *        所属类别ID
+     * @return 标签分页响应
+     */
     @Operation(summary = "分页查询标签")
     @GetMapping
     public ResponseEntity<TagPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -81,6 +110,13 @@ public class TagAdminController extends AbstractInfrastructureController {
                 result.getTotal(), result.getPage(), result.getSize()));
     }
 
+    /**
+     * 删除标签。
+     *
+     * @param id
+     *        标签ID
+     * @return 无内容响应
+     */
     @Operation(summary = "删除标签")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

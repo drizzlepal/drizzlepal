@@ -26,6 +26,16 @@ public class ScheduleQueryImpl implements ScheduleQuery {
 
     private final ScheduleAssembler scheduleAssembler;
 
+    /**
+     * 构造日程查询实现。
+     *
+     * @param scheduleMapper
+     *        日程 Mapper
+     * @param scheduleTagMapper
+     *        日程标签关联 Mapper
+     * @param scheduleAssembler
+     *        日程装配器
+     */
     public ScheduleQueryImpl(ScheduleMapper scheduleMapper, ScheduleTagMapper scheduleTagMapper,
             ScheduleAssembler scheduleAssembler) {
         this.scheduleMapper = scheduleMapper;

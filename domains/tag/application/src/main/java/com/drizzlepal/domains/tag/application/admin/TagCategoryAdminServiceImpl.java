@@ -56,6 +56,22 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
 
     private final TagAuthorizationPort tagAuthorizationPort;
 
+    /**
+     * 构造标签类别管理服务。
+     *
+     * @param tagCategoryRepository
+     *        标签类别仓储
+     * @param tagRepository
+     *        标签仓储
+     * @param tagCategoryDomainService
+     *        标签类别领域服务
+     * @param tagCategoryQuery
+     *        标签类别查询
+     * @param domainLogger
+     *        领域日志
+     * @param tagAuthorizationPort
+     *        标签授权端口
+     */
     public TagCategoryAdminServiceImpl(TagCategoryRepository tagCategoryRepository, TagRepository tagRepository,
             TagCategoryDomainService tagCategoryDomainService, TagCategoryQuery tagCategoryQuery,
             DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {

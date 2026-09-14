@@ -28,6 +28,16 @@ public class ScheduleApiServiceFacade extends AbstractApiService implements Sche
 
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造日程 API 服务门面。
+     *
+     * @param scheduleAdminService
+     *        日程管理服务
+     * @param scheduleService
+     *        日程应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public ScheduleApiServiceFacade(ScheduleAdminService scheduleAdminService, ScheduleService scheduleService,
             TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;

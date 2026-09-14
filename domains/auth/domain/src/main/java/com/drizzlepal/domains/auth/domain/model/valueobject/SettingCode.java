@@ -7,6 +7,12 @@ public final class SettingCode {
 
     private final String value;
 
+    /**
+     * 构造设置项编码值对象。
+     *
+     * @param value
+     *        设置项编码
+     */
     public SettingCode(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("设置项编码不能为空");

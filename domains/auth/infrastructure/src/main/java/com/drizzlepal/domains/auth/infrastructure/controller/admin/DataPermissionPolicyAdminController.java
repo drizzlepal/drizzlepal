@@ -48,6 +48,13 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建数据权限策略。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的数据权限策略
+     */
     @Operation(summary = "创建数据权限策略")
     @PostMapping
     public ResponseEntity<DataPermissionPolicyResponse> create(
@@ -61,6 +68,15 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 更新数据权限策略。
+     *
+     * @param id
+     *        策略编码
+     * @param request
+     *        更新请求
+     * @return 更新后的数据权限策略
+     */
     @Operation(summary = "更新数据权限策略")
     @PutMapping("/{id}")
     public ResponseEntity<DataPermissionPolicyResponse> update(@PathVariable String id,
@@ -74,6 +90,13 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询数据权限策略详情。
+     *
+     * @param id
+     *        策略编码
+     * @return 数据权限策略详情
+     */
     @Operation(summary = "查询数据权限策略详情")
     @GetMapping("/{id}")
     public ResponseEntity<DataPermissionPolicyResponse> findById(@PathVariable String id) {
@@ -82,6 +105,19 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 分页查询数据权限策略。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param roleId
+     *        角色编码筛选
+     * @param resourceId
+     *        资源编码筛选
+     * @return 数据权限策略分页结果
+     */
     @Operation(summary = "分页查询数据权限策略")
     @GetMapping
     public ResponseEntity<DataPermissionPolicyPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -98,6 +134,13 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
                 resultPage.getPage(), resultPage.getSize()));
     }
 
+    /**
+     * 删除数据权限策略。
+     *
+     * @param id
+     *        策略编码
+     * @return 无内容响应
+     */
     @Operation(summary = "删除数据权限策略")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

@@ -7,6 +7,12 @@ public final class SettingId {
 
     private final String value;
 
+    /**
+     * 构造设置项ID值对象。
+     *
+     * @param value
+     *        设置项ID
+     */
     public SettingId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("设置项 ID 不能为空");

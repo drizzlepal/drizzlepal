@@ -26,6 +26,20 @@ public class ObjectStoragePortImpl implements ObjectStoragePort {
 
     private final int presignedExpirySeconds;
 
+    /**
+     * 构造 ObjectStoragePortImpl。
+     *
+     * @param endpoint
+     *        MinIO 服务地址
+     * @param accessKey
+     *        访问密钥
+     * @param secretKey
+     *        密钥
+     * @param bucket
+     *        存储桶名称
+     * @param presignedExpirySeconds
+     *        预签名链接有效期（秒）
+     */
     public ObjectStoragePortImpl(@Value("${drizzlepal.content.storage.endpoint}") String endpoint,
             @Value("${drizzlepal.content.storage.access-key}") String accessKey,
             @Value("${drizzlepal.content.storage.secret-key}") String secretKey,

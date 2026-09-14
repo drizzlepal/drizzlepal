@@ -12,6 +12,16 @@ public class AuthTokenPolicy extends AbstractDomainValueObject {
 
     private final Duration sessionTtl;
 
+    /**
+     * 构造令牌策略。
+     *
+     * @param accessTokenTtl
+     *        访问令牌有效期
+     * @param refreshTokenTtl
+     *        刷新令牌有效期
+     * @param sessionTtl
+     *        会话有效期
+     */
     public AuthTokenPolicy(Duration accessTokenTtl, Duration refreshTokenTtl, Duration sessionTtl) {
         this.accessTokenTtl = accessTokenTtl;
         this.refreshTokenTtl = refreshTokenTtl;

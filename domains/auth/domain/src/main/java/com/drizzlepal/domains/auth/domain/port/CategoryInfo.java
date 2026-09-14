@@ -14,6 +14,18 @@ public final class CategoryInfo extends AbstractDomainValueObject {
 
     private final List<CategoryInfo> children;
 
+    /**
+     * 构造标签类别信息值对象。
+     *
+     * @param id
+     *        类别ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID（顶层类别可为空）
+     * @param children
+     *        子类别列表
+     */
     public CategoryInfo(String id, String name, String parentId, List<CategoryInfo> children) {
         this.id = id;
         this.name = name;

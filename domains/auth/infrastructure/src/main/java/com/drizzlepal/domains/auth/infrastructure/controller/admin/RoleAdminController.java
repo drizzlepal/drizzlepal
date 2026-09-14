@@ -47,6 +47,13 @@ public class RoleAdminController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建角色。
+     *
+     * @param request
+     *        创建请求
+     * @return 创建后的角色
+     */
     @Operation(summary = "创建角色")
     @PostMapping
     public ResponseEntity<RoleResponse> create(@Valid @RequestBody RoleCreateRequest request) {
@@ -56,6 +63,15 @@ public class RoleAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 更新角色。
+     *
+     * @param id
+     *        角色编码
+     * @param request
+     *        更新请求
+     * @return 更新后的角色
+     */
     @Operation(summary = "更新角色")
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(@PathVariable String id, @Valid @RequestBody RoleUpdateRequest request) {
@@ -65,6 +81,13 @@ public class RoleAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询角色详情。
+     *
+     * @param id
+     *        角色编码
+     * @return 角色详情
+     */
     @Operation(summary = "查询角色详情")
     @GetMapping("/{id}")
     public ResponseEntity<RoleResponse> findById(@PathVariable String id) {
@@ -73,6 +96,11 @@ public class RoleAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 查询所有角色。
+     *
+     * @return 角色列表
+     */
     @Operation(summary = "查询所有角色")
     @GetMapping("/all")
     public ResponseEntity<List<RoleResponse>> findAll() {
@@ -81,6 +109,17 @@ public class RoleAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(results.stream().map(RoleAdminController::toResponse).toList());
     }
 
+    /**
+     * 分页查询角色。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @return 角色分页结果
+     */
     @Operation(summary = "分页查询角色")
     @GetMapping
     public ResponseEntity<RolePageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -92,6 +131,13 @@ public class RoleAdminController extends AbstractInfrastructureController {
                 .ok(new RolePageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
     }
 
+    /**
+     * 删除角色。
+     *
+     * @param id
+     *        角色编码
+     * @return 无内容响应
+     */
     @Operation(summary = "删除角色")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

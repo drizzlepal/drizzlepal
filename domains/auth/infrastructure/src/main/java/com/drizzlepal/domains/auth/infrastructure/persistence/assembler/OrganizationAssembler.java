@@ -13,6 +13,13 @@ public class OrganizationAssembler implements InfrastructureAssembler {
 
     private OrganizationAssembler() {}
 
+    /**
+     * 将组织聚合转换为数据对象。
+     *
+     * @param organization
+     *        组织聚合
+     * @return 组织数据对象
+     */
     public static OrganizationDO toDO(Organization organization) {
         if (organization == null) {
             return null;
@@ -28,6 +35,13 @@ public class OrganizationAssembler implements InfrastructureAssembler {
         return organizationDO;
     }
 
+    /**
+     * 将组织数据对象转换为领域聚合。
+     *
+     * @param organizationDO
+     *        组织数据对象
+     * @return 组织聚合
+     */
     public static Organization toDomain(OrganizationDO organizationDO) {
         if (organizationDO == null) {
             return null;
@@ -47,6 +61,15 @@ public class OrganizationAssembler implements InfrastructureAssembler {
         return organization;
     }
 
+    /**
+     * 将组织数据对象转换为带标签的领域聚合。
+     *
+     * @param organizationDO
+     *        组织数据对象
+     * @param tagIds
+     *        标签 ID 列表
+     * @return 组织聚合
+     */
     public static Organization toDomain(OrganizationDO organizationDO, List<String> tagIds) {
         Organization organization = toDomain(organizationDO);
         if (organization != null) {

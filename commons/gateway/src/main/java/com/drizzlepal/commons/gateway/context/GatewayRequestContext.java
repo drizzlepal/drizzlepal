@@ -21,6 +21,9 @@ public class GatewayRequestContext {
     private final String clientIp;
     private final String traceId;
 
+    /**
+     * 构造请求上下文。
+     */
     public GatewayRequestContext(String method, String path, String clientIp, String traceId) {
         this.startTimeMillis = System.currentTimeMillis();
         this.method = method;

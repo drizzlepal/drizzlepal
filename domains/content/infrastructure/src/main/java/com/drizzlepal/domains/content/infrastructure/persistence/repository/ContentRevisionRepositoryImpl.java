@@ -21,6 +21,14 @@ public class ContentRevisionRepositoryImpl extends BaseMybatisPlusRepository<Con
 
     private final ContentRevisionAssembler contentRevisionAssembler;
 
+    /**
+     * 构造 ContentRevisionRepositoryImpl。
+     *
+     * @param contentRevisionMapper
+     *        内容修订 Mapper
+     * @param contentRevisionAssembler
+     *        内容修订装配器
+     */
     public ContentRevisionRepositoryImpl(ContentRevisionMapper contentRevisionMapper,
             ContentRevisionAssembler contentRevisionAssembler) {
         super(contentRevisionMapper);

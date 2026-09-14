@@ -16,6 +16,20 @@ public class UpdateWorkflowDefinitionCommand extends AbstractApplicationCommand 
 
     private final WorkflowGraph graph;
 
+    /**
+     * 构造更新流程定义命令。
+     *
+     * @param id
+     *        流程定义ID
+     * @param code
+     *        流程编码
+     * @param name
+     *        流程名称
+     * @param description
+     *        描述
+     * @param graph
+     *        流程图
+     */
     public UpdateWorkflowDefinitionCommand(String id, String code, String name, String description,
             WorkflowGraph graph) {
         this.id = id;

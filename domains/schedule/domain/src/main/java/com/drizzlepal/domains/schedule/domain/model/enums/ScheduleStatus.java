@@ -4,6 +4,13 @@ import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 
 public enum ScheduleStatus implements DomainEnum {
 
-    PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+    /** 待处理。 */
+    PENDING,
+    /** 进行中。 */
+    IN_PROGRESS,
+    /** 已完成。 */
+    COMPLETED,
+    /** 已取消。 */
+    CANCELLED
 
 }

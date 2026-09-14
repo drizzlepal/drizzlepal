@@ -49,6 +49,13 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /**
+     * 创建标签类别。
+     *
+     * @param request
+     *        创建标签类别请求
+     * @return 创建后的标签类别响应
+     */
     @Operation(summary = "创建标签类别")
     @PostMapping
     public ResponseEntity<TagCategoryResponse> create(@Valid @RequestBody TagCategoryCreateRequest request) {
@@ -58,6 +65,15 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
         return ResponseEntity.ok(toResponse(result));
     }
 
+    /**
+     * 更新标签类别。
+     *
+     * @param id
+     *        标签类别ID
+     * @param request
+     *        更新标签类别请求
+     * @return 更新后的标签类别响应
+     */
     @Operation(summary = "更新标签类别")
     @PutMapping("/{id}")
     public ResponseEntity<TagCategoryResponse> update(@PathVariable String id,
@@ -75,6 +91,11 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
         return ResponseEntity.ok(toResponse(tagCategoryAdminService.findById(id, currentUserId())));
     }
 
+    /**
+     * 查询标签类别树。
+     *
+     * @return 标签类别树节点响应列表
+     */
     @Operation(summary = "查询标签类别树")
     @GetMapping("/tree")
     public ResponseEntity<List<TagCategoryTreeNodeResponse>> findTree() {
@@ -83,6 +104,17 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
                 .ok(tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResponse).toList());
     }
 
+    /**
+     * 分页查询标签类别。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @return 标签类别分页响应
+     */
     @Operation(summary = "分页查询标签类别")
     @GetMapping
     public ResponseEntity<TagCategoryPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -96,6 +128,13 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
                         result.getTotal(), result.getPage(), result.getSize()));
     }
 
+    /**
+     * 删除标签类别。
+     *
+     * @param id
+     *        标签类别ID
+     * @return 无内容响应
+     */
     @Operation(summary = "删除标签类别")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

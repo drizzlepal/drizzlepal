@@ -10,6 +10,18 @@ public class ContentBriefResult extends AbstractApplicationResult {
     private final String type;
     private final String status;
 
+    /**
+     * 构造内容摘要结果。
+     *
+     * @param id
+     *        内容ID
+     * @param title
+     *        标题
+     * @param type
+     *        内容类型
+     * @param status
+     *        内容状态
+     */
     public ContentBriefResult(String id, String title, String type, String status) {
         this.id = id;
         this.title = title;

@@ -10,6 +10,13 @@ import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.Cont
 @Component
 public class ContentAttachmentAssembler implements InfrastructureAssembler {
 
+    /**
+     * 将内容附件数据对象转换为领域对象。
+     *
+     * @param dataObject
+     *        内容附件数据对象
+     * @return 内容附件领域对象
+     */
     public ContentAttachment toDomain(ContentAttachmentDO dataObject) {
         if (dataObject == null) {
             return null;
@@ -20,6 +27,13 @@ public class ContentAttachmentAssembler implements InfrastructureAssembler {
                 dataObject.getExtractedText(), dataObject.getCreatedAt());
     }
 
+    /**
+     * 将内容附件领域对象转换为数据对象。
+     *
+     * @param attachment
+     *        内容附件领域对象
+     * @return 内容附件数据对象
+     */
     public ContentAttachmentDO toDataObject(ContentAttachment attachment) {
         ContentAttachmentDO dataObject = new ContentAttachmentDO();
         dataObject.setId(attachment.getId());

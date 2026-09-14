@@ -25,6 +25,16 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
     private final TagCategoryAssembler tagCategoryAssembler;
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造标签类别仓储实现。
+     *
+     * @param tagCategoryMapper
+     *        标签类别 Mapper
+     * @param tagCategoryAssembler
+     *        标签类别装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
     public TagCategoryRepositoryImpl(TagCategoryMapper tagCategoryMapper, TagCategoryAssembler tagCategoryAssembler,
             TokenContextProvider tokenContextProvider) {
         super(tagCategoryMapper);

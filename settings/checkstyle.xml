@@ -4,7 +4,7 @@
     <property name="severity" value="error" />
     <property name="fileExtensions" value="java" />
 
-    <!-- Line length: 150 -->
+    <!-- Line length: 120 -->
     <module name="LineLength">
         <property name="max" value="120" />
         <property name="ignorePattern" value="^package |^import |^// |^/\*\*" />
@@ -21,21 +21,63 @@
     </module>
 
     <module name="TreeWalker">
+        <!-- ==================== Javadoc 严格检查 ==================== -->
+
+        <!-- 类/接口/枚举必须有 Javadoc（package 级别） -->
+        <module name="JavadocType">
+            <property name="scope" value="package" />
+            <property name="allowMissingParamTags" value="true" />
+        </module>
+
+        <!-- 公开/受保护方法必须有 Javadoc（package 级别） -->
+        <module name="MissingJavadocMethod">
+            <property name="scope" value="package" />
+            <property name="minLineCount" value="2" />
+            <property name="allowedAnnotations" value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
+        </module>
+
+        <!-- 公开/受保护字段必须有 Javadoc（package 级别） -->
+        <module name="JavadocVariable">
+            <property name="scope" value="package" />
+        </module>
+
+        <!-- Javadoc 段落必须用 <p> 分隔；allowNewlineParagraph=false 允许 <p> 独占一行（兼容 Eclipse formatter 输出） -->
+        <module name="JavadocParagraph">
+            <property name="allowNewlineParagraph" value="false" />
+        </module>
+
+        <!-- @param/@return/@throws 标签不能为空 -->
+        <module name="NonEmptyAtclauseDescription" />
+
+        <!-- @param/@return/@throws 顺序必须正确 -->
+        <module name="AtclauseOrder">
+            <property name="tagOrder" value="@param, @return, @throws, @deprecated, @see, @since, @version" />
+        </module>
+
+        <!-- Javadoc 结束句格式检查 -->
+        <module name="JavadocStyle">
+            <property name="scope" value="package" />
+            <property name="checkFirstSentence" value="false" />
+        </module>
+
+        <!-- 禁止在非法位置使用 Javadoc（如方法体中） -->
+        <module name="InvalidJavadocPosition" />
+
+        <!-- Javadoc 方法签名一致性 -->
+        <module name="JavadocMethod">
+            <property name="accessModifiers" value="package" />
+            <property name="allowedAnnotations" value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
+            <property name="tokens" value="METHOD_DEF,ANNOTATION_FIELD_DEF" />
+        </module>
+
+        <!-- ==================== 代码规范检查 ==================== -->
+
         <!-- 缩进：4空格 -->
         <module name="Indentation">
-            <!-- 基础缩进 -->
             <property name="basicOffset" value="4" />
-
-            <!-- 续行缩进: 与格式化配置保持一致 (continuation_indentation=2 -> 8 spaces, 但代码风格实际使用4) -->
             <property name="lineWrappingIndentation" value="4" />
-
-            <!-- case 缩进 -->
             <property name="caseIndent" value="4" />
-
-            <!-- throws 缩进: 与代码风格保持一致 (4 spaces) -->
             <property name="throwsIndent" value="4" />
-
-            <!-- 数组初始化缩进 -->
             <property name="arrayInitIndent" value="8" />
         </module>
 

@@ -13,8 +13,10 @@ import reactor.core.publisher.Mono;
 /**
  * Reactive 请求上下文 WebFilter（最先执行）：在请求入口构建 {@link GatewayRequestContext} 存入
  * exchange attributes，并将 traceId 写入请求头供下游透传。
+ *
  * <p>
  * 本过滤器在所有请求日志/统计/限流 WebFilter 之前执行，确保后续 Reactive 过滤器均能读取上下文。
+ * </p>
  */
 public class RequestContextWebFilter implements WebFilter, Ordered {
 
