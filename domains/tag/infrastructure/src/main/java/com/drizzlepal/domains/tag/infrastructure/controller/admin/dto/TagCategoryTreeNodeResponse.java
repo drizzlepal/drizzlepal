@@ -14,6 +14,7 @@ public class TagCategoryTreeNodeResponse {
     private final String updatedBy;
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
+    private final boolean builtIn;
     private final List<TagCategoryTreeNodeResponse> children;
 
     /**
@@ -37,11 +38,13 @@ public class TagCategoryTreeNodeResponse {
      *        创建时间
      * @param updatedAt
      *        更新时间
+     * @param builtIn
+     *        是否系统内置
      * @param children
      *        子节点列表
      */
     public TagCategoryTreeNodeResponse(String id, String name, String parentId, int sort, String description,
-            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt,
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn,
             List<TagCategoryTreeNodeResponse> children) {
         this.id = id;
         this.name = name;
@@ -52,6 +55,7 @@ public class TagCategoryTreeNodeResponse {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
         this.children = children;
     }
 
@@ -89,6 +93,10 @@ public class TagCategoryTreeNodeResponse {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
     }
 
     public List<TagCategoryTreeNodeResponse> getChildren() {

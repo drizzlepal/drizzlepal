@@ -51,8 +51,8 @@ class TagCategoryAdminControllerTest {
     @Test
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.create(any(), any())).thenReturn(
-                new TagCategoryResult("c1", "Backend", null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT));
+        when(tagCategoryAdminService.create(any(), any())).thenReturn(new TagCategoryResult("c1", "Backend", null, 1,
+                "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Backend", "sort", 1));
 
         TestIo.input("body", body);
@@ -66,8 +66,8 @@ class TagCategoryAdminControllerTest {
     void findTree_shouldReturnTree() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
-                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(new TagCategoryTreeNode("c2", "Java", "c1",
-                        2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, List.of())))));
+                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryTreeNode("c2",
+                        "Java", "c1", 2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/tag-categories/tree")).andExpect(status().isOk())

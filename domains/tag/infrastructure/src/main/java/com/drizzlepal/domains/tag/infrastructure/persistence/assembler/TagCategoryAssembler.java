@@ -31,6 +31,7 @@ public class TagCategoryAssembler implements InfrastructureAssembler {
         category.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
         category.setDeletedBy(dataObject.getDeletedBy());
         category.setDeletedAt(dataObject.getDeletedAt());
+        category.setBuiltIn(Boolean.TRUE.equals(dataObject.getBuiltIn()));
         return category;
     }
 
@@ -48,6 +49,7 @@ public class TagCategoryAssembler implements InfrastructureAssembler {
         dataObject.setParentId(category.getParentId() == null ? null : category.getParentId().getValue());
         dataObject.setSort(category.getSort());
         dataObject.setDescription(category.getDescription());
+        dataObject.setBuiltIn(category.isBuiltIn());
         return dataObject;
     }
 

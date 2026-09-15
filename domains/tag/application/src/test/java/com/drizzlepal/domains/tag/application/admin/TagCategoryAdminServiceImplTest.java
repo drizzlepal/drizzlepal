@@ -19,6 +19,7 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
+import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -246,6 +247,17 @@ class TagCategoryAdminServiceImplTest {
         TestIo.output("rootCount", tree.size());
         assertEquals(1, tree.size());
         assertEquals("Other", tree.get(0).getName());
+    }
+
+    @Test
+    void delete_shouldRejectBuiltInCategory() {
+        TagCategory builtIn = new TagCategory(new TagCategoryId("c1"), "Cat", null, 1, null);
+        builtIn.setBuiltIn(true);
+        tagCategoryRepository.save(builtIn);
+
+        TestIo.input("categoryId", "c1");
+        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("c1", OPERATOR_ID));
     }
 
     private PageResult<TagCategory> page(List<TagCategory> all, int page, int size, String keyword,

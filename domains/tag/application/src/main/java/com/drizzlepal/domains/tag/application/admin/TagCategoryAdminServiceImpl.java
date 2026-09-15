@@ -23,6 +23,7 @@ import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
+import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -168,7 +169,7 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                 (category, children) -> new TagCategoryTagTreeNode(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
                         category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
-                        category.getCreatedAt(), category.getUpdatedAt(), children,
+                        category.getCreatedAt(), category.getUpdatedAt(), category.isBuiltIn(), children,
                         tagsByCategory.getOrDefault(category.getId().getValue(), List.of())));
     }
 
@@ -190,6 +191,9 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                 .orElseThrow(() -> new TagCategoryNotFoundException(id));
         tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
                 RESOURCE_DELETE);
+        if (category.isBuiltIn()) {
+            throw new BuiltInEntityProtectedException("标签类别", id);
+        }
         boolean hasChildren = tagCategoryRepository.findAll().stream()
                 .anyMatch(child -> categoryId.equals(child.getParentId()));
         if (hasChildren) {
@@ -207,7 +211,7 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                 (category, children) -> new TagCategoryTreeNode(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
                         category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
-                        category.getCreatedAt(), category.getUpdatedAt(), children));
+                        category.getCreatedAt(), category.getUpdatedAt(), category.isBuiltIn(), children));
     }
 
     private void ensureNameUnique(TagCategoryId id, String name) {
@@ -220,12 +224,13 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
         return new TagCategoryResult(category.getId().getValue(), category.getName(),
                 category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
                 category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(), category.getCreatedAt(),
-                category.getUpdatedAt());
+                category.getUpdatedAt(), category.isBuiltIn());
     }
 
     private TagResult toTagResult(Tag tag) {
         return new TagResult(tag.getId().getValue(), tag.getName(), tag.getCategoryId().getValue(), tag.getColor(),
-                tag.getDescription(), tag.getCreatedBy(), tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt());
+                tag.getDescription(), tag.getCreatedBy(), tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt(),
+                tag.isBuiltIn());
     }
 
     private List<TagCategory> sort(List<TagCategory> categories) {

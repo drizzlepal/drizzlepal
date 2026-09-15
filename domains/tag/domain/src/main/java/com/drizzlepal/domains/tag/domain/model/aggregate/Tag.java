@@ -18,6 +18,11 @@ public class Tag extends AbstractAuditableAggregate {
     private String description;
 
     /**
+     * 系统内置标记：内置标签禁止删除且主键不可变
+     */
+    private boolean builtIn;
+
+    /**
      * 构造标签聚合。
      *
      * @param id
@@ -73,6 +78,14 @@ public class Tag extends AbstractAuditableAggregate {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
 }

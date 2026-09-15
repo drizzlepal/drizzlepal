@@ -31,6 +31,7 @@ public class TagAssembler implements InfrastructureAssembler {
         tag.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
         tag.setDeletedBy(dataObject.getDeletedBy());
         tag.setDeletedAt(dataObject.getDeletedAt());
+        tag.setBuiltIn(Boolean.TRUE.equals(dataObject.getBuiltIn()));
         return tag;
     }
 
@@ -48,6 +49,7 @@ public class TagAssembler implements InfrastructureAssembler {
         dataObject.setCategoryId(tag.getCategoryId().getValue());
         dataObject.setColor(tag.getColor());
         dataObject.setDescription(tag.getDescription());
+        dataObject.setBuiltIn(tag.isBuiltIn());
         return dataObject;
     }
 

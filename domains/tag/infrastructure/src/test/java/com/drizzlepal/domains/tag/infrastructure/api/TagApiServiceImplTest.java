@@ -27,7 +27,7 @@ class TagApiServiceImplTest {
     private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 8, 12, 11, 0);
 
     private static final TagResult TAG_RESULT = new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin",
-            CREATED_AT, UPDATED_AT);
+            CREATED_AT, UPDATED_AT, false);
 
     @Test
     void getTagById_shouldDelegateAndMapResult() {
@@ -70,8 +70,8 @@ class TagApiServiceImplTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
-                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(new TagCategoryTreeNode("c2", "Java", "c1",
-                        2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, List.of())))));
+                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryTreeNode("c2",
+                        "Java", "c1", 2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagCategoryTree();
@@ -89,7 +89,7 @@ class TagApiServiceImplTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagCategoryAdminService.findTagTree(any())).thenReturn(List.of(new TagCategoryTagTreeNode("c1", "Backend",
-                null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, List.of(), List.of(TAG_RESULT))));
+                null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(), List.of(TAG_RESULT))));
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagCategoryTagTree();

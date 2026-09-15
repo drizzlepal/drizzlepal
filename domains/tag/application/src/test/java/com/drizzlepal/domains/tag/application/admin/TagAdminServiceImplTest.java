@@ -19,6 +19,7 @@ import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateException;
+import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -274,6 +275,17 @@ class TagAdminServiceImplTest {
         TestIo.output("exception", AccessDeniedException.class.getSimpleName());
         assertThrows(AccessDeniedException.class,
                 () -> service.update(new UpdateTagCommand("t1", "New", "c1", "#222", null), OPERATOR_ID));
+    }
+
+    @Test
+    void delete_shouldRejectBuiltInTag() {
+        Tag builtIn = new Tag(new TagId("t1"), "接口", new TagCategoryId("c1"), "#111", null);
+        builtIn.setBuiltIn(true);
+        tagRepository.save(builtIn);
+
+        TestIo.input("tagId", "t1");
+        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("t1", OPERATOR_ID));
     }
 
     private PageResult<Tag> page(List<Tag> all, int page, int size, String keyword, TagCategoryId categoryId,

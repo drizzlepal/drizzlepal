@@ -17,6 +17,11 @@ public class TagCategory extends AbstractAuditableAggregate {
     private String description;
 
     /**
+     * 系统内置标记：内置类别禁止删除且主键不可变
+     */
+    private boolean builtIn;
+
+    /**
      * 构造标签类别聚合。
      *
      * @param id
@@ -72,6 +77,14 @@ public class TagCategory extends AbstractAuditableAggregate {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
 }

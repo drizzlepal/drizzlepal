@@ -13,6 +13,7 @@ public class TagResponse {
     private final String updatedBy;
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
+    private final boolean builtIn;
 
     /**
      * 构造标签响应。
@@ -35,9 +36,11 @@ public class TagResponse {
      *        创建时间
      * @param updatedAt
      *        更新时间
+     * @param builtIn
+     *        是否系统内置
      */
     public TagResponse(String id, String name, String categoryId, String color, String description, String createdBy,
-            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;
         this.categoryId = categoryId;
@@ -47,6 +50,7 @@ public class TagResponse {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
     }
 
     public String getId() {
@@ -83,6 +87,10 @@ public class TagResponse {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
     }
 
 }

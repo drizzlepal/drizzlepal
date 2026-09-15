@@ -25,6 +25,8 @@ public class TagCategoryTagTreeNode extends AbstractApplicationResult {
 
     private final LocalDateTime updatedAt;
 
+    private final boolean builtIn;
+
     private final List<TagCategoryTagTreeNode> children;
 
     private final List<TagResult> tags;
@@ -50,13 +52,15 @@ public class TagCategoryTagTreeNode extends AbstractApplicationResult {
      *        创建时间
      * @param updatedAt
      *        更新时间
+     * @param builtIn
+     *        是否系统内置
      * @param children
      *        子节点列表
      * @param tags
      *        标签列表
      */
     public TagCategoryTagTreeNode(String id, String name, String parentId, int sort, String description,
-            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt,
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn,
             List<TagCategoryTagTreeNode> children, List<TagResult> tags) {
         this.id = id;
         this.name = name;
@@ -67,6 +71,7 @@ public class TagCategoryTagTreeNode extends AbstractApplicationResult {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
         this.children = children;
         this.tags = tags;
     }
@@ -105,6 +110,10 @@ public class TagCategoryTagTreeNode extends AbstractApplicationResult {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
     }
 
     public List<TagCategoryTagTreeNode> getChildren() {

@@ -9,5 +9,6 @@
     <include file="db/changelog/tag/changes/0003-tag-unique-name.xml"/>
     <include file="db/changelog/tag/changes/0004-tag-auth-category-seed.xml"/>
     <include file="db/changelog/tag/changes/0005-tag-resource-tag-seed.xml"/>
+    <include file="db/changelog/tag/changes/0006-tag-built-in.xml"/>
 
 </databaseChangeLog>

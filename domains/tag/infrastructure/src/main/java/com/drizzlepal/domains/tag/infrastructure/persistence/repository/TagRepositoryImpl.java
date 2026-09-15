@@ -109,6 +109,7 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
+        current.setBuiltIn(existed.getBuiltIn());
     }
 
 }

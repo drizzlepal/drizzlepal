@@ -14,6 +14,7 @@ public class TagResult extends AbstractApplicationResult {
     private final String updatedBy;
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
+    private final boolean builtIn;
 
     /**
      * 构造标签结果。
@@ -36,9 +37,11 @@ public class TagResult extends AbstractApplicationResult {
      *        创建时间
      * @param updatedAt
      *        更新时间
+     * @param builtIn
+     *        是否系统内置
      */
     public TagResult(String id, String name, String categoryId, String color, String description, String createdBy,
-            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;
         this.categoryId = categoryId;
@@ -48,6 +51,7 @@ public class TagResult extends AbstractApplicationResult {
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.builtIn = builtIn;
     }
 
     public String getId() {
@@ -84,6 +88,10 @@ public class TagResult extends AbstractApplicationResult {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
     }
 
 }

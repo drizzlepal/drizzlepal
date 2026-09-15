@@ -16,6 +16,7 @@ import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
+import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -146,6 +147,9 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(id));
         tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), tag.getCategoryId().getValue(),
                 tag.getCreatedBy(), RESOURCE_DELETE);
+        if (tag.isBuiltIn()) {
+            throw new BuiltInEntityProtectedException("标签", id);
+        }
         tagRepository.deleteById(tagId);
         domainLogger.operation("删除标签 tagId={}", tagId.getValue());
     }
@@ -163,7 +167,8 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
 
     private TagResult toResult(Tag tag) {
         return new TagResult(tag.getId().getValue(), tag.getName(), tag.getCategoryId().getValue(), tag.getColor(),
-                tag.getDescription(), tag.getCreatedBy(), tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt());
+                tag.getDescription(), tag.getCreatedBy(), tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt(),
+                tag.isBuiltIn());
     }
 
 }

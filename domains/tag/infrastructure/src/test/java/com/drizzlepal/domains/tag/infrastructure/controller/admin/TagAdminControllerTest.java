@@ -52,7 +52,7 @@ class TagAdminControllerTest {
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.create(any(), any())).thenReturn(
-                new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT));
+                new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "categoryId", "c1"));
 
         TestIo.input("body", body);
@@ -66,8 +66,8 @@ class TagAdminControllerTest {
     @Test
     void page_shouldReturnPagedResult() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagAdminService.page(any(), any(), any(), any())).thenReturn(new PageResult<>(
-                List.of(new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT)),
+        when(tagAdminService.page(any(), any(), any(), any())).thenReturn(new PageResult<>(List.of(
+                new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false)),
                 1, 1, 20));
 
         TestIo.output("status", 200);

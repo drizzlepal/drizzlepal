@@ -14,6 +14,8 @@ public class TagDO extends BaseAuditDO {
 
     private String description;
 
+    private Boolean builtIn;
+
     public String getName() {
         return name;
     }
@@ -44,6 +46,14 @@ public class TagDO extends BaseAuditDO {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Boolean getBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(Boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
 }

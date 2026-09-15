@@ -101,6 +101,7 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
+        current.setBuiltIn(existed.getBuiltIn());
     }
 
 }

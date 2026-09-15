@@ -150,13 +150,13 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
     private TagCategoryResponse toResponse(TagCategoryResult result) {
         return new TagCategoryResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
                 result.getDescription(), result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(),
-                result.getUpdatedAt());
+                result.getUpdatedAt(), result.isBuiltIn());
     }
 
     private TagCategoryTreeNodeResponse toTreeResponse(TagCategoryTreeNode node) {
         return new TagCategoryTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getCreatedBy(), node.getUpdatedBy(), node.getCreatedAt(),
-                node.getUpdatedAt(), node.getChildren().stream().map(this::toTreeResponse).toList());
+                node.getUpdatedAt(), node.isBuiltIn(), node.getChildren().stream().map(this::toTreeResponse).toList());
     }
 
 }
