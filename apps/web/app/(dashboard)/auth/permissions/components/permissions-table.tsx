@@ -11,7 +11,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import type { AdminPermission } from "@workspace/domains-auth/domain";
-import { Permission } from "@/components/permission";
+import { Permission, useHasResource } from "@/components/permission";
 
 interface PermissionsTableProps {
   records: AdminPermission[];
@@ -28,6 +28,7 @@ export function PermissionsTable({
   onEdit,
   onDelete,
 }: PermissionsTableProps) {
+  const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
   return (
     <Table
       containerClassName="h-full"
@@ -88,7 +89,7 @@ export function PermissionsTable({
                       onClick={() => onEdit(permission)}
                     />
                   </Permission>
-                  {!permission.builtIn && (
+                  {(!permission.builtIn || canDeleteBuiltIn) && (
                     <Permission resource="button.admin.permissions.delete">
                       <TableRowAction
                         icon={<Trash2 />}

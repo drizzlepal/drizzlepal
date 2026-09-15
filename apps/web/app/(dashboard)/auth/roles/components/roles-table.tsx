@@ -11,7 +11,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminRole } from "@workspace/domains-auth/domain";
-import { Permission } from "@/components/permission";
+import { Permission, useHasResource } from "@/components/permission";
 
 type RoleTransition = "activate" | "deactivate";
 
@@ -32,6 +32,7 @@ export function RolesTable({
   onDelete,
   onTransition,
 }: RolesTableProps) {
+  const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
   const renderTransitionActions = (role: AdminRole) => {
     if (!onTransition) return null;
     if (role.status === "ACTIVE") {
@@ -124,7 +125,7 @@ export function RolesTable({
                       onClick={() => onEdit(role)}
                     />
                   </Permission>
-                  {!role.builtIn && (
+                  {(!role.builtIn || canDeleteBuiltIn) && (
                     <Permission resource="button.admin.roles.delete">
                       <TableRowAction
                         icon={<Trash2 />}

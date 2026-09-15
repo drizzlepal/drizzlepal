@@ -11,7 +11,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { AuthStatusBadge as StatusBadge } from "@workspace/business-ui/components/status-badge";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminUser } from "@workspace/domains-auth/domain";
-import { Permission } from "@/components/permission";
+import { Permission, useHasResource } from "@/components/permission";
 
 type UserTransition = "activate" | "deactivate" | "lock" | "unlock";
 
@@ -32,6 +32,7 @@ export function UsersTable({
   onDelete,
   onTransition,
 }: UsersTableProps) {
+  const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
   const renderTransitionActions = (user: AdminUser) => {
     if (!onTransition) return null;
     if (user.status === "ACTIVE") {
@@ -164,7 +165,7 @@ export function UsersTable({
                       onClick={() => onEdit(user)}
                     />
                   </Permission>
-                  {!user.builtIn && (
+                  {(!user.builtIn || canDeleteBuiltIn) && (
                     <Permission resource="button.admin.users.delete">
                       <TableRowAction
                         icon={<Trash2 />}

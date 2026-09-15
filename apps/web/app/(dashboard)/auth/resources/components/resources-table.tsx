@@ -13,7 +13,7 @@ import { Tag } from "@workspace/business-ui/components/tag";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { AdminResource } from "@workspace/domains-auth/domain";
 import { TYPE_LABELS } from "./resource-form";
-import { Permission } from "@/components/permission";
+import { Permission, useHasResource } from "@/components/permission";
 
 interface ResourcesTableProps {
   records: AdminResource[];
@@ -32,6 +32,7 @@ export function ResourcesTable({
   onEdit,
   onDelete,
 }: ResourcesTableProps) {
+  const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
   return (
     <Table className={records.length === 0 ? "h-full" : undefined}>
       <TableHeader>
@@ -96,7 +97,7 @@ export function ResourcesTable({
                       onClick={() => onEdit(resource)}
                     />
                   </Permission>
-                  {!resource.builtIn && (
+                  {(!resource.builtIn || canDeleteBuiltIn) && (
                     <Permission resource="button.admin.resources.delete">
                       <TableRowAction
                         icon={<Trash2 />}
