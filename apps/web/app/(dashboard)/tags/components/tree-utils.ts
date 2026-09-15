@@ -21,6 +21,7 @@ export function toTreeData(nodes: TagCategoryTreeNode[]): TreeNode<CategoryTreeD
       parentId: node.parentId,
       sort: node.sort,
       description: node.description,
+      builtIn: node.builtIn,
     },
     children: toTreeData(node.children),
   }));

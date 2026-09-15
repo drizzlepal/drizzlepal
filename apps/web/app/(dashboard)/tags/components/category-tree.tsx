@@ -101,6 +101,11 @@ export function CategoryTree({
                       <FolderTree className="size-4 shrink-0 text-primary" />
                     )}
                     <span className="flex-1 truncate">{item?.name ?? node.key}</span>
+                    {item?.builtIn ? (
+                      <span className="shrink-0 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
+                        内置
+                      </span>
+                    ) : null}
                     {!isRoot ? (
                       <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
                         <Permission resource="button.admin.tag-categories.update">
@@ -115,18 +120,20 @@ export function CategoryTree({
                             <Pencil className="size-3.5" />
                           </button>
                         </Permission>
-                        <Permission resource="button.admin.tag-categories.delete">
-                          <button
-                            type="button"
-                            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              onDelete(item as TagCategory);
-                            }}
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
-                        </Permission>
+                        {!item?.builtIn ? (
+                          <Permission resource="button.admin.tag-categories.delete">
+                            <button
+                              type="button"
+                              className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onDelete(item as TagCategory);
+                              }}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </Permission>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>

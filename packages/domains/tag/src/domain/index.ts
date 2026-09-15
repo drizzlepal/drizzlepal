@@ -15,6 +15,7 @@ export interface TagCategory {
   description?: string | null;
   color?: string | null;
   slug?: string;
+  builtIn?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -32,6 +33,7 @@ export interface Tag {
   description?: string | null;
   categoryName?: string;
   slug?: string;
+  builtIn?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -58,6 +60,7 @@ export interface CategoryTreeData {
   sort?: number;
   description?: string | null;
   isRoot?: boolean;
+  builtIn?: boolean;
 }
 
 export function flattenCategoryOptions(

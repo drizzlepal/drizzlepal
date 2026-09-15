@@ -53,7 +53,16 @@ export function TagsTable({
         >
           {records.map((tag) => (
             <TableRow key={tag.id}>
-              <TableCell className="font-medium">{tag.name}</TableCell>
+              <TableCell className="font-medium">
+                <span className="inline-flex items-center gap-2">
+                  {tag.name}
+                  {tag.builtIn && (
+                    <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
+                      内置
+                    </span>
+                  )}
+                </span>
+              </TableCell>
               <TableCell>{categoryName(tag.categoryId)}</TableCell>
               <TableCell className="max-w-192 truncate text-muted-foreground">
                 {tag.description || "-"}
@@ -75,15 +84,17 @@ export function TagsTable({
                       onClick={() => onEdit(tag)}
                     />
                   </Permission>
-                  <Permission resource="button.admin.tags.delete">
-                    <TableRowAction
-                      icon={<Trash2 />}
-                      label="删除"
-                      tooltip="删除"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => onDelete(tag)}
-                    />
-                  </Permission>
+                  {!tag.builtIn && (
+                    <Permission resource="button.admin.tags.delete">
+                      <TableRowAction
+                        icon={<Trash2 />}
+                        label="删除"
+                        tooltip="删除"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(tag)}
+                      />
+                    </Permission>
+                  )}
                 </div>
               </TableCell>
             </TableRow>
