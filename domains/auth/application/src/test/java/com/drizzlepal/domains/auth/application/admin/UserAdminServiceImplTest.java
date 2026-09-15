@@ -216,6 +216,19 @@ class UserAdminServiceImplTest {
         verify(userRepository, never()).deleteById(any(UserId.class));
     }
 
+    @Test
+    void deleteAllowsBuiltInUserWhenBuiltinDeleteGranted() {
+        User user = buildExistingUser("u1", UserStatus.ACTIVE);
+        user.setBuiltIn(true);
+        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+        service.delete("u1", "admin-1");
+        TestIo.input("userId", "u1");
+        TestIo.input("builtinDeleteGranted", true);
+        TestIo.output("deleted", true);
+        verify(userRepository).deleteById(new UserId("u1"));
+    }
+
     private User buildExistingUser(String id, UserStatus status) {
         return new User(new UserId(id), "testuser", new Password("pwd"), "t@t.com", "123", new LinkedHashSet<>(),
                 status);

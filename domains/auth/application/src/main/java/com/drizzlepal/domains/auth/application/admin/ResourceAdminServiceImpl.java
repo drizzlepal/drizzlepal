@@ -114,7 +114,8 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
         ResourceId resourceId = new ResourceId(id);
         Resource resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new EntityNotFoundException("资源不存在"));
-        if (resource.isBuiltIn()) {
+        if (resource.isBuiltIn()
+                && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedException("资源", id);
         }
         resourceRepository.deleteById(resourceId);

@@ -160,4 +160,19 @@ class RoleAdminServiceImplTest {
         verify(roleRepository, never()).deleteById(any(RoleId.class));
     }
 
+    @Test
+    void deleteAllowsBuiltInRoleWhenBuiltinDeleteGranted() {
+        Role existing = new Role(new RoleId("super.admin"), "超级管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        existing.setBuiltIn(true);
+        when(roleRepository.findById(new RoleId("super.admin"))).thenReturn(Optional.of(existing));
+        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+
+        service.delete("super.admin", "admin-1");
+
+        TestIo.input("roleId", "super.admin");
+        TestIo.input("builtinDeleteGranted", true);
+        TestIo.output("deleted", true);
+        verify(roleRepository).deleteById(new RoleId("super.admin"));
+    }
+
 }

@@ -191,7 +191,8 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                 .orElseThrow(() -> new TagCategoryNotFoundException(id));
         tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
                 RESOURCE_DELETE);
-        if (category.isBuiltIn()) {
+        if (category.isBuiltIn()
+                && !tagAuthorizationPort.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedException("标签类别", id);
         }
         boolean hasChildren = tagCategoryRepository.findAll().stream()

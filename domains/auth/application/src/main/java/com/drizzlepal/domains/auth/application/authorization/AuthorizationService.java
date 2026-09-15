@@ -8,6 +8,8 @@ public interface AuthorizationService extends ApplicationService {
 
     void ensureResourceGranted(String userId, String resourceId);
 
+    boolean isResourceGranted(String userId, String resourceId);
+
     DataScopeType resolveDataScope(String userId, String resourceId);
 
     void ensureUserScope(String operatorId, String targetUserId, String resourceId);

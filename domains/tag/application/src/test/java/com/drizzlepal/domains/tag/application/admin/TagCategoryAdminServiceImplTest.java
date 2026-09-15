@@ -260,6 +260,21 @@ class TagCategoryAdminServiceImplTest {
         assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("c1", OPERATOR_ID));
     }
 
+    @Test
+    void delete_shouldAllowBuiltInCategoryWhenBuiltinDeleteGranted() {
+        TagCategory builtIn = new TagCategory(new TagCategoryId("c1"), "Cat", null, 1, null);
+        builtIn.setBuiltIn(true);
+        tagCategoryRepository.save(builtIn);
+        when(tagAuthorizationPort.isResourceGranted(OPERATOR_ID, "button.admin.builtin.delete")).thenReturn(true);
+
+        service.delete("c1", OPERATOR_ID);
+
+        TestIo.input("categoryId", "c1");
+        TestIo.input("builtinDeleteGranted", true);
+        TestIo.output("deleted", true);
+        assertEquals(0, tagCategoryRepository.findAll().size());
+    }
+
     private PageResult<TagCategory> page(List<TagCategory> all, int page, int size, String keyword,
             TagDataScopeResult scope) {
         List<TagCategory> filtered = all.stream()

@@ -147,7 +147,7 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(id));
         tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), tag.getCategoryId().getValue(),
                 tag.getCreatedBy(), RESOURCE_DELETE);
-        if (tag.isBuiltIn()) {
+        if (tag.isBuiltIn() && !tagAuthorizationPort.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedException("标签", id);
         }
         tagRepository.deleteById(tagId);

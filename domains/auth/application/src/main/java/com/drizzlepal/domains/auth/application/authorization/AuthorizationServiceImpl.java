@@ -29,10 +29,15 @@ public class AuthorizationServiceImpl extends AbstractApplicationService impleme
 
     @Override
     public void ensureResourceGranted(String userId, String resourceId) {
-        Set<ResourceId> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserId(userId));
-        if (!resourceIds.contains(new ResourceId(resourceId))) {
+        if (!isResourceGranted(userId, resourceId)) {
             throw new AccessDeniedException("无权访问资源: " + resourceId);
         }
+    }
+
+    @Override
+    public boolean isResourceGranted(String userId, String resourceId) {
+        Set<ResourceId> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserId(userId));
+        return resourceIds.contains(new ResourceId(resourceId));
     }
 
     @Override

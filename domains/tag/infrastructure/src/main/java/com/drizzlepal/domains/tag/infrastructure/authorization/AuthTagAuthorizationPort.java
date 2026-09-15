@@ -20,10 +20,14 @@ public class AuthTagAuthorizationPort extends AbstractApplicationPort implements
 
     @Override
     public void ensureResourceGranted(String userId, String resourceId) {
-        ApiResourceAccessResult result = resolve(userId, resourceId);
-        if (!result.isGranted()) {
+        if (!isResourceGranted(userId, resourceId)) {
             throw new AccessDeniedException("无权访问资源: " + resourceId);
         }
+    }
+
+    @Override
+    public boolean isResourceGranted(String userId, String resourceId) {
+        return resolve(userId, resourceId).isGranted();
     }
 
     @Override

@@ -38,14 +38,17 @@ class ResourceAdminServiceImplTest {
 
     private TagQueryPort tagQueryPort;
 
+    private AuthorizationService authorizationService;
+
     private ResourceAdminServiceImpl service;
 
     @BeforeEach
     void setUp() {
         resourceRepository = mock(ResourceRepository.class);
         tagQueryPort = mock(TagQueryPort.class);
-        service = new ResourceAdminServiceImpl(resourceRepository, mock(ResourceQuery.class),
-                mock(AuthorizationService.class), mock(DomainLogger.class), tagQueryPort);
+        authorizationService = mock(AuthorizationService.class);
+        service = new ResourceAdminServiceImpl(resourceRepository, mock(ResourceQuery.class), authorizationService,
+                mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test
@@ -139,6 +142,21 @@ class ResourceAdminServiceImplTest {
         TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
         assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("api.built.in", "admin-1"));
         verify(resourceRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void deleteAllowsBuiltInResourceWhenBuiltinDeleteGranted() {
+        Resource existed = new Resource(new ResourceId("api.built.in"), ResourceType.API, "内置资源");
+        existed.setBuiltIn(true);
+        when(resourceRepository.findById(new ResourceId("api.built.in"))).thenReturn(Optional.of(existed));
+        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+
+        service.delete("api.built.in", "admin-1");
+
+        TestIo.input("id", "api.built.in");
+        TestIo.input("builtinDeleteGranted", true);
+        TestIo.output("deleted", true);
+        verify(resourceRepository).deleteById(new ResourceId("api.built.in"));
     }
 
     @Test

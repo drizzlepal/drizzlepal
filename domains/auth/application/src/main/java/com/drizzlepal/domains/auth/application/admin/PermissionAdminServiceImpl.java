@@ -109,7 +109,8 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
         PermissionId permissionId = new PermissionId(id);
         Permission permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundException("权限不存在"));
-        if (permission.isBuiltIn()) {
+        if (permission.isBuiltIn()
+                && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedException("权限", id);
         }
         permissionRepository.deleteById(permissionId);

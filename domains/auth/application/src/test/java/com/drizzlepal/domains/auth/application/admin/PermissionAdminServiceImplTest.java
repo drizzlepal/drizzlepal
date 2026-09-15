@@ -119,4 +119,21 @@ class PermissionAdminServiceImplTest {
         verify(permissionRepository, never()).deleteById(any(PermissionId.class));
     }
 
+    @Test
+    void deleteAllowsBuiltInPermissionWhenBuiltinDeleteGranted() {
+        Permission existing = new Permission(new PermissionId("super.admin.permission"), "超级管理员权限",
+                new LinkedHashSet<>());
+        existing.setBuiltIn(true);
+        when(permissionRepository.findById(new PermissionId("super.admin.permission")))
+                .thenReturn(Optional.of(existing));
+        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+
+        service.delete("super.admin.permission", "admin-1");
+
+        TestIo.input("permissionId", "super.admin.permission");
+        TestIo.input("builtinDeleteGranted", true);
+        TestIo.output("deleted", true);
+        verify(permissionRepository).deleteById(new PermissionId("super.admin.permission"));
+    }
+
 }

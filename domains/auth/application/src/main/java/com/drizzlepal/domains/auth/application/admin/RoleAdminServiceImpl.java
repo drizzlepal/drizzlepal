@@ -109,7 +109,7 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.delete");
         RoleId roleId = new RoleId(id);
         Role role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
-        if (role.isBuiltIn()) {
+        if (role.isBuiltIn() && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedException("角色", id);
         }
         roleRepository.deleteById(roleId);

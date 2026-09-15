@@ -120,7 +120,7 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
         UserId userId = new UserId(id);
         authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
         User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("用户不存在"));
-        if (user.isBuiltIn()) {
+        if (user.isBuiltIn() && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedException("用户", id);
         }
         userRepository.deleteById(userId);
