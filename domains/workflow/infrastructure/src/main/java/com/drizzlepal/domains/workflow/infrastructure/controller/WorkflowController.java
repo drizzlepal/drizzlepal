@@ -143,9 +143,10 @@ public class WorkflowController extends AbstractInfrastructureController {
      */
     @Operation(summary = "触发流程运行")
     @PostMapping("/definitions/{id}/run")
-    public ResponseEntity<RunWorkflowResult> runDefinition(@PathVariable String id) {
+    public ResponseEntity<RunWorkflowResult> runDefinition(@PathVariable String id,
+            @RequestBody(required = false) Map<String, Object> input) {
         RunWorkflowResult result = workflowExecutionService
-                .run(new RunWorkflowDefinitionCommand(id, WorkflowTriggerSource.MANUAL, currentUserId()));
+                .run(new RunWorkflowDefinitionCommand(id, WorkflowTriggerSource.MANUAL, currentUserId(), input));
         LogUtils.interfaceLog("接口调用 POST /api/workflow/definitions/{id}/run id={} instance={}", id,
                 result.getInstanceId());
         return ResponseEntity.ok(result);
@@ -199,6 +200,12 @@ public class WorkflowController extends AbstractInfrastructureController {
     public ResponseEntity<WorkflowInstanceResult> cancelInstance(@PathVariable String id) {
         return ResponseEntity
                 .ok(workflowExecutionService.cancel(new CancelWorkflowInstanceCommand(id, currentUserId())));
+    }
+
+    @Operation(summary = "恢复工作流实例（Checkpoint 续跑）")
+    @PostMapping("/instances/{id}/resume")
+    public ResponseEntity<WorkflowInstanceResult> resumeInstance(@PathVariable String id) {
+        return ResponseEntity.ok(workflowExecutionService.resume(id));
     }
 
     private String currentUserId() {

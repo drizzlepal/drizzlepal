@@ -66,9 +66,9 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
         if (definition.getStatus() != WorkflowDefinitionStatus.ENABLED) {
             throw new WorkflowDefinitionNotEnabledException("工作流定义未发布，无法运行");
         }
-        WorkflowInstance instance = workflowInstanceRepository
-                .save(WorkflowInstance.create(definition.getId().getValue(), definition.getCode(), definition.getName(),
-                        command.getTriggerSource(), command.getOperatorId(), definition.getGraph()));
+        WorkflowInstance instance = workflowInstanceRepository.save(WorkflowInstance.create(
+                definition.getId().getValue(), definition.getCode(), definition.getName(), command.getTriggerSource(),
+                command.getOperatorId(), definition.getGraph(), command.getInput()));
         runningInstances.put(instance.getId(), instance);
         afterCommit(() -> executeWorkflowAsync(instance.getId()));
         return new RunWorkflowResult(instance.getId(), instance.getStatus());
@@ -102,6 +102,18 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     @Override
     public WorkflowInstanceResult getInstance(String instanceId) {
         return new WorkflowInstanceResult(loadInstance(instanceId));
+    }
+
+    @Override
+    public WorkflowInstanceResult resume(String instanceId) {
+        WorkflowInstance instance = loadInstance(instanceId);
+        if (instance.isTerminal()) {
+            return new WorkflowInstanceResult(instance);
+        }
+        workflowExecutor.execute(instance);
+        WorkflowInstance saved = workflowInstanceRepository.save(instance);
+        LogUtils.interfaceLog("工作流实例恢复执行 instanceId={} status={}", saved.getId(), saved.getStatus());
+        return new WorkflowInstanceResult(saved);
     }
 
     @Override

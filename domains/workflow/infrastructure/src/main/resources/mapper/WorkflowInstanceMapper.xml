@@ -15,6 +15,9 @@
         <result column="started_at" property="startedAt" jdbcType="TIMESTAMP"/>
         <result column="finished_at" property="finishedAt" jdbcType="TIMESTAMP"/>
         <result column="version" property="version" jdbcType="INTEGER"/>
+        <result column="input_json" property="inputJson" jdbcType="LONGVARCHAR"/>
+        <result column="variables_json" property="variablesJson" jdbcType="LONGVARCHAR"/>
+        <result column="events_json" property="eventsJson" jdbcType="LONGVARCHAR"/>
         <result column="created_by" property="createdBy" jdbcType="VARCHAR"/>
         <result column="updated_by" property="updatedBy" jdbcType="VARCHAR"/>
         <result column="deleted_by" property="deletedBy" jdbcType="VARCHAR"/>
@@ -27,6 +30,7 @@
     <sql id="SelectColumns">
         id, workflow_definition_id, code, name, trigger_source, operator_id,
         status, graph_json, nodes_json, started_at, finished_at, version,
+        input_json, variables_json, events_json,
         created_by, updated_by, deleted_by, deleted, created_at, updated_at, deleted_at
     </sql>
 

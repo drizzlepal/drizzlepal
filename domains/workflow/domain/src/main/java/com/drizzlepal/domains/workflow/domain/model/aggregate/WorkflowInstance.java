@@ -15,6 +15,8 @@ import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowNodeExecution;
+import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
+import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowContext;
 import com.drizzlepal.domains.workflow.domain.exception.WorkflowInstanceException;
 
 /**
@@ -45,11 +47,28 @@ public class WorkflowInstance implements Serializable {
     private LocalDateTime finishedAt;
     private int version;
 
+    /** 实例入参（来自发起命令）。 */
+    private Map<String, Object> input = new HashMap<>();
+
+    /** 跨节点共享变量（Output Mapping 可写回）。 */
+    private Map<String, Object> variables = new HashMap<>();
+
+    /** 执行事件历史（按时间线记录每个关键时点）。 */
+    private List<WorkflowEvent> events = new ArrayList<>();
+
     /**
-     * 创建新实例（工厂方法）。
+     * 创建新实例（工厂方法，无入参）。
      */
     public static WorkflowInstance create(String workflowDefinitionId, String code, String name,
             WorkflowTriggerSource triggerSource, String operatorId, WorkflowGraph graph) {
+        return create(workflowDefinitionId, code, name, triggerSource, operatorId, graph, Map.of());
+    }
+
+    /**
+     * 创建新实例（工厂方法，含入参）。
+     */
+    public static WorkflowInstance create(String workflowDefinitionId, String code, String name,
+            WorkflowTriggerSource triggerSource, String operatorId, WorkflowGraph graph, Map<String, Object> input) {
         WorkflowInstance instance = new WorkflowInstance();
         instance.id = UUID.randomUUID().toString().replace("-", "");
         instance.workflowDefinitionId = workflowDefinitionId;
@@ -66,6 +85,7 @@ public class WorkflowInstance implements Serializable {
         instance.createdBy = operatorId;
         instance.updatedBy = operatorId;
         instance.version = 0;
+        instance.input = input == null ? new HashMap<>() : new HashMap<>(input);
 
         // 初始化所有节点为 PENDING
         for (var nodeSpec : graph.getNodes()) {
@@ -199,6 +219,37 @@ public class WorkflowInstance implements Serializable {
         }
         nodeExecutions.put(nodeKey, execution.markFailed(error));
         markUpdated(operatorId);
+    }
+
+    /**
+     * 失败节点重置为待执行（重试用）：保留已尝试次数，后续 markRunning 会继续自增。
+     */
+    public void retryNodeExecution(String nodeKey) {
+        var execution = nodeExecutions.get(nodeKey);
+        if (execution == null) {
+            throw new WorkflowInstanceException("节点不存在: " + nodeKey);
+        }
+        if (execution.getStatus() != WorkflowNodeExecutionStatus.FAILED) {
+            throw new WorkflowInstanceException("仅失败节点可重试: " + execution.getStatus());
+        }
+        nodeExecutions.put(nodeKey, execution.markPending());
+        markUpdated(operatorId);
+    }
+
+    /**
+     * 将处于 RUNNING 的节点复位为待执行（进程重启恢复场景）： 崩溃前被中断的节点无终态，下次执行时从 PENDING 重新推进。
+     */
+    public void resetInterruptedNodes() {
+        boolean changed = false;
+        for (var entry : nodeExecutions.entrySet()) {
+            if (entry.getValue().getStatus() == WorkflowNodeExecutionStatus.RUNNING) {
+                nodeExecutions.put(entry.getKey(), entry.getValue().markPending());
+                changed = true;
+            }
+        }
+        if (changed) {
+            markUpdated(operatorId);
+        }
     }
 
     /**
@@ -349,6 +400,115 @@ public class WorkflowInstance implements Serializable {
 
     public List<WorkflowNodeExecution> getNodeExecutionList() {
         return new ArrayList<>(nodeExecutions.values());
+    }
+
+    /**
+     * 工作流上下文快照：已成功节点的输出以「节点 key → 输出」汇总，供下游节点模板与边条件求值。
+     *
+     * @return 上下文快照（不可变）
+     */
+    public Map<String, Object> contextSnapshot() {
+        Map<String, Object> context = new HashMap<>();
+        for (WorkflowNodeExecution execution : nodeExecutions.values()) {
+            if (execution.getStatus() == WorkflowNodeExecutionStatus.SUCCEEDED && !execution.getOutput().isEmpty()) {
+                context.put(execution.getNodeKey(), execution.getOutput());
+            }
+        }
+        return Collections.unmodifiableMap(context);
+    }
+
+    /**
+     * 构建四层上下文快照（A 改造核心）。
+     *
+     * <p>
+     * 将实例当前状态投影为 {@code WorkflowContext}：input 来自发起命令、variables 来自跨节点变量、 steps
+     * 由各节点执行记录衍生、system 为实例元数据。该上下文是边条件、模板渲染、 Input/Output Mapping 的统一求值根。
+     * </p>
+     */
+    public WorkflowContext buildContext() {
+        Map<String, Map<String, Object>> steps = new HashMap<>();
+        for (WorkflowNodeExecution execution : nodeExecutions.values()) {
+            Map<String, Object> step = new HashMap<>();
+            step.put("status", execution.getStatus().name());
+            step.put("output", execution.getOutput());
+            step.put("error", execution.getError());
+            step.put("attempts", execution.getAttempts());
+            steps.put(execution.getNodeKey(), step);
+        }
+        Map<String, Object> system = new HashMap<>();
+        system.put("instanceId", id);
+        system.put("definitionId", workflowDefinitionId);
+        system.put("code", code);
+        system.put("name", name);
+        system.put("status", status == null ? null : status.name());
+        system.put("triggerSource", triggerSource == null ? null : triggerSource.name());
+        system.put("operatorId", operatorId);
+        system.put("version", version);
+        if (startedAt != null) {
+            system.put("startedAt", startedAt.toString());
+        }
+        return new WorkflowContext(input, variables, steps, system);
+    }
+
+    /**
+     * 追加执行事件。
+     */
+    public void recordEvent(WorkflowEvent event) {
+        events.add(event);
+    }
+
+    /**
+     * 获取执行事件历史（只读视图）。
+     */
+    public List<WorkflowEvent> getEvents() {
+        return Collections.unmodifiableList(events);
+    }
+
+    /**
+     * 获取实例入参。
+     */
+    public Map<String, Object> getInput() {
+        return Collections.unmodifiableMap(input);
+    }
+
+    /**
+     * 设置实例入参（仅创建/重建时调用）。
+     */
+    public void setInput(Map<String, Object> input) {
+        this.input = input == null ? new HashMap<>() : new HashMap<>(input);
+    }
+
+    /**
+     * 获取跨节点共享变量。
+     */
+    public Map<String, Object> getVariables() {
+        return Collections.unmodifiableMap(variables);
+    }
+
+    /**
+     * 设置跨节点共享变量（仅重建/Assembler 使用）。
+     */
+    public void setVariables(Map<String, Object> variables) {
+        this.variables = variables == null ? new HashMap<>() : new HashMap<>(variables);
+    }
+
+    /**
+     * 设置事件列表（仅重建/Assembler 使用）。
+     */
+    public void setEvents(List<WorkflowEvent> events) {
+        this.events = events == null ? new ArrayList<>() : new ArrayList<>(events);
+    }
+
+    /**
+     * 获取节点的全部流出边（含可选条件表达式），由执行器依据上下文求值决定是否走该边。
+     *
+     * @param nodeKey
+     *        节点标识
+     * @return 流出边列表
+     */
+    public List<com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec> getOutgoingEdges(String nodeKey) {
+        return graph.getEdges().stream().filter(edge -> edge.getFrom().equals(nodeKey))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     public LocalDateTime getCreatedAt() {

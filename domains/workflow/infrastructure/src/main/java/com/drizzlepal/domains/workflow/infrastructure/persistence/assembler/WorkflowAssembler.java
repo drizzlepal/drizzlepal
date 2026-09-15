@@ -114,9 +114,9 @@ public class WorkflowAssembler implements InfrastructureAssembler {
         return new WorkflowNodeSpec(key, name, type, config, x, y);
     }
 
-    /** 供其它装配路径复用的边映射。 */
+    /** 供其它装配路径复用的边映射（无条件边）。 */
     public WorkflowEdgeSpec toEdgeSpec(String from, String to) {
-        return new WorkflowEdgeSpec(from, to);
+        return new WorkflowEdgeSpec(from, to, null);
     }
 
 }

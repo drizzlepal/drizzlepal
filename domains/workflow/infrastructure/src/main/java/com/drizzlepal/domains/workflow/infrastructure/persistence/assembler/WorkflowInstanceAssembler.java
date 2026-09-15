@@ -4,6 +4,7 @@ import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowNodeExecution;
+import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 import com.drizzlepal.domains.workflow.infrastructure.persistence.dataobject.WorkflowInstanceDO;
 
@@ -51,6 +52,11 @@ public class WorkflowInstanceAssembler {
         instance.setStartedAt(doObj.getStartedAt());
         instance.setFinishedAt(doObj.getFinishedAt());
 
+        // 反序列化入参/变量/事件
+        instance.setInput(parseMapJson(doObj.getInputJson()));
+        instance.setVariables(parseMapJson(doObj.getVariablesJson()));
+        instance.setEvents(parseEventsJson(doObj.getEventsJson()));
+
         // 通过反射设置私有字段
         setField(instance, "graph", graph);
         setField(instance, "nodeExecutions", new LinkedHashMap<>(nodeExecutions));
@@ -75,6 +81,9 @@ public class WorkflowInstanceAssembler {
         doObj.setStartedAt(instance.getStartedAt());
         doObj.setFinishedAt(instance.getFinishedAt());
         doObj.setVersion(instance.getVersion());
+        doObj.setInputJson(toJsonMap(instance.getInput()));
+        doObj.setVariablesJson(toJsonMap(instance.getVariables()));
+        doObj.setEventsJson(toJsonEvents(instance.getEvents()));
         return doObj;
     }
 
@@ -86,12 +95,29 @@ public class WorkflowInstanceAssembler {
             return "{}";
         }
         try {
-            var nodesJson = graph
-                    .getNodes().stream().map(n -> Map.of("key", n.getKey(), "name", n.getName(), "type",
-                            n.getType().name(), "config", n.getConfig(), "x", n.getX(), "y", n.getY()))
-                    .collect(Collectors.toList());
-            var edgesJson = graph.getEdges().stream().map(e -> Map.of("from", e.getFrom(), "to", e.getTo()))
-                    .collect(Collectors.toList());
+            var nodesJson = graph.getNodes().stream().map(n -> {
+                var nodeMap = new LinkedHashMap<String, Object>();
+                nodeMap.put("key", n.getKey());
+                nodeMap.put("name", n.getName());
+                nodeMap.put("type", n.getType().name());
+                nodeMap.put("config", n.getConfig());
+                if (!n.getInputMapping().isEmpty()) {
+                    nodeMap.put("inputMapping", n.getInputMapping());
+                }
+                if (!n.getOutputMapping().isEmpty()) {
+                    nodeMap.put("outputMapping", n.getOutputMapping());
+                }
+                nodeMap.put("x", n.getX());
+                nodeMap.put("y", n.getY());
+                return nodeMap;
+            }).collect(Collectors.toList());
+            var edgesJson = graph.getEdges().stream().map(e -> {
+                var edge = new LinkedHashMap<String, Object>();
+                edge.put("from", e.getFrom());
+                edge.put("to", e.getTo());
+                edge.put("condition", e.getCondition());
+                return edge;
+            }).collect(Collectors.toList());
             return OBJECT_MAPPER.writeValueAsString(Map.of("nodes", nodesJson, "edges", edgesJson));
         } catch (Exception e) {
             throw new RuntimeException("图序列化失败", e);
@@ -117,6 +143,7 @@ public class WorkflowInstanceAssembler {
                 entryMap.put("status", exec.getStatus().name());
                 entryMap.put("output", exec.getOutput());
                 entryMap.put("error", exec.getError());
+                entryMap.put("attempts", exec.getAttempts());
                 entryMap.put("startedAt", exec.getStartedAt() == null ? null : exec.getStartedAt().toString());
                 entryMap.put("finishedAt", exec.getFinishedAt() == null ? null : exec.getFinishedAt().toString());
                 map.put(entry.getKey(), entryMap);
@@ -143,16 +170,25 @@ public class WorkflowInstanceAssembler {
             for (var n : nodes) {
                 var type = com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType
                         .valueOf(n.path("type").asText());
+                var inputMapping = n.has("inputMapping") && !n.get("inputMapping").isNull()
+                        ? OBJECT_MAPPER.convertValue(n.get("inputMapping"), new TypeReference<Map<String, Object>>() {
+                        })
+                        : null;
+                var outputMapping = n.has("outputMapping") && !n.get("outputMapping").isNull()
+                        ? OBJECT_MAPPER.convertValue(n.get("outputMapping"), new TypeReference<Map<String, Object>>() {
+                        })
+                        : null;
                 nodeSpecs.add(new com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec(n.path("key").asText(),
                         n.path("name").asText(), type,
                         OBJECT_MAPPER.convertValue(n.get("config"), new TypeReference<Map<String, Object>>() {
-                        }), n.path("x").asInt(0), n.path("y").asInt(0)));
+                        }), inputMapping, outputMapping, n.path("x").asInt(0), n.path("y").asInt(0)));
             }
 
             var edgeSpecs = new java.util.ArrayList<com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec>();
             for (var m : edges) {
+                var condition = m.has("condition") && !m.get("condition").isNull() ? m.get("condition").asText() : null;
                 edgeSpecs.add(new com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec(m.path("from").asText(),
-                        m.path("to").asText()));
+                        m.path("to").asText(), condition));
             }
 
             return new WorkflowGraph(nodeSpecs, edgeSpecs);
@@ -179,6 +215,7 @@ public class WorkflowInstanceAssembler {
                                 v.get("status").asText()),
                         OBJECT_MAPPER.convertValue(v.get("output"), Map.class),
                         v.has("error") && !v.get("error").isNull() ? v.get("error").asText() : null,
+                        v.has("attempts") && !v.get("attempts").isNull() ? v.get("attempts").asInt() : 0,
                         parseDateTime(v.get("startedAt")), parseDateTime(v.get("finishedAt")));
                 map.put(entry.getKey(), exec);
             });
@@ -208,6 +245,79 @@ public class WorkflowInstanceAssembler {
             field.set(target, value);
         } catch (Exception e) {
             throw new RuntimeException("设置字段失败: " + fieldName, e);
+        }
+    }
+
+    private static Map<String, Object> parseMapJson(String json) {
+        if (json == null || json.isBlank()) {
+            return new LinkedHashMap<>();
+        }
+        try {
+            return OBJECT_MAPPER.readValue(json, new TypeReference<Map<String, Object>>() {
+            });
+        } catch (Exception e) {
+            return new LinkedHashMap<>();
+        }
+    }
+
+    private static java.util.List<WorkflowEvent> parseEventsJson(String json) {
+        if (json == null || json.isBlank()) {
+            return new java.util.ArrayList<>();
+        }
+        try {
+            var array = OBJECT_MAPPER.readTree(json);
+            var list = new java.util.ArrayList<WorkflowEvent>();
+            for (var node : array) {
+                var type = com.drizzlepal.domains.workflow.domain.model.enums.WorkflowEventType
+                        .valueOf(node.path("type").asText());
+                String nodeKey = node.has("nodeKey") && !node.get("nodeKey").isNull()
+                        ? node.get("nodeKey").asText()
+                        : null;
+                String operatorId = node.has("operatorId") && !node.get("operatorId").isNull()
+                        ? node.get("operatorId").asText()
+                        : null;
+                LocalDateTime occurredAt = parseDateTime(node.get("occurredAt"));
+                Map<String, Object> data = node.has("data") && !node.get("data").isNull()
+                        ? OBJECT_MAPPER.convertValue(node.get("data"), new TypeReference<Map<String, Object>>() {
+                        })
+                        : Map.of();
+                list.add(new WorkflowEvent(type, nodeKey, operatorId, occurredAt, data));
+            }
+            return list;
+        } catch (Exception e) {
+            return new java.util.ArrayList<>();
+        }
+    }
+
+    private static String toJsonMap(Map<String, Object> map) {
+        if (map == null || map.isEmpty()) {
+            return "{}";
+        }
+        try {
+            return OBJECT_MAPPER.writeValueAsString(map);
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    private static String toJsonEvents(java.util.List<WorkflowEvent> events) {
+        if (events == null || events.isEmpty()) {
+            return "[]";
+        }
+        try {
+            var list = new java.util.ArrayList<Map<String, Object>>();
+            for (WorkflowEvent event : events) {
+                var item = new LinkedHashMap<String, Object>();
+                item.put("type", event.getType().name());
+                item.put("nodeKey", event.getNodeKey());
+                item.put("operatorId", event.getOperatorId());
+                item.put("occurredAt", event.getOccurredAt() == null ? null : event.getOccurredAt().toString());
+                item.put("data", event.getData());
+                list.add(item);
+            }
+            return OBJECT_MAPPER.writeValueAsString(list);
+        } catch (Exception e) {
+            return "[]";
         }
     }
 }

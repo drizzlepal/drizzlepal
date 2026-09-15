@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.workflow.api.service;
 
+import java.util.Map;
+
 import com.drizzlepal.domains.common.api.service.ApiService;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
@@ -26,6 +28,6 @@ public interface WorkflowApiService extends ApiService {
 
     WorkflowDefinitionResult disableWorkflowDefinition(String id, String operatorId);
 
-    String runWorkflowDefinition(String id, String operatorId);
+    String runWorkflowDefinition(String id, String operatorId, Map<String, Object> input);
 
 }

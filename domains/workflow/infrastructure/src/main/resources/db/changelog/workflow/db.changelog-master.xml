@@ -36,4 +36,6 @@
 
     <include file="0002-workflow-instance.xml" relativeToChangelogFile="true"/>
 
+    <include file="0003-workflow-instance-context.xml" relativeToChangelogFile="true"/>
+
 </databaseChangeLog>

@@ -54,13 +54,15 @@ public class WorkflowInstanceRepositoryImpl
         }
         doObj.setUpdatedAt(now);
         doObj.setUpdatedBy(currentUserId());
+        int nextVersion = instance.getVersion() + 1;
+        doObj.setVersion(nextVersion);
         int updated = mapper.update(doObj,
                 new LambdaUpdateWrapper<WorkflowInstanceDO>().eq(WorkflowInstanceDO::getId, instance.getId())
                         .eq(WorkflowInstanceDO::getVersion, instance.getVersion()));
         if (updated == 0) {
             throw new RepositoryException("实例已被修改，请刷新后重试: " + instance.getId());
         }
-        instance.setVersion(instance.getVersion() + 1);
+        instance.setVersion(nextVersion);
         return instance;
     }
 

@@ -24,6 +24,9 @@ public class WorkflowInstanceDO extends BaseAuditDO {
     private LocalDateTime startedAt;
     private LocalDateTime finishedAt;
     private Integer version;
+    private String inputJson;
+    private String variablesJson;
+    private String eventsJson;
 
     // Getters & Setters
     public String getWorkflowDefinitionId() {
@@ -112,5 +115,29 @@ public class WorkflowInstanceDO extends BaseAuditDO {
 
     public void setVersion(Integer version) {
         this.version = version;
+    }
+
+    public String getInputJson() {
+        return inputJson;
+    }
+
+    public void setInputJson(String inputJson) {
+        this.inputJson = inputJson;
+    }
+
+    public String getVariablesJson() {
+        return variablesJson;
+    }
+
+    public void setVariablesJson(String variablesJson) {
+        this.variablesJson = variablesJson;
+    }
+
+    public String getEventsJson() {
+        return eventsJson;
+    }
+
+    public void setEventsJson(String eventsJson) {
+        this.eventsJson = eventsJson;
     }
 }

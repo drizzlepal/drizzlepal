@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.workflow.infrastructure.api;
 
+import java.util.Map;
+
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
@@ -70,9 +72,10 @@ public class WorkflowApiServiceImpl extends AbstractApiService implements Workfl
     }
 
     @Override
-    public String runWorkflowDefinition(String id, String operatorId) {
+    public String runWorkflowDefinition(String id, String operatorId, Map<String, Object> input) {
         return workflowExecutionService
-                .run(new RunWorkflowDefinitionCommand(id, WorkflowTriggerSource.MANUAL, operatorId)).getInstanceId();
+                .run(new RunWorkflowDefinitionCommand(id, WorkflowTriggerSource.MANUAL, operatorId, input))
+                .getInstanceId();
     }
 
 }
