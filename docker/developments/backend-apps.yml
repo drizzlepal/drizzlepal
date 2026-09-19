@@ -18,7 +18,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
-    restart: unless-stopped
+    restart: no
 
   auth:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/auth:${BACKEND_IMAGE_TAG:-latest}
@@ -27,7 +27,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
-    restart: unless-stopped
+    restart: no
 
   tag:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/tag:${BACKEND_IMAGE_TAG:-latest}
@@ -36,7 +36,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
-    restart: unless-stopped
+    restart: no
 
   schedule:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/schedule:${BACKEND_IMAGE_TAG:-latest}
@@ -45,7 +45,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
-    restart: unless-stopped
+    restart: no
 
   content:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/content:${BACKEND_IMAGE_TAG:-latest}
@@ -54,7 +54,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
-    restart: unless-stopped
+    restart: no
 
   workflow:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/workflow:${BACKEND_IMAGE_TAG:-latest}
@@ -63,4 +63,4 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
-    restart: unless-stopped
+    restart: no
