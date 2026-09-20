@@ -6,6 +6,8 @@ import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowNodeExecution;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
+import com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec;
+import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
 import com.drizzlepal.domains.workflow.infrastructure.persistence.dataobject.WorkflowInstanceDO;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -18,7 +20,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 工作流实例组装器（DO <-> 领域模型转换）。
+ * 工作流实例组装器（DO <-> 领域模型转换）。 新模型：无 LOOP 容器节点，环通过边的 loopControl 表达。
  */
 public class WorkflowInstanceAssembler {
 
@@ -88,40 +90,66 @@ public class WorkflowInstanceAssembler {
     }
 
     /**
-     * 序列化图为 JSON
+     * 序列化图为 JSON（新模型：边包含 loopControl）
      */
     public static String toJson(WorkflowGraph graph) {
         if (graph == null) {
             return "{}";
         }
         try {
-            var nodesJson = graph.getNodes().stream().map(n -> {
-                var nodeMap = new LinkedHashMap<String, Object>();
-                nodeMap.put("key", n.getKey());
-                nodeMap.put("name", n.getName());
-                nodeMap.put("type", n.getType().name());
-                nodeMap.put("config", n.getConfig());
-                if (!n.getInputMapping().isEmpty()) {
-                    nodeMap.put("inputMapping", n.getInputMapping());
-                }
-                if (!n.getOutputMapping().isEmpty()) {
-                    nodeMap.put("outputMapping", n.getOutputMapping());
-                }
-                nodeMap.put("x", n.getX());
-                nodeMap.put("y", n.getY());
-                return nodeMap;
-            }).collect(Collectors.toList());
-            var edgesJson = graph.getEdges().stream().map(e -> {
-                var edge = new LinkedHashMap<String, Object>();
-                edge.put("from", e.getFrom());
-                edge.put("to", e.getTo());
-                edge.put("condition", e.getCondition());
-                return edge;
-            }).collect(Collectors.toList());
-            return OBJECT_MAPPER.writeValueAsString(Map.of("nodes", nodesJson, "edges", edgesJson));
+            return OBJECT_MAPPER.writeValueAsString(toGraphMap(graph));
         } catch (Exception e) {
             throw new RuntimeException("图序列化失败", e);
         }
+    }
+
+    /**
+     * 构建图 JSON 结构。
+     */
+    private static Map<String, Object> toGraphMap(WorkflowGraph graph) {
+        var nodesJson = graph.getNodes().stream().map(n -> {
+            var nodeMap = new LinkedHashMap<String, Object>();
+            nodeMap.put("key", n.getKey());
+            nodeMap.put("name", n.getName());
+            nodeMap.put("type", n.getType().name());
+            nodeMap.put("config", n.getConfig());
+            if (!n.getInputMapping().isEmpty()) {
+                nodeMap.put("inputMapping", n.getInputMapping());
+            }
+            if (!n.getOutputMapping().isEmpty()) {
+                nodeMap.put("outputMapping", n.getOutputMapping());
+            }
+            nodeMap.put("x", n.getX());
+            nodeMap.put("y", n.getY());
+            return nodeMap;
+        }).collect(Collectors.toList());
+        var edgesJson = graph.getEdges().stream().map(e -> {
+            var edge = new LinkedHashMap<String, Object>();
+            edge.put("from", e.getFrom());
+            edge.put("to", e.getTo());
+            edge.put("condition", e.getCondition());
+            if (e.getLoopControl() != null) {
+                var lc = new LinkedHashMap<String, Object>();
+                if (e.getLoopControl().maxIterations() != null) {
+                    lc.put("maxIterations", e.getLoopControl().maxIterations());
+                }
+                if (e.getLoopControl().maxWallClockSeconds() != null) {
+                    lc.put("maxWallClockSeconds", e.getLoopControl().maxWallClockSeconds());
+                }
+                if (e.getLoopControl().pollIntervalSeconds() != null) {
+                    lc.put("pollIntervalSeconds", e.getLoopControl().pollIntervalSeconds());
+                }
+                if (e.getLoopControl().onExhausted() != null) {
+                    lc.put("onExhausted", e.getLoopControl().onExhausted());
+                }
+                edge.put("loopControl", lc);
+            }
+            return edge;
+        }).collect(Collectors.toList());
+        var result = new LinkedHashMap<String, Object>();
+        result.put("nodes", nodesJson);
+        result.put("edges", edgesJson);
+        return result;
     }
 
     /**
@@ -155,46 +183,73 @@ public class WorkflowInstanceAssembler {
     }
 
     /**
-     * 反序列化图
+     * 反序列化图（新模型）
      */
     private static WorkflowGraph parseGraph(String json) {
         if (json == null || json.isBlank()) {
             throw new RuntimeException("实例图数据缺失: graphJson 为空");
         }
         try {
-            var node = OBJECT_MAPPER.readTree(json);
-            var nodes = node.get("nodes");
-            var edges = node.get("edges");
-
-            var nodeSpecs = new java.util.ArrayList<com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec>();
-            for (var n : nodes) {
-                var type = com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType
-                        .valueOf(n.path("type").asText());
-                var inputMapping = n.has("inputMapping") && !n.get("inputMapping").isNull()
-                        ? OBJECT_MAPPER.convertValue(n.get("inputMapping"), new TypeReference<Map<String, Object>>() {
-                        })
-                        : null;
-                var outputMapping = n.has("outputMapping") && !n.get("outputMapping").isNull()
-                        ? OBJECT_MAPPER.convertValue(n.get("outputMapping"), new TypeReference<Map<String, Object>>() {
-                        })
-                        : null;
-                nodeSpecs.add(new com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec(n.path("key").asText(),
-                        n.path("name").asText(), type,
-                        OBJECT_MAPPER.convertValue(n.get("config"), new TypeReference<Map<String, Object>>() {
-                        }), inputMapping, outputMapping, n.path("x").asInt(0), n.path("y").asInt(0)));
-            }
-
-            var edgeSpecs = new java.util.ArrayList<com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec>();
-            for (var m : edges) {
-                var condition = m.has("condition") && !m.get("condition").isNull() ? m.get("condition").asText() : null;
-                edgeSpecs.add(new com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec(m.path("from").asText(),
-                        m.path("to").asText(), condition));
-            }
-
-            return new WorkflowGraph(nodeSpecs, edgeSpecs);
+            return parseGraphNode(OBJECT_MAPPER.readTree(json));
         } catch (Exception e) {
             throw new RuntimeException("图反序列化失败", e);
         }
+    }
+
+    /**
+     * 解析图 JSON 节点。
+     */
+    private static WorkflowGraph parseGraphNode(com.fasterxml.jackson.databind.JsonNode root) {
+        var nodes = root.get("nodes");
+        var edges = root.get("edges");
+
+        var nodeSpecs = new java.util.ArrayList<WorkflowNodeSpec>();
+        for (var n : nodes) {
+            nodeSpecs.add(parseNodeSpec(n));
+        }
+
+        var edgeSpecs = new java.util.ArrayList<WorkflowEdgeSpec>();
+        for (var m : edges) {
+            var condition = m.has("condition") && !m.get("condition").isNull() ? m.get("condition").asText() : null;
+            WorkflowEdgeSpec.LoopControl loopControl = null;
+            if (m.has("loopControl") && !m.get("loopControl").isNull()) {
+                var lcNode = m.get("loopControl");
+                Integer maxIter = lcNode.has("maxIterations") && !lcNode.get("maxIterations").isNull()
+                        ? lcNode.get("maxIterations").asInt()
+                        : null;
+                Integer maxWall = lcNode.has("maxWallClockSeconds") && !lcNode.get("maxWallClockSeconds").isNull()
+                        ? lcNode.get("maxWallClockSeconds").asInt()
+                        : null;
+                Integer pollInt = lcNode.has("pollIntervalSeconds") && !lcNode.get("pollIntervalSeconds").isNull()
+                        ? lcNode.get("pollIntervalSeconds").asInt()
+                        : null;
+                String onExh = lcNode.has("onExhausted") && !lcNode.get("onExhausted").isNull()
+                        ? lcNode.get("onExhausted").asText()
+                        : null;
+                loopControl = new WorkflowEdgeSpec.LoopControl(maxIter, maxWall, pollInt, onExh);
+            }
+            edgeSpecs.add(new WorkflowEdgeSpec(m.path("from").asText(), m.path("to").asText(), condition, loopControl));
+        }
+
+        return new WorkflowGraph(nodeSpecs, edgeSpecs);
+    }
+
+    /**
+     * 解析单个节点编排信息（无 body 字段）。
+     */
+    private static WorkflowNodeSpec parseNodeSpec(com.fasterxml.jackson.databind.JsonNode n) {
+        var type = com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType.valueOf(n.path("type").asText());
+        var inputMapping = n.has("inputMapping") && !n.get("inputMapping").isNull()
+                ? OBJECT_MAPPER.convertValue(n.get("inputMapping"), new TypeReference<Map<String, Object>>() {
+                })
+                : null;
+        var outputMapping = n.has("outputMapping") && !n.get("outputMapping").isNull()
+                ? OBJECT_MAPPER.convertValue(n.get("outputMapping"), new TypeReference<Map<String, Object>>() {
+                })
+                : null;
+        return new WorkflowNodeSpec(n.path("key").asText(), n.path("name").asText(), type,
+                OBJECT_MAPPER.convertValue(n.get("config"), new TypeReference<Map<String, Object>>() {
+                }), inputMapping, outputMapping, n.path("x").asInt(0), n.path("y").asInt(0));
     }
 
     /**

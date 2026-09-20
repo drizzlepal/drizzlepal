@@ -75,8 +75,31 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_PARAMETER", message);
     }
 
+    /**
+     * 处理请求体解析失败。
+     *
+     * <p>
+     * 反序列化过程中若 {@code @JsonCreator} 抛出领域异常（如图结构校验失败），Jackson 会将其包装为解析失败，
+     * 这里向下解包并把真实错误信息回传。
+     * </p>
+     *
+     * @param ex
+     *        解析异常
+     * @return 统一错误响应
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        // Jackson 会把 @JsonCreator 内抛出的业务异常包成「解析失败」，
+        // 向下解包，把真实的图校验错误（如「图存在环」）回传给调用方。
+        Throwable root = ex;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        if (root instanceof DomainException domainException) {
+            LogUtils.warn("请求体业务校验失败 code={} message={}", domainException.getErrorCode(), domainException.getMessage());
+            return build(HttpStatus.BAD_REQUEST, "DOMAIN", domainException.getErrorCode(),
+                    domainException.getMessage());
+        }
         LogUtils.warn("请求体解析失败 message={}", ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_REQUEST_BODY", "请求体解析失败");
     }

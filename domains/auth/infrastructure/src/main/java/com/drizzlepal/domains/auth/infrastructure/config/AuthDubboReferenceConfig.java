@@ -14,7 +14,7 @@ import com.drizzlepal.domains.tag.api.service.TagApiService;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.auth")
-public class DubboReferenceConfig extends AbstractInfrastructureConfig {
+public class AuthDubboReferenceConfig extends AbstractInfrastructureConfig {
 
     @Bean("tagApiService")
     public ReferenceBean<TagApiService> tagApiService() {

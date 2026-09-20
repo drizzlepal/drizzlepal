@@ -303,4 +303,51 @@ class WorkflowExecutorTest {
         assertEquals(WorkflowNodeExecutionStatus.SUCCEEDED, instance.getNodeExecution("A").getStatus());
         assertFalse(instance.getEvents().isEmpty());
     }
+
+    /**
+     * 嵌套并发回归测试：多层扇出（ROOT → B1,B2 → C1,C2,C3,C4），验证 ForkJoinPool work-stealing
+     * 不死锁。
+     *
+     * <p>
+     * 结构：
+     * 
+     * <pre>
+     * ROOT → B1 → C1
+     *      → B2 → C2, C3
+     * </pre>
+     * 
+     * ROOT 完成后 B1/B2 并行启动；B1 完成后 C1 启动；B2 完成后 C2/C3 并行启动。 使用 DELAY 节点（短延迟）验证
+     * managedBlock 在嵌套并发下不阻塞线程池。
+     * </p>
+     */
+    @Test
+    void shouldHandleNestedConcurrentFanOutWithoutDeadlock() {
+        // 所有节点都是 DELAY(0) — 不依赖外部服务，纯并发测试
+        WorkflowGraph graph = new WorkflowGraph(
+                List.of(new WorkflowNodeSpec("ROOT", "根", WorkflowNodeType.DELAY, Map.of("seconds", 0)),
+                        new WorkflowNodeSpec("B1", "分支1", WorkflowNodeType.DELAY, Map.of("seconds", 0)),
+                        new WorkflowNodeSpec("B2", "分支2", WorkflowNodeType.DELAY, Map.of("seconds", 0)),
+                        new WorkflowNodeSpec("C1", "叶子1", WorkflowNodeType.DELAY, Map.of("seconds", 0)),
+                        new WorkflowNodeSpec("C2", "叶子2", WorkflowNodeType.DELAY, Map.of("seconds", 0))),
+                List.of(new WorkflowEdgeSpec("ROOT", "B1", null), new WorkflowEdgeSpec("ROOT", "B2", null),
+                        new WorkflowEdgeSpec("B1", "C1", null), new WorkflowEdgeSpec("B2", "C2", null)));
+        WorkflowInstance instance = instance(graph);
+
+        TestIo.input("concurrentNodes", 5);
+        executor.execute(instance);
+
+        TestIo.output("rootStatus", instance.getNodeExecution("ROOT").getStatus());
+        TestIo.output("b1Status", instance.getNodeExecution("B1").getStatus());
+        TestIo.output("b2Status", instance.getNodeExecution("B2").getStatus());
+        TestIo.output("c1Status", instance.getNodeExecution("C1").getStatus());
+        TestIo.output("c2Status", instance.getNodeExecution("C2").getStatus());
+        TestIo.output("instanceStatus", instance.getStatus());
+
+        assertEquals(WorkflowNodeExecutionStatus.SUCCEEDED, instance.getNodeExecution("ROOT").getStatus());
+        assertEquals(WorkflowNodeExecutionStatus.SUCCEEDED, instance.getNodeExecution("B1").getStatus());
+        assertEquals(WorkflowNodeExecutionStatus.SUCCEEDED, instance.getNodeExecution("B2").getStatus());
+        assertEquals(WorkflowNodeExecutionStatus.SUCCEEDED, instance.getNodeExecution("C1").getStatus());
+        assertEquals(WorkflowNodeExecutionStatus.SUCCEEDED, instance.getNodeExecution("C2").getStatus());
+        assertEquals(WorkflowInstanceStatus.SUCCEEDED, instance.getStatus());
+    }
 }

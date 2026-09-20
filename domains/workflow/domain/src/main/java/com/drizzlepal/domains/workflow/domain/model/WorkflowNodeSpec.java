@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType;
 import com.drizzlepal.domains.workflow.domain.exception.WorkflowGraphException;
@@ -13,8 +14,9 @@ import com.drizzlepal.domains.workflow.domain.exception.WorkflowGraphException;
  * 流程节点编排信息。
  *
  * <p>
- * {@code key} 为图内唯一标识，{@code config} 按节点类型承载各自的编排参数（如 AGENT 的 prompt、DELAY 的
- * seconds、HTTP 的 url/method）。该对象仅描述节点元数据与实际编排信息， 真正的图执行由 Python 工作流引擎完成。
+ * {@code key} 为图内唯一标识，{@code config} 按节点类型承载各自的编排参数。
+ * 环不再由节点类型承载，而是由图结构（SCC）自然产生、静态分析识别。 有界结构类型（BOUNDED_FOREACH,
+ * BOUNDED_RETRY_LOOP）在规划期展开为静态子图，不在图上留环。
  * </p>
  */
 public class WorkflowNodeSpec implements Serializable {
@@ -67,7 +69,7 @@ public class WorkflowNodeSpec implements Serializable {
             @JsonProperty("y") int y) {
         this.key = require(key, "节点标识不能为空");
         this.name = require(name, "节点名称不能为空");
-        this.type = type == null ? WorkflowNodeType.AGENT : type;
+        this.type = type == null ? WorkflowNodeType.STATIC_TASK : type;
         this.config = config == null ? Map.of() : Map.copyOf(config);
         this.inputMapping = inputMapping == null ? Map.of() : Map.copyOf(inputMapping);
         this.outputMapping = outputMapping == null ? Map.of() : Map.copyOf(outputMapping);
@@ -118,6 +120,30 @@ public class WorkflowNodeSpec implements Serializable {
 
     public int getY() {
         return y;
+    }
+
+    /**
+     * 是否为有界结构类型（规划期可展开，不在图上留环）。
+     */
+    @JsonIgnore
+    public boolean isBoundedStructure() {
+        return type == WorkflowNodeType.BOUNDED_FOREACH || type == WorkflowNodeType.BOUNDED_RETRY_LOOP;
+    }
+
+    /**
+     * 是否为非确定性孤岛节点。
+     */
+    @JsonIgnore
+    public boolean isAgentIsland() {
+        return type == WorkflowNodeType.AGENT_ISLAND;
+    }
+
+    /**
+     * 是否为条件分支节点。
+     */
+    @JsonIgnore
+    public boolean isConditionalBranch() {
+        return type == WorkflowNodeType.CONDITIONAL_BRANCH;
     }
 
     private String require(String value, String message) {

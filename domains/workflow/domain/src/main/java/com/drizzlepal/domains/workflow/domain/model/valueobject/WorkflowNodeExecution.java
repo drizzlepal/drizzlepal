@@ -23,6 +23,8 @@ public class WorkflowNodeExecution implements Serializable {
     private final Map<String, Object> output;
     private final String error;
     private final int attempts;
+    private final int iteration;
+    private final String scopePath;
     private final LocalDateTime startedAt;
     private final LocalDateTime finishedAt;
 
@@ -57,6 +59,16 @@ public class WorkflowNodeExecution implements Serializable {
             @JsonProperty("output") Map<String, Object> output, @JsonProperty("error") String error,
             @JsonProperty("attempts") Integer attempts, @JsonProperty("startedAt") LocalDateTime startedAt,
             @JsonProperty("finishedAt") LocalDateTime finishedAt) {
+        this(nodeKey, nodeName, nodeType, nodeConfig, status, output, error, attempts == null ? 0 : attempts, 0, null,
+                startedAt, finishedAt);
+    }
+
+    /**
+     * 完整构造函数（含 iteration 与 scopePath）。
+     */
+    public WorkflowNodeExecution(String nodeKey, String nodeName, String nodeType, Map<String, Object> nodeConfig,
+            WorkflowNodeExecutionStatus status, Map<String, Object> output, String error, int attempts, int iteration,
+            String scopePath, LocalDateTime startedAt, LocalDateTime finishedAt) {
         this.nodeKey = nodeKey;
         this.nodeName = nodeName;
         this.nodeType = nodeType;
@@ -64,7 +76,9 @@ public class WorkflowNodeExecution implements Serializable {
         this.status = status;
         this.output = output == null ? Map.of() : Map.copyOf(output);
         this.error = error;
-        this.attempts = attempts == null ? 0 : attempts;
+        this.attempts = attempts;
+        this.iteration = iteration;
+        this.scopePath = scopePath;
         this.startedAt = startedAt;
         this.finishedAt = finishedAt;
     }
@@ -72,28 +86,36 @@ public class WorkflowNodeExecution implements Serializable {
     // 静态工厂方法
     public static WorkflowNodeExecution createPending(String nodeKey, String nodeName, String nodeType,
             Map<String, Object> nodeConfig) {
+        return createPending(nodeKey, nodeName, nodeType, nodeConfig, 0, null);
+    }
+
+    /**
+     * 创建待执行节点（用于循环体中的作用域节点）。
+     */
+    public static WorkflowNodeExecution createPending(String nodeKey, String nodeName, String nodeType,
+            Map<String, Object> nodeConfig, int iteration, String scopePath) {
         return new WorkflowNodeExecution(nodeKey, nodeName, nodeType, nodeConfig, WorkflowNodeExecutionStatus.PENDING,
-                Map.of(), null, 0, null, null);
+                Map.of(), null, 0, iteration, scopePath, null, null);
     }
 
     public WorkflowNodeExecution markRunning() {
         return new WorkflowNodeExecution(nodeKey, nodeName, nodeType, nodeConfig, WorkflowNodeExecutionStatus.RUNNING,
-                output, error, attempts + 1, LocalDateTime.now(), finishedAt);
+                output, error, attempts + 1, iteration, scopePath, LocalDateTime.now(), finishedAt);
     }
 
     public WorkflowNodeExecution markSucceeded(Map<String, Object> output) {
         return new WorkflowNodeExecution(nodeKey, nodeName, nodeType, nodeConfig, WorkflowNodeExecutionStatus.SUCCEEDED,
-                output, error, attempts, startedAt, LocalDateTime.now());
+                output, error, attempts, iteration, scopePath, startedAt, LocalDateTime.now());
     }
 
     public WorkflowNodeExecution markFailed(String error) {
         return new WorkflowNodeExecution(nodeKey, nodeName, nodeType, nodeConfig, WorkflowNodeExecutionStatus.FAILED,
-                output, error, attempts, startedAt, LocalDateTime.now());
+                output, error, attempts, iteration, scopePath, startedAt, LocalDateTime.now());
     }
 
     public WorkflowNodeExecution markBlocked() {
         return new WorkflowNodeExecution(nodeKey, nodeName, nodeType, nodeConfig, WorkflowNodeExecutionStatus.BLOCKED,
-                output, error, attempts, startedAt, finishedAt);
+                output, error, attempts, iteration, scopePath, startedAt, finishedAt);
     }
 
     /**
@@ -101,12 +123,12 @@ public class WorkflowNodeExecution implements Serializable {
      */
     public WorkflowNodeExecution markPending() {
         return new WorkflowNodeExecution(nodeKey, nodeName, nodeType, nodeConfig, WorkflowNodeExecutionStatus.PENDING,
-                Map.of(), null, attempts, null, null);
+                Map.of(), null, attempts, iteration, scopePath, null, null);
     }
 
     public WorkflowNodeExecution markCancelled() {
         return new WorkflowNodeExecution(nodeKey, nodeName, nodeType, nodeConfig, WorkflowNodeExecutionStatus.CANCELLED,
-                output, error, attempts, startedAt, LocalDateTime.now());
+                output, error, attempts, iteration, scopePath, startedAt, LocalDateTime.now());
     }
 
     // Getters
@@ -140,6 +162,14 @@ public class WorkflowNodeExecution implements Serializable {
 
     public int getAttempts() {
         return attempts;
+    }
+
+    public int getIteration() {
+        return iteration;
+    }
+
+    public String getScopePath() {
+        return scopePath;
     }
 
     public LocalDateTime getStartedAt() {

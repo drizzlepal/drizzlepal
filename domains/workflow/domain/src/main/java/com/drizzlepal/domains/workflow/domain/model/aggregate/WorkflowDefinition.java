@@ -93,7 +93,7 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
     }
 
     /**
-     * 发布：图必须可用（非空且通过 DAG 校验），状态置为已发布。 仅 DRAFT/DISABLED 可迁移到 ENABLED；已发布视为幂等。
+     * 发布：图必须可用（非空且通过静态分析校验），状态置为已发布。 仅 DRAFT/DISABLED 可迁移到 ENABLED；已发布视为幂等。
      */
     public void publish() {
         if (status == WorkflowDefinitionStatus.ENABLED) {
@@ -102,6 +102,13 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
         requireTransitionTo(WorkflowDefinitionStatus.ENABLED);
         if (graph == null) {
             throw new WorkflowGraphException("图不能为空");
+        }
+        // 发布前静态分析：SCC 检测、环合法性、展开量估算
+        com.drizzlepal.domains.workflow.domain.validator.WorkflowGraphValidator.validateOrThrow(graph);
+        long expanded = graph.estimateExpandedNodeCount();
+        if (expanded > WorkflowGraph.MAX_EXPANDED_NODE_COUNT) {
+            throw new WorkflowGraphException(
+                    "流程展开量过大（估算 " + expanded + " 次节点执行，上限 " + WorkflowGraph.MAX_EXPANDED_NODE_COUNT + "），请降低循环次数或嵌套层级");
         }
         this.status = WorkflowDefinitionStatus.ENABLED;
     }

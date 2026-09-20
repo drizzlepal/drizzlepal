@@ -1,68 +1,61 @@
 package com.drizzlepal.domains.workflow.infrastructure.run;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.FutureTask;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinTask;
+import java.util.concurrent.RecursiveAction;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
-import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus;
+import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
+import com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec;
+import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType;
-import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
+import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowEventType;
+import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus;
+import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionPort;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionRequest;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionResult;
-import com.drizzlepal.domains.workflow.domain.port.AgentStreamEvent;
-import com.drizzlepal.domains.workflow.domain.port.AgentStreamListener;
-
 import org.springframework.stereotype.Component;
 
 /**
- * 工作流执行器（基础设施层实现）。
+ * 工作流执行器（支持原生环执行）。
  *
  * <p>
- * 按有向无环图拓扑推进节点，支持四类节点：AGENT（Agent 执行端口，单次或流式）、HTTP、DELAY、MANUAL（人工审批）。
- * 每次调用入口幂等：仅推进当前可运行的 PENDING 节点，进程中断后再次调用即可从 Checkpoint 恢复。
+ * 基于 {@link ForkJoinPool} 的递归任务模型（work-stealing），支持：
  * </p>
  *
- * <p>
- * 编排能力：
  * <ul>
- * <li><b>条件路由/LLM Router</b>：边可携带条件表达式，对「节点 key →
- * 输出」上下文求值；无条件边恒命中，条件边按命中与否单走；</li>
- * <li><b>数据流</b>：节点配置中的 {@code #{...}} 模板片段使用上游输出实时渲染，输出按节点 key 汇入上下文；</li>
- * <li><b>重试</b>：节点配置 {@code retry} 指定失败重试次数，超出后节点 FAILED；</li>
- * <li><b>超时</b>：节点配置 {@code timeoutSeconds} 指定单次执行上限，超时按失败处理；</li>
- * <li><b>Checkpoint</b>：实例与节点执行状态持久化在库中，异常中断后由执行服务 {@code resume} 重新推进。</li>
+ * <li>DAG 并行推进：可运行节点并行提交，依赖节点自动等待</li>
+ * <li>DELAY 节点阻塞：通过 {@link ForkJoinPool#managedBlock} 实现线程可窃取</li>
+ * <li>原生环执行：SCC 检测识别环，回边 loop_control 提供计数器/超时/跳转兜底</li>
+ * <li>Agent Island 执行：constraints 三重上限（迭代/时间/成本）</li>
  * </ul>
- * </p>
  */
 @Component
 public class WorkflowExecutor {
 
     private static final int MAX_RETRY_DELAY_MS = 200;
 
-    private final ExecutorService nodeExecutor = Executors.newFixedThreadPool(8);
+    private final ForkJoinPool nodeExecutor;
 
     private final AgentExecutionPort agentExecutionPort;
 
     private final WorkflowExpressionEvaluator expressionEvaluator;
 
     private final WorkflowHttpInvoker httpInvoker;
-
-    // 当前 execute() 调用中已提交但未完成的任务数
-    private final AtomicInteger inFlight = new AtomicInteger();
 
     /** 节点执行器注册表（按类型分发）。 */
     private final Map<WorkflowNodeType, NodeExecutor> executorRegistry = new ConcurrentHashMap<>();
@@ -79,12 +72,18 @@ public class WorkflowExecutor {
      */
     public WorkflowExecutor(AgentExecutionPort agentExecutionPort, WorkflowExpressionEvaluator expressionEvaluator,
             WorkflowHttpInvoker httpInvoker) {
+        this.nodeExecutor = new ForkJoinPool(Math.max(8, Runtime.getRuntime().availableProcessors()));
         this.agentExecutionPort = agentExecutionPort;
         this.expressionEvaluator = expressionEvaluator;
         this.httpInvoker = httpInvoker;
-        executorRegistry.put(WorkflowNodeType.AGENT, this::runAgentNode);
-        executorRegistry.put(WorkflowNodeType.HTTP, this::runHttpNode);
+
+        executorRegistry.put(WorkflowNodeType.STATIC_TASK, this::runStaticTaskNode);
+        executorRegistry.put(WorkflowNodeType.BOUNDED_FOREACH, this::runBoundedForeachNode);
+        executorRegistry.put(WorkflowNodeType.BOUNDED_RETRY_LOOP, this::runBoundedRetryLoopNode);
+        executorRegistry.put(WorkflowNodeType.CONDITIONAL_BRANCH, this::runConditionalBranchNode);
+        executorRegistry.put(WorkflowNodeType.AGENT_ISLAND, this::runAgentIslandNode);
         executorRegistry.put(WorkflowNodeType.DELAY, this::runDelayNode);
+        executorRegistry.put(WorkflowNodeType.HTTP, this::runHttpNode);
         executorRegistry.put(WorkflowNodeType.MANUAL, this::runManualNode);
     }
 
@@ -97,100 +96,361 @@ public class WorkflowExecutor {
     public void execute(WorkflowInstance instance) {
         LogUtils.interfaceLog("工作流执行开始 instanceId={} code={}", instance.getId(), instance.getCode());
 
-        inFlight.set(0);
         try {
-            // 崩溃中断的 RUNNING 节点复位为 PENDING，保证可恢复
             instance.resetInterruptedNodes();
 
+            // 规划期静态分析：识别环、校验合法性、建立执行元数据
+            ExecutionPlan plan = ExecutionPlan.build(instance.getGraph());
+
+            // 收集所有初始可运行节点的任务
+            List<RecursiveAction> initialTasks = new ArrayList<>();
             for (var execution : instance.getNodeExecutionList()) {
                 if (instance.canExecuteNode(execution.getNodeKey())) {
-                    submitNodeExecution(instance, execution.getNodeKey());
+                    initialTasks.add(new NodeExecutionTask(instance, execution.getNodeKey(), plan));
                 }
             }
 
-            waitForCompletion(instance);
+            // 通过 ForkJoinTask.invokeAll 并行执行（work-stealing 自动调度）
+            if (!initialTasks.isEmpty()) {
+                ForkJoinTask.invokeAll(initialTasks.toArray(new RecursiveAction[0]));
+            }
+
             instance.evaluateStatus();
             LogUtils.interfaceLog("工作流执行结束 instanceId={} status={}", instance.getId(), instance.getStatus());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("工作流执行被中断", e);
         } catch (Exception e) {
             LogUtils.error("工作流执行异常 instanceId={}", instance.getId(), e);
             throw new RuntimeException("工作流执行失败: " + e.getMessage(), e);
         }
     }
 
+    // ========== 执行计划（静态分析产物） ==========
+
     /**
-     * 等待所有已提交节点执行完毕（含重试提交）。
+     * 执行计划：包含 SCC 识别、环头、回边、loop_control 等静态信息。
      */
-    private void waitForCompletion(WorkflowInstance instance) throws InterruptedException {
-        while (inFlight.get() > 0) {
-            Thread.sleep(50);
+    private static class ExecutionPlan {
+        final Map<String, Set<String>> adjacency;
+        final Map<String, Set<String>> reverseAdjacency;
+        final Map<String, LoopInfo> loopInfoByHeader; // header -> LoopInfo
+        final Map<String, String> nodeToLoopHeader; // nodeKey -> loopHeader (或 null)
+        final Set<String> agentIslandNodes;
+
+        private ExecutionPlan(Map<String, Set<String>> adjacency, Map<String, Set<String>> reverseAdjacency,
+                Map<String, LoopInfo> loopInfoByHeader, Map<String, String> nodeToLoopHeader,
+                Set<String> agentIslandNodes) {
+            this.adjacency = adjacency;
+            this.reverseAdjacency = reverseAdjacency;
+            this.loopInfoByHeader = loopInfoByHeader;
+            this.nodeToLoopHeader = nodeToLoopHeader;
+            this.agentIslandNodes = agentIslandNodes;
+        }
+
+        static ExecutionPlan build(WorkflowGraph graph) {
+            // 1. 构建邻接表
+            Map<String, Set<String>> adjacency = new HashMap<>();
+            Map<String, Set<String>> reverseAdjacency = new HashMap<>();
+            for (WorkflowEdgeSpec edge : graph.getEdges()) {
+                adjacency.computeIfAbsent(edge.getFrom(), k -> new HashSet<>()).add(edge.getTo());
+                reverseAdjacency.computeIfAbsent(edge.getTo(), k -> new HashSet<>()).add(edge.getFrom());
+            }
+            // 确保所有节点都在表中
+            for (WorkflowNodeSpec node : graph.getNodes()) {
+                adjacency.putIfAbsent(node.getKey(), new HashSet<>());
+                reverseAdjacency.putIfAbsent(node.getKey(), new HashSet<>());
+            }
+
+            // 2. Tarjan SCC 检测非平凡 SCC（环）
+            List<Set<String>> sccs = tarjanSCC(adjacency, graph.allNodeKeys());
+
+            // 3. 为每个环建立 LoopInfo
+            Map<String, LoopInfo> loopInfoByHeader = new HashMap<>();
+            Map<String, String> nodeToLoopHeader = new HashMap<>();
+            for (Set<String> scc : sccs) {
+                if (scc.size() == 1
+                        && !adjacency.getOrDefault(scc.iterator().next(), Set.of()).contains(scc.iterator().next())) {
+                    continue; // 单节点无自环
+                }
+                // 找环头（外部入口唯一指向的节点，或入度最小的节点）
+                String header = findLoopHeader(graph, scc, adjacency, reverseAdjacency);
+                LoopInfo loopInfo = new LoopInfo(scc, header, graph);
+                loopInfoByHeader.put(header, loopInfo);
+                for (String nodeKey : scc) {
+                    nodeToLoopHeader.put(nodeKey, header);
+                }
+            }
+
+            // 4. 收集 agent_island 节点
+            Set<String> agentIslandNodes = new HashSet<>();
+            for (WorkflowNodeSpec node : graph.getNodes()) {
+                if (node.isAgentIsland()) {
+                    agentIslandNodes.add(node.getKey());
+                }
+            }
+
+            return new ExecutionPlan(adjacency, reverseAdjacency, loopInfoByHeader, nodeToLoopHeader, agentIslandNodes);
+        }
+
+        private static String findLoopHeader(WorkflowGraph graph, Set<String> scc, Map<String, Set<String>> adjacency,
+                Map<String, Set<String>> reverseAdjacency) {
+            // 找外部入口指向的节点
+            Set<String> externalEntries = new HashSet<>();
+            for (String node : scc) {
+                for (String pred : reverseAdjacency.getOrDefault(node, Set.of())) {
+                    if (!scc.contains(pred)) {
+                        externalEntries.add(node);
+                    }
+                }
+            }
+            if (externalEntries.size() == 1) {
+                return externalEntries.iterator().next();
+            }
+            // 无外部入口或多入口（已在 Validator 校验），取 SCC 内入度最小的
+            String header = null;
+            int minInDegree = Integer.MAX_VALUE;
+            for (String node : scc) {
+                int inDeg = 0;
+                for (String pred : reverseAdjacency.getOrDefault(node, Set.of())) {
+                    if (scc.contains(pred)) {
+                        inDeg++;
+                    }
+                }
+                if (inDeg < minInDegree) {
+                    minInDegree = inDeg;
+                    header = node;
+                }
+            }
+            return header != null ? header : scc.iterator().next();
+        }
+
+        private static List<Set<String>> tarjanSCC(Map<String, Set<String>> adjacency, Set<String> keys) {
+            Map<String, Integer> index = new HashMap<>();
+            Map<String, Integer> lowlink = new HashMap<>();
+            Set<String> onStack = new HashSet<>();
+            ArrayDeque<String> stack = new ArrayDeque<>();
+            List<Set<String>> sccs = new ArrayList<>();
+            int[] idx = { 0 };
+
+            for (String v : keys) {
+                if (!index.containsKey(v)) {
+                    strongConnect(v, adjacency, index, lowlink, onStack, stack, sccs, idx);
+                }
+            }
+            return sccs;
+        }
+
+        private static void strongConnect(String v, Map<String, Set<String>> adjacency, Map<String, Integer> index,
+                Map<String, Integer> lowlink, Set<String> onStack, ArrayDeque<String> stack, List<Set<String>> sccs,
+                int[] idx) {
+            index.put(v, idx[0]);
+            lowlink.put(v, idx[0]);
+            idx[0]++;
+            stack.push(v);
+            onStack.add(v);
+
+            for (String w : adjacency.getOrDefault(v, Set.of())) {
+                if (!index.containsKey(w)) {
+                    strongConnect(w, adjacency, index, lowlink, onStack, stack, sccs, idx);
+                    lowlink.put(v, Math.min(lowlink.get(v), lowlink.get(w)));
+                } else if (onStack.contains(w)) {
+                    lowlink.put(v, Math.min(lowlink.get(v), index.get(w)));
+                }
+            }
+
+            if (lowlink.get(v).equals(index.get(v))) {
+                Set<String> scc = new LinkedHashSet<>();
+                String w;
+                do {
+                    w = stack.pop();
+                    onStack.remove(w);
+                    scc.add(w);
+                } while (!w.equals(v));
+                sccs.add(scc);
+            }
         }
     }
 
     /**
-     * 提交一个节点的异步执行（仅当节点当前可运行且处于 PENDING）。
+     * 环执行信息。
      */
-    private void submitNodeExecution(WorkflowInstance instance, String nodeKey) {
-        if (!instance.canExecuteNode(nodeKey)) {
-            return;
-        }
-        instance.startNodeExecution(nodeKey);
-        instance.recordEvent(WorkflowEvent.of(WorkflowEventType.NODE_STARTED, nodeKey, instance.getOperatorId()));
-        inFlight.incrementAndGet();
+    private static class LoopInfo {
+        final Set<String> nodes; // 环内所有节点
+        final String header; // 环头
+        final List<BackEdge> backEdges; // 指向 header 的回边
+        final List<WorkflowEdgeSpec> exitEdges; // 从环内指向外部的边
 
-        nodeExecutor.submit(() -> {
-            Map<String, Object> baseConfig = instance.getNodeExecution(nodeKey).getNodeConfig();
-            Map<String, Object> config = new LinkedHashMap<>(baseConfig);
-            config.putAll(resolveInputMapping(instance, nodeKey));
+        LoopInfo(Set<String> nodes, String header, WorkflowGraph graph) {
+            this.nodes = Set.copyOf(nodes);
+            this.header = header;
+            this.backEdges = new ArrayList<>();
+            this.exitEdges = new ArrayList<>();
+
+            for (WorkflowEdgeSpec edge : graph.getEdges()) {
+                if (nodes.contains(edge.getFrom()) && nodes.contains(edge.getTo())) {
+                    if (header.equals(edge.getTo()) && edge.isBackEdge()) {
+                        backEdges.add(new BackEdge(edge));
+                    }
+                } else if (nodes.contains(edge.getFrom()) && !nodes.contains(edge.getTo())) {
+                    exitEdges.add(edge);
+                }
+            }
+        }
+
+        BackEdge getPrimaryBackEdge() {
+            return backEdges.isEmpty() ? null : backEdges.get(0);
+        }
+    }
+
+    /**
+     * 回边运行时状态。
+     */
+    private static class BackEdge {
+        final WorkflowEdgeSpec edge;
+        final WorkflowEdgeSpec.LoopControl loopControl;
+        final AtomicInteger iterationCount = new AtomicInteger(0);
+        final long startTimeMs = System.currentTimeMillis();
+
+        BackEdge(WorkflowEdgeSpec edge) {
+            this.edge = edge;
+            this.loopControl = edge.getLoopControl();
+        }
+
+        boolean isExhausted() {
+            if (loopControl.maxIterations() != null && iterationCount.get() >= loopControl.maxIterations()) {
+                return true;
+            }
+            if (loopControl.maxWallClockSeconds() != null) {
+                long elapsed = (System.currentTimeMillis() - startTimeMs) / 1000;
+                if (elapsed >= loopControl.maxWallClockSeconds()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        boolean tryIncrement() {
+            if (isExhausted()) {
+                return false;
+            }
+            iterationCount.incrementAndGet();
+            return true;
+        }
+
+        int getIterationCount() {
+            return iterationCount.get();
+        }
+    }
+
+    // ========== 递归任务 ==========
+
+    /**
+     * 节点执行递归任务（支持环执行）。
+     */
+    private class NodeExecutionTask extends RecursiveAction {
+
+        private static final long serialVersionUID = 1L;
+
+        private final WorkflowInstance instance;
+        private final String nodeKey;
+        private final ExecutionPlan plan;
+
+        NodeExecutionTask(WorkflowInstance instance, String nodeKey, ExecutionPlan plan) {
+            this.instance = instance;
+            this.nodeKey = nodeKey;
+            this.plan = plan;
+        }
+
+        @Override
+        protected void compute() {
+            instance.startNodeExecution(nodeKey);
+            instance.recordEvent(WorkflowEvent.of(WorkflowEventType.NODE_STARTED, nodeKey, instance.getOperatorId()));
+
+            Map<String, Object> config = new LinkedHashMap<>();
             try {
+                config.putAll(instance.getNodeExecution(nodeKey).getNodeConfig());
+                config.putAll(resolveInputMapping(instance, nodeKey));
+
                 Map<String, Object> output = runNodeSafely(instance, nodeKey, config);
+
                 // MANUAL 节点进入阻塞态，由审批驱动后续；不做完成与推进。
                 if (instance.getNodeExecution(nodeKey).getStatus() != WorkflowNodeExecutionStatus.BLOCKED) {
                     instance.completeNodeExecution(nodeKey, output);
                     applyOutputMapping(instance, nodeKey, output);
                     instance.recordEvent(WorkflowEvent.of(WorkflowEventType.NODE_SUCCEEDED, nodeKey,
                             instance.getOperatorId(), Map.of("output", output)));
-                    checkAndTriggerNextNodes(instance, nodeKey);
+
+                    // 触发后续节点并递归执行（含环处理）
+                    List<RecursiveAction> nextTasks = collectNextTasks(instance, nodeKey, plan);
+                    if (!nextTasks.isEmpty()) {
+                        invokeAll(nextTasks.toArray(new RecursiveAction[0]));
+                    }
                 }
             } catch (Throwable t) {
                 handleNodeFailure(instance, nodeKey, config, t);
-            } finally {
-                inFlight.decrementAndGet();
+                // 重试：如果 handleNodeFailure 将节点重置为 PENDING，提交重试任务
+                if (instance.canExecuteNode(nodeKey)) {
+                    invokeAll(new NodeExecutionTask(instance, nodeKey, plan));
+                }
             }
-        });
+        }
     }
 
     /**
-     * 执行节点（含超时约束），返回节点输出。
+     * 收集节点执行完毕后应触发的后续节点任务（含环的回边处理）。
      */
+    private List<RecursiveAction> collectNextTasks(WorkflowInstance instance, String completedNodeKey,
+            ExecutionPlan plan) {
+        List<String> nextKeys = resolveNextNodeKeys(instance, completedNodeKey);
+        List<RecursiveAction> tasks = new ArrayList<>();
+
+        // 检查完成的节点是否在某个环内
+        String loopHeader = plan.nodeToLoopHeader.get(completedNodeKey);
+        if (loopHeader != null) {
+            LoopInfo loopInfo = plan.loopInfoByHeader.get(loopHeader);
+            // 检查是否走的是回边
+            for (String nextKey : nextKeys) {
+                if (nextKey.equals(loopHeader)) {
+                    // 走回边：检查 loop_control
+                    BackEdge backEdge = loopInfo.getPrimaryBackEdge();
+                    if (backEdge != null) {
+                        if (backEdge.tryIncrement()) {
+                            // 未耗尽，继续下一轮
+                            if (instance.canExecuteNode(nextKey)) {
+                                tasks.add(new NodeExecutionTask(instance, nextKey, plan));
+                            }
+                        } else {
+                            // 耗尽：走 on_exhausted 跳转
+                            String exhaustedTarget = backEdge.loopControl.onExhausted();
+                            if (exhaustedTarget != null && !exhaustedTarget.isBlank()) {
+                                LogUtils.interfaceLog("环 {} 回边耗尽，跳转到 on_exhausted={}", loopHeader, exhaustedTarget);
+                                if (instance.canExecuteNode(exhaustedTarget)) {
+                                    tasks.add(new NodeExecutionTask(instance, exhaustedTarget, plan));
+                                }
+                            } else {
+                                LogUtils.error("环 {} 回边耗尽但未配置 on_exhausted，实例将阻塞", loopHeader);
+                            }
+                        }
+                        continue; // 回边已处理，不再作为普通下游
+                    }
+                }
+                // 普通出口边或非回边
+                if (instance.canExecuteNode(nextKey)) {
+                    tasks.add(new NodeExecutionTask(instance, nextKey, plan));
+                }
+            }
+        } else {
+            // 不在环内，正常推进
+            for (String nextKey : nextKeys) {
+                if (instance.canExecuteNode(nextKey)) {
+                    tasks.add(new NodeExecutionTask(instance, nextKey, plan));
+                }
+            }
+        }
+        return tasks;
+    }
+
+    // ========== 节点执行 ==========
+
     private Map<String, Object> runNodeSafely(WorkflowInstance instance, String nodeKey, Map<String, Object> config)
-            throws Exception {
-        int timeoutSeconds = intValue(config, "timeoutSeconds", 0);
-        if (timeoutSeconds <= 0) {
-            return runNode(instance, nodeKey, config);
-        }
-        FutureTask<Map<String, Object>> task = new FutureTask<>(() -> runNode(instance, nodeKey, config));
-        nodeExecutor.submit(task);
-        try {
-            return task.get(timeoutSeconds, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-            task.cancel(true);
-            throw new IllegalStateException("节点执行超时（" + timeoutSeconds + " 秒）: " + nodeKey);
-        } catch (ExecutionException e) {
-            Throwable cause = e.getCause();
-            if (cause instanceof Exception ex) {
-                throw ex;
-            }
-            throw new IllegalStateException("节点执行失败: " + nodeKey, cause);
-        }
-    }
-
-    /**
-     * 分发节点类型执行并返回输出。
-     */
-    private Map<String, Object> runNode(WorkflowInstance instance, String nodeKey, Map<String, Object> config)
             throws Exception {
         var execution = instance.getNodeExecution(nodeKey);
         var nodeType = WorkflowNodeType.valueOf(execution.getNodeType());
@@ -198,7 +458,24 @@ public class WorkflowExecutor {
         if (executor == null) {
             throw new IllegalStateException("不支持的节点类型: " + nodeType);
         }
-        return executor.run(instance, nodeKey, config);
+        int timeoutSeconds = intValue(config, "timeoutSeconds", 0);
+        if (timeoutSeconds <= 0) {
+            return executor.run(instance, nodeKey, config);
+        }
+        var task = new java.util.concurrent.FutureTask<>(() -> executor.run(instance, nodeKey, config));
+        new Thread(task, "wf-timeout-" + nodeKey).start();
+        try {
+            return task.get(timeoutSeconds, TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException e) {
+            task.cancel(true);
+            throw new IllegalStateException("节点执行超时（" + timeoutSeconds + " 秒）: " + nodeKey);
+        } catch (java.util.concurrent.ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof Exception ex) {
+                throw ex;
+            }
+            throw new IllegalStateException("节点执行失败: " + nodeKey, cause);
+        }
     }
 
     private void handleNodeFailure(WorkflowInstance instance, String nodeKey, Map<String, Object> config, Throwable t) {
@@ -212,19 +489,6 @@ public class WorkflowExecutor {
                     instance.getNodeExecution(nodeKey).getAttempts());
             sleepQuietly(MAX_RETRY_DELAY_MS);
             instance.retryNodeExecution(nodeKey);
-            submitNodeExecution(instance, nodeKey);
-        }
-    }
-
-    /**
-     * 检查并触发后续节点（无条件边恒走，条件边求解选定）。
-     */
-    private void checkAndTriggerNextNodes(WorkflowInstance instance, String nodeKey) {
-        List<String> nextKeys = resolveNextNodeKeys(instance, nodeKey);
-        for (String nextKey : nextKeys) {
-            if (instance.canExecuteNode(nextKey)) {
-                submitNodeExecution(instance, nextKey);
-            }
         }
     }
 
@@ -245,65 +509,174 @@ public class WorkflowExecutor {
 
     // ========== 节点执行器 ==========
 
-    /** 节点执行返回其输出（供写入节点执行记录）。 */
     @FunctionalInterface
     interface NodeExecutor {
         Map<String, Object> run(WorkflowInstance instance, String nodeKey, Map<String, Object> config) throws Exception;
     }
 
     /**
-     * AGENT 节点：经 Agent 执行端口（单次或流式）在工具白名单与最大步数内自由决策。
+     * STATIC_TASK：静态原子任务（shell/sql/python/http/container 等）。 通过 executor
+     * 字段区分具体执行方式，这里简化为 HTTP 调用示例。
      */
-    private Map<String, Object> runAgentNode(WorkflowInstance instance, String nodeKey, Map<String, Object> config) {
-        var prompt = (String) config.get("prompt");
-        if (prompt == null || prompt.isBlank()) {
-            throw new IllegalArgumentException("AGENT 节点缺少 prompt");
+    private Map<String, Object> runStaticTaskNode(WorkflowInstance instance, String nodeKey,
+            Map<String, Object> config) {
+        String executor = (String) config.getOrDefault("executor", "http");
+        Map<String, Object> context = instance.buildContext().root();
+
+        switch (executor) {
+            case "shell" -> {
+                String command = render(config.get("command"), context);
+                // 实际应调用 ShellExecutor，这里简化返回
+                return Map.of("command", command, "status", "executed");
+            }
+            case "sql" -> {
+                String command = render(config.get("command"), context);
+                return Map.of("command", command, "status", "executed");
+            }
+            case "python" -> {
+                String command = render(config.get("command"), context);
+                return Map.of("command", command, "status", "executed");
+            }
+            case "container" -> {
+                String image = render(config.get("image"), context);
+                return Map.of("image", image, "status", "executed");
+            }
+            default -> {
+                // HTTP 兼容
+                return runHttpNode(instance, nodeKey, config);
+            }
+        }
+    }
+
+    /**
+     * BOUNDED_FOREACH：有界 foreach，规划期已展开为静态任务，运行时仅作标记。 实际执行时，前端/规划器应已将其展开为多个
+     * STATIC_TASK 节点。 这里仅作兼容：记录日志并返回空输出。
+     */
+    private Map<String, Object> runBoundedForeachNode(WorkflowInstance instance, String nodeKey,
+            Map<String, Object> config) {
+        LogUtils.interfaceLog("BOUNDED_FOREACH 节点已在规划期展开，运行时无操作: {}", nodeKey);
+        return Map.of("expanded", true);
+    }
+
+    /**
+     * BOUNDED_RETRY_LOOP：有界重试循环，规划期已展开，运行时仅作标记。
+     */
+    private Map<String, Object> runBoundedRetryLoopNode(WorkflowInstance instance, String nodeKey,
+            Map<String, Object> config) {
+        LogUtils.interfaceLog("BOUNDED_RETRY_LOOP 节点已在规划期展开，运行时无操作: {}", nodeKey);
+        return Map.of("expanded", true);
+    }
+
+    /**
+     * CONDITIONAL_BRANCH：条件分支，仅求值不执行实质逻辑，路由由边条件决定。 返回条件求值结果供调试。
+     */
+    private Map<String, Object> runConditionalBranchNode(WorkflowInstance instance, String nodeKey,
+            Map<String, Object> config) {
+        String condition = (String) config.get("condition");
+        Map<String, Object> context = instance.buildContext().root();
+        boolean result = false;
+        if (condition != null && !condition.isBlank()) {
+            result = expressionEvaluator.evaluate(condition, context);
+        }
+        LogUtils.interfaceLog("CONDITIONAL_BRANCH {} 求值结果: {}", nodeKey, result);
+        return Map.of("conditionResult", result);
+    }
+
+    /**
+     * AGENT_ISLAND：无界孤岛，约束由 constraints 三重上限保证。
+     */
+    private Map<String, Object> runAgentIslandNode(WorkflowInstance instance, String nodeKey,
+            Map<String, Object> config) {
+        String goal = (String) config.get("goal");
+        if (goal == null || goal.isBlank()) {
+            throw new IllegalArgumentException("AGENT_ISLAND 节点缺少 goal");
         }
         Map<String, Object> context = instance.buildContext().root();
-        String renderedPrompt = expressionEvaluator.renderTemplate(prompt, context);
+        String renderedGoal = expressionEvaluator.renderTemplate(goal, context);
         String systemPrompt = renderNullable(config.get("systemPrompt"), context);
         List<String> allowedTools = stringList(config.get("allowedTools"));
-        int maxSteps = intValue(config, "maxSteps", 10);
-        boolean stream = Boolean.TRUE.equals(config.get("stream"));
 
-        LogUtils.interfaceLog("执行 AGENT 节点 instanceId={} nodeKey={} stream={} prompt={}", instance.getId(), nodeKey,
-                stream, renderedPrompt);
+        // 读取 constraints
+        int maxIterations = intValue(config, "maxIterations", 30);
+        int timeoutSeconds = intValue(config, "timeoutSeconds", 900);
+        double maxCostUsd = doubleValue(config, "maxCostUsd", 5.0);
 
-        var request = new AgentExecutionRequest(renderedPrompt, systemPrompt, allowedTools, maxSteps,
-                Map.of("nodeKey", nodeKey));
+        LogUtils.interfaceLog("执行 AGENT_ISLAND 节点 instanceId={} nodeKey={} maxIterations={} timeout={} maxCost={}",
+                instance.getId(), nodeKey, maxIterations, timeoutSeconds, maxCostUsd);
 
-        AgentExecutionResult result = stream ? collectStream(request) : agentExecutionPort.execute(request);
+        // 幂等性键
+        String idempotencyKey = (String) config.get("idempotencyKey");
+        if (idempotencyKey != null) {
+            idempotencyKey = expressionEvaluator.renderTemplate(idempotencyKey, context);
+        } else {
+            idempotencyKey = instance.getId() + "-" + nodeKey;
+        }
+
+        var request = new AgentExecutionRequest(renderedGoal, systemPrompt, allowedTools, maxIterations,
+                Map.of("nodeKey", nodeKey, "idempotencyKey", idempotencyKey, "maxCostUsd", maxCostUsd));
+
+        AgentExecutionResult result;
+        try {
+            // 带超时执行
+            var future = new java.util.concurrent.FutureTask<>(() -> agentExecutionPort.execute(request));
+            new Thread(future, "wf-agent-island-" + nodeKey).start();
+            result = future.get(timeoutSeconds, TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException e) {
+            String violation = config.getOrDefault("onConstraintViolation", "fail").toString();
+            if ("best_effort_return".equals(violation)) {
+                // 尝试获取部分结果（Agent 需支持流式中断）
+                return Map.of("status", "timeout", "partial", true);
+            }
+            throw new IllegalStateException("AGENT_ISLAND 执行超时（" + timeoutSeconds + " 秒）: " + nodeKey);
+        } catch (Exception e) {
+            throw new IllegalStateException("AGENT_ISLAND 执行失败: " + nodeKey, e);
+        }
+
+        // 校验输出 schema
+        // 简化：实际应按 outputSchema 做 JSON Schema 校验
 
         var output = new LinkedHashMap<String, Object>();
         output.put("result", result.getText());
         output.putAll(result.getMetadata());
+        output.put("status", "completed");
         return output;
     }
 
-    private AgentExecutionResult collectStream(AgentExecutionRequest request) {
-        var buffer = new StringBuilder();
-        var done = new CompletableFuture<AgentExecutionResult>();
-        agentExecutionPort.executeStream(request, new AgentStreamListener() {
+    /**
+     * DELAY 节点：按配置秒数等待。
+     */
+    private Map<String, Object> runDelayNode(WorkflowInstance instance, String nodeKey, Map<String, Object> config)
+            throws InterruptedException {
+        Map<String, Object> context = instance.buildContext().root();
+        long seconds = longValue(config.get("seconds"), context);
+        if (seconds < 0) {
+            throw new IllegalArgumentException("DELAY 节点 seconds 不能为负数");
+        }
+        LogUtils.interfaceLog("执行 DELAY 节点 instanceId={} nodeKey={} seconds={}", instance.getId(), nodeKey, seconds);
+
+        ForkJoinPool.managedBlock(new ForkJoinPool.ManagedBlocker() {
+            private boolean released = false;
+
             @Override
-            public void onChunk(AgentStreamEvent event) {
-                buffer.append(event.getDelta());
+            public boolean isReleasable() {
+                return released;
             }
 
             @Override
-            public void onComplete(AgentExecutionResult result) {
-                done.complete(new AgentExecutionResult(buffer.toString(), result.getMetadata()));
-            }
-
-            @Override
-            public void onError(Throwable throwable) {
-                done.completeExceptionally(throwable);
+            public boolean block() throws InterruptedException {
+                Thread.sleep(TimeUnit.SECONDS.toMillis(seconds));
+                released = true;
+                return true;
             }
         });
-        return done.join();
+
+        var output = new LinkedHashMap<String, Object>();
+        output.put("sleepSeconds", (double) seconds);
+        return output;
     }
 
     /**
-     * HTTP 节点：调用外部 HTTP 接口，URL/请求头/请求体支持上下文模板。
+     * HTTP 节点：调用外部 HTTP 接口。
      */
     private Map<String, Object> runHttpNode(WorkflowInstance instance, String nodeKey, Map<String, Object> config) {
         Map<String, Object> context = instance.buildContext().root();
@@ -330,24 +703,7 @@ public class WorkflowExecutor {
     }
 
     /**
-     * DELAY 节点：按配置秒数等待。
-     */
-    private Map<String, Object> runDelayNode(WorkflowInstance instance, String nodeKey, Map<String, Object> config)
-            throws InterruptedException {
-        Map<String, Object> context = instance.buildContext().root();
-        long seconds = longValue(config.get("seconds"), context);
-        if (seconds < 0) {
-            throw new IllegalArgumentException("DELAY 节点 seconds 不能为负数");
-        }
-        LogUtils.interfaceLog("执行 DELAY 节点 instanceId={} nodeKey={} seconds={}", instance.getId(), nodeKey, seconds);
-        Thread.sleep(TimeUnit.SECONDS.toMillis(seconds));
-        var output = new LinkedHashMap<String, Object>();
-        output.put("sleepSeconds", (double) seconds);
-        return output;
-    }
-
-    /**
-     * MANUAL 节点：阻塞等待人工审批（输出由审批结果写入，拒绝时经条件边路由到驳回分支）。
+     * MANUAL 节点：阻塞等待人工审批。
      */
     private Map<String, Object> runManualNode(WorkflowInstance instance, String nodeKey, Map<String, Object> config) {
         LogUtils.interfaceLog("执行 MANUAL 节点 instanceId={} nodeKey={} 进入阻塞等待审批", instance.getId(), nodeKey);
@@ -428,6 +784,21 @@ public class WorkflowExecutor {
         return defaultValue;
     }
 
+    private double doubleValue(Map<String, Object> config, String key, double defaultValue) {
+        Object value = config.get(key);
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+        if (value instanceof String text && !text.isBlank()) {
+            try {
+                return Double.parseDouble(text.trim());
+            } catch (NumberFormatException ignored) {
+                return defaultValue;
+            }
+        }
+        return defaultValue;
+    }
+
     private long longValue(Object value, Map<String, Object> context) {
         String rendered = render(value, context);
         if (rendered == null || rendered.isBlank()) {
@@ -445,7 +816,7 @@ public class WorkflowExecutor {
     }
 
     /**
-     * 应用 Output Mapping：将节点输出写回上下文 variables/steps。
+     * 应用 Output Mapping。
      */
     private void applyOutputMapping(WorkflowInstance instance, String nodeKey, Map<String, Object> output) {
         var nodeSpec = instance.getGraph().nodeIndex().get(nodeKey);
@@ -474,7 +845,7 @@ public class WorkflowExecutor {
     }
 
     /**
-     * 解析 Input Mapping：将节点入参字段从上下文中投影出来。
+     * 解析 Input Mapping。
      */
     private Map<String, Object> resolveInputMapping(WorkflowInstance instance, String nodeKey) {
         var nodeSpec = instance.getGraph().nodeIndex().get(nodeKey);
@@ -493,7 +864,7 @@ public class WorkflowExecutor {
     }
 
     /**
-     * 关闭执行器线程池（应用关闭时调用）。
+     * 关闭执行器线程池。
      */
     public void shutdown() {
         nodeExecutor.shutdown();

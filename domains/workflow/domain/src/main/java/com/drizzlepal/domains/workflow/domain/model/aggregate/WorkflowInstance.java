@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
+import com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
@@ -141,9 +142,67 @@ public class WorkflowInstance implements Serializable {
 
     // 领域行为方法
 
+    // ---- 作用域路径工具 ----
+
     /**
-     * 获取入口节点（入度为 0）。
+     * 构造作用域路径。
      */
+    public static String buildKey(String scopePath, String nodeKey) {
+        return scopePath == null || scopePath.isBlank() ? nodeKey : scopePath + "." + nodeKey;
+    }
+
+    /**
+     * 从路径中提取节点 key（最后一段）。
+     */
+    public static String extractNodeKey(String key) {
+        if (key == null) {
+            return null;
+        }
+        int dot = key.lastIndexOf('.');
+        return dot < 0 ? key : key.substring(dot + 1);
+    }
+
+    /**
+     * 从路径中提取作用域前缀。根作用域节点返回 null。
+     */
+    public static String extractScope(String key) {
+        if (key == null) {
+            return null;
+        }
+        int dot = key.lastIndexOf('.');
+        return dot < 0 ? null : key.substring(0, dot);
+    }
+
+    /**
+     * 获取循环节点指定迭代的子图路径。
+     */
+    public static String iterationScope(String loopKey, int iteration) {
+        return loopKey + "#" + iteration;
+    }
+
+    /**
+     * 在图（含递归 body）中查找指定 key 的节点。
+     */
+    private WorkflowNodeSpec findNodeInGraph(String key) {
+        for (WorkflowNodeSpec node : graph.getNodes()) {
+            if (node.getKey().equals(key)) {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 在指定作用域内获取节点的上游节点。 新模型中环不再由 LOOP 节点承载，作用域路径用于标识环的迭代实例。
+     */
+    public List<String> getPrevNodeKeysInScope(String scopePath, String nodeKey) {
+        // 新模型：环通过 SCC 识别，作用域路径格式为 loopHeader#iteration
+        // 这里简化处理：返回根图中的上游节点
+        return getPrevNodeKeys(nodeKey);
+    }
+
+    // ---- 可执行性判定（作用域感知） ----
+
     public List<String> getEntryNodeKeys() {
         return new ArrayList<>(graph.entryKeys());
     }
@@ -165,19 +224,40 @@ public class WorkflowInstance implements Serializable {
     }
 
     /**
-     * 判断节点是否可以执行（所有上游均已成功）。
+     * 检查图中是否存在环（通过 SCC 检测）。 委托给 WorkflowGraphValidator。
      */
-    public boolean canExecuteNode(String nodeKey) {
-        var execution = nodeExecutions.get(nodeKey);
+    public boolean hasCycles() {
+        return com.drizzlepal.domains.workflow.domain.validator.WorkflowGraphValidator
+                .computeMaxNestingDepth(graph) > 0;
+    }
+
+    /**
+     * 判断指定路径的节点是否可以执行（作用域感知）。
+     *
+     * <p>
+     * 对根作用域节点沿用原逻辑；对作用域节点在循环体子图内判定。
+     * </p>
+     */
+    public boolean canExecuteNode(String key) {
+        var execution = nodeExecutions.get(key);
         if (execution == null) {
             return false;
         }
         if (execution.getStatus() != WorkflowNodeExecutionStatus.PENDING) {
             return false;
         }
-        // 检查所有上游是否成功
-        return getPrevNodeKeys(nodeKey).stream().allMatch(prevKey -> {
-            var prevExec = nodeExecutions.get(prevKey);
+        String nodeKey = extractNodeKey(key);
+        String scopePath = extractScope(key);
+        List<String> prevKeys = scopePath == null
+                ? getPrevNodeKeys(nodeKey)
+                : getPrevNodeKeysInScope(scopePath, nodeKey);
+        if (prevKeys.isEmpty() && scopePath != null) {
+            // 作用域节点无上游（入口节点），只要 PENDING 就可执行
+            return true;
+        }
+        return prevKeys.stream().allMatch(prevKey -> {
+            String fullKey = buildKey(scopePath, prevKey);
+            var prevExec = nodeExecutions.get(fullKey);
             return prevExec != null && prevExec.getStatus() == WorkflowNodeExecutionStatus.SUCCEEDED;
         });
     }
@@ -336,6 +416,9 @@ public class WorkflowInstance implements Serializable {
         } else if (hasRunning) {
             finish(WorkflowInstanceStatus.RUNNING);
         }
+        // 不满足任何条件时保持当前状态不变：
+        // 条件分支不被选中时，下游节点保持 PENDING 但不可执行，这是合法的终态。
+        // 循环死锁的检测推迟到执行器层面（task-3），此处不设置 FAILED。
     }
 
     private void finish(WorkflowInstanceStatus newStatus) {
