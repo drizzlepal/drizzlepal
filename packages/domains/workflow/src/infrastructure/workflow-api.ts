@@ -51,6 +51,7 @@ export function createWorkflowApi(request: ApiRequest) {
       ),
     fetchInstance: (id: string) => request<WorkflowInstance>(`/workflow/instances/${id}`),
     cancelInstance: (id: string) => request<WorkflowInstance>(`/workflow/instances/${id}/cancel`, { method: "POST" }),
+    resumeInstance: (id: string) => request<WorkflowInstance>(`/workflow/instances/${id}/resume`, { method: "POST" }),
     approveNode: (instanceId: string, nodeKey: string, payload: ApproveWorkflowNodePayload) =>
       request<WorkflowInstance>(
         `/workflow/instances/${instanceId}/nodes/${nodeKey}/approve${toQueryString({

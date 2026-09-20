@@ -15,6 +15,7 @@ export const runWorkflowDefinition = api.runDefinition;
 export const fetchWorkflowInstances = api.fetchInstances;
 export const fetchWorkflowInstance = api.fetchInstance;
 export const cancelWorkflowInstance = api.cancelInstance;
+export const resumeWorkflowInstance = api.resumeInstance;
 export const approveWorkflowNode = api.approveNode;
 
 export type {

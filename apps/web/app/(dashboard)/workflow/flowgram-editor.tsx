@@ -1,162 +1,36 @@
 "use client";
 
 import * as React from "react";
-import { Bot, Clock, Play, UserCheck, Webhook, X, ZoomIn, ZoomOut } from "lucide-react";
 import {
-  FreeLayoutEditor,
-  WorkflowNodeRenderer,
-  useNodeRender,
-  usePlaygroundTools,
   type FreeLayoutPluginContext,
   type PlaygroundTools,
-  type WorkflowJSON,
   type WorkflowNodeEntity,
-  type WorkflowNodeRegistry,
 } from "@flowgram.ai/free-layout-editor";
-import { createFreeSnapPlugin } from "@flowgram.ai/free-snap-plugin";
-import { createMinimapPlugin } from "@flowgram.ai/minimap-plugin";
-import { cn } from "@workspace/ui/lib/utils";
+import { createEditorPlugins } from "./components/editor/parts/editor-plugins";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
-import { Textarea } from "@workspace/ui/components/textarea";
 import type {
+  LoopControl,
   WorkflowGraph,
-  WorkflowNodeConfig,
   WorkflowNodeSpec,
   WorkflowNodeType,
 } from "@workspace/domains-workflow/domain";
+import { EdgeSidebar } from "./components/editor/parts/edge-sidebar";
+import { EditorCanvas } from "./components/editor/parts/editor-canvas";
+import { analyzeRisk } from "./components/editor/parts/risk-report";
+import { InputMappingPanel, OutputMappingPanel } from "./components/editor/mapping-panel";
+import { Toolbar } from "./components/editor/parts/toolbar";
+import { NodeConfigPanel } from "./components/editor/parts/node-config-panel";
+import { emptyConfig, selectNextLabel } from "./components/editor/parts/node-config-shared";
+import { type FlowNodeData } from "./components/editor/parts/node-card";
+import {
+  applyExtInfoToNodes,
+  autoLayoutGraph,
+  graphToWorkflowJSON,
+  snapshotGraphFromEditor,
+  workflowJSONToGraph,
+} from "./components/editor/parts/graph-transforms";
 import "@flowgram.ai/free-layout-editor/index.css";
 import "./flowgram-editor.css";
-
-type FlowNodeData = { name: string; type: WorkflowNodeType; config: WorkflowNodeConfig };
-
-const NODE_TYPE_META: Record<
-  WorkflowNodeType,
-  { label: string; icon: React.ComponentType<{ className?: string }>; color: string }
-> = {
-  AGENT: { label: "智能体节点", icon: Bot, color: "text-violet-500" },
-  MANUAL: { label: "人工节点", icon: UserCheck, color: "text-amber-500" },
-  DELAY: { label: "等待节点", icon: Clock, color: "text-sky-500" },
-  HTTP: { label: "HTTP节点", icon: Webhook, color: "text-emerald-500" },
-};
-
-const NODE_TYPES = Object.keys(NODE_TYPE_META) as WorkflowNodeType[];
-
-function emptyConfig(type: WorkflowNodeType): WorkflowNodeConfig {
-  switch (type) {
-    case "AGENT":
-      return { prompt: "" };
-    case "MANUAL":
-      return { title: "", assignees: [] };
-    case "DELAY":
-      return { seconds: 1 };
-    case "HTTP":
-      return { method: "GET", url: "", headers: {}, body: "", timeout: 60 };
-  }
-}
-
-function selectNextLabel(type: WorkflowNodeType, index: number) {
-  const labels: Record<WorkflowNodeType, string> = {
-    AGENT: "调用智能体",
-    MANUAL: "人工确认",
-    DELAY: "固定等待",
-    HTTP: "调用接口",
-  };
-  return `${labels[type]} ${index}`;
-}
-
-function resolveNodeType(raw: unknown): WorkflowNodeType {
-  const s = String(raw ?? "").toUpperCase();
-  return NODE_TYPE_META[s as WorkflowNodeType] ? (s as WorkflowNodeType) : "AGENT";
-}
-
-function graphToWorkflowJSON(graph: WorkflowGraph): WorkflowJSON {
-  return {
-    nodes: graph.nodes.map((spec) => ({
-      id: spec.key,
-      type: spec.type.toLowerCase(),
-      meta: { position: { x: spec.x ?? 0, y: spec.y ?? 0 } },
-      data: { name: spec.name, type: spec.type, config: { ...spec.config } },
-    })),
-    edges: graph.edges
-      .filter((e) => e.from && e.to)
-      .map((e) => ({ sourceNodeID: e.from, targetNodeID: e.to })),
-  };
-}
-
-function workflowJSONToGraph(json: WorkflowJSON): WorkflowGraph {
-  const nodeIds = new Set<string>();
-  const nodes = (json.nodes ?? [])
-    .filter((n) => n && !n.meta?.isContainer)
-    .map((n): WorkflowNodeSpec => {
-      nodeIds.add(n.id);
-      const data = (n.data ?? {}) as Partial<FlowNodeData>;
-      const type = data.type ? resolveNodeType(data.type) : resolveNodeType(n.type);
-      return {
-        key: n.id,
-        name: data.name && data.name.trim() ? data.name : n.id,
-        type,
-        config: data.config ?? emptyConfig(type),
-        x: Math.round(n.meta?.position?.x ?? 0),
-        y: Math.round(n.meta?.position?.y ?? 0),
-      };
-    });
-  const edges = (json.edges ?? [])
-    .filter((e) => nodeIds.has(e.sourceNodeID) && nodeIds.has(e.targetNodeID))
-    .map((e) => ({ from: e.sourceNodeID, to: e.targetNodeID }))
-    .filter(
-      (e, i, arr) =>
-        e.from !== e.to &&
-        !arr.slice(0, i).some((prev) => prev.from === e.from && prev.to === e.to),
-    );
-  return { nodes, edges };
-}
-
-const nodeRegistries: WorkflowNodeRegistry[] = NODE_TYPES.map((type) => ({
-  type: type.toLowerCase(),
-  meta: {
-    defaultPorts: [{ type: "input" }, { type: "output" }],
-  },
-}));
-
-function DefinitionNodeCard({ node }: { node: WorkflowNodeEntity }) {
-  const { selected, getExtInfo } = useNodeRender(node);
-  const data = (getExtInfo() ?? {}) as Partial<FlowNodeData>;
-  const type = data.type ? resolveNodeType(data.type) : "AGENT";
-  const meta = NODE_TYPE_META[type];
-  const Icon = meta.icon;
-  return (
-    <WorkflowNodeRenderer
-      node={node}
-      className={cn(
-        "rounded-[0.625rem] border bg-background px-3 py-2 shadow-sm",
-        selected ? "outline outline-2 outline-offset-2 outline-primary" : "",
-      )}
-      style={{ minWidth: "10.5rem" }}
-    >
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-1.5 text-xs font-medium">
-          <Icon className={cn("size-3.5", meta.color)} />
-          <span className="truncate">{meta.label}</span>
-        </div>
-        <div className="truncate text-sm font-medium">{data.name || node.id}</div>
-        <div className="truncate text-xs text-muted-foreground">{node.id}</div>
-      </div>
-    </WorkflowNodeRenderer>
-  );
-}
-
-function EditorTools({ onTools }: { onTools: (tools: PlaygroundTools) => void }) {
-  const tools = usePlaygroundTools();
-  React.useEffect(() => {
-    onTools(tools);
-    const timer = window.setTimeout(() => tools.fitView(), 0);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return null;
-}
 
 interface Props {
   initialGraph: WorkflowGraph;
@@ -172,6 +46,8 @@ export function FlowgramEditor({ initialGraph, onSave, onCancel, saving }: Props
   const ctxRef = React.useRef<FreeLayoutPluginContext | null>(null);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [newNodeLabel, setNewNodeLabel] = React.useState("");
+  const [showEdgePanel, setShowEdgePanel] = React.useState(false);
+  const [showVariablePanel, setShowVariablePanel] = React.useState(false);
 
   React.useEffect(() => {
     const ctx = ctxRef.current;
@@ -186,7 +62,7 @@ export function FlowgramEditor({ initialGraph, onSave, onCancel, saving }: Props
 
   const handleContentChange = React.useCallback(() => {
     const ctx = ctxRef.current;
-    if (ctx) setGraph(workflowJSONToGraph(ctx.document.toJSON()));
+    if (ctx) setGraph(snapshotGraphFromEditor(ctx));
   }, []);
 
   const handleReady = React.useCallback((ctx: FreeLayoutPluginContext | null) => {
@@ -196,9 +72,27 @@ export function FlowgramEditor({ initialGraph, onSave, onCancel, saving }: Props
 
   // initialData 在插件 onReady（图层渲染后）才 fromJSON，晚于 ref 挂载；
   // onLoad 在 document.load() 完成后触发，此时 toJSON 才包含初始图。
-  const handleLoad = React.useCallback((ctx: FreeLayoutPluginContext) => {
-    setGraph(workflowJSONToGraph(ctx.document.toJSON()));
-  }, []);
+  //
+  // 注意：flowgram 的 toJSON 不保留 initialData.nodes[].data（名称/配置会丢），
+  // 因此这里以我们传入的 initialGraph 为业务数据源，仅从画布取几何与连线。
+  const handleLoad = React.useCallback(
+    (ctx: FreeLayoutPluginContext) => {
+      const geometry = workflowJSONToGraph(ctx.document.toJSON());
+      const specByKey = new Map(initialGraph.nodes.map((n) => [n.key, n]));
+
+      const nodes: WorkflowNodeSpec[] = geometry.nodes.map((g) => {
+        const spec = specByKey.get(g.key);
+        return spec ? { ...spec, x: g.x, y: g.y } : g;
+      });
+
+      const loaded: WorkflowGraph = { nodes, edges: geometry.edges };
+      setGraph(loaded);
+
+      // 把业务数据同步到节点 extInfo（渲染卡片读的是 extInfo）
+      applyExtInfoToNodes(ctx, nodes);
+    },
+    [initialGraph],
+  );
 
   const addNode = React.useCallback(
     (type: WorkflowNodeType) => {
@@ -210,18 +104,27 @@ export function FlowgramEditor({ initialGraph, onSave, onCancel, saving }: Props
       while (document.getNode(`${prefix}${i}`)) i += 1;
       const key = `${prefix}${i}`;
       const label = newNodeLabel.trim() || selectNextLabel(type, i);
-      const col = (i - 1) % 4;
-      const row = Math.floor((i - 1) / 4);
+
+      // 使用全局节点计数来计算位置，避免重叠
+      const totalNodes = graph.nodes.length;
+      const col = totalNodes % 4;
+      const row = Math.floor(totalNodes / 4);
       const node = document.createWorkflowNodeByType(
         type.toLowerCase(),
-        { x: 40 + col * 240, y: 40 + row * 160 },
+        { x: 40 + col * 250, y: 40 + row * 180 },
         { id: key, data: { name: label, type, config: emptyConfig(type) } },
+      );
+      // 显式写入 extInfo：createWorkflowNodeByType 的 data 不保证进入 extInfo，
+      // 而配置面板/节点卡片读的是 extInfo，缺失会渲染成默认类型并报错。
+      (node as WorkflowNodeEntity).updateExtInfo(
+        { name: label, type, config: emptyConfig(type) },
+        true,
       );
       document.selectServices.selectNode(node);
       setSelectedId(node.id);
       setNewNodeLabel("");
     },
-    [newNodeLabel],
+    [newNodeLabel, graph.nodes.length],
   );
 
   const selectedNode = React.useMemo(() => {
@@ -250,261 +153,140 @@ export function FlowgramEditor({ initialGraph, onSave, onCancel, saving }: Props
     setSelectedId(null);
   }, [selectedId]);
 
+  const risk = React.useMemo(() => analyzeRisk(graph), [graph]);
+
   const handleSave = React.useCallback(() => {
     const ctx = ctxRef.current;
-    const snapshot = ctx ? workflowJSONToGraph(ctx.document.toJSON()) : graph;
+    const snapshot = ctx ? snapshotGraphFromEditor(ctx) : graph;
     if (snapshot.nodes.length === 0) return;
     onSave(snapshot);
   }, [graph, onSave]);
 
-  const plugins = React.useMemo(
-    () => () => [
-      createFreeSnapPlugin({ gridSize: 20, enableGridSnapping: true }),
-      createMinimapPlugin({
-        // canvas 2D 无法使用 CSS 变量，用半透明中性色同时适配明暗主题。
-        // containerStyles 覆盖外层容器的默认 fixed right:30/bottom:70，抬高避开底部按钮行
-        canvasStyle: {
-          canvasBackground: "rgba(0,0,0,0.2)",
-          canvasBorderRadius: 8,
-          viewportBackground: "rgba(128,128,128,0.25)",
-          viewportBorderColor: "rgba(128,128,128,0.9)",
-          nodeColor: "rgba(99,102,241,0.85)",
-          overlayColor: "rgba(0,0,0,0.35)",
-        },
-        containerStyles: { bottom: "6.5rem" },
-        // panel 是 DOM，可用 CSS 变量跟随明暗主题（canvas 内部则只能用具体色值）
-        panelStyles: {
-          backgroundColor: "var(--card, #18181b)",
-          border: "1px solid var(--border, rgba(128,128,128,0.35))",
-          boxShadow: "none",
-        },
-      }),
-    ],
-    [],
+  // 重新布局 - 使用自定义布局算法
+  const handleRelayout = React.useCallback(() => {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+
+    // 获取当前图结构（含业务数据）
+    const currentGraph = snapshotGraphFromEditor(ctx);
+
+    // 使用自定义布局算法
+    const newGraph = autoLayoutGraph(currentGraph);
+
+    // 转换为 flowgram JSON 格式
+    const newJSON = graphToWorkflowJSON(newGraph);
+
+    // 重新加载图
+    ctx.document.fromJSON(newJSON);
+
+    // fromJSON 不会带回 data，需把业务数据重新写入 extInfo
+    applyExtInfoToNodes(ctx, newGraph.nodes);
+
+    // 调整视口使所有节点可见
+    setTimeout(() => {
+      ctx.tools.fitView(true);
+    }, 100);
+
+    // 更新状态
+    setGraph(newGraph);
+  }, []);
+
+  // Edge 处理函数
+  const handleEdgeUpdate = React.useCallback(
+    (index: number, condition: string) => {
+      setGraph((prev) => {
+        const newEdges = [...prev.edges];
+        const edge = newEdges[index];
+        if (edge) {
+          newEdges[index] = { ...edge, condition: condition || null };
+        }
+        return { ...prev, edges: newEdges };
+      });
+    },
+    []
   );
+
+  const handleEdgeDelete = React.useCallback(
+    (index: number) => {
+      setGraph((prev) => {
+        const newEdges = prev.edges.filter((_, i) => i !== index);
+        return { ...prev, edges: newEdges };
+      });
+    },
+    []
+  );
+
+  const handleLoopControlUpdate = React.useCallback(
+    (index: number, loopControl: LoopControl | null) => {
+      setGraph((prev) => {
+        const newEdges = [...prev.edges];
+        const edge = newEdges[index];
+        if (edge) {
+          newEdges[index] = { ...edge, loopControl: loopControl ?? undefined };
+        }
+        return { ...prev, edges: newEdges };
+      });
+    },
+    []
+  );
+
+  const plugins = React.useMemo(() => createEditorPlugins(), []);
+
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b p-3">
-        <span className="mr-1 text-sm text-muted-foreground">添加节点：</span>
-        {NODE_TYPES.map((type) => {
-          const meta = NODE_TYPE_META[type];
-          const Icon = meta.icon;
-          return (
-            <Button key={type} type="button" size="sm" variant="outline" onClick={() => addNode(type)}>
-              <Icon className="size-4" />
-              {meta.label}
-            </Button>
-          );
-        })}
-        <Input
-          type="text"
-          value={newNodeLabel}
-          placeholder="新节点名称（可选）"
-          onChange={(e) => setNewNodeLabel(e.target.value)}
-          className="ml-2 max-w-xs"
-        />
-        <div className="ml-auto flex items-center gap-2">
-          <ToolbarZoom tools={tools} />
-          <span className="text-xs text-muted-foreground">
-            节点 {graph.nodes.length} · 连线 {graph.edges.length}
-          </span>
-          {selectedId && (
-            <Button type="button" size="sm" variant="ghost" onClick={removeSelected}>
-              <X className="size-4" />
-              删除节点
-            </Button>
-          )}
-        </div>
-      </div>
-      <div className="flowgram-editor-root relative min-h-0 flex-1 overflow-hidden rounded-b-xl">
-        <FreeLayoutEditor
-          ref={handleReady}
-          initialData={initialJSON}
-          nodeRegistries={nodeRegistries}
-          materials={{ renderDefaultNode: (props) => <DefinitionNodeCard node={props.node} /> }}
-          plugins={plugins}
-          onContentChange={handleContentChange}
-          onLoad={handleLoad}
-          history={{ enable: true }}
-          twoWayConnection
-        >
-          <EditorTools onTools={setTools} />
-        </FreeLayoutEditor>
-        {selectedNode && (
-          <NodeConfigPanel
-            node={selectedNode}
-            onPatch={patchSelectedData}
-            onClose={() => setSelectedId(null)}
+      <Toolbar
+        graph={graph}
+        newNodeLabel={newNodeLabel}
+        setNewNodeLabel={setNewNodeLabel}
+        showEdgePanel={showEdgePanel}
+        setShowEdgePanel={setShowEdgePanel}
+        showVariablePanel={showVariablePanel}
+        setShowVariablePanel={setShowVariablePanel}
+        onAddNode={addNode}
+        onRelayout={handleRelayout}
+        onRemoveSelected={removeSelected}
+        selectedId={selectedId}
+        tools={tools}
+      />
+      <div className="flex min-h-0 flex-1 overflow-hidden rounded-b-xl">
+        {/* 边配置侧边栏 */}
+        {showEdgePanel && (
+          <EdgeSidebar
+            edges={graph.edges}
+            nodes={graph.nodes}
+            onClose={() => setShowEdgePanel(false)}
+            onEdgeUpdate={handleEdgeUpdate}
+            onEdgeDelete={handleEdgeDelete}
+            onLoopControlUpdate={handleLoopControlUpdate}
           />
         )}
+
+        {/* 画布区域 */}
+        <EditorCanvas
+          initialJSON={initialJSON}
+          plugins={plugins}
+          onReady={handleReady}
+          onContentChange={handleContentChange}
+          onLoad={handleLoad}
+          onTools={setTools}
+          selectedNode={selectedNode}
+          onPatchSelected={patchSelectedData}
+          onCloseConfig={() => setSelectedId(null)}
+          showVariablePanel={showVariablePanel}
+          graph={graph}
+          onCloseVariablePanel={() => setShowVariablePanel(false)}
+          cycleNodes={risk.cycleNodes}
+        />
       </div>
       <div className="flex justify-end gap-2 border-t p-3">
         <Button type="button" variant="outline" onClick={onCancel}>
           取消
         </Button>
         <Button type="button" onClick={handleSave} disabled={graph.nodes.length === 0 || saving}>
-          <Play className="size-4" />
           保存流程
         </Button>
       </div>
     </div>
   );
-}
-
-function ToolbarZoom({ tools }: { tools: PlaygroundTools | null }) {
-  if (!tools) return null;
-  return (
-    <div className="mr-1 flex items-center gap-1">
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        className="size-7"
-        title="放大"
-        onClick={() => tools.zoomin()}
-      >
-        <ZoomIn className="size-4" />
-      </Button>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        className="size-7"
-        title="缩小"
-        onClick={() => tools.zoomout()}
-      >
-        <ZoomOut className="size-4" />
-      </Button>
-    </div>
-  );
-}
-
-function NodeConfigPanel({
-  node,
-  onPatch,
-  onClose,
-}: {
-  node: WorkflowNodeEntity;
-  onPatch: (patch: Partial<FlowNodeData> | ((data: FlowNodeData) => FlowNodeData)) => void;
-  onClose: () => void;
-}) {
-  const data = (node.getExtInfo() ?? {}) as FlowNodeData;
-  const type = data.type ? resolveNodeType(data.type) : "AGENT";
-  return (
-    <div className="absolute bottom-3 right-3 z-10 w-80 rounded-xl border bg-background p-3 shadow-lg">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-medium">节点配置</span>
-        <Button type="button" size="icon" variant="ghost" className="size-6" onClick={onClose}>
-          <X className="size-4" />
-        </Button>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Input
-          value={data.name ?? ""}
-          placeholder="节点名称"
-          onChange={(e) => onPatch({ name: e.target.value })}
-        />
-        <NodeConfigFields
-          type={type}
-          config={data.config}
-          onChange={(patch) => onPatch((d) => ({ ...d, config: { ...d.config, ...patch } }))}
-        />
-      </div>
-    </div>
-  );
-}
-
-function NodeConfigFields({
-  type,
-  config,
-  onChange,
-}: {
-  type: WorkflowNodeType;
-  config: WorkflowNodeConfig;
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
-  switch (type) {
-    case "AGENT":
-      return (
-        <Textarea
-          value={config.prompt ?? ""}
-          placeholder="给智能体的指令，如：为负责人创建一条日程"
-          rows={4}
-          onChange={(e) => onChange({ prompt: e.target.value })}
-        />
-      );
-    case "MANUAL":
-      return (
-        <div className="flex flex-col gap-2">
-          <Input
-            value={config.title ?? ""}
-            placeholder="审批标题，如：同意发布吗？"
-            onChange={(e) => onChange({ title: e.target.value })}
-          />
-          <Input
-            value={(config.assignees as string[] | undefined)?.join(",") ?? ""}
-            placeholder="审批人（逗号分隔），如：admin"
-            onChange={(e) =>
-              onChange({
-                assignees: e.target.value
-                  .split(/[,，]/)
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              })
-            }
-          />
-        </div>
-      );
-    case "DELAY":
-      return (
-        <Input
-          type="number"
-          min={0}
-          value={config.seconds ?? 0}
-          placeholder="等待秒数"
-          onChange={(e) => onChange({ seconds: Number(e.target.value) || 0 })}
-        />
-      );
-    case "HTTP":
-      return (
-        <div className="flex flex-col gap-2">
-          <div className="flex gap-2">
-            <Select
-              value={config.method ?? "GET"}
-              onValueChange={(v: string) => onChange({ method: v })}
-            >
-              <SelectTrigger className="w-28">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {["GET", "POST", "PUT", "DELETE", "PATCH"].map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {m}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              value={config.url ?? ""}
-              placeholder="https://example.com/api"
-              onChange={(e) => onChange({ url: e.target.value })}
-            />
-          </div>
-          <Input
-            type="number"
-            min={1}
-            value={config.timeout ?? 60}
-            placeholder="超时秒数"
-            onChange={(e) => onChange({ timeout: Number(e.target.value) || 60 })}
-          />
-          <Textarea
-            value={typeof config.body === "string" ? (config.body as string) : JSON.stringify(config.body ?? {})}
-            placeholder="请求体（JSON，可选）"
-            rows={3}
-            onChange={(e) => onChange({ body: e.target.value })}
-          />
-        </div>
-      );
-  }
 }

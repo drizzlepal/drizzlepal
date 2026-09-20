@@ -74,14 +74,14 @@ export function WorkflowDefinitionDialog({ open, onOpenChange, editing, onSaved 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[70rem] sm:max-w-[90vw]">
-        <DialogHeader>
+      <DialogContent className="!w-[90vw] !h-[90vh] !max-w-[90vw] !max-h-[90vh] !translate-x-[-50%] !translate-y-[-50%] !top-[50%] !left-[50%] !p-0 !gap-0 !flex !flex-col">
+        <DialogHeader className="!px-4 !pt-4 !pb-2 shrink-0">
           <DialogTitle>{editing ? "编辑流程定义" : "新建流程定义"}</DialogTitle>
           <DialogDescription>
             配置流程节点与连线，保存为草稿后可发布并手动触发。
           </DialogDescription>
         </DialogHeader>
-        <div className="grid h-[36rem] min-h-0 grid-cols-[16rem_1fr] gap-2">
+        <div className="grid flex-1 min-h-0 min-w-0 grid-cols-[16rem_1fr] gap-2 px-4 pb-4">
           <div className="flex flex-col gap-3 p-1">
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">流程编码</label>
@@ -110,7 +110,7 @@ export function WorkflowDefinitionDialog({ open, onOpenChange, editing, onSaved 
               />
             </div>
           </div>
-          <div className="min-h-0 overflow-hidden rounded-xl border">
+          <div className="min-h-0 min-w-0 overflow-hidden rounded-xl border h-full">
             <FlowgramEditor
               initialGraph={
                 editing?.graph ?? { nodes: [], edges: [] }
