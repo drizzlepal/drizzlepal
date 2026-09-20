@@ -1,0 +1,53 @@
+{
+	"folders": [
+		{
+			"path": "infrastructure"
+		},
+		{
+			"path": "backend"
+		},
+		{
+			"path": "frontend"
+		}
+	],
+	"settings": {
+		"java.configuration.runtimes": [
+			{
+				"name": "JavaSE-1.8",
+				"path": "/home/songyu/data/mise/installs/java/liberica-8u462+11"
+			},
+			{
+				"name": "JavaSE-17",
+				"path": "/home/songyu/data/mise/installs/java/liberica-17.0.16+12"
+			},
+			{
+				"name": "JavaSE-21",
+				"path": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11"
+			}
+		],
+		"java.configuration.maven.globalSettings": "/home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
+		"java.compile.nullAnalysis.mode": "automatic",
+		"java.configuration.updateBuildConfiguration": "automatic",
+		"editor.formatOnSave": true,
+		"java.format.settings.profile": "MyFormatter",
+		"java.format.settings.url": "/home/songyu/data/organization/drizzlepal/backend/settings/java-formatter.xml",
+		"[java]": {
+			"editor.defaultFormatter": "redhat.java",
+			"editor.detectIndentation": false,
+			"editor.insertSpaces": true
+		},
+		"[shellscript]": {
+			"editor.defaultFormatter": "mkhl.shfmt"
+		},
+		"shellformat.useEditorConfig": true,
+		"maven.terminal.useJavaHome": false,
+		"maven.executable.options": " -s /home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
+		"java.debug.settings.hotCodeReplace": "auto",
+		"java.debug.settings.onBuildFailureProceed": true,
+		"maven.view": "hierarchical",
+		"git.ignoreLimitWarning": true,
+		"shfmt.executablePath": "/home/songyu/data/organization/drizzlepal/infrastructure/vscode-plugin/shfmt_v3.13.0_linux_amd64",
+		"liveServer.settings.multiRootWorkspaceName": "backend",
+		"commentTranslate.targetLanguage": "zh-CN"
+	}
+}
