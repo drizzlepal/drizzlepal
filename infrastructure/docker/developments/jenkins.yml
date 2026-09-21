@@ -1,0 +1,23 @@
+name: dev-jenkins
+networks: {}
+volumes:
+  jenkins_home:
+services:
+  jenkins:
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    image: dev-jenkins-custom:local
+    container_name: dev-jenkins
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+      JENKINS_OPTS: --httpPort=${JENKINS_WEB_PORT}
+      JAVA_OPTS: -Djenkins.model.Jenkins.slaveAgentPort=${JENKINS_AGENT_PORT}
+      JENKINS_ADMIN_ID: admin
+      JENKINS_ADMIN_PASSWORD: ${COMMON_PASSWORD}
+    volumes:
+      - ./data/jenkins:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: always

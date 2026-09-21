@@ -1,0 +1,23 @@
+name: dev-gitea
+networks: {}
+services:
+  gitea:
+    image: gitea/gitea:1.22
+    container_name: dev-gitea
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+      GITEA__SERVER__HTTP_PORT: ${GITEA_PORT}
+      GITEA__SERVER__ROOT_URL: http://${DEV_HOST_IP}:${GITEA_PORT}
+      GITEA__SERVER__SSH_PORT: ${GITEA_SSH_PORT}
+      GITEA__SERVER__SSH_LISTEN_PORT: ${GITEA_SSH_PORT}
+      # rootful 镜像内置 OpenSSH 由以下裸变量渲染 sshd_config(非 GITEA__ 前缀)
+      SSH_LISTEN_PORT: ${GITEA_SSH_PORT}
+      SSH_PORT: ${GITEA_SSH_PORT}
+      USER_GID: "1000"
+      USER: "1000"
+      GITEA__DATABASE__DB_TYPE: sqlite3
+    volumes:
+      - ./data/gitea:/data
+    restart: always

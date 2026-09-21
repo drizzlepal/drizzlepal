@@ -1,0 +1,9 @@
+node_modules
+docker/compose/**/temp_data/
+.env.local
+running.*.docker-compose*.yaml
+compilation.*.docker-compose*.yaml
+docker/compose/**/haproxy.cfg
+docker/compose/**/haproxy.*.node*.cfg
+docker/compose/**/keepalived.conf
+docker/compose/**/keepalived.*.node*.conf

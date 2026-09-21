@@ -1,0 +1,20 @@
+name: dev-nacos-without-auth
+networks: {}
+services:
+  nacos-standalone:
+    image: nacos/nacos-server:v3.1.0
+    container_name: dev-nacos-without-auth
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+      MODE: standalone
+      NACOS_APPLICATION_PORT: ${NACOS_WITHOUT_AUTH_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_WITHOUT_AUTH_CONSOLE_PORT}
+      NACOS_AUTH_ENABLE: "false"
+      NACOS_AUTH_TOKEN: "${NACOS_AUTH_TOKEN}"
+      NACOS_AUTH_IDENTITY_KEY: "${NACOS_AUTH_IDENTITY_KEY}"
+      NACOS_AUTH_IDENTITY_VALUE: "${NACOS_AUTH_IDENTITY_VALUE}"
+    volumes:
+      - ./data/nacos-without-auth:/home/nacos/data
+    restart: "no"

@@ -1,0 +1,34 @@
+name: dev-nacos-3.1-cluster
+networks: {}
+x-nacos-common: &nacos-common
+  image: nacos/nacos-server:v3.1.0
+  # 注意: 不能用 YAML 锚点合并 environment(浅覆盖), 公共变量统一放 nacos/nacos-cluster.env
+  env_file:
+    - ./.env
+    - ./nacos/nacos-cluster.env
+  network_mode: host
+  environment:
+    - TZ=${TZ}
+  restart: "no"
+
+services:
+  nacos-node1:
+    <<: *nacos-common
+    container_name: dev-nacos-node1
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE1_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_CLUSTER_NODE1_CONSOLE_PORT}
+
+  nacos-node2:
+    <<: *nacos-common
+    container_name: dev-nacos-node2
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE2_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_CLUSTER_NODE2_CONSOLE_PORT}
+
+  nacos-node3:
+    <<: *nacos-common
+    container_name: dev-nacos-node3
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE3_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_CLUSTER_NODE3_CONSOLE_PORT}

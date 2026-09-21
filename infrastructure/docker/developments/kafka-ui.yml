@@ -1,0 +1,17 @@
+name: dev-kafka-ui
+services:
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: dev-kafka-ui
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      - TZ=${TZ}
+      - KAFKA_CLUSTERS_0_NAME=dev-kafka
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=${DEV_HOST_IP}:${KAFKA_NODE1_PORT},${DEV_HOST_IP}:${KAFKA_NODE2_PORT},${DEV_HOST_IP}:${KAFKA_NODE3_PORT}
+      - KAFKA_UI_BROKER_ROOT_ACTIONS_ENABLED=true
+      - DYNAMIC_CONFIG_ENABLED=true
+      - SERVER_PORT=${KAFKA_UI_PORT}
+    volumes:
+      - ./data/kafka-ui:/app/data
+    restart: "no"

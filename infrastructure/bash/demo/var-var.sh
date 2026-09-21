@@ -1,0 +1,5 @@
+UPPER_HOST_NAME="$(echo $HOST_NAME | tr '[:lower:]' '[:upper:]')"
+printf -v "${UPPER_HOST_NAME}_HOST_IP" "%s" "1"
+NODE_HOST_IP="${UPPER_HOST_NAME}_HOST_IP"
+printf -v "REDIS_${UPPER_HOST_NAME}_PORT" "%s" "2"
+REDIS_NODE_PORT="REDIS_${UPPER_HOST_NAME}_PORT"

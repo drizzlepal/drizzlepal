@@ -1,0 +1,74 @@
+name: dev-mysql-mgr-8.0
+networks: {}
+x-mysql-common: &mysql-common
+  image: mysql:8.0
+  env_file: [./.env]
+  network_mode: host
+  environment:
+    TZ: ${TZ}
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    MYSQL_USER: devuser
+    MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    MYSQL_DATABASE: devdb
+    volumes:
+      - ./mysql/8.0-mgr/my.cnf.tpl:/etc/mysql/my.cnf.tpl:ro
+      - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
+  restart: "no"
+
+services:
+  mysql-mgr-node1:
+    <<: *mysql-common
+    container_name: dev-mysql-mgr-node1
+    environment:
+      NODE_INDEX: "1"
+      MYSQL_PORT: ${MYSQL_MGR_NODE1_PORT}
+      MYSQL_XPORT: 13336
+      MYSQL_COMM_PORT: ${MYSQL_MGR_NODE1_COMM_PORT}
+      MYSQL_ROOT_USER: root
+    command: ["bash", "/entrypoint-override.sh"]
+    volumes:
+      - ./mysql/8.0-mgr/my.cnf.tpl:/etc/mysql/my.cnf.tpl:ro
+      - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
+      - ./data/mysql-mgr/node1:/var/lib/mysql
+
+  mysql-mgr-node2:
+    <<: *mysql-common
+    container_name: dev-mysql-mgr-node2
+    environment:
+      NODE_INDEX: "2"
+      MYSQL_PORT: ${MYSQL_MGR_NODE2_PORT}
+      MYSQL_XPORT: 13337
+      MYSQL_COMM_PORT: ${MYSQL_MGR_NODE2_COMM_PORT}
+      MYSQL_ROOT_USER: root
+    command: ["bash", "/entrypoint-override.sh"]
+    volumes:
+      - ./mysql/8.0-mgr/my.cnf.tpl:/etc/mysql/my.cnf.tpl:ro
+      - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
+      - ./data/mysql-mgr/node2:/var/lib/mysql
+
+  mysql-mgr-node3:
+    <<: *mysql-common
+    container_name: dev-mysql-mgr-node3
+    environment:
+      NODE_INDEX: "3"
+      MYSQL_PORT: ${MYSQL_MGR_NODE3_PORT}
+      MYSQL_XPORT: 13338
+      MYSQL_COMM_PORT: ${MYSQL_MGR_NODE3_COMM_PORT}
+      MYSQL_ROOT_USER: root
+    command: ["bash", "/entrypoint-override.sh"]
+    volumes:
+      - ./mysql/8.0-mgr/my.cnf.tpl:/etc/mysql/my.cnf.tpl:ro
+      - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
+      - ./data/mysql-mgr/node3:/var/lib/mysql
+
+  proxysql:
+    image: proxysql/proxysql:2.7.3
+    container_name: dev-mysql-proxysql
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./mysql/8.0-mgr/proxysql.cnf:/etc/proxysql.cnf:ro
+      - ./data/proxysql:/var/lib/proxysql
+    restart: "no"
