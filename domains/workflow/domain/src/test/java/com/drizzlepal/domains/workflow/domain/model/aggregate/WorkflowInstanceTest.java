@@ -31,7 +31,7 @@ class WorkflowInstanceTest {
 
     private WorkflowInstance linearInstance() {
         WorkflowGraph graph = new WorkflowGraph(
-                List.of(node("START", WorkflowNodeType.AGENT), node("APPROVAL", WorkflowNodeType.MANUAL),
+                List.of(node("START", WorkflowNodeType.STATIC_TASK), node("APPROVAL", WorkflowNodeType.MANUAL),
                         node("REFUND", WorkflowNodeType.HTTP)),
                 List.of(new WorkflowEdgeSpec("START", "APPROVAL", null),
                         new WorkflowEdgeSpec("APPROVAL", "REFUND", "steps.APPROVAL.output.approve == true")));

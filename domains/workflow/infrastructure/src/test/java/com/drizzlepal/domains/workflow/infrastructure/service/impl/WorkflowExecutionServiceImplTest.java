@@ -66,7 +66,7 @@ class WorkflowExecutionServiceImplTest {
 
     private WorkflowGraph linearGraph() {
         return new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT, Map.of()),
+                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT_ISLAND, Map.of()),
                         new WorkflowNodeSpec("APPROVAL", "审批", WorkflowNodeType.MANUAL, Map.of())),
                 List.of(new WorkflowEdgeSpec("APPLY", "APPROVAL", null)));
     }

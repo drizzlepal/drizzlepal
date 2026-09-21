@@ -3,6 +3,7 @@ package com.drizzlepal.domains.workflow.domain.model;
 import java.io.Serializable;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
@@ -103,11 +104,13 @@ public class WorkflowEdgeSpec implements Serializable {
     }
 
     /** 是否为回边（携带 loopControl）。 */
+    @JsonIgnore
     public boolean isBackEdge() {
         return loopControl != null;
     }
 
     /** 是否有条件表达式（空表达式边视为无条件默认分支）。 */
+    @JsonIgnore
     public boolean hasCondition() {
         return condition != null;
     }

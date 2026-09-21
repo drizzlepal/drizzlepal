@@ -9,5 +9,6 @@
     <include file="db/changelog/schedule/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/content/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/workflow/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/port/db.changelog-master.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

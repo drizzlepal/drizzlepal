@@ -42,7 +42,7 @@ class WorkflowExecutionIntegrationTest extends AbstractWorkflowIntegrationTest {
     private WorkflowExecutionService executionService;
 
     private WorkflowNodeSpec agent(String key, String prompt) {
-        return new WorkflowNodeSpec(key, key, WorkflowNodeType.AGENT, Map.of("prompt", prompt));
+        return new WorkflowNodeSpec(key, key, WorkflowNodeType.AGENT_ISLAND, Map.of("goal", prompt));
     }
 
     private String publishDefinition(String id, String code, WorkflowGraph graph) {

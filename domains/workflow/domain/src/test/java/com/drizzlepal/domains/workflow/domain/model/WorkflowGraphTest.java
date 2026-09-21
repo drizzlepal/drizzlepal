@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class WorkflowGraphTest {
 
     private WorkflowNodeSpec node(String key) {
-        return new WorkflowNodeSpec(key, key, WorkflowNodeType.AGENT, Map.of());
+        return new WorkflowNodeSpec(key, key, WorkflowNodeType.STATIC_TASK, Map.of());
     }
 
     @Test
@@ -43,12 +43,13 @@ class WorkflowGraphTest {
     }
 
     @Test
-    void shouldRejectCycle() {
+    void shouldAllowCycle() {
         List<WorkflowEdgeSpec> edges = List.of(new WorkflowEdgeSpec("A", "B", null),
                 new WorkflowEdgeSpec("B", "A", null));
         TestIo.input("edges", 2);
-        assertThrows(WorkflowGraphException.class, () -> new WorkflowGraph(List.of(node("A"), node("B")), edges));
-        TestIo.output("rejected", true);
+        WorkflowGraph graph = new WorkflowGraph(List.of(node("A"), node("B")), edges);
+        assertNotNull(graph);
+        TestIo.output("accepted", true);
     }
 
     @Test

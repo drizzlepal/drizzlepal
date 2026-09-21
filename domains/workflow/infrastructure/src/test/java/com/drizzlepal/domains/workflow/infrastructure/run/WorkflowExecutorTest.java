@@ -15,8 +15,6 @@ import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionPort;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionRequest;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionResult;
-import com.drizzlepal.domains.workflow.domain.port.AgentStreamEvent;
-import com.drizzlepal.domains.workflow.domain.port.AgentStreamListener;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,9 +54,9 @@ class WorkflowExecutorTest {
         when(agentPort.execute(any(AgentExecutionRequest.class)))
                 .thenReturn(new AgentExecutionResult("分析完成", Map.of("model", "gpt-5")));
         WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("ANALYZE", "分析", WorkflowNodeType.AGENT, Map.of("prompt", "请分析"))),
+                List.of(new WorkflowNodeSpec("ANALYZE", "分析", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "请分析"))),
                 List.of()));
-        TestIo.input("nodeType", WorkflowNodeType.AGENT);
+        TestIo.input("nodeType", WorkflowNodeType.AGENT_ISLAND);
         executor.execute(instance);
         TestIo.output("nodeStatus", instance.getNodeExecution("ANALYZE").getStatus());
         TestIo.output("instanceStatus", instance.getStatus());
@@ -69,28 +67,6 @@ class WorkflowExecutorTest {
     }
 
     @Test
-    void shouldCollectStreamOutput() {
-        when(agentPort.execute(any(AgentExecutionRequest.class))).thenThrow(new IllegalStateException("不应走单次模式"));
-        doAnswer(inv -> {
-            AgentStreamListener listener = inv.getArgument(1);
-            listener.onChunk(new AgentStreamEvent("这是流式占位输出", false));
-            listener.onComplete(new AgentExecutionResult("这是流式占位输出（提示词长度 4）", Map.of("placeholder", true)));
-            return null;
-        }).when(agentPort).executeStream(any(AgentExecutionRequest.class), any(AgentStreamListener.class));
-        WorkflowInstance instance = instance(new WorkflowGraph(List.of(
-                new WorkflowNodeSpec("STREAM", "流式", WorkflowNodeType.AGENT, Map.of("prompt", "流式输出", "stream", true))),
-                List.of()));
-        TestIo.input("stream", true);
-        executor.execute(instance);
-        TestIo.output("nodeStatus", instance.getNodeExecution("STREAM").getStatus());
-        assertEquals(WorkflowNodeExecutionStatus.SUCCEEDED, instance.getNodeExecution("STREAM").getStatus());
-        String result = (String) instance.getNodeExecution("STREAM").getOutput().get("result");
-        TestIo.output("result", result);
-        assertTrue(result.contains("这是流式占位输出"));
-        verify(agentPort, never()).execute(any());
-    }
-
-    @Test
     void shouldInvokeHttpNodeWithRenderedUrl() {
         when(agentPort.execute(any(AgentExecutionRequest.class)))
                 .thenReturn(new AgentExecutionResult("下单成功", Map.of("orderId", "NO-1")));
@@ -98,7 +74,7 @@ class WorkflowExecutorTest {
                 .thenReturn(new WorkflowHttpInvoker.HttpInvokeResult(200, "{\"ok\":true}",
                         Map.of("Content-Type", "application/json")));
         WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("CREATE", "下单", WorkflowNodeType.AGENT, Map.of("prompt", "下单")),
+                List.of(new WorkflowNodeSpec("CREATE", "下单", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "下单")),
                         new WorkflowNodeSpec("CALLBACK", "回调", WorkflowNodeType.HTTP,
                                 Map.of("method", "POST", "url", "http://callback.com/#{steps.CREATE.output.orderId}",
                                         "headers", Map.of("A", "B"), "body",
@@ -117,7 +93,7 @@ class WorkflowExecutorTest {
     @Test
     void shouldBlockAtManualNode() {
         WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT, Map.of("prompt", "申请")),
+                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "申请")),
                         new WorkflowNodeSpec("APPROVAL", "审批", WorkflowNodeType.MANUAL, Map.of())),
                 List.of(new WorkflowEdgeSpec("APPLY", "APPROVAL", null))));
         when(agentPort.execute(any(AgentExecutionRequest.class))).thenReturn(new AgentExecutionResult("已提交", Map.of()));
@@ -147,9 +123,9 @@ class WorkflowExecutorTest {
         when(agentPort.execute(any(AgentExecutionRequest.class)))
                 .thenReturn(new AgentExecutionResult("已分类", Map.of("choice", "SEARCH")));
         WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("CLASSIFY", "分类", WorkflowNodeType.AGENT, Map.of("prompt", "分类")),
-                        new WorkflowNodeSpec("SEARCH", "搜索", WorkflowNodeType.AGENT, Map.of("prompt", "搜索")),
-                        new WorkflowNodeSpec("ANSWER", "问答", WorkflowNodeType.AGENT, Map.of("prompt", "回答"))),
+                List.of(new WorkflowNodeSpec("CLASSIFY", "分类", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "分类")),
+                        new WorkflowNodeSpec("SEARCH", "搜索", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "搜索")),
+                        new WorkflowNodeSpec("ANSWER", "问答", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "回答"))),
                 List.of(new WorkflowEdgeSpec("CLASSIFY", "SEARCH", "steps.CLASSIFY.output.choice == 'SEARCH'"),
                         new WorkflowEdgeSpec("CLASSIFY", "ANSWER", "steps.CLASSIFY.output.choice == 'ANSWER'"))));
         TestIo.input("choice", "SEARCH");
@@ -166,9 +142,9 @@ class WorkflowExecutorTest {
     void shouldFanOutToUnconditionalParallelBranches() {
         when(agentPort.execute(any(AgentExecutionRequest.class))).thenReturn(new AgentExecutionResult("ok", Map.of()));
         WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("ROOT", "根", WorkflowNodeType.AGENT, Map.of("prompt", "root")),
-                        new WorkflowNodeSpec("B1", "分支1", WorkflowNodeType.AGENT, Map.of("prompt", "b1")),
-                        new WorkflowNodeSpec("B2", "分支2", WorkflowNodeType.AGENT, Map.of("prompt", "b2"))),
+                List.of(new WorkflowNodeSpec("ROOT", "根", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "root")),
+                        new WorkflowNodeSpec("B1", "分支1", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "b1")),
+                        new WorkflowNodeSpec("B2", "分支2", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "b2"))),
                 List.of(new WorkflowEdgeSpec("ROOT", "B1", null), new WorkflowEdgeSpec("ROOT", "B2", null))));
         TestIo.input("branches", 2);
         executor.execute(instance);
@@ -183,8 +159,8 @@ class WorkflowExecutorTest {
     void shouldRetryThenSucceed() {
         when(agentPort.execute(any(AgentExecutionRequest.class))).thenThrow(new IllegalStateException("LLM 熔断"))
                 .thenReturn(new AgentExecutionResult("终于成功", Map.of()));
-        WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("TASK", "任务", WorkflowNodeType.AGENT, Map.of("prompt", "任务", "retry", 1))),
+        WorkflowInstance instance = instance(new WorkflowGraph(List.of(
+                new WorkflowNodeSpec("TASK", "任务", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "任务", "retry", 1))),
                 List.of()));
         TestIo.input("retry", 1);
         executor.execute(instance);
@@ -199,8 +175,8 @@ class WorkflowExecutorTest {
     @Test
     void shouldFailWhenRetryExhausted() {
         when(agentPort.execute(any(AgentExecutionRequest.class))).thenThrow(new IllegalStateException("持续失败"));
-        WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("TASK", "任务", WorkflowNodeType.AGENT, Map.of("prompt", "任务", "retry", 1))),
+        WorkflowInstance instance = instance(new WorkflowGraph(List.of(
+                new WorkflowNodeSpec("TASK", "任务", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "任务", "retry", 1))),
                 List.of()));
         TestIo.input("retry", 1);
         TestIo.input("alwaysFail", true);
@@ -220,7 +196,7 @@ class WorkflowExecutorTest {
             return new AgentExecutionResult("太慢", Map.of());
         });
         WorkflowInstance instance = instance(new WorkflowGraph(List.of(new WorkflowNodeSpec("SLOW", "慢节点",
-                WorkflowNodeType.AGENT, Map.of("prompt", "慢", "timeoutSeconds", 1))), List.of()));
+                WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "慢", "timeoutSeconds", 1))), List.of()));
         TestIo.input("timeoutSeconds", 1);
         long started = System.currentTimeMillis();
         executor.execute(instance);
@@ -235,10 +211,10 @@ class WorkflowExecutorTest {
     void shouldRenderContextTemplateIntoAgentPrompt() {
         when(agentPort.execute(any(AgentExecutionRequest.class)))
                 .thenReturn(new AgentExecutionResult("已下单", Map.of("orderId", "NO-9")));
-        WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("CREATE", "下单", WorkflowNodeType.AGENT, Map.of("prompt", "创建订单并返回订单号")),
-                        new WorkflowNodeSpec("NOTIFY", "通知", WorkflowNodeType.AGENT,
-                                Map.of("prompt", "通知客户订单 #{steps.CREATE.output.orderId} 已创建"))),
+        WorkflowInstance instance = instance(new WorkflowGraph(List.of(
+                new WorkflowNodeSpec("CREATE", "下单", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "创建订单并返回订单号")),
+                new WorkflowNodeSpec("NOTIFY", "通知", WorkflowNodeType.AGENT_ISLAND,
+                        Map.of("goal", "通知客户订单 #{steps.CREATE.output.orderId} 已创建"))),
                 List.of(new WorkflowEdgeSpec("CREATE", "NOTIFY", null))));
         TestIo.input("promptTemplate", "通知客户订单 #{steps.CREATE.output.orderId} 已创建");
         executor.execute(instance);
@@ -252,8 +228,8 @@ class WorkflowExecutorTest {
     void shouldBeIdempotentAcrossExecutions() {
         when(agentPort.execute(any(AgentExecutionRequest.class))).thenReturn(new AgentExecutionResult("完成", Map.of()));
         WorkflowInstance instance = instance(new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("A", "A", WorkflowNodeType.AGENT, Map.of("prompt", "a")),
-                        new WorkflowNodeSpec("B", "B", WorkflowNodeType.AGENT, Map.of("prompt", "b"))),
+                List.of(new WorkflowNodeSpec("A", "A", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "a")),
+                        new WorkflowNodeSpec("B", "B", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "b"))),
                 List.of(new WorkflowEdgeSpec("A", "B", null))));
         executor.execute(instance);
         assertEquals(WorkflowInstanceStatus.SUCCEEDED, instance.getStatus());
@@ -273,8 +249,8 @@ class WorkflowExecutorTest {
                 .thenReturn(new WorkflowHttpInvoker.HttpInvokeResult(200, "{}", Map.of()));
         WorkflowInstance instance = instance(
                 new WorkflowGraph(
-                        List.of(new WorkflowNodeSpec("A", "A", WorkflowNodeType.AGENT, Map.of("prompt", "a"), Map.of(),
-                                Map.of("variables.targetUrl", "#{steps.A.output.targetUrl}")),
+                        List.of(new WorkflowNodeSpec("A", "A", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "a"),
+                                Map.of(), Map.of("variables.targetUrl", "#{steps.A.output.targetUrl}")),
                                 new WorkflowNodeSpec("B", "B", WorkflowNodeType.HTTP,
                                         Map.of("method", "POST", "url", "http://placeholder"),
                                         Map.of("url", "#{variables.targetUrl}"), Map.of())),

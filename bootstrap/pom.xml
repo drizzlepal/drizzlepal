@@ -93,10 +93,11 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- workflow 域 -->
+        
+        <!-- port 域 -->
         <dependency>
-            <groupId>com.drizzlepal.domains.workflow</groupId>
-            <artifactId>drizzlepal-domains-workflow-infrastructure</artifactId>
+            <groupId>com.drizzlepal.domains.port</groupId>
+            <artifactId>drizzlepal-domains-port-infrastructure</artifactId>
             <version>${revision}</version>
             <exclusions>
                 <exclusion>

@@ -102,7 +102,7 @@ class ContentServiceImplTest {
     @Test
     void create_shouldCreateContentAndInitialRevision() {
         var result = service.create(new CreateContentCommand(ContentType.ARTICLE, "内容标题", "摘要", "MARKDOWN", "正文内容",
-                ContentStatus.PUBLISHED, Visibility.PUBLIC, null, List.of("tag-1", "tag-2")), "user-1");
+                Visibility.PUBLIC, null, List.of("tag-1", "tag-2")), "user-1");
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("title", result.getTitle());
@@ -117,9 +117,8 @@ class ContentServiceImplTest {
     void create_shouldRejectMissingTag() {
         TestIo.input("tagId", "missing-tag");
         TestIo.output("exception", ContentTagNotFoundException.class.getSimpleName());
-        assertThrows(ContentTagNotFoundException.class,
-                () -> service.create(new CreateContentCommand(ContentType.NOTE, "标题", null, "MARKDOWN", "正文",
-                        ContentStatus.DRAFT, Visibility.PRIVATE, null, List.of("missing-tag")), "user-1"));
+        assertThrows(ContentTagNotFoundException.class, () -> service.create(new CreateContentCommand(ContentType.NOTE,
+                "标题", null, "MARKDOWN", "正文", Visibility.PRIVATE, null, List.of("missing-tag")), "user-1"));
     }
 
     @Test
@@ -130,14 +129,14 @@ class ContentServiceImplTest {
                 saved.getSummary(), saved.getBody(), "初始创建", "user-1", LocalDateTime.now()));
 
         var result = service.update(new UpdateContentCommand("content-1", ContentType.DOCUMENT, "新标题", "新摘要",
-                "MARKDOWN", "新正文", ContentStatus.PUBLISHED, Visibility.PUBLIC, null, List.of("tag-1"), "更新内容"),
-                "user-1");
+                "MARKDOWN", "新正文", Visibility.PUBLIC, null, List.of("tag-1"), "更新内容"), "user-1");
 
         TestIo.input("contentId", "content-1");
         TestIo.output("title", result.getTitle());
+        TestIo.output("status", result.getStatus());
         TestIo.output("revisionCount", revisionRepository.findByContentId("content-1").size());
         assertEquals("新标题", result.getTitle());
-        assertEquals("PUBLISHED", result.getStatus());
+        assertEquals("DRAFT", result.getStatus());
         assertEquals(2, revisionRepository.findByContentId("content-1").size());
     }
 

@@ -15,7 +15,7 @@ class WorkflowNodeExecutionTest {
 
     @Test
     void shouldTrackAttemptsAcrossRuns() {
-        WorkflowNodeExecution execution = WorkflowNodeExecution.createPending("A", "节点A", "AGENT", Map.of());
+        WorkflowNodeExecution execution = WorkflowNodeExecution.createPending("A", "节点A", "STATIC_TASK", Map.of());
         TestIo.input("nodeKey", "A");
         execution = execution.markRunning();
         assertEquals(1, execution.getAttempts());
@@ -27,7 +27,7 @@ class WorkflowNodeExecutionTest {
 
     @Test
     void shouldKeepAttemptsAfterPendingReset() {
-        WorkflowNodeExecution execution = WorkflowNodeExecution.createPending("A", "节点A", "AGENT", Map.of());
+        WorkflowNodeExecution execution = WorkflowNodeExecution.createPending("A", "节点A", "STATIC_TASK", Map.of());
         execution = execution.markRunning().markFailed("boom");
         TestIo.input("attemptsBefore", execution.getAttempts());
         assertEquals(1, execution.getAttempts());
@@ -55,7 +55,7 @@ class WorkflowNodeExecutionTest {
 
     @Test
     void shouldGuaranteeImmutableConstructorDefaults() {
-        WorkflowNodeExecution execution = new WorkflowNodeExecution("A", "节点A", "AGENT", null,
+        WorkflowNodeExecution execution = new WorkflowNodeExecution("A", "节点A", "STATIC_TASK", null,
                 WorkflowNodeExecutionStatus.PENDING, null, null, null, null, null);
         TestIo.input("nullInputs", true);
         TestIo.output("attempts", execution.getAttempts());

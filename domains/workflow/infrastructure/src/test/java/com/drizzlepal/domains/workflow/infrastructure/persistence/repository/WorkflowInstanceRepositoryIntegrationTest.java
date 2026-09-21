@@ -33,7 +33,7 @@ class WorkflowInstanceRepositoryIntegrationTest extends AbstractWorkflowIntegrat
 
     private WorkflowInstance newInstance(String definitionId, String code) {
         WorkflowGraph graph = new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT, Map.of("prompt", "申请")),
+                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "申请")),
                         new WorkflowNodeSpec("REVIEW", "审批", WorkflowNodeType.MANUAL, Map.of())),
                 List.of(new WorkflowEdgeSpec("APPLY", "REVIEW", "steps.APPLY.output.amount < 1000")));
         return WorkflowInstance.create(definitionId, code, "退款流程", WorkflowTriggerSource.MANUAL, "u-1", graph);
@@ -68,7 +68,7 @@ class WorkflowInstanceRepositoryIntegrationTest extends AbstractWorkflowIntegrat
     @Test
     void shouldPersistInputVariablesAndEvents() {
         WorkflowGraph graph = new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT, Map.of("prompt", "申请"))),
+                List.of(new WorkflowNodeSpec("APPLY", "申请", WorkflowNodeType.AGENT_ISLAND, Map.of("goal", "申请"))),
                 List.of());
         WorkflowInstance instance = WorkflowInstance.create("wf-def-ctx", "refund-ctx", "退款流程",
                 WorkflowTriggerSource.MANUAL, "u-1", graph, Map.of("userId", "U-7"));

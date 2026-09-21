@@ -19,6 +19,7 @@
         <module>tag</module>
         <module>content</module>
         <module>workflow</module>
+        <module>port</module>
     </modules>
     <name>DrizzlePal Domains</name>
     <description>drizzlePal 领域代码</description>

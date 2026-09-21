@@ -22,7 +22,7 @@ class WorkflowContextTest {
 
     private WorkflowInstance instance(Map<String, Object> input) {
         WorkflowGraph graph = new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("START", "开始", WorkflowNodeType.AGENT, Map.of("prompt", "开始"))),
+                List.of(new WorkflowNodeSpec("START", "开始", WorkflowNodeType.STATIC_TASK, Map.of("prompt", "开始"))),
                 List.of());
         return WorkflowInstance.create("wf-ctx", "ctx", "上下文流程", WorkflowTriggerSource.MANUAL, "u-1", graph, input);
     }
@@ -117,8 +117,8 @@ class WorkflowContextTest {
     @Test
     void shouldCarryEdgeConditionIntoOutgoingEdges() {
         WorkflowGraph graph = new WorkflowGraph(
-                List.of(new WorkflowNodeSpec("A", "A", WorkflowNodeType.AGENT, Map.of("prompt", "a")),
-                        new WorkflowNodeSpec("B", "B", WorkflowNodeType.AGENT, Map.of("prompt", "b"))),
+                List.of(new WorkflowNodeSpec("A", "A", WorkflowNodeType.STATIC_TASK, Map.of("prompt", "a")),
+                        new WorkflowNodeSpec("B", "B", WorkflowNodeType.STATIC_TASK, Map.of("prompt", "b"))),
                 List.of(new WorkflowEdgeSpec("A", "B", "steps.A.output.x == 1")));
         WorkflowInstance aggregate = WorkflowInstance.create("wf-ctx", "ctx", "ctx", WorkflowTriggerSource.MANUAL,
                 "u-1", graph, Map.of());
