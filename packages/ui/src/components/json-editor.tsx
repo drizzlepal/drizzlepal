@@ -64,7 +64,7 @@ function highlightJson(text: string): string {
       i = j;
     } else if ((ch >= "0" && ch <= "9") || ch === "-") {
       let j = i + 1;
-      while (j < n && /[0-9.eE+\-]/.test(text.charAt(j))) j++;
+      while (j < n && /[0-9.eE+\\-]/.test(text.charAt(j))) j++;
       html += `<span class="ui-json-token-number">${escapeHtml(
         text.slice(i, j),
       )}</span>`;

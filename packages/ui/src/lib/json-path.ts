@@ -280,9 +280,9 @@ function parseJsonPath(query: string): Step[] | null {
         if (!sub) return null;
         pos = sub.endPos;
         steps.push(...sub.steps);
-      } else if (/[A-Za-z0-9_\-]/.test(next)) {
+      } else if (/[A-Za-z0-9_-]/.test(next)) {
         const start = pos;
-        while (pos < n && /[A-Za-z0-9_\-]/.test(query.charAt(pos))) pos++;
+        while (pos < n && /[A-Za-z0-9_-]/.test(query.charAt(pos))) pos++;
         steps.push(
           recursive
             ? { op: "descendant", name: query.slice(start, pos) }
