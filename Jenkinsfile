@@ -25,14 +25,15 @@ pipeline {
             }
         }
         stage('Compile & Checkstyle') {
+            // -Pchecks 激活 Checkstyle（compile 阶段）质量门禁；默认构建不跑格式化/检查插件
             steps {
-                sh "mvn -s settings/settings.xml -B -q -Dspotless.skip=true -f pom.xml clean compile"
+                sh "mvn -s settings/settings.xml -B -q -Pchecks -f pom.xml clean compile"
             }
         }
         stage('Unit Tests') {
             // 仅跑单元测试；集成测试（Testcontainers）因端口冲突需串行，单独处理
             steps {
-                sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -f pom.xml test -Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.rerunFailingTestsCount=2 -Dapi.version=1.44"
+                sh "mvn -s settings/settings.xml -B -f pom.xml test -Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.rerunFailingTestsCount=2 -Dapi.version=1.44"
             }
         }
         stage('Integration Tests (Testcontainers)') {
@@ -44,7 +45,7 @@ pipeline {
             // 与对端服务，故该阶段转为硬性门禁（移除 catchError），不再降级为 UNSTABLE。
             steps {
                 withEnv(['DOCKER_HOST=unix:///var/run/docker.sock']) {
-                    sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -f pom.xml test " +
+                    sh "mvn -s settings/settings.xml -B -f pom.xml test " +
                        "-Dtest='*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false " +
                        "-Dsurefire.rerunFailingTestsCount=1 -DforkCount=1 -Dapi.version=1.44 " +
                        "-Ddubbo.config-center.address=N/A " +
@@ -55,15 +56,16 @@ pipeline {
             }
         }
         stage('Static Analysis (PMD / SpotBugs)') {
+            // -Pchecks 激活 PMD / SpotBugs（verify 阶段绑定，此处用直接目标显式触发 + check 门禁）。
             // 产出 target/pmd.xml、target/spotbugsXml.xml；并启用 pmd:check / spotbugs:check 作为质量门禁（阻断构建）。
             // spotbugs-exclude.xml 过滤普遍误报的 EI_EXPOSE_* 家族（DTO/值对象返回集合副本属正常语义）。
             steps {
-                sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -Dmaven.test.skip=true -f pom.xml compile pmd:pmd pmd:check spotbugs:spotbugs spotbugs:check -Dspotbugs.excludeFilterFile=spotbugs-exclude.xml"
+                sh "mvn -s settings/settings.xml -B -Pchecks -Dmaven.test.skip=true -f pom.xml compile pmd:pmd pmd:check spotbugs:spotbugs spotbugs:check -Dspotbugs.excludeFilterFile=spotbugs-exclude.xml"
             }
         }
         stage('Package (fat jars)') {
             steps {
-                sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -Dspotless.skip=true -f pom.xml package"
+                sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -f pom.xml package"
             }
         }
         stage('Build & Push Images') {
@@ -131,7 +133,7 @@ pipeline {
         stage('SonarQube 质量门禁') {
             steps {
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    sh "mvn -s settings/settings.xml -B -Dspotless.skip=true -Dmaven.test.skip=true -f pom.xml test-compile " +
+                    sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -f pom.xml test-compile " +
                        "org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar " +
                        "-Dsonar.host.url=${SONAR_HOST_URL} " +
                        "-Dsonar.login=${SONAR_TOKEN} " +

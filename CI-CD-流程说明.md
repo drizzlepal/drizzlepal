@@ -34,10 +34,10 @@ Gitea ──(git checkout)──▶ Jenkins ──(mvn)──▶ Nexus(18081) �
 | 阶段 | 命令（核心） | 作用与原理 |
 |------|--------------|------------|
 | **Checkout** | `checkout scm` | 由 Jenkins 作业 SCM 配置从 Gitea `main` 拉取源码（`scriptPath=Jenkinsfile`）。 |
-| **Compile & Checkstyle** | `mvn clean compile` + Checkstyle | 全量编译并做编码规范校验；`0 violations` 才通过。 |
+| **Compile & Checkstyle** | `mvn -Pchecks clean compile` + Checkstyle | 全量编译并做编码规范校验；`0 violations` 才通过。`-Pchecks` 激活 checkstyle/pmd/spotbugs 插件（默认构建不跑）。 |
 | **Unit Tests** | `mvn test -Dtest='!*IntegrationTest'` | 跑单元测试（排除 Testcontainers 集成测试）。`rerunFailingTestsCount=2` 容忍偶发抖动；`failIfNoSpecifiedTests=false` 避免无测试模块失败。 |
 | **Integration Tests** | `mvn test -Dtest='*IntegrationTest' -DforkCount=1` | 跑集成测试（Testcontainers：PostgreSQL/Redis）。`forkCount=1` 串行以避免容器端口冲突；`DOCKER_HOST` 指向挂载的 docker.sock。所有 4 个域（auth/tag/schedule/content）共 97 个集成测试全部通过。 |
-| **Static Analysis** | `mvn pmd:pmd pmd:check spotbugs:spotbugs spotbugs:check` | PMD + SpotBugs **质量门禁**：生成报告并执行 `check`，有违规即阻断构建。`spotbugs-exclude.xml` 过滤普遍误报的 `EI_EXPOSE_*` 家族。 |
+| **Static Analysis** | `mvn -Pchecks pmd:pmd pmd:check spotbugs:spotbugs spotbugs:check` | PMD + SpotBugs **质量门禁**：生成报告并执行 `check`，有违规即阻断构建。`spotbugs-exclude.xml` 过滤普遍误报的 `EI_EXPOSE_*` 家族。 |
 | **Package** | `mvn package`（`test.skip`） | 打 fat-jar（Spring Boot 可执行 jar）。 |
 | **Build & Push Images** | `docker build` + `docker push` × 6 | 为 6 个服务（bootstrap/auth/tag/schedule/content/gateway）构建镜像并推送到 Nexus `docker-hosted`，tag 为 `${APP_VERSION}`（默认构建号或 git tag）。 |
 | **SCA (Trivy)** | `docker run trivy image` × 6 | 针对已构建镜像做 OS + Java 依赖 CVE 扫描；CRITICAL 级别阻断构建（`--exit-code 1`），`--ignore-unfixed` 跳过无修复版本。漏洞库通过 Nexus Docker registry 缓存，`--add-host` + `--env-file` 解决容器网络与认证。 |

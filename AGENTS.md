@@ -11,6 +11,8 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
   '-Dmaven.test.skip=true' clean compile
 ```
 
+质量/格式化插件不在默认构建中，按需加 profile：`-Pchecks`（Checkstyle + PMD + SpotBugs 门禁）、`-Pformat`（Spotless 格式化），详见下文 Formatting & checks。
+
 For a single module, target its own `pom.xml` (e.g. `-f commons/security/pom.xml`). A single-module build resolves sibling modules from local Nexus, so build/install its dependencies first.
 
 **Dependency order** (build dependents after deps): `commons/utils` → `commons/{jdbc,test,logging,security}` → `domains/common/domain`（无主依赖；`commons/web` 引用其分层异常与 `ErrorResponse`，故须先构建）→ `commons/{web,rpc,gateway}` → then any `domains/*` submodule → then `bootstrap` → then `gateway`（根级网关服务，依赖 `commons/gateway`）。
@@ -138,8 +140,13 @@ Never use `s -> s.getXxx()` lambdas in `LambdaQueryWrapper` / `LambdaUpdateWrapp
 
 ## Formatting & checks
 
-- Checkstyle (`settings/checkstyle.xml`, runs at `compile`): 120-char lines (excl. imports/comments/packages), 4-space indent, no tabs, max method 80 lines, max file 2000 lines, braces everywhere.
-- Eclipse formatter (`settings/java-formatter.xml`, runs at `process-sources`): continuation indent 8 spaces, `else`/`catch`/`finally` on same line as closing brace.
+质量插件按 Maven profile 拆分，默认构建（compile/test/package）不跑任何检查/格式化插件，保持最快：
+
+- **默认构建**：只有 compiler + flatten + surefire，适合日常开发与测试。
+- **`-Pchecks`（质量门禁）**：Checkstyle（`settings/checkstyle.xml`，绑 `compile` 阶段）+ PMD / SpotBugs（绑 `verify` 阶段，产出报告不阻断，CI 显式跑 `pmd:check`/`spotbugs:check` 做门禁）。CI 的 Compile & Checkstyle 与 Static Analysis 阶段激活；本地验证用 `mvnd -Pchecks clean compile` 或 `clean verify`。
+- **`-Pformat`（格式化）**：Spotless apply（Eclipse formatter `settings/java-formatter.xml`，绑 `process-sources`）。需要改写源码时显式 `-Pformat`；默认构建不自动改文件。
+- Checkstyle 规则：120-char lines (excl. imports/comments/packages), 4-space indent, no tabs, max method 80 lines, max file 2000 lines, braces everywhere。
+- Eclipse formatter 规则：continuation indent 8 spaces, `else`/`catch`/`finally` on same line as closing brace。
 - All artifacts resolve through local Nexus (`localhost:18081`). If deps fail, check Nexus is up.
 - Javadoc in Chinese; utility classes are static-only (no instantiation).
 - Uses `${revision}` + `flatten-maven-plugin` — never hardcode versions in module POMs.

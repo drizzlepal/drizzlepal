@@ -98,7 +98,7 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
   -e -s settings/settings.xml -f domains/<name>/<layer>/pom.xml '-Dmaven.test.skip=true' clean install
 ```
 
-先构建 domain → application → api → infrastructure → bootstrap（或按依赖顺序逐个 `install`，依赖经本地 Nexus 解析）。最后根目录 `-f pom.xml clean compile` 全量验证 + checkstyle（0 violations）。
+先构建 domain → application → api → infrastructure → bootstrap（或按依赖顺序逐个 `install`，依赖经本地 Nexus 解析）。最后根目录 `-f pom.xml -Pchecks clean compile` 全量验证 + checkstyle（0 violations，checks profile 绑 compile 阶段）。
 
 ## 9. 常见陷阱速查
 
