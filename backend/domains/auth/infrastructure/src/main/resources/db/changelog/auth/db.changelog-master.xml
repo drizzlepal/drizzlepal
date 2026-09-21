@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <include file="db/changelog/auth/changes/0001-auth-user.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0002-auth-rbac.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0003-auth-session.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0004-auth-refresh-token.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0005-auth-indexes.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0006-auth-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0007-auth-organization.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0008-auth-unique-constraints.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0010-auth-audit-columns.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0011-auth-data-permission-policies.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0009-auth-super-admin-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0012-auth-stable-permission-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0013-auth-admin-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0014-auth-tag-admin-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0015-auth-data-permission-scope-values.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0016-auth-data-permission-policy-admin-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0017-auth-setting-entries.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0018-auth-system-settings-resource-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0019-auth-ui-appearance-setting-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0020-auth-organization-tag.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0021-auth-session-refresh-token-deleted.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0022-auth-refresh-token-updated-at.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0023-auth-setting-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0024-auth-setting-permission-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0025-auth-setting-data-migration.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0026-auth-login-security-settings.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0027-auth-permission-ui-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0028-auth-built-in-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0029-auth-resource-tag.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0030-auth-resource-tag-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/0031-auth-builtin-delete-permission.xml" relativeToChangelogFile="false"/>
+
+</databaseChangeLog>

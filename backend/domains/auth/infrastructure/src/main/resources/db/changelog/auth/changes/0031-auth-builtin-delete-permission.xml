@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <changeSet id="0031-auth-builtin-delete-permission" author="codex">
+        <sql dbms="postgresql">
+            -- 能力资源：删除内置实体。默认仅授予 super.admin.permission，
+            -- 使内置实体删除保护对该角色放行，其余角色仍受保护。
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at, built_in)
+            SELECT 'button.admin.builtin.delete', 'BUTTON', '删除内置实体', false,
+                CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'button.admin.builtin.delete');
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'button.admin.builtin.delete', CURRENT_TIMESTAMP
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission'
+                  AND resource_id = 'button.admin.builtin.delete'
+            );
+        </sql>
+
+        <rollback>
+            <sql dbms="postgresql">
+                DELETE FROM permission_resources WHERE resource_id = 'button.admin.builtin.delete';
+                DELETE FROM resources WHERE id = 'button.admin.builtin.delete';
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

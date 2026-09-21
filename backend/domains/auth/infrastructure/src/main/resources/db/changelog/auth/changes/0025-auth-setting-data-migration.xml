@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <changeSet id="0025-auth-setting-data-migration" author="codex">
+        <sql dbms="postgresql">
+            -- 1. 从旧 setting_entries 提取唯一 key 插入 setting 定义
+            INSERT INTO setting (id, code, name, description, setting_type, sort, deleted, created_by, updated_by, created_at, updated_at)
+            SELECT
+                'sett-' || substr(md5(se.setting_key), 1, 16),
+                se.setting_key,
+                se.setting_key,
+                NULL,
+                'JSON',
+                0,
+                false,
+                se.created_by,
+                se.updated_by,
+                se.created_at,
+                se.updated_at
+            FROM setting_entries se
+            WHERE se.scope_type = 'SYSTEM'
+            AND NOT EXISTS (
+                SELECT 1 FROM setting s WHERE s.code = se.setting_key AND s.deleted = false
+            );
+
+            -- 2. 迁移旧数据到 setting_value
+            INSERT INTO setting_value (id, setting_id, scope_type, scope_id, value, deleted, created_by, updated_by, created_at, updated_at)
+            SELECT
+                'sv-' || substr(md5(se.id), 1, 16),
+                (SELECT s.id FROM setting s WHERE s.code = se.setting_key AND s.deleted = false),
+                se.scope_type,
+                se.scope_id,
+                se.value,
+                se.deleted,
+                se.created_by,
+                se.updated_by,
+                se.created_at,
+                se.updated_at
+            FROM setting_entries se
+            WHERE EXISTS (
+                SELECT 1 FROM setting s WHERE s.code = se.setting_key AND s.deleted = false
+            );
+
+            -- 3. 删除旧表
+            DROP TABLE setting_entries;
+        </sql>
+
+        <rollback>
+            <sql dbms="postgresql">
+                -- 重建旧表
+                CREATE TABLE setting_entries (
+                    id varchar(128) PRIMARY KEY,
+                    setting_key varchar(128) NOT NULL,
+                    scope_type varchar(32) NOT NULL,
+                    scope_id varchar(128),
+                    value text NOT NULL,
+                    deleted boolean NOT NULL DEFAULT false,
+                    created_by varchar(128),
+                    updated_by varchar(128),
+                    deleted_by varchar(128),
+                    created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    deleted_at timestamp
+                );
+
+                CREATE UNIQUE INDEX uk_setting_entries_scope_key_active
+                    ON setting_entries (setting_key, scope_type, COALESCE(scope_id, ''))
+                    WHERE deleted = false;
+
+                -- 迁移数据回去
+                INSERT INTO setting_entries (id, setting_key, scope_type, scope_id, value, deleted, created_by, updated_by, created_at, updated_at)
+                SELECT sv.id, s.code, sv.scope_type, sv.scope_id, sv.value, sv.deleted, sv.created_by, sv.updated_by, sv.created_at, sv.updated_at
+                FROM setting_value sv
+                JOIN setting s ON s.id = sv.setting_id;
+
+                DROP TABLE setting_value;
+                DROP TABLE setting_tag;
+                DROP TABLE setting;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

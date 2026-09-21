@@ -1,0 +1,37 @@
+server:
+  port: ${AUTH_SERVER_PORT:9110}
+
+spring:
+  application:
+    name: drizzlepal-domains-auth
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS:127.0.0.1:18840}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+
+dubbo:
+  application:
+    name: ${spring.application.name}
+    qos-port: ${AUTH_DUBBO_QOS_PORT:9113}
+    metadata-service-port: ${AUTH_DUBBO_METADATA_PORT:9112}
+  protocol:
+    name: dubbo
+    port: ${AUTH_DUBBO_PORT:9111}
+  registry:
+    address: nacos://${NACOS_SERVER_ADDRS:127.0.0.1:18840}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo
+    parameters:
+      namespace: ${NACOS_NAMESPACE:}
+
+drizzlepal:
+  security:
+    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:test-access-token-secret-for-integration-tests}
+  auth:
+    token:
+      accessTokenTtl: 15m
+      refreshTokenTtl: 30d
+      sessionTtl: 30d
+    tokenStore:
+      provider: DB

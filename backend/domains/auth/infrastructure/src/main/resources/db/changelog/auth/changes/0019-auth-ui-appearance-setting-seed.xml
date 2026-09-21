@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0019-auth-ui-appearance-setting-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO setting_entries (
+                id, setting_key, scope_type, scope_id, value, deleted,
+                created_by, updated_by, created_at, updated_at
+            )
+            SELECT
+                'setting:system:ui.appearance',
+                'ui.appearance',
+                'SYSTEM',
+                null,
+                $$
+                {
+                  "defaultTheme": "dark",
+                  "enableSystemTheme": true,
+                  "themeModel": "semantic-token",
+                  "appearance": {
+                    "material": "glass-neumorphism",
+                    "primaryHue": "blue",
+                    "neutralTone": "low-noise-gray"
+                  },
+                  "tokens": {
+                    "base": {
+                      "background": { "light": "#ffffff", "dark": "#0f1115" },
+                      "foreground": { "light": "#111827", "dark": "#f3f4f6" },
+                      "card": { "light": "rgba(255,255,255,0.72)", "dark": "rgba(20,24,31,0.72)" },
+                      "popover": { "light": "rgba(255,255,255,0.88)", "dark": "rgba(15,18,24,0.88)" },
+                      "primary": { "light": "oklch(0.62 0.19 255)", "dark": "oklch(0.73 0.165 255)" },
+                      "secondary": { "light": "#e5e7eb", "dark": "#1f2937" },
+                      "muted": { "light": "#eef2f7", "dark": "#111827" },
+                      "accent": { "light": "#dbeafe", "dark": "#1d4ed8" },
+                      "destructive": { "light": "#ef4444", "dark": "#f87171" },
+                      "border": { "light": "rgba(15,23,42,0.08)", "dark": "rgba(255,255,255,0.08)" },
+                      "input": { "light": "rgba(255,255,255,0.84)", "dark": "rgba(17,24,39,0.84)" },
+                      "ring": { "light": "rgba(59,130,246,0.35)", "dark": "rgba(96,165,250,0.4)" },
+                      "sidebar": {
+                        "background": { "light": "rgba(255,255,255,0.68)", "dark": "rgba(12,16,24,0.72)" },
+                        "foreground": { "light": "#111827", "dark": "#f3f4f6" },
+                        "border": { "light": "rgba(15,23,42,0.06)", "dark": "rgba(255,255,255,0.06)" }
+                      },
+                      "chart": {
+                        "1": { "light": "#3b82f6", "dark": "#60a5fa" },
+                        "2": { "light": "#34d399", "dark": "#10b981" },
+                        "3": { "light": "#f59e0b", "dark": "#fbbf24" },
+                        "4": { "light": "#a78bfa", "dark": "#8b5cf6" },
+                        "5": { "light": "#fb7185", "dark": "#f43f5e" }
+                      }
+                    },
+                    "brand": {
+                      "bg": { "light": "#f5f5f7", "dark": "#0b0b0f" },
+                      "mint": { "light": "#dff7ef", "dark": "rgba(25,60,52,0.82)" },
+                      "lavender": { "light": "#ebe7ff", "dark": "rgba(40,34,68,0.82)" },
+                      "coral": { "light": "#ffe4de", "dark": "rgba(70,34,34,0.82)" },
+                      "text": { "light": "#1d1d1f", "dark": "#f5f5f7" },
+                      "textMuted": { "light": "#6b7280", "dark": "#9ca3af" },
+                      "neuWhite": { "light": "rgba(255,255,255,0.78)", "dark": "rgba(255,255,255,0.04)" },
+                      "neuBorder": { "light": "rgba(255,255,255,0.65)", "dark": "rgba(255,255,255,0.08)" }
+                    },
+                    "shadow": {
+                      "drop": {
+                        "light": "0 18px 40px rgba(15,23,42,0.12)",
+                        "dark": "0 20px 48px rgba(0,0,0,0.42)"
+                      },
+                      "inner": {
+                        "light": "inset 0 1px 0 rgba(255,255,255,0.8)",
+                        "dark": "inset 0 1px 0 rgba(255,255,255,0.04)"
+                      },
+                      "raise": {
+                        "light": "0 8px 20px rgba(15,23,42,0.08)",
+                        "dark": "0 10px 24px rgba(0,0,0,0.35)"
+                      },
+                      "press": {
+                        "light": "inset 0 3px 8px rgba(15,23,42,0.12)",
+                        "dark": "inset 0 3px 10px rgba(0,0,0,0.45)"
+                      },
+                      "glass": {
+                        "light": "0 10px 30px rgba(148,163,184,0.18)",
+                        "dark": "0 14px 36px rgba(0,0,0,0.36)"
+                      }
+                    }
+                  }
+                }
+                $$,
+                false,
+                'system',
+                'system',
+                TIMESTAMP '2026-08-14 00:00:00',
+                TIMESTAMP '2026-08-14 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM setting_entries WHERE id = 'setting:system:ui.appearance');
+        </sql>
+
+        <rollback>
+            DELETE FROM setting_entries WHERE id = 'setting:system:ui.appearance';
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

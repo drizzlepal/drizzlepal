@@ -1,0 +1,502 @@
+package com.drizzlepal.domains.content.application;
+
+import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.content.application.command.CreateContentCommand;
+import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
+import com.drizzlepal.domains.content.application.query.ContentQuery;
+import com.drizzlepal.domains.content.application.result.AttachmentResult;
+import com.drizzlepal.domains.content.application.result.ContentHighlightResult;
+import com.drizzlepal.domains.content.application.result.ContentResult;
+import com.drizzlepal.domains.content.application.result.RevisionResult;
+import com.drizzlepal.domains.content.application.result.ShareResult;
+import com.drizzlepal.domains.content.domain.exception.ContentAttachmentNotFoundException;
+import com.drizzlepal.domains.content.domain.exception.ContentNotBelongToUserException;
+import com.drizzlepal.domains.content.domain.exception.ContentNotFoundException;
+import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedException;
+import com.drizzlepal.domains.content.domain.exception.ContentRevisionNotFoundException;
+import com.drizzlepal.domains.content.domain.exception.ContentShareExpiredException;
+import com.drizzlepal.domains.content.domain.exception.ContentShareNotFoundException;
+import com.drizzlepal.domains.content.domain.exception.ContentTagNotFoundException;
+import com.drizzlepal.domains.content.domain.model.aggregate.Content;
+import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKind;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
+import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
+import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
+import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
+import com.drizzlepal.domains.content.domain.port.ContentSearchHighlight;
+import com.drizzlepal.domains.content.domain.port.ContentSearchOutcome;
+import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
+import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.content.domain.port.TextExtractionPort;
+import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
+import com.drizzlepal.domains.content.domain.repository.ContentRepository;
+import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
+import com.drizzlepal.domains.content.domain.repository.ContentShareRepository;
+import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
+public class ContentServiceImpl extends AbstractApplicationService implements ContentService {
+
+    private static final String SHARE_PATH = "/api/public/share/";
+
+    private static final int SHARE_DAYS = 30;
+
+    private final ContentRepository contentRepository;
+    private final ContentRevisionRepository revisionRepository;
+    private final ContentAttachmentRepository attachmentRepository;
+    private final ContentShareRepository shareRepository;
+    private final ContentQuery contentQuery;
+    private final TagQueryPort tagQueryPort;
+    private final ObjectStoragePort objectStoragePort;
+    private final ContentIndexPort contentIndexPort;
+    private final TextExtractionPort textExtractionPort;
+    private final DomainLogger domainLogger;
+
+    /**
+     * 构造内容应用服务。
+     *
+     * @param contentRepository
+     *        内容仓储
+     * @param revisionRepository
+     *        版本仓储
+     * @param attachmentRepository
+     *        附件仓储
+     * @param shareRepository
+     *        分享仓储
+     * @param contentQuery
+     *        内容查询
+     * @param tagQueryPort
+     *        标签查询端口
+     * @param objectStoragePort
+     *        对象存储端口
+     * @param contentIndexPort
+     *        内容索引端口
+     * @param textExtractionPort
+     *        文本提取端口
+     * @param domainLogger
+     *        领域日志
+     */
+    public ContentServiceImpl(ContentRepository contentRepository, ContentRevisionRepository revisionRepository,
+            ContentAttachmentRepository attachmentRepository, ContentShareRepository shareRepository,
+            ContentQuery contentQuery, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
+            ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort, DomainLogger domainLogger) {
+        this.contentRepository = contentRepository;
+        this.revisionRepository = revisionRepository;
+        this.attachmentRepository = attachmentRepository;
+        this.shareRepository = shareRepository;
+        this.contentQuery = contentQuery;
+        this.tagQueryPort = tagQueryPort;
+        this.objectStoragePort = objectStoragePort;
+        this.contentIndexPort = contentIndexPort;
+        this.textExtractionPort = textExtractionPort;
+        this.domainLogger = domainLogger;
+    }
+
+    @Override
+    public ContentResult create(CreateContentCommand command, String ownerId) {
+        List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
+        Content content = new Content(new ContentId(UUID.randomUUID().toString()), ownerId, command.getType(),
+                command.getTitle(), command.getSummary(), command.getBodyFormat(), command.getBody(), null,
+                command.getVisibility(), command.getCoverObjectKey(), command.getTagIds());
+        content = contentRepository.save(content);
+        snapshotCurrent(content, "初始创建", ownerId);
+        indexContent(content);
+        domainLogger.operation("创建内容 contentId={} ownerId={} title={}", content.getId().getValue(),
+                content.getOwnerId(), content.getTitle());
+        return toResult(content, toTagIndex(tags), List.of());
+    }
+
+    @Override
+    public ContentResult update(UpdateContentCommand command, String ownerId) {
+        List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
+        Content content = requireOwnedContent(command.getId(), ownerId);
+        snapshotCurrent(content, command.getChangeNote(), ownerId);
+        content.setType(command.getType());
+        content.setTitle(command.getTitle());
+        content.setSummary(command.getSummary());
+        content.setBodyFormat(command.getBodyFormat());
+        content.setBody(command.getBody());
+        content.setVisibility(command.getVisibility());
+        content.setCoverObjectKey(command.getCoverObjectKey());
+        content.setTagIds(command.getTagIds());
+        content = contentRepository.save(content);
+        indexContent(content);
+        domainLogger.operation("更新内容 contentId={} ownerId={} title={}", content.getId().getValue(),
+                content.getOwnerId(), content.getTitle());
+        return toResult(content, toTagIndex(tags), List.of());
+    }
+
+    @Override
+    public ContentResult findById(String id, String ownerId) {
+        return detailResult(requireOwnedContent(id, ownerId));
+    }
+
+    @Override
+    public PageResult<ContentResult> page(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId) {
+        PageResult<Content> result = contentQuery.findPage(page, size, keyword, type, tagIds, ownerId);
+        Map<String, TagInfo> tagIndex = loadTagIndex(
+                result.getRecords().stream().flatMap(c -> c.getTagIds().stream()).toList());
+        List<ContentResult> records = result.getRecords().stream().map(c -> toResult(c, tagIndex, List.of())).toList();
+        return new PageResult<>(records, result.getTotal(), result.getPage(), result.getSize());
+    }
+
+    @Override
+    public PageResult<ContentResult> search(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId) {
+        if (tagIds != null && !tagIds.isEmpty()) {
+            return page(page, size, keyword, type, tagIds, ownerId);
+        }
+        if (keyword == null || keyword.isBlank()) {
+            return page(page, size, null, type, null, ownerId);
+        }
+        try {
+            return searchFromIndex(page, size, keyword, type, ownerId);
+        } catch (RuntimeException e) {
+            domainLogger.warn("全文检索失败，降级为数据库模糊查询 keyword={} error={}", keyword, e.getMessage());
+            return page(page, size, keyword, type, null, ownerId);
+        }
+    }
+
+    @Override
+    public void delete(String id, String ownerId) {
+        Content content = requireOwnedContent(id, ownerId);
+        contentRepository.deleteById(content.getId());
+        removeIndex(id);
+        domainLogger.operation("删除内容 contentId={} ownerId={}", content.getId().getValue(), content.getOwnerId());
+    }
+
+    @Override
+    public List<AttachmentResult> listAttachments(String contentId, String ownerId) {
+        requireOwnedContent(contentId, ownerId);
+        return attachmentRepository.findByContentId(contentId).stream().map(this::toAttachmentResult).toList();
+    }
+
+    @Override
+    public AttachmentResult addAttachment(String contentId, String ownerId, String fileName, String contentType,
+            long size, InputStream inputStream) {
+        Content content = requireOwnedContent(contentId, ownerId);
+        String objectKey = objectKey(contentId, fileName);
+        byte[] fileBytes;
+        try {
+            fileBytes = inputStream.readAllBytes();
+        } catch (Exception e) {
+            throw new RuntimeException("读取附件内容失败", e);
+        }
+        objectStoragePort.putObject(objectKey, new java.io.ByteArrayInputStream(fileBytes), size, contentType);
+        ContentAttachmentKind kind = resolveKind(contentType);
+        String extractedText = null;
+        if (kind == ContentAttachmentKind.DOCUMENT) {
+            extractedText = textExtractionPort.extractText(new java.io.ByteArrayInputStream(fileBytes), contentType);
+        }
+        ContentAttachment attachment = new ContentAttachment(UUID.randomUUID().toString(), contentId, objectKey,
+                fileName, contentType, size, kind, null, null, extractedText, LocalDateTime.now());
+        attachment = attachmentRepository.save(attachment);
+        reindexContent(content);
+        domainLogger.operation("上传内容附件 contentId={} attachmentId={} fileName={} size={}", contentId, attachment.getId(),
+                fileName, size);
+        return toAttachmentResult(attachment);
+    }
+
+    @Override
+    public String getAttachmentUrl(String contentId, String attachmentId, String ownerId) {
+        requireOwnedContent(contentId, ownerId);
+        ContentAttachment attachment = requireAttachment(contentId, attachmentId);
+        return objectStoragePort.presignedGetUrl(attachment.getObjectKey());
+    }
+
+    @Override
+    public void deleteAttachment(String contentId, String attachmentId, String ownerId) {
+        requireOwnedContent(contentId, ownerId);
+        ContentAttachment attachment = requireAttachment(contentId, attachmentId);
+        try {
+            objectStoragePort.deleteObject(attachment.getObjectKey());
+        } catch (RuntimeException e) {
+            domainLogger.warn("删除对象存储文件失败 objectKey={} error={}", attachment.getObjectKey(), e.getMessage());
+        }
+        attachmentRepository.deleteById(attachmentId);
+        domainLogger.operation("删除内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+    }
+
+    @Override
+    public List<RevisionResult> listRevisions(String contentId, String ownerId) {
+        requireOwnedContent(contentId, ownerId);
+        return revisionRepository.findByContentId(contentId).stream().map(this::toRevisionResult).toList();
+    }
+
+    @Override
+    public RevisionResult getRevision(String contentId, int revNo, String ownerId) {
+        requireOwnedContent(contentId, ownerId);
+        return toRevisionResult(requireRevision(contentId, revNo));
+    }
+
+    @Override
+    public ContentResult revert(String contentId, int revNo, String ownerId) {
+        Content content = requireOwnedContent(contentId, ownerId);
+        ContentRevision revision = requireRevision(contentId, revNo);
+        snapshotCurrent(content, "回滚到版本 " + revNo, ownerId);
+        content.setTitle(revision.getTitle());
+        content.setSummary(revision.getSummary());
+        content.setBody(revision.getBody());
+        content = contentRepository.save(content);
+        indexContent(content);
+        domainLogger.operation("回滚内容 contentId={} revNo={} ownerId={}", contentId, revNo, ownerId);
+        return detailResult(content);
+    }
+
+    @Override
+    public ContentResult publish(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::publish, "发布");
+    }
+
+    @Override
+    public ContentResult unpublish(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::unpublish, "取消发布");
+    }
+
+    @Override
+    public ContentResult archive(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::archive, "归档");
+    }
+
+    @Override
+    public ContentResult unarchive(String id, String ownerId) {
+        return applyTransition(id, ownerId, Content::unarchive, "取消归档");
+    }
+
+    @Override
+    public ShareResult createShare(String contentId, String ownerId) {
+        Content content = requireOwnedContent(contentId, ownerId);
+        if (content.getStatus() != ContentStatus.PUBLISHED || content.getVisibility() != Visibility.PUBLIC) {
+            throw new ContentNotPublishedException(contentId);
+        }
+        String token = UUID.randomUUID().toString().replace("-", "");
+        ContentShare share = shareRepository.save(
+                new ContentShare(token, contentId, LocalDateTime.now().plusDays(SHARE_DAYS), LocalDateTime.now()));
+        domainLogger.operation("创建内容分享 contentId={} token={} expiresAt={}", contentId, token, share.getExpiresAt());
+        return new ShareResult(share.getToken(), share.getContentId(), share.getExpiresAt(), SHARE_PATH + token);
+    }
+
+    @Override
+    public ContentResult getSharedContent(String token) {
+        ContentShare share = shareRepository.findByToken(token)
+                .orElseThrow(() -> new ContentShareNotFoundException(token));
+        if (share.isExpired()) {
+            throw new ContentShareExpiredException(token);
+        }
+        Content content = contentRepository.findById(new ContentId(share.getContentId()))
+                .filter(c -> c.getStatus() == ContentStatus.PUBLISHED)
+                .orElseThrow(() -> new ContentShareNotFoundException(token));
+        return detailResult(content);
+    }
+
+    @Override
+    public List<TagCategoryNode> getTagTree() {
+        return tagQueryPort.findTagTree();
+    }
+
+    private PageResult<ContentResult> searchFromIndex(int page, int size, String keyword, String type, String ownerId) {
+        ContentSearchOutcome outcome = contentIndexPort
+                .search(new ContentSearchCriteria(keyword, ownerId, type, page, size));
+        List<ContentId> ids = outcome.getContentIds().stream().map(ContentId::new).toList();
+        Map<String, Content> contentMap = contentQuery.findByIds(ids).stream()
+                .collect(Collectors.toMap(c -> c.getId().getValue(), Function.identity()));
+        List<Content> ordered = outcome.getContentIds().stream().map(contentMap::get).filter(Objects::nonNull).toList();
+        Map<String, TagInfo> tagIndex = loadTagIndex(ordered.stream().flatMap(c -> c.getTagIds().stream()).toList());
+        List<ContentResult> records = ordered.stream().map(c -> toResult(c, tagIndex, List.of(),
+                toHighlightResult(outcome.getHighlights().get(c.getId().getValue())))).toList();
+        return new PageResult<>(records, outcome.getTotal(), page, size);
+    }
+
+    private Content requireOwnedContent(String id, String ownerId) {
+        Content content = contentRepository.findById(new ContentId(id))
+                .orElseThrow(() -> new ContentNotFoundException(id));
+        if (!content.getOwnerId().equals(ownerId)) {
+            throw new ContentNotBelongToUserException(id);
+        }
+        return content;
+    }
+
+    private ContentResult applyTransition(String id, String ownerId, java.util.function.Consumer<Content> transition,
+            String action) {
+        Content content = requireOwnedContent(id, ownerId);
+        transition.accept(content);
+        content = contentRepository.save(content);
+        indexContent(content);
+        domainLogger.operation("{}内容 contentId={} ownerId={} status={}", action, content.getId().getValue(), ownerId,
+                content.getStatus().name());
+        return detailResult(content);
+    }
+
+    private ContentAttachment requireAttachment(String contentId, String attachmentId) {
+        return attachmentRepository.findById(attachmentId).filter(a -> a.getContentId().equals(contentId))
+                .orElseThrow(() -> new ContentAttachmentNotFoundException(attachmentId));
+    }
+
+    private ContentRevision requireRevision(String contentId, int revNo) {
+        ContentRevision revision = revisionRepository.findByIdAndRevNo(contentId, revNo);
+        if (revision == null) {
+            throw new ContentRevisionNotFoundException(contentId, revNo);
+        }
+        return revision;
+    }
+
+    private List<TagInfo> resolveRequiredTags(List<String> tagIds) {
+        if (tagIds == null || tagIds.isEmpty()) {
+            return List.of();
+        }
+        List<TagInfo> tags = tagQueryPort.findByIds(tagIds);
+        java.util.Set<String> found = tags.stream().map(TagInfo::getId).collect(Collectors.toSet());
+        tagIds.stream().filter(tagId -> !found.contains(tagId)).findFirst().ifPresent(tagId -> {
+            throw new ContentTagNotFoundException(tagId);
+        });
+        return tags;
+    }
+
+    private Map<String, TagInfo> loadTagIndex(List<String> tagIds) {
+        if (tagIds.isEmpty()) {
+            return Map.of();
+        }
+        return toTagIndex(tagQueryPort.findByIds(tagIds));
+    }
+
+    private Map<String, TagInfo> toTagIndex(List<TagInfo> tags) {
+        return tags.stream().collect(Collectors.toMap(TagInfo::getId, Function.identity()));
+    }
+
+    private ContentResult detailResult(Content content) {
+        List<AttachmentResult> attachments = attachmentRepository.findByContentId(content.getId().getValue()).stream()
+                .map(this::toAttachmentResult).toList();
+        return toResult(content, loadTagIndex(content.getTagIds()), attachments);
+    }
+
+    private ContentResult toResult(Content content, Map<String, TagInfo> tagIndex, List<AttachmentResult> attachments) {
+        return toResult(content, tagIndex, attachments, null);
+    }
+
+    private ContentResult toResult(Content content, Map<String, TagInfo> tagIndex, List<AttachmentResult> attachments,
+            ContentHighlightResult highlight) {
+        List<TagInfo> tags = content.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
+        return new ContentResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
+                content.getTitle(), content.getSummary(), content.getBodyFormat(), content.getBody(),
+                content.getStatus().name(), content.getVisibility().name(), content.getCoverObjectKey(), tags,
+                attachments, highlight, content.getCreatedBy(), content.getUpdatedBy(), content.getCreatedAt(),
+                content.getUpdatedAt());
+    }
+
+    private ContentHighlightResult toHighlightResult(ContentSearchHighlight highlight) {
+        if (highlight == null) {
+            return null;
+        }
+        return new ContentHighlightResult(highlight.getTitle(), highlight.getSummary(), highlight.getBody(),
+                highlight.getAttachmentText());
+    }
+
+    private AttachmentResult toAttachmentResult(ContentAttachment attachment) {
+        return new AttachmentResult(attachment.getId(), attachment.getContentId(), attachment.getFileName(),
+                attachment.getMimeType(), attachment.getSizeBytes(), attachment.getKind().name(),
+                objectStoragePort.presignedGetUrl(attachment.getObjectKey()));
+    }
+
+    private RevisionResult toRevisionResult(ContentRevision revision) {
+        return new RevisionResult(revision.getRevNo(), revision.getTitle(), revision.getSummary(), revision.getBody(),
+                revision.getChangeNote(), revision.getUpdatedBy(), revision.getCreatedAt());
+    }
+
+    private void snapshotCurrent(Content content, String changeNote, String operatorId) {
+        int revNo = revisionRepository.nextRevNo(content.getId().getValue());
+        ContentRevision revision = new ContentRevision(UUID.randomUUID().toString(), content.getId().getValue(), revNo,
+                content.getTitle(), content.getSummary(), content.getBody(), changeNote, operatorId,
+                LocalDateTime.now());
+        revisionRepository.append(revision);
+    }
+
+    private void indexContent(Content content) {
+        try {
+            contentIndexPort.index(toIndexEntry(content));
+        } catch (RuntimeException e) {
+            domainLogger.warn("内容索引失败 contentId={} error={}", content.getId().getValue(), e.getMessage());
+        }
+    }
+
+    private void reindexContent(Content content) {
+        try {
+            contentIndexPort.index(toIndexEntry(content));
+        } catch (RuntimeException e) {
+            domainLogger.warn("内容重新索引失败 contentId={} error={}", content.getId().getValue(), e.getMessage());
+        }
+    }
+
+    private String aggregateAttachmentText(String contentId) {
+        List<ContentAttachment> attachments = attachmentRepository.findByContentId(contentId);
+        return attachments.stream().filter(a -> a.getExtractedText() != null && !a.getExtractedText().isBlank())
+                .map(ContentAttachment::getExtractedText).collect(java.util.stream.Collectors.joining("\n"));
+    }
+
+    private void removeIndex(String contentId) {
+        try {
+            contentIndexPort.delete(contentId);
+        } catch (RuntimeException e) {
+            domainLogger.warn("删除内容索引失败 contentId={} error={}", contentId, e.getMessage());
+        }
+    }
+
+    private ContentIndexEntry toIndexEntry(Content content) {
+        long updatedAt = content.getUpdatedAt() == null
+                ? System.currentTimeMillis()
+                : content.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        String attachmentText = aggregateAttachmentText(content.getId().getValue());
+        return new ContentIndexEntry(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
+                content.getTitle(), content.getSummary() == null ? "" : content.getSummary(), content.getBody(),
+                attachmentText, content.getStatus().name(), content.getVisibility().name(), updatedAt);
+    }
+
+    private String objectKey(String contentId, String fileName) {
+        String extension = "";
+        int dot = fileName == null ? -1 : fileName.lastIndexOf('.');
+        if (dot >= 0 && dot < fileName.length() - 1) {
+            extension = fileName.substring(dot);
+        }
+        return "content/" + contentId + "/" + UUID.randomUUID() + extension;
+    }
+
+    private ContentAttachmentKind resolveKind(String contentType) {
+        if (contentType == null) {
+            return ContentAttachmentKind.OTHER;
+        }
+        String mime = contentType.toLowerCase();
+        if (mime.startsWith("image/")) {
+            return ContentAttachmentKind.IMAGE;
+        }
+        if (mime.startsWith("video/")) {
+            return ContentAttachmentKind.VIDEO;
+        }
+        if (mime.startsWith("audio/")) {
+            return ContentAttachmentKind.AUDIO;
+        }
+        if (mime.contains("pdf") || mime.contains("officedocument") || mime.contains("msword")
+                || mime.contains("ms-excel") || mime.contains("ms-powerpoint") || mime.contains("text/plain")
+                || mime.contains("text/markdown")) {
+            return ContentAttachmentKind.DOCUMENT;
+        }
+        return ContentAttachmentKind.OTHER;
+    }
+
+}

@@ -1,0 +1,81 @@
+package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Repository;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
+import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.ResourceAssembler;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
+
+@Repository
+public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMapper, ResourceDO>
+        implements
+            ResourceRepository {
+
+    private final TokenContextProvider tokenContextProvider;
+
+    public ResourceRepositoryImpl(ResourceMapper resourceMapper, TokenContextProvider tokenContextProvider) {
+        super(resourceMapper);
+        this.tokenContextProvider = tokenContextProvider;
+    }
+
+    @Override
+    public Resource save(Resource resource) {
+        ResourceDO resourceDO = ResourceAssembler.toDO(resource);
+        saveOrUpdate(resourceDO);
+        resource.setCreatedAt(resourceDO.getCreatedAt());
+        resource.setUpdatedAt(resourceDO.getUpdatedAt());
+        resource.setCreatedBy(resourceDO.getCreatedBy());
+        resource.setUpdatedBy(resourceDO.getUpdatedBy());
+        return resource;
+    }
+
+    @Override
+    public Optional<Resource> findById(ResourceId resourceId) {
+        return findActiveById(resourceId.getValue()).map(ResourceAssembler::toDomain);
+    }
+
+    @Override
+    public List<Resource> findAll() {
+        return mapper.selectList(new QueryWrapper<ResourceDO>().eq("deleted", Boolean.FALSE)).stream()
+                .map(ResourceAssembler::toDomain).toList();
+    }
+
+    @Override
+    public void deleteById(ResourceId resourceId) {
+        findById(resourceId).ifPresent(resource -> {
+            resource.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            ResourceDO resourceDO = new ResourceDO();
+            resourceDO.setId(resource.getId().getValue());
+            resourceDO.setDeletedBy(resource.getDeletedBy());
+            resourceDO.setDeletedAt(resource.getDeletedAt());
+            softDeleteById(resourceDO);
+        });
+    }
+
+    @Override
+    protected void beforeCreate(ResourceDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(ResourceDO existed, ResourceDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
+        current.setBuiltIn(existed.getBuiltIn());
+    }
+
+}

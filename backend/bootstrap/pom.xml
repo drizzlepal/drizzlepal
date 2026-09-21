@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal</groupId>
+        <artifactId>drizzlepal-parent</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>com.drizzlepal</groupId>
+    <artifactId>drizzlepal-bootstrap</artifactId>
+    <name>Drizzlepal Bootstrap</name>
+    <description>drizzlepal 单体启动编排模块（所有领域服务 + 网关横切能力，排除 Dubbo）</description>
+
+    <dependencies>
+        <!-- ==================== 网关横切能力（MVC Servlet 运行时自动装配） ==================== -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-gateway</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 日志（LogUtils/TraceId） -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <!-- ==================== 领域基础设施模块（排除 Dubbo） ==================== -->
+        <!-- auth 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- tag 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.tag</groupId>
+            <artifactId>drizzlepal-domains-tag-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- schedule 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.schedule</groupId>
+            <artifactId>drizzlepal-domains-schedule-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- content 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.content</groupId>
+            <artifactId>drizzlepal-domains-content-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        
+        <!-- port 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.port</groupId>
+            <artifactId>drizzlepal-domains-port-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- 共享领域基础设施（提供 BaseMybatisPlusRepository、MybatisPlusConfig、DomainLogger 等） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- ==================== 跨域 API 模块（提供 API 接口定义，供直接 bean 注入） ==================== -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.tag</groupId>
+            <artifactId>drizzlepal-domains-tag-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <!-- ==================== 测试 ==================== -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.drizzlepal.bootstrap.DrizzlepalApplication</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

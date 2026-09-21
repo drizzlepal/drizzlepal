@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0005-auth-indexes" author="codex">
+        <createIndex tableName="sessions" indexName="idx_session_user_status">
+            <column name="user_id"/>
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="sessions" indexName="idx_session_expires_at">
+            <column name="expires_at"/>
+        </createIndex>
+        <createIndex tableName="resources" indexName="idx_resource_type">
+            <column name="type"/>
+        </createIndex>
+        <createIndex tableName="refresh_tokens" indexName="idx_refresh_token_session_id">
+            <column name="session_id"/>
+        </createIndex>
+        <createIndex tableName="refresh_tokens" indexName="idx_refresh_token_expires_at">
+            <column name="expires_at"/>
+        </createIndex>
+
+        <addUniqueConstraint tableName="users" columnNames="username" constraintName="uk_user_username"/>
+        <addUniqueConstraint tableName="user_roles" columnNames="user_id, role_id" constraintName="uk_user_role"/>
+        <addUniqueConstraint tableName="role_permissions" columnNames="role_id, permission_id" constraintName="uk_role_permission"/>
+        <addUniqueConstraint tableName="permission_resources" columnNames="permission_id, resource_id" constraintName="uk_permission_resource"/>
+        <addUniqueConstraint tableName="refresh_tokens" columnNames="token_hash" constraintName="uk_refresh_token_hash"/>
+    </changeSet>
+
+</databaseChangeLog>

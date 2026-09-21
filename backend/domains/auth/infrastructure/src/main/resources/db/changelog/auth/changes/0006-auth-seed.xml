@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0006-auth-seed" author="codex">
+        <insert tableName="roles">
+            <column name="id" value="super.admin"/>
+            <column name="name" value="超级管理员"/>
+            <column name="status" value="ACTIVE"/>
+            <column name="deleted" valueBoolean="false"/>
+            <column name="created_at" valueDate="2026-07-30T00:00:00"/>
+            <column name="updated_at" valueDate="2026-07-30T00:00:00"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

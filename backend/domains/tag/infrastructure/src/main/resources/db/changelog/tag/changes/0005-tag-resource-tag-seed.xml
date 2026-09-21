@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <changeSet id="0005-tag-resource-tag-seed" author="codex">
+        <sql dbms="postgresql">
+            -- 主干：全部标签 → 系统标签 → 资源标签
+            INSERT INTO tag_category (id, name, parent_id, sort, description, deleted, created_by, updated_by, created_at, updated_at) VALUES
+                ('cat-root', '全部标签', NULL,      0, '标签树根节点', false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-sys',  '系统标签', 'cat-root', 1, '系统级标签',   false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-res',  '资源标签', 'cat-sys',  1, '权限资源标签', false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT DO NOTHING;
+
+            -- 修复 tag 域 0004 系统设置分类：0004 的「权限管理」为全局唯一名称，
+            -- 会与资源标签领域「权限管理」冲突；此处更名为「认证与安全」并挂到系统标签下
+            UPDATE tag_category
+            SET name = '认证与安全', parent_id = 'cat-sys', updated_at = CURRENT_TIMESTAMP
+            WHERE id = '00000000-0000-0000-0000-000000000081' AND deleted = false;
+
+            INSERT INTO tag_category (id, name, parent_id, sort, description, deleted, created_by, updated_by, created_at, updated_at) VALUES
+                ('00000000-0000-0000-0000-000000000081', '认证与安全', 'cat-sys', 100, '权限相关系统设置分类', false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('00000000-0000-0000-0000-000000000082', '用户认证',   '00000000-0000-0000-0000-000000000081', 100, '用户认证与登录安全系统设置', false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT DO NOTHING;
+
+            -- 资源标签：领域类别
+            INSERT INTO tag_category (id, name, parent_id, sort, description, deleted, created_by, updated_by, created_at, updated_at) VALUES
+                ('cat-dom-users', '用户管理', 'cat-res', 1, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-roles', '角色管理', 'cat-res', 2, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-perms', '权限管理', 'cat-res', 3, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-res',   '资源管理', 'cat-res', 4, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-orgs',  '组织管理', 'cat-res', 5, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-dp',    '数据权限', 'cat-res', 6, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-sch',   '日程管理', 'cat-res', 7, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-set',   '系统设置', 'cat-res', 8, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-tags',  '标签管理', 'cat-res', 9, NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT DO NOTHING;
+
+            -- 资源标签：每个领域下的 接口 / 菜单 / 按钮 三个标签
+            INSERT INTO tag (id, name, category_id, color, description, deleted, created_by, updated_by, created_at, updated_at) VALUES
+                ('t-users-api',    '接口', 'cat-dom-users', '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-users-menu',   '菜单', 'cat-dom-users', '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-users-button', '按钮', 'cat-dom-users', '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-roles-api',    '接口', 'cat-dom-roles', '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-roles-menu',   '菜单', 'cat-dom-roles', '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-roles-button', '按钮', 'cat-dom-roles', '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-perms-api',    '接口', 'cat-dom-perms', '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-perms-menu',   '菜单', 'cat-dom-perms', '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-perms-button', '按钮', 'cat-dom-perms', '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-res-api',      '接口', 'cat-dom-res',   '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-res-menu',     '菜单', 'cat-dom-res',   '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-res-button',   '按钮', 'cat-dom-res',   '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-orgs-api',     '接口', 'cat-dom-orgs',  '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-orgs-menu',    '菜单', 'cat-dom-orgs',  '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-orgs-button',  '按钮', 'cat-dom-orgs',  '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-dp-api',       '接口', 'cat-dom-dp',    '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-dp-menu',      '菜单', 'cat-dom-dp',    '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-dp-button',    '按钮', 'cat-dom-dp',    '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-sch-api',      '接口', 'cat-dom-sch',   '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-sch-menu',     '菜单', 'cat-dom-sch',   '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-sch-button',   '按钮', 'cat-dom-sch',   '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-set-api',      '接口', 'cat-dom-set',   '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-set-menu',     '菜单', 'cat-dom-set',   '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-set-button',   '按钮', 'cat-dom-set',   '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-tags-api',     '接口', 'cat-dom-tags',  '#3b82f6', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-tags-menu',    '菜单', 'cat-dom-tags',  '#10b981', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-tags-button',  '按钮', 'cat-dom-tags',  '#f59e0b', NULL, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT DO NOTHING;
+        </sql>
+
+        <rollback>
+            <sql dbms="postgresql">
+                DELETE FROM tag WHERE id LIKE 't-%-api' OR id LIKE 't-%-menu' OR id LIKE 't-%-button';
+                UPDATE tag_category SET name = '权限管理', parent_id = NULL,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = '00000000-0000-0000-0000-000000000081';
+                DELETE FROM tag_category WHERE id IN (
+                    'cat-dom-users', 'cat-dom-roles', 'cat-dom-perms', 'cat-dom-res', 'cat-dom-orgs',
+                    'cat-dom-dp', 'cat-dom-sch', 'cat-dom-set', 'cat-dom-tags',
+                    'cat-res', 'cat-sys', 'cat-root'
+                );
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

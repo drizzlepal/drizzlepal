@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!--
+      资源唯一标签分配：按「领域 + 资源类型」映射到 tag 域 0005 迁移种子的资源标签。
+      标签：<领域>-接口 / <领域>-菜单 / <领域>-按钮（API→接口，MENU→菜单，BUTTON→按钮）。
+    -->
+    <changeSet id="0030-auth-resource-tag-seed" author="codex">
+        <sql dbms="postgresql">
+            -- API → 接口
+            UPDATE resources SET tag_id = 't-users-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API' AND id LIKE 'api.admin.users.%';
+            UPDATE resources SET tag_id = 't-roles-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API' AND id LIKE 'api.admin.roles.%';
+            UPDATE resources SET tag_id = 't-perms-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API' AND id LIKE 'api.admin.permissions.%';
+            UPDATE resources SET tag_id = 't-res-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API' AND id LIKE 'api.admin.resources.%';
+            UPDATE resources SET tag_id = 't-orgs-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API' AND id LIKE 'api.admin.organizations.%';
+            UPDATE resources SET tag_id = 't-dp-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API' AND id LIKE 'api.admin.data-permission-policies.%';
+            UPDATE resources SET tag_id = 't-sch-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API' AND id LIKE 'api.admin.schedules.%';
+            UPDATE resources SET tag_id = 't-set-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API'
+              AND (id LIKE 'api.admin.settings.%' OR id LIKE 'api.admin.system-settings.%');
+            UPDATE resources SET tag_id = 't-tags-api', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'API'
+              AND (id LIKE 'api.admin.tags.%' OR id LIKE 'api.admin.tag-categories.%');
+
+            -- MENU → 菜单
+            UPDATE resources SET tag_id = 't-users-menu', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'MENU' AND id = 'menu.admin.users';
+            UPDATE resources SET tag_id = 't-roles-menu', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'MENU' AND id = 'menu.admin.roles';
+            UPDATE resources SET tag_id = 't-perms-menu', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'MENU' AND id = 'menu.admin.permissions';
+            UPDATE resources SET tag_id = 't-res-menu', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'MENU' AND id = 'menu.admin.resources';
+            UPDATE resources SET tag_id = 't-orgs-menu', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'MENU' AND id = 'menu.admin.organizations';
+            UPDATE resources SET tag_id = 't-dp-menu', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'MENU' AND id = 'menu.admin.data-permission-policies';
+            UPDATE resources SET tag_id = 't-set-menu', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'MENU' AND id = 'menu.admin.settings';
+
+            -- BUTTON → 按钮
+            UPDATE resources SET tag_id = 't-users-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.users.%';
+            UPDATE resources SET tag_id = 't-roles-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.roles.%';
+            UPDATE resources SET tag_id = 't-perms-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.permissions.%';
+            UPDATE resources SET tag_id = 't-res-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.resources.%';
+            UPDATE resources SET tag_id = 't-orgs-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.organizations.%';
+            UPDATE resources SET tag_id = 't-dp-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.data-permission-policies.%';
+            UPDATE resources SET tag_id = 't-sch-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.schedules.%';
+            UPDATE resources SET tag_id = 't-set-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON' AND id LIKE 'button.admin.settings.%';
+            UPDATE resources SET tag_id = 't-tags-button', updated_at = CURRENT_TIMESTAMP
+            WHERE deleted = false AND type = 'BUTTON'
+              AND (id LIKE 'button.admin.tags.%' OR id LIKE 'button.admin.tag-categories.%');
+        </sql>
+
+        <rollback>
+            <sql dbms="postgresql">
+                UPDATE resources SET tag_id = NULL
+                WHERE tag_id IN (
+                    't-users-api', 't-users-menu', 't-users-button',
+                    't-roles-api', 't-roles-menu', 't-roles-button',
+                    't-perms-api', 't-perms-menu', 't-perms-button',
+                    't-res-api', 't-res-menu', 't-res-button',
+                    't-orgs-api', 't-orgs-menu', 't-orgs-button',
+                    't-dp-api', 't-dp-menu', 't-dp-button',
+                    't-sch-api', 't-sch-menu', 't-sch-button',
+                    't-set-api', 't-set-menu', 't-set-button',
+                    't-tags-api', 't-tags-menu', 't-tags-button'
+                );
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

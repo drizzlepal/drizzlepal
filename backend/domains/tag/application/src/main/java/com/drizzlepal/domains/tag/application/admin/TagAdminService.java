@@ -1,0 +1,26 @@
+package com.drizzlepal.domains.tag.application.admin;
+
+import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.result.TagResult;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.application.service.ApplicationService;
+import com.drizzlepal.domains.common.domain.structure.Pageable;
+
+import java.util.List;
+
+public interface TagAdminService extends ApplicationService {
+
+    TagResult create(CreateTagCommand command, String operatorId);
+
+    TagResult update(UpdateTagCommand command, String operatorId);
+
+    TagResult findById(String id, String operatorId);
+
+    List<TagResult> findByIds(List<String> ids, String operatorId);
+
+    PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId, String operatorId);
+
+    void delete(String id, String operatorId);
+
+}

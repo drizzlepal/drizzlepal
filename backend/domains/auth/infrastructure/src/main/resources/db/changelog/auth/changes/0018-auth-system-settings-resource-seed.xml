@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0018-auth-system-settings-resource-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.system-settings.detail', 'API', '系统设置详情', false,
+                TIMESTAMP '2026-08-14 00:00:00', TIMESTAMP '2026-08-14 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.system-settings.detail');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.system-settings.update', 'API', '更新系统设置', false,
+                TIMESTAMP '2026-08-14 00:00:00', TIMESTAMP '2026-08-14 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.system-settings.update');
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.system-settings.detail', TIMESTAMP '2026-08-14 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.system-settings.detail'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.system-settings.update', TIMESTAMP '2026-08-14 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.system-settings.update'
+            );
+        </sql>
+
+        <rollback>
+            DELETE FROM permission_resources WHERE permission_id = 'super.admin.permission'
+                AND resource_id IN ('api.admin.system-settings.detail', 'api.admin.system-settings.update');
+            DELETE FROM resources WHERE id IN ('api.admin.system-settings.detail', 'api.admin.system-settings.update');
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

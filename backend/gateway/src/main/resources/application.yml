@@ -1,0 +1,80 @@
+server:
+  port: ${GATEWAY_SERVER_PORT:9000}
+
+spring:
+  application:
+    name: drizzlepal-gateway
+  data:
+    redis:
+      password: ${REDIS_PASSWORD:}
+      timeout: 5s
+      cluster:
+        nodes: ${REDIS_7_2_ADDRS:${REDIS_6_2_ADDRS:}}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth
+              uri: lb://drizzlepal-domains-auth
+              predicates:
+                - Path=/api/auth/**,/api/settings/**,/api/users/me/settings/**,/api/admin/users/**,/api/admin/roles/**,/api/admin/permissions/**,/api/admin/organizations/**,/api/admin/resources/**,/api/admin/data-permission-policies/**,/api/admin/settings/**,/api/admin/system-settings/**
+            # auth 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/auth 前缀下，直通
+            - id: auth-docs
+              uri: lb://drizzlepal-domains-auth
+              predicates:
+                - Path=/docs/auth/**
+            - id: tag
+              uri: lb://drizzlepal-domains-tag
+              predicates:
+                - Path=/api/admin/tags/**,/api/admin/tag-categories/**
+            # tag 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/tag 前缀下，直通
+            - id: tag-docs
+              uri: lb://drizzlepal-domains-tag
+              predicates:
+                - Path=/docs/tag/**
+            - id: schedule
+              uri: lb://drizzlepal-domains-schedule
+              predicates:
+                - Path=/api/schedules/**,/api/admin/schedules/**
+            # schedule 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/schedule 前缀下，直通
+            - id: schedule-docs
+              uri: lb://drizzlepal-domains-schedule
+              predicates:
+                - Path=/docs/schedule/**
+            - id: content
+              uri: lb://drizzlepal-domains-content
+              predicates:
+                - Path=/api/contents/**,/api/public/share/**
+            # content 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/content 前缀下，直通
+            - id: content-docs
+              uri: lb://drizzlepal-domains-content
+              predicates:
+                - Path=/docs/content/**
+            - id: workflow
+              uri: lb://drizzlepal-domains-workflow
+              predicates:
+                - Path=/api/workflow/**,/api/admin/workflow/**
+            - id: workflow-docs
+              uri: lb://drizzlepal-domains-workflow
+              predicates:
+                - Path=/docs/workflow/**
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+
+drizzlepal:
+  gateway:
+    enabled: true
+    access-log: true
+    statistics: ${GATEWAY_STATISTICS:false}
+    rate-limit:
+      enabled: ${GATEWAY_RATE_LIMIT:false}
+      limit: ${GATEWAY_RATE_LIMIT_MAX:100}
+      window-seconds: ${GATEWAY_RATE_LIMIT_WINDOW:60}
+      key-strategy: IP_PATH
+      exclude-paths: /docs

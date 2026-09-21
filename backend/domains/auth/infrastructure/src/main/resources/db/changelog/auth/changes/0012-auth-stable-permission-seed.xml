@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0012-auth-stable-permission-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.users.page', 'API', '用户列表', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.users.page');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.users.detail', 'API', '用户详情', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.users.detail');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.users.create', 'API', '创建用户', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.users.create');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.users.update', 'API', '更新用户', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.users.update');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.users.delete', 'API', '删除用户', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.users.delete');
+
+            DELETE FROM permission_resources
+            WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users';
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.users.page', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users.page'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.users.detail', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users.detail'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.users.create', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users.create'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.users.update', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users.update'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.users.delete', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users.delete'
+            );
+
+            DELETE FROM resources WHERE id = 'api.admin.users';
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.users.page', 'super.admin', 'api.admin.users.page', 'ALL', false,
+                TIMESTAMP '2026-08-08 00:00:00', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.users.page');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.users.detail', 'super.admin', 'api.admin.users.detail', 'ALL', false,
+                TIMESTAMP '2026-08-08 00:00:00', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.users.detail');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.users.update', 'super.admin', 'api.admin.users.update', 'ALL', false,
+                TIMESTAMP '2026-08-08 00:00:00', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.users.update');
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            SELECT 'super.admin.data.scope.users.delete', 'super.admin', 'api.admin.users.delete', 'ALL', false,
+                TIMESTAMP '2026-08-08 00:00:00', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM data_permission_policies WHERE id = 'super.admin.data.scope.users.delete');
+        </sql>
+
+        <rollback>
+            DELETE FROM data_permission_policies WHERE id IN ('super.admin.data.scope.users.page',
+                'super.admin.data.scope.users.detail', 'super.admin.data.scope.users.update',
+                'super.admin.data.scope.users.delete');
+            DELETE FROM permission_resources WHERE permission_id = 'super.admin.permission'
+                AND resource_id IN ('api.admin.users.page', 'api.admin.users.detail', 'api.admin.users.create',
+                'api.admin.users.update', 'api.admin.users.delete');
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.users', 'API', '用户管理', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.users');
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.users', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users'
+            );
+            DELETE FROM resources WHERE id IN ('api.admin.users.page', 'api.admin.users.detail', 'api.admin.users.create',
+                'api.admin.users.update', 'api.admin.users.delete');
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <changeSet id="0027-auth-permission-ui-seed" author="codex">
+        <sql dbms="postgresql">
+            -- 菜单级资源（前端侧边栏/导航按 menu.* 过滤）
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at) VALUES
+                ('menu.admin.users', 'MENU', '用户管理', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('menu.admin.roles', 'MENU', '角色管理', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('menu.admin.permissions', 'MENU', '权限管理', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('menu.admin.resources', 'MENU', '资源管理', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('menu.admin.organizations', 'MENU', '组织管理', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('menu.admin.data-permission-policies', 'MENU', '数据权限', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('menu.admin.settings', 'MENU', '系统设置', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            -- 按钮级资源（前端按钮显隐按 button.* 控制，后端兜底仍走 api.* / 资源码）
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at) VALUES
+                ('button.admin.users.create', 'BUTTON', '新建用户', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.users.update', 'BUTTON', '编辑用户', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.users.delete', 'BUTTON', '删除用户', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.users.activate', 'BUTTON', '启用用户', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.users.deactivate', 'BUTTON', '停用用户', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.users.lock', 'BUTTON', '锁定用户', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.users.unlock', 'BUTTON', '解锁用户', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.roles.create', 'BUTTON', '新建角色', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.roles.update', 'BUTTON', '编辑角色', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.roles.delete', 'BUTTON', '删除角色', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.permissions.create', 'BUTTON', '新建权限', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.permissions.update', 'BUTTON', '编辑权限', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.permissions.delete', 'BUTTON', '删除权限', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.resources.create', 'BUTTON', '新建资源', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.resources.update', 'BUTTON', '编辑资源', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.resources.delete', 'BUTTON', '删除资源', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.organizations.create', 'BUTTON', '新建组织', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.organizations.update', 'BUTTON', '编辑组织', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.organizations.delete', 'BUTTON', '删除组织', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.data-permission-policies.create', 'BUTTON', '新建数据权限策略', false,
+                    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.data-permission-policies.update', 'BUTTON', '编辑数据权限策略', false,
+                    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.data-permission-policies.delete', 'BUTTON', '删除数据权限策略', false,
+                    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.settings.create', 'BUTTON', '新建设置', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.settings.update', 'BUTTON', '编辑设置', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.settings.delete', 'BUTTON', '删除设置', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.tags.create', 'BUTTON', '新建标签', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.tags.update', 'BUTTON', '编辑标签', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.tags.delete', 'BUTTON', '删除标签', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('button.admin.tag-categories.create', 'BUTTON', '新建标签分类', false, CURRENT_TIMESTAMP,
+                    CURRENT_TIMESTAMP),
+                ('button.admin.tag-categories.update', 'BUTTON', '编辑标签分类', false, CURRENT_TIMESTAMP,
+                    CURRENT_TIMESTAMP),
+                ('button.admin.tag-categories.delete', 'BUTTON', '删除标签分类', false, CURRENT_TIMESTAMP,
+                    CURRENT_TIMESTAMP),
+                ('button.admin.schedules.delete', 'BUTTON', '删除日程', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            -- 日程管理接口资源
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at) VALUES
+                ('api.admin.schedules.page', 'API', '日程列表', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('api.admin.schedules.detail', 'API', '日程详情', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('api.admin.schedules.delete', 'API', '删除日程', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            -- 全部绑定到超级管理员权限
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', v.resource_id, CURRENT_TIMESTAMP
+            FROM (VALUES
+                ('menu.admin.users'), ('menu.admin.roles'), ('menu.admin.permissions'),
+                ('menu.admin.resources'), ('menu.admin.organizations'),
+                ('menu.admin.data-permission-policies'), ('menu.admin.settings'),
+                ('button.admin.users.create'), ('button.admin.users.update'), ('button.admin.users.delete'),
+                ('button.admin.users.activate'), ('button.admin.users.deactivate'),
+                ('button.admin.users.lock'), ('button.admin.users.unlock'),
+                ('button.admin.roles.create'), ('button.admin.roles.update'), ('button.admin.roles.delete'),
+                ('button.admin.permissions.create'), ('button.admin.permissions.update'),
+                ('button.admin.permissions.delete'),
+                ('button.admin.resources.create'), ('button.admin.resources.update'),
+                ('button.admin.resources.delete'),
+                ('button.admin.organizations.create'), ('button.admin.organizations.update'),
+                ('button.admin.organizations.delete'),
+                ('button.admin.data-permission-policies.create'), ('button.admin.data-permission-policies.update'),
+                ('button.admin.data-permission-policies.delete'),
+                ('button.admin.settings.create'), ('button.admin.settings.update'), ('button.admin.settings.delete'),
+                ('button.admin.tags.create'), ('button.admin.tags.update'), ('button.admin.tags.delete'),
+                ('button.admin.tag-categories.create'), ('button.admin.tag-categories.update'),
+                ('button.admin.tag-categories.delete'),
+                ('button.admin.schedules.delete'),
+                ('api.admin.schedules.page'), ('api.admin.schedules.detail'), ('api.admin.schedules.delete')
+            ) AS v(resource_id)
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources pr
+                WHERE pr.permission_id = 'super.admin.permission' AND pr.resource_id = v.resource_id
+            );
+        </sql>
+
+        <rollback>
+            DELETE FROM permission_resources WHERE permission_id = 'super.admin.permission' AND resource_id IN (
+                'menu.admin.users', 'menu.admin.roles', 'menu.admin.permissions', 'menu.admin.resources',
+                'menu.admin.organizations', 'menu.admin.data-permission-policies', 'menu.admin.settings',
+                'button.admin.users.create', 'button.admin.users.update', 'button.admin.users.delete',
+                'button.admin.users.activate', 'button.admin.users.deactivate', 'button.admin.users.lock',
+                'button.admin.users.unlock', 'button.admin.roles.create', 'button.admin.roles.update',
+                'button.admin.roles.delete', 'button.admin.permissions.create', 'button.admin.permissions.update',
+                'button.admin.permissions.delete', 'button.admin.resources.create', 'button.admin.resources.update',
+                'button.admin.resources.delete', 'button.admin.organizations.create',
+                'button.admin.organizations.update', 'button.admin.organizations.delete',
+                'button.admin.data-permission-policies.create', 'button.admin.data-permission-policies.update',
+                'button.admin.data-permission-policies.delete', 'button.admin.settings.create',
+                'button.admin.settings.update', 'button.admin.settings.delete', 'button.admin.tags.create',
+                'button.admin.tags.update', 'button.admin.tags.delete', 'button.admin.tag-categories.create',
+                'button.admin.tag-categories.update', 'button.admin.tag-categories.delete',
+                'button.admin.schedules.delete', 'api.admin.schedules.page', 'api.admin.schedules.detail',
+                'api.admin.schedules.delete');
+            DELETE FROM resources WHERE id IN (
+                'menu.admin.users', 'menu.admin.roles', 'menu.admin.permissions', 'menu.admin.resources',
+                'menu.admin.organizations', 'menu.admin.data-permission-policies', 'menu.admin.settings',
+                'button.admin.users.create', 'button.admin.users.update', 'button.admin.users.delete',
+                'button.admin.users.activate', 'button.admin.users.deactivate', 'button.admin.users.lock',
+                'button.admin.users.unlock', 'button.admin.roles.create', 'button.admin.roles.update',
+                'button.admin.roles.delete', 'button.admin.permissions.create', 'button.admin.permissions.update',
+                'button.admin.permissions.delete', 'button.admin.resources.create', 'button.admin.resources.update',
+                'button.admin.resources.delete', 'button.admin.organizations.create',
+                'button.admin.organizations.update', 'button.admin.organizations.delete',
+                'button.admin.data-permission-policies.create', 'button.admin.data-permission-policies.update',
+                'button.admin.data-permission-policies.delete', 'button.admin.settings.create',
+                'button.admin.settings.update', 'button.admin.settings.delete', 'button.admin.tags.create',
+                'button.admin.tags.update', 'button.admin.tags.delete', 'button.admin.tag-categories.create',
+                'button.admin.tag-categories.update', 'button.admin.tag-categories.delete',
+                'button.admin.schedules.delete', 'api.admin.schedules.page', 'api.admin.schedules.detail',
+                'api.admin.schedules.delete');
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

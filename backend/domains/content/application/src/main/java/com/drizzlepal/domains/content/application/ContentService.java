@@ -1,0 +1,61 @@
+package com.drizzlepal.domains.content.application;
+
+import java.io.InputStream;
+import java.util.List;
+
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.content.application.command.CreateContentCommand;
+import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
+import com.drizzlepal.domains.content.application.result.AttachmentResult;
+import com.drizzlepal.domains.content.application.result.ContentResult;
+import com.drizzlepal.domains.content.application.result.RevisionResult;
+import com.drizzlepal.domains.content.application.result.ShareResult;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.common.application.service.ApplicationService;
+
+public interface ContentService extends ApplicationService {
+
+    ContentResult create(CreateContentCommand command, String ownerId);
+
+    ContentResult update(UpdateContentCommand command, String ownerId);
+
+    ContentResult findById(String id, String ownerId);
+
+    PageResult<ContentResult> page(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId);
+
+    PageResult<ContentResult> search(int page, int size, String keyword, String type, List<String> tagIds,
+            String ownerId);
+
+    void delete(String id, String ownerId);
+
+    List<AttachmentResult> listAttachments(String contentId, String ownerId);
+
+    AttachmentResult addAttachment(String contentId, String ownerId, String fileName, String contentType, long size,
+            InputStream inputStream);
+
+    String getAttachmentUrl(String contentId, String attachmentId, String ownerId);
+
+    void deleteAttachment(String contentId, String attachmentId, String ownerId);
+
+    List<RevisionResult> listRevisions(String contentId, String ownerId);
+
+    RevisionResult getRevision(String contentId, int revNo, String ownerId);
+
+    ContentResult revert(String contentId, int revNo, String ownerId);
+
+    ContentResult publish(String id, String ownerId);
+
+    ContentResult unpublish(String id, String ownerId);
+
+    ContentResult archive(String id, String ownerId);
+
+    ContentResult unarchive(String id, String ownerId);
+
+    ShareResult createShare(String contentId, String ownerId);
+
+    ContentResult getSharedContent(String token);
+
+    List<TagCategoryNode> getTagTree();
+
+}

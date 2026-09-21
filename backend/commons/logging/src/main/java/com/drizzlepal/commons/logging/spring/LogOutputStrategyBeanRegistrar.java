@@ -1,0 +1,27 @@
+package com.drizzlepal.commons.logging.spring;
+
+import java.util.List;
+
+import org.springframework.beans.factory.SmartInitializingSingleton;
+
+import com.drizzlepal.commons.logging.LogOutputStrategies;
+import com.drizzlepal.commons.logging.LogOutputStrategy;
+
+/**
+ * 容器就绪后，将 Spring 容器中所有 {@link LogOutputStrategy} Bean 注册到静态注册表， 供
+ * {@link AsyncLogAppender} 在日志配置中按策略名选用。
+ */
+public class LogOutputStrategyBeanRegistrar implements SmartInitializingSingleton {
+
+    private final List<LogOutputStrategy> strategies;
+
+    public LogOutputStrategyBeanRegistrar(List<LogOutputStrategy> strategies) {
+        this.strategies = strategies;
+    }
+
+    @Override
+    public void afterSingletonsInstantiated() {
+        strategies.forEach(LogOutputStrategies::register);
+    }
+
+}

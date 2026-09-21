@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0009-auth-super-admin-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.users', 'API', '用户管理', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.users');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.roles', 'API', '角色管理', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.roles');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.permissions', 'API', '权限管理', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.permissions');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.resources', 'API', '资源管理', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.resources');
+
+            INSERT INTO resources (id, type, name, deleted, created_at, updated_at)
+            SELECT 'api.admin.organizations', 'API', '组织管理', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM resources WHERE id = 'api.admin.organizations');
+
+            INSERT INTO permissions (id, name, deleted, created_at, updated_at)
+            SELECT 'super.admin.permission', '超级管理员权限', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE id = 'super.admin.permission');
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.users', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.users'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.roles', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.roles'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.permissions', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.permissions'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.resources', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.resources'
+            );
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', 'api.admin.organizations', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources
+                WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.organizations'
+            );
+
+            INSERT INTO role_permissions (role_id, permission_id, created_at)
+            SELECT 'super.admin', 'super.admin.permission', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM role_permissions
+                WHERE role_id = 'super.admin' AND permission_id = 'super.admin.permission'
+            );
+
+            INSERT INTO users (id, username, password_hash, email, mobile, status, deleted, created_at, updated_at)
+            SELECT 'super.admin.user', 'admin',
+                '$2a$10$3raTSWbxpzsXWKQwn2N50OwB4Jce5z3cimsC5ELe4RGCwj53X52gi',
+                'admin@drizzlepal.local', null, 'ACTIVE', false, TIMESTAMP '2026-08-08 00:00:00',
+                TIMESTAMP '2026-08-08 00:00:00'
+            WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin' AND deleted = false);
+
+            INSERT INTO user_roles (user_id, role_id, created_at)
+            SELECT 'super.admin.user', 'super.admin', TIMESTAMP '2026-08-08 00:00:00'
+            WHERE EXISTS (SELECT 1 FROM users WHERE id = 'super.admin.user')
+                AND NOT EXISTS (
+                SELECT 1 FROM user_roles WHERE user_id = 'super.admin.user' AND role_id = 'super.admin'
+            );
+        </sql>
+
+        <rollback>
+            DELETE FROM user_roles WHERE user_id = 'super.admin.user' AND role_id = 'super.admin';
+            DELETE FROM users WHERE id = 'super.admin.user';
+            DELETE FROM role_permissions WHERE role_id = 'super.admin' AND permission_id = 'super.admin.permission';
+            DELETE FROM permission_resources WHERE permission_id = 'super.admin.permission'
+                AND resource_id IN ('api.admin.users', 'api.admin.roles', 'api.admin.permissions',
+                'api.admin.resources', 'api.admin.organizations');
+            DELETE FROM permissions WHERE id = 'super.admin.permission';
+            DELETE FROM resources WHERE id IN ('api.admin.users', 'api.admin.roles', 'api.admin.permissions',
+                'api.admin.resources', 'api.admin.organizations');
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
