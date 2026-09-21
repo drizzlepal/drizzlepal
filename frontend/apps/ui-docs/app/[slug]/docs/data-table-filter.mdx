@@ -1,0 +1,74 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DataTableFilter` 是表格筛选区容器，通过上下文统一各字段的标签宽度与对齐方式。`DataTableFilterRow` 表示一行，`DataTableFilterField` 表示带标签的单个筛选字段。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [kw, setKw] = React.useState("");
+  const [status, setStatus] = React.useState(["all"]);
+  return (
+    <DataTableFilter labelWidth="w-14">
+      <DataTableFilterRow>
+        <DataTableFilterField label="关键词">
+          <Input
+            value={kw}
+            onChange={(e) => setKw(e.target.value)}
+            placeholder="搜索..."
+            className="max-w-44"
+          />
+        </DataTableFilterField>
+        <DataTableFilterField label="状态">
+          <FilterChipGroup
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: "active", label: "进行中" },
+              { value: "done", label: "已完成" },
+            ]}
+          />
+        </DataTableFilterField>
+      </DataTableFilterRow>
+    </DataTableFilter>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### DataTableFilter / DataTableFilterRow
+
+<PropTable
+  props={[
+    { name: "labelWidth", type: "string", default: "w-20", description: "该作用域下字段标签统一宽度，例如 w-14" },
+    { name: "labelAlign", type: '"left" | "right"', default: '"right"', description: "标签对齐方式" },
+    { name: "children", type: "ReactNode", default: "-", description: "内容" },
+  ]}
+/>
+
+### DataTableFilterField
+
+<PropTable
+  props={[
+    { name: "label", type: "string", default: "-", description: "字段标签文字（必填）" },
+    { name: "labelWidth", type: "string", default: "继承上下文或 w-20", description: "单独覆盖该字段标签宽度" },
+    { name: "labelAlign", type: '"left" | "right"', default: "继承上下文或 right", description: "单独覆盖该字段标签对齐" },
+    { name: "children", type: "ReactNode", default: "-", description: "控件内容，如 Input / FilterChipGroup" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  DataTableFilter,
+  DataTableFilterRow,
+  DataTableFilterField,
+} from "@workspace/business-ui/components/data-table-filter";`}
+/>

@@ -1,0 +1,89 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Popover` 用于展示悬停或点击触发的浮层内容，基于 Radix。
+
+<Playground
+  code={`<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">查看详情</Button>
+  </PopoverTrigger>
+  <PopoverContent className="w-80">
+    <PopoverHeader>
+      <PopoverTitle>项目概览</PopoverTitle>
+      <PopoverDescription>
+        最近 30 天活跃数据与关键指标。
+      </PopoverDescription>
+    </PopoverHeader>
+    <div className="space-y-2 py-3 text-sm">
+      <div className="flex justify-between">
+        <span className="text-muted-foreground">访问量</span>
+        <span className="font-medium">12,480</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-muted-foreground">转化率</span>
+        <span className="font-medium">3.2%</span>
+      </div>
+    </div>
+  </PopoverContent>
+</Popover>`}
+/>
+
+## 自定义位置
+
+<Playground
+  code={`<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">对齐到右侧</Button>
+  </PopoverTrigger>
+  <PopoverContent align="end" sideOffset={8} className="w-56">
+    <PopoverHeader>
+      <PopoverTitle>说明</PopoverTitle>
+    </PopoverHeader>
+    <p className="py-2 text-sm text-muted-foreground">
+      通过 align 与 sideOffset 调整浮层位置。
+    </p>
+  </PopoverContent>
+</Popover>`}
+/>
+
+## 属性
+
+### PopoverContent
+
+<PropTable
+  props={[
+    { name: "align", type: '"start" | "center" | "end"', default: '"center"', description: "浮层对齐方式" },
+    { name: "sideOffset", type: "number", default: "4", description: "浮层与触发元素间距" },
+    { name: "className", type: "string", default: "-", description: "附加类名，默认宽度 w-72" },
+    { name: "side", type: '"top" | "right" | "bottom" | "left"', default: "自动", description: "浮层出现方向" },
+  ]}
+/>
+
+### 子组件
+
+<PropTable
+  props={[
+    { name: "PopoverAnchor", type: "Radix Anchor", default: "-", description: "锚点，用于定位" },
+    { name: "PopoverHeader", type: "div", default: "-", description: "浮层头部" },
+    { name: "PopoverTitle", type: "div", default: "-", description: "浮层标题" },
+    { name: "PopoverDescription", type: "div", default: "-", description: "浮层描述" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverAnchor,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+} from "@workspace/ui/components/popover";`}
+/>

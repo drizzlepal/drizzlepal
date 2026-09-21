@@ -1,0 +1,157 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`AttachmentPreview` 按文件类型自动分派预览：
+
+- 图片：直接渲染
+- 视频 / 音频：HTML5 播放器
+- PDF：内嵌沙箱预览
+- 文本类（txt、md、json、csv 等）：拉取后以等宽文本渲染
+- Word（docx / doc）：`docx-preview` 在线渲染
+- Excel（xlsx / xls）：`xlsx` 解析后渲染为表格
+- 其他格式（如 pptx）：降级为「暂不支持在线预览」并提供下载
+
+`AttachmentPreview` 自身包含文件行（图标、文件名、大小、下载）与可展开的预览区。
+
+文档里的可运行示例使用 `ui-docs/public/samples` 下的本地真实文件，不依赖外部 CDN。下面这组样例会实际走图片 / 音频 / PDF / 文本 / Word / Excel / PowerPoint 回退的不同预览路径。
+
+<Playground
+  noInline
+  height={2200}
+  code={`function Demo() {
+  return (
+    <div className="space-y-3">
+      <AttachmentPreview
+        url="/samples/preview.png"
+        fileName="preview.png"
+        mimeType="image/png"
+        sizeBytes={16956}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.jpeg"
+        fileName="preview.jpeg"
+        mimeType="image/jpeg"
+        sizeBytes={14609}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.webp"
+        fileName="preview.webp"
+        mimeType="image/webp"
+        sizeBytes={4914}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.svg"
+        fileName="preview.svg"
+        mimeType="image/svg+xml"
+        sizeBytes={2140}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.gif"
+        fileName="preview.gif"
+        mimeType="image/gif"
+        sizeBytes={43}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.bmp"
+        fileName="preview.bmp"
+        mimeType="image/bmp"
+        sizeBytes={102}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.wav"
+        fileName="preview.wav"
+        mimeType="audio/wav"
+        sizeBytes={52964}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.pdf"
+        fileName="preview.pdf"
+        mimeType="application/pdf"
+        sizeBytes={694}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/demo.txt"
+        fileName="demo.txt"
+        mimeType="text/plain"
+        sizeBytes={92}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/demo.json"
+        fileName="demo.json"
+        mimeType="application/json"
+        sizeBytes={116}
+      />
+      <AttachmentPreview
+        url="/samples/demo.csv"
+        fileName="demo.csv"
+        mimeType="text/csv"
+        sizeBytes={82}
+      />
+      <AttachmentPreview
+        url="/samples/preview.docx"
+        fileName="preview.docx"
+        mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        sizeBytes={2302}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.xlsx"
+        fileName="preview.xlsx"
+        mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        sizeBytes={16348}
+        defaultOpen
+      />
+      <AttachmentPreview
+        url="/samples/preview.pptx"
+        fileName="preview.pptx"
+        mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        sizeBytes={57}
+        defaultOpen
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+<CodeBlock
+  code={`<AttachmentPreview
+  url="https://cdn.example.com/报告.docx"
+  fileName="报告.docx"
+  mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  sizeBytes={204800}
+  defaultOpen
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "url", type: "string", default: "-", description: "文件地址（必填）" },
+    { name: "fileName", type: "string", default: "-", description: "文件名，用于类型识别与下载命名（必填）" },
+    { name: "mimeType", type: "string", default: "-", description: "文件 MIME 类型，用于预览分派" },
+    { name: "sizeBytes", type: "number", default: "-", description: "文件大小（字节），展示友好单位" },
+    { name: "defaultOpen", type: "boolean", default: "false", description: "初始是否展开预览" },
+    { name: "className", type: "string", default: "-", description: "附加到容器的类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { AttachmentPreview } from "@workspace/ui/components/attachment-preview";`}
+/>

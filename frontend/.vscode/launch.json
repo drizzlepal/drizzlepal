@@ -1,0 +1,73 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Next.js: 启动 dev 服务（调试服务端）",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "mise exec -- pnpm dev",
+      "cwd": "${workspaceFolder}/apps/web",
+    },
+    {
+      "name": "Next.js: 调试客户端（Chrome）",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/apps/web"
+    },
+    {
+      "name": "Next.js: 调试客户端（Edge）",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/apps/web"
+    },
+    {
+      "name": "Next.js: 启动 dev 服务（调试服务端 · ui-docs）",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "mise exec -- pnpm dev",
+      "cwd": "${workspaceFolder}/apps/ui-docs"
+    },
+    {
+      "name": "Next.js: 调试客户端（Chrome · ui-docs）",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3001",
+      "webRoot": "${workspaceFolder}/apps/ui-docs"
+    },
+    {
+      "name": "Next.js: 调试客户端（Edge · ui-docs）",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:3001",
+      "webRoot": "${workspaceFolder}/apps/ui-docs"
+    },
+    {
+      "name": "Attach: 附加到 9229",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Next.js: 全栈调试（服务端 + Chrome）",
+      "configurations": [
+        "Next.js: 启动 dev 服务（调试服务端）",
+        "Next.js: 调试客户端（Chrome）"
+      ]
+    },
+    {
+      "name": "ui-docs: 全栈调试（服务端 + Chrome）",
+      "configurations": [
+        "Next.js: 启动 dev 服务（调试服务端 · ui-docs）",
+        "Next.js: 调试客户端（Chrome · ui-docs）"
+      ]
+    }
+  ]
+}

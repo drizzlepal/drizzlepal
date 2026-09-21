@@ -1,0 +1,65 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Accordion` 用于可展开折叠的内容面板组，基于 Radix Accordion。
+
+<Playground
+  code={`<Accordion type="single" collapsible className="max-w-md">
+  <AccordionItem value="item-1">
+    <AccordionTrigger>什么是 UI 组件库？</AccordionTrigger>
+    <AccordionContent>
+      一组可复用的界面组件，统一视觉与交互规范，提升开发效率。
+    </AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="item-2">
+    <AccordionTrigger>如何接入文档站？</AccordionTrigger>
+    <AccordionContent>
+      在 registry 中登记条目并编写对应 MDX 文档即可自动接入。
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>`}
+/>
+
+## 多开模式
+
+`type="multiple"` 允许多个面板同时展开。
+
+<Playground
+  code={`<Accordion type="multiple" className="max-w-md">
+  <AccordionItem value="a">
+    <AccordionTrigger>面板 A</AccordionTrigger>
+    <AccordionContent>这是面板 A 的内容。</AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="b">
+    <AccordionTrigger>面板 B</AccordionTrigger>
+    <AccordionContent>这是面板 B 的内容。</AccordionContent>
+  </AccordionItem>
+</Accordion>`}
+/>
+
+## 属性
+
+各组件透传对应 Radix 原始组件的属性：
+
+<PropTable
+  props={[
+    { name: "Accordion", type: "AccordionPrimitive.Root", default: "-", description: "type 支持 single / multiple，collapsible 控制单开时可否收起" },
+    { name: "AccordionItem", type: "AccordionPrimitive.Item", default: "-", description: "value 为唯一标识，面板间不能重复" },
+    { name: "AccordionTrigger", type: "AccordionPrimitive.Trigger", default: "-", description: "自带展开/收起箭头图标（accordion-trigger-icon）" },
+    { name: "AccordionContent", type: "AccordionPrimitive.Content", default: "-", description: "内容区，自带展开/收起动画" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@workspace/ui/components/accordion";`}
+/>

@@ -1,0 +1,144 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DatePicker` 用于选择单个日期，基于 Popover，日历 UI 完全自绘（日期计算使用 date-fns），点击即选即得。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DatePicker value={date} onValueChange={setDate} />
+      <p className="text-xs text-muted-foreground">
+        已选择：{date ? date.toLocaleDateString("zh-CN") : "-"}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 禁用态
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState(new Date());
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DatePicker value={date} onValueChange={setDate} disabled />
+      <p className="text-xs text-muted-foreground">disabled 时不可打开日历</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 自定义宽度
+
+触发按钮默认宽度为 11rem，可通过 `width` 调整，传入值不能小于默认宽度。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DatePicker value={date} onValueChange={setDate} />
+      <DatePicker value={date} onValueChange={setDate} width={20} />
+      <p className="text-xs text-muted-foreground">下方为 width={20} 的更大宽度</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 对齐方式
+
+结果显示区域默认居中，可通过 `align` 切换为靠左或靠右。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DatePicker value={date} onValueChange={setDate} align="left" />
+      <DatePicker value={date} onValueChange={setDate} />
+      <DatePicker value={date} onValueChange={setDate} align="right" />
+      <p className="text-xs text-muted-foreground">靠左 / 默认居中 / 靠右</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 日期格式
+
+显示格式默认 `yyyy-MM-dd`，可通过 `dateFormat` 传入 date-fns 格式串自定义。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DatePicker value={date} onValueChange={setDate} />
+      <DatePicker value={date} onValueChange={setDate} dateFormat="yyyy年M月d日" />
+      <DatePicker value={date} onValueChange={setDate} dateFormat="yyyy/M/d" />
+      <p className="text-xs text-muted-foreground">默认 / yyyy年M月d日 / yyyy/M/d</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 自定义占位文字
+
+未选择时的提示文字可通过 `placeholder` 自定义，默认 `选择日期`。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DatePicker value={date} onValueChange={setDate} />
+      <DatePicker value={date} onValueChange={setDate} placeholder="请选择日期" />
+      <p className="text-xs text-muted-foreground">默认 / 自定义占位文字</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "Date", default: "-", description: "受控选中的日期" },
+    { name: "onValueChange", type: "(value?: Date) => void", default: "-", description: "日期变化回调" },
+    { name: "placeholder", type: "string", default: '"选择日期"', description: "未选择时的占位文字" },
+    { name: "disabled", type: "boolean", default: "false", description: "是否禁用" },
+    { name: "className", type: "string", default: "-", description: "触发按钮附加类名" },
+    { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "结果显示区域对齐方式" },
+    { name: "dateFormat", type: "string", default: '"yyyy-MM-dd"', description: "日期显示格式（date-fns 格式串）" },
+    { name: "width", type: "number", default: "11", description: "触发按钮宽度（单位 rem），不能小于默认宽度" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { DatePicker } from "@workspace/ui/components/date-picker";`}
+/>

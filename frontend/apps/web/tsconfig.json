@@ -1,0 +1,32 @@
+{
+  "extends": "@workspace/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*"],
+      "@workspace/ui/*": ["../../packages/ui/src/*"],
+      "@workspace/business-ui/*": ["../../packages/business-ui/src/*"],
+      "@workspace/commons/*": ["../../packages/commons/src/*"],
+      "@workspace/domains-common/*": ["../../packages/domains/common/src/*"],
+      "@workspace/domains-auth/*": ["../../packages/domains/auth/src/*"],
+      "@workspace/domains-tag/*": ["../../packages/domains/tag/src/*"],
+      "@workspace/domains-schedule/*": ["../../packages/domains/schedule/src/*"],
+      "@workspace/domains-content/*": ["../../packages/domains/content/src/*"],
+      "@workspace/domains-workflow/*": ["../../packages/domains/workflow/src/*"],
+      "@workspace/domains-port/*": ["../../packages/domains/port/src/*"]
+    },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
+  },
+  "include": [
+    "next-env.d.ts",
+    "next.config.ts",
+    "../../packages/ui/src/types/**/*.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

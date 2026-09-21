@@ -1,0 +1,104 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="w-full max-w-xs">
+  <Select defaultValue="react">
+    <SelectTrigger>
+      <SelectValue placeholder="选择框架" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="react">React</SelectItem>
+      <SelectItem value="vue">Vue</SelectItem>
+      <SelectItem value="svelte">Svelte</SelectItem>
+    </SelectContent>
+  </Select>
+</div>`}
+/>
+
+## 带分组
+
+<Playground
+  code={`<div className="w-full max-w-xs">
+  <Select defaultValue="next">
+    <SelectTrigger>
+      <SelectValue placeholder="选择框架" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="next">Next.js</SelectItem>
+      <SelectItem value="nuxt">Nuxt</SelectItem>
+      <SelectItem value="remix">Remix</SelectItem>
+      <SelectSeparator />
+      <SelectItem value="react">React</SelectItem>
+      <SelectItem value="vue">Vue</SelectItem>
+    </SelectContent>
+  </Select>
+</div>`}
+/>
+
+## 受控用法
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState("react");
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-3">
+      <Select value={value} onValueChange={setValue}>
+        <SelectTrigger>
+          <SelectValue placeholder="选择框架" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="react">React</SelectItem>
+          <SelectItem value="vue">Vue</SelectItem>
+          <SelectItem value="svelte">Svelte</SelectItem>
+        </SelectContent>
+      </Select>
+      <span className="text-xs text-muted-foreground">当前值：{value}</span>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### Select
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "受控选中值" },
+    { name: "defaultValue", type: "string", default: "-", description: "非受控默认值" },
+    { name: "onValueChange", type: "(value: string) => void", default: "-", description: "选中值变化回调" },
+    { name: "disabled", type: "boolean", default: "false", description: "禁用选择器" },
+  ]}
+/>
+
+### SelectTrigger / SelectItem 等子组件
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "SelectItem 的值（必填，需唯一）" },
+    { name: "placeholder", type: "string", default: "-", description: "SelectValue 未选中时的占位提示" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+  SelectGroup,
+  SelectLabel,
+  SelectSeparator,
+} from "@workspace/ui/components/select";`}
+/>

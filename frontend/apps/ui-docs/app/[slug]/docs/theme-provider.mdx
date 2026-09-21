@@ -1,0 +1,59 @@
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`ThemeProvider` 负责维护：
+
+- `theme`: `light | dark | system`
+- `resolvedTheme`: 当前真实生效的 light / dark
+- `setTheme()`: 在三种主题模式之间切换
+
+<CodeBlock
+  code={`import { ThemeProvider, useTheme } from "@workspace/ui/components/theme-provider";
+
+function ThemeState() {
+  const { theme, resolvedTheme, setTheme } = useTheme();
+
+  return (
+    <div>
+      <p>theme: {theme}</p>
+      <p>resolvedTheme: {resolvedTheme}</p>
+      <button onClick={() => setTheme("dark")}>切换到暗色</button>
+    </div>
+  );
+}
+
+export function Demo() {
+  return (
+    <ThemeProvider defaultTheme="dark" enableSystem>
+      <ThemeState />
+    </ThemeProvider>
+  );
+}`}
+/>
+
+## 行为说明
+
+- 默认会把主题模式写入 `localStorage.theme`
+- 会自动给 `<html>` 切换 `dark` class
+- `enableColorScheme` 开启时会同步设置 `color-scheme`
+- 如果服务端提前写了 `data-session-theme`，客户端初始化会优先读取它
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "children", type: "ReactNode", default: "-", description: "主题上下文包裹的内容" },
+    { name: "defaultTheme", type: '"light" | "dark" | "system"', default: '"dark"', description: "默认主题模式" },
+    { name: "enableSystem", type: "boolean", default: "true", description: "是否允许跟随系统主题" },
+    { name: "disableTransitionOnChange", type: "boolean", default: "true", description: "切换主题时是否临时关闭过渡动画" },
+    { name: "enableColorScheme", type: "boolean", default: "true", description: "是否同步设置 color-scheme" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ThemeProvider, useTheme } from "@workspace/ui/components/theme-provider";`}
+/>

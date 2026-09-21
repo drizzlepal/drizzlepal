@@ -1,0 +1,71 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`PageLayout` 是一个只负责纵向结构的基础布局组件，默认提供统一的上 / 中 / 下三段容器。它不内置颜色、圆角或边框，只负责布局关系，适合和 `SidebarNav`、`NavBar`、表单页或详情页自由组合。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  return (
+    <div className="h-[34rem] border bg-background">
+      <PageLayout className="h-full">
+        <PageLayoutHeader className="flex items-center justify-between gap-4 border-b px-5 py-4">
+          <div className="min-w-0">
+            <div className="text-[0.9375rem] font-semibold tracking-[-0.02em]">内容运营工作台</div>
+            <div className="text-[0.75rem] text-muted-foreground">上方区域适合放品牌、筛选或一级导航</div>
+          </div>
+          <button className="inline-flex h-9 items-center border px-4 text-sm font-medium">
+            发布操作
+          </button>
+        </PageLayoutHeader>
+        <PageLayoutBody className="overflow-auto">
+          <div className="grid gap-4 px-5 py-4 md:grid-cols-2">
+            <div className="border p-5">
+              <div className="text-sm font-medium">中间内容区</div>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">这里可以直接承载表格、表单、详情面板，默认占满剩余空间。</p>
+            </div>
+            <div className="border border-dashed p-5 text-sm text-muted-foreground">
+              如果已经有 SidebarNav，建议把它作为 PageLayoutBody 内的一部分组合，而不是继续塞进基础布局组件本身。
+            </div>
+          </div>
+        </PageLayoutBody>
+        <PageLayoutFooter className="flex items-center justify-between gap-3 border-t px-5 py-4">
+          <span className="text-sm text-muted-foreground">底部区域适合摘要、状态说明或次要操作</span>
+          <button className="inline-flex h-9 items-center border px-4 text-sm font-medium">
+            保存草稿
+          </button>
+        </PageLayoutFooter>
+      </PageLayout>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 与 SidebarNav 组合
+
+当页面已经有二级侧边栏时，建议把 `SidebarNav` 看作中间内容区内部的一种组合，而不是 `PageLayout` 的一部分。这样布局职责更清晰：
+
+- `PageLayoutHeader`：网页头 / 一级导航 / 全局操作
+- `PageLayoutBody`：页面主体，可放 `SidebarNav`、列表、表单等
+- `PageLayoutFooter`：底部信息栏或次要操作
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "className", type: "string", default: "-", description: "附加在根容器上的 Tailwind 类名" },
+    { name: "inset", type: "boolean", default: "-", description: "Header / Body / Footer 是否增加统一内边距；默认不添加任何视觉样式" },
+    { name: "children", type: "React.ReactNode", default: "-", description: "布局内容，通常由 PageLayoutHeader / PageLayoutBody / PageLayoutFooter 组成" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { PageLayout, PageLayoutHeader, PageLayoutBody, PageLayoutFooter } from "@workspace/ui/components/page-layout";`}
+/>

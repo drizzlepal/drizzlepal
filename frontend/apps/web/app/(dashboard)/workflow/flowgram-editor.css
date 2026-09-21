@@ -1,0 +1,13 @@
+.flowgram-editor-root {
+  position: relative;
+  --g-editor-background: var(--color-background);
+}
+
+.flowgram-editor-root .gedit-playground-container {
+  position: absolute;
+  inset: 0;
+}
+
+.flowgram-editor-root .gedit-playground {
+  background-color: var(--g-editor-background);
+}

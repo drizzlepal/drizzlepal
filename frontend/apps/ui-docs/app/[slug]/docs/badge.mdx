@@ -1,0 +1,58 @@
+import { Badge } from "@workspace/ui/components/badge";
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <Badge>默认徽标</Badge>
+  <Badge variant="secondary">次要</Badge>
+  <Badge variant="destructive">危险</Badge>
+  <Badge variant="outline">描边</Badge>
+  <Badge variant="ghost">幽灵</Badge>
+  <Badge variant="link">链接</Badge>
+</div>`}
+/>
+
+## 带图标
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <Badge>
+    <Star /> 收藏
+  </Badge>
+  <Badge variant="outline">
+    <Star /> 收藏
+  </Badge>
+</div>`}
+/>
+
+## 组合链接
+
+<Playground
+  code={`<Badge variant="default" asChild>
+  <a href="https://example.com" target="_blank" rel="noreferrer">
+    可点击徽标
+  </a>
+</Badge>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "variant", type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"', default: '"default"', description: "徽标语义变体" },
+    { name: "asChild", type: "boolean", default: "false", description: "为 true 时渲染到子元素，支持组合链接等" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Badge, badgeVariants } from "@workspace/ui/components/badge";`}
+/>
+
+其余属性继承自原生 `span` 元素。

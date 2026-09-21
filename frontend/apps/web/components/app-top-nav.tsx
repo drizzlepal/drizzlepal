@@ -1,0 +1,149 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, LayoutGrid, LogIn, LogOut, Palette, Settings2 } from "lucide-react";
+import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
+import { Button } from "@workspace/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
+import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
+import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
+import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
+import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
+
+/** 全局顶部导航唯一数据源：所有页面共用这一份列表。 */
+export const TOP_NAV_ITEMS: NavBarItem[] = [
+  { id: "tags", label: "标签", href: "/tags" },
+  { id: "auth", label: "认证中心", href: "/auth" },
+  { id: "schedules", label: "日程管理", href: "/schedules" },
+  { id: "contents", label: "内容管理", href: "/contents" },
+  { id: "workflow", label: "工作流", href: "/workflow" },
+];
+
+function resolveActiveId(pathname: string) {
+  const matched = TOP_NAV_ITEMS.find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
+  if (matched) return matched.id;
+  if (pathname === "/tag-categories" || pathname.startsWith("/tag-categories/")) {
+    return "tags";
+  }
+  if (pathname === "/" || pathname.startsWith("/blog/")) {
+    return "";
+  }
+  return "auth";
+}
+
+/**
+ * 全局顶部导航：唯一菜单源，随登录状态响应式刷新
+ * （未登录只显示“登录”入口，登录后展示全部导航项）。
+ */
+export function AppTopNav() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, hydrated, logout, logoutAllSessions } = useAuth();
+  const showNav = hydrated && Boolean(user) && hasAuthCenterAccess(user);
+  const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
+  const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] = React.useState(false);
+
+  const handleLogout = React.useCallback(async () => {
+    await logout();
+    router.replace("/");
+  }, [logout, router]);
+
+  const handleLogoutAll = React.useCallback(async () => {
+    await logoutAllSessions();
+    router.replace("/");
+  }, [logoutAllSessions, router]);
+
+  return (
+    <>
+      <NavBar
+        items={showNav ? TOP_NAV_ITEMS : []}
+        activeId={resolveActiveId(pathname)}
+        onNavigate={(id) => {
+          const item = TOP_NAV_ITEMS.find((nav) => nav.id === id);
+          if (item?.href) router.push(item.href);
+        }}
+        brand={
+          <Link href="/" className="flex min-w-0 items-center gap-3">
+            <LayoutGrid className="size-5 shrink-0" />
+            <div className="min-w-0">
+              <div className="truncate text-[0.9375rem] font-semibold tracking-[-0.02em]">
+                DrizzlePal
+              </div>
+            </div>
+          </Link>
+        }
+        actions={
+          <>
+            <ThemeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" aria-label="用户菜单">
+                  <Settings2 className="size-4" />
+                  <ChevronDown className="size-4 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-72 min-w-72">
+                <DropdownMenuLabel className="px-2.5 py-2">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-sm font-medium">
+                      {user?.username ?? "访客"}
+                    </span>
+                    <span className="text-xs font-normal text-muted-foreground">
+                      系统级操作
+                    </span>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {!user ? (
+                  <DropdownMenuItem onSelect={() => router.push("/login")}>
+                    <LogIn className="size-4" />
+                    登录
+                  </DropdownMenuItem>
+                ) : (
+                  <>
+                    <DropdownMenuItem onSelect={() => setAppearanceDrawerOpen(true)}>
+                      <Palette className="size-4" />
+                      外观设置
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setSystemSettingsDrawerOpen(true)}>
+                      <Settings2 className="size-4" />
+                      系统设置
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={handleLogoutAll}>
+                      <LogOut className="size-4" />
+                      退出所有会话
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
+                      <LogOut className="size-4" />
+                      退出登录
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        }
+        className="h-16 shrink-0 rounded-none border-x-0 border-t-0 border-b border-border px-5 mx-4 mt-4 shadow-none"
+      />
+      <AppearanceSettingsDrawer
+        open={appearanceDrawerOpen}
+        onOpenChange={setAppearanceDrawerOpen}
+      />
+      <SystemSettingsDrawer
+        open={systemSettingsDrawerOpen}
+        onOpenChange={setSystemSettingsDrawerOpen}
+      />
+    </>
+  );
+}

@@ -1,0 +1,93 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`TimeSelect` 是时分选择器，小时 / 分钟两级下拉组合，值为 `HH:mm` 字符串。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [time, setTime] = React.useState("08:30");
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <TimeSelect value={time} onValueChange={setTime} />
+      <p className="text-xs text-muted-foreground">当前时间：{time}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 秒级精度
+
+通过 `withSeconds` 开启秒选择，值变为 `HH:mm:ss`。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [time, setTime] = React.useState("08:30:15");
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <TimeSelect value={time} onValueChange={setTime} withSeconds />
+      <p className="text-xs text-muted-foreground">当前时间：{time}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 步长配置
+
+通过 `hourStep` / `minuteStep` / `secondStep` 控制可选粒度。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [time, setTime] = React.useState("09:00:00");
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <TimeSelect value={time} onValueChange={setTime} minuteStep={15} />
+      <TimeSelect value={time} onValueChange={setTime} withSeconds minuteStep={30} secondStep={10} />
+      <p className="text-xs text-muted-foreground">每 15 分钟 / 秒级每 30 分 10 秒</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 禁用态
+
+<Playground
+  noInline
+  code={`<div className="flex flex-col items-start gap-2">
+  <TimeSelect value="08:30" disabled />
+  <p className="text-xs text-muted-foreground">disabled 时不可交互</p>
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "受控时间值，格式 HH:mm:ss（valueFormat 可配置）" },
+    { name: "onValueChange", type: "(value: string) => void", default: "-", description: "时间变化回调" },
+    { name: "disabled", type: "boolean", default: "false", description: "是否禁用" },
+    { name: "hourStep", type: "number", default: "1", description: "小时可选步长" },
+    { name: "minuteStep", type: "number", default: "1", description: "分钟可选步长" },
+    { name: "withSeconds", type: "boolean", default: "false", description: "是否展示秒选择" },
+    { name: "secondStep", type: "number", default: "1", description: "秒可选步长" },
+    { name: "valueFormat", type: '"HH:mm" | "HH:mm:ss"', default: '"HH:mm:ss"', description: "结果值格式，可自定义为 HH:mm（不带秒）" },
+    { name: "className", type: "string", default: "-", description: "根容器附加类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { TimeSelect } from "@workspace/ui/components/time-select";`}
+/>

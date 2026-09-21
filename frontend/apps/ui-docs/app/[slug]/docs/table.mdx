@@ -1,0 +1,107 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Table` 是一组语义化表格子组件，含 Header / Body / Row / Head / Cell 等。
+
+<Playground
+  code={`<div className="max-w-xl">
+  <Table>
+    <TableCaption>本周统计数据</TableCaption>
+    <TableHeader>
+      <TableRow>
+        <TableHead>姓名</TableHead>
+        <TableHead>角色</TableHead>
+        <TableHead className="text-right">任务数</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>张三</TableCell>
+        <TableCell>管理员</TableCell>
+        <TableCell className="text-right">12</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell>李四</TableCell>
+        <TableCell>编辑</TableCell>
+        <TableCell className="text-right">8</TableCell>
+      </TableRow>
+    </TableBody>
+    <TableFooter>
+      <TableRow>
+        <TableCell colSpan={2}>合计</TableCell>
+        <TableCell className="text-right">20</TableCell>
+      </TableRow>
+    </TableFooter>
+  </Table>
+</div>`}
+/>
+
+## 固定列
+
+宽表横向滚动时，可通过 `TableHead` / `TableCell` 的 `fixedLeft` / `fixedRight` 将列固定在左右两侧，始终可见：
+
+<Playground
+  code={`<div className="max-w-md">
+  <Table containerClassName="overflow-x-auto">
+  <TableHeader>
+    <TableRow>
+      <TableHead fixedLeft>姓名</TableHead>
+        <TableHead>部门</TableHead>
+        <TableHead>城市</TableHead>
+        <TableHead className="text-right" fixedRight>任务数</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell fixedLeft>张三</TableCell>
+        <TableCell>产品研发中心</TableCell>
+        <TableCell>北京</TableCell>
+        <TableCell fixedRight>12</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell fixedLeft>李四</TableCell>
+        <TableCell>平台技术部</TableCell>
+        <TableCell>上海</TableCell>
+        <TableCell fixedRight>8</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</div>`}
+/>
+
+表头吸顶为默认行为（`TableHeader` 内置 `sticky` 与背景），固定列用 `fixedLeft` / `fixedRight`，业务代码无需再写定位或背景样式。
+
+## 属性
+
+各组件透传对应 HTML 元素的属性，并支持 `className`：
+
+<PropTable
+  props={[
+    { name: "Table", type: "table", default: "-", description: "根表格，含包裹容器样式" },
+    { name: "TableHeader", type: "thead", default: "-", description: "表头区，默认吸顶固定" },
+    { name: "TableBody", type: "tbody", default: "-", description: "表体区" },
+    { name: "TableFooter", type: "tfoot", default: "-", description: "表尾区" },
+    { name: "TableRow", type: "tr", default: "-", description: "表格行" },
+    { name: "TableHead", type: "th", default: "-", description: "表头单元格；支持 fixedLeft / fixedRight 固定列" },
+    { name: "TableCell", type: "td", default: "-", description: "数据单元格；支持 fixedLeft / fixedRight 固定列" },
+    { name: "TableCaption", type: "caption", default: "-", description: "表格标题/说明" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+} from "@workspace/ui/components/table";`}
+/>

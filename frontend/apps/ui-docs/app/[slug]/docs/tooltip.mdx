@@ -1,0 +1,61 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline">悬停我</Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>这是工具提示内容</p>
+      </TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+</div>`}
+/>
+
+## 自定义位置与偏移
+
+<Playground
+  code={`<TooltipProvider delayDuration={100}>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="ghost">上方提示</Button>
+    </TooltipTrigger>
+    <TooltipContent side="top" sideOffset={6}>
+      出现在上方
+    </TooltipContent>
+  </Tooltip>
+</TooltipProvider>`}
+/>
+
+## 属性
+
+### Tooltip / TooltipContent
+
+<PropTable
+  props={[
+    { name: "side", type: '"top" | "right" | "bottom" | "left"', default: '"top"', description: "提示出现方向" },
+    { name: "sideOffset", type: "number", default: "0", description: "提示与触发元素的间距" },
+    { name: "delayDuration", type: "number", default: "0", description: "悬停多久后显示（毫秒）" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@workspace/ui/components/tooltip";`}
+/>
+
+> 提示：`TooltipProvider` 通常在应用根部包裹一次即可（本仓库的 `Providers` 已默认启用）。

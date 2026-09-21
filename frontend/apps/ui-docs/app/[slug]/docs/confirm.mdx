@@ -1,0 +1,106 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Confirm` 是确认对话框，提供声明式（`Confirm`）与命令式（`useConfirm`）两种用法。
+
+### 声明式
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [open, setOpen] = React.useState(false);
+  const [result, setResult] = React.useState("未操作");
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button variant="destructive" onClick={() => setOpen(true)}>
+        删除项目
+      </Button>
+      <p className="text-xs text-muted-foreground">结果：{result}</p>
+      <Confirm
+        open={open}
+        onOpenChange={setOpen}
+        title="确认删除"
+        description="删除后无法恢复，确定继续吗？"
+        confirmText="删除"
+        confirmVariant="destructive"
+        onConfirm={() => setResult("已确认删除")}
+        onCancel={() => setResult("已取消")}
+      />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+### 命令式（useConfirm）
+
+`confirm()` 返回 `Promise<boolean>`，等待用户确认后 resolve，适合异步流程。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const { confirm, ConfirmDialog } = useConfirm();
+  const [result, setResult] = React.useState("未操作");
+  const handleClick = async () => {
+    const ok = await confirm({
+      title: "确认发布",
+      description: "发布后所有用户可见。",
+      confirmText: "发布",
+    });
+    setResult(ok ? "已发布" : "已取消");
+  };
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button onClick={handleClick}>发布版本</Button>
+      <p className="text-xs text-muted-foreground">结果：{result}</p>
+      <ConfirmDialog />
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### Confirm
+
+<PropTable
+  props={[
+    { name: "open", type: "boolean", default: "-", description: "是否打开" },
+    { name: "onOpenChange", type: "(open: boolean) => void", default: "-", description: "打开状态变化回调" },
+    { name: "title", type: "ReactNode", default: "-", description: "对话框标题" },
+    { name: "description", type: "ReactNode", default: "-", description: "提示内容" },
+    { name: "confirmText", type: "string", default: '"确认"', description: "确认按钮文字" },
+    { name: "cancelText", type: "string", default: '"取消"', description: "取消按钮文字" },
+    { name: "confirmVariant", type: "ButtonVariant", default: '"default"', description: "确认按钮变体，如 destructive" },
+    { name: "onConfirm", type: "() => void", default: "-", description: "确认回调" },
+    { name: "onCancel", type: "() => void", default: "-", description: "取消回调" },
+    { name: "confirmDisabled", type: "boolean", default: "false", description: "禁用确认按钮" },
+    { name: "showCancel", type: "boolean", default: "true", description: "是否显示取消按钮" },
+    { name: "showCloseButton", type: "boolean", default: "false", description: "是否显示右上角关闭按钮" },
+  ]}
+/>
+
+### useConfirm
+
+<PropTable
+  props={[
+    { name: "confirm", type: "(options?: UseConfirmOptions) => Promise<boolean>", default: "-", description: "弹出确认框，确认 resolve true、取消 resolve false" },
+    { name: "ConfirmDialog", type: "React.FC<ConfirmProps>", default: "-", description: "渲染到页面的对话框组件，接受 Confirm 的属性" },
+    { name: "open / setOpen", type: "boolean / (open: boolean) => void", default: "-", description: "打开状态与控制" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Confirm,
+  useConfirm,
+} from "@workspace/ui/components/confirm";`}
+/>

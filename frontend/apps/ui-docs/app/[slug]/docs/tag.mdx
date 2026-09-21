@@ -1,0 +1,53 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-wrap gap-2">
+  <Tag name="前端" color="rgba(59, 130, 246, 1)" />
+  <Tag name="高优先级" color="rgba(239, 68, 68, 1)" />
+  <Tag name="无描述标签" />
+</div>`}
+/>
+
+## 带描述 Tooltip
+
+<Playground
+  code={`<div className="flex flex-wrap gap-2">
+  <Tag
+    name="认证中心"
+    color="rgba(168, 85, 247, 1)"
+    description="与用户、角色、权限和资源有关的业务标签。"
+  />
+  <Tag
+    name="内容管理"
+    color="rgba(16, 185, 129, 1)"
+    description="鼠标悬停时会显示更详细的标签说明。"
+  />
+</div>`}
+/>
+
+## 说明
+
+- 当传入 `color` 时，会自动计算可读的前景色
+- 当传入 `description` 时，会自动包上 `Tooltip`
+- 不传 `color` 时退回默认 `Badge` 样式
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "name", type: "string", default: "-", description: "标签展示文案" },
+    { name: "color", type: "string | null", default: "-", description: "标签背景色，支持 hex / rgb / rgba / hsl / hsla" },
+    { name: "description", type: "string | null", default: "-", description: "标签描述，存在时悬停展示 Tooltip" },
+    { name: "className", type: "string", default: "-", description: "附加到内部 Badge 的类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Tag } from "@workspace/business-ui/components/tag";`}
+/>

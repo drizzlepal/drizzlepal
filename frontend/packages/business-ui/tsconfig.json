@@ -1,0 +1,18 @@
+{
+  "extends": "@workspace/typescript-config/react-library.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@workspace/business-ui/*": ["./src/*"],
+      "@workspace/ui/*": ["../ui/src/*"],
+      "@workspace/domains-tag/*": ["../domains/tag/src/*"]
+      ,"@workspace/domains-schedule/*": ["../domains/schedule/src/*"]
+      ,"@workspace/domains-content/*": ["../domains/content/src/*"]
+      ,"@workspace/domains-auth/*": ["../domains/auth/src/*"]
+    },
+    "typeRoots": ["./src/types", "./node_modules/@types"]
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

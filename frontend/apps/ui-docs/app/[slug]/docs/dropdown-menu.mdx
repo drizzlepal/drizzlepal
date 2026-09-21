@@ -1,0 +1,109 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DropdownMenu` 基于 Radix，提供菜单项、分隔线、勾选、单选与多级子菜单。
+
+<Playground
+  code={`<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="outline">账户菜单</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent className="w-48">
+    <DropdownMenuLabel>我的账户</DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem>
+      <User className="size-4" />
+      个人资料
+    </DropdownMenuItem>
+    <DropdownMenuItem>
+      <Settings className="size-4" />
+      偏好设置
+      <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
+    </DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem variant="destructive">
+      <LogOut className="size-4" />
+      退出登录
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>`}
+/>
+
+## 勾选与子菜单
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [checked, setChecked] = React.useState(true);
+  const [notify, setNotify] = React.useState("all");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">更多选项</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56">
+        <DropdownMenuCheckboxItem
+          checked={checked}
+          onCheckedChange={setChecked}
+        >
+          启用提醒
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>通知范围</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-40">
+            <DropdownMenuRadioGroup value={notify} onValueChange={setNotify}>
+              <DropdownMenuRadioItem value="all">全部</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="mention">仅提及</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+各组件透传对应 Radix 原始组件的属性：
+
+<PropTable
+  props={[
+    { name: "DropdownMenuContent", type: "Radix Content", default: "align=start, sideOffset=4", description: "浮层容器，可调 align / sideOffset" },
+    { name: "DropdownMenuItem", type: "Radix Item", default: "-", description: "菜单项，支持 variant=destructive、inset、disabled" },
+    { name: "DropdownMenuCheckboxItem", type: "Radix CheckboxItem", default: "-", description: "勾选菜单项，checked / onCheckedChange" },
+    { name: "DropdownMenuRadioItem", type: "Radix RadioItem", default: "-", description: "单选菜单项，配合 DropdownMenuRadioGroup" },
+    { name: "DropdownMenuLabel", type: "div", default: "-", description: "分组标题" },
+    { name: "DropdownMenuSeparator", type: "div", default: "-", description: "分隔线" },
+    { name: "DropdownMenuShortcut", type: "span", default: "-", description: "快捷键提示，右对齐" },
+    { name: "DropdownMenuGroup / Sub / SubTrigger / SubContent", type: "Radix 子菜单", default: "-", description: "分组与多级子菜单" },
+    { name: "DropdownMenuPortal", type: "Radix Portal", default: "-", description: "传送门" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuPortal,
+  DropdownMenuGroup,
+} from "@workspace/ui/components/dropdown-menu";`}
+/>

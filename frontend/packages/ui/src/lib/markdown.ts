@@ -1,0 +1,274 @@
+type TokenType =
+  | "heading"
+  | "paragraph"
+  | "codeBlock"
+  | "list"
+  | "taskList"
+  | "listItem"
+  | "blockquote"
+  | "hr"
+  | "table"
+  | "link"
+  | "image";
+
+interface Token {
+  type: TokenType;
+  content: string;
+  level?: number;
+  language?: string;
+  items?: string[];
+  ordered?: boolean;
+  tasks?: { checked: boolean; text: string }[];
+  align?: ("left" | "center" | "right")[];
+  src?: string;
+  alt?: string;
+  href?: string;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function convertImageUrl(url: string): string {
+  // Already a full URL, data URL, or blob URL - pass through
+  if (
+    url.startsWith("http://") ||
+    url.startsWith("https://") ||
+    url.startsWith("data:") ||
+    url.startsWith("blob:")
+  ) {
+    return url;
+  }
+  // Convert relative path to proxy URL
+  // e.g., drizzlepal-content/files/xxx.png -> /api/files/proxy/drizzlepal-content/files/xxx.png
+  return `/api/files/proxy/${url}`;
+}
+
+function parseInline(text: string): string {
+  let result = escapeHtml(text);
+
+  result = result.replace(/\\`\\`\\`(\w*)\n([\s\S]*?)\\`\\`\\`/g, (_, lang, code) => {
+    return `<pre><code class="language-${lang}">${code.trim()}</code></pre>`;
+  });
+
+  result = result.replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
+
+  result = result.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+  result = result.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  result = result.replace(/\*(.+?)\*/g, "<em>$1</em>");
+  result = result.replace(/~~(.+?)~~/g, "<del>$1</del>");
+
+  result = result.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+    return `<img src="${convertImageUrl(url)}" alt="${alt}" />`;
+  });
+  result = result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+
+  return result;
+}
+
+function parseBlock(code: string): Token[] {
+  const lines = code.split("\n");
+  const tokens: Token[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i] ?? '';
+
+    if (line.match(/^```/)) {
+      const language = line.slice(3).trim();
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !(lines[i] ?? '').match(/^```/)) {
+        codeLines.push(lines[i] ?? '');
+        i++;
+      }
+      tokens.push({
+        type: "codeBlock",
+        content: codeLines.join("\n"),
+        language,
+      });
+      i++;
+      continue;
+    }
+
+    if (line.match(/^#{1,6}\s/)) {
+      const match = line.match(/^(#{1,6})\s+(.*)/);
+      if (match?.[1] && match?.[2]) {
+        tokens.push({
+          type: "heading",
+          level: match[1].length,
+          content: match[2],
+        });
+      }
+      i++;
+      continue;
+    }
+
+    if (line.match(/^[-*+]\s/)) {
+      const taskItems: { checked: boolean; text: string }[] = [];
+      const plainItems: string[] = [];
+      let isTaskList = true;
+
+      while (i < lines.length && (lines[i] ?? '').match(/^[-*+]\s/)) {
+        const raw = (lines[i] ?? '').replace(/^[-*+]\s/, "");
+        const taskMatch = raw.match(/^\[([ xX])\]\s+(.*)/);
+        if (taskMatch) {
+          taskItems.push({
+            checked: (taskMatch[1] ?? " ").toLowerCase() === "x",
+            text: taskMatch[2] ?? "",
+          });
+          plainItems.push(raw);
+        } else {
+          isTaskList = false;
+          plainItems.push(raw);
+        }
+        i++;
+      }
+
+      if (isTaskList && taskItems.length > 0) {
+        tokens.push({ type: "taskList", content: "", tasks: taskItems });
+      } else {
+        tokens.push({ type: "list", content: "", items: plainItems, ordered: false });
+      }
+      continue;
+    }
+
+    if (line.match(/^\d+\.\s/)) {
+      const items: string[] = [];
+      while (i < lines.length && (lines[i] ?? '').match(/^\d+\.\s/)) {
+        items.push((lines[i] ?? '').replace(/^\d+\.\s/, ""));
+        i++;
+      }
+      tokens.push({ type: "list", content: "", items, ordered: true });
+      continue;
+    }
+
+    if (line.match(/^>\s/)) {
+      const items: string[] = [];
+      while (i < lines.length && (lines[i] ?? '').match(/^>\s/)) {
+        items.push((lines[i] ?? '').replace(/^>\s/, ""));
+        i++;
+      }
+      tokens.push({ type: "blockquote", content: "", items });
+      continue;
+    }
+
+    if (line.match(/^---$/) || line.match(/^\*\*\*$/)) {
+      tokens.push({ type: "hr", content: "" });
+      i++;
+      continue;
+    }
+
+    if (line.match(/^\|.+/)) {
+      const tableLines: string[] = [];
+      while (i < lines.length && (lines[i] ?? '').match(/^\|.+/)) {
+        tableLines.push(lines[i] ?? '');
+        i++;
+      }
+      const align: ("left" | "center" | "right")[] = [];
+      if (tableLines[1] && tableLines[1].match(/^[\s|:|-]+$/)) {
+        const cells = tableLines[1].split("|").filter((c) => c.trim());
+        cells.forEach((cell) => {
+          if (cell.match(/^:-+$/)) align.push("left");
+          else if (cell.match(/^-+:$/)) align.push("right");
+          else if (cell.match(/^:-+:$/)) align.push("center");
+          else align.push("left");
+        });
+      }
+      tokens.push({ type: "table", content: tableLines.join("\n"), align });
+      continue;
+    }
+
+    if (line.trim()) {
+      const paraLines: string[] = [];
+      while (i < lines.length && (lines[i] ?? '').trim() && !(lines[i] ?? '').match(/^(#{1,6}\s|[-*+]\s|\d+\.\s|>\s|```|\||---|\*\*\*)/)) {
+        paraLines.push(lines[i] ?? '');
+        i++;
+      }
+      if (paraLines.length > 0) {
+        tokens.push({ type: "paragraph", content: paraLines.join(" ") });
+      }
+      continue;
+    }
+
+    i++;
+  }
+
+  return tokens;
+}
+
+function renderToken(token: Token): string {
+  switch (token.type) {
+    case "heading":
+      return `<h${token.level}>${parseInline(token.content)}</h${token.level}>`;
+
+    case "paragraph":
+      return `<p>${parseInline(token.content)}</p>`;
+
+    case "codeBlock":
+      return `<pre><code class="language-${token.language || ""}">${escapeHtml(token.content)}</code></pre>`;
+
+    case "list": {
+      const tag = token.ordered ? "ol" : "ul";
+      const listItems = token.items?.map((item) => `<li>${parseInline(item)}</li>`).join("");
+      return `<${tag}>${listItems}</${tag}>`;
+    }
+
+    case "taskList": {
+      const taskItems = token.tasks
+        ?.map(
+          (task) =>
+            `<li class="task-list-item"><input type="checkbox" disabled${task.checked ? " checked" : ""} /><span>${parseInline(task.text)}</span></li>`,
+        )
+        .join("");
+      return `<ul class="task-list">${taskItems}</ul>`;
+    }
+
+    case "blockquote": {
+      const quoteItems = token.items?.map((item) => `<p>${parseInline(item)}</p>`).join("");
+      return `<blockquote>${quoteItems}</blockquote>`;
+    }
+
+    case "hr":
+      return "<hr />";
+
+    case "table": {
+      const tableLines = token.content.split("\n");
+      const headerCells = (tableLines[0] ?? '').split("|").filter((c) => c.trim());
+      let tableHtml = "<table><thead><tr>";
+      headerCells.forEach((cell, idx) => {
+        const align = token.align?.[idx] || "left";
+        tableHtml += `<th style="text-align:${align}">${parseInline(cell.trim())}</th>`;
+      });
+      tableHtml += "</tr></thead><tbody>";
+      for (let i = 2; i < tableLines.length; i++) {
+        const line = tableLines[i] ?? '';
+        if (!line.match(/^\|?[\s:-]+\|?/)) {
+          const cells = line.split("|").filter((c) => c.trim());
+          tableHtml += "<tr>";
+          cells.forEach((cell, idx) => {
+            const align = token.align?.[idx] || "left";
+            tableHtml += `<td style="text-align:${align}">${parseInline(cell.trim())}</td>`;
+          });
+          tableHtml += "</tr>";
+        }
+      }
+      tableHtml += "</tbody></table>";
+      return tableHtml;
+    }
+
+    default:
+      return "";
+  }
+}
+
+export function parseMarkdown(markdown: string): string {
+  if (!markdown) return "";
+  const tokens = parseBlock(markdown);
+  return tokens.map(renderToken).join("");
+}

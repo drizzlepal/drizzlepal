@@ -1,0 +1,47 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 类型徽标
+
+`ContentTypeBadge` 展示内容类型，`ContentBodyFormatBadge` 展示正文格式，均使用描边变体。
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <ContentTypeBadge type="ARTICLE" />
+  <ContentTypeBadge type="PAGE" />
+  <ContentBodyFormatBadge bodyFormat="MARKDOWN" />
+  <ContentBodyFormatBadge bodyFormat="HTML" />
+</div>`}
+/>
+
+## 状态与可见性徽标
+
+`ContentStatusBadge` 对已发布使用默认变体、已归档使用危险变体、其余使用次要变体；`ContentVisibilityBadge` 公开为默认、其余为主次。
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <ContentStatusBadge status="DRAFT" />
+  <ContentStatusBadge status="PUBLISHED" />
+  <ContentStatusBadge status="ARCHIVED" />
+  <ContentVisibilityBadge visibility="PRIVATE" />
+  <ContentVisibilityBadge visibility="PUBLIC" />
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "type", type: "ContentType", default: "-", description: "内容类型枚举" },
+    { name: "status", type: "ContentStatus", default: "-", description: "内容状态枚举（DRAFT / PUBLISHED / ARCHIVED）" },
+    { name: "visibility", type: "ContentVisibility", default: "-", description: "可见性枚举（PUBLIC / PRIVATE）" },
+    { name: "bodyFormat", type: "string", default: "-", description: "正文格式，未知格式原样展示" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ContentTypeBadge, ContentStatusBadge, ContentVisibilityBadge, ContentBodyFormatBadge } from "@workspace/business-ui/components/content-badges";`}
+/>

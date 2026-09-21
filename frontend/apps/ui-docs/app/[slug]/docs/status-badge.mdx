@@ -1,0 +1,32 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`AuthStatusBadge` 将账号状态枚举映射为中文徽标：`ACTIVE` → 启用、`INACTIVE` → 停用、`LOCKED` → 锁定、`DELETED` → 已删除；空值渲染为占位符。
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <AuthStatusBadge status="ACTIVE" />
+  <AuthStatusBadge status="INACTIVE" />
+  <AuthStatusBadge status="LOCKED" />
+  <AuthStatusBadge status="DELETED" />
+  <AuthStatusBadge status={null} />
+  <AuthStatusBadge status="UNKNOWN" />
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "status", type: "string | null | undefined", default: "-", description: "账号状态枚举值，未知值原样展示，空值展示占位符" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { AuthStatusBadge } from "@workspace/business-ui/components/status-badge";`}
+/>

@@ -1,0 +1,53 @@
+import { Input } from "@workspace/ui/components/input";
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex w-full max-w-xs flex-col gap-3">
+  <Input placeholder="请输入名称" />
+  <Input placeholder="禁用状态" disabled />
+  <Input type="email" placeholder="email@example.com" />
+</div>`}
+/>
+
+## 带图标
+
+<Playground
+  code={`<div className="relative w-full max-w-xs">
+  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+  <Input className="pl-9" placeholder="搜索..." />
+</div>`}
+/>
+
+## 密码输入
+
+<Playground
+  code={`<div className="flex w-full max-w-xs flex-col gap-3">
+  <Input type="password" placeholder="请输入密码" defaultValue="123456" />
+  <Input type="password-visible" placeholder="可切换明文/掩码" defaultValue="123456" />
+</div>`}
+/>
+
+`type="password-visible"` 在输入框右侧显示眼睛图标，点击可在掩码和明文之间切换。
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "type", type: '"text" | "email" | "password" | "password-visible" | "number" | ...', default: '"text"', description: "原生 input 类型；password-visible 为带明文切换按钮的密码输入" },
+    { name: "placeholder", type: "string", default: "-", description: "占位提示文字" },
+    { name: "disabled", type: "boolean", default: "false", description: "禁用输入框" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Input } from "@workspace/ui/components/input";`}
+/>
+
+其余属性继承自原生 `input` 元素（如 `value`、`onChange` 等）。

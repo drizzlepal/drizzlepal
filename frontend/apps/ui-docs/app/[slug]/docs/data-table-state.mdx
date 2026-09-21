@@ -1,0 +1,65 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DataTableState` 直接输出 `<TableRow>` / `<TableCell>`，用于数据表格主体：加载中显示整行提示，空数据显示 `EmptyState` 占位，否则透传表格内容。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [mode, setMode] = React.useState("list");
+  return (
+    <div className="w-full">
+      <div className="mb-3 flex gap-2">
+        {[["list", "加载完成"], ["loading", "加载中"], ["empty", "空数据"]].map(([value, label]) => (
+          <Button key={value} size="sm" variant={mode === value ? "default" : "outline"} onClick={() => setMode(value)}>
+            {label}
+          </Button>
+        ))}
+      </div>
+      <div className="rounded-xl border">
+        <Table>
+          <TableHeader>
+            <TableRow><TableHead>编码</TableHead><TableHead>名称</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            <DataTableState
+              loading={mode === "loading"}
+              isEmpty={mode === "empty"}
+              colSpan={2}
+              emptyTitle="暂无数据"
+              emptyDescription="点击右上角新建一条记录"
+            >
+              <TableRow><TableCell>trivy-db-sync</TableCell><TableCell>漏洞库同步</TableCell></TableRow>
+            </DataTableState>
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "loading", type: "boolean", default: "false", description: "是否处于加载中" },
+    { name: "isEmpty", type: "boolean", default: "false", description: "是否为无数据状态" },
+    { name: "colSpan", type: "number", default: "-", description: "状态行的列跨度" },
+    { name: "emptyTitle", type: "string", default: "-", description: "空数据标题" },
+    { name: "emptyDescription", type: "string", default: "-", description: "空数据描述" },
+    { name: "emptyIcon", type: "React.ReactNode", default: "-", description: "空数据图标" },
+    { name: "children", type: "React.ReactNode", default: "-", description: "非空且未加载时渲染的内容" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { DataTableState } from "@workspace/business-ui/components/data-table-state";`}
+/>

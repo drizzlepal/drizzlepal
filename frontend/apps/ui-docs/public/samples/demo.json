@@ -1,0 +1,10 @@
+{
+  "name": "AttachmentPreview",
+  "kind": "json",
+  "enabled": true,
+  "items": [
+    "pdf",
+    "docx",
+    "xlsx"
+  ]
+}

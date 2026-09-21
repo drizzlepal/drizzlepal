@@ -1,0 +1,89 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<Card className="max-w-md">
+  <CardHeader>
+    <CardTitle>项目概览</CardTitle>
+    <CardDescription>本月核心指标一览</CardDescription>
+    <CardAction>
+      <Button variant="ghost" size="icon" aria-label="设置">
+        <Settings className="size-4" />
+      </Button>
+    </CardAction>
+  </CardHeader>
+  <CardContent>
+    <div className="grid grid-cols-2 gap-4">
+      <div>
+        <p className="text-sm text-muted-foreground">进行中</p>
+        <p className="text-2xl font-semibold">12</p>
+      </div>
+      <div>
+        <p className="text-sm text-muted-foreground">已完成</p>
+        <p className="text-2xl font-semibold">48</p>
+      </div>
+    </div>
+  </CardContent>
+  <CardFooter className="justify-between">
+    <p className="text-xs text-muted-foreground">更新于 10 分钟前</p>
+    <Button size="sm">查看详情</Button>
+  </CardFooter>
+</Card>`}
+/>
+
+## 紧凑尺寸
+
+`size="sm"` 会收紧内边距，适合列表卡片等密集场景。
+
+<Playground
+  code={`<Card size="sm" className="max-w-md">
+  <CardHeader>
+    <CardTitle>小型卡片</CardTitle>
+  </CardHeader>
+  <CardContent className="text-sm text-muted-foreground">
+    使用 size="sm" 可减小内边距，适合紧凑布局。
+  </CardContent>
+</Card>`}
+/>
+
+## 属性
+
+### Card
+
+<PropTable
+  props={[
+    { name: "size", type: '"default" | "sm"', default: '"default"', description: "卡片内边距尺寸" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+    { name: "..." , type: "React.ComponentProps<\"div\">", default: "-", description: "其余属性透传到根 div 元素" },
+  ]}
+/>
+
+### 子组件
+
+<PropTable
+  props={[
+    { name: "CardHeader", type: "div", default: "-", description: "卡片头部区域" },
+    { name: "CardTitle", type: "div", default: "-", description: "卡片标题" },
+    { name: "CardDescription", type: "div", default: "-", description: "卡片描述文字" },
+    { name: "CardAction", type: "div", default: "-", description: "卡片头部右侧操作区" },
+    { name: "CardContent", type: "div", default: "-", description: "卡片主体内容" },
+    { name: "CardFooter", type: "div", default: "-", description: "卡片底部区域" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardAction,
+  CardContent,
+  CardFooter,
+} from "@workspace/ui/components/card";`}
+/>

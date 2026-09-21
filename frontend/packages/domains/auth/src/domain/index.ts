@@ -1,0 +1,201 @@
+// Auth domain entities, enums and constants - match backend domains/auth.
+// Pure domain layer: no framework, no transport, no runtime dependencies.
+
+export type UserStatus = "ACTIVE" | "INACTIVE" | "LOCKED" | "DELETED";
+export type RoleStatus = "ACTIVE" | "INACTIVE" | "DELETED";
+export type AuthResourceType = "API" | "MENU" | "PAGE" | "BUTTON";
+export type OrganizationStatus = "ACTIVE" | "INACTIVE";
+
+export interface AdminUser {
+  id: string;
+  username: string;
+  email?: string | null;
+  mobile?: string | null;
+  status: UserStatus;
+  roleIds: string[];
+  builtIn: boolean;
+}
+
+export interface AdminRole {
+  id: string;
+  name: string;
+  status: RoleStatus;
+  permissionIds: string[];
+  builtIn: boolean;
+}
+
+export interface AdminPermission {
+  id: string;
+  name: string;
+  resourceIds: string[];
+  builtIn: boolean;
+}
+
+export interface AdminResource {
+  id: string;
+  type: AuthResourceType;
+  name: string;
+  builtIn: boolean;
+  tagId?: string | null;
+}
+
+export interface AuthToken {
+  userId: string;
+  sessionId: string;
+  accessToken: string;
+  accessTokenExpiresAt?: string;
+  refreshToken: string;
+  refreshTokenExpiresAt?: string;
+}
+
+export interface LoginParams {
+  identifier: string;
+  password: string;
+  deviceType?: string;
+  deviceId?: string;
+}
+
+export interface AuthUser {
+  userId: string;
+  username: string;
+  roleIds?: string[];
+  permissionIds?: string[];
+  resourceIds?: string[];
+}
+
+/**
+ * GET /api/auth/info 返回的用户认证信息（角色/权限/动作级资源码），
+ * 供菜单（menu.*）与按钮（button.*）级别的权限控制使用。
+ */
+export interface SessionAuthInfo {
+  userId: string;
+  username: string;
+  sessionId?: string;
+  roleIds?: string[];
+  permissionIds?: string[];
+  resourceIds?: string[];
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  parentId?: string | null;
+  sort: number;
+  status: OrganizationStatus;
+  description?: string | null;
+  tagIds?: string[];
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface OrganizationTreeNode extends Organization {
+  children: OrganizationTreeNode[];
+}
+
+export const ORGANIZATION_STATUSES: OrganizationStatus[] = ["ACTIVE", "INACTIVE"];
+
+export const ORGANIZATION_STATUS_LABELS: Record<OrganizationStatus, string> = {
+  ACTIVE: "启用",
+  INACTIVE: "停用",
+};
+
+export type DataPermissionScopeType =
+  | "ALL"
+  | "SELF"
+  | "TAG_CATEGORY_ID_WHITELIST"
+  | "TAG_CATEGORY_ID_BLACKLIST"
+  | "TAG_ID_WHITELIST"
+  | "TAG_ID_BLACKLIST";
+
+export interface DataPermissionPolicy {
+  id: string;
+  roleId: string;
+  resourceId: string;
+  scopeType: DataPermissionScopeType;
+  scopeValues?: string[];
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const DATA_PERMISSION_SCOPE_TYPES: DataPermissionScopeType[] = [
+  "ALL",
+  "SELF",
+  "TAG_CATEGORY_ID_WHITELIST",
+  "TAG_CATEGORY_ID_BLACKLIST",
+  "TAG_ID_WHITELIST",
+  "TAG_ID_BLACKLIST",
+];
+
+export const DATA_PERMISSION_SCOPE_TYPE_LABELS: Record<DataPermissionScopeType, string> = {
+  ALL: "全部",
+  SELF: "仅本人",
+  TAG_CATEGORY_ID_WHITELIST: "标签分类白名单",
+  TAG_CATEGORY_ID_BLACKLIST: "标签分类黑名单",
+  TAG_ID_WHITELIST: "标签白名单",
+  TAG_ID_BLACKLIST: "标签黑名单",
+};
+
+export type SettingScopeType = "SYSTEM" | "USER";
+
+export type SettingType = "STRING" | "NUMBER" | "BOOLEAN" | "COLOR" | "SELECT" | "JSON";
+
+export interface SettingDef {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  settingType: SettingType;
+  options?: string | null;
+  placeholder?: string | null;
+  required: boolean;
+  sort: number;
+  tagIds: string[];
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SettingValueEntry {
+  key: string;
+  scopeType?: SettingScopeType;
+  scopeId?: string;
+  value?: unknown;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface EffectiveSettingEntry {
+  key: string;
+  value?: unknown;
+}
+
+export interface CreateSettingPayload {
+  code: string;
+  name: string;
+  description?: string | null;
+  settingType: SettingType;
+  options?: string | null;
+  placeholder?: string | null;
+  required?: boolean;
+  sort?: number;
+}
+
+export interface UpdateSettingPayload {
+  name?: string;
+  description?: string | null;
+  options?: string | null;
+  placeholder?: string | null;
+  required?: boolean;
+  sort?: number;
+}
+
+export interface UpdateSettingTagsPayload {
+  tagIds: string[];
+}

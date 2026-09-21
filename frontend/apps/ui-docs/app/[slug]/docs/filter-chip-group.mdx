@@ -1,0 +1,73 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`FilterChipGroup` 用于一组可多选的筛选标签。`value` 数组中包含 `allValue`（默认 `"all"`）时表示「全部选中」；取消最后一个非 `all` 选项后会自动回落为全选。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState(["all"]);
+  return (
+    <div>
+      <FilterChipGroup
+        value={value}
+        onChange={setValue}
+        options={[
+          { value: "react", label: "React" },
+          { value: "vue", label: "Vue" },
+          { value: "angular", label: "Angular" },
+        ]}
+      />
+      <p className="mt-3 text-xs text-muted-foreground">
+        当前值：{JSON.stringify(value)}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 自定义全部选项
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState(["all"]);
+  return (
+    <FilterChipGroup
+      value={value}
+      onChange={setValue}
+      allValue="all"
+      options={[
+        { value: "all", label: "全部状态" },
+        { value: "active", label: "进行中" },
+        { value: "done", label: "已完成" },
+      ]}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "options", type: "FilterChipOption<T>[]", default: "-", description: "选项列表，包含 value / label / render / disabled" },
+    { name: "value", type: "T[]", default: "-", description: "当前选中的值数组（含 allValue）" },
+    { name: "onChange", type: "(value: T[]) => void", default: "-", description: "选择变化回调" },
+    { name: "allValue", type: "T", default: '"all"', description: "「全部」选项的值" },
+    { name: "optionsClassName", type: "string", default: "-", description: "选项容器附加类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { FilterChipGroup } from "@workspace/business-ui/components/filter-chip-group";`}
+/>

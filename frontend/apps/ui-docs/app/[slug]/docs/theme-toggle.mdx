@@ -1,0 +1,51 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`ThemeToggle` 是一个极简主题切换按钮，每次点击会在 `light -> dark -> system` 之间循环。组件依赖 `next-themes`，应放在 `Providers` 作用域内使用。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [theme, setTheme] = React.useState("点击按钮切换主题");
+  return (
+    <div className="flex items-center gap-3 rounded-md border p-4">
+      <ThemeToggle
+        className="inline-flex size-9 items-center justify-center rounded-md border bg-background hover:bg-accent"
+        iconClassName="inline-flex text-foreground"
+        onToggle={setTheme}
+      />
+      <span className="text-sm text-muted-foreground">当前切换到：{theme}</span>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 自定义样式
+
+<Playground
+  code={`<ThemeToggle
+  className="inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition hover:scale-105"
+  iconClassName="inline-flex"
+/>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "className", type: "string", default: "-", description: "按钮根节点类名" },
+    { name: "iconClassName", type: "string", default: "-", description: "图标包裹层类名" },
+    { name: "onToggle", type: "(nextTheme: string) => void", default: "-", description: "切换后回调，返回下一个主题值" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ThemeToggle } from "@workspace/ui/components/theme-toggle";`}
+/>

@@ -1,0 +1,90 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DataTree` 以表格形式呈现树形数据，默认展开全部节点，支持多选、搜索与展开/折叠按钮。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [selected, setSelected] = React.useState([]);
+  const tree = [
+    {
+      id: "org",
+      label: "组织",
+      children: [
+        { id: "frontend", label: "前端组" },
+        { id: "backend", label: "后端组" },
+      ],
+    },
+    { id: "product", label: "产品组" },
+  ];
+  return (
+    <DataTree
+      title="组织架构"
+      data={tree}
+      searchable
+      columns={[
+        { key: "label", header: "名称" },
+        { key: "id", header: "标识" },
+      ]}
+      selectedIds={selected}
+      onSelectionChange={(ids) => setSelected(ids)}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 扁平数据结构
+
+通过 `flatData` 传入扁平数据，节点用 `parentId` 表示层级。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const flat = [
+    { id: "1", label: "一级 A", parentId: null },
+    { id: "2", label: "二级 A-1", parentId: "1" },
+    { id: "3", label: "一级 B", parentId: null },
+  ];
+  return (
+    <DataTree
+      data={flat}
+      flatData
+      columns={[{ key: "label", header: "名称" }]}
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "data", type: "TreeDataNode<T>[]", default: "-", description: "树数据，支持嵌套或扁平（parentId）结构" },
+    { name: "columns", type: "DataTreeColumn<T>[]", default: "-", description: "列定义：key / header / width / render(item, node)" },
+    { name: "flatData", type: "boolean", default: "false", description: "数据是否为扁平结构" },
+    { name: "loading", type: "boolean", default: "false", description: "加载中状态" },
+    { name: "selectedIds", type: "string[]", default: "-", description: "选中节点 id（受控）" },
+    { name: "onSelectionChange", type: "(ids: string[], items: TreeDataNode[]) => void", default: "-", description: "选择变化回调" },
+    { name: "defaultExpandedIds", type: "string[]", default: "全部展开", description: "初始展开的节点 id" },
+    { name: "onExpandChange", type: "(ids: string[]) => void", default: "-", description: "展开状态变化回调" },
+    { name: "searchable", type: "boolean", default: "false", description: "是否启用搜索" },
+    { name: "searchPlaceholder", type: "string", default: '"搜索..."', description: "搜索框占位文字" },
+    { name: "onSearchChange", type: "(query: string) => void", default: "-", description: "搜索输入回调" },
+    { name: "title", type: "string", default: "-", description: "表格标题" },
+    { name: "description", type: "string", default: "-", description: "表格描述" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { DataTree } from "@workspace/business-ui/components/data-tree";`}
+/>

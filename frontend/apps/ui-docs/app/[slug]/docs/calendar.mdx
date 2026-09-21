@@ -1,0 +1,83 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Calendar` 是自研的无依赖日历组件，支持单选与区间选择。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [date, setDate] = React.useState();
+  return (
+    <div className="w-fit">
+      <Calendar
+        mode="single"
+        selected={date}
+        onSelect={setDate}
+        className="rounded-md border shadow-sm"
+      />
+      <p className="mt-2 text-xs text-muted-foreground">
+        已选择：{date ? date.toLocaleDateString("zh-CN") : "无"}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 区间选择
+
+`mode="range"` 下首次点击设置起点，再次点击设置终点；悬停可预览区间。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [range, setRange] = React.useState();
+  return (
+    <div className="w-fit">
+      <Calendar
+        mode="range"
+        selected={range}
+        onSelect={setRange}
+        className="w-fit rounded-md border shadow-sm"
+      />
+      <p className="mt-2 text-xs text-muted-foreground">
+        {range?.from
+          ? (range.to
+              ? range.from.toLocaleDateString("zh-CN") + " ~ " + range.to.toLocaleDateString("zh-CN")
+              : "自 " + range.from.toLocaleDateString("zh-CN") + " 起")
+          : "未选择"}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "mode", type: '"single" | "range"', default: '"single"', description: "选择模式" },
+    { name: "selected", type: "Date | { from?: Date; to?: Date }", default: "-", description: "选中值" },
+    { name: "onSelect", type: "function", default: "-", description: "选择回调" },
+    { name: "className", type: "string", default: "-", description: "覆盖容器样式" },
+    { name: "showOutsideDays", type: "boolean", default: "true", description: "是否显示相邻月份的日期" },
+    { name: "defaultMonth", type: "Date", default: "当前月", description: "初始展示的月份" },
+    { name: "month", type: "Date", default: "-", description: "受控的当前月份" },
+    { name: "onMonthChange", type: "function", default: "-", description: "月份变化回调（配合 month 使用）" },
+    { name: "disabled", type: "(date: Date) => boolean", default: "-", description: "禁用指定日期" },
+    { name: "locale", type: "string", default: '"zh-CN"', description: "本地化区域" },
+    { name: "weekStartsOn", type: "0 | 1 | ... | 6", default: "0", description: "每周起始日（0 为周日）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Calendar } from "@workspace/ui/components/calendar";`}
+/>

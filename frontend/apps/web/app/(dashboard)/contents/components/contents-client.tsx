@@ -1,0 +1,378 @@
+"use client";
+
+import * as React from "react";
+import { toast } from "@workspace/ui/lib/sonner";
+import { usePathname, useRouter } from "next/navigation";
+import { getErrorMessage } from "@workspace/commons/errors";
+import { Pagination } from "@workspace/ui/components/pagination";
+import { useConfirm } from "@workspace/ui/components/confirm";
+import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select";
+import {
+  createContent,
+  deleteContent,
+  fetchContentById,
+  fetchContentPage,
+  updateContent,
+  publishContent,
+  unpublishContent,
+  archiveContent,
+  unarchiveContent,
+} from "@/lib/content-api";
+import type { Content, ContentTagTreeNode, ContentType } from "@workspace/domains-content/domain";
+import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@workspace/domains-content/domain";
+import { ContentsTable, type ContentTransition } from "./contents-table";
+import { ContentSidebar } from "./content-sidebar";
+import { ContentFormDialog } from "./content-form-dialog";
+import { ContentDetailDialog } from "./content-detail-dialog";
+import { ContentSearchDialog } from "./content-search-dialog";
+import { ContentShareDialog } from "./content-share-dialog";
+import { ContentRevisionsDialog } from "./content-revisions-dialog";
+import {
+  EMPTY_FORM,
+  toFormState,
+  toPayload,
+  type ContentFormState,
+} from "@workspace/domains-content/application";
+import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
+
+interface ContentsClientProps {
+  initialRecords: Content[];
+  initialTotal: number;
+  initialPage: number;
+  initialSize: number;
+  initialKeyword: string;
+  initialType: ContentType | null;
+  initialTagIds: string[];
+  contentTagTree: ContentTagTreeNode[];
+  tagTree: TreeNodeData[];
+}
+
+export function ContentsClient({
+  initialRecords,
+  initialTotal,
+  initialPage,
+  initialSize,
+  initialKeyword,
+  initialType,
+  initialTagIds,
+  contentTagTree,
+  tagTree,
+}: ContentsClientProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isPending, startTransition] = React.useTransition();
+
+  const page = initialPage;
+  const size = initialSize;
+  const keyword = initialKeyword;
+  const type = initialType;
+
+  const [keywordInput, setKeywordInput] = React.useState(initialKeyword);
+  const [activeTagIds, setActiveTagIds] = React.useState<string[]>(initialTagIds);
+
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [editing, setEditing] = React.useState<Content | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  const [form, setForm] = React.useState<ContentFormState>(EMPTY_FORM);
+  const [viewing, setViewing] = React.useState<Content | null>(null);
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [searchLoading, setSearchLoading] = React.useState(false);
+  const [searchResults, setSearchResults] = React.useState<Content[]>([]);
+  const [sharing, setSharing] = React.useState<Content | null>(null);
+  const [revisions, setRevisions] = React.useState<Content | null>(null);
+
+  const { confirm, ConfirmDialog } = useConfirm();
+
+  React.useEffect(() => {
+    setKeywordInput(keyword);
+  }, [keyword]);
+
+  React.useEffect(() => {
+    setActiveTagIds(initialTagIds);
+  }, [initialTagIds]);
+
+  const updateParams = React.useCallback(
+    (patch: Record<string, string | number | null>) => {
+      const params = new URLSearchParams();
+      const entries: Record<string, string | number | null> = {
+        type: type || null,
+        tagIds: activeTagIds.length ? activeTagIds.join(",") : null,
+        page: page === 1 ? null : page,
+        size: size === 20 ? null : size,
+        ...patch,
+      };
+      Object.entries(entries).forEach(([key, value]) => {
+        if (value === null || value === "" || value === undefined) return;
+        if (key === "page" && Number(value) === 1) return;
+        if (key === "size" && Number(value) === 20) return;
+        params.set(key, String(value));
+      });
+      const query = params.toString();
+      startTransition(() => {
+        router.replace(query ? `${pathname}?${query}` : pathname, {
+          scroll: false,
+        });
+      });
+    },
+    [activeTagIds, page, pathname, router, size, type],
+  );
+
+  const handleTagToggle = React.useCallback(
+    (tagId: string) => {
+      const next = activeTagIds.includes(tagId)
+        ? activeTagIds.filter((id) => id !== tagId)
+        : [...activeTagIds, tagId];
+      setActiveTagIds(next);
+      updateParams({ tagIds: next.length ? next.join(",") : null, page: 1 });
+    },
+    [activeTagIds, updateParams],
+  );
+
+  const handleClearTags = React.useCallback(() => {
+    setActiveTagIds([]);
+    updateParams({ tagIds: null, page: 1 });
+  }, [updateParams]);
+
+  const refresh = React.useCallback(() => {
+    startTransition(() => router.refresh());
+  }, [router]);
+
+  const handleSearch = React.useCallback(async () => {
+    const nextKeyword = keywordInput.trim();
+    if (!nextKeyword) {
+      toast.error("请输入搜索关键词");
+      return;
+    }
+
+    setSearchOpen(true);
+    setSearchLoading(true);
+    try {
+      const result = await fetchContentPage({
+        page: 1,
+        size: 100,
+        keyword: nextKeyword,
+        type: type ?? undefined,
+        tagIds: activeTagIds.length ? activeTagIds : undefined,
+        search: true,
+      });
+      setSearchResults(result.records);
+    } catch (error) {
+      toast.error("搜索失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    } finally {
+      setSearchLoading(false);
+    }
+  }, [activeTagIds, keywordInput, type]);
+
+  const openCreate = React.useCallback(() => {
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setDialogOpen(true);
+  }, []);
+
+  const openEdit = React.useCallback((content: Content) => {
+    setEditing(content);
+    setForm(toFormState(content));
+    setDialogOpen(true);
+  }, []);
+
+  const handleSave = async () => {
+    const payload = toPayload(form, Boolean(editing));
+
+    if (editing) {
+      await updateContent(editing.id, payload);
+      toast.success("内容已更新");
+    } else {
+      await createContent(payload);
+      toast.success("内容已创建");
+    }
+    setDialogOpen(false);
+    refresh();
+  };
+
+  const handleDelete = async (content: Content) => {
+    const ok = await confirm({
+      title: "删除内容",
+      description: `确定要删除内容「${content.title}」吗？此操作无法撤销。`,
+      confirmVariant: "destructive",
+      confirmText: "删除",
+    });
+    if (!ok) return;
+    await deleteContent(content.id);
+    toast.success("内容已删除");
+    refresh();
+  };
+
+  const handleTransition = async (
+    content: Content,
+    action: ContentTransition,
+  ) => {
+    const labels: Record<ContentTransition, string> = {
+      publish: "发布",
+      unpublish: "取消发布",
+      archive: "归档",
+      unarchive: "恢复",
+    };
+    const ok = await confirm({
+      title: `${labels[action]}内容`,
+      description: `确定要${labels[action]}内容「${content.title}」吗？`,
+      confirmText: labels[action],
+    });
+    if (!ok) return;
+    const perform = {
+      publish: publishContent,
+      unpublish: unpublishContent,
+      archive: archiveContent,
+      unarchive: unarchiveContent,
+    }[action];
+    const updated = await perform(content.id);
+    toast.success(`内容已${labels[action]}`);
+    if (viewing?.id === content.id) setViewing(updated);
+    refresh();
+  };
+
+  const reloadViewing = React.useCallback(() => {
+    startTransition(() => router.refresh());
+    if (viewing) {
+      fetchContentById(viewing.id)
+        .then(setViewing)
+        .catch(() => undefined);
+    }
+  }, [router, viewing]);
+
+  const canSubmit = Boolean(form.title.trim() && form.summary.trim());
+
+  return (
+    <div className="flex h-full min-h-0 gap-4 p-4">
+      <ContentSidebar
+        tree={contentTagTree}
+        activeTagIds={activeTagIds}
+        onTagToggle={handleTagToggle}
+        onClear={handleClearTags}
+      />
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+        <AdminToolbar
+          title="内容管理"
+          description="维护我的内容：类型、状态与可见性"
+          keyword={keywordInput}
+          onKeywordChange={setKeywordInput}
+          onSearch={() => {
+            handleSearch().catch(() => undefined);
+          }}
+          onCreate={openCreate}
+          createLabel="新建内容"
+          extra={
+            <Select
+              value={type ?? "all"}
+              onValueChange={(value) =>
+                updateParams({
+                  type: value === "all" ? null : value,
+                  page: 1,
+                })
+              }
+            >
+              <SelectTrigger className="w-32">
+                <SelectValue placeholder="全部类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部类型</SelectItem>
+                {CONTENT_TYPES.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {CONTENT_TYPE_LABELS[item]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+        />
+
+        <Pagination
+          className="shrink-0"
+          total={initialTotal}
+          page={page}
+          pageSize={size}
+          onPageChange={(nextPage) => updateParams({ page: nextPage })}
+          onPageSizeChange={(nextSize) => updateParams({ size: nextSize, page: 1 })}
+        />
+
+        <div className="min-h-0 flex-1">
+          <ContentsTable
+            records={initialRecords}
+            loading={isPending}
+            onView={setViewing}
+            onEdit={openEdit}
+            onDelete={(content) => {
+              handleDelete(content).catch(() => undefined);
+            }}
+            onTransition={(content, action) => {
+              handleTransition(content, action).catch(() => undefined);
+            }}
+          />
+        </div>
+      </div>
+
+      <ContentFormDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        editing={editing}
+        form={form}
+        onFormChange={setForm}
+        saving={saving}
+        canSubmit={canSubmit}
+        tagTree={tagTree}
+        onSave={() => {
+          setSaving(true);
+          handleSave()
+            .catch((error) => {
+              toast.error("保存失败", {
+                description: getErrorMessage(error, "请稍后重试"),
+              });
+            })
+            .finally(() => setSaving(false));
+        }}
+      />
+
+      <ContentDetailDialog
+        content={viewing}
+        onClose={() => setViewing(null)}
+        onShare={setSharing}
+        onShowRevisions={setRevisions}
+        onChanged={reloadViewing}
+      />
+
+      <ContentSearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        keyword={keywordInput.trim()}
+        loading={searchLoading}
+        results={searchResults}
+        onSelect={(content) => {
+          setSearchOpen(false);
+          setViewing(content);
+        }}
+      />
+
+      <ContentShareDialog content={sharing} onClose={() => setSharing(null)} />
+
+      <ContentRevisionsDialog
+        content={revisions}
+        onClose={() => setRevisions(null)}
+        onReverted={() => {
+          setRevisions(null);
+          refresh();
+        }}
+      />
+
+      <ConfirmDialog />
+    </div>
+  );
+}

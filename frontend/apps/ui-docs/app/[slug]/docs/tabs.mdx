@@ -1,0 +1,163 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<Tabs defaultValue="account">
+  <TabsList>
+    <TabsTrigger value="account">账户</TabsTrigger>
+    <TabsTrigger value="password">密码</TabsTrigger>
+  </TabsList>
+  <TabsContent value="account" className="pt-3 text-sm text-muted-foreground">
+    这里是账户设置内容。
+  </TabsContent>
+  <TabsContent value="password" className="pt-3 text-sm text-muted-foreground">
+    这里是密码设置内容。
+  </TabsContent>
+</Tabs>`}
+/>
+
+## 布局位置
+
+<div className="mt-4 grid gap-3 lg:grid-cols-2">
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">top-left</p>
+    <Playground
+      code={`<Tabs defaultValue="a" placement="top-left">
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
+    导航在上，左对齐。
+  </TabsContent>
+  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
+    内容区在下方。
+  </TabsContent>
+</Tabs>`}
+    />
+  </div>
+
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">top-right</p>
+    <Playground
+      code={`<Tabs defaultValue="a" placement="top-right">
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
+    导航在上，右对齐。
+  </TabsContent>
+  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
+    内容区在下方。
+  </TabsContent>
+</Tabs>`}
+    />
+  </div>
+
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">left-top</p>
+    <Playground
+      code={`<div className="flex h-72 w-full overflow-hidden rounded-(--neu-radius-lg) border border-border/70 bg-card/70 p-3">
+  <Tabs defaultValue="theme" placement="left-top" className="min-h-0 flex-1 items-stretch">
+    <ResizableContainer defaultSize={10} minSize={8.5} className="h-full shrink-0">
+      <TabsList className="h-full w-full rounded-(--neu-radius-md)">
+        <TabsTrigger value="theme">主题设置</TabsTrigger>
+        <TabsTrigger value="tokens">色彩令牌</TabsTrigger>
+        <TabsTrigger value="shadows">阴影系统</TabsTrigger>
+      </TabsList>
+    </ResizableContainer>
+
+    <div className="min-h-0 flex-1 pl-2">
+      <TabsContent value="theme" className="h-full min-h-0 p-4">
+        <h3 className="text-sm font-semibold">组件文档</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          左侧作为主题设置侧边栏，右侧作为组件文档主内容区域。
+        </p>
+      </TabsContent>
+      <TabsContent value="tokens" className="h-full min-h-0 p-4">
+        <h3 className="text-sm font-semibold">色彩令牌</h3>
+        <p className="mt-2 text-sm text-muted-foreground">展示主色、辅助色和语义色的说明区域。</p>
+      </TabsContent>
+      <TabsContent value="shadows" className="h-full min-h-0 p-4">
+        <h3 className="text-sm font-semibold">阴影系统</h3>
+        <p className="mt-2 text-sm text-muted-foreground">适合放组件说明、代码片段和设计规范。</p>
+      </TabsContent>
+    </div>
+  </Tabs>
+</div>`}
+    />
+  </div>
+
+  <div className="rounded-[1rem] border border-border/70 bg-card/70 p-3">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">right-top</p>
+    <Playground
+      code={`<Tabs defaultValue="a" placement="right-top">
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+  <TabsContent value="a" className="pt-3 text-sm text-muted-foreground">
+    导航在右，内容区在左。
+  </TabsContent>
+  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
+    适合反向布局。
+  </TabsContent>
+</Tabs>`}
+    />
+  </div>
+</div>
+
+## 受控用法
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [tab, setTab] = React.useState("a");
+  return (
+    <div>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="a">标签 A</TabsTrigger>
+          <TabsTrigger value="b">标签 B</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <p className="mt-3 text-xs text-muted-foreground">当前标签：{tab}</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### Tabs
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "受控当前标签值" },
+    { name: "defaultValue", type: "string", default: "-", description: "非受控默认标签值" },
+    { name: "onValueChange", type: "(value: string) => void", default: "-", description: "切换标签回调" },
+    { name: "placement", type: '"top-left" | "top-right" | "left-top" | "right-top"', default: '"top-left"', description: "导航位置与内容布局" },
+  ]}
+/>
+
+### TabsTrigger / TabsContent
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "标签值（必填，与 TabsContent 对应）" },
+    { name: "disabled", type: "boolean", default: "false", description: "禁用该标签" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Tabs, TabsList, TabsTrigger, TabsContent } from "@workspace/ui/components/tabs";`}
+/>

@@ -1,0 +1,88 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-col items-start gap-3">
+  <Dialog>
+    <DialogTrigger asChild>
+      <Button variant="outline">打开对话框</Button>
+    </DialogTrigger>
+    <DialogContent className="max-w-sm">
+      <DialogHeader>
+        <DialogTitle>确认删除？</DialogTitle>
+        <DialogDescription>
+          删除后不可恢复，请谨慎操作。
+        </DialogDescription>
+      </DialogHeader>
+      <div className="flex justify-end gap-2">
+        <DialogClose asChild>
+          <Button variant="ghost" size="sm">取消</Button>
+        </DialogClose>
+        <Button variant="destructive" size="sm">确认删除</Button>
+      </div>
+    </DialogContent>
+  </Dialog>
+</div>`}
+/>
+
+## 受控打开
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button variant="outline" onClick={() => setOpen(true)}>手动打开</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>受控对话框</DialogTitle>
+            <DialogDescription>通过 open / onOpenChange 控制开关。</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### Dialog
+
+<PropTable
+  props={[
+    { name: "open", type: "boolean", default: "-", description: "受控打开状态" },
+    { name: "onOpenChange", type: "(open: boolean) => void", default: "-", description: "打开状态变化回调" },
+    { name: "modal", type: "boolean", default: "true", description: "是否为模态对话框" },
+  ]}
+/>
+
+### DialogContent / DialogHeader 等子组件
+
+<PropTable
+  props={[
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名（可控制宽度、内边距等）" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@workspace/ui/components/dialog";`}
+/>

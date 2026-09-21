@@ -1,0 +1,87 @@
+import { Button } from "@workspace/ui/components/button";
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <Button>默认按钮</Button>
+  <Button variant="secondary">次要按钮</Button>
+  <Button variant="outline">描边按钮</Button>
+  <Button variant="ghost">幽灵按钮</Button>
+  <Button variant="destructive">危险按钮</Button>
+  <Button variant="link">链接按钮</Button>
+</div>`}
+/>
+
+## 变体（variant）
+
+内置六种语义变体：`default`、`secondary`、`outline`、`ghost`、`destructive`、`link`，以及两种拟物风格变体 `neumorphic`、`neumorphic-primary`。
+
+## 尺寸（size）
+
+<Playground
+  code={`<div className="flex items-end gap-3">
+  <Button size="xs">超小</Button>
+  <Button size="sm">小</Button>
+  <Button size="default">默认</Button>
+  <Button size="lg">大</Button>
+  <Button size="icon">+</Button>
+</div>`}
+/>
+
+## 图标按钮
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <Button>
+    <Plus /> 新建
+  </Button>
+  <Button variant="outline" size="icon" aria-label="设置">
+    <Settings />
+  </Button>
+</div>`}
+/>
+
+## 组合（asChild）
+
+通过 `asChild` 将 `<a>` 等原生元素作为按钮渲染，常用于链接按钮：
+
+<Playground
+  code={`<Button asChild>
+  <a href="https://example.com" target="_blank" rel="noreferrer">
+    打开链接
+  </a>
+</Button>`}
+/>
+
+## 禁用与加载态
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <Button disabled>禁用</Button>
+  <Button variant="outline" disabled>不可点击</Button>
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "variant", type: '"default" | "secondary" | "outline" | "ghost" | "destructive" | "link" | "neumorphic" | "neumorphic-primary"', default: '"default"', description: "按钮语义变体" },
+    { name: "size", type: '"xs" | "sm" | "default" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"', default: '"default"', description: "按钮尺寸" },
+    { name: "asChild", type: "boolean", default: "false", description: "为 true 时将 Radix Slot 渲染到子元素，支持组合原生元素" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+    { name: "disabled", type: "boolean", default: "false", description: "禁用按钮，阻止交互" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Button, buttonVariants } from "@workspace/ui/components/button";`}
+/>
+
+其余属性继承自原生 `button` 元素（如 `onClick`、`type` 等）。

@@ -1,0 +1,31 @@
+// Tag API - composition root: binds the transport-agnostic request
+// definitions (@workspace/domains-tag/infrastructure) to the Next.js server
+// transport (serverFetch).
+
+"use server";
+
+import { createTagApi } from "@workspace/domains-tag/infrastructure";
+import { serverFetch } from "./server/fetch";
+
+const api = createTagApi(serverFetch);
+
+export const fetchTagCategoryTree = api.fetchTagCategoryTree;
+export const createTagCategory = api.createTagCategory;
+export const updateTagCategory = api.updateTagCategory;
+export const deleteTagCategory = api.deleteTagCategory;
+export const fetchTags = api.fetchTags;
+export const createTag = api.createTag;
+export const updateTag = api.updateTag;
+export const deleteTag = api.deleteTag;
+
+export type { PageResult } from "@workspace/domains-common/domain";
+
+export type { Tag, TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
+
+export type {
+  CreateTagCategoryPayload,
+  CreateTagPayload,
+  TagPageQuery,
+  UpdateTagCategoryPayload,
+  UpdateTagPayload,
+} from "@workspace/domains-tag/application";

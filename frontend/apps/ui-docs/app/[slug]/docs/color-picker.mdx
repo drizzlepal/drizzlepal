@@ -1,0 +1,43 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`ColorPicker` 是受控组件，`value` 支持 `#hex`、`rgb()`、`rgba()`、`hsl()`、`hsla()` 等常见 CSS 颜色格式，回调统一输出 `rgba(...)`。点击触发器会弹出专业的选色面板，内置 HSV 选色轮、明度/透明度滑块、RGB/HSL/HEX 多维数值调整与 7 个预设色。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [color, setColor] = React.useState("rgba(59, 130, 246, 1)");
+  return (
+    <div className="max-w-sm">
+      <ColorPicker value={color} onChange={setColor} />
+      <p className="mt-3 text-xs text-muted-foreground">
+        当前值：{color}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+### ColorPicker
+
+<PropTable
+  props={[
+    { name: "value", type: "string", default: "-", description: "当前颜色值，支持 hex / rgb / rgba / hsl / hsla 等 CSS 格式（必填）" },
+    { name: "onChange", type: "(color: string) => void", default: "-", description: "颜色变化回调" },
+    { name: "previewLabel", type: "string", default: '"预览"', description: "预览区标签文字" },
+    { name: "className", type: "string", default: "-", description: "附加的 Tailwind 类名" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { ColorPicker } from "@workspace/ui/components/color-picker";`}
+/>

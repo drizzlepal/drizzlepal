@@ -1,0 +1,5 @@
+AttachmentPreview sample
+
+- plain text preview
+- local sample file
+- ready for download

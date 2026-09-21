@@ -1,0 +1,43 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 优先级徽标
+
+`SchedulePriorityBadge` 将日程优先级映射为带颜色的徽标：`LOW` 次要、`MEDIUM` 默认、`HIGH` 危险。
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <SchedulePriorityBadge priority="LOW" />
+  <SchedulePriorityBadge priority="MEDIUM" />
+  <SchedulePriorityBadge priority="HIGH" />
+</div>`}
+/>
+
+## 状态徽标
+
+`ScheduleStatusBadge` 将日程状态映射为徽标：`PENDING` 待办、`IN_PROGRESS` 进行中、`COMPLETED` 已完成、`CANCELLED` 已取消。
+
+<Playground
+  code={`<div className="flex flex-wrap items-center gap-3">
+  <ScheduleStatusBadge status="PENDING" />
+  <ScheduleStatusBadge status="IN_PROGRESS" />
+  <ScheduleStatusBadge status="COMPLETED" />
+  <ScheduleStatusBadge status="CANCELLED" />
+</div>`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "priority", type: "SchedulePriority", default: "-", description: '"LOW" | "MEDIUM" | "HIGH"' },
+    { name: "status", type: "ScheduleStatus", default: "-", description: '"PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"' },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { SchedulePriorityBadge, ScheduleStatusBadge } from "@workspace/business-ui/components/schedule-badges";`}
+/>

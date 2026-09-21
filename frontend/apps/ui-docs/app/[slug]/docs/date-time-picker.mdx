@@ -1,0 +1,85 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`DateTimePicker` 用于选择日期和时间，日历 UI 自绘（date-fns 计算），点击日期后在面板内调整时分，通过「确定」关闭。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DateTimePicker value={value} onValueChange={setValue} />
+      <p className="text-xs text-muted-foreground">
+        已选择：{value ? value.toLocaleString("zh-CN") : "-"}
+      </p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 时间步长
+
+通过 `hourStep` / `minuteStep` / `secondStep` 控制时、分、秒的可选粒度。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DateTimePicker value={value} onValueChange={setValue} minuteStep={15} />
+      <DateTimePicker value={value} onValueChange={setValue} hourStep={2} minuteStep={30} secondStep={30} />
+      <p className="text-xs text-muted-foreground">每 15 分钟 / 每 2 小时 30 分 30 秒</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 禁用态
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [value, setValue] = React.useState(new Date());
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <DateTimePicker value={value} onValueChange={setValue} disabled />
+      <p className="text-xs text-muted-foreground">disabled 时不可打开日历</p>
+    </div>
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "value", type: "Date", default: "-", description: "受控选中的日期时间" },
+    { name: "onValueChange", type: "(value?: Date) => void", default: "-", description: "日期时间变化回调" },
+    { name: "placeholder", type: "string", default: '"选择日期时间"', description: "未选择时的占位文字" },
+    { name: "disabled", type: "boolean", default: "false", description: "是否禁用" },
+    { name: "className", type: "string", default: "-", description: "触发按钮附加类名" },
+    { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "结果显示区域对齐方式" },
+    { name: "dateFormat", type: "string", default: '"yyyy-MM-dd HH:mm:ss"', description: "日期时间显示格式（date-fns 格式串）" },
+    { name: "hourStep", type: "number", default: "1", description: "小时可选步长" },
+    { name: "minuteStep", type: "number", default: "1", description: "分钟可选步长" },
+    { name: "secondStep", type: "number", default: "1", description: "秒可选步长" },
+    { name: "width", type: "number", default: "16", description: "触发按钮宽度（单位 rem），不能小于默认宽度" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { DateTimePicker } from "@workspace/ui/components/date-time-picker";`}
+/>

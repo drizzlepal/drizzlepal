@@ -1,0 +1,115 @@
+"use client";
+
+import * as React from "react";
+
+import { useTheme } from "@workspace/ui/components/theme-provider";
+
+import {
+  APPEARANCE_VAR_NAMES,
+  buildAppearanceCssVars,
+  normalizeZoom,
+  rootFontSizeForZoom,
+  toAppearanceSetting,
+  type AppearanceSetting,
+  ZOOM_DEFAULT,
+} from "@/lib/appearance";
+
+interface AppearanceContextValue {
+  appearance: AppearanceSetting | null;
+  /** 应用外观（会持久化到后端 + cookie） */
+  setAppearance: (setting: AppearanceSetting | null) => void;
+  /** 仅应用外观（如登录后拉取远端设置），不触发持久化 */
+  applyAppearance: (setting: AppearanceSetting | null) => void;
+}
+
+const AppearanceContext = React.createContext<AppearanceContextValue | undefined>(undefined);
+
+export function AppearanceProvider({
+  children,
+  initialAppearance,
+}: {
+  children: React.ReactNode;
+  initialAppearance: AppearanceSetting | null;
+}) {
+  const { theme, resolvedTheme } = useTheme();
+  const [appearance, setAppearanceState] = React.useState<AppearanceSetting | null>(initialAppearance);
+  const persistTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+
+    if (!appearance) {
+      delete root.dataset.sessionTheme;
+      root.style.removeProperty("font-size");
+      APPEARANCE_VAR_NAMES.forEach((name) => {
+        root.style.removeProperty(name);
+      });
+      return;
+    }
+
+    root.dataset.sessionTheme = theme;
+    // 缩放比例：改根节点 font-size（rem 基准），全局 rem 尺寸随之缩放
+    const zoom = normalizeZoom(appearance.zoom);
+    if (zoom === ZOOM_DEFAULT) {
+      root.style.removeProperty("font-size");
+    } else {
+      root.style.fontSize = rootFontSizeForZoom(zoom);
+    }
+    const vars = buildAppearanceCssVars(
+      appearance,
+      resolvedTheme === "light" ? "light" : "dark",
+      theme,
+    );
+    Object.entries(vars).forEach(([key, value]) => {
+      root.style.setProperty(key, value);
+    });
+  }, [appearance, resolvedTheme, theme]);
+
+  React.useEffect(() => {
+    return () => {
+      if (persistTimerRef.current !== null) {
+        window.clearTimeout(persistTimerRef.current);
+      }
+    };
+  }, []);
+
+  const applyAppearance = React.useCallback((setting: AppearanceSetting | null) => {
+    setAppearanceState(toAppearanceSetting(setting));
+  }, []);
+
+  const setAppearance = React.useCallback((setting: AppearanceSetting | null) => {
+    const normalized = toAppearanceSetting(setting);
+    setAppearanceState(normalized);
+
+    // 持久化：写入后端用户设置并刷新 drizzlepal_appearance cookie（SSR 直读）。
+    // 控件连续调整时用尾部防抖合并请求；未登录时后端返回 401，静默忽略（仅会话内生效）。
+    if (persistTimerRef.current !== null) {
+      window.clearTimeout(persistTimerRef.current);
+    }
+    persistTimerRef.current = window.setTimeout(() => {
+      persistTimerRef.current = null;
+      void fetch("/api/session/appearance", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(normalized ?? null),
+      }).catch(() => {
+        // 网络失败时保留本地会话内的设置，不打断交互
+      });
+    }, 800);
+  }, []);
+
+  const value = React.useMemo(
+    () => ({ appearance, setAppearance, applyAppearance }),
+    [appearance, setAppearance, applyAppearance],
+  );
+
+  return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;
+}
+
+export function useAppearance() {
+  const context = React.useContext(AppearanceContext);
+  if (!context) {
+    throw new Error("useAppearance must be used within an AppearanceProvider");
+  }
+  return context;
+}

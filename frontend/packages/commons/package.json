@@ -1,0 +1,27 @@
+{
+  "name": "@workspace/commons",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^25.1.0",
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0"
+  },
+  "exports": {
+    "./utils/*": "./src/utils/*.ts",
+    "./errors": "./src/errors/index.ts",
+    "./errors/*": "./src/errors/*.ts",
+    "./transport": "./src/transport/index.ts",
+    "./transport/*": "./src/transport/*.ts",
+    "./*": "./src/*.ts"
+  }
+}

@@ -1,0 +1,49 @@
+import { Playground } from "@/components/playground";
+import { PropTable } from "@/components/prop-table";
+import { CodeBlock } from "@/components/code-block";
+
+## 基础用法
+
+`Pagination` 为受控分页器，展示总数、页码与每页条数选择。
+
+<Playground
+  noInline
+  code={`function Demo() {
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10);
+  return (
+    <Pagination
+      total={128}
+      page={page}
+      pageSize={pageSize}
+      pageSizeOptions={[10, 20, 50]}
+      onPageChange={setPage}
+      onPageSizeChange={setPageSize}
+      itemsText="条记录"
+    />
+  );
+}
+
+render(<Demo />)`}
+/>
+
+## 属性
+
+<PropTable
+  props={[
+    { name: "total", type: "number", default: "-", description: "数据总条数（必填）" },
+    { name: "page", type: "number", default: "-", description: "当前页（1 起始，必填）" },
+    { name: "pageSize", type: "number", default: "-", description: "每页条数（必填）" },
+    { name: "pageSizeOptions", type: "number[]", default: "[10, 20, 50, 100]", description: "可选的每页条数" },
+    { name: "onPageChange", type: "(page: number) => void", default: "-", description: "翻页回调" },
+    { name: "onPageSizeChange", type: "(pageSize: number) => void", default: "-", description: "每页条数变化回调" },
+    { name: "itemsText", type: "string", default: '"条记录"', description: "总数文案后缀" },
+    { name: "showPageSize", type: "boolean", default: "true", description: "是否显示每页条数选择器" },
+  ]}
+/>
+
+## 源码引用
+
+<CodeBlock
+  code={`import { Pagination } from "@workspace/ui/components/pagination";`}
+/>
