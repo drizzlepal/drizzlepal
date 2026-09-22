@@ -8,7 +8,8 @@ pipeline {
         disableConcurrentBuilds()
     }
     environment {
-        MAVEN_OPTS        = '-Dmaven.repo.local=/var/jenkins_home/.m2/repository'
+        MAVEN_OPTS        = '-Dmaven.repo.local=/var/lib/jenkins/.m2/repository'
+        JAVA_HOME = '/var/lib/jenkins/.mise-java'
         SONAR_HOST_URL    = 'http://127.0.0.1:18090'
         SONAR_PROJECT_KEY = 'drizzlepal-backend'
         SONAR_PROJECT_NAME = 'drizzlepal-backend'

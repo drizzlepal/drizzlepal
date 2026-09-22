@@ -21,20 +21,18 @@ write_job() {
   mkdir -p "$dir"
   local params_xml=""
   if [ -n "$param_name" ]; then
-    local choices_xml=""
-    for c in $param_choices; do choices_xml="$choices_xml<hudson.model.ChoiceParameterDefinition\$ChoiceParameterEntry><name>$c</name><value>$c</value></hudson.model.ChoiceParameterDefinition\$ChoiceParameterEntry>"; done
+    # StringParameterDefinition（结构稳定），默认值=该 Job 固定的服务/应用名
+    local default_val
+    default_val=$(echo "$param_choices" | awk '{print $1}')
     params_xml="
     <hudson.model.ParametersDefinitionProperty>
       <parameterDefinitions>
-        <hudson.model.ChoiceParameterDefinition>
+        <hudson.model.StringParameterDefinition>
           <name>$param_name</name>
           <description>$param_desc</description>
-          <choices class=\"java.util.Arrays\$ArrayList\">
-            <a class=\"string-array\">$choices_xml</a>
-          </choices>
-          <defaultValue>$param_choices
-          </defaultValue>
-        </hudson.model.ChoiceParameterDefinition>
+          <defaultValue>$default_val</defaultValue>
+          <trim>true</trim>
+        </hudson.model.StringParameterDefinition>
       </parameterDefinitions>
     </hudson.model.ParametersDefinitionProperty>"
   fi
@@ -78,30 +76,30 @@ EOF
 
 echo "==> backend CI"
 for s in $BACKEND_SERVICES; do
-  write_job "backend-ci-$s" "$BACKEND_URL" "Jenkinsfile.ci" "backend CI: <$s> 编译/单测/集成/静态分析" "SERVICE" "后端服务" "$BACKEND_SERVICES"
+  write_job "backend-ci-$s" "$BACKEND_URL" "Jenkinsfile.ci" "backend CI: [$s] 编译/单测/集成/静态分析" "SERVICE" "后端服务 (固定为本 Job 服务)" "$s"
 done
 echo "==> backend 发版"
 for s in $BACKEND_SERVICES; do
-  write_job "backend-release-$s" "$BACKEND_URL" "Jenkinsfile.release" "backend 发版: <$s> 打包/镜像/Trivy/推送/打tag" "SERVICE" "后端服务" "$BACKEND_SERVICES"
+  write_job "backend-release-$s" "$BACKEND_URL" "Jenkinsfile.release" "backend 发版: [$s] 打包/镜像/Trivy/推送/打tag" "SERVICE" "后端服务 (固定为本 Job 服务)" "$s"
 done
 echo "==> backend 部署"
 for s in $BACKEND_SERVICES; do
-  write_job "deploy-backend-$s" "$BACKEND_URL" "Jenkinsfile.deploy" "backend 部署: <$s> 按 IMAGE_TAG 滚动重建" "SERVICE" "后端服务" "$BACKEND_SERVICES"
+  write_job "deploy-backend-$s" "$BACKEND_URL" "Jenkinsfile.deploy" "backend 部署: [$s] 按 IMAGE_TAG 滚动重建" "SERVICE" "后端服务 (固定为本 Job 服务)" "$s"
 done
 echo "==> backend 质量门禁"
 write_job "backend-sonar" "$BACKEND_URL" "Jenkinsfile.sonar" "backend SonarQube 全仓质量门禁" "" "" ""
 
 echo "==> frontend CI"
 for a in $FRONTEND_APPS; do
-  write_job "frontend-ci-$a" "$FRONTEND_URL" "Jenkinsfile.ci" "frontend CI: <$a> lint/typecheck/test/build" "APP" "前端应用" "$FRONTEND_APPS"
+  write_job "frontend-ci-$a" "$FRONTEND_URL" "Jenkinsfile.ci" "frontend CI: [$a] lint/typecheck/test/build" "APP" "前端应用 (固定为本 Job 应用)" "$a"
 done
 echo "==> frontend 发版"
 for a in $FRONTEND_APPS; do
-  write_job "frontend-release-$a" "$FRONTEND_URL" "Jenkinsfile.release" "frontend 发版: <$a> 镜像/Trivy/推送/打tag" "APP" "前端应用" "$FRONTEND_APPS"
+  write_job "frontend-release-$a" "$FRONTEND_URL" "Jenkinsfile.release" "frontend 发版: [$a] 镜像/Trivy/推送/打tag" "APP" "前端应用 (固定为本 Job 应用)" "$a"
 done
 echo "==> frontend 部署"
 for a in $FRONTEND_APPS; do
-  write_job "deploy-frontend-$a" "$FRONTEND_URL" "Jenkinsfile.deploy" "frontend 部署: <$a> 按 IMAGE_TAG 滚动重建" "APP" "前端应用" "$FRONTEND_APPS"
+  write_job "deploy-frontend-$a" "$FRONTEND_URL" "Jenkinsfile.deploy" "frontend 部署: [$a] 按 IMAGE_TAG 滚动重建" "APP" "前端应用 (固定为本 Job 应用)" "$a"
 done
 
 echo

@@ -9,7 +9,8 @@ pipeline {
         disableConcurrentBuilds()
     }
     environment {
-        MAVEN_OPTS = '-Dmaven.repo.local=/var/jenkins_home/.m2/repository'
+        MAVEN_OPTS = '-Dmaven.repo.local=/var/lib/jenkins/.m2/repository'
+        JAVA_HOME = '/var/lib/jenkins/.mise-java'
     }
     stages {
         stage('Preflight') {

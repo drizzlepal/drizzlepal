@@ -10,13 +10,13 @@ pipeline {
         REPO         = 'drizzlepal'
         // 镜像 tag：有 git tag 用 tag，否则用构建号
         APP_VERSION  = "${env.TAG_NAME ?: env.BUILD_NUMBER}"
-        MAVEN_OPTS   = '-Dmaven.repo.local=/var/jenkins_home/.m2/repository'
+        MAVEN_OPTS   = '-Dmaven.repo.local=/var/lib/jenkins/.m2/repository'
         // SonarQube 本地服务地址（与 infrastructure sonarqube.yml 的 SONARQUBE_WEB_PORT 对应）
         SONAR_HOST_URL = 'http://127.0.0.1:18090'
         SONAR_PROJECT_KEY = 'drizzlepal-backend'
         SONAR_PROJECT_NAME = 'drizzlepal-backend'
         // 用独立缓存目录，避免与手动预热的残留文件冲突；trivy 容器以 root 创建并写入
-        TRIVY_CACHE = '/var/jenkins_home/.cache/trivy-scan'
+        TRIVY_CACHE = '/var/lib/jenkins/.cache/trivy-scan'
     }
     stages {
         stage('Checkout') {
