@@ -1,0 +1,55 @@
+// 后端单服务部署流水线（从 Nexus 拉指定 tag 镜像，按 compose 单服务滚动重建）
+// 每个服务一个 Job（deploy-backend-<svc>）。workspace 检出 infrastructure 仓库（含 backend-apps.yml + .env）。
+// 部署依赖 docker compose 插件，需 Jenkins 镜像内置 docker-compose-plugin。
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 20, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    parameters {
+        string(name: 'IMAGE_TAG', defaultValue: 'latest', description: '要部署的镜像版本（Nexus drizzlepal/<svc> 的 tag，如 v1.0.0 或构建号）')
+    }
+    stages {
+        stage('Preflight') {
+            steps {
+                script {
+                    def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway']
+                    env.SVC = params.SERVICE
+                    if (!(env.SVC in ctxs)) { error "未知服务: ${env.SVC}" }
+                }
+            }
+        }
+        stage('Deploy Service (compose)') {
+            steps {
+                script {
+                    sh '''
+                        set -e
+                        cd docker/developments
+                        BACKEND_IMAGE_TAG="${IMAGE_TAG}" docker compose --env-file .env \
+                          -f backend-apps.yml up -d --no-deps --force-recreate "${SVC}"
+                        docker compose --env-file .env -f backend-apps.yml ps "${SVC}"
+                    '''
+                }
+            }
+        }
+        stage('Health Check') {
+            steps {
+                script {
+                    def ok = 0
+                    def cmd = sh(returnStatus: true, script: '''
+                        sleep 3
+                        cid=$(docker ps -q -f "name=drizzlepal-${SVC}" | head -1)
+                        test -n "$cid" && test "$(docker inspect -f '{{.State.Running}}' "$cid")" = "true"
+                    ''')
+                    if (cmd != 0) { error "服务 drizzlepal-${SVC} 未处于 Running 状态" }
+                    echo "==> drizzlepal-${SVC} 部署完成, image tag=${IMAGE_TAG}"
+                }
+            }
+        }
+    }
+    post {
+        always { deleteDir() }
+    }
+}

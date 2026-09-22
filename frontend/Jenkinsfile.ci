@@ -1,0 +1,53 @@
+// 前端单应用 CI 流水线（安装 → lint → typecheck → test → build）
+// 每个应用一个 Job（frontend-ci-<app>），Job 上固化默认 APP。
+// 基于 pnpm workspace + Turborepo：install 一次，各阶段按 --filter 限定到 APP。
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 40, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    stages {
+        stage('Preflight') {
+            steps {
+                script {
+                    def apps = ['web', 'ui-docs']
+                    env.APP = params.APP
+                    if (!(env.APP in apps)) { error "未知应用: ${env.APP}，可选: ${apps.join(', ')}" }
+                }
+            }
+        }
+        stage('Install (pnpm)') {
+            steps {
+                sh "pnpm install --frozen-lockfile"
+            }
+        }
+        stage('Lint') {
+            steps {
+                sh "pnpm --filter ${env.APP} lint"
+            }
+        }
+        stage('Typecheck') {
+            when { expression { env.APP == 'web' } }
+            steps {
+                sh "pnpm --filter web typecheck"
+                sh "pnpm --filter @workspace/ui typecheck"
+            }
+        }
+        stage('Unit Tests (Vitest)') {
+            when { expression { env.APP == 'web' } }
+            steps {
+                sh "pnpm --filter web test -- --run"
+            }
+        }
+        stage('Build') {
+            steps {
+                sh "pnpm --filter ${env.APP} build"
+            }
+        }
+    }
+    post {
+        always { deleteDir() }
+    }
+}

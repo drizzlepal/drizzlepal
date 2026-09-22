@@ -1,7 +1,7 @@
 FROM jenkins/jenkins:lts
 USER root
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends docker-cli maven curl ca-certificates \
+  && apt-get install -y --no-install-recommends docker-cli docker-compose-plugin maven curl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 # SCA（依赖/镜像 CVE 扫描）改用 Trivy 容器在流水线内以 sidecar 方式运行：
 # agent 已挂载宿主机 docker.sock，可直接访问本地镜像，无需在 agent 镜像内安装二进制，
