@@ -1,0 +1,53 @@
+// 前端单应用部署流水线（compose 按 app 滚动重建）
+// 每个应用一个 Job（deploy-frontend-<app>）。workspace 检出 infrastructure 仓库（含 frontend-apps.yml + .env）。
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 15, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    parameters {
+        string(name: 'IMAGE_TAG', defaultValue: 'latest', description: '要部署的镜像版本（Nexus drizzlepal/<app> 的 tag）')
+    }
+    stages {
+        stage('Preflight') {
+            steps {
+                script {
+                    def apps = ['web', 'ui-docs']
+                    env.APP = params.APP
+                    if (!(env.APP in apps)) { error "未知应用: ${env.APP}" }
+                }
+            }
+        }
+        stage('Deploy App (compose)') {
+            steps {
+                script {
+                    sh '''
+                        set -e
+                        cd docker/developments
+                        FRONTEND_IMAGE_TAG="${IMAGE_TAG}" docker compose --env-file .env \
+                          -f frontend-apps.yml up -d --no-deps --force-recreate "${APP}"
+                        docker compose --env-file .env -f frontend-apps.yml ps "${APP}"
+                    '''
+                }
+            }
+        }
+        stage('Health Check') {
+            steps {
+                script {
+                    def ok = sh(returnStatus: true, script: '''
+                        sleep 3
+                        cid=$(docker ps -q -f "name=drizzlepal-frontend-${APP}" | head -1)
+                        test -n "$cid" && test "$(docker inspect -f '{{.State.Running}}' "$cid")" = "true"
+                    ''')
+                    if (ok != 0) { error "应用 drizzlepal-frontend-${APP} 未处于 Running 状态" }
+                    echo "==> drizzlepal-frontend-${APP} 部署完成, image tag=${IMAGE_TAG}"
+                }
+            }
+        }
+    }
+    post {
+        always { deleteDir() }
+    }
+}
