@@ -45,9 +45,9 @@ Gitea ──(git checkout)──▶ Jenkins ──(mvn)──▶ Nexus(18081) �
 | **Deploy (readiness)** | Nexus `v2` 镜像清单校验 + 部署描述符检查 | 部署就绪校验：确认 6 个镜像已推送至 Nexus 且 `backend-apps.yml` 存在（agent 未装 docker compose，真实滚动发布在具备前置依赖的主机执行）。 |
 
 环境变量（Jenkinsfile `environment` 块）：
-`NEXUS_DOCKER=localhost:18082`、`REPO=drizzlepal`、`APP_VERSION=${TAG_NAME?:BUILD_NUMBER}`、`SONAR_HOST_URL=http://127.0.0.1:18090`、`TRIVY_CACHE=/var/jenkins_home/.cache/trivy-scan`。
+`NEXUS_DOCKER=localhost:18082`、`REPO=drizzlepal`、`APP_VERSION=${TAG_NAME?:BUILD_NUMBER}`、`SONAR_HOST_URL=http://127.0.0.1:18090`、`TRIVY_CACHE=/var/lib/jenkins/.cache/trivy-scan`。
 
-Maven 使用 `settings/settings.xml`：将 `nexus` 主机名解析到 `127.0.0.1`（容器内 `/etc/hosts`），本地仓库落在 `/var/jenkins_home/.m2/repository` 以跨构建复用。
+Maven 使用 `settings/settings.xml`：将 `nexus` 主机名解析到 `127.0.0.1`（容器内 `/etc/hosts`），本地仓库落在 `/var/lib/jenkins/.m2/repository` 以跨构建复用。
 
 ---
 

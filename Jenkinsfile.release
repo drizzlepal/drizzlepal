@@ -12,9 +12,10 @@ pipeline {
         string(name: 'RELEASE_VERSION', defaultValue: '', description: '发版版本号（例如 v1.0.0），为空则用 git tag 或构建号')
     }
     environment {
+        JAVA_HOME = '/var/lib/jenkins/.mise-java'
         NEXUS_DOCKER = 'localhost:18082'
         REPO         = 'drizzlepal'
-        TRIVY_CACHE  = '/var/jenkins_home/.cache/trivy-scan'
+        TRIVY_CACHE  = '/var/lib/jenkins/.cache/trivy-scan'
     }
     stages {
         stage('Preflight') {
