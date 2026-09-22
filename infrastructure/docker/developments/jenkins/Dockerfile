@@ -8,4 +8,7 @@ RUN apt-get update \
 # 因此避免对 GitHub 下载的强依赖（见 backend/Jenkinsfile 的 SCA 阶段）。
 # 让 jenkins 用户能访问宿主机 docker.sock（宿主机 docker 组 GID=989）
 RUN groupadd -g 989 hostdocker && usermod -aG hostdocker jenkins
+# 预装流水线所需插件(随镜像固定, 数据目录清空后重建依然可用)
+COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
+RUN jenkins-plugin-cli -f /usr/share/jenkins/ref/plugins.txt
 USER jenkins

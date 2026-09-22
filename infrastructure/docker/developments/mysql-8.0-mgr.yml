@@ -13,7 +13,7 @@ x-mysql-common: &mysql-common
     volumes:
       - ./mysql/8.0-mgr/my.cnf.tpl:/etc/mysql/my.cnf.tpl:ro
       - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
-  restart: "no"
+  restart: unless-stopped
 
 services:
   mysql-mgr-node1:
@@ -71,4 +71,4 @@ services:
     volumes:
       - ./mysql/8.0-mgr/proxysql.cnf:/etc/proxysql.cnf:ro
       - ./data/proxysql:/var/lib/proxysql
-    restart: "no"
+    restart: unless-stopped

@@ -14,10 +14,11 @@ services:
     environment:
       TZ: ${TZ}
       JENKINS_OPTS: --httpPort=${JENKINS_WEB_PORT}
-      JAVA_OPTS: -Djenkins.model.Jenkins.slaveAgentPort=${JENKINS_AGENT_PORT}
+      # 关闭首次安装向导, 由 init.groovy.d 完成初始化
+      JAVA_OPTS: -Djenkins.model.Jenkins.slaveAgentPort=${JENKINS_AGENT_PORT} -Djenkins.install.runSetupWizard=false
       JENKINS_ADMIN_ID: admin
       JENKINS_ADMIN_PASSWORD: ${COMMON_PASSWORD}
     volumes:
       - ./data/jenkins:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
-    restart: always
+    restart: unless-stopped

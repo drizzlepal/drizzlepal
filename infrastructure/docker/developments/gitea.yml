@@ -18,6 +18,8 @@ services:
       USER_GID: "1000"
       USER: "1000"
       GITEA__DATABASE__DB_TYPE: sqlite3
+      # 跳过首次安装向导, 管理员由 gitea CLI 创建
+      GITEA__security__INSTALL_LOCK: "true"
     volumes:
       - ./data/gitea:/data
-    restart: always
+    restart: unless-stopped
