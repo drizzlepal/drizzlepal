@@ -5,6 +5,7 @@ services:
     container_name: dev-redis-insight
     env_file: [./.env]
     network_mode: host
+    user: "0:0"
     environment:
       - TZ=${TZ}
       - RI_APP_PORT=${REDIS_INSIGHT_PORT}
