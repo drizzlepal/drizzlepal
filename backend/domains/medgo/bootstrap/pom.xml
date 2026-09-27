@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal.domains</groupId>
+        <artifactId>drizzlepal-domains-medgo</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>com.drizzlepal.domains.medgo</groupId>
+    <artifactId>drizzlepal-domains-medgo-bootstrap</artifactId>
+    <name>Drizzlepal Domains Medgo Bootstrap</name>
+    <description>medgo 挂号领域应用入口（聚合各子域，端口 9050）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-shared</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-staffing</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-shift</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-registration</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.drizzlepal.domains.medgo.bootstrap.DrizzlepalDomainsMedgoBootstrap</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

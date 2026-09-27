@@ -59,6 +59,15 @@ spring:
               uri: lb://drizzlepal-domains-workflow
               predicates:
                 - Path=/docs/workflow/**
+            - id: medgo
+              uri: lb://drizzlepal-domains-medgo
+              predicates:
+                - Path=/api/medgo/**,/api/admin/medgo/**
+            # medgo 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/medgo 前缀下，直通
+            - id: medgo-docs
+              uri: lb://drizzlepal-domains-medgo
+              predicates:
+                - Path=/docs/medgo/**
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDRS}

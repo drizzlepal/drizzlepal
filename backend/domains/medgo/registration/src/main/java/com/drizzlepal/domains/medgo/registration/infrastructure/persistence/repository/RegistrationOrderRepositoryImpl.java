@@ -1,0 +1,60 @@
+package com.drizzlepal.domains.medgo.registration.infrastructure.persistence.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Component;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
+import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.RegistrationOrder;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
+import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderId;
+import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepository;
+import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.assembler.RegistrationOrderAssembler;
+import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.dataobject.RegistrationOrderDO;
+import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.mapper.RegistrationOrderMapper;
+
+/** 挂号单仓储实现。 */
+@Component
+public class RegistrationOrderRepositoryImpl
+        extends BaseMybatisPlusRepository<RegistrationOrderMapper, RegistrationOrderDO>
+        implements RegistrationOrderRepository {
+
+    private final RegistrationOrderAssembler assembler;
+
+    /**
+     * 构造挂号单仓储实现。
+     *
+     * @param mapper
+     *        挂号单 Mapper
+     * @param assembler
+     *        挂号单装配器
+     */
+    public RegistrationOrderRepositoryImpl(RegistrationOrderMapper mapper, RegistrationOrderAssembler assembler) {
+        super(mapper);
+        this.assembler = assembler;
+    }
+
+    @Override
+    public RegistrationOrder save(RegistrationOrder order) {
+        RegistrationOrderDO dataObject = assembler.toDataObject(order);
+        saveOrUpdate(dataObject);
+        return assembler.toDomain(dataObject);
+    }
+
+    @Override
+    public Optional<RegistrationOrder> findById(RegistrationOrderId id) {
+        return findActiveById(id.getValue()).map(assembler::toDomain);
+    }
+
+    @Override
+    public List<RegistrationOrder> findByShiftIdAndStatusIn(String shiftId, List<RegistrationStatus> statuses) {
+        QueryWrapper<RegistrationOrderDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        wrapper.eq("shift_id", shiftId);
+        wrapper.in("status", statuses.stream().map(Enum::name).toList());
+        return mapper.selectList(wrapper).stream().map(assembler::toDomain).toList();
+    }
+
+}

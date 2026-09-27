@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal</groupId>
+        <artifactId>drizzlepal-domains</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>com.drizzlepal.domains</groupId>
+    <artifactId>drizzlepal-domains-medgo</artifactId>
+    <packaging>pom</packaging>
+    <modules>
+        <module>shared</module>
+        <module>staffing</module>
+        <module>shift</module>
+        <module>registration</module>
+        <module>bootstrap</module>
+    </modules>
+    <name>Drizzlepal Domains Medgo</name>
+    <description>drizzlepal 医院挂号（medgo）领域：按子域拆分（科室医生/号源排班/挂号单），授权用户复用 auth、内容公告复用 content</description>
+
+</project>
