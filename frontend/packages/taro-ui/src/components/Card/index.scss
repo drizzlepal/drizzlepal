@@ -1,0 +1,38 @@
+@use "../../styles/_variables" as *;
+
+.dp-card {
+  box-sizing: border-box;
+  background-color: $dp-bg-card;
+
+  &--bordered {
+    border: 2px solid $dp-border-color;
+  }
+  &--shadowed {
+    border: none;
+    box-shadow: 0 8px 32px rgba(31, 35, 41, 0.08);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 32px;
+    border-bottom: 2px solid $dp-border-color;
+  }
+  &__title {
+    color: $dp-text-main;
+    font-size: $dp-font-lg;
+    font-weight: 600;
+  }
+  &__extra {
+    color: $dp-text-sub;
+    font-size: $dp-font-md;
+  }
+  &__body {
+    padding: 32px;
+  }
+  &__footer {
+    padding: 24px 32px;
+    border-top: 2px solid $dp-border-color;
+  }
+}

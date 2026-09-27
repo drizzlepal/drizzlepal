@@ -1,0 +1,69 @@
+@use "../../styles/_variables" as *;
+
+.dp-tag {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  border-radius: $dp-radius-sm;
+  vertical-align: middle;
+
+  &--sm {
+    height: 40px;
+    padding: 0 14px;
+    font-size: $dp-font-sm;
+  }
+  &--md {
+    height: 48px;
+    padding: 0 18px;
+    font-size: $dp-font-md;
+  }
+
+  &--default {
+    color: $dp-text-sub;
+    background-color: $dp-bg-page;
+  }
+  &--primary {
+    color: $dp-color-primary;
+    background-color: $dp-color-primary-light;
+  }
+  &--success {
+    color: $dp-color-success;
+    background-color: rgba(23, 166, 115, 0.12);
+  }
+  &--warning {
+    color: $dp-color-warning;
+    background-color: rgba(251, 156, 46, 0.14);
+  }
+  &--danger {
+    color: $dp-color-danger;
+    background-color: rgba(239, 79, 79, 0.12);
+  }
+
+  &--outlined {
+    background-color: transparent;
+    border: 2px solid currentColor;
+  }
+  &--round {
+    border-radius: $dp-radius-pill;
+  }
+
+  &__content {
+    line-height: 1.2;
+  }
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-left: 8px;
+    color: inherit;
+    font-size: $dp-font-md;
+    line-height: 1;
+    border-radius: $dp-radius-pill;
+
+    &--hover {
+      opacity: 0.6;
+    }
+  }
+}

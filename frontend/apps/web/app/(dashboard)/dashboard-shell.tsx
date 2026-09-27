@@ -66,8 +66,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isWorkflowSection =
     pathname === "/workflow" || pathname.startsWith("/workflow/");
 
+  const isMedgoSection =
+    pathname === "/medgo" || pathname.startsWith("/medgo/");
+
   const isStandaloneSection =
-    isTagSection || isScheduleSection || isContentSection || isWorkflowSection;
+    isTagSection || isScheduleSection || isContentSection || isWorkflowSection || isMedgoSection;
 
   const selectedKey = visibleNavItems.find((item) => item.href === pathname)?.key ?? visibleNavItems[0]?.key;
   const sidebarTitle = "认证管理后台";

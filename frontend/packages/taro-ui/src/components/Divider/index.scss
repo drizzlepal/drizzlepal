@@ -1,0 +1,46 @@
+@use "../../styles/_variables" as *;
+
+.dp-divider {
+  box-sizing: border-box;
+  height: 2px;
+  background-color: $dp-border-color;
+
+  &--dashed {
+    background-image: repeating-linear-gradient(
+      90deg,
+      $dp-border-color 0,
+      $dp-border-color 12px,
+      transparent 12px,
+      transparent 24px
+    );
+  }
+
+  &--text {
+    display: flex;
+    align-items: center;
+    height: auto;
+    background: none;
+  }
+
+  &__line {
+    flex: 1;
+    height: 2px;
+    background-color: $dp-border-color;
+
+    &--dashed {
+      background-image: repeating-linear-gradient(
+        90deg,
+        $dp-border-color 0,
+        $dp-border-color 12px,
+        transparent 12px,
+        transparent 24px
+      );
+    }
+  }
+
+  &__text {
+    margin: 0 24px;
+    color: $dp-text-sub;
+    font-size: $dp-font-md;
+  }
+}

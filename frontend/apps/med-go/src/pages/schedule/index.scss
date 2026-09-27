@@ -1,0 +1,217 @@
+.sc {
+  padding: 24px 24px 48px;
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 120px 0;
+  }
+
+  &__dept-title {
+    display: block;
+    padding: 8px 4px 24px;
+    color: #1f2329;
+    font-size: 34px;
+    font-weight: 700;
+  }
+
+  &__doc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  &__doc-item {
+    padding: 24px;
+    background: #ffffff;
+    border-radius: 16px;
+  }
+
+  &__doc-book {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+    border-radius: 999px;
+  }
+
+  &__doc-book-text {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 600;
+  }
+
+  &__doctor {
+    display: flex;
+    align-items: center;
+    padding: 28px 24px;
+    background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+    border-radius: 20px;
+    gap: 20px;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    color: #4f6bf5;
+    font-size: 40px;
+    font-weight: 700;
+    background: #ffffff;
+    border-radius: 20px;
+    flex: none;
+  }
+
+  &__doctor-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__doctor-name {
+    color: #ffffff;
+    font-size: 34px;
+    font-weight: 700;
+    margin-right: 12px;
+  }
+
+  &__doctor-dept {
+    display: block;
+    margin-top: 10px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 24px;
+  }
+
+  &__days {
+    margin-top: 24px;
+    white-space: nowrap;
+  }
+
+  &__day {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    padding: 16px 0;
+    margin-right: 12px;
+    background: #ffffff;
+    border-radius: 16px;
+
+    &--active {
+      background: #4f6bf5;
+    }
+
+    &--empty {
+      opacity: 0.55;
+    }
+  }
+
+  &__day-label {
+    color: #1f2329;
+    font-size: 24px;
+    font-weight: 600;
+  }
+  &__day--active &__day-label,
+  &__day--active &__day-week,
+  &__day--active &__day-mark {
+    color: #ffffff;
+  }
+
+  &__day-week {
+    margin-top: 6px;
+    color: #646a73;
+    font-size: 22px;
+  }
+
+  &__day-mark {
+    margin-top: 8px;
+    color: #17a673;
+    font-size: 20px;
+  }
+
+  &__zones {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+    background: #ffffff;
+    border-radius: 16px;
+
+    &--hover {
+      background: #f5f7ff;
+    }
+  }
+
+  &__zone-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__zone-label {
+    display: block;
+    color: #1f2329;
+    font-size: 30px;
+    font-weight: 600;
+  }
+
+  &__zone-time {
+    display: block;
+    margin-top: 8px;
+    color: #909399;
+    font-size: 24px;
+  }
+
+  &__zone-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+  }
+
+  &__zone-remain {
+    color: #17a673;
+    font-size: 24px;
+  }
+
+  &__zone-fee {
+    margin-top: 6px;
+    color: #ef4f4f;
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  &__zone-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    margin-top: 12px;
+    padding: 0 28px;
+    background: #eef0f4;
+    border-radius: 999px;
+
+    &--available {
+      background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+    }
+  }
+
+  &__zone-btn-text {
+    color: #a8abb2;
+    font-size: 24px;
+  }
+  &__zone-btn--available &__zone-btn-text {
+    color: #ffffff;
+    font-weight: 600;
+  }
+}

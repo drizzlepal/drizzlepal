@@ -1,0 +1,176 @@
+import type { Banner, Dept, Doctor, HospitalLocation, HospitalNews, Hotline, Studio } from "./types"
+
+export const DEPARTMENTS: Dept[] = [
+  { id: "d-1", name: "内科", parentId: null, intro: "涵盖常见内科疾病的诊治", sort: 1 },
+  { id: "d-1-1", name: "心血管内科", parentId: "d-1", sort: 1 },
+  { id: "d-1-2", name: "呼吸内科", parentId: "d-1", sort: 2 },
+  { id: "d-1-3", name: "消化内科", parentId: "d-1", sort: 3 },
+  { id: "d-2", name: "外科", parentId: null, intro: "涵盖外科常见疾病的诊治", sort: 2 },
+  { id: "d-2-1", name: "骨科", parentId: "d-2", sort: 1 },
+  { id: "d-2-2", name: "普外科", parentId: "d-2", sort: 2 },
+  { id: "d-3", name: "妇产科", parentId: null, intro: "女性全生命周期健康管理", sort: 3 },
+  { id: "d-3-1", name: "妇科", parentId: "d-3", sort: 1 },
+  { id: "d-3-2", name: "产科", parentId: "d-3", sort: 2 },
+  { id: "d-4", name: "儿科", parentId: null, intro: "0-14 岁儿童疾病诊疗", sort: 4 },
+  { id: "d-4-1", name: "小儿内科", parentId: "d-4", sort: 1 },
+  { id: "d-5", name: "中医科", parentId: null, intro: "中医辩证论治与调理", sort: 5 },
+  { id: "d-5-1", name: "中医内科", parentId: "d-5", sort: 1 },
+  { id: "d-6", name: "口腔科", parentId: null, intro: "口腔常见疾病诊疗与修复", sort: 6 },
+  { id: "d-6-1", name: "口腔综合科", parentId: "d-6", sort: 1 },
+]
+
+export const DOCTORS: Doctor[] = [
+  {
+    id: "doc-1",
+    name: "王建华",
+    title: "主任医师",
+    deptId: "d-1-1",
+    skills: ["冠心病", "高血压", "心律失常"],
+    intro: "从事心血管内科临床工作 30 余年，擅长冠心病介入治疗与难治性高血压的综合管理。",
+    rating: 4.9,
+    browseCount: 12800,
+    isRecommended: true,
+    studioId: "s-1",
+  },
+  {
+    id: "doc-2",
+    name: "李秀兰",
+    title: "副主任医师",
+    deptId: "d-1-1",
+    skills: ["心力衰竭", "心脏康复"],
+    intro: "专注心力衰竭诊疗与心脏康复指导，主张精细化管理与长期随访结合。",
+    rating: 4.8,
+    browseCount: 9600,
+    isRecommended: true,
+    studioId: "s-1",
+  },
+  {
+    id: "doc-3",
+    name: "陈立军",
+    title: "主任医师",
+    deptId: "d-1-2",
+    skills: ["慢阻肺", "哮喘", "肺部感染"],
+    intro: "擅长慢性阻塞性肺疾病、支气管哮喘及肺部感染的规范化诊治。",
+    rating: 4.7,
+    browseCount: 8800,
+    isRecommended: true,
+  },
+  {
+    id: "doc-4",
+    name: "赵敏",
+    title: "主治医师",
+    deptId: "d-1-3",
+    skills: ["胃食管反流", "消化性溃疡"],
+    intro: "长期从事消化内科临床与内镜诊治，对胃食管反流病有较深造诣。",
+    rating: 4.6,
+    browseCount: 5200,
+  },
+  {
+    id: "doc-5",
+    name: "孙国伟",
+    title: "主任医师",
+    deptId: "d-2-1",
+    skills: ["关节置换", "运动损伤"],
+    intro: "主攻关节外科，年均完成膝髋关节置换手术 300 余台。",
+    rating: 4.9,
+    browseCount: 15000,
+    isRecommended: true,
+    studioId: "s-2",
+  },
+  {
+    id: "doc-6",
+    name: "周丽萍",
+    title: "副主任医师",
+    deptId: "d-3-1",
+    skills: ["妇科肿瘤", "宫腔镜"],
+    intro: "擅长妇科肿瘤微创手术与宫腔镜技术的临床应用。",
+    rating: 4.8,
+    browseCount: 11000,
+    isRecommended: true,
+  },
+  {
+    id: "doc-7",
+    name: "吴明辉",
+    title: "主治医师",
+    deptId: "d-4-1",
+    skills: ["儿童呼吸道", "生长发育"],
+    intro: "专注儿童常见呼吸道疾病与生长发育评估，门诊经验丰富。",
+    rating: 4.7,
+    browseCount: 7600,
+  },
+  {
+    id: "doc-8",
+    name: "郑晓峰",
+    title: "副主任医师",
+    deptId: "d-5-1",
+    skills: ["脾胃调理", "失眠"],
+    intro: "擅长以中医辨证调理脾胃疾病与顽固性失眠。",
+    rating: 4.8,
+    browseCount: 6900,
+  },
+  {
+    id: "doc-9",
+    name: "何静",
+    title: "主任医师",
+    deptId: "d-6-1",
+    skills: ["口腔种植", "牙齿矫正"],
+    intro: "开展口腔种植与正畸联合治疗十余年，注重美学期望管理。",
+    rating: 4.9,
+    browseCount: 10200,
+    isRecommended: true,
+    studioId: "s-2",
+  },
+  {
+    id: "doc-10",
+    name: "刘志强",
+    title: "主治医师",
+    deptId: "d-2-2",
+    skills: ["胆囊结石", "疝气"],
+    intro: "擅长腹腔镜下胆囊切除与疝修补等微创手术。",
+    rating: 4.5,
+    browseCount: 4300,
+  },
+]
+
+export const STUDIOS: Studio[] = [
+  {
+    id: "s-1",
+    name: "心血管名师工作室",
+    intro: "汇聚心内科资深专家团队，主攻疑难危重心血管疾病的全流程诊疗。",
+    doctorIds: ["doc-1", "doc-2"],
+  },
+  {
+    id: "s-2",
+    name: "骨科·口腔联合工作室",
+    intro: "聚焦运动系统与口腔颌面健康的联合诊疗与康复。",
+    doctorIds: ["doc-5", "doc-9"],
+  },
+]
+
+export const BANNERS: Banner[] = [
+  { id: "b-1", title: "三甲医院 专家齐聚", subtitle: "全院 200+ 专家 在线约号", link: "https://mp.weixin.qq.com" },
+  { id: "b-2", title: "门诊放号提醒", subtitle: "每日 8:00 放号，多人共治号源紧张", link: "" },
+  { id: "b-3", title: "互联网诊疗上线", subtitle: "复诊线上问诊 药品配送到家", link: "https://mp.weixin.qq.com" },
+]
+
+export const NEWS: HospitalNews[] = [
+  { id: "n-1", title: "我院荣获省级重点学科建设单位", summary: "心血管内科、骨科入选新一轮省级重点学科建设名单。", date: "2026-09-18", coverColor: "#4f6bf5", externalUrl: "https://mp.weixin.qq.com/s/example-1" },
+  { id: "n-2", title: "10 月门诊专家出诊安排出炉", summary: "国庆期间门诊照常开诊，专家号源已开放预约。", date: "2026-09-15", coverColor: "#17a673", externalUrl: "https://mp.weixin.qq.com/s/example-2" },
+  { id: "n-3", title: "互联网医院便民购药服务上线", summary: "常见病慢病复诊患者可在线开方购药，支持配送。", date: "2026-09-08", coverColor: "#fb9c2e", externalUrl: "https://mp.weixin.qq.com/s/example-3" },
+  { id: "n-4", title: "秋冬呼吸道疾病预防宣教", summary: "呼吸道疾病高发期，专家给出居家预防与就医建议。", date: "2026-09-01", coverColor: "#ef4f4f", externalUrl: "https://mp.weixin.qq.com/s/example-4" },
+  { id: "n-5", title: "医院停车与交通指引更新", summary: "新增北门停车场，就医高峰时段建议选择公共交通。", date: "2026-08-25", coverColor: "#909399", externalUrl: "https://mp.weixin.qq.com/s/example-5" },
+  { id: "n-6", title: "志愿者导诊服务常态化开展", summary: "门诊大厅每日安排志愿者提供导诊与陪诊服务。", date: "2026-08-18", coverColor: "#6d8bff", externalUrl: "https://mp.weixin.qq.com/s/example-6" },
+]
+
+export const HOTLINES: Hotline[] = [
+  { label: "总机", phone: "010-8200 0000" },
+  { label: "急诊", phone: "010-8200 0001" },
+  { label: "预约服务中心", phone: "010-8200 0002" },
+]
+
+export const HOSPITAL_LOCATION: HospitalLocation = {
+  latitude: 39.9042,
+  longitude: 116.4074,
+  name: "drizzlepal 中心医院",
+  address: "北京市朝阳区示例路 88 号（示例数据）",
+}

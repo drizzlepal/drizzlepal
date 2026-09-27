@@ -1,0 +1,46 @@
+@use "../../styles/_variables" as *;
+
+.dp-empty {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 32px;
+
+  &__image {
+    width: 200px;
+    height: 200px;
+    margin-bottom: 24px;
+  }
+
+  &__icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 160px;
+    height: 160px;
+    margin-bottom: 24px;
+    color: $dp-text-placeholder;
+    font-size: 72px;
+    background-color: $dp-bg-page;
+    border-radius: $dp-radius-lg;
+  }
+
+  &__title {
+    color: $dp-text-main;
+    font-size: $dp-font-lg;
+    font-weight: 500;
+  }
+
+  &__description {
+    margin-top: 12px;
+    color: $dp-text-placeholder;
+    font-size: $dp-font-md;
+    text-align: center;
+  }
+
+  &__extra {
+    margin-top: 24px;
+  }
+}
