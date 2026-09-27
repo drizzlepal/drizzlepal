@@ -19,6 +19,7 @@
         <module>tag</module>
         <module>content</module>
         <module>workflow</module>
+        <module>medgo</module>
         <module>port</module>
     </modules>
     <name>DrizzlePal Domains</name>

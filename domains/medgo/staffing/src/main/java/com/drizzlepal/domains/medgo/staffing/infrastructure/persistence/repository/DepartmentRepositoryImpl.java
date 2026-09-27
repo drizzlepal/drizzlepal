@@ -1,0 +1,85 @@
+package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.repository;
+
+import java.util.Optional;
+
+import org.springframework.stereotype.Component;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Department;
+import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentId;
+import com.drizzlepal.domains.medgo.staffing.domain.repository.DepartmentRepository;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.assembler.DepartmentAssembler;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DepartmentDO;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.DepartmentMapper;
+
+/** 科室仓储实现。 */
+@Component
+public class DepartmentRepositoryImpl extends BaseMybatisPlusRepository<DepartmentMapper, DepartmentDO>
+        implements DepartmentRepository {
+
+    private final DepartmentAssembler assembler;
+
+    private final TokenContextProvider tokenContextProvider;
+
+    /**
+     * 构造科室仓储实现。
+     *
+     * @param mapper
+     *        科室 Mapper
+     * @param assembler
+     *        科室装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
+    public DepartmentRepositoryImpl(DepartmentMapper mapper, DepartmentAssembler assembler,
+            TokenContextProvider tokenContextProvider) {
+        super(mapper);
+        this.assembler = assembler;
+        this.tokenContextProvider = tokenContextProvider;
+    }
+
+    @Override
+    public Department save(Department department) {
+        DepartmentDO dataObject = assembler.toDataObject(department);
+        saveOrUpdate(dataObject);
+        return assembler.toDomain(dataObject);
+    }
+
+    @Override
+    public Optional<Department> findById(DepartmentId id) {
+        return findActiveById(id.getValue()).map(assembler::toDomain);
+    }
+
+    @Override
+    public void deleteById(DepartmentId id) {
+        findActiveById(id.getValue()).ifPresent(this::softDeleteById);
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String name, String id) {
+        QueryWrapper<DepartmentDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        wrapper.eq("name", name);
+        if (id != null) {
+            wrapper.ne("id", id);
+        }
+        return mapper.selectCount(wrapper) > 0;
+    }
+
+    @Override
+    protected void beforeCreate(DepartmentDO current, java.time.LocalDateTime now) {
+        current.setCreatedBy(operatorId());
+    }
+
+    @Override
+    protected void beforeUpdate(DepartmentDO existed, DepartmentDO current, java.time.LocalDateTime now) {
+        current.setUpdatedBy(operatorId());
+    }
+
+    private String operatorId() {
+        return tokenContextProvider.getUserId().orElse(null);
+    }
+
+}
