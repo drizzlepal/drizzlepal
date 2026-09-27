@@ -1,0 +1,82 @@
+.doc-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 16px;
+  gap: 16px;
+
+  &--hover {
+    background: #f5f7ff;
+  }
+
+  &__main {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 20px;
+  }
+
+  &__avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 16px;
+    flex: none;
+
+    &--fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+    }
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    color: #1f2329;
+    font-size: 30px;
+    font-weight: 600;
+    margin-right: 12px;
+  }
+
+  &__meta {
+    display: block;
+    margin-top: 8px;
+    color: #646a73;
+    font-size: 24px;
+  }
+
+  &__skills {
+    display: flex;
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+  }
+
+  &__rating {
+    color: #fb9c2e;
+    font-size: 32px;
+    font-weight: 600;
+  }
+
+  &__count {
+    margin-top: 6px;
+    color: #a8abb2;
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,100 @@
+.dd {
+  padding: 24px 24px 160px;
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 120px 0;
+  }
+
+  &__empty {
+    display: block;
+    padding-top: 120px;
+    color: #a8abb2;
+    font-size: 28px;
+    text-align: center;
+  }
+
+  &__hero {
+    display: flex;
+    align-items: center;
+    padding: 40px 32px;
+    background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+    border-radius: 20px;
+    gap: 24px;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 120px;
+    color: #4f6bf5;
+    font-size: 48px;
+    font-weight: 700;
+    background: #ffffff;
+    border-radius: 24px;
+    flex: none;
+  }
+
+  &__hero-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    color: #ffffff;
+    font-size: 38px;
+    font-weight: 700;
+    margin-right: 12px;
+  }
+
+  &__dept {
+    display: block;
+    margin-top: 12px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 24px;
+  }
+
+  &__section {
+    margin-top: 24px;
+  }
+
+  &__skills {
+    display: flex;
+    gap: 16px;
+  }
+
+  &__intro {
+    color: #1f2329;
+    font-size: 28px;
+    line-height: 1.7;
+  }
+
+  &__studio-intro {
+    display: block;
+    color: #646a73;
+    font-size: 26px;
+    line-height: 1.6;
+  }
+
+  &__team {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    box-shadow: 0 -4px 24px rgba(31, 35, 41, 0.08);
+    gap: 16px;
+  }
+}

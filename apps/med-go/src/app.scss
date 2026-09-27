@@ -1,0 +1,46 @@
+page {
+  min-height: 100%;
+  background: #f5f6f7;
+  color: #1f2329;
+  font-size: 28px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+}
+
+.med-page {
+  padding: 24px 24px 48px;
+}
+
+.med-section {
+  margin-bottom: 24px;
+}
+
+.med-row {
+  display: flex;
+  align-items: center;
+}
+
+.med-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+  border-radius: 16px;
+  flex: none;
+}
+
+.med-meta-title {
+  color: #1f2329;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.med-meta-sub {
+  margin-top: 8px;
+  color: #646a73;
+  font-size: 24px;
+}

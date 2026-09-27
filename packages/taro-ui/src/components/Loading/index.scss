@@ -1,0 +1,76 @@
+@use "../../styles/_variables" as *;
+
+.dp-loading {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+
+  &--sm {
+    .dp-loading__spinner {
+      width: 28px;
+      height: 28px;
+    }
+    .dp-loading__dot {
+      width: 6px;
+      height: 6px;
+    }
+  }
+  &--md {
+    .dp-loading__spinner {
+      width: 40px;
+      height: 40px;
+    }
+    .dp-loading__dot {
+      width: 8px;
+      height: 8px;
+    }
+  }
+  &--lg {
+    .dp-loading__spinner {
+      width: 56px;
+      height: 56px;
+    }
+    .dp-loading__dot {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  &__spinner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $dp-color-primary;
+    animation: dp-loading-rotate 0.9s linear infinite;
+  }
+
+  &__dot {
+    position: absolute;
+    display: block;
+    background-color: currentColor;
+    border-radius: $dp-radius-pill;
+  }
+
+  @each $i in 0, 1, 2, 3, 4, 5, 6, 7 {
+    &__dot--#{$i} {
+      transform: rotate(#{($i * 45)}deg) translateY(-160%);
+    }
+  }
+
+  &__text {
+    margin-top: 16rpx;
+    color: $dp-text-sub;
+    font-size: $dp-font-md;
+  }
+}
+
+@keyframes dp-loading-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

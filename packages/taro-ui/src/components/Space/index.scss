@@ -1,0 +1,32 @@
+@use "../../styles/_variables" as *;
+
+.dp-space {
+  display: flex;
+
+  &--horizontal {
+    flex-direction: row;
+  }
+  &--vertical {
+    flex-direction: column;
+  }
+  &--align-start {
+    align-items: flex-start;
+  }
+  &--align-center {
+    align-items: center;
+  }
+  &--align-end {
+    align-items: flex-end;
+  }
+  &--align-baseline {
+    align-items: baseline;
+  }
+  &--wrap {
+    flex-wrap: wrap;
+  }
+
+  &__item {
+    display: inline-flex;
+    max-width: 100%;
+  }
+}

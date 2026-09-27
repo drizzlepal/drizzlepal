@@ -1,0 +1,61 @@
+@use "../../styles/_variables" as *;
+
+.dp-notice {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: $dp-radius-sm;
+
+  &--info {
+    color: $dp-color-primary;
+    background-color: $dp-color-primary-light;
+  }
+  &--warning {
+    color: $dp-color-warning;
+    background-color: rgba(251, 156, 46, 0.14);
+  }
+  &--danger {
+    color: $dp-color-danger;
+    background-color: rgba(239, 79, 79, 0.12);
+  }
+
+  &__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    font-size: $dp-font-md;
+
+    &--scroll {
+      white-space: nowrap;
+      overflow: hidden;
+    }
+  }
+
+  &__text {
+    line-height: 1.5;
+  }
+
+  &__close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: inherit;
+    font-size: $dp-font-lg;
+    border-radius: $dp-radius-pill;
+
+    &--hover {
+      opacity: 0.6;
+    }
+  }
+}

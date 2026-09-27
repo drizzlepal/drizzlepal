@@ -1,0 +1,91 @@
+.dk {
+  padding: 24px 24px 48px;
+
+  &__search-entry {
+    display: flex;
+    align-items: center;
+    height: 76px;
+    padding: 0 28px;
+    margin-bottom: 24px;
+    color: #a8abb2;
+    font-size: 26px;
+    background: #ffffff;
+    border-radius: 999px;
+    gap: 12px;
+  }
+
+  &__search-entry-icon {
+    font-size: 32px;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 120px 0;
+  }
+
+  &__dept-bar {
+    margin-bottom: 24px;
+    white-space: nowrap;
+  }
+
+  &__dept-list {
+    display: inline-flex;
+    gap: 16px;
+  }
+
+  &__dept-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    padding: 0 28px;
+    color: #1f2329;
+    font-size: 26px;
+    background: #ffffff;
+    border-radius: 999px;
+
+    &--active {
+      color: #ffffff;
+      font-weight: 600;
+      background: #4f6bf5;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  &__item {
+    padding: 24px;
+    background: #ffffff;
+    border-radius: 16px;
+  }
+
+  &__item-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 20px;
+    gap: 24px;
+  }
+
+  &__book {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 160px;
+    height: 64px;
+    padding: 0 24px;
+    background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+    border-radius: 999px;
+  }
+
+  &__book-text {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 600;
+  }
+}

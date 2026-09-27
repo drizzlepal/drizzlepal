@@ -1,0 +1,74 @@
+.bf {
+  padding: 24px 24px 160px;
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 120px 0;
+  }
+
+  &__section {
+    margin-bottom: 24px;
+  }
+
+  &__doc-name {
+    color: #1f2329;
+    font-size: 32px;
+    font-weight: 700;
+    margin-right: 12px;
+  }
+
+  &__summary-line {
+    display: block;
+    margin-top: 12px;
+    color: #646a73;
+    font-size: 26px;
+  }
+
+  &__field {
+    display: flex;
+    align-items: center;
+    padding: 24px 0;
+    border-bottom: 2px solid #f2f3f5;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__label {
+    width: 160px;
+    color: #1f2329;
+    font-size: 26px;
+    font-weight: 500;
+    flex: none;
+  }
+
+  &__input {
+    flex: 1;
+    font-size: 26px;
+  }
+
+  &__note {
+    padding: 20px 24px;
+    background: #fff7e8;
+    border-radius: 12px;
+  }
+
+  &__note-text {
+    color: #b26a00;
+    font-size: 24px;
+    line-height: 1.6;
+  }
+
+  &__footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    box-shadow: 0 -4px 24px rgba(31, 35, 41, 0.08);
+  }
+}

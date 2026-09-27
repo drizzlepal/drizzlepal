@@ -1,0 +1,72 @@
+.bk {
+  padding: 24px 24px 48px;
+
+  &__search-entry {
+    display: flex;
+    align-items: center;
+    height: 76px;
+    padding: 0 28px;
+    margin-bottom: 24px;
+    color: #a8abb2;
+    font-size: 26px;
+    background: #ffffff;
+    border-radius: 999px;
+    gap: 12px;
+  }
+
+  &__search-entry-icon {
+    font-size: 32px;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 120px 0;
+  }
+
+  &__dept {
+    margin-bottom: 24px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  &__dept-head {
+    display: flex;
+    align-items: baseline;
+    padding: 24px 28px 16px;
+    gap: 16px;
+  }
+
+  &__dept-name {
+    color: #1f2329;
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  &__dept-intro {
+    color: #909399;
+    font-size: 22px;
+  }
+
+  &__dept-subs {
+    padding: 0 12px 12px;
+  }
+
+  &__sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-radius: 12px;
+
+    &--hover {
+      background: #f5f7ff;
+    }
+  }
+
+  &__sub-name {
+    color: #1f2329;
+    font-size: 28px;
+  }
+}

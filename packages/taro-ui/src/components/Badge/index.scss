@@ -1,0 +1,63 @@
+@use "../../styles/_variables" as *;
+
+.dp-badge {
+  &__wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  color: $dp-text-inverse;
+  font-size: $dp-font-sm;
+  line-height: 32px;
+  border: 2px solid $dp-bg-card;
+  border-radius: $dp-radius-pill;
+
+  &--num {
+    top: -16px;
+    right: -16px;
+  }
+
+  &--dot {
+    min-width: 16px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+  }
+
+  &--standalone {
+    position: static;
+    display: inline-flex;
+    border: none;
+  }
+
+  &--default {
+    background-color: $dp-color-info;
+  }
+  &--primary {
+    background-color: $dp-color-primary;
+  }
+  &--success {
+    background-color: $dp-color-success;
+  }
+  &--warning {
+    background-color: $dp-color-warning;
+  }
+  &--danger {
+    background-color: $dp-color-danger;
+  }
+
+  &__text {
+    line-height: 1;
+  }
+}

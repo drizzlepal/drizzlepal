@@ -12,7 +12,7 @@ pipeline {
         stage('Preflight') {
             steps {
                 script {
-                    def apps = ['web', 'ui-docs']
+                    def apps = ['web', 'ui-docs', 'med-go']
                     env.APP = params.APP
                     if (!(env.APP in apps)) { error "未知应用: ${env.APP}，可选: ${apps.join(', ')}" }
                 }

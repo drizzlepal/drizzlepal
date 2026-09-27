@@ -1,0 +1,80 @@
+@use "../../styles/_variables" as *;
+
+.dp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: $dp-radius-sm;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+
+  &--sm {
+    height: 56px;
+    padding: 0 24px;
+    font-size: 24px;
+  }
+  &--md {
+    height: 72px;
+    padding: 0 32px;
+    font-size: 28px;
+  }
+  &--lg {
+    height: 88px;
+    padding: 0 40px;
+    font-size: 32px;
+  }
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  &--primary {
+    color: $dp-text-inverse;
+    background-color: $dp-color-primary;
+    border: 2px solid $dp-color-primary;
+  }
+  &--secondary {
+    color: $dp-color-primary;
+    background-color: $dp-color-primary-light;
+    border: 2px solid $dp-color-primary-light;
+  }
+  &--outline {
+    color: $dp-color-primary;
+    background-color: transparent;
+    border: 2px solid $dp-color-primary;
+  }
+  &--ghost {
+    color: $dp-text-main;
+    background-color: transparent;
+    border: 2px solid transparent;
+  }
+  &--danger {
+    color: $dp-text-inverse;
+    background-color: $dp-color-danger;
+    border: 2px solid $dp-color-danger;
+  }
+  &--plain {
+    color: $dp-text-main;
+    background-color: $dp-bg-card;
+    border: 2px solid $dp-border-color;
+  }
+
+  &--hover {
+    opacity: 0.82;
+  }
+  &--disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  &__loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  &__loading-text {
+    margin-left: 8px;
+  }
+}

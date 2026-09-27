@@ -1,0 +1,261 @@
+.home {
+  padding: 24px 24px 48px;
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  &__search-box {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    height: 72px;
+    padding: 0 24px;
+    background: #ffffff;
+    border-radius: 999px;
+    gap: 12px;
+  }
+
+  &__search-icon {
+    color: #a8abb2;
+    font-size: 32px;
+  }
+
+  &__search-input {
+    flex: 1;
+    font-size: 26px;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 120px 0;
+  }
+
+  &__banner {
+    height: 280px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  &__banner-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 0 40px;
+    margin-bottom: 8px;
+  }
+
+  &__banner-title {
+    color: #ffffff;
+    font-size: 40px;
+    font-weight: 700;
+  }
+
+  &__banner-sub {
+    margin-top: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 26px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  &__action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    height: 120px;
+    background: #ffffff;
+    border-radius: 16px;
+
+    &--primary {
+      background: linear-gradient(135deg, #6d8bff 0%, #4f6bf5 100%);
+    }
+  }
+
+  &__action-name {
+    color: #1f2329;
+    font-size: 28px;
+    font-weight: 600;
+  }
+  &__action--primary &__action-name {
+    color: #ffffff;
+  }
+
+  &__action-desc {
+    margin-top: 6px;
+    color: #909399;
+    font-size: 20px;
+  }
+  &__action--primary &__action-desc {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  &__section {
+    margin-top: 32px;
+  }
+
+  &__section-title {
+    color: #1f2329;
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  &__section-more {
+    margin-left: auto;
+    color: #909399;
+    font-size: 24px;
+  }
+
+  &__dept-scroll {
+    margin-top: 20px;
+    white-space: nowrap;
+  }
+
+  &__dept-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    margin-right: 16px;
+    padding: 0 28px;
+    color: #4f6bf5;
+    font-size: 26px;
+    background: #e8edff;
+    border-radius: 999px;
+  }
+
+  &__doctor-scroll {
+    margin-top: 20px;
+    white-space: nowrap;
+  }
+
+  &__doctor-item {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 420px;
+    margin-right: 16px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+
+  &__studio {
+    display: flex;
+    align-items: center;
+    padding: 24px;
+    margin-top: 20px;
+    background: #ffffff;
+    border-radius: 16px;
+    gap: 20px;
+
+    &--hover {
+      background: #f5f7ff;
+    }
+  }
+
+  &__studio-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #ffb85c 0%, #fb9c2e 100%);
+    border-radius: 16px;
+    flex: none;
+  }
+
+  &__studio-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__studio-name {
+    display: block;
+    color: #1f2329;
+    font-size: 30px;
+    font-weight: 600;
+  }
+
+  &__studio-intro {
+    display: block;
+    margin-top: 8px;
+    color: #646a73;
+    font-size: 24px;
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &__studio-doctors,
+  &__news {
+    display: flex;
+  }
+
+  &__studio-doctors {
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  &__news {
+    align-items: center;
+    padding: 20px 0;
+    gap: 20px;
+  }
+
+  &__news-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 92px;
+    border-radius: 12px;
+    flex: none;
+  }
+
+  &__news-cover-text {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  &__news-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__news-title {
+    display: block;
+    color: #1f2329;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__news-date {
+    display: block;
+    margin-top: 10px;
+    color: #a8abb2;
+    font-size: 22px;
+  }
+}
