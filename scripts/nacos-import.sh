@@ -10,7 +10,8 @@
 #   NACOS_USERNAME/NACOS_PASSWORD  开启鉴权的 Nacos 需提供（自动 login 换 accessToken）
 set -euo pipefail
 
-SERVER="${NACOS_SERVER_ADDRS%%,*}"
+SERVER="${NACOS_SERVER_ADDRS:-127.0.0.1:18948,127.0.0.1:18951,127.0.0.1:18954}"
+SERVER="${SERVER%%,*}"
 GROUP="${NACOS_GROUP:-drizzlepal}"
 TENANT="${NACOS_NAMESPACE:-}"
 DIR="$(cd "$(dirname "$0")/../config/nacos" && pwd)"
