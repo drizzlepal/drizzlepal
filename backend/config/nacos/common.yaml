@@ -1,0 +1,15 @@
+# 全服务共享配置（shared-configs，刷新生效：运行时读取的项）
+logging:
+  level:
+    com.drizzlepal: INFO
+
+spring:
+  datasource:
+    hikari:
+      max-lifetime: 120000
+      keepalive-time: 45000
+      idle-timeout: 60000
+
+springdoc:
+  api-docs:
+    enabled: true
