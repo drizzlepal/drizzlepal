@@ -1,0 +1,144 @@
+package com.drizzlepal.domains.auth.infrastructure.cache;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import com.drizzlepal.commons.cache.api.Cache;
+import com.drizzlepal.commons.cache.api.CacheManager;
+import com.drizzlepal.domains.auth.application.model.SessionId;
+import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+
+/**
+ * 权限查询仓储缓存装饰器：缓存用户角色/权限/资源集合（两次读之间免 N+1 查库），
+ * 未命中时委托真实仓储并回填。失效由 {@link PermissionCachePortImpl} 在写路径触发。
+ */
+public class CachingAuthQueryRepository implements AuthQueryRepository {
+
+    private final AuthQueryRepository delegate;
+
+    private final Cache roleIdsCache;
+
+    private final Cache permissionIdsCache;
+
+    private final Cache resourceIdsCache;
+
+    /**
+     * 构造权限查询缓存装饰器。
+     *
+     * @param delegate
+     *        真实权限查询仓储
+     * @param cacheManager
+     *        缓存管理器
+     */
+    public CachingAuthQueryRepository(AuthQueryRepository delegate, CacheManager cacheManager) {
+        this.delegate = delegate;
+        this.roleIdsCache = cacheManager.getCache(AuthCacheNames.ROLE_IDS);
+        this.permissionIdsCache = cacheManager.getCache(AuthCacheNames.PERMISSION_IDS);
+        this.resourceIdsCache = cacheManager.getCache(AuthCacheNames.RESOURCE_IDS);
+    }
+
+    @Override
+    public Set<PermissionId> findPermissionIdsByUserId(UserId userId) {
+        Set<String> cached = permissionIdsCache.get(userId.getValue(), String.class)
+                .map(this::toIdSet).orElse(null);
+        if (cached != null) {
+            return toPermissionIds(cached);
+        }
+        Set<PermissionId> loaded = delegate.findPermissionIdsByUserId(userId);
+        permissionIdsCache.put(userId.getValue(), fromIds(loaded, PermissionId::getValue));
+        return loaded;
+    }
+
+    @Override
+    public Set<RoleId> findRoleIdsByUserId(UserId userId) {
+        Set<String> cached = roleIdsCache.get(userId.getValue(), String.class)
+                .map(this::toIdSet).orElse(null);
+        if (cached != null) {
+            return toRoleIds(cached);
+        }
+        Set<RoleId> loaded = delegate.findRoleIdsByUserId(userId);
+        roleIdsCache.put(userId.getValue(), fromIds(loaded, RoleId::getValue));
+        return loaded;
+    }
+
+    @Override
+    public Set<ResourceId> findResourceIdsByUserId(UserId userId) {
+        Set<String> cached = resourceIdsCache.get(userId.getValue(), String.class)
+                .map(this::toIdSet).orElse(null);
+        if (cached != null) {
+            return toResourceIds(cached);
+        }
+        Set<ResourceId> loaded = delegate.findResourceIdsByUserId(userId);
+        resourceIdsCache.put(userId.getValue(), fromIds(loaded, ResourceId::getValue));
+        return loaded;
+    }
+
+    @Override
+    public boolean existsActiveSession(SessionId sessionId) {
+        return delegate.existsActiveSession(sessionId);
+    }
+
+    /** 失效单个用户的角色/权限/资源集合缓存（由 {@link PermissionCachePortImpl} 调用）。 */
+    void evictUser(String userId) {
+        roleIdsCache.evict(userId);
+        permissionIdsCache.evict(userId);
+        resourceIdsCache.evict(userId);
+    }
+
+    /** 失效全部权限集合缓存。 */
+    void evictAll() {
+        roleIdsCache.clear();
+        permissionIdsCache.clear();
+        resourceIdsCache.clear();
+    }
+
+    private <T> String fromIds(Set<T> ids, java.util.function.Function<T, String> extractor) {
+        StringBuilder builder = new StringBuilder();
+        for (T id : ids) {
+            if (builder.length() > 0) {
+                builder.append(',');
+            }
+            builder.append(extractor.apply(id));
+        }
+        return builder.toString();
+    }
+
+    private Set<String> toIdSet(String value) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (String id : value.split(",")) {
+            if (!id.isBlank()) {
+                ids.add(id);
+            }
+        }
+        return ids;
+    }
+
+    private Set<RoleId> toRoleIds(Set<String> ids) {
+        Set<RoleId> roleIds = new LinkedHashSet<>();
+        for (String id : ids) {
+            roleIds.add(new RoleId(id));
+        }
+        return roleIds;
+    }
+
+    private Set<PermissionId> toPermissionIds(Set<String> ids) {
+        Set<PermissionId> permissionIds = new LinkedHashSet<>();
+        for (String id : ids) {
+            permissionIds.add(new PermissionId(id));
+        }
+        return permissionIds;
+    }
+
+    private Set<ResourceId> toResourceIds(Set<String> ids) {
+        Set<ResourceId> resourceIds = new LinkedHashSet<>();
+        for (String id : ids) {
+            resourceIds.add(new ResourceId(id));
+        }
+        return resourceIds;
+    }
+
+}

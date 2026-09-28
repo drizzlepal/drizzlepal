@@ -46,14 +46,14 @@ public class AuthorizationServiceImpl extends AbstractApplicationService impleme
         if (roleIds.isEmpty()) {
             throw new AccessDeniedException("当前用户未分配角色，无法解析数据权限");
         }
-        for (DataPermissionPolicy policy : dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
-                new ResourceId(resourceId))) {
+        List<DataPermissionPolicy> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
+                new ResourceId(resourceId));
+        for (DataPermissionPolicy policy : policies) {
             if (policy.getScopeType() == DataScopeType.ALL) {
                 return DataScopeType.ALL;
             }
         }
-        for (DataPermissionPolicy policy : dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
-                new ResourceId(resourceId))) {
+        for (DataPermissionPolicy policy : policies) {
             if (policy.getScopeType() == DataScopeType.SELF) {
                 return DataScopeType.SELF;
             }

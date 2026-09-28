@@ -21,6 +21,7 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 
 public class RoleAdminServiceImpl extends AbstractApplicationService implements RoleAdminService {
@@ -30,6 +31,8 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
     private final RoleQuery roleQuery;
 
     private final AuthorizationService authorizationService;
+
+    private final PermissionCachePort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
@@ -42,14 +45,18 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
      *        角色查询
      * @param authorizationService
      *        授权服务
+     * @param permissionCachePort
+     *        权限缓存失效端口
      * @param domainLogger
      *        领域日志
      */
     public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery,
-            AuthorizationService authorizationService, DomainLogger domainLogger) {
+            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+            DomainLogger domainLogger) {
         this.roleRepository = roleRepository;
         this.roleQuery = roleQuery;
         this.authorizationService = authorizationService;
+        this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
     }
 
@@ -61,6 +68,7 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
         Set<PermissionId> permissionIds = mapPermissionIds(command.getPermissionIds());
         Role role = new Role(id, command.getName(), RoleStatus.ACTIVE, permissionIds);
         roleRepository.save(role);
+        permissionCachePort.evictAll();
         domainLogger.operation("创建角色 roleId={} name={} status={}", id.getValue(), command.getName(),
                 role.getStatus().name());
         return toResult(role);
@@ -77,6 +85,7 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
         Role role = new Role(id, command.getName(), existed.getStatus(), permissionIds);
         role.setBuiltIn(builtIn);
         roleRepository.save(role);
+        permissionCachePort.evictAll();
         domainLogger.operation("更新角色 roleId={} name={} status={}", id.getValue(), command.getName(),
                 role.getStatus().name());
         return toResult(role);
@@ -113,6 +122,7 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
             throw new BuiltInEntityProtectedException("角色", id);
         }
         roleRepository.deleteById(roleId);
+        permissionCachePort.evictAll();
         domainLogger.operation("删除角色 roleId={}", roleId.getValue());
     }
 
@@ -133,6 +143,7 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
         Role role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundException("角色不存在"));
         transition.accept(role);
         roleRepository.save(role);
+        permissionCachePort.evictAll();
         domainLogger.operation("{}角色 roleId={} status={}", action, roleId.getValue(), role.getStatus().name());
         return toResult(role);
     }

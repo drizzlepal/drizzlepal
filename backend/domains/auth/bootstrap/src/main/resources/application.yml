@@ -58,6 +58,12 @@ dubbo:
 drizzlepal:
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+  cache:
+    # 权限读路径缓存：二级（L1 本地短 TTL 兜底一致性，L2 Redis 跨实例共享 + 失效广播）
+    type: TWO_LEVEL
+    default-spec:
+      expireAfterWrite: 10m
+    l1ExpireAfterWrite: 30s
   auth:
     token:
       accessTokenTtl: 15m

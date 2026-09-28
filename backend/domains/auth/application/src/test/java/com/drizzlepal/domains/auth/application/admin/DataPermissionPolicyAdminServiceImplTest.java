@@ -27,6 +27,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -48,7 +49,7 @@ class DataPermissionPolicyAdminServiceImplTest {
         dataPermissionPolicyQuery = mock(DataPermissionPolicyQuery.class);
         authorizationService = mock(AuthorizationService.class);
         service = new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, dataPermissionPolicyQuery,
-                authorizationService, mock(DomainLogger.class));
+                authorizationService, mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
     @Test

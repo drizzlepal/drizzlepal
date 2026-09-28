@@ -4,7 +4,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructur
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
+import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationServiceImpl;
@@ -25,6 +27,11 @@ import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
+import com.drizzlepal.domains.auth.infrastructure.cache.CachingAuthQueryRepository;
+import com.drizzlepal.domains.auth.infrastructure.cache.CachingAuthorizationService;
+import com.drizzlepal.domains.auth.infrastructure.cache.PermissionCachePortImpl;
+import com.drizzlepal.domains.auth.infrastructure.persistence.repository.AuthQueryRepositoryImpl;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -42,6 +49,22 @@ public class AuthApplicationConfig extends AbstractInfrastructureConfig {
                 authProperties.getToken().getRefreshTokenTtl(), authProperties.getToken().getSessionTtl());
     }
 
+    /**
+     * 权限查询缓存装饰器（Primary）：替换真实仓储注入点，读路径走缓存。
+     *
+     * @param authQueryRepositoryImpl
+     *        真实权限查询仓储实现
+     * @param cacheManager
+     *        缓存管理器
+     * @return 缓存装饰器
+     */
+    @Bean
+    @Primary
+    public CachingAuthQueryRepository cachingAuthQueryRepository(AuthQueryRepositoryImpl authQueryRepositoryImpl,
+            CacheManager cacheManager) {
+        return new CachingAuthQueryRepository(authQueryRepositoryImpl, cacheManager);
+    }
+
     @Bean
     public AuthApplicationService authApplicationService(UserRepository userRepository,
             SessionRepository sessionRepository, RefreshTokenRepository refreshTokenRepository,
@@ -54,10 +77,28 @@ public class AuthApplicationConfig extends AbstractInfrastructureConfig {
                 tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger);
     }
 
+    /**
+     * 授权服务（缓存装饰器）：功能权限/数据权限读路径走缓存。
+     *
+     * @param authQueryRepository
+     *        权限查询仓储（缓存装饰器）
+     * @param dataPermissionPolicyRepository
+     *        数据权限策略仓储
+     * @param cacheManager
+     *        缓存管理器
+     * @return 授权服务
+     */
     @Bean
     public AuthorizationService authorizationService(AuthQueryRepository authQueryRepository,
-            DataPermissionPolicyRepository dataPermissionPolicyRepository) {
-        return new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository);
+            DataPermissionPolicyRepository dataPermissionPolicyRepository, CacheManager cacheManager) {
+        return new CachingAuthorizationService(
+                new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheManager);
+    }
+
+    @Bean
+    public PermissionCachePort permissionCachePort(CachingAuthQueryRepository cachingAuthQueryRepository,
+            CacheManager cacheManager) {
+        return new PermissionCachePortImpl(cachingAuthQueryRepository, cacheManager);
     }
 
     @Bean

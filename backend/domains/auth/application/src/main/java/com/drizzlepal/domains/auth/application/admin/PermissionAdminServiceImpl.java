@@ -20,6 +20,7 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 
 public class PermissionAdminServiceImpl extends AbstractApplicationService implements PermissionAdminService {
@@ -29,6 +30,8 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
     private final PermissionQuery permissionQuery;
 
     private final AuthorizationService authorizationService;
+
+    private final PermissionCachePort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
@@ -41,14 +44,18 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
      *        权限查询
      * @param authorizationService
      *        授权服务
+     * @param permissionCachePort
+     *        权限缓存失效端口
      * @param domainLogger
      *        领域日志
      */
     public PermissionAdminServiceImpl(PermissionRepository permissionRepository, PermissionQuery permissionQuery,
-            AuthorizationService authorizationService, DomainLogger domainLogger) {
+            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+            DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;
         this.permissionQuery = permissionQuery;
         this.authorizationService = authorizationService;
+        this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
     }
 
@@ -60,6 +67,7 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
         Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
         Permission permission = new Permission(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
+        permissionCachePort.evictAll();
         domainLogger.operation("创建权限 permissionId={} name={}", id.getValue(), command.getName());
         return toResult(permission);
     }
@@ -75,6 +83,7 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
         Permission permission = new Permission(id, command.getName(), resourceIds);
         permission.setBuiltIn(builtIn);
         permissionRepository.save(permission);
+        permissionCachePort.evictAll();
         domainLogger.operation("更新权限 permissionId={} name={}", id.getValue(), command.getName());
         return toResult(permission);
     }
@@ -114,6 +123,7 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
             throw new BuiltInEntityProtectedException("权限", id);
         }
         permissionRepository.deleteById(permissionId);
+        permissionCachePort.evictAll();
         domainLogger.operation("删除权限 permissionId={}", permissionId.getValue());
     }
 

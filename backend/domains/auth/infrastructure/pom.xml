@@ -37,6 +37,12 @@
             <artifactId>drizzlepal-domains-tag-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 公共缓存组件（权限读路径缓存：本地/Redis/二级） -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-cache</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
