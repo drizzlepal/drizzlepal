@@ -85,13 +85,13 @@ pipeline {
                     script {
                         def isDone = 0
                         def gitPassEnc = java.net.URLEncoder.encode(env.GIT_PASS, 'UTF-8')
+                        sh "git remote add gitea-tag \"http://${env.GIT_USER}:${gitPassEnc}@127.0.0.1:13080/drizzlepal/frontend.git\" 2>/dev/null || true"
                         try {
                             sh '''
                                 set -e
                                 git config user.name "jenkins"
                                 git config user.email "jenkins@local.dev"
                                 git tag -a "${APP}-${APP_VERSION}" -m "release ${APP_VERSION} for ${APP}" "$(git rev-parse HEAD)"
-                                git remote add gitea-tag "http://${GIT_USER}:${gitPassEnc}@127.0.0.1:13080/drizzlepal/frontend.git" 2>/dev/null || true
                                 git -c http.proxy= -c https.proxy= push gitea-tag "${APP}-${APP_VERSION}"
                                 git remote remove gitea-tag || true
                             '''
