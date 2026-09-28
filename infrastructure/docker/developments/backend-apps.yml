@@ -70,3 +70,13 @@ services:
       - TZ=${TZ}
       - SPRING_PROFILES_ACTIVE=microservice
     restart: no
+
+  medgo:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/medgo:${BACKEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-medgo
+    network_mode: host
+    env_file: [../../../backend/.env]
+    environment:
+      - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
+    restart: no

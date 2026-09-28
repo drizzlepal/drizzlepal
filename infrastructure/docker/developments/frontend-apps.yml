@@ -22,6 +22,14 @@ services:
       HOSTNAME: 0.0.0.0
     restart: unless-stopped
 
+  med-go:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/med-go:${FRONTEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-frontend-med-go
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+    restart: unless-stopped
+
   nginx:
     image: nginx:stable-alpine
     container_name: drizzlepal-frontend-nginx
