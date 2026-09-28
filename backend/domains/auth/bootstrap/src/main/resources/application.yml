@@ -59,11 +59,14 @@ drizzlepal:
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
   cache:
-    # 权限读路径缓存：二级（L1 本地短 TTL 兜底一致性，L2 Redis 跨实例共享 + 失效广播）
-    type: TWO_LEVEL
+    # 策略按启动形态自动决定：microservice profile → TWO_LEVEL（L1 本地 30s + L2 Redis，失效广播）；单体 → LOCAL
+    l1ExpireAfterWrite: 30s
     default-spec:
       expireAfterWrite: 10m
-    l1ExpireAfterWrite: 30s
+    specs:
+      # 数据权限解析结果（tag/schedule 每次实体校验跨服务调用，短 TTL 收敛）
+      auth-resource-access:
+        expireAfterWrite: 2m
   auth:
     token:
       accessTokenTtl: 15m

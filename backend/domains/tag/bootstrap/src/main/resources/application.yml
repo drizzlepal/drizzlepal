@@ -37,10 +37,20 @@ drizzlepal:
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
   cache:
-    # 标签读缓存：本地短 TTL（标签低频变更；数据权限变更的收敛窗口同为缓存 TTL）
-    type: LOCAL
+    # 策略按启动形态自动决定：microservice profile → TWO_LEVEL（L1 本地 30s + L2 Redis）；单体 → LOCAL
+    l1ExpireAfterWrite: 30s
     default-spec:
       expireAfterWrite: 60s
+    specs:
+      # 每个缓存名独立的过期时间/容量/淘汰策略
+      tag-item:
+        capacity: 2048
+        expireAfterWrite: 120s
+        evictionPolicy: LRU
+      tag-tag-tree:
+        expireAfterWrite: 60s
+      tag-category-tree:
+        expireAfterWrite: 60s
 
 dubbo:
   application:
