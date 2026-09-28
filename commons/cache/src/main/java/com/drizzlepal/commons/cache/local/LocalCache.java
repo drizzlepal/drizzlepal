@@ -78,8 +78,25 @@ public class LocalCache implements Cache {
         if (cached.isPresent()) {
             return cached;
         }
-        // miss 时自动尝试刷新（刷新动作由本地策略实现：回源写回本地存储）
-        return refresh(key, type, loader);
+        // miss 后锁内 double-check：并发加载者可能已完成回填（防击穿：同 key 只回源一次）
+        synchronized (keyMonitor(key)) {
+            cached = get(key, type);
+            if (cached.isPresent()) {
+                return cached;
+            }
+            try {
+                T value = loader.get();
+                loadSuccess.incrementAndGet();
+                if (value == null) {
+                    return Optional.empty();
+                }
+                put(key, value, null);
+                return Optional.of(value);
+            } catch (RuntimeException ex) {
+                loadFailure.incrementAndGet();
+                throw ex;
+            }
+        }
     }
 
     @Override

@@ -1,1 +1,2 @@
+com.drizzlepal.commons.cache.spring.RedisSupportConfiguration
 com.drizzlepal.commons.cache.spring.CacheAutoConfiguration

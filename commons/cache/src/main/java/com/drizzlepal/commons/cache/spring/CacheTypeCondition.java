@@ -1,6 +1,6 @@
 package com.drizzlepal.commons.cache.spring;
 
-import java.util.Set;
+import java.util.List;
 
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
@@ -22,7 +22,7 @@ public abstract class CacheTypeCondition implements Condition {
     @Override
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
         String configured = context.getEnvironment().getProperty("drizzlepal.cache.type");
-        boolean microservice = Set.of(context.getEnvironment().getActiveProfiles()).contains("microservice");
+        boolean microservice = List.of(context.getEnvironment().getActiveProfiles()).contains("microservice");
         String resolved = configured != null && !configured.isBlank() ? configured
                 : (microservice ? CacheProperties.CacheType.TWO_LEVEL.name()
                         : CacheProperties.CacheType.LOCAL.name());

@@ -85,4 +85,27 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         assertEquals(0, cache.stats().loadSuccessCount());
     }
 
+    @Test
+    void shouldSelfHealWhenCachedTypeMismatched() {
+        RedisCache cache = new RedisCache(RedisCacheConfig.ofDefault("mismatch"), cacheRedisTemplate);
+        cache.put("k", "string-value");
+        // 期望类型与缓存值不匹配：抛出类型错误前按脏数据处理 → 失效 + 未命中
+        Optional<Integer> mismatched = cache.get("k", Integer.class);
+        TestIo.output("mismatchedGet", mismatched);
+        assertFalse(mismatched.isPresent());
+        // 脏数据已被自动清理，可重新写入与读取
+        cache.put("k", "recovered");
+        assertEquals("recovered", cache.get("k", String.class).orElse(null));
+    }
+
+    @Test
+    void shouldTreatNullLoaderResultAsRemoval() {
+        RedisCache cache = new RedisCache(RedisCacheConfig.ofDefault("null"), cacheRedisTemplate);
+        cache.put("k", "v");
+        Optional<String> result = cache.refresh("k", String.class, () -> null);
+        TestIo.output("nullRefreshResult", result);
+        assertFalse(result.isPresent());
+        assertFalse(cache.get("k", String.class).isPresent());
+    }
+
 }
