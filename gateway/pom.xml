@@ -42,6 +42,11 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
+        <!-- nacos 配置中心（微服务形态经 application-microservice.yml 的 spring.config.import 启用） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
         <!-- Spring Cloud LoadBalancer（lb:// 路由依赖，nacos starter 将 loadbalancer 标记为 optional） -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>

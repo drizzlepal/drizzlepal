@@ -73,6 +73,7 @@ def serviceMap() {
         content:    [ctx: 'domains/content/bootstrap'],
         workflow:   [ctx: 'domains/workflow/bootstrap'],
         gateway:    [ctx: 'gateway'],
+        medgo:      [ctx: 'domains/medgo/bootstrap'],
     ]
 }
 

@@ -12,13 +12,22 @@
     <groupId>com.drizzlepal.domains.medgo</groupId>
     <artifactId>drizzlepal-domains-medgo-shift-bootstrap</artifactId>
     <name>Drizzlepal Domains Medgo Shift Bootstrap</name>
-    <description>medgo 科室医生子域独立启动入口（微服务形态，端口 9080）</description>
+    <description>medgo shift 子域独立启动入口（微服务形态）</description>
 
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.medgo</groupId>
             <artifactId>drizzlepal-domains-medgo-shift-infrastructure</artifactId>
             <version>${revision}</version>
+        </dependency>
+        <!-- Nacos 服务发现与配置中心（微服务形态经 application-microservice.yml 启用） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
