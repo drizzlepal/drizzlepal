@@ -37,19 +37,19 @@ importers:
     dependencies:
       '@tarojs/components':
         specifier: ^4.2.0
-        version: 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+        version: 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       '@tarojs/helper':
         specifier: ^4.2.0
-        version: 4.2.1(@swc/helpers@0.5.15)
+        version: 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/plugin-framework-react':
         specifier: ^4.2.0
-        version: 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(react@18.3.1)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))
+        version: 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(react@18.3.1)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))
       '@tarojs/plugin-platform-h5':
         specifier: ^4.2.0
-        version: 4.2.1(@swc/helpers@0.5.15)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)
+        version: 4.2.1(@swc/helpers@0.5.23)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)
       '@tarojs/plugin-platform-weapp':
         specifier: ^4.2.0
-        version: 4.2.1(@tarojs/service@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)
+        version: 4.2.1(@tarojs/service@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)
       '@tarojs/react':
         specifier: ^4.2.0
         version: 4.2.1(react@18.3.1)
@@ -61,10 +61,10 @@ importers:
         version: 4.2.1
       '@tarojs/taro':
         specifier: ^4.2.0
-        version: 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+        version: 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       '@tarojs/vite-runner':
         specifier: ^4.2.0
-        version: 4.2.1(@swc/helpers@0.5.15)(@tarojs/runtime@4.2.1)(jiti@2.6.1)(postcss@8.5.23)(rollup@3.30.0)(terser@5.46.1)(typescript@5.9.3)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))
+        version: 4.2.1(@swc/helpers@0.5.23)(@tarojs/runtime@4.2.1)(jiti@2.6.1)(postcss@8.5.23)(rollup@3.30.0)(terser@5.46.1)(typescript@5.9.3)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))
       '@workspace/taro-ui':
         specifier: workspace:*
         version: link:../../packages/taro-ui
@@ -80,7 +80,7 @@ importers:
         version: 7.29.7(@babel/core@7.29.0)
       '@tarojs/cli':
         specifier: ^4.2.0
-        version: 4.2.1(@swc/helpers@0.5.15)(@types/node@25.3.0)
+        version: 4.2.1(@swc/helpers@0.5.23)(@types/node@25.3.0)
       '@types/node':
         specifier: ^25.1.0
         version: 25.3.0
@@ -95,7 +95,7 @@ importers:
         version: link:../../packages/eslint-config
       babel-preset-taro:
         specifier: ^4.2.1
-        version: 4.2.1(@babel/core@7.29.0)(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.0))(@babel/preset-react@7.29.7(@babel/core@7.29.0))(@swc/helpers@0.5.15)
+        version: 4.2.1(@babel/core@7.29.0)(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.0))(@babel/preset-react@7.29.7(@babel/core@7.29.0))(@swc/helpers@0.5.23)
       eslint:
         specifier: ^9.39.2
         version: 9.39.3(jiti@2.6.1)
@@ -128,7 +128,7 @@ importers:
         version: 0.563.0(react@19.2.4)
       next:
         specifier: 16.3.0
-        version: 16.3.0(@babel/core@7.29.0)(@playwright/test@1.58.2)(@types/node@25.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.105.0)
+        version: 16.3.0(@playwright/test@1.58.2)(@types/node@25.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.105.0)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -197,8 +197,8 @@ importers:
         specifier: ^0.563.0
         version: 0.563.0(react@19.2.4)
       next:
-        specifier: 16.3.0
-        version: 16.3.0(@babel/core@7.29.0)(@playwright/test@1.58.2)(@types/node@25.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.105.0)
+        specifier: 16.3.3
+        version: 16.3.3(@babel/core@7.29.0)(@playwright/test@1.58.2)(@types/node@25.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.105.0)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -551,10 +551,10 @@ importers:
     dependencies:
       '@tarojs/components':
         specifier: ^4.2.0
-        version: 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+        version: 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       '@tarojs/taro':
         specifier: ^4.2.0
-        version: 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+        version: 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -564,10 +564,10 @@ importers:
     devDependencies:
       '@tarojs/plugin-platform-h5':
         specifier: ^4.2.0
-        version: 4.2.1(@swc/helpers@0.5.15)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)
+        version: 4.2.1(@swc/helpers@0.5.23)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)
       '@tarojs/plugin-platform-weapp':
         specifier: ^4.2.0
-        version: 4.2.1(@tarojs/service@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)
+        version: 4.2.1(@tarojs/service@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)
       '@types/react':
         specifier: 19.2.14
         version: 19.2.14
@@ -2537,6 +2537,9 @@ packages:
   '@next/env@16.3.0':
     resolution: {integrity: sha512-o9r1S0BNiNreHP9Vs+Qnqd9kviDkJh8xIACY7UFZSmiGbbQRzPBBosvHzAU4TULHOIuOj/18RSsyz2qrREmIFw==}
 
+  '@next/env@16.3.3':
+    resolution: {integrity: sha512-U2eYQRwXj+dsqxV79zFqExDdatnNY/ZWc2nsJU1p/OgT7fd3dXwlF6OjYaFQCfMoeTA19PWq+wVmYgimVA+V+g==}
+
   '@next/eslint-plugin-next@16.1.6':
     resolution: {integrity: sha512-/Qq3PTagA6+nYVfryAtQ7/9FEr/6YVyvOtl6rZnGsbReGLf0jZU6gkpr1FuChAQpvV46a78p4cmHOVP8mbfSMQ==}
 
@@ -2557,14 +2560,33 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
+  '@next/swc-darwin-arm64@16.3.3':
+    resolution: {integrity: sha512-8Hiv32QJPwdV6KYJ8meR9SBA061tQqnIKTJDocvOXlEQqib0xMFpzArosuffFUUc0sslbh7QQ8a3Yey1QV8EIw==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [darwin]
+
   '@next/swc-darwin-x64@16.3.0':
     resolution: {integrity: sha512-SOi96kSaF5T+0wW4koiM1bWzSPwjzTesC1p3df+FjdOi5LIQkBK/blxh7HdoKnNuI4PURF1OO7TZqtfnbWDSgw==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [darwin]
 
+  '@next/swc-darwin-x64@16.3.3':
+    resolution: {integrity: sha512-A1lgKgwVchRYmSe467zdwhxT9040dd8lH+o65sL5Jet8fjB4kegw/rDyPIpYVRb6jAqwXFOJpjIXJLxQKLiE3A==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [darwin]
+
   '@next/swc-linux-arm64-gnu@16.3.0':
     resolution: {integrity: sha512-P0gZAoPMF4dyTRzhmkV4PrqVzSOB6t4mC1oI3c4dqijJ+OVEVx5clIXAKR4/uQpsqw2KKM/0D5tVumcR2r5blg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@next/swc-linux-arm64-gnu@16.3.3':
+    resolution: {integrity: sha512-bf0FIssMFueU2dm7vQEWWxk0c8UjKTdW0yzuh0sQsD8pf1+KCLDdaqhYZNMYGmXwEOiHAUzgBKudovIlcvvBjg==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
@@ -2577,8 +2599,22 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@next/swc-linux-arm64-musl@16.3.3':
+    resolution: {integrity: sha512-W7viwCk9JY/cAkdz/A273rd5bb3RgT/IHwR7Upv90tunjBWNtAAhGhoecHh+teRNRSinuAFmE+l7fwZ4YKkrXg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
   '@next/swc-linux-x64-gnu@16.3.0':
     resolution: {integrity: sha512-pjGxK5EY7yWml78ALejFkWmgHsU7wbFQrISiugpH6FbUJhgEvw3xFZ/EBAtLl7QtL0WdQKiG9eWJ3mOKGTukHw==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@next/swc-linux-x64-gnu@16.3.3':
+    resolution: {integrity: sha512-0W46zw1N3ODpI6n0GeivHvvob1pooozgZVqy65k0mh4/7vr+FbY9+WpHzNVXjHipJf/A3FDheBG19H1s5A25rA==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
@@ -2591,14 +2627,33 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@next/swc-linux-x64-musl@16.3.3':
+    resolution: {integrity: sha512-H4mBso8ZTMBPtdT0PN0pBx2ayTvQuTuvS6qT13d77yVFJXAPCxkyIhLTmdMaGTJs0krQYI/qpzdHijCeihXhbg==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
   '@next/swc-win32-arm64-msvc@16.3.0':
     resolution: {integrity: sha512-C5JSgiO54wURdaxdEUIXqkz04uMqC9UmPX1gtDrV/5Tf1UowdWYI8uA5hfFbPolTlp0q4KZ60xlHePNibf0VIw==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [win32]
 
+  '@next/swc-win32-arm64-msvc@16.3.3':
+    resolution: {integrity: sha512-cTMUJpcEGmeywofCUfhR+rSsoE33+rVPnPEYNTNdLNlsOeEg/vktOsKUSTb28vUGqD2jkm4Zaskcwn7OCI6FQg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [win32]
+
   '@next/swc-win32-x64-msvc@16.3.0':
     resolution: {integrity: sha512-fDOggsweNb5SSw0ZKVk6U+gxSyGFFlIBY/LBc1r8GUj4u/6t6oArL+Pmkg0MBnsgR+KkdsURilVH4F3GXUGepA==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [win32]
+
+  '@next/swc-win32-x64-msvc@16.3.3':
+    resolution: {integrity: sha512-2VR4cTBzHXaBjnGsuH6GyJjENzQOmHeAh11uY1iUhjm3j5dEUrVJuUj+VL78jaGi/Dik8xS76zEj18BsFhlVZQ==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
@@ -3675,6 +3730,9 @@ packages:
 
   '@swc/helpers@0.5.15':
     resolution: {integrity: sha512-JQ5TuMi45Owi4/BIMAJBoSQoOJu12oOk/gADqlcUL9JEdHB8vyjUSsxqeNXnmXHjYKMi2WcYtezGEEhqUI/E2g==}
+
+  '@swc/helpers@0.5.23':
+    resolution: {integrity: sha512-5lSsMOTXURePglDfvuAQUqkGek9Hg2kksOYay2m0+XR++b2NWYL/4sWyuvVBIs8oKnJaxkdi9whaL/sqN13afw==}
 
   '@swc/register@0.1.10':
     resolution: {integrity: sha512-6STwH/q4dc3pitXLVkV7sP0Hiy+zBsU2wOF1aXpXR95pnH3RYHKIsDC+gvesfyB7jxNT9OOZgcqOp9RPxVTx9A==}
@@ -6698,6 +6756,27 @@ packages:
 
   next@16.3.0:
     resolution: {integrity: sha512-NEdGOzH+08eTXMUp9UYkA99Nhi5N6Thrhc1jgFOQgfgnGK/dA2hRwBpXep+exdFQrnwlRf/3Wixyp8lLBUpE2A==}
+    engines: {node: '>=20.9.0'}
+    hasBin: true
+    peerDependencies:
+      '@opentelemetry/api': ^1.1.0
+      '@playwright/test': ^1.51.1
+      babel-plugin-react-compiler: '*'
+      react: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
+      react-dom: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
+      sass: ^1.3.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@playwright/test':
+        optional: true
+      babel-plugin-react-compiler:
+        optional: true
+      sass:
+        optional: true
+
+  next@16.3.3:
+    resolution: {integrity: sha512-tuRTx1nQ/yVw83cwJBo9F+njGUgMn3UHQycreWHB8XsStvvAh1AthbI8/4IpKnFaF58F+iSiHejYOlMQ/eq83g==}
     engines: {node: '>=20.9.0'}
     hasBin: true
     peerDependencies:
@@ -10481,6 +10560,8 @@ snapshots:
 
   '@next/env@16.3.0': {}
 
+  '@next/env@16.3.3': {}
+
   '@next/eslint-plugin-next@16.1.6':
     dependencies:
       fast-glob: 3.3.1
@@ -10495,25 +10576,49 @@ snapshots:
   '@next/swc-darwin-arm64@16.3.0':
     optional: true
 
+  '@next/swc-darwin-arm64@16.3.3':
+    optional: true
+
   '@next/swc-darwin-x64@16.3.0':
+    optional: true
+
+  '@next/swc-darwin-x64@16.3.3':
     optional: true
 
   '@next/swc-linux-arm64-gnu@16.3.0':
     optional: true
 
+  '@next/swc-linux-arm64-gnu@16.3.3':
+    optional: true
+
   '@next/swc-linux-arm64-musl@16.3.0':
+    optional: true
+
+  '@next/swc-linux-arm64-musl@16.3.3':
     optional: true
 
   '@next/swc-linux-x64-gnu@16.3.0':
     optional: true
 
+  '@next/swc-linux-x64-gnu@16.3.3':
+    optional: true
+
   '@next/swc-linux-x64-musl@16.3.0':
+    optional: true
+
+  '@next/swc-linux-x64-musl@16.3.3':
     optional: true
 
   '@next/swc-win32-arm64-msvc@16.3.0':
     optional: true
 
+  '@next/swc-win32-arm64-msvc@16.3.3':
+    optional: true
+
   '@next/swc-win32-x64-msvc@16.3.0':
+    optional: true
+
+  '@next/swc-win32-x64-msvc@16.3.3':
     optional: true
 
   '@nodelib/fs.scandir@2.1.5':
@@ -11498,7 +11603,7 @@ snapshots:
   '@swc/core-win32-x64-msvc@1.3.96':
     optional: true
 
-  '@swc/core@1.3.96(@swc/helpers@0.5.15)':
+  '@swc/core@1.3.96(@swc/helpers@0.5.23)':
     dependencies:
       '@swc/counter': 0.1.3
       '@swc/types': 0.1.28
@@ -11513,7 +11618,7 @@ snapshots:
       '@swc/core-win32-arm64-msvc': 1.3.96
       '@swc/core-win32-ia32-msvc': 1.3.96
       '@swc/core-win32-x64-msvc': 1.3.96
-      '@swc/helpers': 0.5.15
+      '@swc/helpers': 0.5.23
 
   '@swc/counter@0.1.3': {}
 
@@ -11521,9 +11626,13 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@swc/register@0.1.10(@swc/core@1.3.96(@swc/helpers@0.5.15))':
+  '@swc/helpers@0.5.23':
     dependencies:
-      '@swc/core': 1.3.96(@swc/helpers@0.5.15)
+      tslib: 2.8.1
+
+  '@swc/register@0.1.10(@swc/core@1.3.96(@swc/helpers@0.5.23))':
+    dependencies:
+      '@swc/core': 1.3.96(@swc/helpers@0.5.23)
       lodash.clonedeep: 4.5.0
       pirates: 4.0.7
       source-map-support: 0.5.21
@@ -11635,12 +11744,12 @@ snapshots:
       '@tarojs/binding-linux-x64-gnu': 4.2.1
       '@tarojs/binding-win32-x64-msvc': 4.2.1
 
-  '@tarojs/cli@4.2.1(@swc/helpers@0.5.15)(@types/node@25.3.0)':
+  '@tarojs/cli@4.2.1(@swc/helpers@0.5.23)(@types/node@25.3.0)':
     dependencies:
       '@tarojs/binding': 4.2.1
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/plugin-doctor': 0.0.13
-      '@tarojs/service': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/service': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/shared': 4.2.1
       adm-zip: 0.5.18
       axios: 1.13.6
@@ -11659,12 +11768,12 @@ snapshots:
       - debug
       - supports-color
 
-  '@tarojs/components-react@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)':
+  '@tarojs/components-react@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)':
     dependencies:
       '@babel/runtime': 7.29.2
-      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       '@tarojs/shared': 4.2.1
-      '@tarojs/taro': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+      '@tarojs/taro': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       classnames: 2.5.1
       identity-obj-proxy: 3.0.0
       react: 18.3.1
@@ -11682,12 +11791,12 @@ snapshots:
       - webpack-chain
       - webpack-dev-server
 
-  '@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)':
+  '@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)':
     dependencies:
       '@stencil/core': 2.22.3
       '@tarojs/runtime': 4.2.1
       '@tarojs/shared': 4.2.1
-      '@tarojs/taro': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+      '@tarojs/taro': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       classnames: 2.5.1
       hammerjs: 2.0.8
       hls.js: 1.7.3
@@ -11705,15 +11814,15 @@ snapshots:
       - webpack-chain
       - webpack-dev-server
 
-  '@tarojs/helper@4.2.1(@swc/helpers@0.5.15)':
+  '@tarojs/helper@4.2.1(@swc/helpers@0.5.23)':
     dependencies:
       '@babel/core': 7.29.0
       '@babel/generator': 7.29.1
       '@babel/parser': 7.29.0
       '@babel/traverse': 7.29.0
       '@babel/types': 7.29.8
-      '@swc/core': 1.3.96(@swc/helpers@0.5.15)
-      '@swc/register': 0.1.10(@swc/core@1.3.96(@swc/helpers@0.5.15))
+      '@swc/core': 1.3.96(@swc/helpers@0.5.23)
+      '@swc/register': 0.1.10(@swc/core@1.3.96(@swc/helpers@0.5.23))
       ansi-escapes: 4.3.2
       chalk: 4.1.2
       chokidar: 3.6.0
@@ -11827,9 +11936,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tarojs/plugin-framework-react@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(react@18.3.1)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))':
+  '@tarojs/plugin-framework-react@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(react@18.3.1)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))':
     dependencies:
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/runtime': 4.2.1
       '@tarojs/shared': 4.2.1
       acorn: 8.16.0
@@ -11840,16 +11949,16 @@ snapshots:
       react: 18.3.1
       vite: 4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1)
 
-  '@tarojs/plugin-platform-h5@4.2.1(@swc/helpers@0.5.15)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)':
+  '@tarojs/plugin-platform-h5@4.2.1(@swc/helpers@0.5.23)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)':
     dependencies:
       '@babel/core': 7.29.0
-      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
-      '@tarojs/components-react': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+      '@tarojs/components-react': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.15)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/runtime': 4.2.1
-      '@tarojs/service': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/service': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/shared': 4.2.1
-      '@tarojs/taro-h5': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))
+      '@tarojs/taro-h5': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))
       babel-plugin-transform-taroapi: 4.2.1(@babel/core@7.29.0)
       change-case: 4.1.2
       lodash-es: 4.17.21
@@ -11869,9 +11978,9 @@ snapshots:
       - webpack-chain
       - webpack-dev-server
 
-  '@tarojs/plugin-platform-weapp@4.2.1(@tarojs/service@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)':
+  '@tarojs/plugin-platform-weapp@4.2.1(@tarojs/service@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)':
     dependencies:
-      '@tarojs/service': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/service': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/shared': 4.2.1
 
   '@tarojs/react@4.2.1(react@18.3.1)':
@@ -11881,11 +11990,11 @@ snapshots:
       react: 18.3.1
       react-reconciler: 0.29.0(react@18.3.1)
 
-  '@tarojs/router@4.2.1(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))':
+  '@tarojs/router@4.2.1(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))':
     dependencies:
       '@tarojs/runtime': 4.2.1
       '@tarojs/shared': 4.2.1
-      '@tarojs/taro': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+      '@tarojs/taro': 4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
       dingtalk-jsapi: 2.15.6
       history: 5.3.0
       mobile-detect: 1.4.5
@@ -11893,9 +12002,9 @@ snapshots:
       tslib: 2.8.1
       universal-router: 9.2.1
 
-  '@tarojs/runner-utils@4.2.1(@swc/helpers@0.5.15)':
+  '@tarojs/runner-utils@4.2.1(@swc/helpers@0.5.23)':
     dependencies:
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
       rollup: 3.30.0
       scss-bundle: 3.1.2
     transitivePeerDependencies:
@@ -11907,10 +12016,10 @@ snapshots:
       '@tarojs/shared': 4.2.1
       tslib: 2.8.1
 
-  '@tarojs/service@4.2.1(@swc/helpers@0.5.15)':
+  '@tarojs/service@4.2.1(@swc/helpers@0.5.23)':
     dependencies:
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
-      '@tarojs/runner-utils': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
+      '@tarojs/runner-utils': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/shared': 4.2.1
       joi: 17.13.8
       lodash: 4.17.21
@@ -11924,11 +12033,11 @@ snapshots:
 
   '@tarojs/shared@4.2.1': {}
 
-  '@tarojs/taro-h5@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))':
+  '@tarojs/taro-h5@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))':
     dependencies:
       '@tarojs/api': 4.2.1(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)
-      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
-      '@tarojs/router': 4.2.1(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))
+      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+      '@tarojs/router': 4.2.1(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)(@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))
       '@tarojs/runtime': 4.2.1
       '@tarojs/shared': 4.2.1
       abortcontroller-polyfill: 1.7.8
@@ -11944,11 +12053,11 @@ snapshots:
     transitivePeerDependencies:
       - '@tarojs/taro'
 
-  '@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)':
+  '@tarojs/taro@4.2.1(@tarojs/components@4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0))(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@tarojs/shared@4.2.1)(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)':
     dependencies:
       '@tarojs/api': 4.2.1(@tarojs/runtime@4.2.1)(@tarojs/shared@4.2.1)
-      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.15))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/components': 4.2.1(@tarojs/helper@4.2.1(@swc/helpers@0.5.23))(@types/react@19.2.14)(postcss@8.5.23)(rollup@3.30.0)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/runtime': 4.2.1
       '@tarojs/shared': 4.2.1
       '@types/postcss-url': 10.0.4
@@ -11957,7 +12066,7 @@ snapshots:
       '@types/react': 19.2.14
       rollup: 3.30.0
 
-  '@tarojs/vite-runner@4.2.1(@swc/helpers@0.5.15)(@tarojs/runtime@4.2.1)(jiti@2.6.1)(postcss@8.5.23)(rollup@3.30.0)(terser@5.46.1)(typescript@5.9.3)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))':
+  '@tarojs/vite-runner@4.2.1(@swc/helpers@0.5.23)(@tarojs/runtime@4.2.1)(jiti@2.6.1)(postcss@8.5.23)(rollup@3.30.0)(terser@5.46.1)(typescript@5.9.3)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@babel/core': 7.29.0
@@ -11965,9 +12074,9 @@ snapshots:
       '@rollup/plugin-inject': 5.0.5(rollup@3.30.0)
       '@rollup/plugin-terser': 0.4.4(rollup@3.30.0)
       '@rollup/pluginutils': 5.4.0(rollup@3.30.0)
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/parse-css-to-stylesheet': 0.0.69
-      '@tarojs/runner-utils': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/runner-utils': 4.2.1(@swc/helpers@0.5.23)
       '@tarojs/runtime': 4.2.1
       '@tarojs/shared': 4.2.1
       '@vitejs/plugin-legacy': 4.1.1(terser@5.46.1)(vite@4.5.14(@types/node@25.3.0)(lightningcss@1.32.0)(sass@1.105.0)(terser@5.46.1))
@@ -12563,7 +12672,7 @@ snapshots:
       '@babel/core': 7.29.0
       lodash: 4.17.21
 
-  babel-preset-taro@4.2.1(@babel/core@7.29.0)(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.0))(@babel/preset-react@7.29.7(@babel/core@7.29.0))(@swc/helpers@0.5.15):
+  babel-preset-taro@4.2.1(@babel/core@7.29.0)(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.0))(@babel/preset-react@7.29.7(@babel/core@7.29.0))(@swc/helpers@0.5.23):
     dependencies:
       '@babel/core': 7.29.0
       '@babel/helper-plugin-utils': 7.29.7
@@ -12575,7 +12684,7 @@ snapshots:
       '@babel/runtime': 7.29.2
       '@babel/runtime-corejs3': 7.28.2
       '@rnx-kit/babel-preset-metro-react-native': 1.1.8(@babel/core@7.29.0)(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.0))(@babel/runtime@7.29.2)
-      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.15)
+      '@tarojs/helper': 4.2.1(@swc/helpers@0.5.23)
       babel-plugin-dynamic-import-node: 2.3.3
       babel-plugin-transform-imports-api: 1.0.0
       babel-plugin-transform-solid-jsx: 4.2.1(@babel/core@7.29.0)
@@ -15158,7 +15267,7 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 
-  next@16.3.0(@babel/core@7.29.0)(@playwright/test@1.58.2)(@types/node@25.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.105.0):
+  next@16.3.0(@playwright/test@1.58.2)(@types/node@25.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.105.0):
     dependencies:
       '@next/env': 16.3.0
       '@swc/helpers': 0.5.15
@@ -15177,6 +15286,33 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.3.0
       '@next/swc-win32-arm64-msvc': 16.3.0
       '@next/swc-win32-x64-msvc': 16.3.0
+      '@playwright/test': 1.58.2
+      sass: 1.105.0
+      sharp: 0.35.3(@types/node@25.3.0)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@types/node'
+      - babel-plugin-macros
+
+  next@16.3.3(@babel/core@7.29.0)(@playwright/test@1.58.2)(@types/node@25.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.105.0):
+    dependencies:
+      '@next/env': 16.3.3
+      '@swc/helpers': 0.5.23
+      baseline-browser-mapping: 2.11.25
+      caniuse-lite: 1.0.30001812
+      postcss: 8.5.23
+      react: 19.2.4
+      react-dom: 19.2.4(react@19.2.4)
+      styled-jsx: 5.1.6(@babel/core@7.29.0)(react@19.2.4)
+    optionalDependencies:
+      '@next/swc-darwin-arm64': 16.3.3
+      '@next/swc-darwin-x64': 16.3.3
+      '@next/swc-linux-arm64-gnu': 16.3.3
+      '@next/swc-linux-arm64-musl': 16.3.3
+      '@next/swc-linux-x64-gnu': 16.3.3
+      '@next/swc-linux-x64-musl': 16.3.3
+      '@next/swc-win32-arm64-msvc': 16.3.3
+      '@next/swc-win32-x64-msvc': 16.3.3
       '@playwright/test': 1.58.2
       sass: 1.105.0
       sharp: 0.35.3(@types/node@25.3.0)
