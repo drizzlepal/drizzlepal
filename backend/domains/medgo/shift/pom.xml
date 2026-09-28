@@ -13,9 +13,11 @@
     <artifactId>drizzlepal-domains-medgo-shift</artifactId>
     <packaging>pom</packaging>
     <modules>
+        <module>api</module>
         <module>domain</module>
         <module>application</module>
         <module>infrastructure</module>
+        <module>bootstrap</module>
     </modules>
     <name>Drizzlepal Domains Medgo Shift</name>
     <description>medgo 子域：号源排班（shift），按领域分层拆 Maven 模块</description>

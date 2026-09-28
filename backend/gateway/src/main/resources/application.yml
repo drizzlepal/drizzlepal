@@ -59,6 +59,32 @@ spring:
               uri: lb://drizzlepal-domains-workflow
               predicates:
                 - Path=/docs/workflow/**
+            # medgo 子域微服务路由（staffing/shift/registration 独立启动形态），须排在聚合 medgo 路由之前
+            - id: medgo-staffing
+              uri: lb://drizzlepal-domains-medgo-staffing
+              predicates:
+                - Path=/api/medgo/departments/**,/api/medgo/doctors/**,/api/admin/medgo/departments/**,/api/admin/medgo/doctors/**
+            - id: medgo-staffing-docs
+              uri: lb://drizzlepal-domains-medgo-staffing
+              predicates:
+                - Path=/docs/medgo-staffing/**
+            - id: medgo-shift
+              uri: lb://drizzlepal-domains-medgo-shift
+              predicates:
+                - Path=/api/medgo/shifts/**,/api/admin/medgo/shifts/**
+            - id: medgo-shift-docs
+              uri: lb://drizzlepal-domains-medgo-shift
+              predicates:
+                - Path=/docs/medgo-shift/**
+            - id: medgo-registration
+              uri: lb://drizzlepal-domains-medgo-registration
+              predicates:
+                - Path=/api/medgo/registrations/**,/api/admin/medgo/registrations/**
+            - id: medgo-registration-docs
+              uri: lb://drizzlepal-domains-medgo-registration
+              predicates:
+                - Path=/docs/medgo-registration/**
+            # medgo 聚合启动形态（单进程托管全部子域）
             - id: medgo
               uri: lb://drizzlepal-domains-medgo
               predicates:

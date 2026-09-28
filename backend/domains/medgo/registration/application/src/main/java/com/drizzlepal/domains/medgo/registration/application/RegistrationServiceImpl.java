@@ -19,7 +19,7 @@ import com.drizzlepal.domains.medgo.registration.domain.model.enums.Registration
 import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderId;
 import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepository;
 import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.ShiftBookingInfo;
-import com.drizzlepal.domains.medgo.shift.domain.port.ShiftBookingPort;
+import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
 
 /** 挂号服务实现（小程序端）。 */
 public class RegistrationServiceImpl extends AbstractApplicationService implements RegistrationService {
