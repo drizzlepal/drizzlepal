@@ -27,8 +27,12 @@
       "core-js",
       "core-js-pure",
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "@types/react": "19.2.14"
+    }
   },
+  "resolutions": {},
   "engines": {
     "node": ">=20.9.0"
   }
