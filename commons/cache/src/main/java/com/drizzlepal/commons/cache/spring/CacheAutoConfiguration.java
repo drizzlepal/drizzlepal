@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -43,6 +44,7 @@ public class CacheAutoConfiguration {
      */
     @Bean(name = "cacheRedisTemplate")
     @ConditionalOnClass(RedisTemplate.class)
+    @ConditionalOnBean(RedisConnectionFactory.class)
     @ConditionalOnMissingBean(name = "cacheRedisTemplate")
     public RedisTemplate<String, byte[]> cacheRedisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, byte[]> template = new RedisTemplate<>();
@@ -64,6 +66,7 @@ public class CacheAutoConfiguration {
      */
     @Bean(name = "cacheMessageListenerContainer")
     @ConditionalOnClass(RedisTemplate.class)
+    @ConditionalOnBean(RedisConnectionFactory.class)
     @ConditionalOnMissingBean(name = "cacheMessageListenerContainer")
     public RedisMessageListenerContainer cacheMessageListenerContainer(RedisConnectionFactory connectionFactory) {
         RedisMessageListenerContainer container = new RedisMessageListenerContainer();

@@ -27,6 +27,7 @@ import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
 import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
@@ -43,28 +44,34 @@ public class AdminApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public UserAdminService userAdminService(UserRepository userRepository, UserQuery userQuery,
-            PasswordEncoder passwordEncoder, AuthorizationService authorizationService, DomainLogger domainLogger) {
-        return new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService, domainLogger);
+            PasswordEncoder passwordEncoder, AuthorizationService authorizationService,
+            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
+        return new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService,
+                permissionCachePort, domainLogger);
     }
 
     @Bean
     public RoleAdminService roleAdminService(RoleRepository roleRepository, RoleQuery roleQuery,
-            AuthorizationService authorizationService, DomainLogger domainLogger) {
-        return new RoleAdminServiceImpl(roleRepository, roleQuery, authorizationService, domainLogger);
-    }
-
-    @Bean
-    public PermissionAdminService permissionAdminService(PermissionRepository permissionRepository,
-            PermissionQuery permissionQuery, AuthorizationService authorizationService, DomainLogger domainLogger) {
-        return new PermissionAdminServiceImpl(permissionRepository, permissionQuery, authorizationService,
+            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+            DomainLogger domainLogger) {
+        return new RoleAdminServiceImpl(roleRepository, roleQuery, authorizationService, permissionCachePort,
                 domainLogger);
     }
 
     @Bean
+    public PermissionAdminService permissionAdminService(PermissionRepository permissionRepository,
+            PermissionQuery permissionQuery, AuthorizationService authorizationService,
+            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
+        return new PermissionAdminServiceImpl(permissionRepository, permissionQuery, authorizationService,
+                permissionCachePort, domainLogger);
+    }
+
+    @Bean
     public ResourceAdminService resourceAdminService(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
-            AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort) {
-        return new ResourceAdminServiceImpl(resourceRepository, resourceQuery, authorizationService, domainLogger,
-                tagQueryPort);
+            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+            DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+        return new ResourceAdminServiceImpl(resourceRepository, resourceQuery, authorizationService,
+                permissionCachePort, domainLogger, tagQueryPort);
     }
 
     @Bean
@@ -84,9 +91,9 @@ public class AdminApplicationConfig extends AbstractInfrastructureConfig {
     public DataPermissionPolicyAdminService dataPermissionPolicyAdminService(
             DataPermissionPolicyRepository dataPermissionPolicyRepository,
             DataPermissionPolicyQuery dataPermissionPolicyQuery, AuthorizationService authorizationService,
-            DomainLogger domainLogger) {
+            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
         return new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, dataPermissionPolicyQuery,
-                authorizationService, domainLogger);
+                authorizationService, permissionCachePort, domainLogger);
     }
 
     @Bean

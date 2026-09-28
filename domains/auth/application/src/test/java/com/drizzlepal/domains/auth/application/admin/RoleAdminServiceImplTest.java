@@ -18,6 +18,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,7 +43,7 @@ class RoleAdminServiceImplTest {
         roleRepository = mock(RoleRepository.class);
         authorizationService = mock(AuthorizationService.class);
         service = new RoleAdminServiceImpl(roleRepository, mock(RoleQuery.class), authorizationService,
-                mock(DomainLogger.class));
+                mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
     @Test

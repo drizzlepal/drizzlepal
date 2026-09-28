@@ -17,6 +17,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 import com.drizzlepal.domains.auth.domain.port.TagInfo;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
@@ -28,6 +29,8 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
     private final ResourceQuery resourceQuery;
 
     private final AuthorizationService authorizationService;
+
+    private final PermissionCachePort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
@@ -42,16 +45,20 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
      *        资源查询
      * @param authorizationService
      *        授权服务
+     * @param permissionCachePort
+     *        权限缓存失效端口
      * @param domainLogger
      *        领域日志
      * @param tagQueryPort
      *        标签查询端口
      */
     public ResourceAdminServiceImpl(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
-            AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+            DomainLogger domainLogger, TagQueryPort tagQueryPort) {
         this.resourceRepository = resourceRepository;
         this.resourceQuery = resourceQuery;
         this.authorizationService = authorizationService;
+        this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
     }
@@ -64,6 +71,7 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
         Resource resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
+        permissionCachePort.evictAll();
         domainLogger.operation("创建资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
                 command.getType());
         return toResult(resource);
@@ -80,6 +88,7 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
         resource.setBuiltIn(builtIn);
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
+        permissionCachePort.evictAll();
         domainLogger.operation("更新资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
                 command.getType());
         return toResult(resource);
@@ -119,6 +128,7 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
             throw new BuiltInEntityProtectedException("资源", id);
         }
         resourceRepository.deleteById(resourceId);
+        permissionCachePort.evictAll();
         domainLogger.operation("删除资源 resourceId={}", resourceId.getValue());
     }
 

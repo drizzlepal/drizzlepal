@@ -64,7 +64,8 @@ public record CacheProperties(CacheType type, Spec defaultSpec, Map<String, Spec
      */
     public CacheProperties normalized() {
         return new CacheProperties(type == null ? CacheType.LOCAL : type,
-                defaultSpec == null ? new Spec(null, null, null, null) : defaultSpec, specs,
+                defaultSpec == null ? new Spec(null, null, null, null) : defaultSpec,
+                specs == null ? Map.of() : specs,
                 l1ExpireAfterWrite == null ? Duration.ofMinutes(5) : l1ExpireAfterWrite,
                 invalidationChannel == null || invalidationChannel.isBlank() ? "drizzlepal:cache:invalidate"
                         : invalidationChannel);

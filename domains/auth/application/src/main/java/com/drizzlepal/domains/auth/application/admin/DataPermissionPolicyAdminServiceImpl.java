@@ -16,6 +16,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -31,6 +32,8 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
 
     private final AuthorizationService authorizationService;
 
+    private final PermissionCachePort permissionCachePort;
+
     private final DomainLogger domainLogger;
 
     /**
@@ -42,15 +45,18 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
      *        数据权限策略查询
      * @param authorizationService
      *        授权服务
+     * @param permissionCachePort
+     *        权限缓存失效端口
      * @param domainLogger
      *        领域日志
      */
     public DataPermissionPolicyAdminServiceImpl(DataPermissionPolicyRepository dataPermissionPolicyRepository,
             DataPermissionPolicyQuery dataPermissionPolicyQuery, AuthorizationService authorizationService,
-            DomainLogger domainLogger) {
+            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
         this.dataPermissionPolicyRepository = dataPermissionPolicyRepository;
         this.dataPermissionPolicyQuery = dataPermissionPolicyQuery;
         this.authorizationService = authorizationService;
+        this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
     }
 
@@ -63,6 +69,7 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
         DataPermissionPolicy policy = new DataPermissionPolicy(id, new RoleId(command.getRoleId()),
                 new ResourceId(command.getResourceId()), scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
+        permissionCachePort.evictAll();
         domainLogger.operation("创建数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
                 command.getRoleId(), command.getResourceId(), scopeType.name());
         return toResult(policy);
@@ -78,6 +85,7 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
         DataPermissionPolicy policy = new DataPermissionPolicy(id, new RoleId(command.getRoleId()),
                 new ResourceId(command.getResourceId()), scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
+        permissionCachePort.evictAll();
         domainLogger.operation("更新数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
                 command.getRoleId(), command.getResourceId(), scopeType.name());
         return toResult(policy);
@@ -107,6 +115,7 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.delete");
         DataPermissionPolicyId policyId = new DataPermissionPolicyId(id);
         dataPermissionPolicyRepository.deleteById(policyId);
+        permissionCachePort.evictAll();
         domainLogger.operation("删除数据权限策略 policyId={}", policyId.getValue());
     }
 

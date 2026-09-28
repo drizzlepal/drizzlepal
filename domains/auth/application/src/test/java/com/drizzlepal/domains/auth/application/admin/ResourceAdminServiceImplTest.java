@@ -19,6 +19,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.port.TagInfo;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
@@ -48,7 +49,7 @@ class ResourceAdminServiceImplTest {
         tagQueryPort = mock(TagQueryPort.class);
         authorizationService = mock(AuthorizationService.class);
         service = new ResourceAdminServiceImpl(resourceRepository, mock(ResourceQuery.class), authorizationService,
-                mock(DomainLogger.class), tagQueryPort);
+                mock(PermissionCachePort.class), mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test

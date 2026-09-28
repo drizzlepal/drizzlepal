@@ -16,6 +16,7 @@ import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExcept
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +41,7 @@ class PermissionAdminServiceImplTest {
         permissionRepository = mock(PermissionRepository.class);
         authorizationService = mock(AuthorizationService.class);
         service = new PermissionAdminServiceImpl(permissionRepository, mock(PermissionQuery.class),
-                authorizationService, mock(DomainLogger.class));
+                authorizationService, mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
     @Test

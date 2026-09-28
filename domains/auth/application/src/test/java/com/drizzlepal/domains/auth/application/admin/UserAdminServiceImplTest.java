@@ -24,6 +24,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +51,7 @@ class UserAdminServiceImplTest {
         userQuery = mock(UserQuery.class);
         passwordEncoder = mock(PasswordEncoder.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService,
+        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService, mock(PermissionCachePort.class),
                 mock(DomainLogger.class));
     }
 
