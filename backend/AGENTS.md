@@ -15,7 +15,7 @@ JAVA_HOME=/home/songyu/data/mise/installs/java/liberica-17.0.16+12 \
 
 For a single module, target its own `pom.xml` (e.g. `-f commons/security/pom.xml`). A single-module build resolves sibling modules from local Nexus, so build/install its dependencies first.
 
-**Dependency order** (build dependents after deps): `commons/utils` → `commons/{jdbc,test,logging,security}` → `domains/common/domain`（无主依赖；`commons/web` 引用其分层异常与 `ErrorResponse`，故须先构建）→ `commons/{web,rpc,gateway}` → then any `domains/*` submodule → then `bootstrap` → then `gateway`（根级网关服务，依赖 `commons/gateway`）。
+**Dependency order** (build dependents after deps): `commons/utils` → `commons/{jdbc,test,logging,security,cache}` → `domains/common/domain`（无主依赖；`commons/web` 引用其分层异常与 `ErrorResponse`，故须先构建）→ `commons/{web,rpc,gateway}` → then any `domains/*` submodule → then `bootstrap` → then `gateway`（根级网关服务，依赖 `commons/gateway`）。`commons/cache` 是公共缓存组件（本地/Redis/二级缓存，策略化淘汰 LRU/LFU/FIFO/TTL，`CacheWarmer` 预热 SPI，Redis 部分为 optional 依赖，无 Redis classpath 时自动回退本地缓存）。
 
 ## Java version trap
 
