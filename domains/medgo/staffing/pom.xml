@@ -9,38 +9,15 @@
         <version>${revision}</version>
     </parent>
 
-    <groupId>com.drizzlepal.domains.medgo</groupId>
+    <groupId>com.drizzlepal.domains</groupId>
     <artifactId>drizzlepal-domains-medgo-staffing</artifactId>
+    <packaging>pom</packaging>
+    <modules>
+        <module>domain</module>
+        <module>application</module>
+        <module>infrastructure</module>
+    </modules>
     <name>Drizzlepal Domains Medgo Staffing</name>
-    <description>medgo 子域：科室与医生（staffing）</description>
-
-    <dependencies>
-        <dependency>
-            <groupId>com.drizzlepal.domains.medgo</groupId>
-            <artifactId>drizzlepal-domains-medgo-shared</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
-            <version>${revision}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
+    <description>medgo 子域：科室医生（staffing），按领域分层拆 Maven 模块</description>
 
 </project>
