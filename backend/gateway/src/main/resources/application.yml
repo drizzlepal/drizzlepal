@@ -4,6 +4,20 @@ server:
 spring:
   application:
     name: drizzlepal-gateway
+  config:
+    import:
+      - optional:nacos:drizzlepal-gateway.yaml
+      - optional:nacos:common.yaml
+  cloud:
+    nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDRS:127.0.0.1:18840}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:DevNacos@123456}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        file-extension: yaml
+        refresh-enabled: true
   data:
     redis:
       password: ${REDIS_PASSWORD:}

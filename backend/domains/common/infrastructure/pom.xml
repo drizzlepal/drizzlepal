@@ -81,6 +81,11 @@
             <groupId>org.apache.dubbo</groupId>
             <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
         </dependency>
+        <!-- nacos 配置中心（微服务形态经 application-microservice.yml 的 spring.config.import 启用） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
         <!-- openapi 分组抽象与 webmvc 集成 -->
         <dependency>
             <groupId>org.springdoc</groupId>
