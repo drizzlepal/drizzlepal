@@ -53,7 +53,7 @@ class CacheWarmerTest {
         };
 
         TestIo.input("warmers", List.of("first(order=0)", "second(order=2)"));
-        new CacheAutoConfiguration().warmCaches(cacheManager, List.of(second, first));
+        CacheWarmersInitializer.warm(cacheManager, List.of(second, first));
         TestIo.output("warmedOrder", warmedOrder);
         TestIo.output("cacheValue", cacheManager.getCache("warm-cache").get("greeting", String.class));
 

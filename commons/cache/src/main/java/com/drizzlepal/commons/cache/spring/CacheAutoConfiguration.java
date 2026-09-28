@@ -5,9 +5,9 @@ import java.util.Map;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +18,7 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import com.drizzlepal.commons.cache.api.CacheManager;
+import com.drizzlepal.commons.cache.api.CacheWarmer;
 import com.drizzlepal.commons.cache.eviction.EvictionPolicy;
 import com.drizzlepal.commons.cache.local.LocalCacheConfig;
 import com.drizzlepal.commons.cache.local.LocalCacheManager;
@@ -36,6 +37,23 @@ import com.drizzlepal.commons.cache.twolevel.TwoLevelCacheManager;
 public class CacheAutoConfiguration {
 
     /**
+     * 缓存预热执行器：缓存管理器就绪后自动调用使用方注册的全部 {@link CacheWarmer}。
+     *
+     * @param cacheManager
+     *        项目缓存管理器
+     * @param warmers
+     *        预热实现集合
+     * @return 预热执行器
+     */
+    @Bean
+    @ConditionalOnBean(CacheManager.class)
+    @ConditionalOnMissingBean(CacheWarmersInitializer.class)
+    public CacheWarmersInitializer cacheWarmersInitializer(CacheManager cacheManager,
+            org.springframework.beans.factory.ObjectProvider<CacheWarmer> warmers) {
+        return new CacheWarmersInitializer(cacheManager, warmers.stream().toList());
+    }
+
+    /**
      * Spring Cache 适配（支持 @Cacheable/@CacheEvict 注解）。
      *
      * @param cacheManager
@@ -52,7 +70,7 @@ public class CacheAutoConfiguration {
     /** 纯 Redis 缓存装配（type=REDIS）。 */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(RedisTemplate.class)
-    @ConditionalOnProperty(name = "drizzlepal.cache.type", havingValue = "REDIS")
+    @Conditional(CacheTypeCondition.Redis.class)
     static class RedisCacheConfiguration {
 
         /**
@@ -100,7 +118,7 @@ public class CacheAutoConfiguration {
     /** 二级缓存装配（type=TWO_LEVEL；L1=本地短 TTL，L2=Redis + 失效广播）。 */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(RedisTemplate.class)
-    @ConditionalOnProperty(name = "drizzlepal.cache.type", havingValue = "TWO_LEVEL")
+    @Conditional(CacheTypeCondition.TwoLevel.class)
     static class TwoLevelCacheConfiguration {
 
         /**
@@ -172,8 +190,11 @@ public class CacheAutoConfiguration {
 
     }
 
-    /** 本地缓存装配：type=LOCAL（默认/未配置）或 Redis 相关依赖缺失时的兜底。 */
+    /**
+     * 本地缓存装配（单体形态或显式 type=LOCAL）。
+     */
     @Configuration(proxyBeanMethods = false)
+    @Conditional(CacheTypeCondition.Local.class)
     static class LocalCacheConfiguration {
 
         /**
@@ -186,6 +207,34 @@ public class CacheAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean(CacheManager.class)
         public CacheManager localCacheManager(CacheProperties properties) {
+            CacheProperties normalized = properties.normalized();
+            Spec defaultSpec = normalized.defaultSpec();
+            LocalCacheConfig defaultConfig = new LocalCacheConfig("default", capacity(defaultSpec),
+                    defaultSpec.expireAfterWrite(), defaultSpec.expireAfterAccess(), policy(defaultSpec));
+            Map<String, LocalCacheConfig> specs = new LinkedHashMap<>();
+            normalized.specs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name, capacity(spec),
+                    spec.expireAfterWrite(), spec.expireAfterAccess(), policy(spec))));
+            return new LocalCacheManager(defaultConfig, specs);
+        }
+
+    }
+
+    /**
+     * 本地缓存兜底装配：微服务形态下 Redis 依赖或连接工厂缺失时回退本地缓存（声明在最后评估）。
+     */
+    @Configuration(proxyBeanMethods = false)
+    static class LocalCacheFallbackConfiguration {
+
+        /**
+         * 本地缓存管理器（兜底）。
+         *
+         * @param properties
+         *        缓存配置属性
+         * @return 缓存管理器
+         */
+        @Bean
+        @ConditionalOnMissingBean(CacheManager.class)
+        public CacheManager localCacheFallbackManager(CacheProperties properties) {
             CacheProperties normalized = properties.normalized();
             Spec defaultSpec = normalized.defaultSpec();
             LocalCacheConfig defaultConfig = new LocalCacheConfig("default", capacity(defaultSpec),

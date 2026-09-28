@@ -43,6 +43,11 @@
             <artifactId>drizzlepal-commons-cache</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 微服务形态二级缓存 L2（Redis） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
