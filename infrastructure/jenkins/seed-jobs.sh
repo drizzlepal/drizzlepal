@@ -12,8 +12,8 @@ BACKEND_URL="http://127.0.0.1:13080/drizzlepal/backend.git"
 FRONTEND_URL="http://127.0.0.1:13080/drizzlepal/frontend.git"
 BRANCH="*/main"
 
-BACKEND_SERVICES="bootstrap auth tag schedule content workflow gateway"
-FRONTEND_APPS="web ui-docs"
+BACKEND_SERVICES="medgo bootstrap auth tag schedule content workflow gateway"
+FRONTEND_APPS="med-go web ui-docs"
 
 write_job() {
   local name="$1" url="$2" script_path="$3" desc="$4" param_name="$5" param_desc="$6" param_choices="$7"
