@@ -10,14 +10,14 @@
 #   NACOS_USERNAME/NACOS_PASSWORD  开启鉴权的 Nacos 需提供（自动 login 换 accessToken）
 set -euo pipefail
 
-SERVER="${NACOS_SERVER_ADDRS:-127.0.0.1:18840}"
-GROUP="${NACOS_GROUP:-DEFAULT_GROUP}"
+SERVER="${NACOS_SERVER_ADDRS%%,*}"
+GROUP="${NACOS_GROUP:-drizzlepal}"
 TENANT="${NACOS_NAMESPACE:-}"
 DIR="$(cd "$(dirname "$0")/../config/nacos" && pwd)"
 
 AUTH_PARAMS=()
 if [[ -n "${NACOS_USERNAME:-}" && -n "${NACOS_PASSWORD:-}" ]]; then
-  TOKEN=$(curl -s -X POST "http://${SERVER}/nacos/v1/auth/login" \
+  TOKEN=$(curl -s -X POST "http://${SERVER}/nacos/v3/auth/user/login" \
     -d "username=${NACOS_USERNAME}&password=${NACOS_PASSWORD}" \
     | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p')
   AUTH_PARAMS=(-d "accessToken=${TOKEN}")
