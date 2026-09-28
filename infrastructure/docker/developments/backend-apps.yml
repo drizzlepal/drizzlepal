@@ -18,6 +18,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
     restart: no
 
   auth:
@@ -27,6 +28,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
     restart: no
 
   tag:
@@ -36,6 +38,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
     restart: no
 
   schedule:
@@ -45,6 +48,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
     restart: no
 
   content:
@@ -54,6 +58,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
     restart: no
 
   workflow:
@@ -63,4 +68,5 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
     restart: no

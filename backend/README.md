@@ -94,6 +94,19 @@ Checkstyle 要点：120 列（imports/注释除外）、4 空格缩进、方法 
 - 数据库连接必须使用域名级 JDBC 变量显式选择 schema，不允许数据库级回退 URL
 - 网关路由集中在 `gateway/src/main/resources/application.yml`（按 `/api/<域>/**`、`/api/admin/<域>/**` 前缀 + `/docs/<域>/**` 文档直通）
 
+### Nacos 配置中心（微服务形态）
+
+- `config/nacos/*.yaml` 为各 DataId 的配置源（`common.yaml` + 每服务一份），**随 git 提交管理**
+- 一键发布（幂等覆盖）到 Nacos：
+
+```bash
+backend/scripts/nacos-import.sh        # 默认 127.0.0.1:18840，支持 NACOS_SERVER_ADDRS/NAMESPACE/GROUP/鉴权 env
+```
+
+- 服务端通过 `application-microservice.yml` 的 `optional:nacos:<DataId>` 导入（主配置 + `common.yaml`），Nacos 不可达不阻断启动；`refresh-enabled: true`
+- 放置原则：连接/端口/敏感信息留本地 yml+env；可调业务参数（token TTL、限流阈值、缓存 specs、日志级别）放 Nacos
+- 注意：`@ConfigurationProperties`（如缓存 specs）重新绑定后**单例 bean 不会重建**（CacheManager 需重启）；运行时读取的项（限流阈值、日志级别）动态生效
+
 ## 约定速查（详见 AGENTS.md）
 
 - 所有测试必须埋点 `TestIo.input/output`（`commons/test` 自动注册扩展），报告用 `scripts/test-report.sh`
