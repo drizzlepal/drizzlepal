@@ -22,6 +22,7 @@ import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 
 public class TagAdminServiceImpl extends AbstractApplicationService implements TagAdminService {
@@ -44,6 +45,8 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
 
     private final TagQuery tagQuery;
 
+    private final TagCachePort tagCachePort;
+
     private final DomainLogger domainLogger;
 
     private final TagAuthorizationPort tagAuthorizationPort;
@@ -57,16 +60,20 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
      *        标签类别仓储
      * @param tagQuery
      *        标签查询
+     * @param tagCachePort
+     *        标签缓存失效端口
      * @param domainLogger
      *        领域日志
      * @param tagAuthorizationPort
      *        标签授权端口
      */
     public TagAdminServiceImpl(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
-            TagQuery tagQuery, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
+            TagQuery tagQuery, TagCachePort tagCachePort, DomainLogger domainLogger,
+            TagAuthorizationPort tagAuthorizationPort) {
         this.tagRepository = tagRepository;
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagQuery = tagQuery;
+        this.tagCachePort = tagCachePort;
         this.domainLogger = domainLogger;
         this.tagAuthorizationPort = tagAuthorizationPort;
     }
@@ -83,6 +90,7 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
                 command.getDescription());
         tag.setCreatedBy(operatorId);
         tag = tagRepository.save(tag);
+        tagCachePort.evictAll();
         domainLogger.operation("创建标签 tagId={} name={} categoryId={}", tag.getId().getValue(), tag.getName(),
                 categoryId.getValue());
         return toResult(tag);
@@ -103,6 +111,7 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         tag.setColor(command.getColor());
         tag.setDescription(command.getDescription());
         tag = tagRepository.save(tag);
+        tagCachePort.evictAll();
         domainLogger.operation("更新标签 tagId={} name={} categoryId={}", tag.getId().getValue(), tag.getName(),
                 categoryId.getValue());
         return toResult(tag);
@@ -151,6 +160,7 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
             throw new BuiltInEntityProtectedException("标签", id);
         }
         tagRepository.deleteById(tagId);
+        tagCachePort.evictAll();
         domainLogger.operation("删除标签 tagId={}", tagId.getValue());
     }
 

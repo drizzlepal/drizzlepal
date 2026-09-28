@@ -36,6 +36,11 @@ springdoc:
 drizzlepal:
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+  cache:
+    # 标签读缓存：本地短 TTL（标签低频变更；数据权限变更的收敛窗口同为缓存 TTL）
+    type: LOCAL
+    default-spec:
+      expireAfterWrite: 60s
 
 dubbo:
   application:

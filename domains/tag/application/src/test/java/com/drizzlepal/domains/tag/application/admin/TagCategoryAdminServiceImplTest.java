@@ -26,6 +26,7 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
@@ -62,7 +63,7 @@ class TagCategoryAdminServiceImplTest {
                     public TagCategory findById(TagCategoryId id) {
                         return tagCategoryRepository.findById(id).orElse(null);
                     }
-                }, mock(DomainLogger.class), tagAuthorizationPort);
+                }, mock(TagCachePort.class), mock(DomainLogger.class), tagAuthorizationPort);
     }
 
     @Test

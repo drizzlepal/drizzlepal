@@ -28,6 +28,7 @@ import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
@@ -53,6 +54,8 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
 
     private final TagCategoryQuery tagCategoryQuery;
 
+    private final TagCachePort tagCachePort;
+
     private final DomainLogger domainLogger;
 
     private final TagAuthorizationPort tagAuthorizationPort;
@@ -68,6 +71,8 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
      *        标签类别领域服务
      * @param tagCategoryQuery
      *        标签类别查询
+     * @param tagCachePort
+     *        标签缓存失效端口
      * @param domainLogger
      *        领域日志
      * @param tagAuthorizationPort
@@ -75,11 +80,13 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
      */
     public TagCategoryAdminServiceImpl(TagCategoryRepository tagCategoryRepository, TagRepository tagRepository,
             TagCategoryDomainService tagCategoryDomainService, TagCategoryQuery tagCategoryQuery,
-            DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
+            TagCachePort tagCachePort, DomainLogger domainLogger,
+            TagAuthorizationPort tagAuthorizationPort) {
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagRepository = tagRepository;
         this.tagCategoryDomainService = tagCategoryDomainService;
         this.tagCategoryQuery = tagCategoryQuery;
+        this.tagCachePort = tagCachePort;
         this.domainLogger = domainLogger;
         this.tagAuthorizationPort = tagAuthorizationPort;
     }
@@ -101,6 +108,7 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                 command.getDescription());
         category.setCreatedBy(operatorId);
         category = tagCategoryRepository.save(category);
+        tagCachePort.evictAll();
         domainLogger.operation("创建标签类别 categoryId={} name={} parentId={}", category.getId().getValue(),
                 category.getName(), parentId == null ? null : parentId.getValue());
         return toResult(category);
@@ -128,6 +136,7 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
         category.setSort(command.getSort());
         category.setDescription(command.getDescription());
         category = tagCategoryRepository.save(category);
+        tagCachePort.evictAll();
         domainLogger.operation("更新标签类别 categoryId={} name={} parentId={}", category.getId().getValue(),
                 category.getName(), parentId == null ? null : parentId.getValue());
         return toResult(category);
@@ -204,6 +213,7 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
             throw new TagCategoryDeleteNotAllowedException("标签类别下仍有标签，不能删除");
         }
         tagCategoryRepository.deleteById(categoryId);
+        tagCachePort.evictAll();
         domainLogger.operation("删除标签类别 categoryId={}", categoryId.getValue());
     }
 

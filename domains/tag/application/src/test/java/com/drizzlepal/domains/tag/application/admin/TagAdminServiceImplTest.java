@@ -25,6 +25,7 @@ import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 
@@ -66,7 +67,7 @@ class TagAdminServiceImplTest {
             public List<Tag> findByIds(List<TagId> ids) {
                 return tagRepository.findAll().stream().filter(tag -> ids.contains(tag.getId())).toList();
             }
-        }, mock(DomainLogger.class), tagAuthorizationPort);
+        }, mock(TagCachePort.class), mock(DomainLogger.class), tagAuthorizationPort);
     }
 
     @Test

@@ -1,0 +1,37 @@
+package com.drizzlepal.domains.tag.infrastructure.cache;
+
+import com.drizzlepal.commons.cache.api.Cache;
+import com.drizzlepal.commons.cache.api.CacheManager;
+import com.drizzlepal.domains.tag.domain.port.TagCachePort;
+
+/**
+ * 标签缓存失效端口实现：清空标签单项、类别树与类别+标签树三类缓存。
+ */
+public class TagCachePortImpl implements TagCachePort {
+
+    private final Cache tagItemCache;
+
+    private final Cache categoryTreeCache;
+
+    private final Cache tagTreeCache;
+
+    /**
+     * 构造标签缓存失效端口实现。
+     *
+     * @param cacheManager
+     *        缓存管理器
+     */
+    public TagCachePortImpl(CacheManager cacheManager) {
+        this.tagItemCache = cacheManager.getCache(TagCacheNames.TAG_ITEM);
+        this.categoryTreeCache = cacheManager.getCache(TagCacheNames.CATEGORY_TREE);
+        this.tagTreeCache = cacheManager.getCache(TagCacheNames.TAG_TREE);
+    }
+
+    @Override
+    public void evictAll() {
+        tagItemCache.clear();
+        categoryTreeCache.clear();
+        tagTreeCache.clear();
+    }
+
+}
