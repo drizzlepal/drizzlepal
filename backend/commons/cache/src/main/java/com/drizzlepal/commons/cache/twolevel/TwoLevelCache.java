@@ -91,8 +91,19 @@ public class TwoLevelCache implements Cache {
         if (cached.isPresent()) {
             return cached;
         }
-        // miss 时自动尝试刷新（刷新动作由二级策略实现：回源写回 L2 并回填 L1，广播其它实例失效 L1）
-        return refresh(key, type, loader);
+        // miss 后锁内 double-check（防击穿：同 key 只回源一次，回源写回 L2 并回填 L1）
+        synchronized (internedMonitor(key)) {
+            cached = get(key, type);
+            if (cached.isPresent()) {
+                return cached;
+            }
+            T value = loader.get();
+            if (value == null) {
+                return Optional.empty();
+            }
+            put(key, value, null);
+            return Optional.of(value);
+        }
     }
 
     @Override

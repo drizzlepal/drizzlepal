@@ -94,4 +94,82 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         assertEquals("new", cache.level2().get("k", String.class).orElse(null));
     }
 
+    @Test
+    void microserviceProfileShouldAssembleTwoLevelCacheManager() {
+        org.springframework.boot.test.context.runner.ApplicationContextRunner runner =
+                new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+                        .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
+                                com.drizzlepal.commons.cache.spring.RedisSupportConfiguration.class,
+                                com.drizzlepal.commons.cache.spring.CacheAutoConfiguration.class))
+                        .withBean("connectionFactory",
+                                org.springframework.data.redis.connection.RedisConnectionFactory.class,
+                                () -> {
+                                    var f = new org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory(
+                                            REDIS.getHost(), REDIS.getMappedPort(6379));
+                                    f.afterPropertiesSet();
+                                    return f;
+                                })
+                        .withInitializer(
+                                context -> context.getEnvironment().setActiveProfiles("microservice"));
+        runner.run(context -> {
+            TestIo.output("cacheManager",
+                    context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class).getClass().getSimpleName());
+            assertTrue(context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class)
+                    instanceof TwoLevelCacheManager);
+        });
+    }
+
+    @Test
+    void explicitRedisTypeShouldAssembleRedisCacheManager() {
+        org.springframework.boot.test.context.runner.ApplicationContextRunner runner =
+                new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+                        .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
+                                com.drizzlepal.commons.cache.spring.RedisSupportConfiguration.class,
+                                com.drizzlepal.commons.cache.spring.CacheAutoConfiguration.class))
+                        .withBean("connectionFactory",
+                                org.springframework.data.redis.connection.RedisConnectionFactory.class,
+                                () -> {
+                                    var f = new org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory(
+                                            REDIS.getHost(), REDIS.getMappedPort(6379));
+                                    f.afterPropertiesSet();
+                                    return f;
+                                })
+                        .withPropertyValues("drizzlepal.cache.type=REDIS");
+        runner.run(context -> {
+            TestIo.output("cacheManager",
+                    context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class).getClass().getSimpleName());
+            assertTrue(context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class)
+                    instanceof com.drizzlepal.commons.cache.redis.RedisCacheManager);
+        });
+    }
+
+    @Test
+    void onInvalidationShouldFilterSelfForeignCacheAndSupportClear() {
+        TwoLevelCache cache = newCache("filter", "instance-A");
+        cache.put("k", "v");
+        assertTrue(cache.level1().get("k", String.class).isPresent());
+
+        // 自身消息忽略（L1 保留）
+        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
+                "filter", "k", false, "instance-A"));
+        assertTrue(cache.level1().get("k", String.class).isPresent());
+
+        // 外来实例失效：L1 被清
+        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
+                "filter", "k", false, "instance-B"));
+        assertFalse(cache.level1().get("k", String.class).isPresent());
+
+        // cacheName 不匹配：不清本缓存
+        cache.put("k", "v");
+        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
+                "other-cache", "k", false, "instance-B"));
+        assertTrue(cache.level1().get("k", String.class).isPresent());
+
+        // clear 广播：清空 L1
+        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
+                "filter", null, true, "instance-B"));
+        TestIo.output("l1SizeAfterClearBroadcast", cache.level1().size());
+        assertEquals(0, cache.level1().size());
+    }
+
 }
