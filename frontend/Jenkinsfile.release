@@ -20,7 +20,7 @@ pipeline {
         stage('Preflight') {
             steps {
                 script {
-                    def apps = ['web', 'ui-docs']
+                    def apps = ['med-go', 'web', 'ui-docs']
                     env.APP = params.APP
                     if (!(env.APP in apps)) { error "未知应用: ${env.APP}" }
                     env.APP_CTX = "apps/${env.APP}"
