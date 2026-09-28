@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.medgo.staffing.application;
 
+import java.util.Optional;
+
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.medgo.staffing.application.result.DepartmentResult;
 import com.drizzlepal.domains.medgo.staffing.application.result.DoctorResult;
@@ -29,5 +31,14 @@ public interface StaffingQueryService {
 
     /** 查询医生详情。 */
     DoctorResult getDoctor(String doctorId);
+
+    /**
+     * 按科室标识查询科室名称。
+     *
+     * @param deptId
+     *        科室标识
+     * @return 科室名称，不存在返回 {@link Optional#empty()}
+     */
+    Optional<String> getDepartmentName(String deptId);
 
 }

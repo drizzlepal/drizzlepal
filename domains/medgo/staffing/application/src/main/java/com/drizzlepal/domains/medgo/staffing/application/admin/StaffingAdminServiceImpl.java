@@ -20,7 +20,6 @@ import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Doctor;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
 import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentId;
 import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorId;
-import com.drizzlepal.domains.medgo.staffing.domain.port.StaffingQueryPort;
 import com.drizzlepal.domains.medgo.staffing.domain.repository.DepartmentRepository;
 import com.drizzlepal.domains.medgo.staffing.domain.repository.DoctorRepository;
 
@@ -33,8 +32,6 @@ public class StaffingAdminServiceImpl extends AbstractApplicationService impleme
 
     private final StaffingQueryService staffingQueryService;
 
-    private final StaffingQueryPort staffingQueryPort;
-
     private final DomainLogger domainLogger;
 
     /**
@@ -46,17 +43,14 @@ public class StaffingAdminServiceImpl extends AbstractApplicationService impleme
      *        医生仓储
      * @param staffingQueryService
      *        科室与医生查询服务
-     * @param staffingQueryPort
-     *        科室与医生查询端口
      * @param domainLogger
      *        领域日志
      */
     public StaffingAdminServiceImpl(DepartmentRepository departmentRepository, DoctorRepository doctorRepository,
-            StaffingQueryService staffingQueryService, StaffingQueryPort staffingQueryPort, DomainLogger domainLogger) {
+            StaffingQueryService staffingQueryService, DomainLogger domainLogger) {
         this.departmentRepository = departmentRepository;
         this.doctorRepository = doctorRepository;
         this.staffingQueryService = staffingQueryService;
-        this.staffingQueryPort = staffingQueryPort;
         this.domainLogger = domainLogger;
     }
 
@@ -153,7 +147,8 @@ public class StaffingAdminServiceImpl extends AbstractApplicationService impleme
     }
 
     private String requireDeptName(String deptId) {
-        return staffingQueryPort.findDepartmentName(deptId)
+        return departmentRepository.findById(new DepartmentId(deptId))
+                .map(Department::getName)
                 .orElseThrow(() -> new DepartmentNotFoundException(deptId));
     }
 
@@ -163,7 +158,8 @@ public class StaffingAdminServiceImpl extends AbstractApplicationService impleme
     }
 
     private DoctorResult toResult(Doctor doctor) {
-        String deptName = staffingQueryPort.findDepartmentName(doctor.getDeptId()).orElse(null);
+        String deptName = departmentRepository.findById(new DepartmentId(doctor.getDeptId()))
+                .map(Department::getName).orElse(null);
         return new DoctorResult(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
                 doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(),
                 doctor.getAvatar(), doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(),

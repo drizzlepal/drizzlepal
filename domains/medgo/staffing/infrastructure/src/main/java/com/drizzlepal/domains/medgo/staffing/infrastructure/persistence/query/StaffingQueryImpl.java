@@ -11,13 +11,11 @@ import org.springframework.stereotype.Component;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoctorInfo;
 import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
 import com.drizzlepal.domains.medgo.staffing.application.result.DepartmentResult;
 import com.drizzlepal.domains.medgo.staffing.application.result.DoctorResult;
 import com.drizzlepal.domains.medgo.staffing.domain.exception.DoctorNotFoundException;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
-import com.drizzlepal.domains.medgo.staffing.domain.port.StaffingQueryPort;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.assembler.DepartmentAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.assembler.DoctorAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DepartmentDO;
@@ -26,10 +24,10 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.DoctorMapper;
 
 /**
- * 科室与医生查询实现：承载小程序端查询服务与跨子域查询端口。
+ * 科室与医生查询实现。
  */
 @Component
-public class StaffingQueryImpl implements StaffingQueryService, StaffingQueryPort {
+public class StaffingQueryImpl implements StaffingQueryService {
 
     private final DepartmentMapper departmentMapper;
 
@@ -101,20 +99,7 @@ public class StaffingQueryImpl implements StaffingQueryService, StaffingQueryPor
     }
 
     @Override
-    public Optional<StaffingDoctorInfo> findDoctor(String doctorId) {
-        DoctorDO dataObject = findActiveDoctor(doctorId);
-        if (dataObject == null) {
-            return Optional.empty();
-        }
-        String deptName = departmentName(dataObject.getDeptId()).orElse(null);
-        String titleLabel = titleLabel(dataObject.getTitle());
-        return Optional.of(new StaffingDoctorInfo(dataObject.getId(), dataObject.getDeptId(), deptName,
-                dataObject.getName(), titleLabel, dataObject.getIntro(),
-                Boolean.TRUE.equals(dataObject.getAccepting())));
-    }
-
-    @Override
-    public Optional<String> findDepartmentName(String deptId) {
+    public Optional<String> getDepartmentName(String deptId) {
         return departmentName(deptId);
     }
 
@@ -149,17 +134,6 @@ public class StaffingQueryImpl implements StaffingQueryService, StaffingQueryPor
         wrapper.eq("deleted", Boolean.FALSE);
         DepartmentDO dataObject = departmentMapper.selectOne(wrapper);
         return dataObject == null ? Optional.empty() : Optional.ofNullable(dataObject.getName());
-    }
-
-    private String titleLabel(String title) {
-        if (title == null || title.isBlank()) {
-            return null;
-        }
-        try {
-            return com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle.valueOf(title).label();
-        } catch (IllegalArgumentException ex) {
-            return title;
-        }
     }
 
 }

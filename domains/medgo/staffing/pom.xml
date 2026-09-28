@@ -13,9 +13,11 @@
     <artifactId>drizzlepal-domains-medgo-staffing</artifactId>
     <packaging>pom</packaging>
     <modules>
+        <module>api</module>
         <module>domain</module>
         <module>application</module>
         <module>infrastructure</module>
+        <module>bootstrap</module>
     </modules>
     <name>Drizzlepal Domains Medgo Staffing</name>
     <description>medgo 子域：科室医生（staffing），按领域分层拆 Maven 模块</description>

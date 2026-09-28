@@ -9,7 +9,7 @@ import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
 import com.drizzlepal.domains.medgo.shift.application.admin.ShiftAdminService;
 import com.drizzlepal.domains.medgo.shift.application.admin.ShiftAdminServiceImpl;
 import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepository;
-import com.drizzlepal.domains.medgo.staffing.domain.port.StaffingQueryPort;
+import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
 
 /** 号源排班应用装配配置。 */
 @Configuration

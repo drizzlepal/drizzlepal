@@ -15,7 +15,7 @@ import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.Registra
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
 import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderId;
 import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepository;
-import com.drizzlepal.domains.medgo.shift.domain.port.ShiftBookingPort;
+import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
 
 /** 挂号管理服务实现（后台管理端）。 */
 public class RegistrationAdminServiceImpl extends AbstractApplicationService implements RegistrationAdminService {

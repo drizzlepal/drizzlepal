@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.medgo.staffing.domain.port;
+package com.drizzlepal.domains.medgo.shift.domain.port;
 
 import java.util.Optional;
 
@@ -6,7 +6,7 @@ import com.drizzlepal.domains.common.domain.port.DomainPort;
 import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoctorInfo;
 
 /**
- * 科室与医生查询端口（供 shift / registration 子域在同进程内复用）。
+ * 科室医生查询端口（shift 子域消费 staffing 子域数据，经 Dubbo 门面适配）。
  */
 public interface StaffingQueryPort extends DomainPort {
 

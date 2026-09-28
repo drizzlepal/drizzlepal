@@ -11,7 +11,7 @@ import com.drizzlepal.domains.medgo.registration.application.RegistrationService
 import com.drizzlepal.domains.medgo.registration.application.admin.RegistrationAdminService;
 import com.drizzlepal.domains.medgo.registration.application.admin.RegistrationAdminServiceImpl;
 import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepository;
-import com.drizzlepal.domains.medgo.shift.domain.port.ShiftBookingPort;
+import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
 
 /** 挂号应用装配配置。 */
 @Configuration

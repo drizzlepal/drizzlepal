@@ -22,11 +22,6 @@
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.medgo</groupId>
-            <artifactId>drizzlepal-domains-medgo-shift-domain</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.medgo</groupId>
             <artifactId>drizzlepal-domains-medgo-shared</artifactId>
             <version>${revision}</version>
         </dependency>

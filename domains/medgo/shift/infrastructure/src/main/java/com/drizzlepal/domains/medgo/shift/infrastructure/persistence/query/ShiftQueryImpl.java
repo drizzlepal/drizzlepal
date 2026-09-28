@@ -12,7 +12,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
 import com.drizzlepal.domains.medgo.shift.application.result.ShiftResult;
-import com.drizzlepal.domains.medgo.staffing.domain.port.StaffingQueryPort;
+import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
 import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
 import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.dataobject.DoctorShiftDO;
 import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.mapper.DoctorShiftMapper;

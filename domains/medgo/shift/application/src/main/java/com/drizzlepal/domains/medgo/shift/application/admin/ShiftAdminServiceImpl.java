@@ -17,7 +17,7 @@ import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShift;
 import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftId;
 import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepository;
 import com.drizzlepal.domains.medgo.staffing.domain.exception.DoctorNotFoundException;
-import com.drizzlepal.domains.medgo.staffing.domain.port.StaffingQueryPort;
+import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
 
 /** 号源排班管理服务实现。 */
 public class ShiftAdminServiceImpl extends AbstractApplicationService implements ShiftAdminService {
