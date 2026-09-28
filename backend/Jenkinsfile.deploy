@@ -26,10 +26,10 @@ pipeline {
                 script {
                     sh '''
                         set -e
-                        cd docker/developments
-                        BACKEND_IMAGE_TAG="${IMAGE_TAG}" docker compose --env-file .env \
-                          -f backend-apps.yml up -d --no-deps --force-recreate "${SVC}"
-                        docker compose --env-file .env -f backend-apps.yml ps "${SVC}"
+                        DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
+                        BACKEND_IMAGE_TAG="${IMAGE_TAG}" docker compose --env-file "$DEPLOY_DIR/.env" \
+                          -f "$DEPLOY_DIR/backend-apps.yml" up -d --no-deps --force-recreate "${SVC}"
+                        docker compose --env-file "$DEPLOY_DIR/.env" -f "$DEPLOY_DIR/backend-apps.yml" ps "${SVC}"
                     '''
                 }
             }
