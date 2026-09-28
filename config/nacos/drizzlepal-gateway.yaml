@@ -1,0 +1,10 @@
+# 网关专属（限流/流量统计参数动态调整的典型场景）
+drizzlepal:
+  gateway:
+    statistics: false
+    rate-limit:
+      enabled: false
+      limit: 100
+      window-seconds: 60
+      key-strategy: IP_PATH
+      exclude-paths: /docs
