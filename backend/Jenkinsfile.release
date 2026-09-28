@@ -120,5 +120,6 @@ def serviceMap() {
         content:    [ctx: 'domains/content/bootstrap',  df: 'Dockerfile.content'],
         workflow:   [ctx: 'domains/workflow/bootstrap', df: 'Dockerfile.workflow'],
         gateway:    [ctx: 'gateway',                    df: 'Dockerfile.gateway'],
+        medgo:      [ctx: 'domains/medgo/bootstrap',      df: 'Dockerfile.medgo'],
     ]
 }
