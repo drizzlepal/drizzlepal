@@ -15,7 +15,7 @@ pipeline {
         stage('Preflight') {
             steps {
                 script {
-                    def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway']
+                    def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway','medgo']
                     env.SVC = params.SERVICE
                     if (!(env.SVC in ctxs)) { error "未知服务: ${env.SVC}" }
                 }
