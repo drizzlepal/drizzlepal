@@ -94,6 +94,17 @@ Checkstyle 要点：120 列（imports/注释除外）、4 空格缩进、方法 
 - 数据库连接必须使用域名级 JDBC 变量显式选择 schema，不允许数据库级回退 URL
 - 网关路由集中在 `gateway/src/main/resources/application.yml`（按 `/api/<域>/**`、`/api/admin/<域>/**` 前缀 + `/docs/<域>/**` 文档直通）
 
+### 接口文档地址（两种形态不同，端口同为 `${GATEWAY_SERVER_PORT:9005}`）
+
+| 形态 | Swagger UI | OpenAPI JSON |
+|---|---|---|
+| 单体 `bootstrap` | `/swagger-ui.html`（右上角分组下拉切换） | `/v3/api-docs`（聚合全部域）或 `/v3/api-docs/{group}` |
+| 微服务 `backend-<svc>.yml` | `/docs/<域>/swagger-ui.html`（经网关直通） | `/docs/<域>/v3/api-docs`（经网关直通，无跨服务聚合） |
+
+- 单体的分组由各域 `SpringDocConfig` 的 `GroupedOpenApi` 自动合并：`auth` / `tag` / `schedule` / `content` / `workflow` / `medgo-staffing` / `medgo-shift` / `medgo-registration`（medgo 三子域独立分组，**没有** `medgo` 聚合组）；访问不存在的分组（如 `/v3/api-docs/medgo`）会 500（`OpenApiResourceNotFoundException` 落入全局兜底）
+- 微服务按网关路由 `/docs/{auth,tag,schedule,content,workflow,medgo}/**` 直通到各服务；medgo 微服务是聚合形态（staffing/shift/registration 同进程），因此只有 `/docs/medgo/**`
+- 微服务也可绕过网关直连服务端口（auth 9010 / tag 9020 / schedule 9030 / content 9040 / medgo 9050 / workflow 9060）访问同样的 `/docs/<域>/...` 路径
+
 ### Nacos 配置中心（微服务形态）
 
 - `config/nacos/*.yaml` 为各 DataId 的配置源（`common.yaml` + 每服务一份），**随 git 提交管理**
