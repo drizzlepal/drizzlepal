@@ -67,6 +67,7 @@ pipeline {
                           if docker logs "$CID" 2>&1 | grep -qE 'Started .*(Application|Bootstrap|GatewayBootstrap) in .* seconds'; then
                             if (echo > /dev/tcp/127.0.0.1/"$PORT") 2>/dev/null; then
                               echo "==> 启动完成且端口 ${PORT} 可连接（等待 ${i} 次 ×5s）"
+                              echo "==> 实际部署镜像: $(docker inspect -f '{{.Config.Image}}' "$CID")"
                               exit 0
                             fi
                           fi
