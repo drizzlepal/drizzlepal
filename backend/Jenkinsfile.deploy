@@ -1,7 +1,7 @@
 // 后端单服务部署流水线（从 Nexus 拉指定 tag 镜像，按 compose 单服务滚动重建）
 // 每个服务一个 Job（deploy-backend-<svc>）。
-// compose 按运行形态拆分：单体形态 bootstrap -> backend-monolith.yml；
-//   其余领域微服务 -> backend-microservices.yml（两种形态互斥，都监听 9005）。
+// compose 一服务一文件：SERVICE=<svc> -> backend-<svc>.yml
+//   （bootstrap=单体，其余为领域微服务；单体与 gateway 都监听 9005，互斥运行）。
 // 部署依赖 docker compose 插件，需 Jenkins 镜像内置 docker-compose-plugin。
 pipeline {
     agent any
@@ -20,7 +20,7 @@ pipeline {
                     def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway','medgo']
                     env.SVC = params.SERVICE
                     if (!(env.SVC in ctxs)) { error "未知服务: ${env.SVC}" }
-                    env.COMPOSE_FILE = (env.SVC == 'bootstrap') ? 'backend-monolith.yml' : 'backend-microservices.yml'
+                    env.COMPOSE_FILE = "backend-${env.SVC}.yml"
                     // 端口取自 backend/.env（服务端口的唯一来源），不在此硬编码
                     def portVar = [
                         'bootstrap': 'GATEWAY_SERVER_PORT', 'gateway': 'GATEWAY_SERVER_PORT',

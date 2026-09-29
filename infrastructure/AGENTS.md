@@ -34,8 +34,15 @@
 | Gitea | `gitea.yml` | 13000-13001 |
 | Jenkins | `jenkins.yml` | 18082 |
 | SonarQube | `sonarqube.yml` | 19900 |
-| Backend microservices | `backend-microservices.yml` | (app ports) |
-| Backend monolith | `backend-monolith.yml` | (app ports) |
+| Backend monolith | `backend-bootstrap.yml` | 9005 |
+| Backend gateway | `backend-gateway.yml` | 9005 |
+| Backend auth | `backend-auth.yml` | (app ports) |
+| Backend tag | `backend-tag.yml` | (app ports) |
+| Backend schedule | `backend-schedule.yml` | (app ports) |
+| Backend content | `backend-content.yml` | (app ports) |
+| Backend workflow | `backend-workflow.yml` | (app ports) |
+| Backend medgo | `backend-medgo.yml` | (app ports) |
+
 
 ## How to run things
 - Start a single service: `bash docker/scripts/dev.sh up <name>` where `<name>` matches a flat `developments/<name>.yml`, e.g. `redis-6.2-cluster`, `kafka-cluster`, `kafka-ui`.

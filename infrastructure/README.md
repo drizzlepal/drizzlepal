@@ -10,7 +10,8 @@
 | Redis Insight | `redis-insight.yml` | 18080 |
 | PostgreSQL 18 集群（Patroni + HAProxy） | `postgres-18-cluster.yml` / `postgres-18-ha.yml` | 15432-15434 / 读写 15450 |
 | Redis 7.2 单机 | `redis-7.2-standalone.yml` | 18079 |
-| 后端应用部署 | `backend-microservices.yml` / `backend-monolith.yml` | 应用端口 |
+| 后端单体 | `backend-bootstrap.yml` | 9005 |
+| 后端微服务 | `backend-gateway.yml` / `backend-auth.yml` / `backend-tag.yml` / `backend-schedule.yml` / `backend-content.yml` / `backend-workflow.yml` / `backend-medgo.yml` | 9000-9999 |
 | 前端应用部署（nginx 镜像） | `frontend-apps.yml` | 前端端口 |
 | MySQL 8.0 MGR | `mysql-8.0-mgr.yml` | 13306 |
 | Elasticsearch 8.15 | `elasticsearch-8.15.yml` | 19200-19202 |
