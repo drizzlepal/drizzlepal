@@ -237,6 +237,14 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
   `/drizzlepal/apidoc`（与 `/swagger-ui`、`/v3/api-docs` 完全隔离）；③ 标题需确定性设置
   `"<分组> API"`（springdoc 预填默认 Info，`info==null` 守卫永不触发 → 所有分组同名）
 
+### 品牌配置（外观设置）
+
+外观记录 `ui.appearance` 新增 `branding` 字段：网页标题 + svg/ico/16/32/apple/192/512 图标
+URL（空值回落内置默认 `/favicon*`），由设置页「品牌与标题」区编辑，保存个人/系统设置即
+持久化（后端 SettingValueDO.value 为 String，schemaless，无需后端改动）。消费方：
+根布局 `generateMetadata()`（SSR 读外观 cookie 动态出标题/图标）与导航栏品牌图标
+（`useAppearance` + `resolveBranding`，size-5 正方形 object-contain 1:1 缩放）。
+
 ---
 
 ## Jenkins 流水线（按服务）速查
