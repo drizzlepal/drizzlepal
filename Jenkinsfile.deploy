@@ -29,7 +29,11 @@ pipeline {
                         'medgo': 'MEDGO_SERVER_PORT', 'workflow': 'WORKFLOW_SERVER_PORT',
                     ][env.SVC]
                     env.SVC_PORT_VAR = portVar
-                    echo "==> 服务=${env.SVC} compose=${env.COMPOSE_FILE} 端口变量=${portVar} tag=${IMAGE_TAG}"
+                    // 就绪探针：单体与各域服务用 springdoc 配置端点（200 即可）；
+                    // gateway 是 Reactive 网关无 springdoc，任意 HTTP 响应即证明已监听
+                    env.PROBE_PATH = (env.SVC == 'gateway') ? '/' : '/v3/api-docs/swagger-config'
+                    env.PROBE_EXPECT = (env.SVC == 'gateway') ? 'any' : '200'
+                    echo "==> 服务=${env.SVC} compose=${env.COMPOSE_FILE} 端口变量=${portVar} 探针=${env.PROBE_PATH}(${env.PROBE_EXPECT}) tag=${IMAGE_TAG}"
                 }
             }
         }
@@ -51,29 +55,38 @@ pipeline {
         stage('Health Check') {
             steps {
                 script {
-                    // 真实就绪判定：等待 Spring Boot 启动完成日志 + 端口可连接。
-                    // 仅检查容器 Running 会在应用启动失败时误报成功。
+                    // 真实就绪判定：HTTP 探针（springdoc 配置端点返回 200）+ 容器存活。
+                    // 仅检查容器 Running 会在应用启动失败时误报成功；
+                    // 也不依赖 `docker logs`（对运行中容器会持续跟随，管道判据不可靠）。
                     def rc = sh(returnStatus: true, script: '''
                         set -u
                         CID="drizzlepal-${SVC}"
                         DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
                         PORT=$(grep -E "^${SVC_PORT_VAR}=" "$DEPLOY_DIR/../../../backend/.env" | head -1 | cut -d= -f2 | tr -d '"')
-                        echo "==> 等待 ${CID} 启动（端口变量 ${SVC_PORT_VAR}=${PORT}）"
+                        PROBE_PATH="${PROBE_PATH}"
+                        echo "==> 等待 ${CID} 就绪（${SVC_PORT_VAR}=${PORT} 探针 ${PROBE_PATH} 期望 ${PROBE_EXPECT}）"
                         for i in $(seq 1 60); do
                           if ! docker ps --format '{{.Names}}' | grep -qx "$CID"; then
                             echo "!! 容器已退出，最后 30 行日志："; docker logs --tail 30 "$CID" || true
                             exit 1
                           fi
-                          if docker logs "$CID" 2>&1 | grep -qE 'Started .*(Application|Bootstrap|GatewayBootstrap) in .* seconds'; then
-                            if (echo > /dev/tcp/127.0.0.1/"$PORT") 2>/dev/null; then
-                              echo "==> 启动完成且端口 ${PORT} 可连接（等待 ${i} 次 ×5s）"
-                              echo "==> 实际部署镜像: $(docker inspect -f '{{.Config.Image}}' "$CID")"
-                              exit 0
-                            fi
+                          CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:${PORT}${PROBE_PATH}" || true)
+                          if [ "$PROBE_EXPECT" = "any" ]; then
+                            [ -n "$CODE" ] && [ "$CODE" != "000" ] && READY=1 || READY=0
+                          else
+                            [ "$CODE" = "$PROBE_EXPECT" ] && READY=1 || READY=0
+                          fi
+                          if [ "$READY" = "1" ]; then
+                            echo "==> 探针 ${PROBE_PATH} 返回 ${CODE}，服务就绪（等待 ${i} 次 ×5s）"
+                            echo "==> 实际部署镜像: $(docker inspect -f '{{.Config.Image}}' "$CID")"
+                            exit 0
+                          fi
+                          if docker logs --tail 400 "$CID" 2>&1 | grep -qE 'Started .*(Application|Bootstrap|GatewayBootstrap) in .* seconds'; then
+                            echo "==> 已见启动完成日志，但探针返回 ${CODE}，继续等待"
                           fi
                           sleep 5
                         done
-                        echo "!! 超时未就绪，最后 30 行日志："; docker logs --tail 30 "$CID" || true
+                        echo "!! 超时未就绪（最后探针状态 ${CODE}），最后 30 行日志："; docker logs --tail 30 "$CID" || true
                         exit 1
                     ''')
                     if (rc != 0) { error "服务 drizzlepal-${SVC} 未达到就绪状态" }
