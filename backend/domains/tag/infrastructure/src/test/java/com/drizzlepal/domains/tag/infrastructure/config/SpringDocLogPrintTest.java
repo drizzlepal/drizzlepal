@@ -78,10 +78,13 @@ class SpringDocLogPrintTest {
         TestIo.output("swaggerConfigStatus", swaggerConfig.getStatusCode());
         TestIo.output("apiDocsServerUrl",
                 apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:9000"));
+        // 文档应声明 Bearer JWT 安全方案，Try it out 才能经 Authorize 携带认证头
+        TestIo.output("securitySchemeLogged", apiDocs.getBody() != null && apiDocs.getBody().contains("bearerAuth"));
         assertTrue(swaggerUi.getStatusCode() == HttpStatus.OK);
         assertTrue(apiDocs.getStatusCode() == HttpStatus.OK);
         assertTrue(swaggerConfig.getStatusCode() == HttpStatus.OK);
         assertTrue(apiDocs.getBody() != null && apiDocs.getBody().contains("http://localhost:9000"));
+        assertTrue(apiDocs.getBody() != null && apiDocs.getBody().contains("bearerAuth"));
     }
 
 }
