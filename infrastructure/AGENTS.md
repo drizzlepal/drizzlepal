@@ -41,7 +41,9 @@
 | Backend schedule | `backend-schedule.yml` | (app ports) |
 | Backend content | `backend-content.yml` | (app ports) |
 | Backend workflow | `backend-workflow.yml` | (app ports) |
-| Backend medgo | `backend-medgo.yml` | (app ports) |
+| Backend medgo-staffing | `backend-medgo-staffing.yml` | 9070（Dubbo 9071-9073） |
+| Backend medgo-shift | `backend-medgo-shift.yml` | 9080（Dubbo 9081-9083） |
+| Backend medgo-registration | `backend-medgo-registration.yml` | 9090（Dubbo 9091-9093） |
 
 
 ## How to run things

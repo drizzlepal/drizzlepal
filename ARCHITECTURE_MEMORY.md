@@ -31,22 +31,24 @@ domains/
 ├── schedule   → 日程
 ├── content    → 内容管理
 ├── workflow   → 工作流引擎
-└── medgo      → 医院挂号（子域化，子域可独立启动为微服务）
-    ├── shared        → 子域共享值对象（StaffingDoctorInfo/ShiftBookingInfo）
-    ├── staffing     → 科室医生：api/domain/application/infrastructure/bootstrap
-    ├── shift        → 号源排班：同上四层（跨域消费 staffing 经 Dubbo 门面）
-    ├── registration → 挂号单：同上（跨域消费 shift）
-    └── bootstrap    → 聚合启动（单进程托管三子域）
+ └── medgo      → 医院挂号（子域化，**仅子域微服务形态**，无聚合 bootstrap）
+     ├── shared        → 子域共享值对象（StaffingDoctorInfo/ShiftBookingInfo）
+     ├── staffing     → 科室医生：api/domain/application/infrastructure/bootstrap
+     ├── shift        → 号源排班：同上四层（跨域消费 staffing 经 Dubbo 门面）
+     └── registration → 挂号单：同上（跨域消费 shift）
 
-bootstrap → 根启动占位
+bootstrap → 单体启动（DrizzlepalApplication，profile monolith，9005）
 gateway   → API 网关 (Spring Cloud Gateway WebFlux)
 tools/nacos-config-init → （规划中）配置初始化工具
 ```
 
-**medgo 双形态启动**：聚合 bootstrap(9050) 单进程 + 进程内 Dubbo injvm；子域独立 bootstrap
-（staffing 9070/shift 9080/registration 9090）经注册中心。跨子域 port 定义在**消费方 domain**，
-提供方只暴露 api 门面（`@Component @DubboService extends AbstractApiService`）；
-消费端 `XxxDubboReferenceConfig`（`@Profile("microservice")` + ReferenceBean）。
+**medgo 子域形态（唯一形态）**：medgo-staffing（9070）/ medgo-shift（9080）/ medgo-registration（9090）
+各自独立 bootstrap + 独立 Nacos 注册 + 独立 schema（`medgo_staffing`/`medgo_shift`/`medgo_registration`）。
+跨子域 port 定义在**消费方 domain**，提供方只暴露 api 门面
+（`@Component @DubboService extends AbstractApiService`）；消费端 `XxxDubboReferenceConfig`
+（`@Profile("microservice")` + ReferenceBean）。旧聚合 bootstrap（9050）及其 `medgo` schema 已移除/废弃。
+**注意**：子域 bootstrap pom 必须自带 `spring-cloud-starter-alibaba-nacos-discovery`
+（聚合时代曾因缺失导致 HTTP 实例不注册、网关 `lb://` 503）。
 
 ---
 
@@ -59,17 +61,19 @@ tools/nacos-config-init → （规划中）配置初始化工具
 | Tag | 9020 | 9021 | 9022 | 9023 |
 | Schedule | 9030 | 9031 | 9032 | 9033 |
 | Content | 9040 | 9041 | 9042 | 9043 |
-| medgo 聚合 | 9050 | 9051 | 9052 | 9053 |
 | workflow | 9060 | 9061 | 9062 | 9063 |
 | medgo-staffing | 9070 | 9071 | 9072 | 9073 |
 | medgo-shift | 9080 | 9081 | 9082 | 9083 |
 | medgo-registration | 9090 | 9091 | 9092 | 9093 |
 
-> medgo 三个子域端口仅在「独立启动形态」使用；当前交付形态是 **medgo 聚合**（单进程托管
-> staffing/shift/registration 全部子域，9050），子域 bootstrap 无独立镜像、无
-> release/deploy job、不在 compose 中，因此网关只配聚合路由（`/api/medgo/**`、
-> `/api/admin/medgo/**`、`/docs/medgo/**`）。曾因同时配子域精确 Path 路由导致已部署的
-> 聚合服务被 503 遮蔽。
+> medgo 域**只有子域微服务形态**（聚合 bootstrap 已删除）。网关按精确 Path 分流：
+> `/api/medgo/departments|doctors/**`（含 `/api/admin/medgo/同名`）→ medgo-staffing、
+> `/api/medgo/shifts/**` → medgo-shift、`/api/medgo/registrations/**` → medgo-registration；
+> 文档前缀 `/docs/medgo-staffing|medgo-shift|medgo-registration/**`。
+> 三子域 compose：`backend-medgo-staffing/-shift/-registration.yml`，各有 ci/release/deploy job
+> （`backend-ci-medgo-<子域>`、`backend-release-medgo-<子域>`、`deploy-backend-medgo-<子域>`）。
+> 数据库 schema：`medgo_staffing` / `medgo_shift` / `medgo_registration`（旧 `medgo` schema 为
+> 聚合时代遗留，已无应用写入）。
 
 ---
 
@@ -156,6 +160,66 @@ packages/
 旧集群元数据会让 patroni 卡死 bootstrap，须清空重建；PG 全新集群后需重建 `devuser`
 角色与各域 schema，业务表随各域服务 Liquibase 自动重建。
 
+**Redis 7.2 集群必须初始化**：compose 只起 6 个 cluster-enabled 节点，不自动建集群；
+未执行 `bash infrastructure/docker/scripts/redis-cluster-init.sh 7.2` 前
+`cluster_state=fail/cluster_size=0`，应用所有走 Redis 的请求报
+`PartitionSelectorException: Cannot determine a partition for slot N`（登录/会话/缓存全挂，
+但 swagger-config 探针 200 → 服务"看起来健康"）。验证：`redis-cli -p 17379 cluster info`
+须 `cluster_state:ok, cluster_size:3`。后端只允许连 7.2（application.yml 无 6.2 兜底，
+`backend/.env` 已删 `REDIS_6_2_ADDRS`）。**Lettuce 拓扑缓存**：集群组好前启动过的应用进程
+持有旧拓扑，须重启应用（或等自适应刷新）才能恢复。
+
+**Dev 凭据（仅 dev 库，直改未入种子）**：种子管理员 `admin` 的密码已设为
+`Drizzlepal@2026`（`public.users` 单体用 + `auth.users` 微服务用，两处同步；
+原始 `0009` 种子哈希明文未知）。注意账号锁定：连续错 5 次 → `AccountLocked`
+（解锁 `POST /api/admin/users/super.admin.user/unlock` 或清 `lockout_until`）。
+token 15 分钟过期，`POST /api/auth/refresh` 续期。
+
+---
+
+## 接口文档（OpenAPI/Swagger UI）速查
+
+| 形态 | Swagger UI | OpenAPI JSON |
+|------|-----------|--------------|
+| 单体 bootstrap | `/swagger-ui.html`（分组下拉） | `/v3/api-docs`（聚合）或 `/v3/api-docs/{group}` |
+| 单体分组直达 | `/drizzlepal/apidoc/{group}/swagger`（302 预选 `urls.primaryName`） | `/drizzlepal/apidoc/{group}/json`（forward） |
+| 微服务 | `/docs/<域>/swagger-ui.html`（经网关直通） | `/docs/<域>/v3/api-docs`（基础路径，分组 JSON 为 `.../{group}`） |
+
+- 分组由各域 `SpringDocConfig`（继承 `AbstractDomainSpringDocConfig`）的 `GroupedOpenApi`
+  Bean 自动合并：auth/tag/schedule/content/workflow/medgo-staffing/medgo-shift/medgo-registration
+- **customizer 必须按分组挂**（`addOpenApiCustomizer(domainOpenApiCustomizer())`）：
+  注册为全局 Bean 时 8 个域同名 Bean 在单体因 `allow-bean-definition-overriding` 互相覆盖
+- **认证**：`components.securitySchemes.bearerAuth`（HTTP Bearer JWT）+ 根级 `security`；
+  匿名路径（`drizzlepal.openapi.anonymous-paths`，默认 `/api/auth/login,/api/auth/refresh`）
+  的 operation 显式 `security: []`（**置 null 会继承根级要求**，锁图标照旧显示）。
+  UI Authorize 填 accessToken 后 Try it out 自动带 `Authorization: Bearer ...`
+- 启动日志按生效配置推导地址（JSON=`{springdoc.api-docs.path}/{group}`、UI=`{springdoc.swagger-ui.path}`），
+  `drizzlepal.openapi.group-docs-prefix=/drizzlepal/apidoc`（单体）时额外打"本分组直达"行；
+  `springdoc.api-docs.enabled`/`springdoc.swagger-ui.enabled` 为 false 时对应日志一并关闭
+- **三坑**：① 不要固定 `springdoc.swagger-ui.configUrl`（会抑制 swagger-config 的 `urls`
+  下发 → UI 回退内联 petstore 演示页）；已加 `disable-swagger-default-url: true` 兜底；
+  ② springdoc 会按请求前缀动态推导 configUrl 并固化到单例参数，非常规前缀（如字面量
+  `{group}`）访问会污染后续所有 initializer——单体分组直达路由因此走独立命名空间
+  `/drizzlepal/apidoc`（与 `/swagger-ui`、`/v3/api-docs` 完全隔离）；③ 标题需确定性设置
+  `"<分组> API"`（springdoc 预填默认 Info，`info==null` 守卫永不触发 → 所有分组同名）
+
+---
+
+## Jenkins 流水线（按服务）速查
+
+- **Job 命名**：`backend-ci-<svc>` / `backend-release-<svc>` / `deploy-backend-<svc>`；
+  svc ∈ bootstrap/auth/tag/schedule/content/workflow/gateway/medgo-staffing/medgo-shift/
+  medgo-registration（+ CI-only：port）。列表来源 `infrastructure/jenkins/seed-jobs.sh`
+  的 `BACKEND_SERVICES`/`BACKEND_CI_ONLY_SERVICES`
+- **seed 脚本直跑会 Permission denied**（`data/jenkins/jobs/` 属主为 jenkins）；
+  新增 job 走 Jenkins REST：取同类现有 job 的 `config.xml`，sed 替换
+  `<description>` 与 `<defaultValue>`（SERVICE），`POST createItem?name=<新名>`
+- **deploy 探针路径按形态区分**（`Jenkinsfile.deploy`）：gateway `/`（任意非 000）、
+  bootstrap `/v3/api-docs/swagger-config`、其余服务 `/docs/<域>/v3/api-docs/swagger-config`
+  （微服务 springdoc 基础路径在 `/docs/<域>` 下，用默认路径探针会 404 卡死部署）
+- release 产物：`docker build -f Dockerfile.<svc> <ctx>`（ctx=Dockerfile 同名模块），
+  推 Nexus `drizzlepal/<svc>:<ver>` + `:latest`；镜像内 fat jar + /app/jars 依赖目录
+
 ---
 
 ## 集成测试规范（全容器化，零外部依赖）
@@ -205,4 +269,4 @@ cd frontend && pnpm install && pnpm --filter web dev
 
 ---
 
-*速查记忆 - 2026-09-28 更新*
+*速查记忆 - 2026-09-29 更新（medgo 子域化收尾 + 接口文档体系 + Jenkins 按服务流水线）*

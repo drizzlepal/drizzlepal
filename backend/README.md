@@ -30,13 +30,12 @@ backend/
 │   ├── schedule/                # 日程
 │   ├── content/                 # 内容管理
 │   ├── workflow/                # 工作流引擎
-│   └── medgo/                   # ★ 医院挂号（子域化 + 子域可独立启动为微服务）
+│   └── medgo/                   # ★ 医院挂号（子域化，仅子域微服务形态）
 │       ├── shared/              # 子域共享值对象
 │       ├── staffing/            # 科室医生（api/domain/application/infrastructure/bootstrap）
 │       ├── shift/               # 号源排班（同上四层；跨域消费 staffing 经 Dubbo 门面）
-│       ├── registration/        # 挂号单（同上；跨域消费 shift）
-│       └── bootstrap/           # 聚合启动（单进程托管三子域，端口 9050）
-├── bootstrap/                   # 根启动占位
+│       └── registration/        # 挂号单（同上；跨域消费 shift）
+├── bootstrap/                   # 单体启动（DrizzlepalApplication，9005）
 └── gateway/                     # 统一 API 网关
 ```
 

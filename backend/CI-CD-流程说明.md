@@ -1,5 +1,12 @@
 # Drizzlepal Backend CI/CD 流程：原理与说明文档
 
+> ⚠️ **现状说明（2026-09-29）**：本文描述的 `drizzlepal-backend` 一体化流水线已被**按服务的三件套 job 取代**：
+> `backend-ci-<svc>`（编译/单测/集成/静态分析）、`backend-release-<svc>`（打包/Trivy/推镜像/tag）、
+> `deploy-backend-<svc>`（compose 滚动重建 + HTTP 探针）。svc 全集见 `infrastructure/jenkins/seed-jobs.sh`；
+> deploy 探针路径按形态区分：gateway `/`、bootstrap `/v3/api-docs/swagger-config`、
+> 其余服务 `/docs/<域>/v3/api-docs/swagger-config`（微服务 springdoc 基础路径在 `/docs/<域>` 下）。
+> 本文其余章节（质量门禁/Trivy/诊断记录）仍然有效。
+
 > 适用版本：本仓库 `backend/Jenkinsfile`（多模块 Maven + Docker 镜像 + 质量门禁）
 > 验证结果：**Jenkins `drizzlepal-backend` #30 → `SUCCESS`**，6 个微服务镜像推送至 Nexus，所有阶段全绿。
 
