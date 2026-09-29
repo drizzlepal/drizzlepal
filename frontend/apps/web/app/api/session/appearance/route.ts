@@ -9,6 +9,7 @@ import {
   APPEARANCE_SETTING_KEY,
   fetchEffectiveAppearanceSetting,
   setAppearanceCookie,
+  setBrandingCookie,
 } from "@/lib/server/appearance-session";
 import { toAppearanceSetting } from "@/lib/appearance";
 
@@ -26,7 +27,7 @@ export async function GET() {
     // 读取时同步外观 cookie：保存/登录后任何调用方（含外观设置保存完成的回读）
     // 都能让 SSR 的 generateMetadata 立即读到最新标题/图标，无需重新登录
     const response = NextResponse.json({ success: true, data: setting });
-    setAppearanceCookie(response, toAppearanceSetting(setting));
+    setBrandingCookie(response, toAppearanceSetting(setting));
     return response;
   } catch (error) {
     return NextResponse.json(
@@ -64,6 +65,6 @@ export async function PUT(request: NextRequest) {
   }
 
   const response = NextResponse.json({ success: true, data: setting });
-  setAppearanceCookie(response, setting);
+  setBrandingCookie(response, setting);
   return response;
 }
