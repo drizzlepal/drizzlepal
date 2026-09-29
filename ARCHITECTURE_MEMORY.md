@@ -85,15 +85,20 @@ schema `auth_shift`，服务名 `drizzlepal-auth-shift`，compose `backend-auth-
 job 三件套 `*-auth-shift`）。
 
 **配方**：
-1. bootstrap pom 只依赖各域 `infrastructure`（共享依赖随 domains/common 透传）+ `nacos-discovery`
+1. bootstrap pom 只依赖各域 `infrastructure`（共享依赖随 domains/common 透传）
+   + `nacos-discovery` + `nacos-config`（组合服务也是完整微服务：注册+配置中心都要接）
 2. 主类 `@SpringBootApplication(scanBasePackages = "com.drizzlepal")` + `@EnableDubbo` 同域扫描
    （fat jar classpath 上只有参与组合的域，扫描全包即只装配它们）
 3. 单数据源 + 汇总 changelog（新建 master `<include>` 两域各自的 master，classpath 相对路径，
    不复制 changeset）；组合域独占 schema（如 `auth_shift`），与单体/独立服务 schema 互不影响
 4. profile `microservice`：对**组合外**域的 Dubbo 消费照常走注册中心（示例中 auth→tag、
    shift→staffing 远程调用），组合内不相干域之间零调用
-5. 文档零配置：两域 `SpringDocConfig` 的 GroupedOpenApi 自动出 2 个分组（`/docs/auth-shift/v3/api-docs/{auth,medgo-shift}`）
-6. 交付件照既定模式：Dockerfile.<名> + compose + ci/release/deploy 三件套
+5. **Nacos 配置中心**：resources 加 `application-microservice.yml`（`optional:nacos:
+   ${spring.application.name}.yaml` + `common.yaml`，refresh-enabled）；可调参数放
+   `backend/config/nacos/drizzlepal-auth-shift.yaml`，经 `nacos-import.sh` 发布
+   （DataId 命名 = 服务名.yaml）
+6. 文档零配置：两域 `SpringDocConfig` 的 GroupedOpenApi 自动出 2 个分组（`/docs/auth-shift/v3/api-docs/{auth,medgo-shift}`）
+7. 交付件照既定模式：Dockerfile.<名> + compose + ci/release/deploy 三件套
 
 **约束/坑**：
 - 同名 Bean 跨域静默覆盖（`allow-bean-definition-overriding`）——customizer 一律按分组挂
