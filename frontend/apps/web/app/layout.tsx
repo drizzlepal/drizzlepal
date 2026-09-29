@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "@workspace/ui/globals.css";
@@ -29,6 +31,10 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 });
+
+export const metadata: Metadata = {
+  title: "Drizzlepal",
+};
 
 export default async function RootLayout({
   children,
