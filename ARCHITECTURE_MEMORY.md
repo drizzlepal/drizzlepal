@@ -91,7 +91,7 @@ tools/nacos-config-init → （规划中）配置初始化工具
 |----|----|
 | 集群节点 | dev-nacos-node1/2/3：18948 / 18951 / 18954（console 18842-18844） |
 | 存储 | MySQL MGR：nacos 库 @ 127.0.0.1:16033（ProxySQL 读写口） |
-| 鉴权 | 开启；管理员 nacos / #W7WJVrV（backend/.env NACOS_PASSWORD） |
+| 鉴权 | 开启；管理员 nacos / DevNacos@123456（backend/.env NACOS_PASSWORD） |
 | 命名空间/group | drizzlepal / drizzlepal（Dubbo 独立 `-dubbo` 后缀 group） |
 | 免鉴权单机 | 18840（nacos-without-auth，备用） |
 | 配置初始化 | `bash backend/scripts/nacos-import.sh`（幂等 upsert，v3 登录端点） |
@@ -99,6 +99,18 @@ tools/nacos-config-init → （规划中）配置初始化工具
 **踩坑**：Nacos 3.1 的 v1 登录端点在集群鉴权下 500，须用 `/nacos/v3/auth/user/login`；
 管理员须先经 `/nacos/v3/auth/user/admin` 初始化；MySQL nacos 库须先导入官方
 `mysql-schema.sql`（镜像内 /home/nacos/conf/）。
+
+**Nacos 密码禁用字符（Dubbo 致命坑）**：密码不得包含 `#`、`?`、`/`。Dubbo 3.3 的
+`NacosRegistryFactory`/`NacosServiceDiscoveryFactory.createRegistryCacheKey` 会执行
+`URL.valueOf(url.toServiceStringWithoutResolving())` 往返解析，而
+`toServiceStringWithoutResolving()` 会把 userinfo（`nacos:<pwd>@`）写回字符串、
+不带参数；`URLStrParser.parseURLBody` 遇 `#` 截断 body（`/` 提前成为 path 起点），
+随后 `Integer.parseInt(hostEndIdx+1, endIdx)` 对空串解析 →
+`NumberFormatException: For input string: ""`，所有 Dubbo 服务在 export 阶段启动失败。
+诊断陷阱：`URL.toString()` 走 `buildString(false,true)` **故意隐藏 userinfo**，
+日志里打印的 registry URL 看不到凭据，因此容易误判为地址/多节点问题。
+凭据只能走 userinfo（`dubbo.registry.username/password`），改成 registry address 的
+query 参数虽也能透传给 nacos-client，但会让密码出现在 URL 日志中，不采用。
 
 ---
 
