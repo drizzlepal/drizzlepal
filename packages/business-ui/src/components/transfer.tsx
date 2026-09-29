@@ -70,15 +70,12 @@ export function Transfer({
     <div className={cn("flex gap-4", className)}>
       {/* Source Panel */}
       <div className="flex-1 space-y-2">
-        <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder={placeholder}
-            value={sourceSearch}
-            onChange={(e) => setSourceSearch(e.target.value)}
-            className="pl-8"
-          />
-        </div>
+        <Input
+          startIcon={<Search />}
+          placeholder={placeholder}
+          value={sourceSearch}
+          onChange={(e) => setSourceSearch(e.target.value)}
+        />
         <div className="ui-tree-panel max-h-60 overflow-y-auto">
           {sourceItems.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
@@ -127,15 +124,12 @@ export function Transfer({
 
       {/* Target Panel */}
       <div className="flex-1 space-y-2">
-        <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder={placeholder}
-            value={targetSearch}
-            onChange={(e) => setTargetSearch(e.target.value)}
-            className="pl-8"
-          />
-        </div>
+        <Input
+          startIcon={<Search />}
+          placeholder={placeholder}
+          value={targetSearch}
+          onChange={(e) => setTargetSearch(e.target.value)}
+        />
         <div className="ui-tree-panel max-h-60 overflow-y-auto">
           {targetItems.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">

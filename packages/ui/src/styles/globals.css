@@ -768,7 +768,6 @@
   }
   .ui-input {
     height: var(--control-h-md);
-    padding: 0.5rem 0.875rem;
   }
   .ui-textarea {
     min-height: 5.5rem;
