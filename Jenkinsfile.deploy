@@ -67,7 +67,7 @@ pipeline {
                     // 也不依赖 `docker logs`（对运行中容器会持续跟随，管道判据不可靠）。
                     def rc = sh(returnStatus: true, script: '''
                         set -u
-                        CID="drizzlepal-${SVC}"
+                        CID="drizzlepal-backend-${SVC}"
                         DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
                         PORT=$(grep -E "^${SVC_PORT_VAR}=" "$DEPLOY_DIR/../../../backend/.env" | head -1 | cut -d= -f2 | tr -d '"')
                         PROBE_PATH="${PROBE_PATH}"
@@ -96,8 +96,8 @@ pipeline {
                         echo "!! 超时未就绪（最后探针状态 ${CODE}），最后 30 行日志："; docker logs --tail 30 "$CID" || true
                         exit 1
                     ''')
-                    if (rc != 0) { error "服务 drizzlepal-${SVC} 未达到就绪状态" }
-                    echo "==> drizzlepal-${SVC} 部署完成, image tag=${IMAGE_TAG}"
+                    if (rc != 0) { error "服务 drizzlepal-backend-${SVC} 未达到就绪状态" }
+                    echo "==> drizzlepal-backend-${SVC} 部署完成, image tag=${IMAGE_TAG}"
                 }
             }
         }
