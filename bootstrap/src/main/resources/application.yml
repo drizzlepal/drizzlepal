@@ -37,15 +37,17 @@ spring:
 # 非常规前缀请求（如带字面量 {group}）会污染该值，导致所有 UI 页面 Failed to load remote configuration
 springdoc:
   swagger-ui:
-    configUrl: /v3/api-docs/swagger-config
+    # 禁用 swagger-ui 内置的 petstore 演示地址回退（configUrl 加载失败时不再展示 petstore 示例）
+    disable-swagger-default-url: true
 
 drizzlepal:
   gateway:
     enabled: true
     access-log: true
   openapi:
-    # 单体提供 /docs/<分组> 分组直达文档路由（MonolithDocsRouteController），基类日志按此打印分组地址
-    group-docs-route: true
+    # 单体分组直达文档路由（MonolithDocsRouteController，/drizzlepal/apidoc/<分组>/swagger|json），
+    # 基类日志按此前缀打印分组直达地址；与 springdoc 原生 /swagger-ui、/v3/api-docs 命名空间完全隔离
+    group-docs-prefix: /drizzlepal/apidoc
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
   auth:

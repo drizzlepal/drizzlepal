@@ -23,7 +23,7 @@ import com.drizzlepal.commons.test.TestIo;
 @SpringBootTest(classes = SpringDocGroupRouteLogTest.MinimalWebApp.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = { "springdoc.api-docs.path=/docs/tag/v3/api-docs",
-        "springdoc.swagger-ui.path=/docs/tag/swagger-ui.html", "drizzlepal.openapi.group-docs-route=true" })
+        "springdoc.swagger-ui.path=/docs/tag/swagger-ui.html", "drizzlepal.openapi.group-docs-prefix=/drizzlepal/apidoc" })
 @ExtendWith(OutputCaptureExtension.class)
 class SpringDocGroupRouteLogTest {
 
@@ -47,11 +47,11 @@ class SpringDocGroupRouteLogTest {
 
     @Test
     void logGroupScopedUiWhenRouteEnabled(CapturedOutput output) {
-        // group-docs-route 开启时，日志额外打印"本分组直达"行（/docs/<group>/swagger-ui.html），
+        // group-docs-prefix 配置后，日志额外打印"本分组直达"行（{prefix}/{group}/swagger），
         // 与"全部分组切换"行（swagger-ui.path）区分
         TestIo.output("groupUiLineLogged", output.getAll().contains("Swagger UI（本分组直达）"));
         TestIo.output("groupUiUrlLogged",
-                output.getAll().contains("http://localhost:9000/docs/tag/swagger-ui.html"));
+                output.getAll().contains("http://localhost:9000/drizzlepal/apidoc/tag/swagger"));
         assertTrue(output.getAll().contains("Swagger UI（本分组直达）"));
     }
 

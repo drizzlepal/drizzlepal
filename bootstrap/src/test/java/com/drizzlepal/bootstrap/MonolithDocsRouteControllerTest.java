@@ -32,7 +32,7 @@ class MonolithDocsRouteControllerTest {
     @Test
     void redirectToUiWithPrimaryGroup() throws Exception {
         TestIo.input("group", "auth");
-        MvcResult result = mockMvc.perform(get("/docs/auth/swagger-ui.html")).andExpect(status().is3xxRedirection())
+        MvcResult result = mockMvc.perform(get("/drizzlepal/apidoc/auth/swagger")).andExpect(status().is3xxRedirection())
                 .andReturn();
         TestIo.output("status", result.getResponse().getStatus());
         TestIo.output("redirectedUrl", result.getResponse().getRedirectedUrl());
@@ -42,7 +42,7 @@ class MonolithDocsRouteControllerTest {
     @Test
     void forwardGroupJson() throws Exception {
         TestIo.input("group", "auth");
-        MvcResult result = mockMvc.perform(get("/docs/auth/v3/api-docs")).andExpect(status().isOk())
+        MvcResult result = mockMvc.perform(get("/drizzlepal/apidoc/auth/json")).andExpect(status().isOk())
                 .andExpect(forwardedUrl("/v3/api-docs/auth")).andReturn();
         TestIo.output("status", result.getResponse().getStatus());
     }
@@ -50,7 +50,7 @@ class MonolithDocsRouteControllerTest {
     @Test
     void unknownGroupNotFound() throws Exception {
         TestIo.input("group", "unknown");
-        MvcResult result = mockMvc.perform(get("/docs/unknown/v3/api-docs")).andExpect(status().isNotFound())
+        MvcResult result = mockMvc.perform(get("/drizzlepal/apidoc/unknown/json")).andExpect(status().isNotFound())
                 .andReturn();
         TestIo.output("status", result.getResponse().getStatus());
         TestIo.output("body", result.getResponse().getContentAsString());
