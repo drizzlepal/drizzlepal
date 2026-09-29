@@ -15,7 +15,7 @@ public class ContentSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi contentGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage())
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer())
                 .build();
     }
 

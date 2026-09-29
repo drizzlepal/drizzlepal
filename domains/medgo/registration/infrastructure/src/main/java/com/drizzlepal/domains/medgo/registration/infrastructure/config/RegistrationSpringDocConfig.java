@@ -16,7 +16,7 @@ public class RegistrationSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi registrationGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage())
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer())
                 .build();
     }
 

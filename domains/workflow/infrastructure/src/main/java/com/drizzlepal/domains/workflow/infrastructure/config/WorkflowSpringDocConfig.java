@@ -16,7 +16,7 @@ public class WorkflowSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi workflowGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).packagesToScan(basePackage()).build();
+        return GroupedOpenApi.builder().group(domainGroup()).packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer()).build();
     }
 
 }
