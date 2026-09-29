@@ -80,6 +80,8 @@ export function ThemeControls() {
       } else {
         await updateSystemSetting(SETTING_KEY, currentAppearance);
       }
+      // 重新同步外观 cookie：SSR（generateMetadata 标题/图标）立即读到最新值，无需重新登录
+      await fetch("/api/session/appearance").catch(() => null);
       toast.success(scope === "user" ? "个人主题设置已保存" : "系统主题设置已保存");
     } catch (error) {
       toast.error("保存失败", {
