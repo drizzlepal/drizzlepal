@@ -30,6 +30,11 @@
             <artifactId>drizzlepal-domains-medgo-registration-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- Nacos 服务发现（注册 HTTP 服务供 Gateway lb:// 路由；缺失会导致网关 503） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
             <artifactId>drizzlepal-commons-test</artifactId>
