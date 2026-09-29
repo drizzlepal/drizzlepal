@@ -17,7 +17,8 @@ pipeline {
         stage('Preflight') {
             steps {
                 script {
-                    def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway','medgo']
+                    def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway',
+                                'medgo-staffing','medgo-shift','medgo-registration']
                     env.SVC = params.SERVICE
                     if (!(env.SVC in ctxs)) { error "未知服务: ${env.SVC}" }
                     env.COMPOSE_FILE = "backend-${env.SVC}.yml"
@@ -26,7 +27,9 @@ pipeline {
                         'bootstrap': 'GATEWAY_SERVER_PORT', 'gateway': 'GATEWAY_SERVER_PORT',
                         'auth': 'AUTH_SERVER_PORT', 'tag': 'TAG_SERVER_PORT',
                         'schedule': 'SCHEDULE_SERVER_PORT', 'content': 'CONTENT_SERVER_PORT',
-                        'medgo': 'MEDGO_SERVER_PORT', 'workflow': 'WORKFLOW_SERVER_PORT',
+                        'workflow': 'WORKFLOW_SERVER_PORT',
+                        'medgo-staffing': 'MEDGO_STAFFING_SERVER_PORT', 'medgo-shift': 'MEDGO_SHIFT_SERVER_PORT',
+                        'medgo-registration': 'MEDGO_REGISTRATION_SERVER_PORT',
                     ][env.SVC]
                     env.SVC_PORT_VAR = portVar
                     // 就绪探针：单体与各域服务用 springdoc 配置端点（200 即可）；

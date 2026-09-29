@@ -40,11 +40,10 @@ backend/
 └── gateway/                     # 统一 API 网关
 ```
 
-### 双形态启动（以 medgo 为例）
+### 子域独立启动（以 medgo 为例）
 
-- **聚合形态**：`drizzlepal-domains-medgo-bootstrap`（9050）单进程托管全部子域，跨子域调用走进程内 Dubbo injvm
-- **微服务形态**：子域独立 bootstrap（staffing 9070 / shift 9080 / registration 9090），跨子域调用经
-  `@Profile("microservice")` 声明的 Dubbo `ReferenceBean` 走注册中心
+- medgo 域只有子域形态：staffing（9070）/ shift（9080）/ registration（9090）各自独立 bootstrap，
+  跨子域调用经 `@Profile("microservice")` 声明的 Dubbo `ReferenceBean` 走注册中心（本域聚合 bootstrap 已移除）
 - 消费端端口接口定义在**消费方 domain**，提供方只暴露 `api` 门面（`@Component @DubboService`）
 
 ## 服务端口（9000-9999，每域一段 +0/+1/+2/+3 = HTTP/Dubbo/Metadata/QOS）
@@ -56,7 +55,7 @@ backend/
 | tag | 9020 | 9021 | 9022 | 9023 |
 | schedule | 9030 | 9031 | 9032 | 9033 |
 | content | 9040 | 9041 | 9042 | 9043 |
-| medgo（聚合） | 9050 | 9051 | 9052 | 9053 |
+| workflow | 9060 | 9061 | 9062 | 9063 |
 | medgo-staffing | 9070 | 9071 | 9072 | 9073 |
 | medgo-shift | 9080 | 9081 | 9082 | 9083 |
 | medgo-registration | 9090 | 9091 | 9092 | 9093 |
@@ -104,7 +103,7 @@ Checkstyle 要点：120 列（imports/注释除外）、4 空格缩进、方法 
 - 单体的分组由各域 `SpringDocConfig` 的 `GroupedOpenApi` 自动合并：`auth` / `tag` / `schedule` / `content` / `workflow` / `medgo-staffing` / `medgo-shift` / `medgo-registration`（medgo 三子域独立分组，**没有** `medgo` 聚合组）；访问不存在的分组（如 `/v3/api-docs/medgo`）会 500（`OpenApiResourceNotFoundException` 落入全局兜底）
 - 单体的分组直达路由由 `MonolithDocsRouteController` 提供，命名空间 `/drizzlepal/apidoc` 与 springdoc 原生路由完全隔离：`/swagger` 302 到统一 Swagger UI 并用 `urls.primaryName` 预选分组，`/json` 转发到 springdoc 分组端点，未知分组 404；微服务各进程原生挂载 `/docs/<域>`，不含该控制器
 - 启动日志按生效配置打印文档地址（JSON = `{springdoc.api-docs.path}/{group}`，UI = `{springdoc.swagger-ui.path}`）；`drizzlepal.openapi.group-docs-prefix=/drizzlepal/apidoc`（单体）时额外打印"本分组直达"地址 `/drizzlepal/apidoc/<分组>/swagger`；`springdoc.api-docs.enabled` / `springdoc.swagger-ui.enabled` 为 false 时对应能力与日志一并关闭，两者都关则不打任何文档日志
-- 微服务按网关路由 `/docs/{auth,tag,schedule,content,workflow,medgo}/**` 直通到各服务；medgo 微服务是聚合形态（staffing/shift/registration 同进程），因此只有 `/docs/medgo/**`
+- 微服务按网关路由 `/docs/<域>/**` 直通到各服务；medgo 域按子域拆分（staffing/shift/registration 各自独立服务），文档前缀为 `/docs/medgo-staffing/**`、`/docs/medgo-shift/**`、`/docs/medgo-registration/**`
 - 微服务也可绕过网关直连服务端口（auth 9010 / tag 9020 / schedule 9030 / content 9040 / medgo 9050 / workflow 9060）访问同样的 `/docs/<域>/...` 路径
 
 ### Nacos 配置中心（微服务形态）

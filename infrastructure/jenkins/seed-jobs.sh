@@ -12,7 +12,7 @@ BACKEND_URL="http://127.0.0.1:13080/drizzlepal/backend.git"
 FRONTEND_URL="http://127.0.0.1:13080/drizzlepal/frontend.git"
 BRANCH="*/main"
 
-BACKEND_SERVICES="medgo bootstrap auth tag schedule content workflow gateway"
+BACKEND_SERVICES="bootstrap auth tag schedule content workflow gateway medgo-staffing medgo-shift medgo-registration"
 # 仅参与 CI 的后端模块：无独立镜像与 compose 部署（port 域只有 domain/application/infrastructure 三层）
 BACKEND_CI_ONLY_SERVICES="port"
 FRONTEND_APPS="med-go web ui-docs"

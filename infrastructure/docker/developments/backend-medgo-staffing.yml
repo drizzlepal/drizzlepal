@@ -1,0 +1,18 @@
+name: backend-medgo-staffing
+networks: {}
+volumes: {}
+# medgo staffing 子域微服务（CI 推到 Nexus docker 仓 localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/medgo-staffing:<tag>）。
+# 监听 .env 的 MEDGO_STAFFING_SERVER_PORT（9070），Dubbo 端口段独立分配（.env 的 MEDGO_*_DUBBO_*）；数据库 schema medgo_staffing。
+# 前置依赖（需先启动）：nacos-3.1-cluster / postgres-18-cluster / redis-7.2-cluster /
+#   minio-cluster / elasticsearch-8.15-cluster / kafka-cluster。
+# 与旧聚合形态（backend-medgo.yml，9050 单进程）不同：medgo 域现只有子域形态，聚合 bootstrap 已移除。
+services:
+  medgo-staffing:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/medgo-staffing:${BACKEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-medgo-staffing
+    network_mode: host
+    env_file: [../../../backend/.env]
+    environment:
+      - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
+    restart: no
