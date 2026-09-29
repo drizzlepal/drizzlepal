@@ -1,5 +1,7 @@
 // 后端单服务部署流水线（从 Nexus 拉指定 tag 镜像，按 compose 单服务滚动重建）
-// 每个服务一个 Job（deploy-backend-<svc>）。workspace 检出 infrastructure 仓库（含 backend-apps.yml + .env）。
+// 每个服务一个 Job（deploy-backend-<svc>）。
+// compose 按运行形态拆分：单体形态 bootstrap -> backend-monolith.yml；
+//   其余领域微服务 -> backend-microservices.yml（两种形态互斥，都监听 9005）。
 // 部署依赖 docker compose 插件，需 Jenkins 镜像内置 docker-compose-plugin。
 pipeline {
     agent any
@@ -18,6 +20,16 @@ pipeline {
                     def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway','medgo']
                     env.SVC = params.SERVICE
                     if (!(env.SVC in ctxs)) { error "未知服务: ${env.SVC}" }
+                    env.COMPOSE_FILE = (env.SVC == 'bootstrap') ? 'backend-monolith.yml' : 'backend-microservices.yml'
+                    // 端口取自 backend/.env（服务端口的唯一来源），不在此硬编码
+                    def portVar = [
+                        'bootstrap': 'GATEWAY_SERVER_PORT', 'gateway': 'GATEWAY_SERVER_PORT',
+                        'auth': 'AUTH_SERVER_PORT', 'tag': 'TAG_SERVER_PORT',
+                        'schedule': 'SCHEDULE_SERVER_PORT', 'content': 'CONTENT_SERVER_PORT',
+                        'medgo': 'MEDGO_SERVER_PORT', 'workflow': 'WORKFLOW_SERVER_PORT',
+                    ][env.SVC]
+                    env.SVC_PORT_VAR = portVar
+                    echo "==> 服务=${env.SVC} compose=${env.COMPOSE_FILE} 端口变量=${portVar} tag=${IMAGE_TAG}"
                 }
             }
         }
@@ -27,9 +39,11 @@ pipeline {
                     sh '''
                         set -e
                         DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
+                        COMPOSE="$DEPLOY_DIR/${COMPOSE_FILE}"
+                        test -f "$COMPOSE" || { echo "compose 文件不存在: $COMPOSE"; exit 1; }
                         BACKEND_IMAGE_TAG="${IMAGE_TAG}" docker compose --env-file "$DEPLOY_DIR/.env" \
-                          -f "$DEPLOY_DIR/backend-apps.yml" up -d --no-deps --force-recreate "${SVC}"
-                        docker compose --env-file "$DEPLOY_DIR/.env" -f "$DEPLOY_DIR/backend-apps.yml" ps "${SVC}"
+                          -f "$COMPOSE" up -d --no-deps --force-recreate "${SVC}"
+                        docker compose --env-file "$DEPLOY_DIR/.env" -f "$COMPOSE" ps "${SVC}"
                     '''
                 }
             }
@@ -37,13 +51,31 @@ pipeline {
         stage('Health Check') {
             steps {
                 script {
-                    def ok = 0
-                    def cmd = sh(returnStatus: true, script: '''
-                        sleep 3
-                        cid=$(docker ps -q -f "name=drizzlepal-${SVC}" | head -1)
-                        test -n "$cid" && test "$(docker inspect -f '{{.State.Running}}' "$cid")" = "true"
+                    // 真实就绪判定：等待 Spring Boot 启动完成日志 + 端口可连接。
+                    // 仅检查容器 Running 会在应用启动失败时误报成功。
+                    def rc = sh(returnStatus: true, script: '''
+                        set -u
+                        CID="drizzlepal-${SVC}"
+                        DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
+                        PORT=$(grep -E "^${SVC_PORT_VAR}=" "$DEPLOY_DIR/../../../backend/.env" | head -1 | cut -d= -f2 | tr -d '"')
+                        echo "==> 等待 ${CID} 启动（端口变量 ${SVC_PORT_VAR}=${PORT}）"
+                        for i in $(seq 1 60); do
+                          if ! docker ps --format '{{.Names}}' | grep -qx "$CID"; then
+                            echo "!! 容器已退出，最后 30 行日志："; docker logs --tail 30 "$CID" || true
+                            exit 1
+                          fi
+                          if docker logs "$CID" 2>&1 | grep -qE 'Started .*(Application|Bootstrap|GatewayBootstrap) in .* seconds'; then
+                            if (echo > /dev/tcp/127.0.0.1/"$PORT") 2>/dev/null; then
+                              echo "==> 启动完成且端口 ${PORT} 可连接（等待 ${i} 次 ×5s）"
+                              exit 0
+                            fi
+                          fi
+                          sleep 5
+                        done
+                        echo "!! 超时未就绪，最后 30 行日志："; docker logs --tail 30 "$CID" || true
+                        exit 1
                     ''')
-                    if (cmd != 0) { error "服务 drizzlepal-${SVC} 未处于 Running 状态" }
+                    if (rc != 0) { error "服务 drizzlepal-${SVC} 未达到就绪状态" }
                     echo "==> drizzlepal-${SVC} 部署完成, image tag=${IMAGE_TAG}"
                 }
             }

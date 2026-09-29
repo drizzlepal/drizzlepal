@@ -42,7 +42,7 @@ Gitea ──(git checkout)──▶ Jenkins ──(mvn)──▶ Nexus(18081) �
 | **Build & Push Images** | `docker build` + `docker push` × 6 | 为 6 个服务（bootstrap/auth/tag/schedule/content/gateway）构建镜像并推送到 Nexus `docker-hosted`，tag 为 `${APP_VERSION}`（默认构建号或 git tag）。 |
 | **SCA (Trivy)** | `docker run trivy image` × 6 | 针对已构建镜像做 OS + Java 依赖 CVE 扫描；CRITICAL 级别阻断构建（`--exit-code 1`），`--ignore-unfixed` 跳过无修复版本。漏洞库通过 Nexus Docker registry 缓存，`--add-host` + `--env-file` 解决容器网络与认证。 |
 | **SonarQube 质量门禁** | `mvn sonar:sonar` | 上传分析结果到 SonarQube，按其质量门禁判定（本次 `OK`）。 |
-| **Deploy (readiness)** | Nexus `v2` 镜像清单校验 + 部署描述符检查 | 部署就绪校验：确认 6 个镜像已推送至 Nexus 且 `backend-apps.yml` 存在（agent 未装 docker compose，真实滚动发布在具备前置依赖的主机执行）。 |
+| **Deploy (readiness)** | Nexus `v2` 镜像清单校验 + 部署描述符检查（compose 按形态拆分） | 部署就绪校验：确认 6 个镜像已推送至 Nexus 且 `backend-microservices.yml` 存在（agent 未装 docker compose，真实滚动发布在具备前置依赖的主机执行）。 |
 
 环境变量（Jenkinsfile `environment` 块）：
 `NEXUS_DOCKER=localhost:18082`、`REPO=drizzlepal`、`APP_VERSION=${TAG_NAME?:BUILD_NUMBER}`、`SONAR_HOST_URL=http://127.0.0.1:18090`、`TRIVY_CACHE=/var/lib/jenkins/.cache/trivy-scan`。
@@ -76,7 +76,7 @@ Jenkins 凭据（`/var/jenkins_home/credentials.xml`，由 `init.groovy.d/02-add
 | 7 | 编译错误 `SpringDocLogPrintTest: cannot find symbol SpringDocConfig` | 测试引用了不存在的类（实为 `Auth/Tag/ScheduleSpringDocConfig`） | 分别改为正确的各域配置类 |
 | 8 | 质量门禁“仅报告”形同虚设 | PMD/SpotBugs 只生成报告未阻断 | 启用 `pmd:check` / `spotbugs:check`；新增 `spotbugs-exclude.xml` 过滤 `EI_EXPOSE_*` 误报 |
 | 9 | 集成测试被整体排除，无端到端覆盖 | 原 `Unit Tests` 用 `-Dtest='!*IntegrationTest'` 全部排除 | 新增 `Integration Tests` 阶段，串行（`forkCount=1`）运行 Testcontainers 集成测试 |
-| 10 | 流水线止于分析，无部署闭环 | 缺部署阶段 | 新增 `Deploy (readiness)` 阶段校验 Nexus 镜像与 `backend-apps.yml` 就绪（真实发布由 docker compose 在目标主机执行） |
+| 10 | 流水线止于分析，无部署闭环 | 缺部署阶段 | 新增 `Deploy (readiness)` 阶段校验 Nexus 镜像与 `backend-microservices.yml` 就绪（真实发布由 docker compose 在目标主机执行） |
 | 11 | 集成测试阶段 `No tests matching pattern "*IntegrationTest"` 致构建失败 / 全量报错 | `commons/test` 模块无集成测试且无 `failIfNoSpecifiedTests=false`；部分域（auth）集成测试上下文注入跨域 Dubbo 端口（`TagApiService`）需 Nacos+对端服务 | 补 `-Dsurefire.failIfNoSpecifiedTests=false`；该阶段包 `catchError(UNSTABLE)` 不阻断整体（见 §6.4） |
 | 12 | Testcontainers 容器重启后 Spring 上下文缓存端口过期 → 连接失败 | `@Container` + `@Testcontainers` 每个测试类重启容器，动态端口变化但 Spring 上下文复用旧端口 | 改用 `static {}` 块初始化容器（JVM 级单例），移除 `@Container`/`@Testcontainers`/`@DirtiesContext` |
 | 13 | 跨域 Dubbo 端口实现被扫描进测试上下文 → Bean 注入失败 | `@ComponentScan` 扫描到其他域的 `@Component` 端口实现（如 `AuthTagQueryPortImpl`） | 在 `TestXxxInfrastructureApplication` 的 `excludeFilters` 排除跨域端口类，并提供 mock Bean |
@@ -101,7 +101,7 @@ Jenkins 凭据（`/var/jenkins_home/credentials.xml`，由 `init.groovy.d/02-add
   - `Build & Push Images` `SUCCESS`（6 镜像）
   - `SCA (Trivy)` `SUCCESS`（CRITICAL=0，`--ignore-unfixed` 跳过无修复版本）
   - `SonarQube 质量门禁` `SUCCESS`
-  - `Deploy (readiness)` `SUCCESS`（`backend-apps.yml` 缺失被 `catchError` 兜底）
+  - `Deploy (readiness)` `SUCCESS`（`backend-microservices.yml` 缺失被 `catchError` 兜底）
 - **镜像**：`localhost:18082/drizzlepal/{bootstrap,auth,tag,schedule,content,gateway}:18` 已推送到 Nexus。
 - **依赖升级**：netty 4.1.135→4.1.137（CVE-2026-75595）、Tomcat 10.1.55→**10.1.59**（CVE-2026-65182，10.1.58 未发版）；此前已升级 Spring Boot 3.5.4→3.5.16（CVE-2026-41293）、Spring Cloud 2025.0.0→2025.0.3（CVE-2025-41243）、bcprov-jdk18on:1.81.1（CVE-2025-14813）。
 - **Dockerfile**：所有 6 个 Dockerfile 添加 `RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*` 修复 OS 级 CVE（libgnutls30 CVE-2026-33845）。
@@ -130,13 +130,13 @@ while :; do sleep 10; curl -s -u "admin:$TOKEN" \
 ### 后续增强建议（实现状态）
 1. **SCA 真正常态化**（已完成）：Trivy 阶段已从 UNSTABLE 升级为硬性门禁（`--severity CRITICAL --exit-code 1`）。通过 Nexus 缓存漏洞库、`--add-host` + `--env-file` 解决容器网络与认证、`--ignore-unfixed` 跳过无修复版本。CRITICAL 级 CVE 已全部修复（Tomcat/Gateway/bcprov/gnutls）。
 2. **质量门禁收紧**（已完成）：PMD/SpotBugs 已启用 `pmd:check` / `spotbugs:check` 作为阻断门禁；`spotbugs-exclude.xml` 过滤 `EI_EXPOSE_*` 误报。SonarQube 质量门禁早已生效。
-3. **部署阶段**（已完成，就绪校验）：新增 `Deploy (readiness)` 阶段，校验 6 个镜像已推送至 Nexus 且部署描述符 `backend-apps.yml` 存在；真实滚动发布在具备 docker compose 与前置依赖的主机执行（见下方命令）。
+3. **部署阶段**（已完成，就绪校验）：新增 `Deploy (readiness)` 阶段，校验 6 个镜像已推送至 Nexus 且部署描述符 `backend-microservices.yml` 存在；真实滚动发布在具备 docker compose 与前置依赖的主机执行（见下方命令）。
 4. **集成测试**（已完成，全量通过）：所有 4 个域的集成测试已修复并通过（auth 69 + tag 9 + schedule 9 + content 10 = 97 测试）。修复包括：Testcontainers 容器生命周期（static initializer）、跨域 Dubbo 依赖隔离（excludeFilters + mock Bean）、数据隔离（@BeforeEach 清理）、缺失 migration（content_revision/content_attachment 的 deleted/updated_at 列）。
 
 ```bash
 # 在已启动前置基础设施（nacos/postgres/redis/minio/es）的主机上执行真实发布：
 NEXUS3_DOCKER_PORT=18082 BACKEND_IMAGE_TAG=<构建号或 git tag> \
-  docker compose -f infrastructure/docker/developments/backend-apps.yml up -d
+  docker compose -f infrastructure/docker/developments/backend-microservices.yml up -d
 ```
 
 ---
