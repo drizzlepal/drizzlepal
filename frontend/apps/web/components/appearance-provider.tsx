@@ -80,6 +80,8 @@ export function AppearanceProvider({
     apply('link[rel="icon"][sizes="16x16"]', branding.icons.icon16);
     apply('link[rel="shortcut icon"]', branding.icons.ico);
     apply('link[rel="apple-touch-icon"]', branding.icons.iconApple);
+    // 标签页标题同样以品牌配置为准（覆盖 SSR 默认，上传/修改后即时生效）
+    if (branding.title) document.title = branding.title;
   }, [appearance]);
 
   React.useEffect(() => {
