@@ -131,8 +131,9 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
         log.info("[{}] OpenAPI 文档已就绪：", domainGroup);
         if (swaggerUiEnabled) {
             if (!groupDocsPrefix.isBlank()) {
-                log.info("[{}] Swagger UI（本分组直达）：{}/{}/{}/swagger", domainGroup, baseUrl, groupDocsPrefix,
-                        domainGroup);
+                // 前缀统一为以 / 开头（格式串不再夹分隔符，避免拼出双斜杠）
+                String prefix = groupDocsPrefix.startsWith("/") ? groupDocsPrefix : "/" + groupDocsPrefix;
+                log.info("[{}] Swagger UI（本分组直达）：{}{}/{}/swagger", domainGroup, baseUrl, prefix, domainGroup);
             }
             log.info("[{}] Swagger UI（全部分组切换）：{}{}", domainGroup, baseUrl, swaggerUiPath);
         }
