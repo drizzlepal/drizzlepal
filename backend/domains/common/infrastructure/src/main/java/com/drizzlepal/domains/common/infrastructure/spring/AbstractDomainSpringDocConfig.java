@@ -43,12 +43,12 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
     private boolean swaggerUiEnabled;
 
     /**
-     * 是否提供按分组直达的文档路由 {@code /docs/<group>/swagger-ui.html}（bootstrap 单体经
-     * {@code MonolithDocsRouteController} 提供并置 true；微服务进程原生挂载 {@code /docs/<域>}，
-     * 其 {@code springdoc.swagger-ui.path} 本就是分组地址，无需开启）。开启后启动日志优先打印分组直达地址。
+     * 分组直达文档路由前缀（如 {@code /drizzlepal/apidoc}，bootstrap 单体经 MonolithDocsRouteController
+     * 提供并设置；非空时启动日志额外打印 {@code {prefix}/{group}/swagger} 分组直达地址）。
+     * 该命名空间与 springdoc 原生 {@code /swagger-ui}、{@code /v3/api-docs} 完全隔离，互不干扰。
      */
-    @Value("${drizzlepal.openapi.group-docs-route:false}")
-    private boolean groupDocsRoute;
+    @Value("${drizzlepal.openapi.group-docs-prefix:}")
+    private String groupDocsPrefix;
 
     /** 文档中用于 Try it out 的统一网关地址，可通过环境变量覆盖为局域网地址或生产域名。 */
     @Value("${DRIZZLEPAL_OPENAPI_SERVER_URL:http://localhost:${GATEWAY_SERVER_PORT:9000}}")
@@ -130,8 +130,9 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
         String jsonPath = apiDocsPath + "/" + domainGroup;
         log.info("[{}] OpenAPI 文档已就绪：", domainGroup);
         if (swaggerUiEnabled) {
-            if (groupDocsRoute) {
-                log.info("[{}] Swagger UI（本分组直达）：{}/docs/{}/swagger-ui.html", domainGroup, baseUrl, domainGroup);
+            if (!groupDocsPrefix.isBlank()) {
+                log.info("[{}] Swagger UI（本分组直达）：{}/{}/{}/swagger", domainGroup, baseUrl, groupDocsPrefix,
+                        domainGroup);
             }
             log.info("[{}] Swagger UI（全部分组切换）：{}{}", domainGroup, baseUrl, swaggerUiPath);
         }
