@@ -54,16 +54,16 @@ class SpringDocLogPrintTest {
 
     @Test
     void printOpenApiUrls(CapturedOutput output) {
-        // 应用就绪后应打印两份文档的访问地址（已带 /docs/tag 前缀）与说明
-        TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/tag/swagger-ui/index.html"));
+        // 应用就绪后应按生效的 springdoc 配置打印文档地址（/docs/tag 前缀来自测试属性，与 tag 服务 yml 一致）
+        TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/tag/swagger-ui.html"));
         TestIo.output("apiDocsLogged", output.getAll().contains("/docs/tag/v3/api-docs/tag"));
         TestIo.output("gatewaySwaggerUiLogged",
-                output.getAll().contains("http://localhost:9000/docs/tag/swagger-ui/index.html"));
+                output.getAll().contains("http://localhost:9000/docs/tag/swagger-ui.html"));
         TestIo.output("gatewayApiDocsLogged",
                 output.getAll().contains("http://localhost:9000/docs/tag/v3/api-docs/tag"));
-        assertTrue(output.getAll().contains("/docs/tag/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("/docs/tag/swagger-ui.html"));
         assertTrue(output.getAll().contains("/docs/tag/v3/api-docs/tag"));
-        assertTrue(output.getAll().contains("http://localhost:9000/docs/tag/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("http://localhost:9000/docs/tag/swagger-ui.html"));
         assertTrue(output.getAll().contains("http://localhost:9000/docs/tag/v3/api-docs/tag"));
     }
 
