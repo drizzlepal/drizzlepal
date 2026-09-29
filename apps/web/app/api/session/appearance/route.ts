@@ -23,7 +23,11 @@ export async function GET() {
   }
   try {
     const setting = await fetchEffectiveAppearanceSetting(token);
-    return NextResponse.json({ success: true, data: setting });
+    // 读取时同步外观 cookie：保存/登录后任何调用方（含外观设置保存完成的回读）
+    // 都能让 SSR 的 generateMetadata 立即读到最新标题/图标，无需重新登录
+    const response = NextResponse.json({ success: true, data: setting });
+    setAppearanceCookie(response, toAppearanceSetting(setting));
+    return response;
   } catch (error) {
     return NextResponse.json(
       { message: getErrorMessage(error, "读取外观设置失败") },
