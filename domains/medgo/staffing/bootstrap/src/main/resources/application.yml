@@ -46,7 +46,7 @@ dubbo:
     name: dubbo
     port: ${MEDGO_STAFFING_DUBBO_PORT:9071}
   registry:
-    address: nacos://${NACOS_SERVER_ADDRS}
+    address: nacos://${NACOS_DUBBO_ADDRS:127.0.0.1:18948}
     username: ${NACOS_USERNAME}
     password: ${NACOS_PASSWORD}
     group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo

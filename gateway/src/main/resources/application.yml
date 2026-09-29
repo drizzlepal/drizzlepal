@@ -18,15 +18,16 @@ spring:
         group: ${NACOS_GROUP:DEFAULT_GROUP}
         file-extension: yaml
         refresh-enabled: true
-  data:
-    redis:
-      password: ${REDIS_PASSWORD:}
-      timeout: 5s
-      cluster:
-        nodes: ${REDIS_7_2_ADDRS:${REDIS_6_2_ADDRS:}}
-  cloud:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
     gateway:
-      routes:
+      server:
+        webflux:
+          routes:
             - id: auth
               uri: lb://drizzlepal-domains-auth
               predicates:
@@ -106,13 +107,12 @@ spring:
               uri: lb://drizzlepal-domains-medgo
               predicates:
                 - Path=/docs/medgo/**
-    nacos:
-      discovery:
-        server-addr: ${NACOS_SERVER_ADDRS}
-        username: ${NACOS_USERNAME}
-        password: ${NACOS_PASSWORD}
-        namespace: ${NACOS_NAMESPACE:}
-        group: ${NACOS_GROUP:DEFAULT_GROUP}
+  data:
+    redis:
+      password: ${REDIS_PASSWORD:}
+      timeout: 5s
+      cluster:
+        nodes: ${REDIS_7_2_ADDRS:${REDIS_6_2_ADDRS:}}
 
 drizzlepal:
   gateway:
