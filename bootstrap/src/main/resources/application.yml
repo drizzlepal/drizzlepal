@@ -32,6 +32,13 @@ spring:
       cluster:
         nodes: ${REDIS_7_2_ADDRS:}
 
+# Swagger UI 的 swagger-config 端点显式固定为 springdoc 默认 api-docs 路径：
+# springdoc 会按请求前缀动态推导 configUrl 并固化到单例参数，/docs/<分组> 直达路由的
+# 非常规前缀请求（如带字面量 {group}）会污染该值，导致所有 UI 页面 Failed to load remote configuration
+springdoc:
+  swagger-ui:
+    configUrl: /v3/api-docs/swagger-config
+
 drizzlepal:
   gateway:
     enabled: true
@@ -40,8 +47,7 @@ drizzlepal:
     # 单体提供 /docs/<分组> 分组直达文档路由（MonolithDocsRouteController），基类日志按此打印分组地址
     group-docs-route: true
   security:
-    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
-  auth:
+    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}  auth:
     token:
       accessTokenTtl: 15m
       refreshTokenTtl: 30d
