@@ -103,7 +103,7 @@ Checkstyle 要点：120 列（imports/注释除外）、4 空格缩进、方法 
 
 - 单体的分组由各域 `SpringDocConfig` 的 `GroupedOpenApi` 自动合并：`auth` / `tag` / `schedule` / `content` / `workflow` / `medgo-staffing` / `medgo-shift` / `medgo-registration`（medgo 三子域独立分组，**没有** `medgo` 聚合组）；访问不存在的分组（如 `/v3/api-docs/medgo`）会 500（`OpenApiResourceNotFoundException` 落入全局兜底）
 - 单体的 `/docs/<分组>/...` 路由由 `MonolithDocsRouteController` 提供（对齐微服务地址形态）：UI 302 到统一 Swagger UI 并用 `urls.primaryName` 预选分组，JSON 转发到 springdoc 分组端点，未知分组 404；微服务各进程原生挂载 `/docs/<域>`，不含该控制器
-- 启动日志按生效配置打印文档地址（JSON = `{springdoc.api-docs.path}/{group}`，UI = `{springdoc.swagger-ui.path}`）；`springdoc.api-docs.enabled` / `springdoc.swagger-ui.enabled` 为 false 时对应能力与日志一并关闭，两者都关则不打任何文档日志
+- 启动日志按生效配置打印文档地址（JSON = `{springdoc.api-docs.path}/{group}`，UI = `{springdoc.swagger-ui.path}`）；`drizzlepal.openapi.group-docs-route=true`（单体）时额外打印"本分组直达"地址 `/docs/<分组>/swagger-ui.html`；`springdoc.api-docs.enabled` / `springdoc.swagger-ui.enabled` 为 false 时对应能力与日志一并关闭，两者都关则不打任何文档日志
 - 微服务按网关路由 `/docs/{auth,tag,schedule,content,workflow,medgo}/**` 直通到各服务；medgo 微服务是聚合形态（staffing/shift/registration 同进程），因此只有 `/docs/medgo/**`
 - 微服务也可绕过网关直连服务端口（auth 9010 / tag 9020 / schedule 9030 / content 9040 / medgo 9050 / workflow 9060）访问同样的 `/docs/<域>/...` 路径
 
