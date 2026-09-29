@@ -77,6 +77,35 @@ tools/nacos-config-init → （规划中）配置初始化工具
 
 ---
 
+## 组合微服务（多域单进程）模式
+
+多个不相干领域可合并进**一个启动模块**（模块化单体切片）。已落地示例：
+`domains/combined/auth-shift/bootstrap`（auth 域 + medgo-shift 子域，HTTP 9100/Dubbo 9101-9103，
+schema `auth_shift`，服务名 `drizzlepal-auth-shift`，compose `backend-auth-shift.yml`，
+job 三件套 `*-auth-shift`）。
+
+**配方**：
+1. bootstrap pom 只依赖各域 `infrastructure`（共享依赖随 domains/common 透传）+ `nacos-discovery`
+2. 主类 `@SpringBootApplication(scanBasePackages = "com.drizzlepal")` + `@EnableDubbo` 同域扫描
+   （fat jar classpath 上只有参与组合的域，扫描全包即只装配它们）
+3. 单数据源 + 汇总 changelog（新建 master `<include>` 两域各自的 master，classpath 相对路径，
+   不复制 changeset）；组合域独占 schema（如 `auth_shift`），与单体/独立服务 schema 互不影响
+4. profile `microservice`：对**组合外**域的 Dubbo 消费照常走注册中心（示例中 auth→tag、
+   shift→staffing 远程调用），组合内不相干域之间零调用
+5. 文档零配置：两域 `SpringDocConfig` 的 GroupedOpenApi 自动出 2 个分组（`/docs/auth-shift/v3/api-docs/{auth,medgo-shift}`）
+6. 交付件照既定模式：Dockerfile.<名> + compose + ci/release/deploy 三件套
+
+**约束/坑**：
+- 同名 Bean 跨域静默覆盖（`allow-bean-definition-overriding`）——customizer 一律按分组挂
+- 组合服务与被组合域的独立服务**互斥**（API 路径冲突，同 bootstrap/gateway 关系）；
+  网关如需路由组合形态，按 medgo 子域相同方式补精确 Path 路由
+- 多域 Maven 聚合的 `relativePath`：子模块嵌套超过一层时父 POM 须显式 `<relativePath>../../pom.xml</relativePath>`
+  （Maven 默认只看 `../pom.xml`，否则 `${revision}` 字面量进仓库路径 400）
+- 独立 schema 意味着数据不共享：auth_shift 的种子管理员密码需单独设置
+  （已设 `admin`/`Drizzlepal@2026`）
+
+---
+
 ## 缓存组件速查（commons/cache）
 
 - **策略自动切换**：`drizzlepal.cache.type` 显式优先；未配置时 microservice profile →
