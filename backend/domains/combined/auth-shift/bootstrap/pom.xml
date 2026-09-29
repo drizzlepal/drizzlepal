@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.w3.org/2001/XMLSchema-instance http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal.domains</groupId>
+        <artifactId>drizzlepal-domains-combined</artifactId>
+        <version>${revision}</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <groupId>com.drizzlepal.domains</groupId>
+    <artifactId>drizzlepal-combined-auth-shift-bootstrap</artifactId>
+    <name>Drizzlepal Combined Auth + Medgo-Shift Bootstrap</name>
+    <description>组合微服务启动编排：auth 域 + medgo-shift 子域（号源排班）单进程部署示例</description>
+
+    <dependencies>
+        <!-- 组合域一：auth 基础设施（RBAC/会话/数据权限，自带 Dubbo provider+consumer） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 组合域二：medgo-shift 基础设施（号源排班，跨子域消费 staffing 经 Dubbo） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-shift-infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- Nacos 服务发现（注册 HTTP 服务供 Gateway lb:// 路由） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <!-- 测试 -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.drizzlepal.combined.authshift.bootstrap.AuthShiftBootstrap</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

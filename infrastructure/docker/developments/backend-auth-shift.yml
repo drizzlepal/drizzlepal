@@ -1,0 +1,17 @@
+name: backend-auth-shift
+networks: {}
+volumes: {}
+# 组合微服务示例：auth 域 + medgo-shift 子域（号源排班）单进程部署，监听 9100（Dubbo 9101-9103）。
+# 数据库 schema auth_shift（ Liquibase 汇总 auth + medgo-shift 两域 master 自动建表/种子）。
+# 与独立 auth(9010)/medgo-shift(9080) 服务互斥：同一时刻只能运行其一（API 路径冲突）。
+# 前置依赖（需先启动）：nacos-3.1-cluster / postgres-18-cluster / redis-7.2-cluster（需已初始化集群）。
+services:
+  auth-shift:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/auth-shift:${BACKEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-backend-auth-shift
+    network_mode: host
+    env_file: [../../../backend/.env]
+    environment:
+      - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=microservice
+    restart: no
