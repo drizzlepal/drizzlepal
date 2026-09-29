@@ -47,7 +47,8 @@ drizzlepal:
     # 单体提供 /docs/<分组> 分组直达文档路由（MonolithDocsRouteController），基类日志按此打印分组地址
     group-docs-route: true
   security:
-    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}  auth:
+    token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+  auth:
     token:
       accessTokenTtl: 15m
       refreshTokenTtl: 30d
