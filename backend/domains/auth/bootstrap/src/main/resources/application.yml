@@ -18,7 +18,7 @@ spring:
       password: ${REDIS_PASSWORD:}
       timeout: 5s
       cluster:
-        nodes: ${REDIS_7_2_ADDRS:${REDIS_6_2_ADDRS:}}
+        nodes: ${REDIS_7_2_ADDRS:}
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/auth/db.changelog-master.xml

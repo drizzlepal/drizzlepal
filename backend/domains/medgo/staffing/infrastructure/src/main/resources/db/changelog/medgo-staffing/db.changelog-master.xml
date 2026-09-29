@@ -6,5 +6,6 @@
 
     <include file="db/changelog/medgo-staffing/0001-medgo-staffing-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/medgo-staffing/0002-medgo-staffing-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/medgo-staffing/0003-medgo-staffing-do-align.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
