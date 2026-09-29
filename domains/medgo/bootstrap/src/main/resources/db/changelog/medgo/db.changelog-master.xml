@@ -6,5 +6,6 @@
 
     <include file="db/changelog/medgo/0001-medgo-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/medgo/0002-medgo-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/medgo/0003-medgo-do-align.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

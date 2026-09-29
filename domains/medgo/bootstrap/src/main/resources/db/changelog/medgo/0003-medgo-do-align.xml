@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        对齐 medgo 子域分层重构后的 DO 字段（DepartmentDO / DoctorDO / DoctorShiftDO）。
+        0001 建表停留在重构前列定义；0002 种子数据写入 intro，故科室采用改名保留数据。
+    -->
+    <changeSet id="0003-medgo-do-align" author="codex">
+        <renameColumn tableName="medgo_department" oldColumnName="intro" newColumnName="description"
+            columnDataType="varchar(500)"/>
+        <addColumn tableName="medgo_department">
+            <column name="alias" type="varchar(64)"/>
+        </addColumn>
+
+        <addColumn tableName="medgo_doctor">
+            <column name="skills" type="varchar(255)"/>
+            <column name="avatar" type="varchar(255)"/>
+            <column name="rating" type="numeric(3,2)"/>
+            <column name="studio_id" type="varchar(36)"/>
+        </addColumn>
+
+        <addColumn tableName="medgo_doctor_shift">
+            <column name="time_range" type="varchar(64)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>
