@@ -1,21 +1,29 @@
 "use client";
 
+import * as React from "react";
+import { ImageUp, RotateCcw } from "lucide-react";
+
+import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 
 import { Section, type ControlContext } from "./shared";
+import { resolveBranding } from "@/lib/appearance";
 
 const ICON_FIELDS = [
-  { key: "svg", label: "SVG 图标", placeholder: "/favicon.svg" },
-  { key: "ico", label: "ICO 文件", placeholder: "/favicon.ico" },
-  { key: "icon32", label: "32px PNG", placeholder: "/favicon-32x32.png" },
-  { key: "icon16", label: "16px PNG", placeholder: "/favicon-16x16.png" },
-  { key: "iconApple", label: "Apple Touch 180px", placeholder: "/apple-touch-icon.png" },
-  { key: "icon192", label: "Android 192px", placeholder: "/android-chrome-192x192.png" },
-  { key: "icon512", label: "Android 512px", placeholder: "/android-chrome-512x512.png" },
+  { key: "svg", label: "SVG 图标", placeholder: "/favicon.svg", target: 0, accept: "image/svg+xml" },
+  { key: "ico", label: "ICO 文件", placeholder: "/favicon.ico", target: 0, accept: "image/x-icon,image/vnd.microsoft.icon" },
+  { key: "icon32", label: "32px PNG", placeholder: "/favicon-32x32.png", target: 32, accept: "image/png,image/jpeg,image/webp" },
+  { key: "icon16", label: "16px PNG", placeholder: "/favicon-16x16.png", target: 16, accept: "image/png,image/jpeg,image/webp" },
+  { key: "iconApple", label: "Apple Touch 180px", placeholder: "/apple-touch-icon.png", target: 180, accept: "image/png,image/jpeg,image/webp" },
+  { key: "icon192", label: "Android 192px", placeholder: "/android-chrome-192x192.png", target: 192, accept: "image/png,image/jpeg,image/webp" },
+  { key: "icon512", label: "Android 512px", placeholder: "/android-chrome-512x512.png", target: 512, accept: "image/png,image/jpeg,image/webp" },
 ] as const;
+
+const MAX_UPLOAD_BYTES = 300 * 1024;
 
 export function BrandingControls({ controls }: { controls: ControlContext }) {
   const branding = readBranding(controls.appearance);
+  const resolved = resolveBranding(controls.appearance);
 
   const updateBranding = (patch: Partial<Record<string, string>>) => {
     controls.update((current) => {
@@ -36,6 +44,28 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
     });
   };
 
+  const handleUpload = async (key: string, target: number, file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      controls.update((current) => current);
+      alert("仅支持图片文件（svg/png/jpeg/webp/ico）");
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      alert("图片过大（上限 300KB），请压缩后再上传");
+      return;
+    }
+    try {
+      const dataUrl =
+        target > 0 && file.type !== "image/svg+xml"
+          ? await rasterToSquareDataUrl(file, target)
+          : await fileToDataUrl(file);
+      updateBranding({ [key]: dataUrl });
+    } catch {
+      alert("图片解析失败，请更换文件");
+    }
+  };
+
   return (
     <Section title="品牌与标题" hint="空值回落默认">
       <div className="space-y-2">
@@ -49,21 +79,80 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
           onChange={(event) => updateBranding({ title: event.target.value })}
         />
       </div>
-      <div className="space-y-2 pt-1">
-        <p className="text-xs text-muted-foreground">各尺寸图标 URL（留空使用内置默认）</p>
-        {ICON_FIELDS.map(({ key, label, placeholder }) => (
-          <div key={key} className="space-y-1">
-            <label className="text-[11px] text-muted-foreground/80" htmlFor={`branding-icon-${key}`}>
-              {label}
-            </label>
-            <Input
-              id={`branding-icon-${key}`}
-              value={typeof branding.icons[key] === "string" ? branding.icons[key] : ""}
-              placeholder={placeholder}
-              onChange={(event) => updateBranding({ [key]: event.target.value })}
-            />
-          </div>
-        ))}
+
+      {/* 标签页效果预览：图标 + 标题 */}
+      <div className="mt-2 flex items-center gap-2 rounded-md border border-border/60 bg-muted/30 px-2 py-1.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolved.icons.icon32}
+          alt=""
+          width={16}
+          height={16}
+          className="size-4 shrink-0 object-contain"
+        />
+        <span className="truncate text-xs text-muted-foreground">{resolved.title}</span>
+      </div>
+
+      <div className="space-y-2.5 pt-2">
+        <p className="text-xs text-muted-foreground">各尺寸图标（可上传或填 URL，留空回落默认）</p>
+        {ICON_FIELDS.map(({ key, label, placeholder, target, accept }) => {
+          const inputId = `branding-icon-${key}`;
+          const current = branding.icons[key] ?? "";
+          return (
+            <div key={key} className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[11px] text-muted-foreground/80" htmlFor={inputId}>
+                  {label}
+                </label>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolved.icons[key as keyof typeof resolved.icons]}
+                  alt={`${label} 预览`}
+                  width={24}
+                  height={24}
+                  className="size-6 rounded border border-border/60 bg-background object-contain p-0.5"
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Input
+                  id={inputId}
+                  value={current}
+                  placeholder={placeholder}
+                  onChange={(event) => updateBranding({ [key]: event.target.value })}
+                  className="h-7 min-w-0 flex-1 text-xs"
+                />
+                <label
+                  htmlFor={`${inputId}-upload`}
+                  className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 text-xs hover:bg-muted/60"
+                >
+                  <ImageUp className="size-3.5" />
+                  上传
+                </label>
+                <input
+                  id={`${inputId}-upload`}
+                  type="file"
+                  accept={accept}
+                  className="hidden"
+                  onChange={(event) => {
+                    void handleUpload(key, target, event.target.files?.[0]);
+                    event.target.value = "";
+                  }}
+                />
+                {current !== "" ? (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`清除 ${label}`}
+                    className="size-7 shrink-0"
+                    onClick={() => updateBranding({ [key]: "" })}
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </Section>
   );
@@ -79,4 +168,31 @@ function readBranding(setting: Record<string, unknown>): { title: string; icons:
   const strings: Record<string, string> = {};
   for (const [key, value] of Object.entries(icons)) if (typeof value === "string") strings[key] = value;
   return { title: typeof node.title === "string" ? node.title : "", icons: strings };
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+/** 位图统一规格化为 target×target 正方形 PNG data URL（等比 contain，居中）。 */
+async function rasterToSquareDataUrl(file: File, target: number): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = target;
+  canvas.height = target;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas 2d 不可用");
+  const k = Math.min(target / bitmap.width, target / bitmap.height);
+  const dw = Math.round(bitmap.width * k);
+  const dh = Math.round(bitmap.height * k);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bitmap, (target - dw) / 2, (target - dh) / 2, dw, dh);
+  bitmap.close();
+  return canvas.toDataURL("image/png");
 }
