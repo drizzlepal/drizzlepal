@@ -17,7 +17,6 @@
         <module>staffing</module>
         <module>shift</module>
         <module>registration</module>
-        <module>bootstrap</module>
     </modules>
     <name>Drizzlepal Domains Medgo</name>
     <description>drizzlepal 医院挂号（medgo）领域：按子域拆分（科室医生/号源排班/挂号单），授权用户复用 auth、内容公告复用 content</description>

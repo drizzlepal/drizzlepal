@@ -125,6 +125,8 @@ def serviceMap() {
         content:    [ctx: 'domains/content/bootstrap',  df: 'Dockerfile.content'],
         workflow:   [ctx: 'domains/workflow/bootstrap', df: 'Dockerfile.workflow'],
         gateway:    [ctx: 'gateway',                    df: 'Dockerfile.gateway'],
-        medgo:      [ctx: 'domains/medgo/bootstrap',      df: 'Dockerfile.medgo'],
+        'medgo-staffing':      [ctx: 'domains/medgo/staffing/bootstrap',      df: 'Dockerfile.medgo-staffing'],
+        'medgo-shift':         [ctx: 'domains/medgo/shift/bootstrap',         df: 'Dockerfile.medgo-shift'],
+        'medgo-registration':  [ctx: 'domains/medgo/registration/bootstrap',  df: 'Dockerfile.medgo-registration'],
     ]
 }

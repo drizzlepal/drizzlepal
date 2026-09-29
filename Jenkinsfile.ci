@@ -73,7 +73,9 @@ def serviceMap() {
         content:    [ctx: 'domains/content/bootstrap'],
         workflow:   [ctx: 'domains/workflow/bootstrap'],
         gateway:    [ctx: 'gateway'],
-        medgo:      [ctx: 'domains/medgo/bootstrap'],
+        'medgo-staffing':      [ctx: 'domains/medgo/staffing/bootstrap'],
+        'medgo-shift':         [ctx: 'domains/medgo/shift/bootstrap'],
+        'medgo-registration':  [ctx: 'domains/medgo/registration/bootstrap'],
         // port 只有 api-less 三层模块，无独立镜像/部署，仅参与 CI
         port:       [ctx: 'domains/port/infrastructure'],
     ]
@@ -91,7 +93,9 @@ def itClassesByModule() {
         workflow:    ['WorkflowInstanceRepositoryIntegrationTest','WorkflowExecutionIntegrationTest'],
         gateway:     ['GatewayRedisIntegrationTest'],
         'common-cache': ['RedisCacheIntegrationTest','TwoLevelCacheIntegrationTest'],
-        medgo:       [],  // medgo 子域暂无 Testcontainers 集成测试
+        'medgo-staffing':      [],  // medgo 子域暂无 Testcontainers 集成测试
+        'medgo-shift':         [],
+        'medgo-registration':  [],
         port:        [],  // port 域暂无 Testcontainers 集成测试
     ]
 }

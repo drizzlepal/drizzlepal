@@ -72,19 +72,32 @@ spring:
               uri: lb://drizzlepal-domains-workflow
               predicates:
                 - Path=/docs/workflow/**
-            # medgo 聚合启动形态（单进程托管 staffing/shift/registration 全部子域，端口 9050）。
-            # 子域独立启动形态（drizzlepal-domains-medgo-staffing/shift/registration）当前无
-            # release/deploy job 与 compose 服务，故不配其路由；否则这些更精确的 Path 会先于
-            # 聚合路由命中，导致已部署的聚合服务被 503 遮蔽。拆分形态部署时再补子域路由。
-            - id: medgo
-              uri: lb://drizzlepal-domains-medgo
+            # medgo 域按子域拆分部署（staffing 9070 / shift 9080 / registration 9090），
+            # 各子域独立注册 Nacos，网关按更精确的 Path 分别路由；无聚合形态（本域聚合 bootstrap 已移除）。
+            - id: medgo-staffing
+              uri: lb://drizzlepal-domains-medgo-staffing
               predicates:
-                - Path=/api/medgo/**,/api/admin/medgo/**
-            # medgo 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/medgo 前缀下，直通
-            - id: medgo-docs
-              uri: lb://drizzlepal-domains-medgo
+                - Path=/api/medgo/departments/**,/api/medgo/doctors/**,/api/admin/medgo/departments/**,/api/admin/medgo/doctors/**
+            - id: medgo-staffing-docs
+              uri: lb://drizzlepal-domains-medgo-staffing
               predicates:
-                - Path=/docs/medgo/**
+                - Path=/docs/medgo-staffing/**
+            - id: medgo-shift
+              uri: lb://drizzlepal-domains-medgo-shift
+              predicates:
+                - Path=/api/medgo/shifts/**,/api/admin/medgo/shifts/**
+            - id: medgo-shift-docs
+              uri: lb://drizzlepal-domains-medgo-shift
+              predicates:
+                - Path=/docs/medgo-shift/**
+            - id: medgo-registration
+              uri: lb://drizzlepal-domains-medgo-registration
+              predicates:
+                - Path=/api/medgo/registrations/**,/api/admin/medgo/registrations/**
+            - id: medgo-registration-docs
+              uri: lb://drizzlepal-domains-medgo-registration
+              predicates:
+                - Path=/docs/medgo-registration/**
   data:
     redis:
       password: ${REDIS_PASSWORD:}
