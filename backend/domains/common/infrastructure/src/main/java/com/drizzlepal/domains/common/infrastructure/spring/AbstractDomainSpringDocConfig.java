@@ -125,12 +125,12 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
                     new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")
                             .description("填入登录接口返回的 accessToken，无需手动添加 Bearer 前缀"));
             openApi.setSecurity(List.of(new SecurityRequirement().addList(BEARER_SECURITY_SCHEME)));
-            // 匿名路径豁免：登录/刷新令牌等接口不标记安全要求，UI 上也不显示锁
+            // 匿名路径豁免：security 必须显式置为空数组（null 会被视为继承根级要求），UI 上不显示锁
             AntPathMatcher pathMatcher = new AntPathMatcher();
             if (openApi.getPaths() != null) {
                 openApi.getPaths().forEach((path, item) -> {
                     if (anonymousPaths.stream().anyMatch(pattern -> pathMatcher.match(pattern, path))) {
-                        item.readOperations().forEach(operation -> operation.setSecurity(null));
+                        item.readOperations().forEach(operation -> operation.setSecurity(List.of()));
                     }
                 });
             }
