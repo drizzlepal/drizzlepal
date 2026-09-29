@@ -72,32 +72,10 @@ spring:
               uri: lb://drizzlepal-domains-workflow
               predicates:
                 - Path=/docs/workflow/**
-            # medgo 子域微服务路由（staffing/shift/registration 独立启动形态），须排在聚合 medgo 路由之前
-            - id: medgo-staffing
-              uri: lb://drizzlepal-domains-medgo-staffing
-              predicates:
-                - Path=/api/medgo/departments/**,/api/medgo/doctors/**,/api/admin/medgo/departments/**,/api/admin/medgo/doctors/**
-            - id: medgo-staffing-docs
-              uri: lb://drizzlepal-domains-medgo-staffing
-              predicates:
-                - Path=/docs/medgo-staffing/**
-            - id: medgo-shift
-              uri: lb://drizzlepal-domains-medgo-shift
-              predicates:
-                - Path=/api/medgo/shifts/**,/api/admin/medgo/shifts/**
-            - id: medgo-shift-docs
-              uri: lb://drizzlepal-domains-medgo-shift
-              predicates:
-                - Path=/docs/medgo-shift/**
-            - id: medgo-registration
-              uri: lb://drizzlepal-domains-medgo-registration
-              predicates:
-                - Path=/api/medgo/registrations/**,/api/admin/medgo/registrations/**
-            - id: medgo-registration-docs
-              uri: lb://drizzlepal-domains-medgo-registration
-              predicates:
-                - Path=/docs/medgo-registration/**
-            # medgo 聚合启动形态（单进程托管全部子域）
+            # medgo 聚合启动形态（单进程托管 staffing/shift/registration 全部子域，端口 9050）。
+            # 子域独立启动形态（drizzlepal-domains-medgo-staffing/shift/registration）当前无
+            # release/deploy job 与 compose 服务，故不配其路由；否则这些更精确的 Path 会先于
+            # 聚合路由命中，导致已部署的聚合服务被 503 遮蔽。拆分形态部署时再补子域路由。
             - id: medgo
               uri: lb://drizzlepal-domains-medgo
               predicates:

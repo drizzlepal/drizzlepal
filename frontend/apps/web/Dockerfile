@@ -1,11 +1,14 @@
+# Build context: apps/web. monorepo 下 Next.js `output: standalone` 的 tracing root 是仓库根，
+# 因此 standalone 产物里 server.js / .next / public 位于 apps/web 子路径下，
+# 直接 `node server.js` 会报 MODULE_NOT_FOUND。
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 COPY .next/standalone ./
-COPY .next/static ./.next/static
-COPY public ./public
+COPY .next/static ./apps/web/.next/static
+COPY public ./apps/web/public
 EXPOSE 3000
 USER node
-CMD ["node", "server.js"]
+CMD ["node", "apps/web/server.js"]

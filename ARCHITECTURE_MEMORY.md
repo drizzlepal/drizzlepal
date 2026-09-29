@@ -65,6 +65,12 @@ tools/nacos-config-init → （规划中）配置初始化工具
 | medgo-shift | 9080 | 9081 | 9082 | 9083 |
 | medgo-registration | 9090 | 9091 | 9092 | 9093 |
 
+> medgo 三个子域端口仅在「独立启动形态」使用；当前交付形态是 **medgo 聚合**（单进程托管
+> staffing/shift/registration 全部子域，9050），子域 bootstrap 无独立镜像、无
+> release/deploy job、不在 compose 中，因此网关只配聚合路由（`/api/medgo/**`、
+> `/api/admin/medgo/**`、`/docs/medgo/**`）。曾因同时配子域精确 Path 路由导致已部署的
+> 聚合服务被 503 遮蔽。
+
 ---
 
 ## 缓存组件速查（commons/cache）
