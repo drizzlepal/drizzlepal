@@ -31,7 +31,11 @@ pipeline {
                     env.SVC_PORT_VAR = portVar
                     // 就绪探针：单体与各域服务用 springdoc 配置端点（200 即可）；
                     // gateway 是 Reactive 网关无 springdoc，任意 HTTP 响应即证明已监听
-                    env.PROBE_PATH = (env.SVC == 'gateway') ? '/' : '/v3/api-docs/swagger-config'
+                    // 探针路径按形态区分：gateway 用根路径；单体 api-docs 在默认路径；
+                    // 微服务各域 springdoc.api-docs.path 为 /docs/<域>/v3/api-docs，swagger-config 在其下
+                    env.PROBE_PATH = (env.SVC == 'gateway') ? '/'
+                            : (env.SVC == 'bootstrap') ? '/v3/api-docs/swagger-config'
+                            : "/docs/${env.SVC}/v3/api-docs/swagger-config"
                     env.PROBE_EXPECT = (env.SVC == 'gateway') ? 'any' : '200'
                     echo "==> 服务=${env.SVC} compose=${env.COMPOSE_FILE} 端口变量=${portVar} 探针=${env.PROBE_PATH}(${env.PROBE_EXPECT}) tag=${IMAGE_TAG}"
                 }
