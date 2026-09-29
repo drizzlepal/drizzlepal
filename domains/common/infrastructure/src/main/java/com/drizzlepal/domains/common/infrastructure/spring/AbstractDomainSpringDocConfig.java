@@ -42,6 +42,14 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
     @Value("${springdoc.swagger-ui.enabled:true}")
     private boolean swaggerUiEnabled;
 
+    /**
+     * 是否提供按分组直达的文档路由 {@code /docs/<group>/swagger-ui.html}（bootstrap 单体经
+     * {@code MonolithDocsRouteController} 提供并置 true；微服务进程原生挂载 {@code /docs/<域>}，
+     * 其 {@code springdoc.swagger-ui.path} 本就是分组地址，无需开启）。开启后启动日志优先打印分组直达地址。
+     */
+    @Value("${drizzlepal.openapi.group-docs-route:false}")
+    private boolean groupDocsRoute;
+
     /** 文档中用于 Try it out 的统一网关地址，可通过环境变量覆盖为局域网地址或生产域名。 */
     @Value("${DRIZZLEPAL_OPENAPI_SERVER_URL:http://localhost:${GATEWAY_SERVER_PORT:9000}}")
     private String openApiServerUrl;
@@ -78,8 +86,16 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
      */
     protected OpenApiCustomizer domainOpenApiCustomizer() {
         return openApi -> {
-            if (openApi.getInfo() == null) {
-                openApi.setInfo(new io.swagger.v3.oas.models.info.Info().title(domainGroup + " API").version("v1"));
+            io.swagger.v3.oas.models.info.Info info = openApi.getInfo();
+            if (info == null) {
+                info = new io.swagger.v3.oas.models.info.Info();
+                openApi.setInfo(info);
+            }
+            // 标题确定性设置为 "<分组> API"：springdoc 会预填默认 Info（title=OpenAPI definition），
+            // 只在 info==null 时设置会导致多分组标题无法区分
+            info.setTitle(domainGroup + " API");
+            if (info.getVersion() == null) {
+                info.setVersion("v1");
             }
             openApi.setServers(java.util.List
                     .of(new io.swagger.v3.oas.models.servers.Server().url(openApiServerUrl).description("网关入口")));
@@ -114,7 +130,10 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
         String jsonPath = apiDocsPath + "/" + domainGroup;
         log.info("[{}] OpenAPI 文档已就绪：", domainGroup);
         if (swaggerUiEnabled) {
-            log.info("[{}] Swagger UI（交互调试界面）：{}{}", domainGroup, baseUrl, swaggerUiPath);
+            if (groupDocsRoute) {
+                log.info("[{}] Swagger UI（本分组直达）：{}/docs/{}/swagger-ui.html", domainGroup, baseUrl, domainGroup);
+            }
+            log.info("[{}] Swagger UI（全部分组切换）：{}{}", domainGroup, baseUrl, swaggerUiPath);
         }
         if (apiDocsEnabled) {
             log.info("[{}] OpenAPI JSON（机器可读接口定义）：{}{}", domainGroup, baseUrl, jsonPath);

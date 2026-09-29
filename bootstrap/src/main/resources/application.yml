@@ -1,6 +1,11 @@
 server:
   port: ${GATEWAY_SERVER_PORT:9000}
 
+# 单体提供 /docs/<分组> 分组直达文档路由（MonolithDocsRouteController），基类日志按此打印分组地址
+drizzlepal:
+  openapi:
+    group-docs-route: true
+
 spring:
   main:
     allow-bean-definition-overriding: true
