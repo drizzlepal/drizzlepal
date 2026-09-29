@@ -9,6 +9,7 @@ import {
   buildAppearanceCssVars,
   normalizeZoom,
   rootFontSizeForZoom,
+  resolveBranding,
   toAppearanceSetting,
   type AppearanceSetting,
   ZOOM_DEFAULT,
@@ -64,6 +65,22 @@ export function AppearanceProvider({
       root.style.setProperty(key, value);
     });
   }, [appearance, resolvedTheme, theme]);
+
+  // 品牌图标客户端应用：外观记录中的图标（含上传的 data URL）即时写入 <link>，
+  // 上传后无需刷新即可在浏览器标签页生效；SSR 首屏则由 generateMetadata 按瘦 cookie 渲染。
+  React.useEffect(() => {
+    const branding = resolveBranding(appearance);
+    const apply = (selector: string, href: string) => {
+      document.head.querySelectorAll<HTMLLinkElement>(selector).forEach((link) => {
+        link.href = href;
+      });
+    };
+    apply('link[rel="icon"][type="image/svg+xml"]', branding.icons.svg);
+    apply('link[rel="icon"][sizes="32x32"]', branding.icons.icon32);
+    apply('link[rel="icon"][sizes="16x16"]', branding.icons.icon16);
+    apply('link[rel="shortcut icon"]', branding.icons.ico);
+    apply('link[rel="apple-touch-icon"]', branding.icons.iconApple);
+  }, [appearance]);
 
   React.useEffect(() => {
     return () => {
