@@ -14,6 +14,7 @@ import { updateCurrentUserSetting, updateSystemSetting } from "@/lib/settings-ap
 
 import { BrandControls, EmphasisControls, StatusControls, TextControls } from "./controls/color-controls";
 import { BorderControls, ChartControls } from "./controls/border-chart-controls";
+import { BrandingControls } from "./controls/branding-controls";
 import { DensityControls } from "./controls/density-controls";
 import { ModeControls } from "./controls/mode-controls";
 import { RadiusControls } from "./controls/radius-controls";
@@ -122,6 +123,8 @@ export function ThemeControls() {
           恢复默认预览
         </Button>
       </div>
+
+      <BrandingControls controls={controls} />
 
       <ModeControls controls={controls} />
 

@@ -169,6 +169,56 @@ export function toAppearanceSetting(value: unknown): AppearanceSetting | null {
   return { ...normalizeAppearanceSetting(setting), zoom: normalizeZoom(setting.zoom) };
 }
 
+/** 站点品牌（网页标题 + 各尺寸图标 URL），存于 ui.appearance 的 branding 字段。 */
+export interface Branding {
+  title: string;
+  icons: {
+    svg: string;
+    ico: string;
+    icon16: string;
+    icon32: string;
+    iconApple: string;
+    icon192: string;
+    icon512: string;
+  };
+}
+
+export const BRANDING_DEFAULTS: Branding = {
+  title: "Drizzlepal",
+  icons: {
+    svg: "/favicon.svg",
+    ico: "/favicon.ico",
+    icon16: "/favicon-16x16.png",
+    icon32: "/favicon-32x32.png",
+    iconApple: "/apple-touch-icon.png",
+    icon192: "/android-chrome-192x192.png",
+    icon512: "/android-chrome-512x512.png",
+  },
+};
+
+/** 从外观记录解析品牌配置，未配置的字段回落默认值。 */
+export function resolveBranding(setting: AppearanceSetting | null): Branding {
+  const node = isRecord(setting) && isRecord(setting.branding) ? setting.branding : {};
+  const icons = isRecord(node.icons) ? node.icons : {};
+  const str = (value: unknown, fallback: string): string => {
+    if (typeof value !== "string") return fallback;
+    const trimmed = value.trim();
+    return trimmed === "" ? fallback : trimmed;
+  };
+  return {
+    title: str(node.title, BRANDING_DEFAULTS.title),
+    icons: {
+      svg: str(icons.svg, BRANDING_DEFAULTS.icons.svg),
+      ico: str(icons.ico, BRANDING_DEFAULTS.icons.ico),
+      icon16: str(icons.icon16, BRANDING_DEFAULTS.icons.icon16),
+      icon32: str(icons.icon32, BRANDING_DEFAULTS.icons.icon32),
+      iconApple: str(icons.iconApple, BRANDING_DEFAULTS.icons.iconApple),
+      icon192: str(icons.icon192, BRANDING_DEFAULTS.icons.icon192),
+      icon512: str(icons.icon512, BRANDING_DEFAULTS.icons.icon512),
+    },
+  };
+}
+
 const MODE_COLOR_GROUPS = ["base", "brand", "status", "surface", "border"] as const;
 
 function isColorPair(value: unknown): value is { light?: unknown; dark?: unknown } {

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LayoutGrid, LogIn, LogOut, Palette, Settings2 } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Palette, Settings2 } from "lucide-react";
 import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -16,6 +16,8 @@ import {
 } from "@workspace/ui/components/dropdown-menu";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
+import { useAppearance } from "@/components/appearance-provider";
+import { resolveBranding } from "@/lib/appearance";
 import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
 import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
 
@@ -51,6 +53,8 @@ export function AppTopNav() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, hydrated, logout, logoutAllSessions } = useAuth();
+  const { appearance } = useAppearance();
+  const branding = resolveBranding(appearance);
   const showNav = hydrated && Boolean(user) && hasAuthCenterAccess(user);
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
   const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] = React.useState(false);
@@ -76,10 +80,18 @@ export function AppTopNav() {
         }}
         brand={
           <Link href="/" className="flex min-w-0 items-center gap-3">
-            <LayoutGrid className="size-5 shrink-0" />
+            {/* 品牌图标：外观设置可配置（branding.icons.svg），正方形 1:1 自动缩放 */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={branding.icons.svg}
+              alt={branding.title}
+              width={20}
+              height={20}
+              className="size-5 shrink-0 object-contain"
+            />
             <div className="min-w-0">
               <div className="truncate text-[0.9375rem] font-semibold tracking-[-0.02em]">
-                DrizzlePal
+                {branding.title}
               </div>
             </div>
           </Link>
