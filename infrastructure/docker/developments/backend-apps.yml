@@ -92,4 +92,7 @@ services:
     env_file: [../../../backend/.env]
     environment:
       - TZ=${TZ}
+      # 覆盖 backend/.env 里的 microservice：单体走 monolith profile（跨域调用同进程 bean 注入，
+      # 不启用 Dubbo 注册/引用，也不需要 Nacos 与网关服务）
+      - SPRING_PROFILES_ACTIVE=monolith
     restart: no
