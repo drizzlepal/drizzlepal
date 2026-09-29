@@ -13,6 +13,8 @@ FRONTEND_URL="http://127.0.0.1:13080/drizzlepal/frontend.git"
 BRANCH="*/main"
 
 BACKEND_SERVICES="medgo bootstrap auth tag schedule content workflow gateway"
+# 仅参与 CI 的后端模块：无独立镜像与 compose 部署（port 域只有 domain/application/infrastructure 三层）
+BACKEND_CI_ONLY_SERVICES="port"
 FRONTEND_APPS="med-go web ui-docs"
 
 write_job() {
@@ -75,7 +77,7 @@ EOF
 }
 
 echo "==> backend CI"
-for s in $BACKEND_SERVICES; do
+for s in $BACKEND_SERVICES $BACKEND_CI_ONLY_SERVICES; do
   write_job "backend-ci-$s" "$BACKEND_URL" "Jenkinsfile.ci" "backend CI: [$s] 编译/单测/集成/静态分析" "SERVICE" "后端服务 (固定为本 Job 服务)" "$s"
 done
 echo "==> backend 发版"
