@@ -239,11 +239,20 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 
 ### 品牌配置（外观设置）
 
-外观记录 `ui.appearance` 新增 `branding` 字段：网页标题 + svg/ico/16/32/apple/192/512 图标
-URL（空值回落内置默认 `/favicon*`），由设置页「品牌与标题」区编辑，保存个人/系统设置即
-持久化（后端 SettingValueDO.value 为 String，schemaless，无需后端改动）。消费方：
-根布局 `generateMetadata()`（SSR 读外观 cookie 动态出标题/图标）与导航栏品牌图标
-（`useAppearance` + `resolveBranding`，size-5 正方形 object-contain 1:1 缩放）。
+外观记录 `ui.appearance` 新增 `branding` 字段：网页标题 + svg/ico/16/32/apple/192/512 图标，
+编辑入口为设置页「品牌与标题」区（每行：预览缩略图 + URL 输入 + 上传按钮；上传经 canvas
+规格化为目标尺寸的 data URL，上限 300KB）。保存路径：用户级 `PUT /api/session/appearance`
+或 settings API；系统级经系统设置 API。后端 `SettingValueDO.value` 为 String，schemaless，
+无需后端改动。
+
+**消费与两个坑**：
+1. `generateMetadata()` SSR 读外观 cookie 出标题/图标；外观 cookie 只存**瘦品牌集**
+   （标题 + 站内 `/` 开头 URL，见 `serializeBrandingCookie`）——完整记录含 data URL
+   会超 4KB 单 cookie 上限，浏览器**静默丢弃** Set-Cookie（curl 能看到、浏览器不存，极难排查）
+2. 客户端 `AppearanceProvider` 在 appearance 变化时把品牌图标写入 `link[rel=icon]` 并设
+   `document.title`——上传的 data URL 图标即时生效于标签页，不依赖 SSR/cookie
+3. 登录/外观读取（GET）时也会回写瘦 cookie；读取前 SSR 先用默认值渲染，hydration 后被
+   客户端 effect 纠正
 
 ---
 
