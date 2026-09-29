@@ -80,3 +80,16 @@ services:
       - TZ=${TZ}
       - SPRING_PROFILES_ACTIVE=microservice
     restart: no
+
+  # 单体（bootstrap）形态：一个进程内托管 gateway + 全部领域，直接对外提供 /api/**。
+  # profile 用应用自带的 monolith（不要覆盖成 microservice），不注册 Nacos/Dubbo。
+  # 监听 backend/.env 的 GATEWAY_SERVER_PORT（9005），与微服务形态的 gateway 同端口，
+  # 因此两者不能同时运行：跑单体前须先停掉 gateway 及各领域微服务容器。
+  bootstrap:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/bootstrap:${BACKEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-bootstrap
+    network_mode: host
+    env_file: [../../../backend/.env]
+    environment:
+      - TZ=${TZ}
+    restart: no
