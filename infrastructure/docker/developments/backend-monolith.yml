@@ -1,0 +1,22 @@
+name: backend-monolith
+networks: {}
+volumes: {}
+# 单体（bootstrap）形态部署：一个进程内托管全部领域 + commons/gateway 的 MVC filter
+# （接口日志/限流/流量统计），直接对外提供 /api/**，因此**不需要 gateway 服务**，
+# 跨域调用同进程 bean 注入，也不注册 Nacos/Dubbo。
+# 镜像来自 Nexus docker 仓 localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/bootstrap:<tag>。
+# 前置依赖（需先启动）：postgres-18-cluster(15432~15434) / redis-7.2-cluster(17379~17384) /
+#   minio-cluster(19000) / elasticsearch-8.15-cluster(19200)。
+# 与微服务形态（backend-microservices.yml）互斥：两者都监听 backend/.env 的
+# GATEWAY_SERVER_PORT(9005)，不可同时运行。
+# profile 固定 monolith：覆盖 backend/.env 里的 microservice，避免启用 Dubbo 引用装配。
+services:
+  bootstrap:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/bootstrap:${BACKEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-bootstrap
+    network_mode: host
+    env_file: [../../../backend/.env]
+    environment:
+      - TZ=${TZ}
+      - SPRING_PROFILES_ACTIVE=monolith
+    restart: no

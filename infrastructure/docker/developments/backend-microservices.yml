@@ -1,15 +1,16 @@
-name: backend-apps
+name: backend-microservices
 networks: {}
 volumes: {}
-# 部署 backend 各服务的镜像（CI 推到 Nexus docker 仓 localhost:18082/drizzlepal/<svc>:<tag>）。
-# 前置依赖（需先启动）：nacos-without-auth(18840) / postgres-18-cluster(15432~15434) /
+# 微服务形态部署：gateway + 各领域服务（CI 推到 Nexus docker 仓 localhost:18082/drizzlepal/<svc>:<tag>）。
+# 前置依赖（需先启动）：nacos-3.1-cluster(18948~18954) / postgres-18-cluster(15432~15434) /
 #   redis-7.2-cluster(17379~17384) / minio-cluster(19000) / elasticsearch-8.15-cluster(19200) /
 #   kafka-cluster(29092~29096)。
 # 所有服务用 network_mode: host，直接监听各自端口（9000~9999），并通过 127.0.0.1 访问上述基础设施。
 # 应用环境变量契约直接复用 backend/.env（含 NACOS/PG/Redis/MinIO/ES 地址与 JWT 密钥）。
 # 注意：Dubbo/Nacos 注册地址由各服务自动探测宿主机 IP；宿主机切换网络（休眠恢复/换网段）后
-# 旧注册地址会失效（跨服务 Dubbo 调用报 No provider / 500），需 `docker compose -f backend-apps.yml restart`
-# 重建注册（taskcenter 服务已随领域删除移除）。
+# 旧注册地址会失效（跨服务 Dubbo 调用报 No provider / 500），需
+# `docker compose -f backend-microservices.yml restart` 重建注册。
+# 与单体形态（backend-monolith.yml）互斥：gateway 与单体都监听 GATEWAY_SERVER_PORT(9005)。
 services:
   gateway:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/gateway:${BACKEND_IMAGE_TAG:-latest}
@@ -79,20 +80,4 @@ services:
     environment:
       - TZ=${TZ}
       - SPRING_PROFILES_ACTIVE=microservice
-    restart: no
-
-  # 单体（bootstrap）形态：一个进程内托管 gateway + 全部领域，直接对外提供 /api/**。
-  # profile 用应用自带的 monolith（不要覆盖成 microservice），不注册 Nacos/Dubbo。
-  # 监听 backend/.env 的 GATEWAY_SERVER_PORT（9005），与微服务形态的 gateway 同端口，
-  # 因此两者不能同时运行：跑单体前须先停掉 gateway 及各领域微服务容器。
-  bootstrap:
-    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/bootstrap:${BACKEND_IMAGE_TAG:-latest}
-    container_name: drizzlepal-bootstrap
-    network_mode: host
-    env_file: [../../../backend/.env]
-    environment:
-      - TZ=${TZ}
-      # 覆盖 backend/.env 里的 microservice：单体走 monolith profile（跨域调用同进程 bean 注入，
-      # 不启用 Dubbo 注册/引用，也不需要 Nacos 与网关服务）
-      - SPRING_PROFILES_ACTIVE=monolith
     restart: no

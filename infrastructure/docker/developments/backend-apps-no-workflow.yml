@@ -1,6 +1,0 @@
-# 临时覆盖:排除 workflow(镜像未构建),启动其余 backend 服务
-services:
-  workflow:
-    image: localhost:18082/drizzlepal/workflow:latest
-    profiles: ["never"]
-    entrypoint: ["true"]
