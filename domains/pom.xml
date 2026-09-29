@@ -21,6 +21,7 @@
         <module>workflow</module>
         <module>medgo</module>
         <module>port</module>
+        <module>combined</module>
     </modules>
     <name>DrizzlePal Domains</name>
     <description>drizzlePal 领域代码</description>

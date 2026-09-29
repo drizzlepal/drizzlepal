@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 组合服务（auth + medgo-shift）的 changelog 汇总：
+         复用两域各自 infrastructure 模块 classpath 上的 master，不复制任何 changeset。
+         运行于组合服务独占的 auth_shift schema，与单体（public）及各独立服务 schema 互不影响。 -->
+    <include file="db/changelog/auth/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/medgo-shift/db.changelog-master.xml" relativeToChangelogFile="false"/>
+
+</databaseChangeLog>
