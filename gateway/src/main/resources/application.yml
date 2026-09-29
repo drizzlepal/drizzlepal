@@ -26,9 +26,7 @@ spring:
         nodes: ${REDIS_7_2_ADDRS:${REDIS_6_2_ADDRS:}}
   cloud:
     gateway:
-      server:
-        webflux:
-          routes:
+      routes:
             - id: auth
               uri: lb://drizzlepal-domains-auth
               predicates:
