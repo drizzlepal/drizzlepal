@@ -1,11 +1,18 @@
 package com.drizzlepal.domains.common.infrastructure.spring;
 
+import java.util.List;
+
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.springframework.boot.web.server.WebServer;
 import org.springframework.context.event.EventListener;
-import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springframework.util.AntPathMatcher;
+
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,6 +24,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructur
  */
 @Slf4j
 public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructureConfig {
+
+    /** OpenAPI 安全方案名称（HTTP Bearer JWT），Swagger UI 的 Authorize 按钮对应此方案。 */
+    private static final String BEARER_SECURITY_SCHEME = "bearerAuth";
 
     private final String domainGroup;
 
@@ -55,6 +65,12 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
     private String openApiServerUrl;
 
     /**
+     * 匿名访问路径（Ant 风格，逗号分隔）：这些接口不要求认证头，文档中不标记安全要求（如登录、刷新令牌）。
+     */
+    @Value("${drizzlepal.openapi.anonymous-paths:/api/auth/login,/api/auth/refresh}")
+    private List<String> anonymousPaths;
+
+    /**
      * 构造 Springdoc OpenAPI 分组配置。
      *
      * @param domainGroup
@@ -78,9 +94,10 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
     }
 
     /**
-     * 本域 OpenAPI 自定义器：填充标题与网关入口地址。仅供各域以
+     * 本域 OpenAPI 自定义器：填充标题、网关入口地址与 Bearer JWT 安全方案（UI 出现 Authorize 按钮，
+     * Try it out 自动携带 {@code Authorization: Bearer <accessToken>}）。仅供各域以
      * {@code GroupedOpenApi.Builder#addOpenApiCustomizer} 挂到**本域分组**上，不得注册为全局 Bean——
-     * 多域整合（单体）时若各域声明同名全局 Bean 会因 bean 覆盖只剩一个，导致分组标题等无法区分。
+     * 多域整合（单体）时若各域声明同名全局 Bean 会因 bean 覆盖只剩一个，导致分组信息无法区分。
      *
      * @return 本域分组的 OpenAPI 自定义器
      */
@@ -97,8 +114,26 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
             if (info.getVersion() == null) {
                 info.setVersion("v1");
             }
-            openApi.setServers(java.util.List
+            openApi.setServers(List
                     .of(new io.swagger.v3.oas.models.servers.Server().url(openApiServerUrl).description("网关入口")));
+
+            // 认证方案：HTTP Bearer（Swagger UI Authorize 按钮填 accessToken，请求自动带 Authorization 头）
+            if (openApi.getComponents() == null) {
+                openApi.setComponents(new Components());
+            }
+            openApi.getComponents().addSecuritySchemes(BEARER_SECURITY_SCHEME,
+                    new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")
+                            .description("填入登录接口返回的 accessToken，无需手动添加 Bearer 前缀"));
+            openApi.setSecurity(List.of(new SecurityRequirement().addList(BEARER_SECURITY_SCHEME)));
+            // 匿名路径豁免：登录/刷新令牌等接口不标记安全要求，UI 上也不显示锁
+            AntPathMatcher pathMatcher = new AntPathMatcher();
+            if (openApi.getPaths() != null) {
+                openApi.getPaths().forEach((path, item) -> {
+                    if (anonymousPaths.stream().anyMatch(pattern -> pathMatcher.match(pattern, path))) {
+                        item.readOperations().forEach(operation -> operation.setSecurity(null));
+                    }
+                });
+            }
         };
     }
 
