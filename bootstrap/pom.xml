@@ -94,6 +94,69 @@
             </exclusions>
         </dependency>
         
+        <!-- workflow 域（master changelog 已 include 其 changelog，缺依赖会导致 Liquibase 找不到文件） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains</groupId>
+            <artifactId>drizzlepal-domains-workflow-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- medgo 子域（staffing/shift/registration，单体内与其它域同进程装配） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-staffing-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-shift-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-registration-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- port 域 -->
         <dependency>
             <groupId>com.drizzlepal.domains.port</groupId>
