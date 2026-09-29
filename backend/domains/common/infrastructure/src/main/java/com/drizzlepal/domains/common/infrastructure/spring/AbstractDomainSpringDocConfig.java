@@ -5,8 +5,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.springframework.boot.web.server.WebServer;
 import org.springframework.context.event.EventListener;
-import org.springframework.context.annotation.Bean;
-import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,6 +33,14 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
     /** springdoc Swagger UI 入口路径（实际生效值，访问后 302 到 index.html）。 */
     @Value("${springdoc.swagger-ui.path:/swagger-ui.html}")
     private String swaggerUiPath;
+
+    /** 是否暴露 OpenAPI JSON（{@code springdoc.api-docs.enabled}，false 时 JSON 端点关闭且不打印其地址日志）。 */
+    @Value("${springdoc.api-docs.enabled:true}")
+    private boolean apiDocsEnabled;
+
+    /** 是否暴露 Swagger UI（{@code springdoc.swagger-ui.enabled}，false 时 UI 端点关闭且不打印其地址日志）。 */
+    @Value("${springdoc.swagger-ui.enabled:true}")
+    private boolean swaggerUiEnabled;
 
     /** 文档中用于 Try it out 的统一网关地址，可通过环境变量覆盖为局域网地址或生产域名。 */
     @Value("${DRIZZLEPAL_OPENAPI_SERVER_URL:http://localhost:${GATEWAY_SERVER_PORT:9000}}")
@@ -63,12 +70,13 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
     }
 
     /**
-     * 本域 OpenAPI 自定义器：填充标题与网关入口地址。
+     * 本域 OpenAPI 自定义器：填充标题与网关入口地址。仅供各域以
+     * {@code GroupedOpenApi.Builder#addOpenApiCustomizer} 挂到**本域分组**上，不得注册为全局 Bean——
+     * 多域整合（单体）时若各域声明同名全局 Bean 会因 bean 覆盖只剩一个，导致分组标题等无法区分。
      *
-     * @return 全局 OpenAPI 自定义器
+     * @return 本域分组的 OpenAPI 自定义器
      */
-    @Bean
-    public GlobalOpenApiCustomizer domainOpenApiCustomizer() {
+    protected OpenApiCustomizer domainOpenApiCustomizer() {
         return openApi -> {
             if (openApi.getInfo() == null) {
                 openApi.setInfo(new io.swagger.v3.oas.models.info.Info().title(domainGroup + " API").version("v1"));
@@ -83,12 +91,17 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
      * JSON 为 {@code {springdoc.api-docs.path}/{group}}、UI 为 {@code {springdoc.swagger-ui.path}}，
      * 因此单体（默认路径）与微服务（{@code /docs/<域>} 前缀）两种形态下打印的都是真实可访问地址；
      * 网关入口仅在本服务端口与网关端口不同（即独立网关存在）时打印。
+     * 日志按 {@code springdoc.api-docs.enabled} / {@code springdoc.swagger-ui.enabled} 门控：
+     * 对应能力关闭时不打印其地址；两者都关闭时不打印任何文档日志。
      *
      * @param event
      *        应用就绪事件
      */
     @EventListener
     public void printOpenApiUrls(ApplicationReadyEvent event) {
+        if (!apiDocsEnabled && !swaggerUiEnabled) {
+            return;
+        }
         if (!(event.getApplicationContext() instanceof WebServerApplicationContext context)) {
             return;
         }
@@ -100,12 +113,20 @@ public abstract class AbstractDomainSpringDocConfig extends AbstractInfrastructu
         String baseUrl = "http://localhost:" + serverPort;
         String jsonPath = apiDocsPath + "/" + domainGroup;
         log.info("[{}] OpenAPI 文档已就绪：", domainGroup);
-        log.info("[{}] Swagger UI（交互调试界面）：{}{}", domainGroup, baseUrl, swaggerUiPath);
-        log.info("[{}] OpenAPI JSON（机器可读接口定义）：{}{}", domainGroup, baseUrl, jsonPath);
+        if (swaggerUiEnabled) {
+            log.info("[{}] Swagger UI（交互调试界面）：{}{}", domainGroup, baseUrl, swaggerUiPath);
+        }
+        if (apiDocsEnabled) {
+            log.info("[{}] OpenAPI JSON（机器可读接口定义）：{}{}", domainGroup, baseUrl, jsonPath);
+        }
         if (gatewayPort != serverPort) {
             String gatewayBaseUrl = "http://localhost:" + gatewayPort;
-            log.info("[{}] 网关入口 Swagger UI（经 gateway 代理）：{}{}", domainGroup, gatewayBaseUrl, swaggerUiPath);
-            log.info("[{}] 网关入口 OpenAPI JSON（经 gateway 代理）：{}{}", domainGroup, gatewayBaseUrl, jsonPath);
+            if (swaggerUiEnabled) {
+                log.info("[{}] 网关入口 Swagger UI（经 gateway 代理）：{}{}", domainGroup, gatewayBaseUrl, swaggerUiPath);
+            }
+            if (apiDocsEnabled) {
+                log.info("[{}] 网关入口 OpenAPI JSON（经 gateway 代理）：{}{}", domainGroup, gatewayBaseUrl, jsonPath);
+            }
         }
     }
 
