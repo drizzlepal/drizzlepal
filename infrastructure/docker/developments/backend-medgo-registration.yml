@@ -9,7 +9,7 @@ volumes: {}
 services:
   medgo-registration:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/medgo-registration:${BACKEND_IMAGE_TAG:-latest}
-    container_name: drizzlepal-medgo-registration
+    container_name: drizzlepal-backend-medgo-registration
     network_mode: host
     env_file: [../../../backend/.env]
     environment:

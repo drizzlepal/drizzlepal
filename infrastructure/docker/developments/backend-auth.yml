@@ -11,7 +11,7 @@ volumes: {}
 services:
   auth:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/auth:${BACKEND_IMAGE_TAG:-latest}
-    container_name: drizzlepal-auth
+    container_name: drizzlepal-backend-auth
     network_mode: host
     env_file: [../../../backend/.env]
     environment:

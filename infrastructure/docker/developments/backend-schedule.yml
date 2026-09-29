@@ -11,7 +11,7 @@ volumes: {}
 services:
   schedule:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/schedule:${BACKEND_IMAGE_TAG:-latest}
-    container_name: drizzlepal-schedule
+    container_name: drizzlepal-backend-schedule
     network_mode: host
     env_file: [../../../backend/.env]
     environment:

@@ -11,7 +11,7 @@ volumes: {}
 services:
   tag:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/tag:${BACKEND_IMAGE_TAG:-latest}
-    container_name: drizzlepal-tag
+    container_name: drizzlepal-backend-tag
     network_mode: host
     env_file: [../../../backend/.env]
     environment:
