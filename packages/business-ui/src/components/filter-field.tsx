@@ -25,13 +25,8 @@ export function FilterField({
   ...props
 }: FilterFieldProps) {
   return (
-    <div
-      className={cn("flex items-center gap-2 w-full", className)}
-      {...props}
-    >
-      <div className={cn(contentClassName)}>
-        {children}
-      </div>
+    <div className={cn("flex items-center gap-2 w-full", className)} {...props}>
+      <div className={cn(contentClassName)}>{children}</div>
     </div>
   );
 }

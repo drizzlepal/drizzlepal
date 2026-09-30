@@ -146,18 +146,27 @@ export function DataTable<T extends { id: string }>({
   const isIndeterminate = selected.length > 0 && selected.length < data.length;
 
   return (
-    <div className={cn("flex h-full flex-col overflow-hidden", className)} {...props}>
+    <div
+      className={cn("flex h-full flex-col overflow-hidden", className)}
+      {...props}
+    >
       {/* Header */}
       {(title || description) && (
         <div className="shrink-0 mb-4">
           {title && <h1 className="ui-page-title mb-2">{title}</h1>}
-          {description && <p className="text-sm leading-6 text-muted-foreground">{description}</p>}
+          {description && (
+            <p className="text-sm leading-6 text-muted-foreground">
+              {description}
+            </p>
+          )}
         </div>
       )}
 
       {/* Filters */}
       {filters && (
-        <div className="ui-surface-inset shrink-0 flex flex-wrap items-center gap-3 p-3">{filters}</div>
+        <div className="ui-surface-inset shrink-0 flex flex-wrap items-center gap-3 p-3">
+          {filters}
+        </div>
       )}
 
       {/* Actions + Pagination */}
@@ -177,10 +186,9 @@ export function DataTable<T extends { id: string }>({
               <RotateCw className="h-4 w-4 mr-1" />
               刷新
             </Button>
-          )}</div>
-        <div className="flex items-center gap-2">
-          {actions}
+          )}
         </div>
+        <div className="flex items-center gap-2">{actions}</div>
       </div>
 
       {/* Table */}

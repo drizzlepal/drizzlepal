@@ -1,10 +1,10 @@
-declare module 'reveal.js' {
+declare module "reveal.js" {
   interface RevealOptions {
     hash?: boolean;
-    slideNumber?: boolean | 'c' | 'c/t' | 'h/v' | 'h.v';
+    slideNumber?: boolean | "c" | "c/t" | "h/v" | "h.v";
     progress?: boolean;
     center?: boolean;
-    transition?: 'none' | 'fade' | 'slide' | 'concave' | 'zoom' | 'convex';
+    transition?: "none" | "fade" | "slide" | "concave" | "zoom" | "convex";
     theme?: string;
     plugins?: unknown[];
     markdown?: {
@@ -31,14 +31,14 @@ declare module 'reveal.js' {
   export default Reveal;
 }
 
-declare module 'reveal.js/plugin/highlight/highlight' {
+declare module "reveal.js/plugin/highlight/highlight" {
   const Highlight: unknown;
   export default Highlight;
 }
 
-declare module 'reveal.js/plugin/markdown/markdown' {
+declare module "reveal.js/plugin/markdown/markdown" {
   const Markdown: unknown;
   export default Markdown;
 }
 
-declare module 'reveal.js/dist/*.css'
+declare module "reveal.js/dist/*.css";
