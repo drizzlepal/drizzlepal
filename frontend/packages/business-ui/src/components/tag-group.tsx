@@ -1,5 +1,9 @@
 import { Badge } from "@workspace/ui/components/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { Tag } from "./tag";
@@ -17,7 +21,8 @@ interface TagGroupProps {
 }
 
 export function TagGroup({ tags, max, className }: TagGroupProps) {
-  const limit = typeof max === "number" ? Math.max(0, Math.floor(max)) : Infinity;
+  const limit =
+    typeof max === "number" ? Math.max(0, Math.floor(max)) : Infinity;
   const visible = tags.slice(0, limit);
   const hiddenCount = tags.length - visible.length;
 

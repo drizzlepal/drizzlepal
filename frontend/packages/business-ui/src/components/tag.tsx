@@ -1,5 +1,9 @@
 import { Badge } from "@workspace/ui/components/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
 
 interface TagProps {
   name: string;
@@ -12,7 +16,9 @@ interface TagProps {
  * Parse a CSS color string (hex / rgb / rgba / hsl / hsla) to RGB values.
  * Used to compute readable foreground color on top of arbitrary tag colors.
  */
-function parseColorToRgb(color: string): { r: number; g: number; b: number } | null {
+function parseColorToRgb(
+  color: string,
+): { r: number; g: number; b: number } | null {
   const trimmed = color.trim();
 
   const hex = /^#?([a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})$/i.exec(trimmed);
@@ -28,7 +34,9 @@ function parseColorToRgb(color: string): { r: number; g: number; b: number } | n
     };
   }
 
-  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i.exec(trimmed);
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i.exec(
+    trimmed,
+  );
   if (rgb) {
     return {
       r: parseInt(rgb[1]!, 10),
@@ -37,7 +45,9 @@ function parseColorToRgb(color: string): { r: number; g: number; b: number } | n
     };
   }
 
-  const hsl = /^hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/i.exec(trimmed);
+  const hsl = /^hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/i.exec(
+    trimmed,
+  );
   if (hsl) {
     const h = ((parseFloat(hsl[1]!) % 360) + 360) % 360;
     const s = parseFloat(hsl[2]!) / 100;
@@ -49,17 +59,29 @@ function parseColorToRgb(color: string): { r: number; g: number; b: number } | n
     let g = 0;
     let b = 0;
     if (h < 60) {
-      r = c; g = x; b = 0;
+      r = c;
+      g = x;
+      b = 0;
     } else if (h < 120) {
-      r = x; g = c; b = 0;
+      r = x;
+      g = c;
+      b = 0;
     } else if (h < 180) {
-      r = 0; g = c; b = x;
+      r = 0;
+      g = c;
+      b = x;
     } else if (h < 240) {
-      r = 0; g = x; b = c;
+      r = 0;
+      g = x;
+      b = c;
     } else if (h < 300) {
-      r = x; g = 0; b = c;
+      r = x;
+      g = 0;
+      b = c;
     } else {
-      r = c; g = 0; b = x;
+      r = c;
+      g = 0;
+      b = x;
     }
     return {
       r: Math.round((r + m) * 255),
@@ -79,7 +101,9 @@ function readableTextColor(color?: string | null): string | undefined {
   const rgb = parseColorToRgb(color);
   if (!rgb) return undefined;
   const luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
-  return luminance > 0.55 ? "rgba(15, 23, 42, 0.92)" : "rgba(255, 255, 255, 0.95)";
+  return luminance > 0.55
+    ? "rgba(15, 23, 42, 0.92)"
+    : "rgba(255, 255, 255, 0.95)";
 }
 
 export function Tag({ name, color, description, className }: TagProps) {

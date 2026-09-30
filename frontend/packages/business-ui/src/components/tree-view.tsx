@@ -24,7 +24,11 @@ export interface TreeViewProps {
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
   /** Custom node renderer */
-  renderNode?: (node: TreeNode, level: number, state: { collapsed: boolean; selected: boolean }) => ReactNode;
+  renderNode?: (
+    node: TreeNode,
+    level: number,
+    state: { collapsed: boolean; selected: boolean },
+  ) => ReactNode;
   className?: string;
   nodeClassName?: string;
   /** @deprecated 基于 Tree 实现后由内部样式控制，不再生效 */
@@ -35,7 +39,11 @@ export interface TreeViewProps {
   getChildren?: (node: TreeNode) => TreeNode[] | undefined;
 }
 
-function collectBranchKeys(nodes: TreeNode[], childrenOf: (node: TreeNode) => TreeNode[] | undefined, keys: Set<string>) {
+function collectBranchKeys(
+  nodes: TreeNode[],
+  childrenOf: (node: TreeNode) => TreeNode[] | undefined,
+  keys: Set<string>,
+) {
   for (const node of nodes) {
     const children = childrenOf(node);
     if (children?.length) {
@@ -82,9 +90,14 @@ export function TreeView({
     return keys;
   }, [data, childrenOf]);
 
-  const isCollapseControlled = externalCollapsed !== undefined && externalToggle !== undefined;
-  const [internalCollapsed, setInternalCollapsed] = useState<Set<string>>(new Set());
-  const collapsedSet = isCollapseControlled ? externalCollapsed! : internalCollapsed;
+  const isCollapseControlled =
+    externalCollapsed !== undefined && externalToggle !== undefined;
+  const [internalCollapsed, setInternalCollapsed] = useState<Set<string>>(
+    new Set(),
+  );
+  const collapsedSet = isCollapseControlled
+    ? externalCollapsed!
+    : internalCollapsed;
 
   const expandedKeys = useMemo(
     () => [...branchKeys].filter((key) => !collapsedSet.has(key)),
@@ -109,7 +122,9 @@ export function TreeView({
 
   const handleExpandedChange = useCallback(
     (nextKeys: string[]) => {
-      const nextCollapsed = new Set([...branchKeys].filter((key) => !nextKeys.includes(key)));
+      const nextCollapsed = new Set(
+        [...branchKeys].filter((key) => !nextKeys.includes(key)),
+      );
       if (!isCollapseControlled) {
         setInternalCollapsed(nextCollapsed);
         return;
@@ -125,7 +140,9 @@ export function TreeView({
 
   const isSelectedById = useCallback(
     (id: string) =>
-      selectedId !== undefined ? selectedId === id : (selectedIds ?? []).includes(id),
+      selectedId !== undefined
+        ? selectedId === id
+        : (selectedIds ?? []).includes(id),
     [selectedId, selectedIds],
   );
 
@@ -136,11 +153,22 @@ export function TreeView({
         onSelect?.(id);
       } else if (selectedIds !== undefined) {
         const current = selectedIds.includes(id);
-        onSelectionChange?.(current ? selectedIds.filter((sid) => sid !== id) : [...selectedIds, id]);
+        onSelectionChange?.(
+          current
+            ? selectedIds.filter((sid) => sid !== id)
+            : [...selectedIds, id],
+        );
       }
       if (branchKeys.has(id)) toggleCollapse(id);
     },
-    [selectedId, selectedIds, onSelect, onSelectionChange, branchKeys, toggleCollapse],
+    [
+      selectedId,
+      selectedIds,
+      onSelect,
+      onSelectionChange,
+      branchKeys,
+      toggleCollapse,
+    ],
   );
 
   const defaultRenderNode = useCallback(
@@ -153,7 +181,9 @@ export function TreeView({
         <div
           className={cn(
             "ui-tree-item flex items-center gap-1 cursor-pointer py-1 px-2 transition-colors",
-            selected && selectedId !== undefined && "bg-accent text-accent-foreground",
+            selected &&
+              selectedId !== undefined &&
+              "bg-accent text-accent-foreground",
             nodeClassName,
           )}
         >
@@ -178,7 +208,8 @@ export function TreeView({
       const node = ctx.node.data!;
       const collapsed = !ctx.isExpanded;
       const selected = isSelectedById(node.id);
-      if (renderNode) return renderNode(node, ctx.level, { collapsed, selected });
+      if (renderNode)
+        return renderNode(node, ctx.level, { collapsed, selected });
       return defaultRenderNode(ctx);
     },
     [renderNode, defaultRenderNode, isSelectedById],

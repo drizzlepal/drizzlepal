@@ -22,17 +22,20 @@ export function DataTableFilterField({
   labelAlign: propLabelAlign,
   children,
 }: DataTableFilterFieldProps) {
-  const { labelWidth: contextLabelWidth, labelAlign: contextLabelAlign } = React.useContext(DataTableFilterContext);
+  const { labelWidth: contextLabelWidth, labelAlign: contextLabelAlign } =
+    React.useContext(DataTableFilterContext);
   const effectiveLabelWidth = labelWidth ?? contextLabelWidth ?? "w-20";
   const effectiveLabelAlign = propLabelAlign ?? contextLabelAlign ?? "right";
 
   return (
     <div className="flex items-center gap-2">
-      <span className={cn(
-        "text-sm font-medium text-foreground shrink-0",
-        effectiveLabelWidth,
-        effectiveLabelAlign === "right" ? "text-right" : "text-left"
-      )}>
+      <span
+        className={cn(
+          "text-sm font-medium text-foreground shrink-0",
+          effectiveLabelWidth,
+          effectiveLabelAlign === "right" ? "text-right" : "text-left",
+        )}
+      >
         {label}
       </span>
       {children}
@@ -80,10 +83,7 @@ export function DataTableFilter({
 }: DataTableFilterProps) {
   return (
     <DataTableFilterContext.Provider value={{ labelWidth, labelAlign }}>
-      <div
-        className={cn("flex flex-col gap-3 w-full", className)}
-        {...props}
-      >
+      <div className={cn("flex flex-col gap-3 w-full", className)} {...props}>
         {children}
       </div>
     </DataTableFilterContext.Provider>

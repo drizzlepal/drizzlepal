@@ -11,8 +11,10 @@ export interface FilterChipOption<T = string> {
   disabled?: boolean;
 }
 
-export interface FilterChipGroupProps<T = string>
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+export interface FilterChipGroupProps<T = string> extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onChange"
+> {
   options: FilterChipOption<T>[];
   allValue?: T;
   value: T[];
@@ -38,7 +40,7 @@ export function FilterChipGroup<T = string>({
       onChange([allValue]);
     } else {
       const isSelected = value.includes(optionValue);
-      
+
       if (isSelected) {
         const newSelected = selectedValues.filter((v) => v !== optionValue);
         if (newSelected.length === 0) {
@@ -60,7 +62,10 @@ export function FilterChipGroup<T = string>({
   };
 
   return (
-    <div className={cn("flex gap-1.5 flex-wrap items-center", className)} {...props}>
+    <div
+      className={cn("flex gap-1.5 flex-wrap items-center", className)}
+      {...props}
+    >
       <Chip
         selected={isAllSelected}
         onClick={() => handleOptionClick(allValue)}
@@ -69,7 +74,12 @@ export function FilterChipGroup<T = string>({
       </Chip>
 
       {options.length > 0 && (
-        <div className={cn("flex flex-wrap items-center gap-1.5", optionsClassName)}>
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-1.5",
+            optionsClassName,
+          )}
+        >
           {options.map((option) => (
             <Chip
               key={String(option.value)}
@@ -110,15 +120,15 @@ function Chip({
         "ui-button ui-button-size-sm inline-flex cursor-pointer items-center justify-center font-medium transition-[background,color,border-color,box-shadow,transform] duration-150 hover:-translate-y-[0.0625rem] active:translate-y-0 active:scale-[0.985]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         "disabled:pointer-events-none disabled:opacity-50",
-        
+
         "border-border bg-background text-muted-foreground",
         "hover:bg-muted hover:text-foreground",
-        
+
         "data-[selected=true]:border-primary data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground",
         "data-[selected=true]:hover:bg-primary/90",
-        
+
         "h-(--control-h-sm) px-3 py-1 gap-1.5",
-        
+
         className,
       )}
       data-selected={selected}
