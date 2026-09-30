@@ -207,10 +207,10 @@ packages/
 1. 后端/前端容器 `restart: no` → Docker 守护进程重启后**全部不自动恢复**，须手工拉起；
    前端是 `unless-stopped` 会自动恢复
 2. ES 6 节点会以 **exit 78** 反复起不来：宿主 `vm.max_map_count` 重启后回落 65530，
-   ES 绑定非 loopback 即强制 bootstrap 检查（要求 ≥262144）。修复（无 sudo 时用特权容器
-   写宿主内核参数）：
-   `docker run --rm --privileged alpine sysctl -w vm.max_map_count=262144`
-   —— 这是**内核运行时参数，再重启还会丢**，需 sudo 写 `/etc/sysctl.d/99-es.conf` 持久化
+   ES 绑定非 loopback 即强制 bootstrap 检查（要求 ≥262144）。**已由用户在宿主持久化**
+   （`/etc/sysctl.d/99-elasticsearch.conf` = 262144，2026-09-30），infra 不再代改宿主内核
+   参数；万一回落，报告值并把命令交给用户：
+   `echo 'vm.max_map_count=262144' | sudo tee /etc/sysctl.d/99-elasticsearch.conf && sudo sysctl --system`
 3. ES/Kafka 数据卷属主须与容器内 uid 一致（当前宿主 `songyu` uid=1000，正好匹配）
 4. Nacos node2 偶发端口未就绪 → 单节点重启即可
 5. 单体启动很快（~10s 就绪）；`drizzlepal-backend-bootstrap` 与 gateway 互斥，共用 9005
