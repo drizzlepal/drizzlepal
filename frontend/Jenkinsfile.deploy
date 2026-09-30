@@ -1,5 +1,5 @@
 // 前端单应用部署流水线（compose 按 app 滚动重建）
-// 每个应用一个 Job（deploy-frontend-<app>）。workspace 检出 infrastructure 仓库（含 frontend-apps.yml + .env）。
+// 每个应用一个 Job（deploy-frontend-<app>）。compose 按应用拆分：frontend-<app>.yml（如 frontend-web.yml）。
 pipeline {
     agent any
     options {
@@ -27,8 +27,8 @@ pipeline {
                         set -e
                         DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
                         FRONTEND_IMAGE_TAG="${IMAGE_TAG}" docker compose --env-file "$DEPLOY_DIR/.env" \
-                          -f "$DEPLOY_DIR/frontend-apps.yml" up -d --no-deps --force-recreate "${APP}"
-                        docker compose --env-file "$DEPLOY_DIR/.env" -f "$DEPLOY_DIR/frontend-apps.yml" ps "${APP}"
+                          -f "$DEPLOY_DIR/frontend-${APP}.yml" up -d --no-deps --force-recreate "${APP}"
+                        docker compose --env-file "$DEPLOY_DIR/.env" -f "$DEPLOY_DIR/frontend-${APP}.yml" ps "${APP}"
                     '''
                 }
             }

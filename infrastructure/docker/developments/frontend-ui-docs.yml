@@ -1,0 +1,12 @@
+# drizzlepal 前端 ui-docs 组件文档站（host 网络）：Node standalone
+# 镜像由 Jenkins frontend-release-ui-docs 构建并推送到 Nexus。
+# 部署: bash docker/scripts/dev.sh up frontend-ui-docs  或  Jenkins deploy-frontend-ui-docs
+services:
+  ui-docs:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/ui-docs:${FRONTEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-frontend-ui-docs
+    network_mode: host
+    environment:
+      PORT: ${FRONTEND_DOCS_PORT}
+      HOSTNAME: 0.0.0.0
+    restart: no

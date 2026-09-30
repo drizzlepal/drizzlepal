@@ -1,0 +1,11 @@
+# drizzlepal 前端 med-go 应用（host 网络）：Node standalone
+# 镜像由 Jenkins frontend-release-med-go 构建并推送到 Nexus。
+# 部署: bash docker/scripts/dev.sh up frontend-med-go  或  Jenkins deploy-frontend-med-go
+services:
+  med-go:
+    image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/med-go:${FRONTEND_IMAGE_TAG:-latest}
+    container_name: drizzlepal-frontend-med-go
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+    restart: no
