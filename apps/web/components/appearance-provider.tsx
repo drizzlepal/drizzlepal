@@ -71,6 +71,8 @@ export function AppearanceProvider({
   React.useEffect(() => {
     const branding = resolveBranding(appearance);
     const apply = (selector: string, href: string) => {
+      // att:<attachmentId> 是内容附件引用，需服务端换预签名直链后才可加载
+      if (!href || href.startsWith("att:")) return;
       document.head.querySelectorAll<HTMLLinkElement>(selector).forEach((link) => {
         link.href = href;
       });

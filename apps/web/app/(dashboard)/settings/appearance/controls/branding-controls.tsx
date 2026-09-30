@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ImageUp, RotateCcw } from "lucide-react";
+import { ImageUp, Loader2, RotateCcw } from "lucide-react";
 
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
@@ -58,9 +58,10 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
     }
     setUploadingKey(key);
     try {
+      const payload = await normalizeIconFile(file, target);
       const form = new FormData();
       form.append("key", key);
-      form.append("file", file);
+      form.append("file", payload);
       const resp = await fetch("/api/session/appearance/upload", { method: "POST", body: form });
       const body = await resp.json().catch(() => null);
       if (!resp.ok || !body?.attachmentId) {
@@ -126,22 +127,35 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
               <div className="flex items-center gap-1.5">
                 <Input
                   id={inputId}
-                  value={current}
+                  value={previews[key] ?? current}
                   placeholder={placeholder}
-                  onChange={(event) => updateBranding({ [key]: event.target.value })}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setPreviews((prev) => {
+                      const next = { ...prev };
+                      if (next[key] === value) delete next[key];
+                      return next;
+                    });
+                    updateBranding({ [key]: value });
+                  }}
                   className="h-7 min-w-0 flex-1 text-xs"
                 />
                 <label
                   htmlFor={`${inputId}-upload`}
                   className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 text-xs text-muted-foreground hover:bg-muted/60"
                 >
-                  <ImageUp className="size-3.5" />
-                  上传
+                  {uploadingKey === key ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <ImageUp className="size-3.5" />
+                  )}
+                  {uploadingKey === key ? "上传中" : "上传"}
                 </label>
                 <input
                   id={`${inputId}-upload`}
                   type="file"
                   accept={accept}
+                  disabled={uploadingKey === key}
                   className="hidden"
                   onChange={(event) => {
                     void handleUpload(key, target, event.target.files?.[0]);
@@ -168,6 +182,32 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
   );
 }
 
+/** 位图按 target 规格化为正方形 PNG 文件（等比 contain 居中）；svg/ico 原样上传。 */
+async function normalizeIconFile(file: File, target: number): Promise<File> {
+  if (target === 0 || file.type === "image/svg+xml" || file.type.includes("icon")) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = target;
+    canvas.height = target;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    const k = Math.min(target / bitmap.width, target / bitmap.height);
+    const dw = Math.round(bitmap.width * k);
+    const dh = Math.round(bitmap.height * k);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, (target - dw) / 2, (target - dh) / 2, dw, dh);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
+    if (!blob) return file;
+    const name = `${file.name.replace(/\.[^.]+$/, "")}-${target}.png`;
+    return new File([blob], name, { type: "image/png" });
+  } catch {
+    return file;
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -180,29 +220,4 @@ function readBranding(setting: Record<string, unknown>): { title: string; icons:
   return { title: typeof node.title === "string" ? node.title : "", icons: strings };
 }
 
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
 
-/** 位图统一规格化为 target×target 正方形 PNG data URL（等比 contain，居中）。 */
-async function rasterToSquareDataUrl(file: File, target: number): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const canvas = document.createElement("canvas");
-  canvas.width = target;
-  canvas.height = target;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas 2d 不可用");
-  const k = Math.min(target / bitmap.width, target / bitmap.height);
-  const dw = Math.round(bitmap.width * k);
-  const dh = Math.round(bitmap.height * k);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bitmap, (target - dw) / 2, (target - dh) / 2, dw, dh);
-  bitmap.close();
-  return canvas.toDataURL("image/png");
-}

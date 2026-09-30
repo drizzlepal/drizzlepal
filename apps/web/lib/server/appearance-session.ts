@@ -53,14 +53,17 @@ export function setAppearanceCookie(response: NextResponse, setting: AppearanceS
  * 外观 cookie 只放 SSR 需要的最小集合（品牌标题 + http(s) 图标 URL）。
  * 完整外观记录（含 base64 上传图标、全部颜色树）可能超过 4KB 单 cookie 上限，
  * 浏览器会静默丢弃超限 Set-Cookie，导致 SSR 品牌永远回落默认。
- * 上传的 data URL 图标由客户端直接应用到 <link rel="icon">，不进 cookie。
+ * 上传的图标存为 att:<attachmentId> 引用（不进 data URL，避免超限），
+ * 由 generateMetadata 凭 token 换预签名直链。
  */
 export function serializeBrandingCookie(setting: AppearanceSetting | null): string {
   const branding = isRecord(setting) && isRecord(setting.branding) ? setting.branding : {};
   const icons = isRecord(branding.icons) ? branding.icons : {};
   const slimIcons: Record<string, string> = {};
   for (const [key, value] of Object.entries(icons)) {
-    if (typeof value === "string" && value.startsWith("/") && !value.startsWith("//")) {
+    if (typeof value !== "string" || value === "") continue;
+    // 站内绝对路径：可直接用；att:<attachmentId>：内容附件引用，很短，SSR 凭 token 换直链
+    if (value.startsWith("att:") || (value.startsWith("/") && !value.startsWith("//"))) {
       slimIcons[key] = value;
     }
   }

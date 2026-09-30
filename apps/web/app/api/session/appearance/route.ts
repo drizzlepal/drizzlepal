@@ -8,7 +8,6 @@ import { getAccessToken } from "@/lib/server/session";
 import {
   APPEARANCE_SETTING_KEY,
   fetchEffectiveAppearanceSetting,
-  setAppearanceCookie,
   setBrandingCookie,
 } from "@/lib/server/appearance-session";
 import { toAppearanceSetting } from "@/lib/appearance";
@@ -25,9 +24,14 @@ export async function GET() {
   }
   try {
     const setting = await fetchEffectiveAppearanceSetting(token);
-    // 读取时同步外观 cookie：保存/登录后任何调用方（含外观设置保存完成的回读）
-    // 都能让 SSR 的 generateMetadata 立即读到最新标题/图标，无需重新登录
-    const response = NextResponse.json({ success: true, data: setting });
+    // 上传图标存的是 att:<attachmentId> 引用，对客户端要换成预签名直链才能直接用
+    const branding = (setting as { branding?: { icons?: Record<string, string> } } | null)?.branding;
+    const data =
+      branding?.icons && Object.values(branding.icons).some((v) => v.startsWith("att:"))
+        ? { ...setting, branding: { ...branding, icons: await resolveBrandingIcons(branding.icons) } }
+        : setting;
+    // cookie 存未解析的 att: 引用（短），SSR 侧凭 token 实时换直链
+    const response = NextResponse.json({ success: true, data });
     setBrandingCookie(response, toAppearanceSetting(setting));
     return response;
   } catch (error) {
