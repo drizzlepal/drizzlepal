@@ -46,10 +46,8 @@ pipeline {
                     env.SVC_DF  = meta.df
 
                     // 1) 版本唯一来源：根 pom 的 <revision>
-                    def pom = readFile file: 'pom.xml'
-                    def revMatcher = pom =~ /(?m)^[ \t]*<revision>([^<]+)<\/revision>[ \t]*$/
-                    if (!revMatcher) { error 'backend/pom.xml 未找到 <revision>，无法确定发版版本' }
-                    def rawVersion = revMatcher[0][1].trim()
+                    def rawVersion = pomRevision(readFile file: 'pom.xml')
+                    if (!rawVersion) { error 'backend/pom.xml 未找到 <revision>，无法确定发版版本' }
                     env.RAW_VERSION = rawVersion
                     def version = rawVersion.replaceFirst(/-SNAPSHOT$/, '')
                     if (!(version ==~ /\d+\.\d+\.\d+(-[0-9A-Za-z][0-9A-Za-z.\-]*)?/)) {
@@ -217,4 +215,13 @@ def serviceMap() {
         'medgo-registration':  [ctx: 'domains/medgo/registration/bootstrap',  df: 'Dockerfile.medgo-registration'],
         'auth-shift':          [ctx: 'domains/combined/auth-shift/bootstrap', df: 'Dockerfile.auth-shift'],
     ]
+}
+
+// 解析根 pom 的 <revision>（全 reactor 共享的版本号）。
+// 必须放在方法里而不是 script{} 块里：script 块内持有 java.util.regex.Matcher
+// 会在 CPS 挂起（sh 步骤）时序列化失败，报 NotSerializableException: java.util.regex.Matcher。
+// 方法内无 step，Matcher 当场消亡，只把 String 返回给 CPS 帧。
+def pomRevision(String pom) {
+    def matcher = (pom =~ /(?m)^[ \t]*<revision>([^<]+)<\/revision>[ \t]*$/)
+    return matcher ? matcher[0][1].trim() : null
 }
