@@ -12,6 +12,7 @@ import {
   setBrandingCookie,
 } from "@/lib/server/appearance-session";
 import { toAppearanceSetting } from "@/lib/appearance";
+import { resolveBrandingIcons } from "@/lib/server/branding-assets";
 
 /**
  * 读取当前生效外观（系统 + 用户合并）。登录后 SPA 不会重跑 SSR 读 cookie，

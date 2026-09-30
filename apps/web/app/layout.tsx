@@ -21,22 +21,35 @@ import {
   ZOOM_DEFAULT,
 } from "@/lib/appearance";
 import { resolveBranding } from "@/lib/appearance";
+import { resolveBrandingIcons } from "@/lib/server/branding-assets";
+import { getAccessToken } from "@/lib/server/session";
 import { getAppearanceSettingFromCookie } from "@/lib/server/appearance-session";
 
 // 网页标题与各尺寸图标可在「外观设置 → 品牌与标题」中配置（ui.appearance.branding），
 // SSR 读取外观 cookie 动态生成；未配置的字段回落内置默认。
 export async function generateMetadata(): Promise<Metadata> {
-  const branding = resolveBranding(await getAppearanceSettingFromCookie());
+  const appearance = await getAppearanceSettingFromCookie();
+  const branding = resolveBranding(appearance);
+  // 上传图标（att:<attachmentId> 引用）需要服务端凭据换预签名直链；匿名渲染回落内置图标
+  const token = await getAccessToken();
+  let icons = branding.icons;
+  if (token && Object.values(icons).some((v) => v.startsWith('att:'))) {
+    try {
+      icons = { ...icons, ...(await resolveBrandingIcons(icons)) };
+    } catch {
+      // 解析失败回落默认图标
+    }
+  }
   return {
     title: branding.title,
     icons: {
       icon: [
-        { url: branding.icons.svg, type: "image/svg+xml" },
-        { url: branding.icons.icon32, sizes: "32x32", type: "image/png" },
-        { url: branding.icons.icon16, sizes: "16x16", type: "image/png" },
+        { url: icons.svg, type: "image/svg+xml" },
+        { url: icons.icon32, sizes: "32x32", type: "image/png" },
+        { url: icons.icon16, sizes: "16x16", type: "image/png" },
       ],
-      shortcut: branding.icons.ico,
-      apple: branding.icons.iconApple,
+      shortcut: icons.ico,
+      apple: icons.iconApple,
     },
     manifest: "/site.webmanifest",
   };

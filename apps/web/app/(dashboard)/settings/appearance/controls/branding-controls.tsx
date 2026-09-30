@@ -24,6 +24,8 @@ const MAX_UPLOAD_BYTES = 300 * 1024;
 export function BrandingControls({ controls }: { controls: ControlContext }) {
   const branding = readBranding(controls.appearance);
   const resolved = resolveBranding(controls.appearance);
+  const [uploadingKey, setUploadingKey] = React.useState<string | null>(null);
+  const [previews, setPreviews] = React.useState<Record<string, string>>({});
 
   const updateBranding = (patch: Partial<Record<string, string>>) => {
     controls.update((current) => {
@@ -47,7 +49,6 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
   const handleUpload = async (key: string, target: number, file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      controls.update((current) => current);
       alert("仅支持图片文件（svg/png/jpeg/webp/ico）");
       return;
     }
@@ -55,14 +56,23 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
       alert("图片过大（上限 300KB），请压缩后再上传");
       return;
     }
+    setUploadingKey(key);
     try {
-      const dataUrl =
-        target > 0 && file.type !== "image/svg+xml"
-          ? await rasterToSquareDataUrl(file, target)
-          : await fileToDataUrl(file);
-      updateBranding({ [key]: dataUrl });
+      const form = new FormData();
+      form.append("key", key);
+      form.append("file", file);
+      const resp = await fetch("/api/session/appearance/upload", { method: "POST", body: form });
+      const body = await resp.json().catch(() => null);
+      if (!resp.ok || !body?.attachmentId) {
+        alert(body?.message ?? "图标上传失败");
+        return;
+      }
+      setPreviews((prev) => ({ ...prev, [key]: body.url as string }));
+      updateBranding({ [key]: `att:${body.attachmentId as string}` });
     } catch {
-      alert("图片解析失败，请更换文件");
+      alert("图标上传失败，请稍后重试");
+    } finally {
+      setUploadingKey(null);
     }
   };
 
@@ -106,7 +116,7 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
                 </label>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={resolved.icons[key as keyof typeof resolved.icons]}
+                  src={previews[key] ?? resolved.icons[key as keyof typeof resolved.icons]}
                   alt={`${label} 预览`}
                   width={24}
                   height={24}
@@ -123,7 +133,7 @@ export function BrandingControls({ controls }: { controls: ControlContext }) {
                 />
                 <label
                   htmlFor={`${inputId}-upload`}
-                  className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 text-xs hover:bg-muted/60"
+                  className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 text-xs text-muted-foreground hover:bg-muted/60"
                 >
                   <ImageUp className="size-3.5" />
                   上传
