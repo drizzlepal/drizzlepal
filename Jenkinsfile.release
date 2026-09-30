@@ -43,7 +43,8 @@ pipeline {
                     env.APP_CTX = "apps/${env.APP}"
 
                     // 1) 版本唯一来源：应用自己的 package.json
-                    def rawVersion = packageVersion(readFile file: "${env.APP_CTX}/package.json")
+                    def appPkgText = readFile file: "${env.APP_CTX}/package.json"
+                    def rawVersion = packageVersion(appPkgText)
                     if (!rawVersion) { error "apps/${env.APP}/package.json 未找到 version" }
                     def version = rawVersion.replaceFirst(/-SNAPSHOT$/, '')
                     if (!(version ==~ /\d+\.\d+\.\d+(-[0-9A-Za-z][0-9A-Za-z.\-]*)?/)) {
@@ -55,7 +56,8 @@ pipeline {
                     env.SOURCE_URL  = "http://${env.GITEA_HOST}/drizzlepal/${env.GIT_REPO}"
 
                     // 2) monorepo 根版本只做一致性告警，不阻塞发版
-                    def rootVersion = packageVersion(readFile file: 'package.json')
+                    def rootPkgText = readFile file: 'package.json'
+                    def rootVersion = packageVersion(rootPkgText)
                     if (rootVersion && rootVersion != rawVersion) {
                         echo "警告：根 package.json version=${rootVersion} 与 apps/${env.APP} 的 ${rawVersion} 不一致（以 app 为准）"
                     }
