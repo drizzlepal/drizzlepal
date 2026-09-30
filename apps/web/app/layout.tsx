@@ -23,33 +23,44 @@ import {
 import { resolveBranding } from "@/lib/appearance";
 import { resolveBrandingIcons } from "@/lib/server/branding-assets";
 import { getAccessToken } from "@/lib/server/session";
-import { getAppearanceSettingFromCookie } from "@/lib/server/appearance-session";
+import {
+  fetchEffectiveAppearanceSetting,
+  getAppearanceSettingFromCookie,
+} from "@/lib/server/appearance-session";
+
+/**
+ * 解析本次渲染使用的品牌配置：
+ * 1. 有登录态时以后端 ui.appearance 有效值为准（权威源，含 att: 附件引用）；
+ * 2. 无登录态回落外观 cookie（匿名 SSR 只能拿到 cookie 里的站内路径图标）；
+ * 3. att:<attachmentId> 引用凭 token 换 MinIO 预签名直链（1 小时有效，每次渲染重签）。
+ */
+async function resolveBrandingForMetadata() {
+  const token = await getAccessToken();
+  const fromCookie = await getAppearanceSettingFromCookie();
+  const source = token
+    ? ((await fetchEffectiveAppearanceSetting(token).catch(() => null)) ?? fromCookie)
+    : fromCookie;
+  const branding = resolveBranding(source);
+  const hasRef = Object.values(branding.icons).some((value) => value.startsWith("att:"));
+  if (!token || !hasRef) return branding;
+  const resolved = await resolveBrandingIcons(branding.icons).catch(() => ({}));
+  return { ...branding, icons: { ...branding.icons, ...resolved } };
+}
 
 // 网页标题与各尺寸图标可在「外观设置 → 品牌与标题」中配置（ui.appearance.branding），
-// SSR 读取外观 cookie 动态生成；未配置的字段回落内置默认。
+// SSR 动态生成；未配置的字段回落内置默认。
 export async function generateMetadata(): Promise<Metadata> {
-  const appearance = await getAppearanceSettingFromCookie();
-  const branding = resolveBranding(appearance);
-  // 上传图标（att:<attachmentId> 引用）需要服务端凭据换预签名直链；匿名渲染回落内置图标
-  const token = await getAccessToken();
-  let icons = branding.icons;
-  if (token && Object.values(icons).some((v) => v.startsWith('att:'))) {
-    try {
-      icons = { ...icons, ...(await resolveBrandingIcons(icons)) };
-    } catch {
-      // 解析失败回落默认图标
-    }
-  }
+  const branding = await resolveBrandingForMetadata();
   return {
     title: branding.title,
     icons: {
       icon: [
-        { url: icons.svg, type: "image/svg+xml" },
-        { url: icons.icon32, sizes: "32x32", type: "image/png" },
-        { url: icons.icon16, sizes: "16x16", type: "image/png" },
+        { url: branding.icons.svg, type: "image/svg+xml" },
+        { url: branding.icons.icon32, sizes: "32x32", type: "image/png" },
+        { url: branding.icons.icon16, sizes: "16x16", type: "image/png" },
       ],
-      shortcut: icons.ico,
-      apple: icons.iconApple,
+      shortcut: branding.icons.ico,
+      apple: branding.icons.iconApple,
     },
     manifest: "/site.webmanifest",
   };
