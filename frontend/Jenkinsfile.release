@@ -43,10 +43,8 @@ pipeline {
                     env.APP_CTX = "apps/${env.APP}"
 
                     // 1) 版本唯一来源：应用自己的 package.json
-                    def pkg = readFile file: "${env.APP_CTX}/package.json"
-                    def matcher = pkg =~ /"version"\s*:\s*"([^"]+)"/
-                    if (!matcher) { error "apps/${env.APP}/package.json 未找到 version" }
-                    def rawVersion = matcher[0][1].trim()
+                    def rawVersion = packageVersion(readFile file: "${env.APP_CTX}/package.json")
+                    if (!rawVersion) { error "apps/${env.APP}/package.json 未找到 version" }
                     def version = rawVersion.replaceFirst(/-SNAPSHOT$/, '')
                     if (!(version ==~ /\d+\.\d+\.\d+(-[0-9A-Za-z][0-9A-Za-z.\-]*)?/)) {
                         error "apps/${env.APP}/package.json 的 version=${rawVersion} 不是合法语义化版本"
@@ -57,10 +55,9 @@ pipeline {
                     env.SOURCE_URL  = "http://${env.GITEA_HOST}/drizzlepal/${env.GIT_REPO}"
 
                     // 2) monorepo 根版本只做一致性告警，不阻塞发版
-                    def rootPkg = readFile file: 'package.json'
-                    def rootMatcher = rootPkg =~ /"version"\s*:\s*"([^"]+)"/
-                    if (rootMatcher && rootMatcher[0][1].trim() != rawVersion) {
-                        echo "警告：根 package.json version=${rootMatcher[0][1].trim()} 与 apps/${env.APP} 的 ${rawVersion} 不一致（以 app 为准）"
+                    def rootVersion = packageVersion(readFile file: 'package.json')
+                    if (rootVersion && rootVersion != rawVersion) {
+                        echo "警告：根 package.json version=${rootVersion} 与 apps/${env.APP} 的 ${rawVersion} 不一致（以 app 为准）"
                     }
 
                     // 3) 可选断言
@@ -204,4 +201,13 @@ pipeline {
     post {
         always { deleteDir() }
     }
+}
+
+// 解析 package.json 顶层 version。
+// 必须放在方法里而不是 script{} 块里：script 块内持有 java.util.regex.Matcher
+// 会在 CPS 挂起（sh 步骤）时序列化失败，报 NotSerializableException: java.util.regex.Matcher。
+// 方法内无 step，Matcher 当场消亡，只把 String 返回给 CPS 帧。
+def packageVersion(String json) {
+    def matcher = (json =~ /"version"\s*:\s*"([^"]+)"/)
+    return matcher ? matcher[0][1].trim() : null
 }
