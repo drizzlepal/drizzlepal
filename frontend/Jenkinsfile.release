@@ -1,6 +1,20 @@
-// 前端单应用发版流水线（构建 → Node standalone 镜像 → Trivy → 推送 Nexus → 打 git tag）
+// 前端单应用发版流水线（版本取自 package.json → 打 git tag → Node standalone 镜像 → Trivy → 推 Nexus）
 // 每个应用一个 Job（frontend-release-<app>）。
 // 镜像基于 Next.js `output: standalone`，运行 node server.js（见 apps/<app>/Dockerfile）。
+//
+// 版本单一事实来源：frontend/apps/<app>/package.json 的 version
+//   - RELEASE_VERSION 参数只作"断言"用：填了必须与 package.json 完全一致，否则失败
+//   - 根 package.json 版本与 app 不一致时只告警（monorepo 根为 private，权威版本在 app 上）
+//   - 禁止再用 TAG_NAME / BUILD_NUMBER 兜底，否则镜像 tag 与 package.json 版本脱节
+//
+// 产物（三者同版本号 v2.0.0）：
+//   git tag   <app>-v2.0.0         annotated tag，发版事实来源，先于镜像创建
+//   docker    drizzlepal/<app>:2.0.0        正式版本
+//             drizzlepal/<app>:sha-a1b2c3d  commit 短 sha，精确回溯
+//             drizzlepal/<app>:latest       浮动标签，compose 默认依赖它
+//   OCI label version / revision / created / source
+//
+// 幂等：标签已存在且指向同一 commit → 跳过创建继续推镜像；指向别的 commit → 失败。
 pipeline {
     agent any
     options {
@@ -9,12 +23,15 @@ pipeline {
         disableConcurrentBuilds()
     }
     parameters {
-        string(name: 'RELEASE_VERSION', defaultValue: '', description: '发版版本号（例如 v1.0.0），为空则用 git tag 或构建号')
+        string(name: 'RELEASE_VERSION', defaultValue: '',
+               description: '可选断言值，例如 v2.0.0 或 2.0.0；留空则以 apps/<app>/package.json 为准，填写后必须一致')
     }
     environment {
         NEXUS_DOCKER = 'localhost:18082'
         REPO         = 'drizzlepal'
         TRIVY_CACHE  = '/var/jenkins_home/.cache/trivy-scan'
+        GIT_REPO     = 'frontend'
+        GITEA_HOST   = '127.0.0.1:13080'
     }
     stages {
         stage('Preflight') {
@@ -22,20 +39,101 @@ pipeline {
                 script {
                     def apps = ['med-go', 'web', 'ui-docs']
                     env.APP = params.APP
-                    if (!(env.APP in apps)) { error "未知应用: ${env.APP}" }
+                    if (!(env.APP in apps)) { error "未知应用: ${env.APP}，可选: ${apps.join(', ')}" }
                     env.APP_CTX = "apps/${env.APP}"
-                    if (params.RELEASE_VERSION?.trim()) {
-                        env.APP_VERSION = params.RELEASE_VERSION.trim()
-                    } else {
-                        env.APP_VERSION = "${env.TAG_NAME ?: env.BUILD_NUMBER}"
+
+                    // 1) 版本唯一来源：应用自己的 package.json
+                    def pkg = readFile file: "${env.APP_CTX}/package.json"
+                    def matcher = pkg =~ /"version"\s*:\s*"([^"]+)"/
+                    if (!matcher) { error "apps/${env.APP}/package.json 未找到 version" }
+                    def rawVersion = matcher[0][1].trim()
+                    def version = rawVersion.replaceFirst(/-SNAPSHOT$/, '')
+                    if (!(version ==~ /\d+\.\d+\.\d+(-[0-9A-Za-z][0-9A-Za-z.\-]*)?/)) {
+                        error "apps/${env.APP}/package.json 的 version=${rawVersion} 不是合法语义化版本"
                     }
-                    echo "==> 应用=${env.APP} 版本=${env.APP_VERSION}"
+                    env.RAW_VERSION = rawVersion
+                    env.APP_VERSION = version
+                    env.RELEASE_TAG = "${env.APP}-v${version}"
+                    env.SOURCE_URL  = "http://${env.GITEA_HOST}/drizzlepal/${env.GIT_REPO}"
+
+                    // 2) monorepo 根版本只做一致性告警，不阻塞发版
+                    def rootPkg = readFile file: 'package.json'
+                    def rootMatcher = rootPkg =~ /"version"\s*:\s*"([^"]+)"/
+                    if (rootMatcher && rootMatcher[0][1].trim() != rawVersion) {
+                        echo "警告：根 package.json version=${rootMatcher[0][1].trim()} 与 apps/${env.APP} 的 ${rawVersion} 不一致（以 app 为准）"
+                    }
+
+                    // 3) 可选断言
+                    def asserted = params.RELEASE_VERSION?.trim()
+                    if (asserted) {
+                        def normalized = asserted.replaceFirst(/^v/, '')
+                        if (normalized != version) {
+                            error "版本不一致：参数 RELEASE_VERSION=${asserted}（归一化 ${normalized}）!= apps/${env.APP}/package.json ${rawVersion}（发版号 ${version}）"
+                        }
+                    }
+
+                    // 4) tag 触发校验
+                    def triggeredTag = env.TAG_NAME?.trim()
+                    if (triggeredTag && triggeredTag != env.RELEASE_TAG) {
+                        error "标签触发校验失败：TAG_NAME=${triggeredTag} != 期望 ${env.RELEASE_TAG}"
+                    }
+
+                    // 5) git 状态
+                    def dirty = sh(script: 'git status --porcelain', returnStdout: true).trim()
+                    if (dirty) { error "工作区不干净，拒绝发版：\n${dirty}" }
+                    env.GIT_SHA = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    env.GIT_SHORT_SHA = env.GIT_SHA.take(7)
+                    env.BUILD_TS = sh(script: 'date -u +%Y-%m-%dT%H:%M:%SZ', returnStdout: true).trim()
+
+                    echo """==> 应用      : ${env.APP} (ctx=${env.APP_CTX})
+==> 版本来源  : apps/${env.APP}/package.json version = ${rawVersion}
+==> 发版版本  : ${env.APP_VERSION}
+==> git tag   : ${env.RELEASE_TAG}
+==> commit    : ${env.GIT_SHA} (sha-${env.GIT_SHORT_SHA})
+==> 镜像      : ${env.NEXUS_DOCKER}/${env.REPO}/${env.APP}:${env.APP_VERSION} / :sha-${env.GIT_SHORT_SHA} / :latest"""
+                }
+            }
+        }
+        stage('Tag (git)') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'gitea-scm',
+                    usernameVariable: 'GIT_USER',
+                    passwordVariable: 'GIT_PASS')]) {
+                    script {
+                        def gitPassEnc = java.net.URLEncoder.encode(env.GIT_PASS, 'UTF-8')
+                        sh "git remote add gitea-tag \"http://${env.GIT_USER}:${gitPassEnc}@${env.GITEA_HOST}/drizzlepal/${env.GIT_REPO}.git\" 2>/dev/null || true"
+                        try {
+                            sh '''
+                                set -eu
+                                SHA=$(git rev-parse HEAD)
+                                if git ls-remote --exit-code --tags gitea-tag "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+                                    REMOTE_COMMIT=$(git ls-remote --tags gitea-tag "refs/tags/${RELEASE_TAG}^{}" | awk '{print $1}' | head -1)
+                                    [ -z "${REMOTE_COMMIT}" ] && REMOTE_COMMIT=$(git ls-remote --tags gitea-tag "refs/tags/${RELEASE_TAG}" | awk '{print $1}' | head -1)
+                                    if [ "${REMOTE_COMMIT}" = "${SHA}" ]; then
+                                        echo "标签 ${RELEASE_TAG} 已存在且指向同一 commit，幂等跳过（继续推镜像）"
+                                    else
+                                        echo "标签 ${RELEASE_TAG} 已存在但指向 ${REMOTE_COMMIT}，与当前 HEAD ${SHA} 冲突，拒绝覆盖"
+                                        exit 1
+                                    fi
+                                else
+                                    git config user.name "jenkins"
+                                    git config user.email "jenkins@local.dev"
+                                    git tag -a "${RELEASE_TAG}" -m "release ${RELEASE_TAG} (package.json ${RAW_VERSION}, commit ${SHA})" "${SHA}"
+                                    git -c http.proxy= -c https.proxy= push gitea-tag "${RELEASE_TAG}"
+                                    echo "已创建并推送标签 ${RELEASE_TAG}"
+                                fi
+                            '''
+                        } finally {
+                            sh 'git remote remove gitea-tag || true'
+                        }
+                    }
                 }
             }
         }
         stage('Install & Build (pnpm)') {
             steps {
-                sh "pnpm install --frozen-lockfile"
+                sh 'pnpm install --frozen-lockfile'
                 sh "pnpm --filter ${env.APP} build"
             }
         }
@@ -45,11 +143,24 @@ pipeline {
                     credentialsId: 'nexus-docker',
                     usernameVariable: 'NEXUS_USER',
                     passwordVariable: 'NEXUS_PASS')]) {
-                    sh 'echo "${NEXUS_PASS}" | docker login ${NEXUS_DOCKER} -u "${NEXUS_USER}" --password-stdin'
-                    sh "docker build -f ${env.APP_CTX}/Dockerfile ${env.APP_CTX} -t ${NEXUS_DOCKER}/${REPO}/${env.APP}:${APP_VERSION}"
-                    sh "docker push ${NEXUS_DOCKER}/${REPO}/${env.APP}:${APP_VERSION}"
-                    sh "docker tag ${NEXUS_DOCKER}/${REPO}/${env.APP}:${APP_VERSION} ${NEXUS_DOCKER}/${REPO}/${env.APP}:latest"
-                    sh "docker push ${NEXUS_DOCKER}/${REPO}/${env.APP}:latest"
+                    script {
+                        def base = "${env.NEXUS_DOCKER}/${env.REPO}/${env.APP}"
+                        def labels = [
+                            "org.opencontainers.image.title=${env.APP}",
+                            "org.opencontainers.image.version=${env.APP_VERSION}",
+                            "org.opencontainers.image.revision=${env.GIT_SHA}",
+                            "org.opencontainers.image.created=${env.BUILD_TS}",
+                            "org.opencontainers.image.source=${env.SOURCE_URL}",
+                            "org.opencontainers.image.ref.name=${env.RELEASE_TAG}",
+                        ].collect { "--label ${it}" }.join(' ')
+                        sh 'echo "${NEXUS_PASS}" | docker login ${NEXUS_DOCKER} -u "${NEXUS_USER}" --password-stdin'
+                        sh "docker build -f ${env.APP_CTX}/Dockerfile ${env.APP_CTX} ${labels} -t ${base}:${env.APP_VERSION}"
+                        sh "docker tag ${base}:${env.APP_VERSION} ${base}:sha-${env.GIT_SHORT_SHA}"
+                        sh "docker tag ${base}:${env.APP_VERSION} ${base}:latest"
+                        sh "docker push ${base}:${env.APP_VERSION}"
+                        sh "docker push ${base}:sha-${env.GIT_SHORT_SHA}"
+                        sh "docker push ${base}:latest"
+                    }
                 }
             }
         }
@@ -58,10 +169,10 @@ pipeline {
                 sh "mkdir -p ${TRIVY_CACHE}"
                 withCredentials([usernamePassword(
                     credentialsId: 'nexus-docker',
-                    usernameVariable: 'TRIVY_USER',
-                    passwordVariable: 'TRIVY_PASS')]) {
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASS')]) {
                     sh "mkdir -p /tmp/trivy-env"
-                    writeFile file: '/tmp/trivy-env/trivy.env', text: "TRIVY_USERNAME=${TRIVY_USER}\nTRIVY_PASSWORD=${TRIVY_PASS}\n"
+                    writeFile file: '/tmp/trivy-env/trivy.env', text: "TRIVY_USERNAME=${NEXUS_USER}\nTRIVY_PASSWORD=${NEXUS_PASS}\n"
                     sh "docker run --rm " +
                        "--add-host=host.docker.internal:host-gateway " +
                        "--user root " +
@@ -78,32 +189,15 @@ pipeline {
                 }
             }
         }
-        stage('Tag & Push (git)') {
+        stage('Release Summary') {
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'gitea-scm',
-                    usernameVariable: 'GIT_USER',
-                    passwordVariable: 'GIT_PASS')]) {
-                    script {
-                        def isDone = 0
-                        def gitPassEnc = java.net.URLEncoder.encode(env.GIT_PASS, 'UTF-8')
-                        sh "git remote add gitea-tag \"http://${env.GIT_USER}:${gitPassEnc}@127.0.0.1:13080/drizzlepal/frontend.git\" 2>/dev/null || true"
-                        try {
-                            sh '''
-                                set -e
-                                git config user.name "jenkins"
-                                git config user.email "jenkins@local.dev"
-                                git tag -a "${APP}-${APP_VERSION}" -m "release ${APP_VERSION} for ${APP}" "$(git rev-parse HEAD)"
-                                git -c http.proxy= -c https.proxy= push gitea-tag "${APP}-${APP_VERSION}"
-                                git remote remove gitea-tag || true
-                            '''
-                            isDone = 1
-                        } finally {
-                            sh 'git remote remove gitea-tag || true'
-                            if (isDone == 0) { error "git tag 推送失败（版本号可能已存在）" }
-                        }
-                    }
-                }
+                echo """发版完成
+  git tag : ${env.RELEASE_TAG} -> ${env.GIT_SHA}
+  镜像     : ${env.NEXUS_DOCKER}/${env.REPO}/${env.APP}:${env.APP_VERSION}
+  镜像     : ${env.NEXUS_DOCKER}/${env.REPO}/${env.APP}:sha-${env.GIT_SHORT_SHA}
+  镜像     : ${env.NEXUS_DOCKER}/${env.REPO}/${env.APP}:latest
+  源版本   : apps/${env.APP}/package.json version=${env.RAW_VERSION}
+  构建     : #${env.BUILD_NUMBER} @ ${env.BUILD_TS}"""
             }
         }
     }

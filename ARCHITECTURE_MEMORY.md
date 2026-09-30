@@ -326,6 +326,30 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 - release 产物：`docker build -f Dockerfile.<svc> <ctx>`（ctx=Dockerfile 同名模块），
   推 Nexus `drizzlepal/<svc>:<ver>` + `:latest`；镜像内 fat jar + /app/jars 依赖目录
 
+### 发版版本与标签规范（2026-09-30 固化，git tag ↔ docker tag ↔ 构建文件版本必须一致）
+
+- **版本唯一事实来源**
+  - 后端：`backend/pom.xml` 的 `<properties><revision>`（全 reactor 用 `${revision}` 继承，
+    当前 `1.0.0-SNAPSHOT`）；读到的 `-SNAPSHOT` 自动去掉 → 发版号 `1.0.0`
+  - 前端：`frontend/apps/<app>/package.json` 的 `version`（当前三应用均 `2.0.0`）；
+    根 `package.json` 仅告警不阻塞（monorepo 根为 private，权威版本在 app 上）
+- **禁止**再用 `RELEASE_VERSION` 直接决定版本、也禁止回退到 `TAG_NAME`/`BUILD_NUMBER` 兜底。
+  `RELEASE_VERSION` 参数只作**断言**：填了必须与推导值一致（允许带不带 `v` 前缀），不一致直接失败
+- **同版本号三件套**
+  | 载体 | 形式 | 例 |
+  |------|------|-----|
+  | git tag（annotated） | `<app\|svc>-v<version>` | `web-v2.0.0`、`bootstrap-v1.0.0` |
+  | 正式镜像 | `drizzlepal/<name>:<version>`（不带 v） | `drizzlepal/web:2.0.0` |
+  | 回溯镜像 | `drizzlepal/<name>:sha-<短7位>` | `drizzlepal/web:sha-a1b2c3d` |
+  | 浮动镜像 | `drizzlepal/<name>:latest`（compose 默认依赖） | — |
+  | OCI label | `version` / `revision` / `created` / `source` / `ref.name` | Nexus 界面可查 commit |
+- **顺序**：Preflight（读版本+断言+工作区干净+commit）→ **先打并推 git tag** → 打包/构建
+  → 推 3 个镜像 tag → Trivy CVE 拦截 → Summary。tag 先于镜像是为了让"发版事实"有唯一记录
+- **幂等**：远端 tag 已存在且 peel 后指向同一 commit → 跳过打 tag 继续推镜像（Trivy 拦截后
+  修复重跑走这条）；指向其他 commit → 失败，拒绝覆盖历史版本
+- tag 推送地址 `http://127.0.0.1:13080/drizzlepal/<backend|frontend>.git`（Jenkins 是**宿主服务**，
+  不是容器，故可用 127.0.0.1；systemd 未启用时用 `sudo /etc/init.d/jenkins start` 启动）
+
 ---
 
 ## 集成测试规范（全容器化，零外部依赖）
