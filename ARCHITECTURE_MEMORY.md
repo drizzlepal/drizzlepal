@@ -291,6 +291,26 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 
 ---
 
+**启动前后端之前必须先检查基础设施状态**（用户明确要求，固定动作）：
+1. **不改任何 `restart:` 策略**——保持 `restart: no`（后端）/ `unless-stopped`（前端）现状，
+   基础设施与应用的生命周期由人显式控制，不靠自动重启兜底
+2. 拉起应用前逐项确认基础设施健康（不要盲等）：
+   ```bash
+   cd infrastructure/docker/developments
+   docker ps --format "{{.Names}}\t{{.Status}}" | grep -E "dev-|drizzlepal-"   # 逐个看，不用死等
+   redis-cli -p 17379 cluster info | grep -E "cluster_state|cluster_size"       # ok / 3
+   curl -s http://127.0.0.1:18948/nacos/v1/console/health/readiness              # UP
+   curl -s http://127.0.0.1:19200/_cluster/health | grep -o '"status":"[a-z]*"' # green/yellow
+   curl -s -o /dev/null -w "minio=%{http_code}\n" http://127.0.0.1:19000/minio/health/live
+   docker run --rm --network host -e PGPASSWORD=DevPg@123456 postgres:18-alpine \
+     psql -h 127.0.0.1 -p 15450 -U devuser -d postgres -c "select 1"             # PG HA
+   ```
+3. 应用侧只探活不重试：单体 `curl -o /dev/null -w '%{http_code}' 127.0.0.1:9005/v3/api-docs/swagger-config`
+4. `redis-cluster-init.sh 7.2` 集群初始化、Nacos 建库导入 DataId 等**一次性步骤**在基础设施
+   起来后单独确认，不要和启动应用混在一起
+
+---
+
 ## Jenkins 流水线（按服务）速查
 
 - **Job 命名**：`backend-ci-<svc>` / `backend-release-<svc>` / `deploy-backend-<svc>`；

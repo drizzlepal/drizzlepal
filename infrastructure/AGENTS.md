@@ -50,6 +50,20 @@
 - Start a single service: `bash docker/scripts/dev.sh up <name>` where `<name>` matches a flat `developments/<name>.yml`, e.g. `redis-6.2-cluster`, `kafka-cluster`, `kafka-ui`.
 - Start everything: `bash docker/scripts/dev.sh up-all`. `down-all`, `ps`, and `config` are also supported.
 - Redis clusters need an extra `create` step after the containers are up: `bash docker/scripts/redis-cluster-init.sh 6.2` or `... 7.2`.
+
+## Hard rules for app startup (do not violate)
+- **Never change any `restart:` policy.** Backend compose files stay `restart: no`, frontend stays `unless-stopped`. Application and infrastructure lifecycles are started explicitly by a human; do not add auto-restart "conveniences".
+- **Always check infrastructure health before starting backend or frontend.** Check items one by one and report status; do not block in a silent wait loop. Minimum set:
+  ```bash
+  cd infrastructure/docker/developments
+  docker ps --format "{{.Names}}\t{{.Status}}" | grep -E "dev-|drizzlepal-"
+  redis-cli -p 17379 cluster info | grep -E "cluster_state|cluster_size"   # expect ok / 3
+  curl -s http://127.0.0.1:18948/nacos/v1/console/health/readiness          # expect UP
+  curl -s http://127.0.0.1:19200/_cluster/health | grep -o '"status":"[a-z]*"'
+  curl -s -o /dev/null -w "minio=%{http_code}\n" http://127.0.0.1:19000/minio/health/live
+  ```
+- One-time steps (`redis-cluster-init.sh 7.2`, Nacos database creation + DataId import) are verified separately right after infrastructure comes up, not bundled with app startup.
+- After a host reboot, Elasticsearch nodes exit with code 78 unless the host has `vm.max_map_count >= 262144`. This sysctl is owned/operated by the user; the infra agent must not write host kernel parameters. Report the value and hand over the command instead.
 - Vagrant environments: `cd docker/environments/dev && vagrant up`; the VM provides only the base OS with Docker, fixed IP (`192.168.56.10`), hostname (`dev-node01`), and SSH key login. Business stacks are deployed separately via the `developments/` compose files.
 
 ## Verification
