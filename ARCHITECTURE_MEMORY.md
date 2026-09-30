@@ -350,6 +350,27 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 - tag 推送地址 `http://127.0.0.1:13080/drizzlepal/<backend|frontend>.git`（Jenkins 是**宿主服务**，
   不是容器，故可用 127.0.0.1；systemd 未启用时用 `sudo /etc/init.d/jenkins start` 启动）
 
+### Jenkins 流水线两个必踩的坑（2026-09-30 实测）
+
+- **CPS 不能持有 `java.util.regex.Matcher`**：`script{}` 块里写 `def m = pom =~ /.../`
+  会在下一个 `sh` 步骤挂起时序列化局部变量，直接抛
+  `NotSerializableException: java.util.regex.Matcher`。**修法**：把正则解析放进
+  **不含任何 step 的方法**（`pomRevision(String)` / `packageVersion(String)`），
+  Matcher 当场消亡，只把 String 交回 CPS 帧
+- **Groovy 方法调用不能混用位置参数与命名参数**：`pomRevision(readFile file: 'pom.xml')`
+  语法错误；必须先 `def t = readFile file: 'pom.xml'` 再 `pomRevision(t)`
+- **改完 Jenkinsfile 先用 linter 校验再推**（linter 只查语法，查不出上面的 CPS 序列化问题，
+  但能查语法）：
+  ```bash
+  curl -u admin:<pw> --data-urlencode "jenkinsfile@<path>" \
+    http://127.0.0.1:18880/pipeline-model-converter/validate
+  ```
+- **触发带参数的任务必须用 `buildWithParameters`**：`/job/<name>/build` 对参数化任务返回
+  `400`；`/job/<name>/buildWithParameters?APP=web&RELEASE_VERSION=` 返回 `201`。
+  crumb 与会话绑定，要用同一个 cookie jar：`-c jar -b jar` 先取 crumb 再 POST
+- 轮询构建状态读 JSON 的 `building` 字段（`tree=lastBuild[number,building,result]`），
+  别 grep 带引号的 JSON 文本
+
 ---
 
 ## 集成测试规范（全容器化，零外部依赖）
