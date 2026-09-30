@@ -203,11 +203,27 @@ packages/
 `backend/.env` 已删 `REDIS_6_2_ADDRS`）。**Lettuce 拓扑缓存**：集群组好前启动过的应用进程
 持有旧拓扑，须重启应用（或等自适应刷新）才能恢复。
 
+**宿主重启后的恢复顺序与两个坑（2026-09-30 实测）**：
+1. 后端/前端容器 `restart: no` → Docker 守护进程重启后**全部不自动恢复**，须手工拉起；
+   前端是 `unless-stopped` 会自动恢复
+2. ES 6 节点会以 **exit 78** 反复起不来：宿主 `vm.max_map_count` 重启后回落 65530，
+   ES 绑定非 loopback 即强制 bootstrap 检查（要求 ≥262144）。修复（无 sudo 时用特权容器
+   写宿主内核参数）：
+   `docker run --rm --privileged alpine sysctl -w vm.max_map_count=262144`
+   —— 这是**内核运行时参数，再重启还会丢**，需 sudo 写 `/etc/sysctl.d/99-es.conf` 持久化
+3. ES/Kafka 数据卷属主须与容器内 uid 一致（当前宿主 `songyu` uid=1000，正好匹配）
+4. Nacos node2 偶发端口未就绪 → 单节点重启即可
+5. 单体启动很快（~10s 就绪）；`drizzlepal-backend-bootstrap` 与 gateway 互斥，共用 9005
+
 **Dev 凭据（仅 dev 库，直改未入种子）**：种子管理员 `admin` 的密码已设为
-`Drizzlepal@2026`（`public.users` 单体用 + `auth.users` 微服务用，两处同步；
-原始 `0009` 种子哈希明文未知）。注意账号锁定：连续错 5 次 → `AccountLocked`
+`Drizzlepal@2026`（`public.users` 单体用 + `auth.users`/`auth_shift.users` 微服务用，
+三处同步；原始 `0009` 种子哈希明文未知）。注意账号锁定：连续错 5 次 → `AccountLocked`
 （解锁 `POST /api/admin/users/super.admin.user/unlock` 或清 `lockout_until`）。
 token 15 分钟过期，`POST /api/auth/refresh` 续期。
+**前端登录态双轨**：`drizzlepal_session` cookie（服务端读）+ `sessionStorage.auth_user`
+（`DashboardShell` 判权限用，只认 `roleIds/permissionIds` 非空）。绕过 UI 直接打
+`/api/session/login` 只会拿到 cookie，`sessionStorage` 为空 → 访问 `(dashboard)` 下页面
+会被 `router.replace("/")` 弹回首页，看起来像"登录失败"。
 
 ---
 
@@ -239,20 +255,39 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 
 ### 品牌配置（外观设置）
 
-外观记录 `ui.appearance` 新增 `branding` 字段：网页标题 + svg/ico/16/32/apple/192/512 图标，
-编辑入口为设置页「品牌与标题」区（每行：预览缩略图 + URL 输入 + 上传按钮；上传经 canvas
-规格化为目标尺寸的 data URL，上限 300KB）。保存路径：用户级 `PUT /api/session/appearance`
-或 settings API；系统级经系统设置 API。后端 `SettingValueDO.value` 为 String，schemaless，
-无需后端改动。
+外观记录 `ui.appearance` 的 `branding` 字段：网页标题 + svg/ico/16/32/apple/192/512 图标，
+编辑入口为设置页「品牌与标题」区（每行：预览缩略图 + URL 输入 + 上传按钮）。
+后端 `SettingValueDO.value` 为 String，schemaless，无需后端改动。
 
-**消费与两个坑**：
-1. `generateMetadata()` SSR 读外观 cookie 出标题/图标；外观 cookie 只存**瘦品牌集**
-   （标题 + 站内 `/` 开头 URL，见 `serializeBrandingCookie`）——完整记录含 data URL
-   会超 4KB 单 cookie 上限，浏览器**静默丢弃** Set-Cookie（curl 能看到、浏览器不存，极难排查）
-2. 客户端 `AppearanceProvider` 在 appearance 变化时把品牌图标写入 `link[rel=icon]` 并设
-   `document.title`——上传的 data URL 图标即时生效于标签页，不依赖 SSR/cookie
-3. 登录/外观读取（GET）时也会回写瘦 cookie；读取前 SSR 先用默认值渲染，hydration 后被
-   客户端 effect 纠正
+**上传图标 = 内容管理附件文件（不是 data URL）**：
+- `POST /api/session/appearance/upload`（multipart `key` + `file`，≤300KB，仅图片类型）
+  → `lib/server/branding-assets.ts`：
+  1. `ensureAssetsContentId()`：读系统级 `ui.appearance` 的 `branding.assetsContentId`；
+     没有就 `createContent({type: MULTIMEDIA, title: "站点品牌图标", visibility: PRIVATE})`
+     并回写该字段（专用内容实体，避免散落到业务内容里）
+  2. `uploadContentAttachment(contentId, file)` → `POST /api/contents/{id}/attachments`（MinIO）
+  3. `fetchContentAttachmentUrl` 换预签名直链
+  4. 返回 `{attachmentId, url}`，外观记录里存 **`att:<attachmentId>` 引用**
+- 位图在客户端经 canvas 归一为目标尺寸 PNG（`normalizeIconFile`），再作为文件上传；svg/ico 原样
+- MinIO 预签名 URL 有效期 1 小时（`drizzlepal.content.storage.presigned-expiry-seconds`），
+  **绝不能存进外观记录**；只存 `att:` 短引用（~40 字符）
+
+**消费链路（三处都必须解析 att:）**：
+1. `GET /api/session/appearance`：对客户端返回前把 `att:` 换成直链（`resolveBrandingIcons`，
+   30 分钟内存缓存）；cookie 仍写**未解析的引用**
+2. SSR `generateMetadata()`：**登录态直接读后端有效值**（`fetchEffectiveAppearanceSetting`，
+   DB 是权威源），再凭 token 换直链；无 token 回落外观 cookie（匿名只能拿到站内路径图标）
+3. 客户端 `AppearanceProvider`：只应用可加载 URL，`att:` 开头直接跳过（否则
+   `link[rel=icon]` 变成 `att:xxx` 报 `ERR_UNKNOWN_URL_SCHEME`）；上传控件用上传响应里的
+   直链做行内预览与即时展示，输入框显示直链而底层值保持引用
+
+**坑**：
+1. 完整外观记录含 base64 data URL 会超 4KB 单 cookie 上限，浏览器**静默丢弃** Set-Cookie
+   （curl 能看到、浏览器不存）；`att:` 引用很短，cookie 不会再爆
+2. 登录/外观读取时回写 cookie；SSR 先用默认值渲染，hydration 后客户端 effect 纠正
+3. 单体模式下 content 域用 `POSTGRES_DEFAULT_JDBC_URL`（表落在 `public` schema，
+   不是 `content` schema）——排障时注意查错 schema
+
 
 ---
 
