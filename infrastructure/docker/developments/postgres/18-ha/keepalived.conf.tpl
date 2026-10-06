@@ -4,7 +4,7 @@ global_defs {
 
 vrrp_instance VI_PG {
     state BACKUP
-    interface eth0
+      interface ${KEEPALIVED_IFACE}
     virtual_router_id 51
     priority 100
     nopreempt

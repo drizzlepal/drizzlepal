@@ -16,6 +16,28 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DEV_DIR="$(cd "$SCRIPT_DIR/../developments" && pwd)"
 ENV_FILE="$DEV_DIR/.env"
 
+# 检测本机默认路由网卡、实绑 IP、以及本机 IP 所在 /24 网段的 .200，并导出。
+#
+# .env 里的 MINIO_HOST_IP / POSTGRES18_HA_VIRTUAL_IP 是"某次网络"的快照：WSL 重启换网段
+# （192.168.0.102 -> 192.168.1.11、eth0 -> eth2）后，MinIO grid 会因
+# "local host () not found in cluster setup" 起不来，keepalived 会因
+# "Unknown interface" 绑不上 VIP。这里以当前默认路由为准覆盖，.env 保留为检测失败的兜底。
+export_runtime_host_env() {
+  local iface="" ip="" octets=""
+  iface="$(ip -4 route show default 2>/dev/null \
+    | awk '{for(i=1;i<NF;i++) if($i=="dev"){print $(i+1); exit}}')" || iface=""
+  [ -n "$iface" ] || return 0
+  ip="$(ip -4 -o addr show dev "$iface" 2>/dev/null \
+    | awk '{split($4,a,"/"); print a[1]; exit}')" || ip=""
+  [ -n "$ip" ] || return 0
+
+  export MINIO_HOST_IP="$ip"
+  export KEEPALIVED_IFACE="$iface"
+  # dev 环境统一取本网段 .200，沿用原设计
+  octets="$(printf '%s' "$ip" | awk -F. 'NF==4 {print $1"."$2"."$3}')"
+  [ -n "$octets" ] && export POSTGRES18_HA_VIRTUAL_IP="${octets}.200"
+}
+
 run() {
   local action="$1" file="$2"
   shift 2
@@ -25,6 +47,7 @@ run() {
   else
     compose_file="$DEV_DIR/$file.yml"
   fi
+  export_runtime_host_env
   docker compose --env-file "$ENV_FILE" -f "$compose_file" "$action" "$@"
 }
 
@@ -32,6 +55,8 @@ run() {
 # 展开挂载文件内部的 ${VAR}，必须由脚本预处理）。
 render_templates() {
   set -a; source "$ENV_FILE"; set +a
+  # 必须在 source 之后：网卡/IP 可能已随网络变化，检测值覆盖 .env 快照
+  export_runtime_host_env
   local tpl out
   for tpl in \
     "$DEV_DIR/postgres/18-ha/haproxy.cfg.tpl" \
@@ -166,20 +191,24 @@ case "${1:-interactive}" in
     render_templates
     for f in "$DEV_DIR"/*.yml; do
       [ -e "$f" ] || continue
+      export_runtime_host_env
       docker compose --env-file "$ENV_FILE" -f "$f" up -d || echo "WARN: failed to bring up $f"
     done
     for f in "$DEV_DIR/app"/*.yml; do
       [ -e "$f" ] || continue
+      export_runtime_host_env
       docker compose --env-file "$ENV_FILE" -f "$f" up -d || echo "WARN: failed to bring up $f"
     done
     ;;
   down-all)
     for f in "$DEV_DIR"/*.yml; do
       [ -e "$f" ] || continue
+      export_runtime_host_env
       docker compose --env-file "$ENV_FILE" -f "$f" down || echo "WARN: failed to bring down $f"
     done
     for f in "$DEV_DIR/app"/*.yml; do
       [ -e "$f" ] || continue
+      export_runtime_host_env
       docker compose --env-file "$ENV_FILE" -f "$f" down || echo "WARN: failed to bring down $f"
     done
     ;;

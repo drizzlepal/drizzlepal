@@ -82,5 +82,7 @@ services:
       KEEPALIVED_AUTOCONF: "false"
       KEEPALIVED_VIRTUAL_IP: ${POSTGRES18_HA_VIRTUAL_IP}
     volumes:
-      - ./postgres/18-ha/keepalived.conf:/etc/keepalived/keepalived.conf:ro
+        # osixia/keepalived 只读 /usr/local/etc/keepalived/keepalived.conf（process.sh 硬编码），
+        # 挂 /etc/keepalived/ 是死路径，镜像会退回自带的 eth0+192.168.1.231 默认模板
+        - ./postgres/18-ha/keepalived.conf:/usr/local/etc/keepalived/keepalived.conf:ro
     restart: "no"
