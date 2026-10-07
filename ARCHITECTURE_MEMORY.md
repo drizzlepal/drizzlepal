@@ -204,16 +204,30 @@ packages/
 持有旧拓扑，须重启应用（或等自适应刷新）才能恢复。
 
 **宿主重启后的恢复顺序与两个坑（2026-09-30 实测）**：
-1. 后端/前端容器 `restart: no` → Docker 守护进程重启后**全部不自动恢复**，须手工拉起；
-   前端是 `unless-stopped` 会自动恢复
+1. 后端/前端容器全是 `restart: no`（前端已从 `unless-stopped` 改为 `no`）→ Docker 守护进程
+   重启后**全部不自动恢复**，须手工拉起
 2. ES 6 节点会以 **exit 78** 反复起不来：宿主 `vm.max_map_count` 重启后回落 65530，
-   ES 绑定非 loopback 即强制 bootstrap 检查（要求 ≥262144）。**已由用户在宿主持久化**
-   （`/etc/sysctl.d/99-elasticsearch.conf` = 262144，2026-09-30），infra 不再代改宿主内核
-   参数；万一回落，报告值并把命令交给用户：
-   `echo 'vm.max_map_count=262144' | sudo tee /etc/sysctl.d/99-elasticsearch.conf && sudo sysctl --system`
+   ES 绑定非 loopback 即强制 bootstrap 检查（要求 ≥262144）。**已持久化**
+   （`/etc/wsl.conf` → `[boot] command=sysctl -w vm.max_map_count=262144`，
+   2026-10-06 整机重启后实测有效：宿主与 ES 容器内均为 262144）。
+   **禁止在同一文件写 `systemd=true`**（用户实测导致 WSL 启动失败，嫌疑
+   `/mnt/c/Users/23177/.wslconfig` 的 `networkingMode=mirrored`）；PID1 仍是 WSL init，
+   dockerd 由 `/etc/init.d/docker` 拉起。万一回落，报告值并把命令交给用户：
+   `sudo sysctl -w vm.max_map_count=262144`
 3. ES/Kafka 数据卷属主须与容器内 uid 一致（当前宿主 `songyu` uid=1000，正好匹配）
 4. Nacos node2 偶发端口未就绪 → 单节点重启即可
 5. 单体启动很快（~10s 就绪）；`drizzlepal-backend-bootstrap` 与 gateway 互斥，共用 9005
+6. **网段/网卡可能整体变化**（2026-10-06 实测：LAN `192.168.0.102`→`192.168.1.11`，
+   `eth0`→`eth2`，`.200` VIP 段同变）。`.env` 里的 IP/网卡名是快照，过期会连环出错：
+   MinIO `MINIO_HOST_IP` 过期 → `grid: local host () not found in cluster setup` 6 节点全崩；
+   keepalived 模板硬编码 `interface eth0` + 挂载死路径 → VIP 从未真正绑定。
+   **`dev.sh` 已内置 `export_runtime_host_env()`**（按默认路由探测网卡/实绑 IP/本网段
+   `.200`，在 `run()`、`render_templates()`、`up-all`/`down-all` 调用），`.env` 仅作
+   检测失败的兜底。校验：
+   ```bash
+   bash infrastructure/docker/scripts/dev.sh config >/dev/null && echo ok   # 33 个 compose 全过
+   ip -4 addr show | grep "inet 192.168.1.200"                              # VIP 是否在
+   ```
 
 **Dev 凭据（仅 dev 库，直改未入种子）**：种子管理员 `admin` 的密码已设为
 `Drizzlepal@2026`（`public.users` 单体用 + `auth.users`/`auth_shift.users` 微服务用，
@@ -292,7 +306,7 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 ---
 
 **启动前后端之前必须先检查基础设施状态**（用户明确要求，固定动作）：
-1. **不改任何 `restart:` 策略**——保持 `restart: no`（后端）/ `unless-stopped`（前端）现状，
+1. **不改任何 `restart:` 策略**——前后端一律保持 `restart: no` 现状，
    基础设施与应用的生命周期由人显式控制，不靠自动重启兜底
 2. 拉起应用前逐项确认基础设施健康（不要盲等）：
    ```bash

@@ -52,7 +52,7 @@
 - Redis clusters need an extra `create` step after the containers are up: `bash docker/scripts/redis-cluster-init.sh 6.2` or `... 7.2`.
 
 ## Hard rules for app startup (do not violate)
-- **Never change any `restart:` policy.** Backend compose files stay `restart: no`, frontend stays `unless-stopped`. Application and infrastructure lifecycles are started explicitly by a human; do not add auto-restart "conveniences".
+- **Never change any `restart:` policy.** Backend and frontend compose files all stay `restart: no`. Application and infrastructure lifecycles are started explicitly by a human; do not add auto-restart "conveniences".
 - **Always check infrastructure health before starting backend or frontend.** Check items one by one and report status; do not block in a silent wait loop. Minimum set:
   ```bash
   cd infrastructure/docker/developments
