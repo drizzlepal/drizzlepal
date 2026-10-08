@@ -1,0 +1,73 @@
+package com.drizzlepal.domains.agentic.domain.model.aggregate;
+
+import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * 模型提供商聚合。
+ *
+ * <p>封装外部 LLM 服务的连接信息与默认模型。<br>
+ * api_key 以密文形式持久化，仅在创建/更新时由应用层传入明文。<br>
+ * 通过 {@link #isAvailable()} 判断是否已启用且可对话使用。</p>
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class Provider extends AbstractAuditableAggregate {
+
+    private ProviderId id;
+
+    private String name;
+
+    private String baseUrl;
+
+    private String apiKeyEncrypted;
+
+    private String defaultModel;
+
+    private Boolean enabled;
+
+    public Provider(ProviderId id, String name, String baseUrl, String apiKeyEncrypted, String defaultModel, Boolean enabled) {
+        this.id = id;
+        this.name = textRequired(name, "提供商名称不能为空");
+        this.baseUrl = textRequired(baseUrl, "base_url 不能为空");
+        this.apiKeyEncrypted = apiKeyEncrypted;
+        this.defaultModel = defaultModel;
+        this.enabled = enabled != null ? enabled : true;
+    }
+
+    /** 创建新的提供商实例。明文 api_key 将在持久化前被加密。 */
+    public static Provider create(String name, String baseUrl, String apiKeyEncrypted, String defaultModel) {
+        Provider provider = new Provider(ProviderId.newId(), name, baseUrl, apiKeyEncrypted, defaultModel, true);
+        provider.markCreated("system");
+        return provider;
+    }
+
+    public void update(String name, String baseUrl, String apiKeyEncrypted, String defaultModel) {
+        this.name = textRequired(name, "提供商名称不能为空");
+        this.baseUrl = textRequired(baseUrl, "base_url 不能为空");
+        if (apiKeyEncrypted != null) {
+            this.apiKeyEncrypted = apiKeyEncrypted;
+        }
+        this.defaultModel = defaultModel;
+        this.markUpdated("system");
+    }
+
+    public void delete() {
+        this.enabled = false;
+        this.markDeleted("system");
+    }
+
+    public boolean isAvailable() {
+        return Boolean.TRUE.equals(this.enabled);
+    }
+
+    private static String textRequired(String value, String errorMessage) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+        return value;
+    }
+}

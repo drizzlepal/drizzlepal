@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0001-agentic-provider-table" author="codex">
+        <createTable tableName="agentic_providers">
+            <column name="id" type="uuid">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="base_url" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="api_key_encrypted" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="default_model" type="varchar(255)"/>
+            <column name="enabled" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

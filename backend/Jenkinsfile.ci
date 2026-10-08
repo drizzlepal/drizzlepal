@@ -77,6 +77,7 @@ def serviceMap() {
         'medgo-shift':         [ctx: 'domains/medgo/shift/bootstrap'],
         'medgo-registration':  [ctx: 'domains/medgo/registration/bootstrap'],
         'auth-shift':          [ctx: 'domains/combined/auth-shift/bootstrap'],
+        agentic:  [ctx: 'domains/agentic/bootstrap'],
         // port 只有 api-less 三层模块，无独立镜像/部署，仅参与 CI
         port:       [ctx: 'domains/port/infrastructure'],
     ]
@@ -98,6 +99,7 @@ def itClassesByModule() {
         'medgo-shift':         [],
         'medgo-registration':  [],
         'auth-shift':          [],  // 组合服务（auth+medgo-shift）暂无 Testcontainers 集成测试
+        agentic:  [],  // agentic 域暂无 Testcontainers 集成测试
         port:        [],  // port 域暂无 Testcontainers 集成测试
     ]
 }
