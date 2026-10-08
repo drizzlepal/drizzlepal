@@ -9,11 +9,6 @@ pipeline {
         UV_CACHE_DIR = '/var/lib/jenkins/.cache/uv'
     }
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
         stage('Setup Python & uv') {
             steps {
                 sh '''
@@ -28,7 +23,6 @@ pipeline {
         stage('Sync dependencies') {
             steps {
                 sh '''
-                    cd agentic
                     export PATH="$HOME/.local/bin:$PATH"
                     uv sync --dev
                 '''
@@ -37,7 +31,6 @@ pipeline {
         stage('Unit Tests') {
             steps {
                 sh '''
-                    cd agentic
                     export PATH="$HOME/.local/bin:$PATH"
                     uv run pytest -v -m "not integration"
                 '''
@@ -52,7 +45,6 @@ pipeline {
             }
             steps {
                 sh '''
-                    cd agentic
                     export PATH="$HOME/.local/bin:$PATH"
                     INTEGRATION_BASE_URL="${INTEGRATION_BASE_URL}" \
                     INTEGRATION_API_KEY="${INTEGRATION_API_KEY}" \
