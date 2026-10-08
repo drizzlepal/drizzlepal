@@ -17,8 +17,8 @@ pipeline {
         stage('Preflight') {
             steps {
                 script {
-                    def ctxs = ['bootstrap','auth','tag','schedule','content','workflow','gateway',
-                                'medgo-staffing','medgo-shift','medgo-registration','auth-shift']
+                    def ctxs = [bootstrap,auth,tag,schedule,content,workflow,gateway,
+                                medgo-staffing,medgo-shift,medgo-registration,auth-shift,agentic]
                     env.SVC = params.SERVICE
                     if (!(env.SVC in ctxs)) { error "未知服务: ${env.SVC}" }
                     env.COMPOSE_FILE = "backend-${env.SVC}.yml"
