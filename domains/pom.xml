@@ -22,6 +22,7 @@
         <module>medgo</module>
         <module>port</module>
         <module>combined</module>
+        <module>agentic</module>
     </modules>
     <name>DrizzlePal Domains</name>
     <description>drizzlePal 领域代码</description>
