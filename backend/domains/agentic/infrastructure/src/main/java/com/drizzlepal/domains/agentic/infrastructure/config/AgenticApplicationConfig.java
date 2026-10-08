@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import com.drizzlepal.domains.agentic.application.admin.ProviderAdminService;
 import com.drizzlepal.domains.agentic.application.admin.ProviderAdminServiceImpl;
 import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.agentic.application.authorization.AgenticAuthorizationPort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
 
@@ -18,14 +18,13 @@ public class AgenticApplicationConfig extends AbstractInfrastructureConfig {
      * 提供商管理服务。
      *
      * @param providerRepository 提供商仓储
-     * @param authorizationService 授权服务
+     * @param authorizationPort 授权端口
      * @param domainLogger 领域日志
      * @return 提供商管理服务
      */
     @Bean
     public ProviderAdminService providerAdminService(ProviderRepository providerRepository,
-            AuthorizationService authorizationService, DomainLogger domainLogger) {
-        return new ProviderAdminServiceImpl(providerRepository, authorizationService, domainLogger);
+            AgenticAuthorizationPort authorizationPort, DomainLogger domainLogger) {
+        return new ProviderAdminServiceImpl(providerRepository, authorizationPort, domainLogger);
     }
-
 }
