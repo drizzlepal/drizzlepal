@@ -30,6 +30,7 @@ pipeline {
                         'medgo-staffing': 'MEDGO_STAFFING_SERVER_PORT', 'medgo-shift': 'MEDGO_SHIFT_SERVER_PORT',
                         'medgo-registration': 'MEDGO_REGISTRATION_SERVER_PORT',
                         'auth-shift': 'AUTH_SHIFT_SERVER_PORT',
+                        'agentic': 'AGENTIC_SERVER_PORT',
                     ][env.SVC]
                     env.SVC_PORT_VAR = portVar
                     // 就绪探针：单体与各域服务用 springdoc 配置端点（200 即可）；
