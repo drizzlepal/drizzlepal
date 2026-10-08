@@ -3,6 +3,7 @@ package com.drizzlepal.domains.agentic.application.admin;
 import com.drizzlepal.domains.agentic.application.admin.command.CreateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.command.UpdateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.result.ProviderResult;
+import com.drizzlepal.domains.agentic.application.authorization.AgenticAuthorizationPort;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateException;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
@@ -12,7 +13,6 @@ import com.drizzlepal.domains.common.application.service.AbstractApplicationServ
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 
 import java.util.List;
 
@@ -20,27 +20,27 @@ import java.util.List;
 public class ProviderAdminServiceImpl extends AbstractApplicationService implements ProviderAdminService {
 
     private final ProviderRepository providerRepository;
-    private final AuthorizationService authorizationService;
+    private final AgenticAuthorizationPort authorizationPort;
     private final DomainLogger domainLogger;
 
     /**
      * 构造提供商管理服务。
      *
      * @param providerRepository 提供商仓储
-     * @param authorizationService 授权服务
+     * @param authorizationPort 授权端口
      * @param domainLogger 领域日志
      */
     public ProviderAdminServiceImpl(ProviderRepository providerRepository,
-                                    AuthorizationService authorizationService,
+                                    AgenticAuthorizationPort authorizationPort,
                                     DomainLogger domainLogger) {
         this.providerRepository = providerRepository;
-        this.authorizationService = authorizationService;
+        this.authorizationPort = authorizationPort;
         this.domainLogger = domainLogger;
     }
 
     @Override
     public ProviderResult create(CreateProviderCommand command, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.create");
+        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.create");
         ensureProviderNameUnique(null, command.getName());
         Provider provider = Provider.create(
                 command.getName(),
@@ -54,7 +54,7 @@ public class ProviderAdminServiceImpl extends AbstractApplicationService impleme
 
     @Override
     public ProviderResult update(UpdateProviderCommand command, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.update");
+        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.update");
         ProviderId id = new ProviderId(java.util.UUID.fromString(command.getId()));
         Provider provider = providerRepository.findById(id)
                 .orElseThrow(() -> new ProviderNotFoundException(id));
@@ -71,7 +71,7 @@ public class ProviderAdminServiceImpl extends AbstractApplicationService impleme
 
     @Override
     public ProviderResult findById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.detail");
+        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.detail");
         ProviderId providerId = new ProviderId(java.util.UUID.fromString(id));
         Provider provider = providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundException(providerId));
@@ -80,7 +80,7 @@ public class ProviderAdminServiceImpl extends AbstractApplicationService impleme
 
     @Override
     public List<ProviderResult> findAll(String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.all");
+        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.all");
         return providerRepository.findAll().stream()
                 .map(this::toResult)
                 .toList();
@@ -88,7 +88,7 @@ public class ProviderAdminServiceImpl extends AbstractApplicationService impleme
 
     @Override
     public PageResult<ProviderResult> page(Pageable pageable, String keyword, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.page");
+        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.page");
         // For simplicity, we're implementing a basic page without keyword search
         // In a real implementation, we would add search capability to the repository
         List<ProviderResult> allResults = providerRepository.findAll().stream()
@@ -104,7 +104,7 @@ public class ProviderAdminServiceImpl extends AbstractApplicationService impleme
 
     @Override
     public void deleteById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.delete");
+        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.delete");
         ProviderId providerId = new ProviderId(java.util.UUID.fromString(id));
         providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundException(providerId))
