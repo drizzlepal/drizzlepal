@@ -9,13 +9,15 @@
         <version>${revision}</version>
     </parent>
 
+    <groupId>com.drizzlepal.domains.agentic</groupId>
     <artifactId>drizzlepal-domains-agentic-domain</artifactId>
     <packaging>jar</packaging>
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains</groupId>
-            <artifactId>drizzlepal-domains-agentic-common-domain</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <version>${revision}</version>
         </dependency>
     </dependencies>
 </project>

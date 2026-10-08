@@ -20,6 +20,7 @@
     <allow pkg="lombok" />
     <allow pkg="ch.qos.logback" />
     <allow pkg="io.swagger.v3.oas.annotations" />
+    <allow pkg="io.swagger.v3.oas.models" />
     <allow pkg="reactor.core" />
     <disallow pkg="cn.hutool" />
 

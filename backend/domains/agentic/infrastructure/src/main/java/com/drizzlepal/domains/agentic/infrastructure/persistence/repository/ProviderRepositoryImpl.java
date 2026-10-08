@@ -7,15 +7,22 @@ import com.drizzlepal.domains.agentic.infrastructure.persistence.assembler.Provi
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ProviderDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.ProviderMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 /** 提供商仓储实现。 */
 @Repository
-public class ProviderRepositoryImpl extends BaseMybatisPlusRepository<ProviderMapper, ProviderDO> implements ProviderRepository {
+public class ProviderRepositoryImpl
+        extends
+            BaseMybatisPlusRepository<ProviderMapper, ProviderDO>
+        implements
+            ProviderRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -28,44 +35,68 @@ public class ProviderRepositoryImpl extends BaseMybatisPlusRepository<ProviderMa
     public Provider save(Provider provider) {
         ProviderDO providerDO = ProviderAssembler.toDO(provider);
         saveOrUpdate(providerDO);
-        ProviderAssembler.toDomain(providerDO); // updates provider with audit fields
+        provider.setCreatedAt(providerDO.getCreatedAt());
+        provider.setUpdatedAt(providerDO.getUpdatedAt());
+        provider.setCreatedBy(providerDO.getCreatedBy());
+        provider.setUpdatedBy(providerDO.getUpdatedBy());
         return provider;
     }
 
     @Override
     public Optional<Provider> findById(ProviderId providerId) {
-        return findActiveById(providerId.getValue()).map(ProviderAssembler::toDomain);
+        return findActiveById(providerId.getValue().toString()).map(ProviderAssembler::toDomain);
     }
 
     @Override
     public List<Provider> findAll() {
-        return findActive().stream().map(ProviderAssembler::toDomain).toList();
+        QueryWrapper<ProviderDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        return mapper.selectList(wrapper).stream().map(ProviderAssembler::toDomain).toList();
     }
 
     @Override
     public List<Provider> findByEnabled(Boolean enabled) {
-        return lambdaQuery()
+        LambdaQueryWrapper<ProviderDO> wrapper = new LambdaQueryWrapper<ProviderDO>()
                 .eq(ProviderDO::getEnabled, enabled)
-                .list()
-                .stream()
-                .map(ProviderAssembler::toDomain)
-                .toList();
+                .eq(ProviderDO::getDeleted, Boolean.FALSE);
+        return mapper.selectList(wrapper).stream().map(ProviderAssembler::toDomain).toList();
     }
 
     @Override
     public boolean existsByNameAndIdNot(String name, ProviderId id) {
-        return lambdaQuery()
+        LambdaQueryWrapper<ProviderDO> wrapper = new LambdaQueryWrapper<ProviderDO>()
                 .eq(ProviderDO::getName, name)
-                .ne(ProviderDO::getId, id != null ? id.getValue() : null)
-                .eq(ProviderDO::getDeleted, Boolean.FALSE)
-                .exists();
+                .eq(ProviderDO::getDeleted, Boolean.FALSE);
+        if (id != null) {
+            wrapper.ne(ProviderDO::getId, id.getValue().toString());
+        }
+        return mapper.selectCount(wrapper) > 0;
     }
 
     @Override
     public void deleteById(ProviderId providerId) {
         findById(providerId).ifPresent(provider -> {
             provider.markDeleted(tokenContextProvider.getUserId().orElse(null));
-            updateById(ProviderAssembler.toDO(provider));
+            ProviderDO providerDO = new ProviderDO();
+            providerDO.setId(provider.getId().getValue().toString());
+            providerDO.setDeletedBy(provider.getDeletedBy());
+            providerDO.setDeletedAt(provider.getDeletedAt());
+            softDeleteById(providerDO);
         });
+    }
+
+    @Override
+    protected void beforeCreate(ProviderDO current, LocalDateTime now) {
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setCreatedBy(operatorId);
+        current.setUpdatedBy(operatorId);
+    }
+
+    @Override
+    protected void beforeUpdate(ProviderDO existed, ProviderDO current, LocalDateTime now) {
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
     }
 }

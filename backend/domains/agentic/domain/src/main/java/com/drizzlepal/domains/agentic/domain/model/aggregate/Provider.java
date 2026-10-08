@@ -29,7 +29,17 @@ public class Provider extends AbstractAuditableAggregate {
 
     private Boolean enabled;
 
-    public Provider(ProviderId id, String name, String baseUrl, String apiKeyEncrypted, String defaultModel, Boolean enabled) {
+    /**
+     * 全字段构造。
+     *
+     * @param name 提供商名称
+     * @param baseUrl 服务地址
+     * @param apiKeyEncrypted 密文 api_key
+     * @param defaultModel 默认模型
+     * @param enabled 是否启用
+     */
+    public Provider(ProviderId id, String name, String baseUrl, String apiKeyEncrypted,
+                    String defaultModel, Boolean enabled) {
         this.id = id;
         this.name = textRequired(name, "提供商名称不能为空");
         this.baseUrl = textRequired(baseUrl, "base_url 不能为空");
@@ -45,6 +55,7 @@ public class Provider extends AbstractAuditableAggregate {
         return provider;
     }
 
+    /** 更新提供商连接信息；api_key 传 null 时保持原值。 */
     public void update(String name, String baseUrl, String apiKeyEncrypted, String defaultModel) {
         this.name = textRequired(name, "提供商名称不能为空");
         this.baseUrl = textRequired(baseUrl, "base_url 不能为空");

@@ -19,8 +19,6 @@ import com.drizzlepal.domains.agentic.application.admin.ProviderAdminService;
 import com.drizzlepal.domains.agentic.application.admin.command.CreateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.command.UpdateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.result.ProviderResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.agentic.infrastructure.controller.admin.dto.ProviderCreateRequest;
 import com.drizzlepal.domains.agentic.infrastructure.controller.admin.dto.ProviderPageResponse;
@@ -48,22 +46,36 @@ public class ProviderAdminController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
-    @Override
+    /**
+     * 创建提供商。
+     *
+     * @param request
+     *        创建提供商请求
+     * @return 提供商响应
+     */
     @Operation(summary = "创建提供商")
     @PostMapping
     public ResponseEntity<ProviderResult> create(@Valid @RequestBody ProviderCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/agentic/providers create name={}", request.getName());
         ProviderResult result = providerAdminService.create(
                 new CreateProviderCommand(
-                        request.name(),
-                        request.baseUrl(),
-                        request.apiKey(),
-                        request.defaultModel()),
+                        request.getName(),
+                        request.getBaseUrl(),
+                        request.getApiKey(),
+                        request.getDefaultModel()),
                 currentUserId());
         return ResponseEntity.ok(result);
     }
 
-    @Override
+    /**
+     * 更新提供商。
+     *
+     * @param id
+     *        提供商ID
+     * @param request
+     *        更新提供商请求
+     * @return 提供商响应
+     */
     @Operation(summary = "更新提供商")
     @PutMapping("/{id}")
     public ResponseEntity<ProviderResult> update(@PathVariable String id,
@@ -71,15 +83,22 @@ public class ProviderAdminController extends AbstractInfrastructureController {
         LogUtils.interfaceLog("接口调用 PUT /api/agentic/providers/{id} update id={}", id);
         ProviderResult result = providerAdminService.update(
                 new UpdateProviderCommand(
-                        request.name(),
-                        request.baseUrl(),
-                        request.apiKey(),
-                        request.defaultModel()),
+                        id,
+                        request.getName(),
+                        request.getBaseUrl(),
+                        request.getApiKey(),
+                        request.getDefaultModel()),
                 currentUserId());
         return ResponseEntity.ok(result);
     }
 
-    @Override
+    /**
+     * 查询提供商详情。
+     *
+     * @param id
+     *        提供商ID
+     * @return 提供商响应
+     */
     @Operation(summary = "查询提供商详情")
     @GetMapping("/{id}")
     public ResponseEntity<ProviderResult> findById(@PathVariable String id) {
@@ -88,7 +107,11 @@ public class ProviderAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(result);
     }
 
-    @Override
+    /**
+     * 查询所有提供商。
+     *
+     * @return 提供商列表
+     */
     @Operation(summary = "查询所有提供商")
     @GetMapping("/all")
     public ResponseEntity<List<ProviderResult>> findAll() {
@@ -97,7 +120,13 @@ public class ProviderAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(results);
     }
 
-    @Override
+    /**
+     * 删除提供商。
+     *
+     * @param id
+     *        提供商ID
+     * @return 无响应体
+     */
     @Operation(summary = "删除提供商")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable String id) {
@@ -106,6 +135,17 @@ public class ProviderAdminController extends AbstractInfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * 分页查询提供商。
+     *
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @return 提供商分页响应
+     */
     @Operation(summary = "分页查询提供商")
     @GetMapping
     public ResponseEntity<ProviderPageResponse> page(@RequestParam(defaultValue = "1") int page,
@@ -120,7 +160,7 @@ public class ProviderAdminController extends AbstractInfrastructureController {
         List<ProviderResult> pageResults = allResults.subList(start, end);
         
         ProviderPageResponse response = new ProviderPageResponse();
-        response.setRecords(pageResults);
+        response.setRecords(pageResults.stream().map(ProviderAdminController::toResponse).toList());
         response.setTotal(allResults.size());
         response.setPage(page);
         response.setSize(size);
@@ -132,7 +172,16 @@ public class ProviderAdminController extends AbstractInfrastructureController {
     }
 
     private static ProviderResponse toResponse(ProviderResult result) {
-        return new ProviderResponse(result.getId(), result.getName(), result.getBaseUrl(), result.getDefaultModel(),
-                result.getEnabled(), result.getCreatedBy(), result.getCreatedAt(), result.getUpdatedBy(), result.getUpdatedAt());
+        ProviderResponse response = new ProviderResponse();
+        response.setId(result.getId());
+        response.setName(result.getName());
+        response.setBaseUrl(result.getBaseUrl());
+        response.setDefaultModel(result.getDefaultModel());
+        response.setEnabled(result.getEnabled());
+        response.setCreatedBy(result.getCreatedBy());
+        response.setCreatedAt(result.getCreatedAt());
+        response.setUpdatedBy(result.getUpdatedBy());
+        response.setUpdatedAt(result.getUpdatedAt());
+        return response;
     }
 }

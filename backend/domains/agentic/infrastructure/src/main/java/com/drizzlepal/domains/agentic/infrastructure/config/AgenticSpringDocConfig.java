@@ -19,8 +19,8 @@ public class AgenticSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi agenticGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer())
-                .build();
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**")
+                .packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer()).build();
     }
 
 }
