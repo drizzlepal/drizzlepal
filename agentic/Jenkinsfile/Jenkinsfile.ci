@@ -1,0 +1,73 @@
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    environment {
+        UV_CACHE_DIR = '/var/lib/jenkins/.cache/uv'
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Setup Python & uv') {
+            steps {
+                sh '''
+                    if ! command -v uv >/dev/null 2>&1; then
+                        curl -LsSf https://astral.sh/uv/install.sh | sh
+                        export PATH="$HOME/.local/bin:$PATH"
+                    fi
+                    uv --version
+                '''
+            }
+        }
+        stage('Sync dependencies') {
+            steps {
+                sh '''
+                    cd agentic
+                    export PATH="$HOME/.local/bin:$PATH"
+                    uv sync --dev
+                '''
+            }
+        }
+        stage('Unit Tests') {
+            steps {
+                sh '''
+                    cd agentic
+                    export PATH="$HOME/.local/bin:$PATH"
+                    uv run pytest -v -m "not integration"
+                '''
+            }
+        }
+        stage('Integration Tests (optional)') {
+            when {
+                expression {
+                    return env.INTEGRATION_API_KEY != null && env.INTEGRATION_API_KEY != '' ||
+                           env.OPENAI_API_KEY != null && env.OPENAI_API_KEY != ''
+                }
+            }
+            steps {
+                sh '''
+                    cd agentic
+                    export PATH="$HOME/.local/bin:$PATH"
+                    INTEGRATION_BASE_URL="${INTEGRATION_BASE_URL}" \
+                    INTEGRATION_API_KEY="${INTEGRATION_API_KEY}" \
+                    INTEGRATION_MODEL="${INTEGRATION_MODEL}" \
+                    OPENAI_BASE_URL="${OPENAI_BASE_URL}" \
+                    OPENAI_API_KEY="${OPENAI_API_KEY}" \
+                    OPENAI_MODEL="${OPENAI_MODEL}" \
+                    uv run pytest -v -m integration
+                '''
+            }
+        }
+    }
+    post {
+        always {
+            deleteDir()
+        }
+    }
+}
