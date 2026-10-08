@@ -1,9 +1,10 @@
 # Build context: domains/agentic/bootstrap. Prebuilt jar produced by:
-#   mvn -f pom.xml package   ->  domains/agentic/bootstrap/target/bootstrap-*.jar
+#   mvn -f pom.xml package   ->  domains/agentic/bootstrap/target/drizzlepal-domains-agentic-bootstrap-*.jar
 FROM bellsoft/liberica-openjdk-debian:17.0.16-cds
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY domains/agentic/bootstrap/target/bootstrap-*.jar ./app.jar
-EXPOSE ${AGENTIC_SERVER_PORT:9010}
-ENV JAVA_OPTS=""
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Djava.security.egd=file:/dev/./urandom -jar app.jar"]
+COPY target/drizzlepal-domains-agentic-bootstrap-*.jar app.jar
+COPY target/jars/ jars/
+VOLUME /app/logs
+EXPOSE 9110
+ENTRYPOINT ["java", "-jar", "app.jar"]

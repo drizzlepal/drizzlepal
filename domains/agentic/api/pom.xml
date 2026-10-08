@@ -9,6 +9,7 @@
         <version>${revision}</version>
     </parent>
 
+    <groupId>com.drizzlepal.domains.agentic</groupId>
     <artifactId>drizzlepal-domains-agentic-api</artifactId>
     <packaging>jar</packaging>
     <dependencies>

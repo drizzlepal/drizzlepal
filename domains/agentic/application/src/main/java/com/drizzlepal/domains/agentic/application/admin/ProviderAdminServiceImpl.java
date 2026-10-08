@@ -1,9 +1,10 @@
-package com.drizzlepal.domains.agentic.application.admin.service;
+package com.drizzlepal.domains.agentic.application.admin;
 
 import com.drizzlepal.domains.agentic.application.admin.command.CreateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.command.UpdateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.result.ProviderResult;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateException;
+import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
 import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
@@ -11,19 +12,24 @@ import com.drizzlepal.domains.common.application.service.AbstractApplicationServ
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
-import com.drizzlepal.domains.auth.domain.service.AuthorizationService;
-import org.springframework.stereotype.Service;
+import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 
 import java.util.List;
 
 /** 提供商管理服务实现。 */
-@Service
 public class ProviderAdminServiceImpl extends AbstractApplicationService implements ProviderAdminService {
 
     private final ProviderRepository providerRepository;
     private final AuthorizationService authorizationService;
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造提供商管理服务。
+     *
+     * @param providerRepository 提供商仓储
+     * @param authorizationService 授权服务
+     * @param domainLogger 领域日志
+     */
     public ProviderAdminServiceImpl(ProviderRepository providerRepository,
                                     AuthorizationService authorizationService,
                                     DomainLogger domainLogger) {
@@ -35,14 +41,14 @@ public class ProviderAdminServiceImpl extends AbstractApplicationService impleme
     @Override
     public ProviderResult create(CreateProviderCommand command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.create");
-        ensureProviderNameUnique(null, command.name());
+        ensureProviderNameUnique(null, command.getName());
         Provider provider = Provider.create(
-                command.name(),
-                command.baseUrl(),
-                command.apiKey(),
-                command.defaultModel());
+                command.getName(),
+                command.getBaseUrl(),
+                command.getApiKey(),
+                command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.operation("创建提供商 providerId={} name={}", provider.getId().getValue(), command.name());
+        domainLogger.operation("创建提供商 providerId={} name={}", provider.getId().getValue(), command.getName());
         return toResult(provider);
     }
 
@@ -50,16 +56,16 @@ public class ProviderAdminServiceImpl extends AbstractApplicationService impleme
     public ProviderResult update(UpdateProviderCommand command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.agentic.providers.update");
         ProviderId id = new ProviderId(java.util.UUID.fromString(command.getId()));
-        Provider existed = providerRepository.findById(id)
+        Provider provider = providerRepository.findById(id)
                 .orElseThrow(() -> new ProviderNotFoundException(id));
-        ensureProviderNameUnique(id, command.name());
+        ensureProviderNameUnique(id, command.getName());
         provider.update(
-                command.name(),
-                command.baseUrl(),
-                command.apiKey(),
-                command.defaultModel());
+                command.getName(),
+                command.getBaseUrl(),
+                command.getApiKey(),
+                command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.operation("更新提供商 providerId={} name={}", id.getValue(), command.name());
+        domainLogger.operation("更新提供商 providerId={} name={}", id.getValue(), command.getName());
         return toResult(provider);
     }
 

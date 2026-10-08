@@ -9,17 +9,26 @@
         <version>${revision}</version>
     </parent>
 
+    <groupId>com.drizzlepal.domains.agentic</groupId>
     <artifactId>drizzlepal-domains-agentic-application</artifactId>
     <packaging>jar</packaging>
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains</groupId>
+            <groupId>com.drizzlepal.domains.agentic</groupId>
             <artifactId>drizzlepal-domains-agentic-domain</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.domains</groupId>
-            <artifactId>drizzlepal-domains-agentic-common-application</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 授权判定接口 AuthorizationService（实现由 auth 域提供） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-application</artifactId>
+            <version>${revision}</version>
         </dependency>
     </dependencies>
 </project>

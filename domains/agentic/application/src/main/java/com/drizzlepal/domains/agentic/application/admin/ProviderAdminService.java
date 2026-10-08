@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.agentic.application.admin.service;
+package com.drizzlepal.domains.agentic.application.admin;
 
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 

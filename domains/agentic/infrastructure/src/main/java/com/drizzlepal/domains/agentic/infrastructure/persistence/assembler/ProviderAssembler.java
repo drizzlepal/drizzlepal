@@ -19,7 +19,7 @@ public final class ProviderAssembler implements InfrastructureAssembler {
      */
     public static ProviderDO toDO(Provider provider) {
         ProviderDO providerDO = new ProviderDO();
-        providerDO.setId(provider.getId().getValue());
+        providerDO.setId(provider.getId().getValue().toString());
         providerDO.setName(provider.getName());
         providerDO.setBaseUrl(provider.getBaseUrl());
         providerDO.setApiKeyEncrypted(provider.getApiKeyEncrypted());
@@ -44,7 +44,7 @@ public final class ProviderAssembler implements InfrastructureAssembler {
      */
     public static Provider toDomain(ProviderDO providerDO) {
         Provider provider = new Provider(
-                new ProviderId(providerDO.getId()),
+                new ProviderId(java.util.UUID.fromString(providerDO.getId())),
                 providerDO.getName(),
                 providerDO.getBaseUrl(),
                 providerDO.getApiKeyEncrypted(),
@@ -56,7 +56,7 @@ public final class ProviderAssembler implements InfrastructureAssembler {
         provider.setUpdatedAt(providerDO.getUpdatedAt());
         provider.setDeletedBy(providerDO.getDeletedBy());
         provider.setDeletedAt(providerDO.getDeletedAt());
-        provider.setDeleted(providerDO.isDeleted());
+        provider.setDeleted(Boolean.TRUE.equals(providerDO.getDeleted()));
         return provider;
     }
 }
