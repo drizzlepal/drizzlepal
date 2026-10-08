@@ -57,4 +57,5 @@ class StreamChunk(BaseModel):
     created: int = 0
     model: str = ""
     choices: List[StreamChoice] = Field(default_factory=list)
+    usage: Optional[ChatResponseUsage] = None
     raw: Optional[Dict[str, Any]] = None

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, Iterable, List, Optional, Union
+from typing import Any, AsyncIterable, Dict, Iterable, List, Optional, Union
 
-from openai import OpenAI
+from openai import AsyncOpenAI, OpenAI
 
 from .models import (
     ChatMessage,
@@ -32,6 +32,9 @@ class ChatClient:
         self.api_key = api_key or os.getenv("OPENAI_API_KEY") or "EMPTY"
         self.model = model or os.getenv("OPENAI_MODEL") or "gpt-4o-mini"
         self._client = OpenAI(base_url=self.base_url, api_key=self.api_key, **client_kwargs)
+        self._async_client = AsyncOpenAI(
+            base_url=self.base_url, api_key=self.api_key, **client_kwargs
+        )
 
     def _normalize_message(self, msg: MessageLike) -> Dict[str, Any]:
         if isinstance(msg, ChatMessage):
@@ -42,7 +45,7 @@ class ChatClient:
             return {k: v for k, v in msg.items() if v is not None}
         raise TypeError(f"Unsupported message type: {type(msg)}")
 
-    def chat(
+    def _build_request(
         self,
         messages: List[MessageLike],
         model: Optional[str] = None,
@@ -61,7 +64,7 @@ class ChatClient:
         extra_headers: Optional[Dict[str, Any]] = None,
         extra_body: Optional[Dict[str, Any]] = None,
         **kwargs: Any,
-    ) -> Union[ChatResponse, Iterable[StreamChunk]]:
+    ) -> Dict[str, Any]:
         norm_messages = [self._normalize_message(m) for m in messages]
         req: Dict[str, Any] = {
             "model": model or self.model,
@@ -86,6 +89,47 @@ class ChatClient:
             if v is not None:
                 req[k] = v
         req.update(kwargs)
+        return req
+
+    def chat(
+        self,
+        messages: List[MessageLike],
+        model: Optional[str] = None,
+        stream: bool = False,
+        temperature: Optional[float] = None,
+        top_p: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        max_completion_tokens: Optional[int] = None,
+        stop: Optional[Union[str, List[str]]] = None,
+        presence_penalty: Optional[float] = None,
+        frequency_penalty: Optional[float] = None,
+        reasoning_effort: Optional[str] = None,
+        response_format: Optional[Dict[str, Any]] = None,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        tool_choice: Optional[Union[str, Dict[str, Any]]] = None,
+        extra_headers: Optional[Dict[str, Any]] = None,
+        extra_body: Optional[Dict[str, Any]] = None,
+        **kwargs: Any,
+    ) -> Union[ChatResponse, Iterable[StreamChunk]]:
+        req = self._build_request(
+            messages=messages,
+            model=model,
+            stream=stream,
+            temperature=temperature,
+            top_p=top_p,
+            max_tokens=max_tokens,
+            max_completion_tokens=max_completion_tokens,
+            stop=stop,
+            presence_penalty=presence_penalty,
+            frequency_penalty=frequency_penalty,
+            reasoning_effort=reasoning_effort,
+            response_format=response_format,
+            tools=tools,
+            tool_choice=tool_choice,
+            extra_headers=extra_headers,
+            extra_body=extra_body,
+            **kwargs,
+        )
 
         if stream:
             resp = self._client.chat.completions.create(**req)
@@ -94,15 +138,64 @@ class ChatClient:
             resp = self._client.chat.completions.create(**req)
             return self._parse_response(resp)
 
+    async def achat(
+        self,
+        messages: List[MessageLike],
+        model: Optional[str] = None,
+        stream: bool = False,
+        temperature: Optional[float] = None,
+        top_p: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        max_completion_tokens: Optional[int] = None,
+        stop: Optional[Union[str, List[str]]] = None,
+        presence_penalty: Optional[float] = None,
+        frequency_penalty: Optional[float] = None,
+        reasoning_effort: Optional[str] = None,
+        response_format: Optional[Dict[str, Any]] = None,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        tool_choice: Optional[Union[str, Dict[str, Any]]] = None,
+        extra_headers: Optional[Dict[str, Any]] = None,
+        extra_body: Optional[Dict[str, Any]] = None,
+        **kwargs: Any,
+    ) -> Union[ChatResponse, AsyncIterable[StreamChunk]]:
+        req = self._build_request(
+            messages=messages,
+            model=model,
+            stream=stream,
+            temperature=temperature,
+            top_p=top_p,
+            max_tokens=max_tokens,
+            max_completion_tokens=max_completion_tokens,
+            stop=stop,
+            presence_penalty=presence_penalty,
+            frequency_penalty=frequency_penalty,
+            reasoning_effort=reasoning_effort,
+            response_format=response_format,
+            tools=tools,
+            tool_choice=tool_choice,
+            extra_headers=extra_headers,
+            extra_body=extra_body,
+            **kwargs,
+        )
+
+        if stream:
+            resp = await self._async_client.chat.completions.create(**req)
+            return self._aiter_stream(resp)
+        else:
+            resp = await self._async_client.chat.completions.create(**req)
+            return self._parse_response(resp)
+
+    def _parse_usage(self, u: Any) -> Optional[ChatResponseUsage]:
+        if u is None:
+            return None
+        return ChatResponseUsage(
+            prompt_tokens=getattr(u, "prompt_tokens", 0) or 0,
+            completion_tokens=getattr(u, "completion_tokens", 0) or 0,
+            total_tokens=getattr(u, "total_tokens", 0) or 0,
+        )
+
     def _parse_response(self, resp: Any) -> ChatResponse:
-        usage = None
-        if getattr(resp, "usage", None) is not None:
-            u = resp.usage
-            usage = ChatResponseUsage(
-                prompt_tokens=getattr(u, "prompt_tokens", 0) or 0,
-                completion_tokens=getattr(u, "completion_tokens", 0) or 0,
-                total_tokens=getattr(u, "total_tokens", 0) or 0,
-            )
+        usage = self._parse_usage(getattr(resp, "usage", None))
         choices = []
         for c in getattr(resp, "choices", []) or []:
             msg = getattr(c, "message", None)
@@ -123,28 +216,40 @@ class ChatClient:
             raw=resp.model_dump() if hasattr(resp, "model_dump") else None,
         )
 
+    def _chunk_from_raw(self, chunk: Any) -> StreamChunk:
+        choices = []
+        for c in getattr(chunk, "choices", []) or []:
+            delta = getattr(c, "delta", None)
+            delta_dict = delta.model_dump() if delta and hasattr(delta, "model_dump") else {}
+            choices.append(
+                StreamChoice(
+                    index=getattr(c, "index", 0) or 0,
+                    delta=StreamDelta(**delta_dict),
+                    finish_reason=getattr(c, "finish_reason", None),
+                )
+            )
+        return StreamChunk(
+            id=getattr(chunk, "id", "") or "",
+            object=getattr(chunk, "object", "chat.completion.chunk") or "chat.completion.chunk",
+            created=getattr(chunk, "created", 0) or 0,
+            model=getattr(chunk, "model", self.model) or self.model,
+            choices=choices,
+            usage=self._parse_usage(getattr(chunk, "usage", None)),
+            raw=chunk.model_dump() if hasattr(chunk, "model_dump") else None,
+        )
+
     def _iter_stream(self, resp: Any) -> Iterable[StreamChunk]:
         for chunk in resp:
-            choices = []
-            for c in getattr(chunk, "choices", []) or []:
-                delta = getattr(c, "delta", None)
-                delta_dict = delta.model_dump() if delta and hasattr(delta, "model_dump") else {}
-                choices.append(
-                    StreamChoice(
-                        index=getattr(c, "index", 0) or 0,
-                        delta=StreamDelta(**delta_dict),
-                        finish_reason=getattr(c, "finish_reason", None),
-                    )
-                )
-            yield StreamChunk(
-                id=getattr(chunk, "id", "") or "",
-                object=getattr(chunk, "object", "chat.completion.chunk") or "chat.completion.chunk",
-                created=getattr(chunk, "created", 0) or 0,
-                model=getattr(chunk, "model", self.model) or self.model,
-                choices=choices,
-                raw=chunk.model_dump() if hasattr(chunk, "model_dump") else None,
-            )
+            yield self._chunk_from_raw(chunk)
+
+    async def _aiter_stream(self, resp: Any) -> AsyncIterable[StreamChunk]:
+        async for chunk in resp:
+            yield self._chunk_from_raw(chunk)
 
     @property
     def raw_client(self) -> OpenAI:
         return self._client
+
+    @property
+    def raw_async_client(self) -> AsyncOpenAI:
+        return self._async_client
