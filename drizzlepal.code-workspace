@@ -23,6 +23,7 @@
 		"java.compile.nullAnalysis.mode": "automatic",
 		"java.configuration.updateBuildConfiguration": "automatic",
 		"editor.formatOnSave": true,
+		"files.autoSave": "onFocusChange",
 		"java.format.settings.profile": "MyFormatter",
 		"java.format.settings.url": "/home/songyu/data/organization/drizzlepal/backend/settings/java-formatter.xml",
 		"[java]": {
