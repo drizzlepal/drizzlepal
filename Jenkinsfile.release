@@ -128,9 +128,14 @@ pipeline {
         }
         stage('Package (fat jar)') {
             steps {
-                sh "echo \"PATH=$PATH\""
-                sh "which mvn || echo \"mvn not in PATH\""
-                sh "find / -name mvn 2>/dev/null | head -5"
+                sh '''
+MAVEN_VERSION=3.9.9
+MAVEN_TAR=apache-maven-${MAVEN_VERSION}-bin.tar.gz
+MAVEN_URL=https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/${MAVEN_TAR}
+curl -f -L -o /tmp/${MAVEN_TAR} ${MAVEN_URL}
+tar -xzf /tmp/${MAVEN_TAR} -C /tmp
+/tmp/apache-maven-${MAVEN_VERSION}/bin/mvn -s settings/settings.xml -B -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am package
+'''
             }
         }
         stage('Build & Push Image') {
