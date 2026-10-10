@@ -3,7 +3,6 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
 import { toast } from "@workspace/ui/lib/sonner";
 import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
@@ -28,9 +27,6 @@ import {
   ROOT_VALUE,
   flattenCategoryOptions,
 } from "./tree-utils";
-
-/** 「全部领域」哨兵：不做领域过滤。 */
-const ALL_DOMAINS = "__all_domains__";
 import {
   EMPTY_CATEGORY_FORM,
   type CategoryFormState,
@@ -38,7 +34,6 @@ import {
 import { EMPTY_TAG_FORM, type TagFormState } from "@workspace/domains-tag/application";
 
 interface TagsClientProps {
-  domains: TagCategoryTreeNode[];
   tree: TagCategoryTreeNode[];
   initialRecords: TagModel[];
   initialTotal: number;
@@ -46,11 +41,9 @@ interface TagsClientProps {
   initialSize: number;
   initialKeyword: string;
   initialCategoryId: string;
-  initialDomain: string;
 }
 
 export function TagsClient({
-  domains,
   tree,
   initialRecords,
   initialTotal,
@@ -58,7 +51,6 @@ export function TagsClient({
   initialSize,
   initialKeyword,
   initialCategoryId,
-  initialDomain,
 }: TagsClientProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -68,7 +60,6 @@ export function TagsClient({
   const size = initialSize;
   const keyword = initialKeyword;
   const selectedCategoryKey = initialCategoryId || ALL_CATEGORIES;
-  const domainKey = initialDomain || ALL_DOMAINS;
 
   const [keywordInput, setKeywordInput] = React.useState(initialKeyword);
   const [tagDialogOpen, setTagDialogOpen] = React.useState(false);
@@ -102,7 +93,6 @@ export function TagsClient({
           selectedCategoryKey === ALL_CATEGORIES
             ? null
             : selectedCategoryKey,
-        domain: domainKey === ALL_DOMAINS ? null : domainKey,
         ...patch,
       };
       Object.entries(entries).forEach(([key, value]) => {
@@ -118,7 +108,7 @@ export function TagsClient({
         });
       });
     },
-    [domainKey, keyword, page, pathname, router, selectedCategoryKey, size],
+    [keyword, page, pathname, router, selectedCategoryKey, size],
   );
 
   React.useEffect(() => {
@@ -151,22 +141,10 @@ export function TagsClient({
     return (id?: string | null) => (id ? map.get(id) ?? id : "-");
   }, [tree]);
 
-  // 领域 = 「资源标签」(cat-res) 直接子分类（用户管理/权限管理/日程管理等），由服务端下发
-  const domainOptions = React.useMemo(
-    () => domains.map((node) => ({ id: node.id, name: node.name })),
-    [domains],
-  );
-
-  const domainName = React.useMemo(
-    () => domainOptions.find((option) => option.id === domainKey)?.name,
-    [domainOptions, domainKey],
-  );
-
   const selectedCategoryLabel = React.useMemo(() => {
-    if (selectedCategoryKey !== ALL_CATEGORIES) return categoryName(selectedCategoryKey);
-    if (domainName) return domainName;
-    return "全部分类";
-  }, [categoryName, domainName, selectedCategoryKey]);
+    if (selectedCategoryKey === ALL_CATEGORIES) return "全部分类";
+    return categoryName(selectedCategoryKey);
+  }, [categoryName, selectedCategoryKey]);
 
   const availableParentOptions = React.useMemo(() => {
     const options = categoryOptions;
@@ -206,10 +184,10 @@ export function TagsClient({
       categoryId:
         selectedCategoryKey !== ALL_CATEGORIES
           ? selectedCategoryKey
-          : (domainKey !== ALL_DOMAINS ? domainKey : undefined) ?? categoryOptions[0]?.value ?? "",
+          : categoryOptions[0]?.value ?? "",
     });
     setTagDialogOpen(true);
-  }, [categoryOptions, domainKey, selectedCategoryKey]);
+  }, [categoryOptions, selectedCategoryKey]);
 
   const openEditTag = React.useCallback((tag: TagModel) => {
     setEditingTag(tag);
@@ -297,30 +275,7 @@ export function TagsClient({
   const canSubmitTag = Boolean(tagForm.name.trim() && tagForm.categoryId);
 
   return (
-    <div className="flex h-full flex-col gap-4 p-4">
-      <div className="flex shrink-0 flex-wrap items-center gap-1" data-testid="tag-domain-tabs">
-        <span className="mr-1 text-sm text-muted-foreground">领域</span>
-        <Button
-          size="sm"
-          variant={domainKey === ALL_DOMAINS ? "default" : "ghost"}
-          onClick={() => updateParams({ domain: null, category: null, page: 1 })}
-        >
-          全部
-        </Button>
-        {domainOptions.map((option) => (
-          <Button
-            key={option.id}
-            size="sm"
-            variant={domainKey === option.id ? "default" : "ghost"}
-            onClick={() => updateParams({ domain: option.id, category: null, page: 1 })}
-            data-testid="tag-domain-tab"
-          >
-            {option.name}
-          </Button>
-        ))}
-      </div>
-
-      <div className="flex min-h-0 flex-1 gap-4">
+    <div className="flex h-full gap-4 p-4">
       <CategoryTree
         tree={tree}
         selectedKey={selectedCategoryKey}
@@ -378,7 +333,6 @@ export function TagsClient({
           />
         </div>
       </section>
-      </div>
 
       <CategoryFormDialog
         open={categoryDialogOpen}
