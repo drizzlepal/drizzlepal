@@ -128,7 +128,9 @@ pipeline {
         }
         stage('Package (fat jar)') {
             steps {
-                sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am package"
+                sh "echo \"PATH=$PATH\""
+                sh "which mvn || echo \"mvn not in PATH\""
+                sh "find / -name mvn 2>/dev/null | head -5"
             }
         }
         stage('Build & Push Image') {
