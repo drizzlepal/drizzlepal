@@ -66,7 +66,7 @@ The API layer is **engineering-agnostic and lives in the domain package, never u
 
 - Vitest config is in `apps/web/vitest.config.ts`: `jsdom`, globals enabled, setup file `apps/web/src/test/setup.ts`, and test discovery only under `src/**/*.{test,spec}.*`.
 - The shared test setup already mocks `next/navigation` and `sessionStorage`; reuse that instead of re-mocking globally in every test.
-- Playwright config is in `apps/web/playwright.config.ts`; `webServer` runs `APP_ENV=test pnpm dev` on `http://127.0.0.1:3000`, and local runs reuse an existing server (`reuseExistingServer`).
+- Playwright config is in `apps/web/playwright.config.ts`; `webServer` runs `APP_ENV=test node node_modules/next/dist/bin/next dev -p 3000` on `http://127.0.0.1:3000` (do not use `pnpm dev` — under Jenkins' `jenkins` user pnpm resolves to the mise binary and fails with `EACCES`), and local runs reuse an existing server (`reuseExistingServer`).
 - Run E2E with `pnpm --filter web e2e`, or a single spec `pnpm --filter web exec playwright test e2e/agentic-providers.spec.ts`. Specs live in `apps/web/e2e/`.
 - E2E login uses the backend dev credentials `admin / Admin@123456` (placeholders 「用户名或用户编码」/「密码」). Prefer accessible selectors (`getByRole`/`getByLabel`/`getByPlaceholder`) over `data-testid`.
 - Gotcha: if Playwright reuses a manually started `APP_ENV=dev` server, the login page does NOT render the 「测试账号」 note, so `auth.spec.ts` fails. Stop the manual dev server and let Playwright start its own `APP_ENV=test` server.
