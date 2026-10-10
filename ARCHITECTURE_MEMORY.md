@@ -230,6 +230,9 @@ packages/
 5. **禁止**在 `app/api/<域>/**` 自建 BFF 路由（`app/api` 仅保留 frame 级
    `session/*`）。曾错误地在 `app/api/agentic/**` + `app/api/agentic/_lib` 建 BFF，
    已全部删除改为上述模式
+6. **无侧边栏页面**：`app/(dashboard)/dashboard-shell.tsx` 按 `pathname` 判定
+   `isStandaloneSection`（tags / schedules / contents / workflow / medgo / **agentic**）
+   走免侧边栏分支，其余走认证侧边栏（`SidebarNav`）。新增这类页面须把其前缀加进该判定
 
 ---
 
