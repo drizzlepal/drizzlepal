@@ -65,7 +65,7 @@ class TagCategoryAdminControllerTest {
     @Test
     void findTree_shouldReturnTree() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
+        when(tagCategoryAdminService.findTree(any(), any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
                 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryTreeNode("c2",
                         "Java", "c1", 2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
 
