@@ -53,12 +53,6 @@ public class CachingTagCategoryAdminService implements TagCategoryAdminService {
     }
 
     @Override
-    public List<TagCategoryTreeNode> findTree(String operatorId, String rootId) {
-        // 领域子树的查询形态多且随 rootId 变化，直接委托不缓存
-        return delegate.findTree(operatorId, rootId);
-    }
-
-    @Override
     @SuppressWarnings("unchecked")
     public List<TagCategoryTagTreeNode> findTagTree(String operatorId) {
         Object cached = tagTreeCache.get(operatorId, Object.class).orElse(null);
