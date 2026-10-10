@@ -29,10 +29,8 @@ export function createTagApi(request: ApiRequest) {
         `/admin/tag-categories${toQueryString(pageParams(query))}`,
       ),
 
-    fetchTagCategoryTree: (rootId?: string) =>
-      request<TagCategoryTreeNode[]>(
-        `/admin/tag-categories/tree${toQueryString({ rootId })}`,
-      ),
+    fetchTagCategoryTree: () =>
+      request<TagCategoryTreeNode[]>("/admin/tag-categories/tree"),
 
     createTagCategory: (payload: CreateTagCategoryPayload) =>
       request<TagCategory>("/admin/tag-categories", {

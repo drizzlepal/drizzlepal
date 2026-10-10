@@ -24,7 +24,6 @@ import {
 interface CategoryTreeProps {
   tree: TagCategoryTreeNode[];
   selectedKey: string;
-  rootLabel?: string;
   onSelect: (key: string) => void;
   onCreate: (parentId?: string) => void;
   onEdit: (category: TagCategory) => void;
@@ -34,16 +33,12 @@ interface CategoryTreeProps {
 export function CategoryTree({
   tree,
   selectedKey,
-  rootLabel,
   onSelect,
   onCreate,
   onEdit,
   onDelete,
 }: CategoryTreeProps) {
-  const categoryTreeData = useMemo(
-    () => buildCategoryTreeData(tree, rootLabel),
-    [tree, rootLabel],
-  );
+  const categoryTreeData = useMemo(() => buildCategoryTreeData(tree), [tree]);
   const rootNode = categoryTreeData[0];
 
   return (
