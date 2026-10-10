@@ -57,8 +57,7 @@ pipeline {
                         set -a
                         . "$DEPLOY_DIR/.env"
                         set +a
-                        BACKEND_IMAGE_TAG="${IMAGE_TAG}" docker compose -f "$COMPOSE" up -d --no-deps --force-recreate "${SVC}"
-                        docker compose -f "$COMPOSE" ps "${SVC}"
+cat: /tmp/newblock4.txt: No such file or directory
                     '''
                 }
             }
