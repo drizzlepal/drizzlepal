@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import com.drizzlepal.commons.logging.TraceId;
+import com.drizzlepal.commons.security.TokenContext;
 
 public class TraceIdFilter implements Filter {
 
@@ -29,6 +30,9 @@ public class TraceIdFilter implements Filter {
             chain.doFilter(request, response);
         } finally {
             TraceId.clear();
+            // 令牌载荷是线程级缓存，Tomcat 会复用工作线程；若不清理，下一个未认证
+            // 请求会命中同一线程残留的令牌，造成越权。必须随请求结束一并清理。
+            TokenContext.clear();
         }
     }
 
