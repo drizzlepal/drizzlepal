@@ -68,3 +68,8 @@ drizzlepal:
       host: ${ELASTICSEARCH_HOST:127.0.0.1}
       port: ${ELASTICSEARCH_PORT:19200}
       index: ${ELASTICSEARCH_CONTENT_INDEX:drizzlepal-content}
+  agentic:
+    encryption:
+      key: ${AGENTIC_ENCRYPTION_KEY:}
+    provider:
+      default-model: gpt-4

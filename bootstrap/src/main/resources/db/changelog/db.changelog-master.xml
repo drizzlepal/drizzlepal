@@ -13,5 +13,6 @@
     <include file="db/changelog/medgo-staffing/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/medgo-shift/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/medgo-registration/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/agentic/db.changelog-master.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
