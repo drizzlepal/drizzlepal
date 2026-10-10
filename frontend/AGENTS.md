@@ -28,6 +28,21 @@
 - Browser API calls go through `apps/web/lib/client.ts`; default base URL is `process.env.NEXT_PUBLIC_API_URL || "/api"`.
 - That Axios client unwraps backend responses shaped like `{ success, data, message }` and turns `success: false` into rejected requests with toast errors. Preserve that contract when touching API helpers.
 
+## Domain & API Layer (MUST — follow existing domains like tags/agentic)
+
+The API layer is **engineering-agnostic and lives in the domain package, never under `app/api`**. `app/api` is reserved for the frame-level `session/*` routes only.
+
+- `packages/domains/<domain>/src/`:
+  - `domain/index.ts` — entities/value objects (no framework, no transport).
+  - `application/index.ts` — command/query DTOs (`*Payload`, `*Query`) and form state (`*FormState`, `EMPTY_*_FORM`).
+  - `infrastructure/<domain>-api.ts` — transport-agnostic request definitions, `create<Domain>Api(request: ApiRequest)`, built with `toQueryString` from `@workspace/commons/utils/query`.
+  - `infrastructure/index.ts` — barrel re-exports.
+  - `package.json` depends on `@workspace/commons` + `@workspace/domains-common`; `eslint.config.js` re-exports `@workspace/eslint-config/base`; keep `tsconfig.json` `paths` in sync.
+- Composition root `apps/web/lib/<domain>-api.ts`: starts with `"use server"`, binds `create<Domain>Api(serverFetch)`. It may export **only async server actions and `export type`** — never constant values (import `EMPTY_*_FORM` directly from `@workspace/domains-<domain>/application` in client components).
+- Pages: `apps/web/app/(dashboard)/<domain>/.../page.tsx` is an **async RSC** (`searchParams` is a `Promise`) that awaits the `lib/<domain>-api` server actions and passes `initial*` props to a page-local client component (`.../components/<domain>-client.tsx`).
+- Client components import server actions from `@/lib/<domain>-api` for create/update/delete and call `router.refresh()` on success; reuse `@workspace/business-ui` (AdminToolbar/DialogFooterActions/DataTableState) and `@workspace/ui` (Dialog/Table/Pagination/confirm/sonner).
+- Do **not** add BFF route handlers under `app/api/<domain>/**`; the agentic domain initially did this and it was removed in favor of the pattern above.
+
 ## UI Package Conventions
 
 - Shared styles live in `packages/ui/src/styles/globals.css`; the web app imports that file instead of owning its own global CSS.
@@ -51,8 +66,10 @@
 
 - Vitest config is in `apps/web/vitest.config.ts`: `jsdom`, globals enabled, setup file `apps/web/src/test/setup.ts`, and test discovery only under `src/**/*.{test,spec}.*`.
 - The shared test setup already mocks `next/navigation` and `sessionStorage`; reuse that instead of re-mocking globally in every test.
-- Playwright config is in `apps/web/playwright.config.ts` and starts the app with `pnpm dev` on `http://127.0.0.1:3000`; local runs reuse an existing server.
-- Existing E2E login coverage uses Chinese UI text and hardcoded demo credentials from `apps/web/app/login/page.tsx` (`admin/admin123`, `user1/user123`). Update tests if you change those strings.
+- Playwright config is in `apps/web/playwright.config.ts`; `webServer` runs `APP_ENV=test pnpm dev` on `http://127.0.0.1:3000`, and local runs reuse an existing server (`reuseExistingServer`).
+- Run E2E with `pnpm --filter web e2e`, or a single spec `pnpm --filter web exec playwright test e2e/agentic-providers.spec.ts`. Specs live in `apps/web/e2e/`.
+- E2E login uses the backend dev credentials `admin / Admin@123456` (placeholders 「用户名或用户编码」/「密码」). Prefer accessible selectors (`getByRole`/`getByLabel`/`getByPlaceholder`) over `data-testid`.
+- Gotcha: if Playwright reuses a manually started `APP_ENV=dev` server, the login page does NOT render the 「测试账号」 note, so `auth.spec.ts` fails. Stop the manual dev server and let Playwright start its own `APP_ENV=test` server.
 
 ## Editing Guidance
 

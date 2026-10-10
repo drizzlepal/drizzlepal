@@ -31,6 +31,7 @@ domains/
 ├── schedule   → 日程
 ├── content    → 内容管理
 ├── workflow   → 工作流引擎
+├── agentic    → 模型提供商管理（provider CRUD；权限资源 api.agentic.providers.*）
  └── medgo      → 医院挂号（子域化，**仅子域微服务形态**，无聚合 bootstrap）
      ├── shared        → 子域共享值对象（StaffingDoctorInfo/ShiftBookingInfo）
      ├── staffing     → 科室医生：api/domain/application/infrastructure/bootstrap
@@ -65,6 +66,11 @@ tools/nacos-config-init → （规划中）配置初始化工具
 | medgo-staffing | 9070 | 9071 | 9072 | 9073 |
 | medgo-shift | 9080 | 9081 | 9082 | 9083 |
 | medgo-registration | 9090 | 9091 | 9092 | 9093 |
+| agentic | 9110 | 9111 | 9112 | 9113 |
+
+> agentic 域（`domains/agentic`，provider 主键 varchar(64) 对齐 BaseDO，软删除布尔列）
+> 已同时纳入单体 bootstrap（见下），schema `agentic`，权限资源
+> `api.agentic.providers.{page,create,update,detail,all,delete}`。
 
 > medgo 域**只有子域微服务形态**（聚合 bootstrap 已删除）。网关按精确 Path 分流：
 > `/api/medgo/departments|doctors/**`（含 `/api/admin/medgo/同名`）→ medgo-staffing、
@@ -107,7 +113,33 @@ job 三件套 `*-auth-shift`）。
 - 多域 Maven 聚合的 `relativePath`：子模块嵌套超过一层时父 POM 须显式 `<relativePath>../../pom.xml</relativePath>`
   （Maven 默认只看 `../pom.xml`，否则 `${revision}` 字面量进仓库路径 400）
 - 独立 schema 意味着数据不共享：auth_shift 的种子管理员密码需单独设置
-  （已设 `admin`/`Drizzlepal@2026`）
+  （已设 `admin`/`Admin@123456`）
+
+---
+
+## 单体（bootstrap）纳入新域的配方
+
+`domains/combined/auth-shift` 是**微服务组合**；把某个域并入**单体 bootstrap**（profile
+`monolith`，与 gateway 互斥共用 9005）是另一套动作（agentic 已落地）：
+
+1. `bootstrap/pom.xml` 加 `<域>-infrastructure` 依赖，并 **exclude
+   `dubbo-spring-boot-starter` / `dubbo-nacos-spring-boot-starter`**（对齐其他域）
+2. `bootstrap/src/main/resources/db/changelog/db.changelog-master.xml` 追加本域 master 的
+   `<include>`（classpath 相对路径，不复制 changeset）
+3. `bootstrap/application.yml` 增本域特有的 `drizzlepal.<域>.*` 配置
+   （agentic 需 `drizzlepal.agentic.encryption.key` + `provider.default-model`）
+4. **跨域授权零改动**：消费端 `XxxDubboReferenceConfig` 标了 `@Profile("microservice")`，
+   单体不加载；提供端 `AuthApiServiceImpl` 是 `@Component`，同进程内被
+   `@Resource AuthApiService` 直接本地注入（Dubbo 注解在无 starter 时被忽略）
+5. 本域 `@MapperScan`/`GroupedOpenApi`/`@Configuration` 随 `scanBasePackages=com.drizzlepal`
+   自动装配，无需显式声明
+
+**单体请求上下文安全坑（2026-10-10 实测修复）**：`TokenContext`（`commons/security`）是
+**线程级令牌缓存**，保证同线程只解析一次；但 Tomcat 复用工作线程，若请求结束不清理，
+**下一个未认证请求会命中同线程残留令牌 → 403 变 200 的越权**（重启后首个请求正常 403，
+跑几次认证请求后再发未认证请求即可复现）。修复：`TraceIdFilter`（`commons/web`，最高优先级
+`Filter`）`finally` 内除 `TraceId.clear()` 外一并 `TokenContext.clear()`。新增任何
+请求级 ThreadLocal 缓存都必须同点清理。
 
 ---
 
@@ -174,6 +206,31 @@ packages/
 └── eslint-config / typescript-config → 共享预设
 ```
 
+### 前端领域层与页面约定（MUST，参考 tags / agentic）
+
+**接口层是工程无关的，放领域包，不放 `app/api`**。分层与后端六边形对齐：
+
+1. `packages/domains/<域>/src/`
+   - `domain/index.ts`：实体/值对象（Provider、Tag…），无框架无传输
+   - `application/index.ts`：命令/查询 DTO（*Payload/*Query）+ 表单状态（`EMPTY_*_FORM`、`*FormState`）
+   - `infrastructure/<域>-api.ts`：**传输无关**的 request 定义，`create<域>Api(request: ApiRequest)`，
+     路径用 `toQueryString`（`@workspace/commons/utils/query`），不依赖 Next/浏览器
+   - `infrastructure/index.ts`：汇总导出
+   - `package.json` 须依赖 `@workspace/commons` + `@workspace/domains-common`，`eslint.config.js`
+     复用 `@workspace/eslint-config/base`，`tsconfig.json` 配 `paths`
+2. 组合根 `apps/web/lib/<域>-api.ts`：文件头 `"use server"` + `create<域>Api(serverFetch)`，
+   **只可导出 async server action 与 `export type`**；表单常量改从
+   `@workspace/domains-<域>/application` 直接导入（`"use server"` 文件不能导出常量值）
+3. 页面 `apps/web/app/(dashboard)/<域>/.../page.tsx` 是 **async RSC**（`searchParams` 为
+   `Promise`），直接 `await lib/<域>-api` 的 server action 取数，把 `initial*` props 传给
+   页面本地 client 组件（`.../components/<域>-client.tsx`）
+4. client 组件导入 `@/lib/<域>-api` 的 server action 做增删改，成功后 `router.refresh()`
+   触发 RSC 重取；复用 `@workspace/business-ui`（AdminToolbar/DialogFooterActions/
+   DataTableState）+ `@workspace/ui`（Dialog/Table/Pagination/confirm/sonner）
+5. **禁止**在 `app/api/<域>/**` 自建 BFF 路由（`app/api` 仅保留 frame 级
+   `session/*`）。曾错误地在 `app/api/agentic/**` + `app/api/agentic/_lib` 建 BFF，
+   已全部删除改为上述模式
+
 ---
 
 ## Infrastructure 服务速查
@@ -229,9 +286,9 @@ packages/
    ip -4 addr show | grep "inet 192.168.1.200"                              # VIP 是否在
    ```
 
-**Dev 凭据（仅 dev 库，直改未入种子）**：种子管理员 `admin` 的密码已设为
-`Drizzlepal@2026`（`public.users` 单体用 + `auth.users`/`auth_shift.users` 微服务用，
-三处同步；原始 `0009` 种子哈希明文未知）。注意账号锁定：连续错 5 次 → `AccountLocked`
+**Dev 凭据（仅 dev 库）**：种子管理员 `admin` 的密码为 `Admin@123456`
+（即 `0009` 种子哈希明文；`public.users` 单体用 + `auth.users`/`auth_shift.users` 微服务用，
+三处同步）。注意账号锁定：连续错 5 次 → `AccountLocked`
 （解锁 `POST /api/admin/users/super.admin.user/unlock` 或清 `lockout_until`）。
 token 15 分钟过期，`POST /api/auth/refresh` 续期。
 **前端登录态双轨**：`drizzlepal_session` cookie（服务端读）+ `sessionStorage.auth_user`
@@ -398,6 +455,19 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 - 集成测试一次只跑一个类：`-Dapi.version=1.44 -Dtest=<类> -DfailIfNoTests=false clean test`
 - 所有测试埋点 `TestIo.input/output`，报告 `scripts/test-report.sh`
 
+### 前端 E2E（Playwright，全自动化脚本）
+
+- 位置 `frontend/apps/web/e2e/*.spec.ts`；跑 `pnpm --filter web e2e`，单文件
+  `pnpm --filter web exec playwright test e2e/agentic-providers.spec.ts`（CI workers=1）
+- `playwright.config.ts` 的 `webServer` 命令是 `APP_ENV=test pnpm dev`，baseURL
+  `http://127.0.0.1:3000`，本地 `reuseExistingServer`。**坑**：若复用了自己起的
+  `APP_ENV=dev` dev server，登录页不渲染「测试账号」提示，`auth.spec.ts` 对应用例失败——
+  让 Playwright 自起 test server（先停掉手动 dev server）即全绿
+- dev 凭据 `admin / Admin@123456`；选择器优先可访问性 API（`getByRole/getByLabel/
+  getByPlaceholder`），不依赖 `data-testid`
+- 现有规格 `auth.spec.ts`（登录/登出）+ `agentic-providers.spec.ts`（providers 全 CRUD、
+  表单禁用校验、搜索过滤），断言链路为 **RSC + server actions → 单体后端**
+
 ---
 
 ## 关键命令速查
@@ -434,4 +504,5 @@ cd frontend && pnpm install && pnpm --filter web dev
 
 ---
 
-*速查记忆 - 2026-09-29 更新（medgo 子域化收尾 + 接口文档体系 + Jenkins 按服务流水线）*
+*速查记忆 - 2026-10-10 更新（agentic 域并入单体 + 前端领域层/页面约定 + 单体 TokenContext 越权修复 + Playwright E2E）*
+*此前 - 2026-09-29 更新（medgo 子域化收尾 + 接口文档体系 + Jenkins 按服务流水线）*
