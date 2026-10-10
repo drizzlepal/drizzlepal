@@ -71,6 +71,17 @@ The API layer is **engineering-agnostic and lives in the domain package, never u
 - E2E login uses the backend dev credentials `admin / Admin@123456` (placeholders 「用户名或用户编码」/「密码」). Prefer accessible selectors (`getByRole`/`getByLabel`/`getByPlaceholder`) over `data-testid`.
 - Gotcha: if Playwright reuses a manually started `APP_ENV=dev` server, the login page does NOT render the 「测试账号」 note, so `auth.spec.ts` fails. Stop the manual dev server and let Playwright start its own `APP_ENV=test` server.
 
+## CI/CD (Jenkins)
+
+Frontend apps are built and shipped by Jenkins, not only locally. Jobs exist per app (`web`, `ui-docs`, `med-go`), seeded from `infrastructure/jenkins/seed-jobs.sh` (`FRONTEND_APPS`):
+
+- `frontend-ci-<app>` (`Jenkinsfile.ci`): `pnpm install --frozen-lockfile` → `pnpm --filter <app> lint` → (web only) `pnpm --filter web typecheck` + `@workspace/ui typecheck` → (web only) `pnpm --filter web test -- --run` → `pnpm --filter <app> build` → (web only) **non-blocking E2E**.
+- The E2E stage (web only) is wrapped in `catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE')`: it probes the backend (monolith `:9005` / gateway `:9000`) and **skips** when unreachable, and never turns the build red even if browsers are missing or specs fail. So it only surfaces on the stage panel.
+- `frontend-release-<app>` (`Jenkinsfile.release`): version from `apps/<app>/package.json`, tags `<app>-v<ver>`, builds a Next.js standalone image `drizzlepal/<app>`, Trivy scan, pushes to Nexus.
+- `deploy-frontend-<app>` (`Jenkinsfile.deploy`): `docker compose -f frontend-<app>.yml up -d --force-recreate`.
+
+Changes must pass `frontend-ci-<app>`; do not treat local `pnpm dev` as sufficient.
+
 ## Editing Guidance
 
 - Prefer importing shared primitives from `@workspace/ui/...`; only put wrappers in `apps/web/components` when they are app-specific.

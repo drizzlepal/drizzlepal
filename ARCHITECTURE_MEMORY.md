@@ -388,6 +388,22 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
   svc ∈ bootstrap/auth/tag/schedule/content/workflow/gateway/medgo-staffing/medgo-shift/
   medgo-registration（+ CI-only：port）。列表来源 `infrastructure/jenkins/seed-jobs.sh`
   的 `BACKEND_SERVICES`/`BACKEND_CI_ONLY_SERVICES`
+- **前端同样三件套**：`frontend-ci-<app>` / `frontend-release-<app>` / `deploy-frontend-<app>`，
+  app ∈ med-go/web/ui-docs（来源 seed-jobs.sh 的 `FRONTEND_APPS`）。前端**不能只靠本地
+  `pnpm dev`/`pnpm e2e`**，改动须实际跑 Jenkins 流水线
+  - `frontend-ci-<app>`（`Jenkinsfile.ci`）：Preflight 校验 APP → `pnpm install --frozen-lockfile`
+    → `pnpm --filter <app> lint` →（仅 web）`pnpm --filter web typecheck` + `@workspace/ui typecheck`
+    →（仅 web）`pnpm --filter web test -- --run`（Vitest 单测）→ `pnpm --filter <app> build`
+    →（仅 web）**E2E 阶段（非阻塞）**
+  - **E2E 阶段是唯一在后端依赖上跑的一步**：`catchError(buildResult:'SUCCESS',
+    stageResult:'FAILURE')` 包裹；先 `curl` 探测单体 9005 / 网关 9000，探测不到直接
+    `echo ... 跳过`（stage 不标失败）；探测到则 `playwright install chromium` + 跑
+    `apps/web/e2e`。因此**后端不在线/浏览器缺失/用例失败都不会让 CI 红**，只在面板上留痕
+  - `frontend-release-<app>`（`Jenkinsfile.release`）：版本取 `frontend/apps/<app>/package.json`
+    的 `version`（`RELEASE_VERSION` 仅断言）→ 先打并推 git tag `<app>-v<ver>` → Node
+    `output: standalone` 镜像 `drizzlepal/<app>:{<ver>,sha-<7>,latest}` → Trivy → 推 Nexus
+  - `deploy-frontend-<app>`（`Jenkinsfile.deploy`）：`docker compose -f frontend-<app>.yml
+    up -d --no-deps --force-recreate`，健康检查=容器 `State.Running=true`
 - **seed 脚本直跑会 Permission denied**（`data/jenkins/jobs/` 属主为 jenkins）；
   新增 job 走 Jenkins REST：取同类现有 job 的 `config.xml`，sed 替换
   `<description>` 与 `<defaultValue>`（SERVICE），`POST createItem?name=<新名>`
@@ -467,6 +483,8 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
   getByPlaceholder`），不依赖 `data-testid`
 - 现有规格 `auth.spec.ts`（登录/登出）+ `agentic-providers.spec.ts`（providers 全 CRUD、
   表单禁用校验、搜索过滤），断言链路为 **RSC + server actions → 单体后端**
+- **CI 中已接入（非阻塞）**：`frontend-ci-web` 的 `E2E (Playwright, non-blocking)` 阶段会
+  探测后端并跑 E2E，后端不可用即跳过、失败也不让构建变红（详见「Jenkins 流水线速查」）
 
 ---
 

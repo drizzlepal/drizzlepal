@@ -46,6 +46,37 @@ pipeline {
                 sh "pnpm --filter ${env.APP} build"
             }
         }
+        // E2E 依赖「单体/网关后端在线 + 可登录」，因此本阶段设计为**非阻塞**：
+        //   - 后端探测不到 → 直接跳过（不建 stage 结果）
+        //   - 浏览器缺失/用例失败 → 只标记该 stage 失败（buildResult 仍 SUCCESS）
+        // 仅 web 应用有 e2e 规格（apps/web/e2e/*.spec.ts），其余应用跳过。
+        stage('E2E (Playwright, non-blocking)') {
+            when { expression { env.APP == 'web' } }
+            steps {
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    script {
+                        def backendUp = sh(
+                            returnStatus: true,
+                            script: '''
+                                for url in \
+                                    http://127.0.0.1:9005/v3/api-docs/swagger-config \
+                                    http://127.0.0.1:9005/ \
+                                    http://127.0.0.1:9000/; do
+                                    if curl -s -o /dev/null -m 5 "$url"; then exit 0; fi
+                                done
+                                exit 1
+                            '''
+                        )
+                        if (backendUp != 0) {
+                            echo "后端（单体 9005 / 网关 9000）未就绪，跳过 E2E（非阻塞）"
+                            return
+                        }
+                        sh "pnpm --filter web exec playwright install chromium"
+                        sh "pnpm --filter web exec playwright test --workers=1 --reporter=list"
+                    }
+                }
+            }
+        }
     }
     post {
         always { deleteDir() }
