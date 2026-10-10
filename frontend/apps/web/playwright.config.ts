@@ -22,7 +22,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'APP_ENV=test pnpm dev',
+    // 直接用项目内 next 二进制启动，避免经 pnpm（Jenkins 的 jenkins 用户解析到
+    // mise 安装的 pnpm 二进制会 EACCES）。等价于 `pnpm dev`（next dev -p 3000）。
+    command: 'APP_ENV=test node node_modules/next/dist/bin/next dev -p 3000',
     url: 'http://127.0.0.1:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

@@ -475,10 +475,13 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 
 - 位置 `frontend/apps/web/e2e/*.spec.ts`；跑 `pnpm --filter web e2e`，单文件
   `pnpm --filter web exec playwright test e2e/agentic-providers.spec.ts`（CI workers=1）
-- `playwright.config.ts` 的 `webServer` 命令是 `APP_ENV=test pnpm dev`，baseURL
-  `http://127.0.0.1:3000`，本地 `reuseExistingServer`。**坑**：若复用了自己起的
-  `APP_ENV=dev` dev server，登录页不渲染「测试账号」提示，`auth.spec.ts` 对应用例失败——
-  让 Playwright 自起 test server（先停掉手动 dev server）即全绿
+- `playwright.config.ts` 的 `webServer` 命令是
+  `APP_ENV=test node node_modules/next/dist/bin/next dev -p 3000`（**不要用 `pnpm dev`**：
+  Jenkins 以 jenkins 用户运行时会把 `pnpm` 解析到 mise 安装的二进制并 `EACCES`，导致
+  webServer 起不来、E2E 整段失败），baseURL `http://127.0.0.1:3000`，本地
+  `reuseExistingServer`。**坑**：若复用了自己起的 `APP_ENV=dev` dev server，登录页不渲染
+  「测试账号」提示，`auth.spec.ts` 对应用例失败——让 Playwright 自起 test server
+  （先停掉手动 dev server）即全绿
 - dev 凭据 `admin / Admin@123456`；选择器优先可访问性 API（`getByRole/getByLabel/
   getByPlaceholder`），不依赖 `data-testid`
 - 现有规格 `auth.spec.ts`（登录/登出）+ `agentic-providers.spec.ts`（providers 全 CRUD、
