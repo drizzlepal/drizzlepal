@@ -66,6 +66,7 @@ pipeline {
                     '''
                 }
             }
+        }
         stage('Health Check') {
             steps {
                 script {
