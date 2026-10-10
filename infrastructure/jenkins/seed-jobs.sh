@@ -8,8 +8,8 @@ REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 JOBS_DIR="$REPO_ROOT/infrastructure/docker/developments/data/jenkins/jobs"
 mkdir -p "$JOBS_DIR"
 
-BACKEND_URL="http://127.0.0.1:13080/drizzlepal/backend.git"
-FRONTEND_URL="http://127.0.0.1:13080/drizzlepal/frontend.git"
+BACKEND_URL="http://host.docker.internal:13080/drizzlepal/backend.git"
+FRONTEND_URL="http://host.docker.internal:13080/drizzlepal/frontend.git"
 BRANCH="*/main"
 
 BACKEND_SERVICES="bootstrap auth tag schedule content workflow gateway medgo-staffing medgo-shift medgo-registration auth-shift agentic"
