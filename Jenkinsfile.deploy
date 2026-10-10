@@ -55,7 +55,7 @@ pipeline {
                         test -f "$COMPOSE" || { echo "compose 文件不存在: $COMPOSE"; exit 1; }
                         # Load environment variables from .env file
                         set -a
-                        source "$DEPLOY_DIR/.env"
+                        . "$DEPLOY_DIR/.env"
                         set +a
                         BACKEND_IMAGE_TAG="${IMAGE_TAG}" docker compose -f "$COMPOSE" up -d --no-deps --force-recreate "${SVC}"
                         docker compose -f "$COMPOSE" ps "${SVC}"
