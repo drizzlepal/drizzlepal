@@ -39,7 +39,10 @@ export function ProviderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent
+        className="sm:max-w-lg"
+        data-testid={editing ? "provider-edit-dialog" : "provider-create-dialog"}
+      >
         <DialogHeader>
           <DialogTitle>{editing ? "编辑提供商" : "新增提供商"}</DialogTitle>
           <DialogDescription>
