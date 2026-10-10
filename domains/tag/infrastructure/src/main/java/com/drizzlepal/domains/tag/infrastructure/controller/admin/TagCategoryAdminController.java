@@ -98,11 +98,10 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
      */
     @Operation(summary = "查询标签类别树")
     @GetMapping("/tree")
-    public ResponseEntity<List<TagCategoryTreeNodeResponse>> findTree(
-            @RequestParam(required = false) String rootId) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/tree findTree rootId={}", rootId);
-        return ResponseEntity.ok(tagCategoryAdminService.findTree(currentUserId(), rootId).stream()
-                .map(this::toTreeResponse).toList());
+    public ResponseEntity<List<TagCategoryTreeNodeResponse>> findTree() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/tree findTree");
+        return ResponseEntity
+                .ok(tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResponse).toList());
     }
 
     /**
