@@ -238,6 +238,11 @@ packages/
    （`provider-drawer.tsx` 内含可用的 providers CRUD；`tool-drawer.tsx` 为占位，后端
    未实现）。对话后端同样未实现：发送后经 `sendChatMessage` server action 失败，
    前端显示「对话后端尚未接入」占位。E2E 见 `apps/web/e2e/agentic.spec.ts`
+8. **标签管理领域切换**：`/tags` 顶部「领域」Tab 动态取「资源标签」(`cat-res`) 子分类
+   （用户/角色/权限/资源/组织/数据权限/日程/系统设置/标签管理）；切换领域时
+   **标签按该领域过滤、类别树只查该领域子树**（`fetchTagCategoryTree(rootId)` →
+   后端 `/api/admin/tag-categories/tree?rootId=`，`TagCategoryAdminService.findTree(operatorId,rootId)`）。
+   内置标签/类别前端不提供删除入口。缺「内容管理」等领域需后端补 `cat-res` 子分类种子
 
 ---
 
