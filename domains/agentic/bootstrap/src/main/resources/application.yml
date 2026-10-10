@@ -21,7 +21,9 @@ spring:
     enabled: true
     change-log: classpath:/db/changelog/agentic/db.changelog-master.xml
     default-schema: agentic
-    create-schemas: true
+  sql:
+    init:
+      mode: always
   cloud:
     nacos:
       config:
