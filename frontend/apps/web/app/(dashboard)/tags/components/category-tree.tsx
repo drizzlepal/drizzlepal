@@ -15,7 +15,7 @@ import { ResizableContainer } from "@workspace/ui/components/resizable-container
 import { Tree } from "@workspace/ui/components/Tree";
 import { cn } from "@workspace/ui/lib/utils";
 import type { TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
-import { Permission, useHasResource } from "@/components/permission";
+import { Permission } from "@/components/permission";
 import {
   buildCategoryTreeData,
   type CategoryTreeData,
@@ -24,6 +24,7 @@ import {
 interface CategoryTreeProps {
   tree: TagCategoryTreeNode[];
   selectedKey: string;
+  rootLabel?: string;
   onSelect: (key: string) => void;
   onCreate: (parentId?: string) => void;
   onEdit: (category: TagCategory) => void;
@@ -33,14 +34,17 @@ interface CategoryTreeProps {
 export function CategoryTree({
   tree,
   selectedKey,
+  rootLabel,
   onSelect,
   onCreate,
   onEdit,
   onDelete,
 }: CategoryTreeProps) {
-  const categoryTreeData = useMemo(() => buildCategoryTreeData(tree), [tree]);
+  const categoryTreeData = useMemo(
+    () => buildCategoryTreeData(tree, rootLabel),
+    [tree, rootLabel],
+  );
   const rootNode = categoryTreeData[0];
-  const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
 
   return (
     <ResizableContainer
@@ -121,7 +125,7 @@ export function CategoryTree({
                             <Pencil className="size-3.5" />
                           </button>
                         </Permission>
-                        {(!item?.builtIn || canDeleteBuiltIn) ? (
+                        {!item?.builtIn ? (
                           <Permission resource="button.admin.tag-categories.delete">
                             <button
                               type="button"

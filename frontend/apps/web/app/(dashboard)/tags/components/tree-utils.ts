@@ -29,12 +29,26 @@ export function toTreeData(nodes: TagCategoryTreeNode[]): TreeNode<CategoryTreeD
 
 export function buildCategoryTreeData(
   tree: TagCategoryTreeNode[],
+  rootLabel = "全部标签",
 ): TreeNode<CategoryTreeData>[] {
   return [
     {
       key: ALL_CATEGORIES,
-      data: { id: ALL_CATEGORIES, name: "全部标签", isRoot: true },
+      data: { id: ALL_CATEGORIES, name: rootLabel, isRoot: true },
       children: toTreeData(tree),
     },
   ];
+}
+
+/** 在分类树里按 id 查找节点（含子树）。 */
+export function findCategoryNode(
+  nodes: TagCategoryTreeNode[],
+  id: string,
+): TagCategoryTreeNode | undefined {
+  for (const node of nodes) {
+    if (node.id === id) return node;
+    const found = findCategoryNode(node.children, id);
+    if (found) return found;
+  }
+  return undefined;
 }
