@@ -29,6 +29,7 @@ export const TOP_NAV_ITEMS: NavBarItem[] = [
   { id: "contents", label: "内容管理", href: "/contents" },
   { id: "workflow", label: "工作流", href: "/workflow" },
   { id: "medgo", label: "挂号管理", href: "/medgo" },
+  { id: "agentic", label: "Agentic", href: "/agentic/providers" },
 ];
 
 function resolveActiveId(pathname: string) {
