@@ -13,6 +13,7 @@ spring:
       max-lifetime: ${DB_POOL_MAX_LIFETIME:120000}
       keepalive-time: ${DB_POOL_KEEPALIVE_TIME:45000}
       idle-timeout: ${DB_POOL_IDLE_TIMEOUT:60000}
+      connection-init-sql: CREATE SCHEMA IF NOT EXISTS medgo_staffing
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/medgo-staffing/db.changelog-master.xml
