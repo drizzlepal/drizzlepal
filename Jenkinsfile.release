@@ -28,7 +28,8 @@ pipeline {
     }
     environment {
         JAVA_HOME = '/var/lib/jenkins/.mise-java'
-        PATH      = "/var/lib/jenkins/.local/share/mise/installs/maven/3.9.16/apache-maven-3.9.16/bin:${env.PATH}"
+        MVN_HOME  = '/var/lib/jenkins/.local/share/mise/installs/maven/3.9.16/apache-maven-3.9.16'
+        PATH+MAVEN = '/var/lib/jenkins/.local/share/mise/installs/maven/3.9.16/apache-maven-3.9.16/bin'
         NEXUS_DOCKER = 'localhost:18082'
         REPO         = 'drizzlepal'
         TRIVY_CACHE  = '/var/lib/jenkins/.cache/trivy-scan'
@@ -129,7 +130,8 @@ pipeline {
         }
         stage('Package (fat jar)') {
             steps {
-                sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am package"
+                sh '"$MVN_HOME/bin/mvn" -version'
+                sh '"$MVN_HOME/bin/mvn" -s settings/settings.xml -B -Dmaven.test.skip=true -pl "$SVC_CTX" -am package'
             }
         }
         stage('Build & Push Image') {
