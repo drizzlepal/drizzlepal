@@ -3,8 +3,7 @@ server:
 
 spring:
   config:
-    import: nacos:
-  application:
+    import: optional:nacos:${spring.application.name}.yaml,optional:nacos:common.yaml
     name: drizzlepal-domains-agentic
   datasource:
     url: ${POSTGRES_DOMAIN_AGENTIC_JDBC_URL}
