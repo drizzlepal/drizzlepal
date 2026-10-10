@@ -6,5 +6,6 @@
 
     <include file="db/changelog/agentic/changes/0001-agentic-provider-table.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/agentic/changes/0002-agentic-provider-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/agentic/changes/0003-agentic-provider-id-varchar.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
