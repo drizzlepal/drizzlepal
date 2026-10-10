@@ -2,6 +2,8 @@ server:
   port: ${AGENTIC_SERVER_PORT:9110}
 
 spring:
+  config:
+    import: nacos:
   application:
     name: drizzlepal-domains-agentic
   datasource:
