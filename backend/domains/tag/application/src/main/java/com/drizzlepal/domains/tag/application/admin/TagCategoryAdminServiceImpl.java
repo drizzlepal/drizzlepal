@@ -153,12 +153,42 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
 
     @Override
     public List<TagCategoryTreeNode> findTree(String operatorId) {
+        return findTree(operatorId, null);
+    }
+
+    @Override
+    public List<TagCategoryTreeNode> findTree(String operatorId, String rootId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_TREE);
         TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
         List<TagCategory> all = sort(tagCategoryRepository.findAll()).stream()
                 .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
                 .toList();
-        return buildTree(all, null);
+        if (rootId == null || rootId.isBlank()) {
+            return buildTree(all, null);
+        }
+        // 只保留 rootId 子树（rootId 自身 + 全部后代），再以其父为锚构建，返回含 rootId 的子树
+        java.util.Set<String> subtreeIds = new java.util.HashSet<>();
+        subtreeIds.add(rootId);
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (TagCategory category : all) {
+                String parentId = category.getParentId() == null ? null : category.getParentId().getValue();
+                if (parentId != null && subtreeIds.contains(parentId)
+                        && subtreeIds.add(category.getId().getValue())) {
+                    changed = true;
+                }
+            }
+        }
+        List<TagCategory> subtree = all.stream()
+                .filter(category -> subtreeIds.contains(category.getId().getValue()))
+                .toList();
+        TagCategoryId anchor = subtree.stream()
+                .filter(category -> category.getId().getValue().equals(rootId))
+                .map(TagCategory::getParentId)
+                .findFirst()
+                .orElse(null);
+        return buildTree(subtree, anchor);
     }
 
     @Override

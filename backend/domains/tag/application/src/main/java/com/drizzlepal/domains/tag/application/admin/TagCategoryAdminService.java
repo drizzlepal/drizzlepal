@@ -21,6 +21,17 @@ public interface TagCategoryAdminService extends ApplicationService {
 
     List<TagCategoryTreeNode> findTree(String operatorId);
 
+    /**
+     * 查询标签类别树，可限定为某个根节点的子树（用于按领域切换时只查该领域）。
+     *
+     * @param operatorId
+     *        操作人
+     * @param rootId
+     *        子树根分类 ID；为空时返回整棵树
+     * @return 标签类别树节点响应列表
+     */
+    List<TagCategoryTreeNode> findTree(String operatorId, String rootId);
+
     List<TagCategoryTagTreeNode> findTagTree(String operatorId);
 
     PageResult<TagCategoryResult> page(Pageable pageable, String keyword, String operatorId);
