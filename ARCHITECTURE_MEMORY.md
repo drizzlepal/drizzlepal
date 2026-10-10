@@ -233,6 +233,11 @@ packages/
 6. **无侧边栏页面**：`app/(dashboard)/dashboard-shell.tsx` 按 `pathname` 判定
    `isStandaloneSection`（tags / schedules / contents / workflow / medgo / **agentic**）
    走免侧边栏分支，其余走认证侧边栏（`SidebarNav`）。新增这类页面须把其前缀加进该判定
+7. **agentic 工作台布局**：`/agentic` 主体是**对话界面**（`components/chat-panel.tsx`，
+   顶栏菜单「智能体」指向它），「模型提供商」「工具调用」是右侧 **Drawer**
+   （`provider-drawer.tsx` 内含可用的 providers CRUD；`tool-drawer.tsx` 为占位，后端
+   未实现）。对话后端同样未实现：发送后经 `sendChatMessage` server action 失败，
+   前端显示「对话后端尚未接入」占位。E2E 见 `apps/web/e2e/agentic.spec.ts`
 
 ---
 
