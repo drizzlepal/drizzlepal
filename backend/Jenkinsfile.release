@@ -128,9 +128,10 @@ pipeline {
         }
         stage('Package (fat jar)') {
             steps {
-                sh 'sudo apt-get update && sudo apt-get install -y maven'
+                sh "sudo apt-get update && sudo apt-get install -y maven"
                 sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am package"
             }
+        }
         stage('Build & Push Image') {
             steps {
                 withCredentials([usernamePassword(
