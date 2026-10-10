@@ -62,7 +62,7 @@ pipeline {
                         # Stop and remove existing container
                         docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
                         # Run new container
-                        docker run -d --name "$CONTAINER_NAME" --network host --env-file "$DEPLOY_DIR/.env" "$IMAGE" -e SPRING_CONFIG_IMPORT=nacos:
+                        docker run -d --name "$CONTAINER_NAME" --network host --env-file "$DEPLOY_DIR/.env" "$IMAGE"  -e JAVA_TOOL_OPTIONS="-Dspring.config.import=nacos:"
                     '''
                 }
             }
