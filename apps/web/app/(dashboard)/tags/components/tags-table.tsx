@@ -10,7 +10,7 @@ import {
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { Tag } from "@workspace/business-ui/components/tag";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
-import { Permission, useHasResource } from "@/components/permission";
+import { Permission } from "@/components/permission";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 
 interface TagsTableProps {
@@ -28,7 +28,6 @@ export function TagsTable({
   onEdit,
   onDelete,
 }: TagsTableProps) {
-  const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
   return (
     <Table
       containerClassName="h-full"
@@ -85,7 +84,7 @@ export function TagsTable({
                       onClick={() => onEdit(tag)}
                     />
                   </Permission>
-                  {(!tag.builtIn || canDeleteBuiltIn) && (
+                  {!tag.builtIn && (
                     <Permission resource="button.admin.tags.delete">
                       <TableRowAction
                         icon={<Trash2 />}
