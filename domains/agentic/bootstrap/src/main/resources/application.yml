@@ -2,9 +2,12 @@ server:
   port: ${AGENTIC_SERVER_PORT:9110}
 
 spring:
-  config:
-    import: optional:nacos:${spring.application.name}.yaml,optional:nacos:common.yaml
+  application:
     name: drizzlepal-domains-agentic
+  config:
+    import:
+      - optional:nacos:drizzlepal-domains-agentic.yaml
+      - optional:nacos:common.yaml
   datasource:
     url: ${POSTGRES_DOMAIN_AGENTIC_JDBC_URL}
     username: ${POSTGRES_ENV_MANAGER_USER}
@@ -20,6 +23,14 @@ spring:
     default-schema: agentic
   cloud:
     nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDRS:127.0.0.1:18948}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:DevNacos@123456}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        file-extension: yaml
+        refresh-enabled: true
       discovery:
         server-addr: ${NACOS_SERVER_ADDRS}
         username: ${NACOS_USERNAME}
