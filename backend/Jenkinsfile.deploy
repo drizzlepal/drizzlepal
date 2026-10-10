@@ -62,7 +62,11 @@ pipeline {
                         # Stop and remove existing container
                         docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
                         # Run new container
-                        docker run -d --name "$CONTAINER_NAME" --network host --env-file "$DEPLOY_DIR/.env" "$IMAGE" --spring.config.import=nacos:
+                        # 应用变量在 backend/.env（POSTGRES_*/NACOS_*/REDIS_* 等），infra 变量在 developments/.env；docker 多 --env-file 同名以后者为准
+                        docker run -d --name "$CONTAINER_NAME" --network host \
+                          --env-file "$DEPLOY_DIR/.env" \
+                          --env-file "$DEPLOY_DIR/../../../backend/.env" \
+                          "$IMAGE"
                     '''
                 }
             }
