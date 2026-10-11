@@ -57,15 +57,17 @@ class SpringDocLogPrintTest {
     @Test
     void printOpenApiUrls(CapturedOutput output) {
         // 应用就绪后应打印两份文档的访问地址（已带 /docs/auth 前缀）与说明
-        TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/auth/swagger-ui/index.html"));
+        // 注意：基类日志按实际生效的 springdoc 配置推导地址（9c0a452），UI 路径为配置值
+        // （springdoc.swagger-ui.path=/docs/auth/swagger-ui.html），不再硬编码 index.html。
+        TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/auth/swagger-ui.html"));
         TestIo.output("apiDocsLogged", output.getAll().contains("/docs/auth/v3/api-docs/auth"));
         TestIo.output("gatewaySwaggerUiLogged",
-                output.getAll().contains("http://localhost:9000/docs/auth/swagger-ui/index.html"));
+                output.getAll().contains("http://localhost:9000/docs/auth/swagger-ui.html"));
         TestIo.output("gatewayApiDocsLogged",
                 output.getAll().contains("http://localhost:9000/docs/auth/v3/api-docs/auth"));
-        assertTrue(output.getAll().contains("/docs/auth/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("/docs/auth/swagger-ui.html"));
         assertTrue(output.getAll().contains("/docs/auth/v3/api-docs/auth"));
-        assertTrue(output.getAll().contains("http://localhost:9000/docs/auth/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("http://localhost:9000/docs/auth/swagger-ui.html"));
         assertTrue(output.getAll().contains("http://localhost:9000/docs/auth/v3/api-docs/auth"));
     }
 
