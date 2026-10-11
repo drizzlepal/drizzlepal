@@ -171,6 +171,8 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
         if (!isStarted()) {
             return;
         }
+        // 异步消费前必须先固化 MDC/参数/调用栈，否则 worker 线程格式化时主线程可能已清掉 MDC（traceId 丢失）
+        event.prepareForDeferredProcessing();
         if (!queue.offer(event)) {
             droppedCount++;
             addWarn("日志队列已满，丢弃 1 条日志，累计丢弃: " + droppedCount);
