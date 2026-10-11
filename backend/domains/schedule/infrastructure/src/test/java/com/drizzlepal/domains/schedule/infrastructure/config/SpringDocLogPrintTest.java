@@ -55,15 +55,15 @@ class SpringDocLogPrintTest {
     @Test
     void printOpenApiUrls(CapturedOutput output) {
         // 应用就绪后应打印两份文档的访问地址（已带 /docs/schedule 前缀）与说明
-        TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/schedule/swagger-ui/index.html"));
+        TestIo.output("swaggerUiLogged", output.getAll().contains("/docs/schedule/swagger-ui.html"));
         TestIo.output("apiDocsLogged", output.getAll().contains("/docs/schedule/v3/api-docs/schedule"));
         TestIo.output("gatewaySwaggerUiLogged",
-                output.getAll().contains("http://localhost:9000/docs/schedule/swagger-ui/index.html"));
+                output.getAll().contains("http://localhost:9000/docs/schedule/swagger-ui.html"));
         TestIo.output("gatewayApiDocsLogged",
                 output.getAll().contains("http://localhost:9000/docs/schedule/v3/api-docs/schedule"));
-        assertTrue(output.getAll().contains("/docs/schedule/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("/docs/schedule/swagger-ui.html"));
         assertTrue(output.getAll().contains("/docs/schedule/v3/api-docs/schedule"));
-        assertTrue(output.getAll().contains("http://localhost:9000/docs/schedule/swagger-ui/index.html"));
+        assertTrue(output.getAll().contains("http://localhost:9000/docs/schedule/swagger-ui.html"));
         assertTrue(output.getAll().contains("http://localhost:9000/docs/schedule/v3/api-docs/schedule"));
     }
 
