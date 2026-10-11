@@ -1020,8 +1020,8 @@
     color: var(--foreground);
   }
   .ui-navbar {
-    border: 0.0625rem solid var(--dp-border-subtle);
-    border-radius: var(--dp-radius-surface);
+    border-bottom: 0.0625rem solid var(--dp-border-subtle);
+    border-radius: 0 0 var(--dp-radius-surface) var(--dp-radius-surface) 0;
     background: var(--card);
     box-shadow: var(--dp-shadow-surface);
     backdrop-filter: blur(1.5rem);

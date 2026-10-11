@@ -37,7 +37,10 @@ function resolveActiveId(pathname: string) {
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
   if (matched) return matched.id;
-  if (pathname === "/tag-categories" || pathname.startsWith("/tag-categories/")) {
+  if (
+    pathname === "/tag-categories" ||
+    pathname.startsWith("/tag-categories/")
+  ) {
     return "tags";
   }
   if (pathname === "/" || pathname.startsWith("/blog/")) {
@@ -58,7 +61,8 @@ export function AppTopNav() {
   const branding = resolveBranding(appearance);
   const showNav = hydrated && Boolean(user) && hasAuthCenterAccess(user);
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
-  const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] = React.useState(false);
+  const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] =
+    React.useState(false);
 
   const handleLogout = React.useCallback(async () => {
     await logout();
@@ -126,11 +130,15 @@ export function AppTopNav() {
                   </DropdownMenuItem>
                 ) : (
                   <>
-                    <DropdownMenuItem onSelect={() => setAppearanceDrawerOpen(true)}>
+                    <DropdownMenuItem
+                      onSelect={() => setAppearanceDrawerOpen(true)}
+                    >
                       <Palette className="size-4" />
                       外观设置
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSystemSettingsDrawerOpen(true)}>
+                    <DropdownMenuItem
+                      onSelect={() => setSystemSettingsDrawerOpen(true)}
+                    >
                       <Settings2 className="size-4" />
                       系统设置
                     </DropdownMenuItem>
@@ -138,7 +146,10 @@ export function AppTopNav() {
                       <LogOut className="size-4" />
                       退出所有会话
                     </DropdownMenuItem>
-                    <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={handleLogout}
+                    >
                       <LogOut className="size-4" />
                       退出登录
                     </DropdownMenuItem>
@@ -148,7 +159,7 @@ export function AppTopNav() {
             </DropdownMenu>
           </>
         }
-        className="h-16 shrink-0 rounded-none border-x-0 border-t-0 border-b border-border px-5 mx-4 mt-4 shadow-none"
+        className="h-16 shrink-0 rounded-none px-5 shadow-none"
       />
       <AppearanceSettingsDrawer
         open={appearanceDrawerOpen}
