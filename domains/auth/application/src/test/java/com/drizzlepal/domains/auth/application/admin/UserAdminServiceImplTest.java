@@ -9,6 +9,7 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.authorization.DataScopeFilter;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
@@ -180,6 +181,8 @@ class UserAdminServiceImplTest {
                 UserStatus.ACTIVE);
         PageResult<User> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
         when(userQuery.findPage(1, 10, "test")).thenReturn(userPage);
+        when(authorizationService.resolveDataScopeFilter("admin-1", "api.admin.users.page"))
+                .thenReturn(DataScopeFilter.allowAll());
 
         PageResult<UserResult> resultPage = service.page(pageable, "test", "admin-1");
 

@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleTagRelationDO;
@@ -33,5 +34,11 @@ public interface ScheduleTagMapper extends InfrastructureMapper {
             </script>
             """)
     List<String> selectScheduleIdsByTagIds(@Param("tagIds") List<String> tagIds);
+
+    @Select("select count(*) from schedule_tag where tag_id = #{tagId}")
+    long countByTagId(@Param("tagId") String tagId);
+
+    @Update("update schedule_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
+    int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 
 }

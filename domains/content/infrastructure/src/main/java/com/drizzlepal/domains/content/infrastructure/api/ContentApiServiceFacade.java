@@ -38,7 +38,8 @@ public class ContentApiServiceFacade extends AbstractApiService implements Conte
     }
 
     private ApiContentTagResult toApiTagResult(TagInfo tagInfo) {
-        return new ApiContentTagResult(tagInfo.getId(), tagInfo.getName(), tagInfo.getCategoryId(), tagInfo.getColor());
+        return new ApiContentTagResult(
+                tagInfo.getId(), tagInfo.getName(), tagInfo.getCategoryIds(), tagInfo.getColor());
     }
 
 }

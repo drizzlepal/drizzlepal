@@ -49,7 +49,8 @@ class ScheduleControllerTest {
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
         when(scheduleService.create(any(), anyString())).thenReturn(
-                scheduleResult("sch-1", "评审会议", List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", "工作类标签"))));
+                scheduleResult("sch-1", "评审会议",
+                        List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"))));
         String body = objectMapper.writeValueAsString(
                 java.util.Map.of("title", "评审会议", "description", "讨论", "startTime", "2026-08-04T09:00:00", "endTime",
                         "2026-08-04T10:00:00", "allDay", false, "tagIds", List.of("tag-1")));
@@ -76,7 +77,7 @@ class ScheduleControllerTest {
     @Test
     void getTagTree_shouldReturnTagCategoryTree() throws Exception {
         when(scheduleService.getTagTree()).thenReturn(List.of(new TagCategoryNode("cat-1", "类别", null, 1, "desc",
-                List.of(), List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", "工作类标签")))));
+                List.of(), List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")))));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/schedules/tags/tree")).andExpect(status().isOk())

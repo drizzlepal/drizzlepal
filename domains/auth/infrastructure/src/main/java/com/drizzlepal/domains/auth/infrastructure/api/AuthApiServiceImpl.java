@@ -47,12 +47,15 @@ public class AuthApiServiceImpl extends AbstractApiService implements AuthApiSer
                 command.getResourceId());
         if (!result.isGranted() || result.getDataScope() == null) {
             return new ApiResourceAccessResult(result.isGranted(), false, false, List.of(), List.of(), List.of(),
-                    List.of());
+                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
         DataAccessScope scope = result.getDataScope();
         return new ApiResourceAccessResult(true, true, scope.isSelfOnly(), List.copyOf(scope.getCategoryWhitelist()),
                 List.copyOf(scope.getCategoryBlacklist()), List.copyOf(scope.getTagWhitelist()),
-                List.copyOf(scope.getTagBlacklist()));
+                List.copyOf(scope.getTagBlacklist()), List.copyOf(scope.getOrganizationWhitelist()),
+                List.copyOf(scope.getOrganizationBlacklist()), List.copyOf(scope.getOwnerWhitelist()),
+                List.copyOf(scope.getOwnerBlacklist()), List.copyOf(scope.getResourceTypeWhitelist()),
+                List.copyOf(scope.getResourceTypeBlacklist()));
     }
 
 }

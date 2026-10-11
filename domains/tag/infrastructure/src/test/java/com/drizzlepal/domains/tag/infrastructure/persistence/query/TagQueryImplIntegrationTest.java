@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.query;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,13 +36,19 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper tagCategoryMapper;
 
+    @Autowired
+    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelMapper tagCategoryRelMapper;
+
     @BeforeEach
     void setUpData() {
+        tagCategoryRelMapper.delete(null);
         tagMapper.delete(null);
         tagCategoryMapper.delete(null);
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-query"), "Backend", null, 1, null));
-        tagRepository.save(new Tag(new TagId("tag-java"), "Java", new TagCategoryId("cat-query"), "#fff000", null));
-        tagRepository.save(new Tag(new TagId("tag-go"), "Go", new TagCategoryId("cat-query"), "#00ff00", null));
+        tagRepository.save(
+                new Tag(new TagId("tag-java"), "Java", null, "#fff000", null, Set.of(new TagCategoryId("cat-query"))));
+        tagRepository.save(
+                new Tag(new TagId("tag-go"), "Go", null, "#00ff00", null, Set.of(new TagCategoryId("cat-query"))));
     }
 
     @Test
@@ -60,6 +68,7 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.input("tagId", "tag-go");
         TestIo.output("name", found.getName());
         assertEquals("Go", found.getName());
+        assertEquals(1, found.getCategoryIds().size());
     }
 
 }

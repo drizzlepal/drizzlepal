@@ -179,4 +179,52 @@ class DataPermissionPolicyAdminServiceImplTest {
         TestIo.output("deleted", true);
         verify(dataPermissionPolicyRepository).deleteById(any(DataPermissionPolicyId.class));
     }
+
+    @Test
+    void importPoliciesSavesAllInOneTransaction() {
+        List<CreateDataPermissionPolicyCommand> commands = List.of(
+                new CreateDataPermissionPolicyCommand("policy-1", "role-1", "api.admin.tags.page", "ALL", List.of()),
+                new CreateDataPermissionPolicyCommand("policy-2", "role-2", "api.admin.users.page", "SELF", List.of()));
+        when(dataPermissionPolicyRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var results = service.importPolicies(
+                new com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand(commands),
+                "admin-1");
+
+        TestIo.input("policyCount", commands.size());
+        TestIo.output("resultCount", results.size());
+        assertEquals(2, results.size());
+        assertEquals("policy-1", results.get(0).getId());
+        assertEquals("policy-2", results.get(1).getId());
+        verify(dataPermissionPolicyRepository).saveAll(any());
+        verify(dataPermissionPolicyRepository, never()).save(any(DataPermissionPolicy.class));
+    }
+
+    @Test
+    void importPoliciesRejectsDuplicateIds() {
+        List<CreateDataPermissionPolicyCommand> commands = List.of(
+                new CreateDataPermissionPolicyCommand("policy-1", "role-1", "api.admin.tags.page", "ALL", List.of()),
+                new CreateDataPermissionPolicyCommand("policy-1", "role-2", "api.admin.users.page", "SELF", List.of()));
+
+        TestIo.input("duplicateId", "policy-1");
+        TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
+        assertThrows(InvalidDataScopeException.class, () -> service.importPolicies(
+                new com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand(commands),
+                "admin-1"));
+        verify(dataPermissionPolicyRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void importPoliciesRejectsInvalidScopeValues() {
+        List<CreateDataPermissionPolicyCommand> commands = List.of(
+                new CreateDataPermissionPolicyCommand("policy-1", "role-1", "api.admin.tags.page", "TAG_ID_WHITELIST",
+                        List.of()));
+
+        TestIo.input("scopeType", "TAG_ID_WHITELIST");
+        TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
+        assertThrows(InvalidDataScopeException.class, () -> service.importPolicies(
+                new com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand(commands),
+                "admin-1"));
+        verify(dataPermissionPolicyRepository, never()).saveAll(any());
+    }
 }

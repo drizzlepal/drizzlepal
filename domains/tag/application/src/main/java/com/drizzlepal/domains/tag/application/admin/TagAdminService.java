@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.tag.application.admin;
 
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.command.MergeTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -22,5 +23,16 @@ public interface TagAdminService extends ApplicationService {
     PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId, String operatorId);
 
     void delete(String id, String operatorId);
+
+    /**
+     * 合并标签：把源标签合并进目标标签（类别/别名并入目标，跨域引用重映射，源标签软删除）。
+     *
+     * @param command
+     *        合并命令
+     * @param operatorId
+     *        操作人
+     * @return 合并后的目标标签结果
+     */
+    TagResult merge(MergeTagCommand command, String operatorId);
 
 }

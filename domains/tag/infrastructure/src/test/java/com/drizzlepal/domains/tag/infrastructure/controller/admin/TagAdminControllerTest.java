@@ -51,9 +51,10 @@ class TagAdminControllerTest {
     @Test
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagAdminService.create(any(), any())).thenReturn(
-                new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false));
-        String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "categoryId", "c1"));
+        when(tagAdminService.create(any(), any())).thenReturn(new TagResult("t1", "Java", null, List.of("c1"),
+                "#fff000", "desc", null, 0, "admin", "admin", CREATED_AT, UPDATED_AT, false));
+        String body = objectMapper
+                .writeValueAsString(java.util.Map.of("name", "Java", "categoryIds", List.of("c1")));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
@@ -66,9 +67,9 @@ class TagAdminControllerTest {
     @Test
     void page_shouldReturnPagedResult() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagAdminService.page(any(), any(), any(), any())).thenReturn(new PageResult<>(List.of(
-                new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false)),
-                1, 1, 20));
+        when(tagAdminService.page(any(), any(), any(), any())).thenReturn(new PageResult<>(List.of(new TagResult("t1",
+                "Java", null, List.of("c1"), "#fff000", "desc", null, 0, "admin", "admin", CREATED_AT, UPDATED_AT,
+                false)), 1, 1, 20));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/admin/tags")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- tag 域最终种子数据：内置类别树 + 每领域单实例接口/菜单/按钮标签（多类别挂载到 category_res）。 -->
+
+    <changeSet id="tag-0002-seed" author="codex">
+        <sql dbms="postgresql">
+            -- 标签树主干
+            INSERT INTO tag_category (id, name, parent_id, sort, description, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('cat-root', '全部标签', NULL, 0, '标签树根节点', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-sys', '系统标签', 'cat-root', 1, '系统级标签', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-res', '资源标签', 'cat-sys', 1, '权限资源标签', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            -- 认证与安全分类（供设置项打标签）
+            INSERT INTO tag_category (id, name, parent_id, sort, description, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('00000000-0000-0000-0000-000000000081', '认证与安全', 'cat-sys', 100,
+                    '权限相关系统设置分类', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('00000000-0000-0000-0000-000000000082', '用户认证', '00000000-0000-0000-0000-000000000081', 100,
+                    '用户认证与登录安全系统设置', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            -- 资源标签：领域类别
+            INSERT INTO tag_category (id, name, parent_id, sort, description, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('cat-dom-users', '用户管理', 'cat-res', 1, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-roles', '角色管理', 'cat-res', 2, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-perms', '权限管理', 'cat-res', 3, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-res', '资源管理', 'cat-res', 4, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-orgs', '组织管理', 'cat-res', 5, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-dp', '数据权限', 'cat-res', 6, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-sch', '日程管理', 'cat-res', 7, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-set', '系统设置', 'cat-res', 8, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-dom-tags', '标签管理', 'cat-res', 9, NULL, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            -- 内置标签：接口/菜单/按钮 各一个实例，挂载到全部 9 个领域类别
+            INSERT INTO tag (id, name, slug, color, description, usage_count, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('t-dp-api', '接口', 'api', '#3b82f6', NULL, 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-dp-menu', '菜单', 'menu', '#10b981', NULL, 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-dp-button', '按钮', 'button', '#f59e0b', NULL, 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO tag_category_rel (tag_id, category_id, created_at)
+            SELECT t.id, c.id, CURRENT_TIMESTAMP
+            FROM tag t
+            CROSS JOIN tag_category c
+            WHERE t.id IN ('t-dp-api', 't-dp-menu', 't-dp-button')
+              AND c.id IN ('cat-dom-users', 'cat-dom-roles', 'cat-dom-perms', 'cat-dom-res', 'cat-dom-orgs',
+                           'cat-dom-dp', 'cat-dom-sch', 'cat-dom-set', 'cat-dom-tags')
+            ON CONFLICT DO NOTHING;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

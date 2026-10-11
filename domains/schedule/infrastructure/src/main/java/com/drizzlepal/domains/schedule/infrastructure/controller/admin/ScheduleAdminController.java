@@ -116,7 +116,7 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
 
     private ScheduleResponse toResponse(ScheduleResult result) {
         List<ScheduleTagResponse> tags = result.getTags().stream().map(tag -> new ScheduleTagResponse(tag.getId(),
-                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
                 result.getPriority(), result.getStatus(), tags);

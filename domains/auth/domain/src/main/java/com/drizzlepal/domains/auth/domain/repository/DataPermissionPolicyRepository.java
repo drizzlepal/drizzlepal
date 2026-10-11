@@ -15,9 +15,13 @@ public interface DataPermissionPolicyRepository extends DomainRepository<DataPer
 
     DataPermissionPolicy save(DataPermissionPolicy policy);
 
+    List<DataPermissionPolicy> saveAll(List<DataPermissionPolicy> policies);
+
     Optional<DataPermissionPolicy> findById(DataPermissionPolicyId policyId);
 
     List<DataPermissionPolicy> findByRoleIdsAndResourceId(Set<RoleId> roleIds, ResourceId resourceId);
+
+    List<DataPermissionPolicy> findByScopeTypeAndValue(String scopeType, String scopeValue);
 
     void deleteById(DataPermissionPolicyId policyId);
 

@@ -3,9 +3,12 @@ package com.drizzlepal.domains.auth.application.admin;
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 
 import java.util.List;
+import java.util.Set;
 
 import com.drizzlepal.domains.auth.application.admin.command.CreateDataPermissionPolicyCommand;
+import com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateDataPermissionPolicyCommand;
+import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyImpactResult;
 import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
@@ -117,6 +120,41 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
         dataPermissionPolicyRepository.deleteById(policyId);
         permissionCachePort.evictAll();
         domainLogger.operation("删除数据权限策略 policyId={}", policyId.getValue());
+    }
+
+    @Override
+    public List<DataPermissionPolicyResult> importPolicies(ImportDataPermissionPoliciesCommand command,
+            String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.create");
+        if (command == null || command.policies() == null || command.policies().isEmpty()) {
+            return List.of();
+        }
+        List<DataPermissionPolicy> policies = new java.util.ArrayList<>();
+        Set<String> seenIds = new java.util.HashSet<>();
+        for (CreateDataPermissionPolicyCommand createCommand : command.policies()) {
+            if (createCommand.getId() != null && !seenIds.add(createCommand.getId())) {
+                throw new InvalidDataScopeException("导入清单中存在重复策略 ID: " + createCommand.getId());
+            }
+            DataScopeType scopeType = parseScopeType(createCommand.getScopeType());
+            validateScopeValues(scopeType, createCommand.getScopeValues());
+            DataPermissionPolicyId id = new DataPermissionPolicyId(createCommand.getId());
+            policies.add(new DataPermissionPolicy(id, new RoleId(createCommand.getRoleId()),
+                    new ResourceId(createCommand.getResourceId()), scopeType, createCommand.getScopeValues()));
+        }
+        List<DataPermissionPolicy> saved = dataPermissionPolicyRepository.saveAll(policies);
+        permissionCachePort.evictAll();
+        domainLogger.operation("批量导入数据权限策略 count={} operatorId={}", saved.size(), operatorId);
+        return saved.stream().map(this::toResult).toList();
+    }
+
+    @Override
+    public DataPermissionPolicyImpactResult previewImpact(String scopeType, String scopeValue, String operatorId) {
+        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.page");
+        DataScopeType type = parseScopeType(scopeType);
+        List<DataPermissionPolicy> policies = dataPermissionPolicyRepository.findByScopeTypeAndValue(type.name(),
+                scopeValue);
+        List<DataPermissionPolicyResult> results = policies.stream().map(this::toResult).toList();
+        return new DataPermissionPolicyImpactResult(type.name(), scopeValue, results);
     }
 
     private static DataScopeType parseScopeType(String scopeType) {

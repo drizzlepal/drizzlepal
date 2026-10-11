@@ -22,6 +22,18 @@ public class ApiResourceAccessResult extends AbstractApiResult {
 
     private final List<String> tagBlacklist;
 
+    private final List<String> organizationWhitelist;
+
+    private final List<String> organizationBlacklist;
+
+    private final List<String> ownerWhitelist;
+
+    private final List<String> ownerBlacklist;
+
+    private final List<String> resourceTypeWhitelist;
+
+    private final List<String> resourceTypeBlacklist;
+
     /**
      * 构造资源访问结果。
      *
@@ -39,10 +51,24 @@ public class ApiResourceAccessResult extends AbstractApiResult {
      *        标签白名单
      * @param tagBlacklist
      *        标签黑名单
+     * @param organizationWhitelist
+     *        组织白名单
+     * @param organizationBlacklist
+     *        组织黑名单
+     * @param ownerWhitelist
+     *        所有者白名单
+     * @param ownerBlacklist
+     *        所有者黑名单
+     * @param resourceTypeWhitelist
+     *        资源类型白名单
+     * @param resourceTypeBlacklist
+     *        资源类型黑名单
      */
     public ApiResourceAccessResult(boolean granted, boolean scopeConfigured, boolean selfOnly,
             List<String> categoryWhitelist, List<String> categoryBlacklist, List<String> tagWhitelist,
-            List<String> tagBlacklist) {
+            List<String> tagBlacklist, List<String> organizationWhitelist, List<String> organizationBlacklist,
+            List<String> ownerWhitelist, List<String> ownerBlacklist, List<String> resourceTypeWhitelist,
+            List<String> resourceTypeBlacklist) {
         this.granted = granted;
         this.scopeConfigured = scopeConfigured;
         this.selfOnly = selfOnly;
@@ -50,6 +76,12 @@ public class ApiResourceAccessResult extends AbstractApiResult {
         this.categoryBlacklist = categoryBlacklist;
         this.tagWhitelist = tagWhitelist;
         this.tagBlacklist = tagBlacklist;
+        this.organizationWhitelist = organizationWhitelist;
+        this.organizationBlacklist = organizationBlacklist;
+        this.ownerWhitelist = ownerWhitelist;
+        this.ownerBlacklist = ownerBlacklist;
+        this.resourceTypeWhitelist = resourceTypeWhitelist;
+        this.resourceTypeBlacklist = resourceTypeBlacklist;
     }
 
     public boolean isGranted() {
@@ -78,6 +110,30 @@ public class ApiResourceAccessResult extends AbstractApiResult {
 
     public List<String> getTagBlacklist() {
         return tagBlacklist;
+    }
+
+    public List<String> getOrganizationWhitelist() {
+        return organizationWhitelist;
+    }
+
+    public List<String> getOrganizationBlacklist() {
+        return organizationBlacklist;
+    }
+
+    public List<String> getOwnerWhitelist() {
+        return ownerWhitelist;
+    }
+
+    public List<String> getOwnerBlacklist() {
+        return ownerBlacklist;
+    }
+
+    public List<String> getResourceTypeWhitelist() {
+        return resourceTypeWhitelist;
+    }
+
+    public List<String> getResourceTypeBlacklist() {
+        return resourceTypeBlacklist;
     }
 
 }

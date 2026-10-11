@@ -173,7 +173,7 @@ class ResourceAdminServiceImplTest {
     }
 
     private TagInfo tagInfo(String id) {
-        return new TagInfo(id, "标签-" + id, "cat-1", "#ff0000", null);
+        return new TagInfo(id, "标签-" + id, List.of("cat-1"), "#ff0000", null);
     }
 
 }

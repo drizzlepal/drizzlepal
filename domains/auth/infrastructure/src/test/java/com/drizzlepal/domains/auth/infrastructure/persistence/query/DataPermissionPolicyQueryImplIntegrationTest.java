@@ -35,11 +35,17 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
     @Autowired
     private DataPermissionPolicyMapper dataPermissionPolicyMapper;
 
+    @Autowired
+    private com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyScopeValueMapper dataPermissionPolicyScopeValueMapper;
+
     @BeforeEach
     void setUp() {
-        dataPermissionPolicyMapper.deleteById("query-policy-1");
-        dataPermissionPolicyMapper.deleteById("query-policy-2");
-        dataPermissionPolicyMapper.deleteById("query-policy-3");
+        for (String id : List.of("query-policy-1", "query-policy-2", "query-policy-3")) {
+            dataPermissionPolicyScopeValueMapper.delete(
+                    new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyScopeValueDO>()
+                            .eq("policy_id", id));
+            dataPermissionPolicyMapper.deleteById(id);
+        }
 
         dataPermissionPolicyRepository.save(new DataPermissionPolicy(new DataPermissionPolicyId("query-policy-1"),
                 new RoleId(ROLE_ID), new ResourceId(RESOURCE_ID), DataScopeType.SELF, List.of()));

@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.tag.infrastructure.authorization;
 
+import java.util.Collection;
+
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
@@ -44,10 +46,13 @@ public class AuthTagAuthorizationPort extends AbstractApplicationPort implements
     }
 
     @Override
-    public void ensureTagInScope(String operatorId, String tagId, String categoryId, String createdBy,
+    public void ensureTagInScope(String operatorId, String tagId, Collection<String> categoryIds, String createdBy,
             String resourceId) {
         TagDataScopeResult scope = resolveDataScope(operatorId, resourceId);
-        if (!scope.allowsTag(tagId, categoryId, createdBy)) {
+        boolean allowed = com.drizzlepal.domains.auth.api.result.ApiResourceAccessDecision.allowsTag(
+                scope.isSelfOnly(), operatorId, tagId, categoryIds, scope.getCategoryWhitelist(),
+                scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist(), createdBy);
+        if (!allowed) {
             throw new AccessDeniedException("仅允许操作授权范围内的标签数据");
         }
     }
@@ -55,7 +60,10 @@ public class AuthTagAuthorizationPort extends AbstractApplicationPort implements
     @Override
     public void ensureTagCategoryInScope(String operatorId, String categoryId, String createdBy, String resourceId) {
         TagDataScopeResult scope = resolveDataScope(operatorId, resourceId);
-        if (!scope.allowsTagCategory(categoryId, createdBy)) {
+        boolean allowed = com.drizzlepal.domains.auth.api.result.ApiResourceAccessDecision.allowsTagCategory(
+                scope.isSelfOnly(), operatorId, categoryId, scope.getCategoryWhitelist(),
+                scope.getCategoryBlacklist(), createdBy);
+        if (!allowed) {
             throw new AccessDeniedException("仅允许操作授权范围内的标签类别数据");
         }
     }

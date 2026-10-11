@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationTagRelationDO;
 
@@ -34,5 +35,11 @@ public interface OrganizationTagMapper extends InfrastructureMapper<Organization
             </script>
             """)
     List<String> selectOrganizationIdsByTagIds(@Param("tagIds") List<String> tagIds);
+
+    @Select("select count(*) from organization_tag where tag_id = #{tagId}")
+    long countByTagId(@Param("tagId") String tagId);
+
+    @Update("update organization_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
+    int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 
 }

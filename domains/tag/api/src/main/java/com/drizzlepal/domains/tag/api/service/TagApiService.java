@@ -6,13 +6,13 @@ import com.drizzlepal.domains.common.api.service.ApiService;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
-import com.drizzlepal.domains.tag.api.result.ApiTagResult;
+import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
 
 public interface TagApiService extends ApiService {
 
-    ApiTagResult getTagById(ApiGetTagByIdCommand command);
+    ApiTagDetailResult getTagById(ApiGetTagByIdCommand command);
 
-    List<ApiTagResult> getTagsByIds(List<String> ids);
+    List<ApiTagDetailResult> getTagsByIds(List<String> ids);
 
     List<ApiTagCategoryTreeNodeResult> getTagCategoryTree();
 

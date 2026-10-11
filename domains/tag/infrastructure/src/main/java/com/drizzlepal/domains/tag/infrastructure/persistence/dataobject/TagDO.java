@@ -8,13 +8,15 @@ public class TagDO extends BaseAuditDO {
 
     private String name;
 
-    private String categoryId;
+    private String slug;
 
     private String color;
 
     private String description;
 
     private Boolean builtIn;
+
+    private Integer usageCount;
 
     public String getName() {
         return name;
@@ -24,12 +26,12 @@ public class TagDO extends BaseAuditDO {
         this.name = name;
     }
 
-    public String getCategoryId() {
-        return categoryId;
+    public String getSlug() {
+        return slug;
     }
 
-    public void setCategoryId(String categoryId) {
-        this.categoryId = categoryId;
+    public void setSlug(String slug) {
+        this.slug = slug;
     }
 
     public String getColor() {
@@ -54,6 +56,14 @@ public class TagDO extends BaseAuditDO {
 
     public void setBuiltIn(Boolean builtIn) {
         this.builtIn = builtIn;
+    }
+
+    public Integer getUsageCount() {
+        return usageCount;
+    }
+
+    public void setUsageCount(Integer usageCount) {
+        this.usageCount = usageCount;
     }
 
 }

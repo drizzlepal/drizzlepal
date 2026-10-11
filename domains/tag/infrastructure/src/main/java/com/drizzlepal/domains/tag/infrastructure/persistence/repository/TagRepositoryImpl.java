@@ -1,10 +1,13 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -15,6 +18,8 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
 import com.drizzlepal.domains.tag.infrastructure.persistence.assembler.TagAssembler;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagAliasMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
@@ -23,6 +28,8 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
 
     private final TagAssembler tagAssembler;
     private final TokenContextProvider tokenContextProvider;
+    private final TagCategoryRelMapper tagCategoryRelMapper;
+    private final TagAliasMapper tagAliasMapper;
 
     /**
      * 构造标签仓储实现。
@@ -33,18 +40,28 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
      *        标签装配器
      * @param tokenContextProvider
      *        令牌上下文提供者
+     * @param tagCategoryRelMapper
+     *        标签类别关联 Mapper
+     * @param tagAliasMapper
+     *        标签别名 Mapper
      */
     public TagRepositoryImpl(TagMapper tagMapper, TagAssembler tagAssembler,
-            TokenContextProvider tokenContextProvider) {
+            TokenContextProvider tokenContextProvider, TagCategoryRelMapper tagCategoryRelMapper,
+            TagAliasMapper tagAliasMapper) {
         super(tagMapper);
         this.tagAssembler = tagAssembler;
         this.tokenContextProvider = tokenContextProvider;
+        this.tagCategoryRelMapper = tagCategoryRelMapper;
+        this.tagAliasMapper = tagAliasMapper;
     }
 
     @Override
+    @Transactional
     public Tag save(Tag tag) {
         TagDO tagDO = tagAssembler.toDataObject(tag);
         saveOrUpdate(tagDO);
+        saveCategoryRels(tag.getId().getValue(), tag);
+        saveAliases(tag.getId().getValue(), tag);
         tag.setCreatedAt(tagDO.getCreatedAt());
         tag.setUpdatedAt(tagDO.getUpdatedAt());
         tag.setCreatedBy(tagDO.getCreatedBy());
@@ -54,7 +71,7 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
 
     @Override
     public Optional<Tag> findById(TagId id) {
-        return findActiveById(id.getValue()).map(tagAssembler::toDomain);
+        return findActiveById(id.getValue()).map(dataObject -> toDomainWithCategories(dataObject));
     }
 
     @Override
@@ -62,22 +79,26 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
         QueryWrapper<TagDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("created_at");
-        return mapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(this::toDomainWithCategories).toList();
     }
 
     @Override
     public List<Tag> findByCategoryId(TagCategoryId categoryId) {
+        List<String> tagIds = tagCategoryRelMapper.selectTagIdsByCategoryId(categoryId.getValue());
+        if (tagIds.isEmpty()) {
+            return List.of();
+        }
         QueryWrapper<TagDO> wrapper = new QueryWrapper<>();
-        wrapper.eq("category_id", categoryId.getValue());
+        wrapper.in("id", tagIds);
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("created_at");
-        return mapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(this::toDomainWithCategories).toList();
     }
 
     @Override
-    public boolean existsByNameAndCategoryIdAndIdNot(String name, TagCategoryId categoryId, TagId id) {
+    public boolean existsByNameAndIdNot(String name, TagId id) {
         LambdaQueryWrapper<TagDO> wrapper = new LambdaQueryWrapper<TagDO>().eq(TagDO::getName, name)
-                .eq(TagDO::getCategoryId, categoryId.getValue()).eq(TagDO::getDeleted, Boolean.FALSE);
+                .eq(TagDO::getDeleted, Boolean.FALSE);
         if (id != null) {
             wrapper.ne(TagDO::getId, id.getValue());
         }
@@ -85,6 +106,54 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
     }
 
     @Override
+    public boolean existsBySlugAndIdNot(String slug, TagId id) {
+        if (slug == null || slug.isBlank()) {
+            return false;
+        }
+        LambdaQueryWrapper<TagDO> wrapper = new LambdaQueryWrapper<TagDO>().eq(TagDO::getSlug, slug)
+                .eq(TagDO::getDeleted, Boolean.FALSE);
+        if (id != null) {
+            wrapper.ne(TagDO::getId, id.getValue());
+        }
+        return mapper.selectCount(wrapper) > 0;
+    }
+
+    @Override
+    public boolean existsByAnyCategoryId(TagCategoryId categoryId) {
+        return tagCategoryRelMapper.countByCategoryId(categoryId.getValue()) > 0;
+    }
+
+    @Override
+    public boolean existsByAliasAndIdNot(String alias, TagId id) {
+        if (alias == null || alias.isBlank()) {
+            return false;
+        }
+        String existing = tagAliasMapper.selectTagIdByAlias(alias.trim());
+        return existing != null && (id == null || !existing.equals(id.getValue()));
+    }
+
+    @Override
+    public Optional<Tag> findByAlias(String alias) {
+        if (alias == null || alias.isBlank()) {
+            return Optional.empty();
+        }
+        String tagId = tagAliasMapper.selectTagIdByAlias(alias.trim());
+        return tagId == null ? Optional.empty() : findById(new TagId(tagId));
+    }
+
+    @Override
+    public Set<TagCategoryId> findCategoryIdsByTagId(TagId id) {
+        return tagCategoryRelMapper.selectCategoryIdsByTagId(id.getValue()).stream().map(TagCategoryId::new)
+                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    @Override
+    public Set<String> findAliasesByTagId(TagId id) {
+        return new LinkedHashSet<>(tagAliasMapper.selectAliasesByTagId(id.getValue()));
+    }
+
+    @Override
+    @Transactional
     public void deleteById(TagId id) {
         findById(id).ifPresent(tag -> {
             tag.markDeleted(tokenContextProvider.getUserId().orElse(null));
@@ -93,7 +162,37 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
             dataObject.setDeletedBy(tag.getDeletedBy());
             dataObject.setDeletedAt(tag.getDeletedAt());
             softDeleteById(dataObject);
+            tagCategoryRelMapper.deleteByTagId(id.getValue());
+            tagAliasMapper.deleteByTagId(id.getValue());
         });
+    }
+
+    @Override
+    public void updateUsageCount(TagId id, int usageCount) {
+        mapper.updateUsageCount(id.getValue(), usageCount);
+    }
+
+    private Tag toDomainWithCategories(TagDO dataObject) {
+        Set<TagCategoryId> categoryIds = tagCategoryRelMapper.selectCategoryIdsByTagId(dataObject.getId()).stream()
+                .map(TagCategoryId::new).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+        Set<String> aliases = tagAliasMapper.selectAliasesByTagId(dataObject.getId()).stream()
+                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+        int usageCount = dataObject.getUsageCount() == null ? 0 : dataObject.getUsageCount();
+        return tagAssembler.toDomain(dataObject, categoryIds, aliases, usageCount);
+    }
+
+    private void saveCategoryRels(String tagId, Tag tag) {
+        tagCategoryRelMapper.deleteByTagId(tagId);
+        for (TagCategoryId categoryId : tag.getCategoryIds()) {
+            tagCategoryRelMapper.insertIgnore(tagId, categoryId.getValue());
+        }
+    }
+
+    private void saveAliases(String tagId, Tag tag) {
+        tagAliasMapper.deleteByTagId(tagId);
+        for (String alias : tag.getAliases()) {
+            tagAliasMapper.insertIgnore(tagId, alias);
+        }
     }
 
     @Override

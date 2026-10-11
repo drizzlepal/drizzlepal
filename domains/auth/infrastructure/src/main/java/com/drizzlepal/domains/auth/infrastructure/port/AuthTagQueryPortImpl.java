@@ -24,7 +24,7 @@ public class AuthTagQueryPortImpl implements TagQueryPort {
             return List.of();
         }
         return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
-                tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+                tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
     }
 
     @Override

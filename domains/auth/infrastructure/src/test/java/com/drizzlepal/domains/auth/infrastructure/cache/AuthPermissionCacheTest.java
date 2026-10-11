@@ -65,7 +65,12 @@ class AuthPermissionCacheTest {
 
         @Override
         public DataPermissionPolicy save(DataPermissionPolicy policy) {
-            throw new UnsupportedOperationException();
+            return policy;
+        }
+
+        @Override
+        public List<DataPermissionPolicy> saveAll(List<DataPermissionPolicy> policies) {
+            return policies;
         }
 
         @Override
@@ -76,6 +81,11 @@ class AuthPermissionCacheTest {
         @Override
         public List<DataPermissionPolicy> findByRoleIdsAndResourceId(Set<RoleId> roleIds, ResourceId resourceId) {
             policyQueryCount.incrementAndGet();
+            return List.of();
+        }
+
+        @Override
+        public List<DataPermissionPolicy> findByScopeTypeAndValue(String scopeType, String scopeValue) {
             return List.of();
         }
 

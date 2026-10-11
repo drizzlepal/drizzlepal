@@ -15,8 +15,8 @@ public class ScheduleSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi scheduleGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer())
-                .build();
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage())
+                .addOpenApiCustomizer(domainOpenApiCustomizer()).build();
     }
 
 }

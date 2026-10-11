@@ -11,6 +11,7 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.command.MergeTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 
@@ -88,6 +89,11 @@ public class CachingTagAdminService implements TagAdminService {
     @Override
     public void delete(String id, String operatorId) {
         delegate.delete(id, operatorId);
+    }
+
+    @Override
+    public TagResult merge(MergeTagCommand command, String operatorId) {
+        return delegate.merge(command, operatorId);
     }
 
     private String itemKey(String operatorId, String tagId) {

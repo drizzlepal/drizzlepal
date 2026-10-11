@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
-import com.drizzlepal.domains.tag.api.result.ApiTagResult;
+import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTagTreeNode;
@@ -26,8 +26,8 @@ class TagApiServiceImplTest {
 
     private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 8, 12, 11, 0);
 
-    private static final TagResult TAG_RESULT = new TagResult("t1", "Java", "c1", "#fff000", "desc", "admin", "admin",
-            CREATED_AT, UPDATED_AT, false);
+    private static final TagResult TAG_RESULT = new TagResult("t1", "Java", null, List.of("c1"), "#fff000", "desc",
+            List.of("java", "jdk"), 3, "admin", "admin", CREATED_AT, UPDATED_AT, false);
 
     @Test
     void getTagById_shouldDelegateAndMapResult() {
@@ -38,12 +38,14 @@ class TagApiServiceImplTest {
         when(tagAdminService.findById(any(), any())).thenReturn(TAG_RESULT);
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        ApiTagResult result = impl.getTagById(new ApiGetTagByIdCommand("t1"));
+        ApiTagDetailResult result = impl.getTagById(new ApiGetTagByIdCommand("t1"));
 
         TestIo.input("tagId", "t1");
         TestIo.output("name", result.getName());
         assertEquals("t1", result.getId());
         assertEquals("Java", result.getName());
+        assertEquals(List.of("java", "jdk"), result.getAliases());
+        assertEquals(3, result.getUsageCount());
     }
 
     @Test
@@ -61,6 +63,8 @@ class TagApiServiceImplTest {
         TestIo.output("count", result.size());
         assertEquals(1, result.size());
         assertEquals("Java", result.get(0).getName());
+        assertEquals(List.of("java", "jdk"), result.get(0).getAliases());
+        assertEquals(3, result.get(0).getUsageCount());
     }
 
     @Test

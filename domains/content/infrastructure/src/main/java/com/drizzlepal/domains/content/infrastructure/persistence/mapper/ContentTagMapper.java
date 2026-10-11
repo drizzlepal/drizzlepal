@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentTagRelationDO;
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
@@ -33,5 +34,11 @@ public interface ContentTagMapper extends InfrastructureMapper {
             </script>
             """)
     List<String> selectContentIdsByTagIds(@Param("tagIds") List<String> tagIds);
+
+    @Select("select count(*) from content_tag where tag_id = #{tagId}")
+    long countByTagId(@Param("tagId") String tagId);
+
+    @Update("update content_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
+    int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 
 }

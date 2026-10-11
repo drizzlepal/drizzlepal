@@ -1,9 +1,16 @@
 package com.drizzlepal.domains.tag.domain.model.aggregate;
 
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 
-/** 标签类别聚合。 */
+/**
+ * 标签类别聚合。
+ *
+ * <p>
+ * 类别保持树形结构（仅分类成树，标签为叶子）。内置类别禁止删除且主键不可变。
+ * </p>
+ */
 public class TagCategory extends AbstractAuditableAggregate {
 
     private final TagCategoryId id;
@@ -51,7 +58,13 @@ public class TagCategory extends AbstractAuditableAggregate {
         return name;
     }
 
-    public void setName(String name) {
+    /**
+     * 重命名类别（名称唯一性由应用层/仓储保证）。
+     *
+     * @param name
+     *        新名称
+     */
+    public void rename(String name) {
         this.name = name;
     }
 
@@ -59,7 +72,13 @@ public class TagCategory extends AbstractAuditableAggregate {
         return parentId;
     }
 
-    public void setParentId(TagCategoryId parentId) {
+    /**
+     * 重新挂载父类别（父子/环校验由领域服务保证）。
+     *
+     * @param parentId
+     *        新父类别标识，可为 {@code null} 表示根节点
+     */
+    public void reparent(TagCategoryId parentId) {
         this.parentId = parentId;
     }
 
@@ -67,7 +86,13 @@ public class TagCategory extends AbstractAuditableAggregate {
         return sort;
     }
 
-    public void setSort(int sort) {
+    /**
+     * 调整排序值。
+     *
+     * @param sort
+     *        新排序值
+     */
+    public void resort(int sort) {
         this.sort = sort;
     }
 
@@ -75,7 +100,13 @@ public class TagCategory extends AbstractAuditableAggregate {
         return description;
     }
 
-    public void setDescription(String description) {
+    /**
+     * 修改类别描述。
+     *
+     * @param description
+     *        新描述
+     */
+    public void changeDescription(String description) {
         this.description = description;
     }
 
@@ -83,8 +114,35 @@ public class TagCategory extends AbstractAuditableAggregate {
         return builtIn;
     }
 
+    /**
+     * 标记为系统内置。
+     */
+    public void markBuiltIn() {
+        this.builtIn = true;
+    }
+
+    /**
+     * 设置内置标记（仅供基础设施装配时从持久化状态恢复）。
+     *
+     * @param builtIn
+     *        是否内置
+     */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
+    }
+
+    /**
+     * 断言当前类别可被删除：内置类别需授权 {@code button.admin.builtin.delete} 方可删除。
+     *
+     * @param builtinDeleteGranted
+     *        是否具备内置删除授权
+     * @throws BuiltInEntityProtectedException
+     *         内置且未授权删除时抛出
+     */
+    public void assertDeletable(boolean builtinDeleteGranted) {
+        if (builtIn && !builtinDeleteGranted) {
+            throw new BuiltInEntityProtectedException("标签类别", id.getValue());
+        }
     }
 
 }

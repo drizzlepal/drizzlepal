@@ -9,6 +9,7 @@ import com.drizzlepal.domains.tag.application.admin.TagAdminServiceImpl;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminServiceImpl;
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
+import com.drizzlepal.domains.tag.application.port.TagReferencePort;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.port.TagCachePort;
@@ -86,6 +87,8 @@ public class TagApplicationConfig extends AbstractInfrastructureConfig {
      *        领域日志
      * @param tagAuthorizationPort
      *        标签授权端口
+     * @param tagReferencePort
+     *        标签跨域引用端口
      * @param cacheManager
      *        缓存管理器
      * @return 标签管理服务
@@ -93,10 +96,11 @@ public class TagApplicationConfig extends AbstractInfrastructureConfig {
     @Bean
     public TagAdminService tagAdminService(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
             TagQuery tagQuery, TagCachePort tagCachePort, DomainLogger domainLogger,
-            TagAuthorizationPort tagAuthorizationPort, CacheManager cacheManager) {
+            TagAuthorizationPort tagAuthorizationPort, TagReferencePort tagReferencePort,
+            CacheManager cacheManager) {
         return new CachingTagAdminService(
                 new TagAdminServiceImpl(tagRepository, tagCategoryRepository, tagQuery, tagCachePort, domainLogger,
-                        tagAuthorizationPort),
+                        tagAuthorizationPort, tagReferencePort),
                 cacheManager);
     }
 

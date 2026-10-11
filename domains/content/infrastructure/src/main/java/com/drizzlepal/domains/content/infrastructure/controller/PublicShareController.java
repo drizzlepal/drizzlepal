@@ -41,7 +41,7 @@ public class PublicShareController extends AbstractInfrastructureController {
 
     private ContentResponse toContentResponse(ContentResult result) {
         List<ContentTagResponse> tags = result.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
-                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentResponse> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
         ContentHighlightResponse highlight = result.getHighlight() == null

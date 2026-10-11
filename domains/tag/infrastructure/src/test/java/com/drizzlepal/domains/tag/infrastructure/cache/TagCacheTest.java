@@ -49,7 +49,7 @@ class TagCacheTest {
     }
 
     private TagResult sampleTag(String id) {
-        return new TagResult(id, "标签A", "c1", "分类", null, null, null, null, null, true);
+        return new TagResult(id, "标签A", null, List.of("c1"), "#fff000", "分类", null, 0, null, null, null, null, true);
     }
 
     @Test

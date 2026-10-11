@@ -179,10 +179,11 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
         Map<String, TagInfo> tagInfoMap = tagQueryPort.findByIds(new java.util.ArrayList<>(allTagIds)).stream()
                 .collect(Collectors.toMap(TagInfo::getId, t -> t));
         Set<String> parentCategoryIds = parentTagIds.stream().filter(id -> id != null && !id.isBlank())
-                .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).map(TagInfo::getCategoryId)
+                .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).flatMap(tag -> tag.getCategoryIds().stream())
                 .collect(Collectors.toSet());
+        // 标签可同时属于多个类别：子标签只要「任一」类别落在父类别允许集合内即合法
         Set<String> childCategoryIds = childTagIds.stream().filter(id -> id != null && !id.isBlank())
-                .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).map(TagInfo::getCategoryId)
+                .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).flatMap(tag -> tag.getCategoryIds().stream())
                 .collect(Collectors.toSet());
         if (parentCategoryIds.isEmpty() || childCategoryIds.isEmpty()) {
             return;

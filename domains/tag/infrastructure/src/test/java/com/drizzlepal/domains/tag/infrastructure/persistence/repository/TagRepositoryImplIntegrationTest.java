@@ -2,6 +2,7 @@ package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import com.drizzlepal.domains.tag.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,8 +37,12 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private TagCategoryMapper tagCategoryMapper;
 
+    @Autowired
+    private TagCategoryRelMapper tagCategoryRelMapper;
+
     @BeforeEach
     void setUp() {
+        tagCategoryRelMapper.delete(null);
         tagMapper.delete(null);
         tagCategoryMapper.delete(null);
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-tag"), "Backend", null, 1, null));
@@ -44,7 +50,8 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void saveAndFindById_shouldReturnSavedTag() {
-        Tag tag = new Tag(new TagId("tag-java"), "Java", new TagCategoryId("cat-tag"), "#fff000", "desc");
+        Tag tag = new Tag(new TagId("tag-java"), "Java", null, "#fff000", "desc",
+                Set.of(new TagCategoryId("cat-tag")));
         tag = tagRepository.save(tag);
 
         Optional<Tag> found = tagRepository.findById(new TagId("tag-java"));
@@ -53,6 +60,8 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("found", found.isPresent());
         assertTrue(found.isPresent());
         assertEquals("Java", found.get().getName());
+        assertEquals(1, found.get().getCategoryIds().size());
+        assertTrue(found.get().getCategoryIds().contains(new TagCategoryId("cat-tag")));
         assertNotNull(tag.getCreatedAt());
         assertNotNull(tag.getUpdatedAt());
         assertEquals("operator-1", tag.getCreatedBy());
@@ -61,7 +70,8 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldPersistOperatorAuditFields() {
-        Tag tag = new Tag(new TagId("tag-audit"), "Audit", new TagCategoryId("cat-tag"), "#00ff00", null);
+        Tag tag = new Tag(new TagId("tag-audit"), "Audit", null, "#00ff00", null,
+                Set.of(new TagCategoryId("cat-tag")));
         tagRepository.save(tag);
 
         TagDO dataObject = tagMapper.selectById("tag-audit");
@@ -75,8 +85,9 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void deleteById_shouldPersistDeletedBy() {
-        Tag tag = new Tag(new TagId("tag-delete"), "ToDelete", new TagCategoryId("cat-tag"), "#ff0000", null);
+    void deleteById_shouldPersistDeletedByAndClearCategoryRelations() {
+        Tag tag = new Tag(new TagId("tag-delete"), "ToDelete", null, "#ff0000", null,
+                Set.of(new TagCategoryId("cat-tag")));
         tagRepository.save(tag);
         tagRepository.deleteById(new TagId("tag-delete"));
 
@@ -87,18 +98,35 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         assertEquals(Boolean.TRUE, dataObject.getDeleted());
         assertEquals("operator-1", dataObject.getDeletedBy());
         assertNotNull(dataObject.getDeletedAt());
+        assertTrue(tagRepository.findCategoryIdsByTagId(new TagId("tag-delete")).isEmpty());
     }
 
     @Test
     void findByCategoryId_shouldReturnCategoryTags() {
-        tagRepository.save(new Tag(new TagId("tag-java"), "Java", new TagCategoryId("cat-tag"), "#fff000", null));
-        tagRepository.save(new Tag(new TagId("tag-go"), "Go", new TagCategoryId("cat-tag"), "#00ff00", null));
+        tagRepository.save(new Tag(new TagId("tag-java"), "Java", null, "#fff000", null,
+                Set.of(new TagCategoryId("cat-tag"))));
+        tagRepository.save(new Tag(new TagId("tag-go"), "Go", null, "#00ff00", null,
+                Set.of(new TagCategoryId("cat-tag"))));
 
         List<Tag> found = tagRepository.findByCategoryId(new TagCategoryId("cat-tag"));
 
         TestIo.input("categoryId", "cat-tag");
         TestIo.output("count", found.size());
         assertEquals(2, found.size());
+    }
+
+    @Test
+    void save_shouldSupportMultipleCategories() {
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-tag-2"), "Frontend", null, 2, null));
+        tagRepository.save(new Tag(new TagId("tag-multi"), "Multi", null, "#0000ff", null,
+                Set.of(new TagCategoryId("cat-tag"), new TagCategoryId("cat-tag-2"))));
+
+        Optional<Tag> found = tagRepository.findById(new TagId("tag-multi"));
+
+        TestIo.input("tagId", "tag-multi");
+        TestIo.output("categoryCount", found.get().getCategoryIds().size());
+        assertEquals(2, found.get().getCategoryIds().size());
+        assertTrue(tagRepository.existsByAnyCategoryId(new TagCategoryId("cat-tag-2")));
     }
 
 }
