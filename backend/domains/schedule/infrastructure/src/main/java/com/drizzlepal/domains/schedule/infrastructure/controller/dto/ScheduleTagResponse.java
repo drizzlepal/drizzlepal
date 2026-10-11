@@ -1,15 +1,17 @@
 package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 
+import java.util.List;
+
 import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
-/** 日程标签响应。 */
+/** 日程标签响应。标签可同时属于多个类别。 */
 public class ScheduleTagResponse implements InfrastructureResponse {
 
     private final String id;
 
     private final String name;
 
-    private final String categoryId;
+    private final List<String> categoryIds;
 
     private final String color;
 
@@ -22,17 +24,17 @@ public class ScheduleTagResponse implements InfrastructureResponse {
      *        标签标识
      * @param name
      *        标签名称
-     * @param categoryId
-     *        标签类别标识
+     * @param categoryIds
+     *        标签所属类别标识列表（可同时属于多个类别）
      * @param color
      *        颜色
      * @param description
      *        描述
      */
-    public ScheduleTagResponse(String id, String name, String categoryId, String color, String description) {
+    public ScheduleTagResponse(String id, String name, List<String> categoryIds, String color, String description) {
         this.id = id;
         this.name = name;
-        this.categoryId = categoryId;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
         this.color = color;
         this.description = description;
     }
@@ -45,8 +47,8 @@ public class ScheduleTagResponse implements InfrastructureResponse {
         return name;
     }
 
-    public String getCategoryId() {
-        return categoryId;
+    public List<String> getCategoryIds() {
+        return categoryIds;
     }
 
     public String getColor() {

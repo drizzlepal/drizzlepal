@@ -1,0 +1,95 @@
+package com.drizzlepal.domains.tag.api.result;
+
+import java.util.List;
+
+import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+
+/**
+ * 标签详情结果（含别名与使用次数）。供标签详情/按 ID 批量查询等需要治理信息的接口使用；
+ * 标签树节点仍使用精简的 {@link ApiTagResult}，不携带 usage_count。
+ */
+public class ApiTagDetailResult extends AbstractApiResult {
+
+    private static final long serialVersionUID = 1L;
+
+    private final String id;
+
+    private final String name;
+
+    private final String slug;
+
+    private final List<String> categoryIds;
+
+    private final String color;
+
+    private final String description;
+
+    private final List<String> aliases;
+
+    private final int usageCount;
+
+    /**
+     * 构造标签详情结果。
+     *
+     * @param id
+     *        标识
+     * @param name
+     *        名称
+     * @param slug
+     *        URL 友好标识
+     * @param categoryIds
+     *        所属类别标识列表
+     * @param color
+     *        颜色
+     * @param description
+     *        描述
+     * @param aliases
+     *        别名列表
+     * @param usageCount
+     *        使用次数
+     */
+    public ApiTagDetailResult(String id, String name, String slug, List<String> categoryIds, String color,
+            String description, List<String> aliases, int usageCount) {
+        this.id = id;
+        this.name = name;
+        this.slug = slug;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
+        this.color = color;
+        this.description = description;
+        this.aliases = aliases == null ? List.of() : List.copyOf(aliases);
+        this.usageCount = usageCount;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public List<String> getCategoryIds() {
+        return categoryIds;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public List<String> getAliases() {
+        return aliases;
+    }
+
+    public int getUsageCount() {
+        return usageCount;
+    }
+
+}

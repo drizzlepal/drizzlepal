@@ -23,7 +23,6 @@ import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
-import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -45,6 +44,8 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
     private static final String RESOURCE_PAGE = "api.admin.tag-categories.page";
 
     private static final String RESOURCE_TREE = "api.admin.tag-categories.tree";
+
+    private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
 
     private final TagCategoryRepository tagCategoryRepository;
 
@@ -131,10 +132,10 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
         }
         ensureNameUnique(id, command.getName());
         tagCategoryDomainService.validateParent(id, parentId);
-        category.setName(command.getName());
-        category.setParentId(parentId);
-        category.setSort(command.getSort());
-        category.setDescription(command.getDescription());
+        category.rename(command.getName());
+        category.reparent(parentId);
+        category.resort(command.getSort());
+        category.changeDescription(command.getDescription());
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
         domainLogger.operation("更新标签类别 categoryId={} name={} parentId={}", category.getId().getValue(),
@@ -165,12 +166,16 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
     public List<TagCategoryTagTreeNode> findTagTree(String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_TREE);
         TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
-        List<Tag> allTags = tagRepository.findAll().stream().filter(
-                tag -> scope.allowsTag(tag.getId().getValue(), tag.getCategoryId().getValue(), tag.getCreatedBy()))
+        List<Tag> allTags = tagRepository.findAll().stream()
+                .filter(tag -> scope.allowsTag(tag.getId().getValue(),
+                        tag.getCategoryIds().stream().map(TagCategoryId::getValue).toList(), tag.getCreatedBy()))
                 .toList();
-        Map<String, List<TagResult>> tagsByCategory = allTags.stream().sorted(Comparator.comparing(Tag::getName))
-                .collect(Collectors.groupingBy(tag -> tag.getCategoryId().getValue(),
-                        Collectors.mapping(this::toTagResult, Collectors.toList())));
+        // 标签可属于多个类别：在每个所属类别下都挂一份
+        Map<String, List<TagResult>> tagsByCategory = allTags.stream()
+                .flatMap(tag -> tag.getCategoryIds().stream().map(categoryId -> Map.entry(categoryId.getValue(), tag)))
+                .sorted(Map.Entry.comparingByValue(Comparator.comparing(Tag::getName)))
+                .collect(Collectors.groupingBy(Map.Entry::getKey,
+                        Collectors.mapping(entry -> toTagResult(entry.getValue()), Collectors.toList())));
         List<TagCategory> categories = sort(tagCategoryRepository.findAll()).stream()
                 .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
                 .toList();
@@ -200,16 +205,13 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                 .orElseThrow(() -> new TagCategoryNotFoundException(id));
         tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
                 RESOURCE_DELETE);
-        if (category.isBuiltIn()
-                && !tagAuthorizationPort.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
-            throw new BuiltInEntityProtectedException("标签类别", id);
-        }
+        category.assertDeletable(tagAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
         boolean hasChildren = tagCategoryRepository.findAll().stream()
                 .anyMatch(child -> categoryId.equals(child.getParentId()));
         if (hasChildren) {
             throw new TagCategoryDeleteNotAllowedException("标签类别存在子节点，不能删除");
         }
-        if (!tagRepository.findByCategoryId(categoryId).isEmpty()) {
+        if (tagRepository.existsByAnyCategoryId(categoryId)) {
             throw new TagCategoryDeleteNotAllowedException("标签类别下仍有标签，不能删除");
         }
         tagCategoryRepository.deleteById(categoryId);
@@ -239,9 +241,10 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
     }
 
     private TagResult toTagResult(Tag tag) {
-        return new TagResult(tag.getId().getValue(), tag.getName(), tag.getCategoryId().getValue(), tag.getColor(),
-                tag.getDescription(), tag.getCreatedBy(), tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt(),
-                tag.isBuiltIn());
+        return new TagResult(tag.getId().getValue(), tag.getName(), tag.getSlug(),
+                tag.getCategoryIds().stream().map(TagCategoryId::getValue).toList(), tag.getColor(),
+                tag.getDescription(), List.copyOf(tag.getAliases()), tag.getUsageCount(), tag.getCreatedBy(),
+                tag.getUpdatedBy(), tag.getCreatedAt(), tag.getUpdatedAt(), tag.isBuiltIn());
     }
 
     private List<TagCategory> sort(List<TagCategory> categories) {

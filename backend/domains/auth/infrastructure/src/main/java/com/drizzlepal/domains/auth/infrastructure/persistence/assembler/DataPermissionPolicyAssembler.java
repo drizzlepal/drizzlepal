@@ -1,8 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.assembler;
 
-import java.util.Arrays;
-import java.util.List;
-
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
@@ -26,7 +23,7 @@ public final class DataPermissionPolicyAssembler implements InfrastructureAssemb
     public static DataPermissionPolicy toDomain(DataPermissionPolicyDO dataObject) {
         DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId(dataObject.getId()),
                 new RoleId(dataObject.getRoleId()), new ResourceId(dataObject.getResourceId()),
-                DataScopeType.valueOf(dataObject.getScopeType()), toScopeValues(dataObject.getScopeValues()));
+                DataScopeType.valueOf(dataObject.getScopeType()));
         policy.setCreatedAt(dataObject.getCreatedAt());
         policy.setUpdatedAt(dataObject.getUpdatedAt());
         policy.setCreatedBy(dataObject.getCreatedBy());
@@ -50,22 +47,7 @@ public final class DataPermissionPolicyAssembler implements InfrastructureAssemb
         dataObject.setRoleId(policy.getRoleId().getValue());
         dataObject.setResourceId(policy.getResourceId().getValue());
         dataObject.setScopeType(policy.getScopeType().name());
-        dataObject.setScopeValues(toScopeValuesString(policy.getScopeValues()));
         return dataObject;
-    }
-
-    private static List<String> toScopeValues(String scopeValues) {
-        if (scopeValues == null || scopeValues.isBlank()) {
-            return List.of();
-        }
-        return Arrays.stream(scopeValues.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
-    }
-
-    private static String toScopeValuesString(List<String> scopeValues) {
-        if (scopeValues == null || scopeValues.isEmpty()) {
-            return null;
-        }
-        return String.join(",", scopeValues);
     }
 
 }

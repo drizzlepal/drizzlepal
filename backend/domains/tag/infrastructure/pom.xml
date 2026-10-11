@@ -37,6 +37,18 @@
             <artifactId>drizzlepal-domains-auth-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 跨域引用反查/重映射：content 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.content</groupId>
+            <artifactId>drizzlepal-domains-content-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 跨域引用反查/重映射：schedule 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.schedule</groupId>
+            <artifactId>drizzlepal-domains-schedule-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 公共缓存组件（标签树/标签单项读缓存） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>

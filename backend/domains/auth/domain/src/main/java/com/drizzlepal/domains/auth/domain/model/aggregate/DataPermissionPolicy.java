@@ -17,9 +17,9 @@ public class DataPermissionPolicy extends AbstractAuditableAggregate {
 
     private final ResourceId resourceId;
 
-    private final DataScopeType scopeType;
+    private DataScopeType scopeType;
 
-    private final List<String> scopeValues;
+    private List<String> scopeValues;
 
     /**
      * 构造数据权限策略（无作用域值）。
@@ -79,6 +79,10 @@ public class DataPermissionPolicy extends AbstractAuditableAggregate {
 
     public List<String> getScopeValues() {
         return scopeValues;
+    }
+
+    public void setScopeValues(List<String> scopeValues) {
+        this.scopeValues = scopeValues == null ? new ArrayList<>() : new ArrayList<>(scopeValues);
     }
 
 }

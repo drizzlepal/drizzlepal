@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.schedule.api.result;
 
+import java.util.List;
+
 import com.drizzlepal.domains.common.api.result.AbstractApiResult;
 
-/** 日程标签结果（数据来自标签领域）。 */
+/** 日程标签结果（数据来自标签领域）。标签可同时属于多个类别。 */
 public class ApiScheduleTagResult extends AbstractApiResult {
 
     private static final long serialVersionUID = 1L;
@@ -11,7 +13,7 @@ public class ApiScheduleTagResult extends AbstractApiResult {
 
     private final String name;
 
-    private final String categoryId;
+    private final List<String> categoryIds;
 
     private final String color;
 
@@ -22,15 +24,15 @@ public class ApiScheduleTagResult extends AbstractApiResult {
      *        标识
      * @param name
      *        名称
-     * @param categoryId
-     *        所属类别标识
+     * @param categoryIds
+     *        所属类别标识列表（可同时属于多个类别）
      * @param color
      *        颜色
      */
-    public ApiScheduleTagResult(String id, String name, String categoryId, String color) {
+    public ApiScheduleTagResult(String id, String name, List<String> categoryIds, String color) {
         this.id = id;
         this.name = name;
-        this.categoryId = categoryId;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
         this.color = color;
     }
 
@@ -42,8 +44,8 @@ public class ApiScheduleTagResult extends AbstractApiResult {
         return name;
     }
 
-    public String getCategoryId() {
-        return categoryId;
+    public List<String> getCategoryIds() {
+        return categoryIds;
     }
 
     public String getColor() {

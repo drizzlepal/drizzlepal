@@ -16,12 +16,14 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
+import com.drizzlepal.domains.tag.application.admin.command.MergeTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCreateRequest;
+import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagMergeRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagPageResponse;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagResponse;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagUpdateRequest;
@@ -54,10 +56,11 @@ public class TagAdminController extends AbstractInfrastructureController {
     @Operation(summary = "创建标签")
     @PostMapping
     public ResponseEntity<TagResponse> create(@Valid @RequestBody TagCreateRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} categoryId={}", request.getName(),
-                request.getCategoryId());
+        LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} slug={} categoryIds={}",
+                request.getName(), request.getSlug(), request.getCategoryIds());
         return ResponseEntity.ok(toResponse(tagAdminService.create(new CreateTagCommand(request.getName(),
-                request.getCategoryId(), request.getColor(), request.getDescription()), currentUserId())));
+                request.getSlug(), request.getCategoryIds(), request.getColor(), request.getDescription(),
+                request.getAliases()), currentUserId())));
     }
 
     /**
@@ -74,7 +77,8 @@ public class TagAdminController extends AbstractInfrastructureController {
     public ResponseEntity<TagResponse> update(@PathVariable String id, @Valid @RequestBody TagUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tags/{id} update id={}", id);
         return ResponseEntity.ok(toResponse(tagAdminService.update(new UpdateTagCommand(id, request.getName(),
-                request.getCategoryId(), request.getColor(), request.getDescription()), currentUserId())));
+                request.getSlug(), request.getCategoryIds(), request.getColor(), request.getDescription(),
+                request.getAliases()), currentUserId())));
     }
 
     @Operation(summary = "查询标签详情")
@@ -125,14 +129,32 @@ public class TagAdminController extends AbstractInfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * 合并标签。
+     *
+     * @param request
+     *        合并请求
+     * @return 合并后的标签响应
+     */
+    @Operation(summary = "合并标签")
+    @PostMapping("/merge")
+    public ResponseEntity<TagResponse> merge(@Valid @RequestBody TagMergeRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/tags/merge sourceId={} targetId={}", request.getSourceId(),
+                request.getTargetId());
+        return ResponseEntity.ok(toResponse(
+                tagAdminService.merge(new MergeTagCommand(request.getSourceId(), request.getTargetId()),
+                        currentUserId())));
+    }
+
     private String currentUserId() {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private TagResponse toResponse(TagResult result) {
-        return new TagResponse(result.getId(), result.getName(), result.getCategoryId(), result.getColor(),
-                result.getDescription(), result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(),
-                result.getUpdatedAt(), result.isBuiltIn());
+        return new TagResponse(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
+                result.getColor(), result.getDescription(), result.getAliases(), result.getUsageCount(),
+                result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(),
+                result.isBuiltIn());
     }
 
 }

@@ -384,7 +384,7 @@ public class ContentController extends AbstractInfrastructureController {
 
     private ContentResponse toContentResponse(ContentResult result) {
         List<ContentTagResponse> tags = result.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
-                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentResponse> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
         ContentHighlightResponse highlight = result.getHighlight() == null
@@ -399,7 +399,7 @@ public class ContentController extends AbstractInfrastructureController {
 
     private ContentTagTreeResponse toTagTreeResponse(TagCategoryNode node) {
         List<ContentTagResponse> tags = node.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
-                tag.getName(), tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ContentTagTreeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagTreeResponse).toList(), tags);
     }

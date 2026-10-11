@@ -31,7 +31,7 @@ class ContentApiServiceFacadeTest {
                 "正文", ContentStatus.PUBLISHED, Visibility.PUBLIC, null, List.of("tag-1"));
         when(contentQuery.findById(any())).thenReturn(content);
         when(tagQueryPort.findByIds(List.of("tag-1")))
-                .thenReturn(List.of(new TagInfo("tag-1", "工作", "cat-1", "#ff0000", null)));
+                .thenReturn(List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));
         ContentApiServiceFacade facade = new ContentApiServiceFacade(contentQuery, tagQueryPort);
 
         ApiContentResult result = facade.getContentById(new ApiGetContentByIdCommand("content-1"));

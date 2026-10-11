@@ -24,7 +24,7 @@ public class ContentTagQueryPortImpl implements TagQueryPort {
             return List.of();
         }
         return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
-                tag.getCategoryId(), tag.getColor(), tag.getDescription())).toList();
+                tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
     }
 
     @Override
@@ -35,7 +35,7 @@ public class ContentTagQueryPortImpl implements TagQueryPort {
     private TagCategoryNode toTagCategoryNode(ApiTagCategoryTagTreeNodeResult node) {
         return new TagCategoryNode(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagCategoryNode).toList(),
-                node.getTags().stream().map(tag -> new TagInfo(tag.getId(), tag.getName(), tag.getCategoryId(),
+                node.getTags().stream().map(tag -> new TagInfo(tag.getId(), tag.getName(), tag.getCategoryIds(),
                         tag.getColor(), tag.getDescription())).toList());
     }
 

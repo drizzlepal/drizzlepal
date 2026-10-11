@@ -16,8 +16,8 @@ public class StaffingSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi staffingGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer())
-                .build();
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage())
+                .addOpenApiCustomizer(domainOpenApiCustomizer()).build();
     }
 
 }

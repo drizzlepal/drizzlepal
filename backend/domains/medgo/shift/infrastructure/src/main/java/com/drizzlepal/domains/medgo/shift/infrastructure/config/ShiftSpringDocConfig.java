@@ -16,8 +16,8 @@ public class ShiftSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi shiftGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer())
-                .build();
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage())
+                .addOpenApiCustomizer(domainOpenApiCustomizer()).build();
     }
 
 }

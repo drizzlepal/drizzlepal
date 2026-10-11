@@ -256,3 +256,48 @@ describe("DataPermissionScopeSelector inside Dialog", () => {
     expect(onChange.mock.calls.at(-1)?.[0]).toBe("tag-1\ntag-2");
   });
 });
+
+describe("DataPermissionScopeSelector - 新增授权维度", () => {
+  it("ORGANIZATION_ID_WHITELIST 显示文本输入提示", () => {
+    render(
+      <DataPermissionScopeSelector
+        scopeType="ORGANIZATION_ID_WHITELIST"
+        scopeValuesText=""
+        onScopeValuesTextChange={() => undefined}
+        categories={[]}
+        tags={[]}
+      />,
+    );
+
+    expect(screen.getByText("每行一个组织 ID（白名单只放行列表内组织的数据）。")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toBeInTheDocument();
+  });
+
+  it("OWNER_ID_BLACKLIST 显示文本输入提示", () => {
+    render(
+      <DataPermissionScopeSelector
+        scopeType="OWNER_ID_BLACKLIST"
+        scopeValuesText=""
+        onScopeValuesTextChange={() => undefined}
+        categories={[]}
+        tags={[]}
+      />,
+    );
+
+    expect(screen.getByText("每行一个用户 ID（黑名单排除列表内所有者的数据）。")).toBeInTheDocument();
+  });
+
+  it("RESOURCE_TYPE_WHITELIST 显示文本输入提示", () => {
+    render(
+      <DataPermissionScopeSelector
+        scopeType="RESOURCE_TYPE_WHITELIST"
+        scopeValuesText=""
+        onScopeValuesTextChange={() => undefined}
+        categories={[]}
+        tags={[]}
+      />,
+    );
+
+    expect(screen.getByText("每行一个资源类型（如 API、MENU、BUTTON；白名单只放行列表内类型）。")).toBeInTheDocument();
+  });
+});

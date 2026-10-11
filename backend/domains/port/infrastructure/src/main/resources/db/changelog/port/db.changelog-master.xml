@@ -4,11 +4,9 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <changeSet id="0001-port" author="codex">
+    <changeSet id="port-0001-schema" author="codex">
         <createTable tableName="port">
-            <column name="id" type="varchar(64)">
-                <constraints primaryKey="true" nullable="false"/>
-            </column>
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
             <column name="code" type="varchar(128)"><constraints nullable="false"/></column>
             <column name="type" type="varchar(32)"><constraints nullable="false"/></column>

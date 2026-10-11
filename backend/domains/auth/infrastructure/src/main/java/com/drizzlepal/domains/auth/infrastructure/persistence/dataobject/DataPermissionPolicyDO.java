@@ -12,8 +12,6 @@ public class DataPermissionPolicyDO extends BaseAuditDO {
 
     private String scopeType;
 
-    private String scopeValues;
-
     public String getRoleId() {
         return roleId;
     }
@@ -36,14 +34,6 @@ public class DataPermissionPolicyDO extends BaseAuditDO {
 
     public void setScopeType(String scopeType) {
         this.scopeType = scopeType;
-    }
-
-    public String getScopeValues() {
-        return scopeValues;
-    }
-
-    public void setScopeValues(String scopeValues) {
-        this.scopeValues = scopeValues;
     }
 
 }

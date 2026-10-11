@@ -19,9 +19,13 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreateDataPermissionPolicyCommand;
+import com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateDataPermissionPolicyCommand;
+import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyImpactResult;
 import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyCreateRequest;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyImpactResponse;
+import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyImportRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyUpdateRequest;
@@ -147,6 +151,52 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/data-permission-policies/{id} delete id={}", id);
         dataPermissionPolicyAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 批量导入数据权限策略。
+     *
+     * @param request
+     *        批量导入请求
+     * @return 导入后的策略列表
+     */
+    @Operation(summary = "批量导入数据权限策略")
+    @PostMapping("/import")
+    public ResponseEntity<List<DataPermissionPolicyResponse>> importPolicies(
+            @Valid @RequestBody DataPermissionPolicyImportRequest request) {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/data-permission-policies/import import count={}",
+                request.getPolicies() == null ? 0 : request.getPolicies().size());
+        List<CreateDataPermissionPolicyCommand> commands = request.getPolicies().stream()
+                .map(item -> new CreateDataPermissionPolicyCommand(item.getId(), item.getRoleId(),
+                        item.getResourceId(), item.getScopeType(), item.getScopeValues()))
+                .toList();
+        List<DataPermissionPolicyResult> results = dataPermissionPolicyAdminService
+                .importPolicies(new ImportDataPermissionPoliciesCommand(commands), currentUserId());
+        return ResponseEntity.ok(results.stream().map(DataPermissionPolicyAdminController::toResponse).toList());
+    }
+
+    /**
+     * 查询数据权限策略影响面。
+     *
+     * @param scopeType
+     *        策略类型
+     * @param scopeValue
+     *        作用域值
+     * @return 影响面预览结果
+     */
+    @Operation(summary = "查询数据权限策略影响面")
+    @GetMapping("/impact")
+    public ResponseEntity<DataPermissionPolicyImpactResponse> previewImpact(@RequestParam String scopeType,
+            @RequestParam String scopeValue) {
+        LogUtils.interfaceLog(
+                "接口调用 GET /api/admin/data-permission-policies/impact previewImpact scopeType={} scopeValue={}",
+                scopeType, scopeValue);
+        DataPermissionPolicyImpactResult result = dataPermissionPolicyAdminService.previewImpact(scopeType, scopeValue,
+                currentUserId());
+        List<DataPermissionPolicyResponse> policies = result.policies().stream()
+                .map(DataPermissionPolicyAdminController::toResponse).toList();
+        return ResponseEntity.ok(new DataPermissionPolicyImpactResponse(result.scopeType(), result.scopeValue(),
+                policies));
     }
 
     private String currentUserId() {

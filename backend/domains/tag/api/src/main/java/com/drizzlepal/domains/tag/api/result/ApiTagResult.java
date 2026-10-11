@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.tag.api.result;
 
+import java.util.List;
+
 import com.drizzlepal.domains.common.api.result.AbstractApiResult;
 
 /** 标签结果。 */
@@ -9,7 +11,8 @@ public class ApiTagResult extends AbstractApiResult {
 
     private final String id;
     private final String name;
-    private final String categoryId;
+    private final String slug;
+    private final List<String> categoryIds;
     private final String color;
     private final String description;
 
@@ -20,17 +23,21 @@ public class ApiTagResult extends AbstractApiResult {
      *        标识
      * @param name
      *        名称
-     * @param categoryId
-     *        所属类别标识
+     * @param slug
+     *        URL 友好标识
+     * @param categoryIds
+     *        所属类别标识列表
      * @param color
      *        颜色
      * @param description
      *        描述
      */
-    public ApiTagResult(String id, String name, String categoryId, String color, String description) {
+    public ApiTagResult(String id, String name, String slug, List<String> categoryIds, String color,
+            String description) {
         this.id = id;
         this.name = name;
-        this.categoryId = categoryId;
+        this.slug = slug;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
         this.color = color;
         this.description = description;
     }
@@ -43,8 +50,12 @@ public class ApiTagResult extends AbstractApiResult {
         return name;
     }
 
-    public String getCategoryId() {
-        return categoryId;
+    public String getSlug() {
+        return slug;
+    }
+
+    public List<String> getCategoryIds() {
+        return categoryIds;
     }
 
     public String getColor() {

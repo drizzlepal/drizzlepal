@@ -1,15 +1,17 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
+import java.util.List;
+
 import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
-/** 内容标签响应。 */
+/** 内容标签响应。标签可同时属于多个类别。 */
 public class ContentTagResponse implements InfrastructureResponse {
 
     private final String id;
 
     private final String name;
 
-    private final String categoryId;
+    private final List<String> categoryIds;
 
     private final String color;
 
@@ -22,17 +24,17 @@ public class ContentTagResponse implements InfrastructureResponse {
      *        标签 ID
      * @param name
      *        标签名称
-     * @param categoryId
-     *        所属类别 ID
+     * @param categoryIds
+     *        所属类别 ID 列表（可同时属于多个类别）
      * @param color
      *        标签颜色
      * @param description
      *        标签描述
      */
-    public ContentTagResponse(String id, String name, String categoryId, String color, String description) {
+    public ContentTagResponse(String id, String name, List<String> categoryIds, String color, String description) {
         this.id = id;
         this.name = name;
-        this.categoryId = categoryId;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
         this.color = color;
         this.description = description;
     }
@@ -56,12 +58,12 @@ public class ContentTagResponse implements InfrastructureResponse {
     }
 
     /**
-     * 获取所属类别 ID。
+     * 获取所属类别 ID 列表。
      *
-     * @return 所属类别 ID
+     * @return 所属类别 ID 列表
      */
-    public String getCategoryId() {
-        return categoryId;
+    public List<String> getCategoryIds() {
+        return categoryIds;
     }
 
     /**

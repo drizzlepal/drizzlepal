@@ -62,10 +62,24 @@ public class AuthorizationServiceImpl extends AbstractApplicationService impleme
     }
 
     @Override
+    public DataScopeFilter resolveDataScopeFilter(String userId, String resourceId) {
+        Set<RoleId> roleIds = new LinkedHashSet<>(authQueryRepository.findRoleIdsByUserId(new UserId(userId)));
+        if (roleIds.isEmpty()) {
+            throw new AccessDeniedException("当前用户未分配角色，无法解析数据权限");
+        }
+        List<DataPermissionPolicy> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
+                new ResourceId(resourceId));
+        if (policies.isEmpty()) {
+            return DataScopeFilter.allowAll();
+        }
+        return toFilter(normalizeScope(policies));
+    }
+
+    @Override
     public void ensureUserScope(String operatorId, String targetUserId, String resourceId) {
         ensureResourceGranted(operatorId, resourceId);
-        DataScopeType dataScopeType = resolveDataScope(operatorId, resourceId);
-        if (dataScopeType == DataScopeType.SELF && !operatorId.equals(targetUserId)) {
+        DataScopeFilter filter = resolveDataScopeFilter(operatorId, resourceId);
+        if (filter.isSelfOnly() && !operatorId.equals(targetUserId)) {
             throw new AccessDeniedException("仅允许操作自己的用户数据");
         }
     }
@@ -83,17 +97,34 @@ public class AuthorizationServiceImpl extends AbstractApplicationService impleme
         if (policies.isEmpty()) {
             return new ResourceAccessResult(true, null);
         }
+        return new ResourceAccessResult(true, normalizeScope(policies));
+    }
+
+    /**
+     * 把多角色策略归一化为统一 {@link DataAccessScope}（黑名单优先，类别与标签两级 AND）。
+     *
+     * @param policies
+     *        角色数据权限策略列表
+     * @return 归一化后的数据访问范围
+     */
+    private DataAccessScope normalizeScope(List<DataPermissionPolicy> policies) {
         Set<String> categoryWhitelist = new LinkedHashSet<>();
         Set<String> categoryBlacklist = new LinkedHashSet<>();
         Set<String> tagWhitelist = new LinkedHashSet<>();
         Set<String> tagBlacklist = new LinkedHashSet<>();
+        Set<String> organizationWhitelist = new LinkedHashSet<>();
+        Set<String> organizationBlacklist = new LinkedHashSet<>();
+        Set<String> ownerWhitelist = new LinkedHashSet<>();
+        Set<String> ownerBlacklist = new LinkedHashSet<>();
+        Set<String> resourceTypeWhitelist = new LinkedHashSet<>();
+        Set<String> resourceTypeBlacklist = new LinkedHashSet<>();
         boolean selfOnly = false;
+        boolean hasAll = false;
         for (DataPermissionPolicy policy : policies) {
             DataScopeType scopeType = policy.getScopeType();
             if (scopeType == DataScopeType.ALL) {
-                return new ResourceAccessResult(true, DataAccessScope.all());
-            }
-            if (scopeType == DataScopeType.SELF) {
+                hasAll = true;
+            } else if (scopeType == DataScopeType.SELF) {
                 selfOnly = true;
             } else if (scopeType == DataScopeType.TAG_CATEGORY_ID_WHITELIST) {
                 categoryWhitelist.addAll(policy.getScopeValues());
@@ -103,10 +134,36 @@ public class AuthorizationServiceImpl extends AbstractApplicationService impleme
                 tagWhitelist.addAll(policy.getScopeValues());
             } else if (scopeType == DataScopeType.TAG_ID_BLACKLIST) {
                 tagBlacklist.addAll(policy.getScopeValues());
+            } else if (scopeType == DataScopeType.ORGANIZATION_ID_WHITELIST) {
+                organizationWhitelist.addAll(policy.getScopeValues());
+            } else if (scopeType == DataScopeType.ORGANIZATION_ID_BLACKLIST) {
+                organizationBlacklist.addAll(policy.getScopeValues());
+            } else if (scopeType == DataScopeType.OWNER_ID_WHITELIST) {
+                ownerWhitelist.addAll(policy.getScopeValues());
+            } else if (scopeType == DataScopeType.OWNER_ID_BLACKLIST) {
+                ownerBlacklist.addAll(policy.getScopeValues());
+            } else if (scopeType == DataScopeType.RESOURCE_TYPE_WHITELIST) {
+                resourceTypeWhitelist.addAll(policy.getScopeValues());
+            } else if (scopeType == DataScopeType.RESOURCE_TYPE_BLACKLIST) {
+                resourceTypeBlacklist.addAll(policy.getScopeValues());
             }
         }
-        return new ResourceAccessResult(true,
-                new DataAccessScope(selfOnly, categoryWhitelist, categoryBlacklist, tagWhitelist, tagBlacklist));
+        if (hasAll) {
+            // ALL 只清空对应维度的白/黑名单限制，不短路放行整条 scope。
+            return new DataAccessScope(selfOnly, Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(),
+                    Set.of(), Set.of(), Set.of());
+        }
+        return new DataAccessScope(selfOnly, categoryWhitelist, categoryBlacklist, tagWhitelist, tagBlacklist,
+                organizationWhitelist, organizationBlacklist, ownerWhitelist, ownerBlacklist, resourceTypeWhitelist,
+                resourceTypeBlacklist);
+    }
+
+    private static DataScopeFilter toFilter(DataAccessScope scope) {
+        if (scope == null) {
+            return DataScopeFilter.allowAll();
+        }
+        return new DataScopeFilter(scope.isSelfOnly(), scope.getCategoryBlacklist(), scope.getTagBlacklist(),
+                scope.getOrganizationBlacklist(), scope.getOwnerBlacklist(), scope.getResourceTypeBlacklist());
     }
 
 }

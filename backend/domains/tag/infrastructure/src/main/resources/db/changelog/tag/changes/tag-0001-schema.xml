@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- tag 域最终 schema：类别 / 标签（多对多挂载） / 治理（别名 + 使用次数）。 -->
+
+    <changeSet id="tag-0001-schema" author="codex">
+        <createTable tableName="tag_category">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="parent_id" type="varchar(64)"/>
+            <column name="sort" type="integer" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="description" type="varchar(512)"/>
+            <column name="built_in" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="tag_category" indexName="idx_tag_category_parent_id">
+            <column name="parent_id"/>
+        </createIndex>
+        <sql dbms="postgresql">
+            CREATE UNIQUE INDEX uk_tag_category_name ON tag_category (name) WHERE deleted = false;
+        </sql>
+
+        <createTable tableName="tag">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="slug" type="varchar(128)"/>
+            <column name="color" type="varchar(32)"/>
+            <column name="description" type="varchar(512)"/>
+            <column name="usage_count" type="integer" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="built_in" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <sql dbms="postgresql">
+            COMMENT ON COLUMN tag.usage_count IS '标签使用次数（各引用表引用数之和）';
+            CREATE UNIQUE INDEX uk_tag_name ON tag (name) WHERE deleted = false;
+            CREATE UNIQUE INDEX uk_tag_slug ON tag (slug) WHERE deleted = false AND slug IS NOT NULL;
+        </sql>
+
+        <createTable tableName="tag_category_rel">
+            <column name="tag_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="category_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="tag_category_rel" baseColumnNames="tag_id"
+            referencedTableName="tag" referencedColumnNames="id"
+            constraintName="fk_tag_category_rel_tag"/>
+        <addForeignKeyConstraint baseTableName="tag_category_rel" baseColumnNames="category_id"
+            referencedTableName="tag_category" referencedColumnNames="id"
+            constraintName="fk_tag_category_rel_category"/>
+        <createIndex tableName="tag_category_rel" indexName="idx_tag_category_rel_category">
+            <column name="category_id"/>
+        </createIndex>
+
+        <createTable tableName="tag_alias">
+            <column name="tag_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="alias" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="tag_alias" baseColumnNames="tag_id"
+            referencedTableName="tag" referencedColumnNames="id"
+            constraintName="fk_tag_alias_tag"/>
+        <createIndex tableName="tag_alias" indexName="idx_tag_alias_tag">
+            <column name="tag_id"/>
+        </createIndex>
+        <sql dbms="postgresql">
+            CREATE UNIQUE INDEX uk_tag_alias_alias ON tag_alias (alias);
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

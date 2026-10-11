@@ -2,6 +2,8 @@ package com.drizzlepal.domains.tag.infrastructure.persistence.query;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
@@ -16,17 +18,38 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
 import com.drizzlepal.domains.tag.infrastructure.persistence.assembler.TagAssembler;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagAliasMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
 
 @Component
 public class TagQueryImpl implements TagQuery {
 
+    private static final String REL_TAG_SUBQUERY = "SELECT tag_id FROM tag_category_rel WHERE category_id IN (%s)";
+
     private final TagMapper tagMapper;
     private final TagAssembler tagAssembler;
+    private final TagCategoryRelMapper tagCategoryRelMapper;
+    private final TagAliasMapper tagAliasMapper;
 
-    public TagQueryImpl(TagMapper tagMapper, TagAssembler tagAssembler) {
+    /**
+     * 构造标签查询实现。
+     *
+     * @param tagMapper
+     *        标签 Mapper
+     * @param tagAssembler
+     *        标签装配器
+     * @param tagCategoryRelMapper
+     *        标签类别关联 Mapper
+     * @param tagAliasMapper
+     *        标签别名 Mapper
+     */
+    public TagQueryImpl(TagMapper tagMapper, TagAssembler tagAssembler, TagCategoryRelMapper tagCategoryRelMapper,
+            TagAliasMapper tagAliasMapper) {
         this.tagMapper = tagMapper;
         this.tagAssembler = tagAssembler;
+        this.tagCategoryRelMapper = tagCategoryRelMapper;
+        this.tagAliasMapper = tagAliasMapper;
     }
 
     @Override
@@ -39,12 +62,12 @@ public class TagQueryImpl implements TagQuery {
             wrapper.like("name", keyword);
         }
         if (categoryId != null) {
-            wrapper.eq("category_id", categoryId.getValue());
+            wrapper.inSql("id", String.format(REL_TAG_SUBQUERY, quote(categoryId.getValue())));
         }
         applyScope(wrapper, scope);
         wrapper.orderByAsc("created_at");
         mpPage = tagMapper.selectPage(mpPage, wrapper);
-        List<Tag> records = mpPage.getRecords().stream().map(tagAssembler::toDomain)
+        List<Tag> records = mpPage.getRecords().stream().map(this::toDomainWithCategories)
                 .sorted(Comparator.comparing(Tag::getName)).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
@@ -57,10 +80,10 @@ public class TagQueryImpl implements TagQuery {
             wrapper.eq("created_by", scope.getOperatorId());
         }
         if (!scope.getCategoryBlacklist().isEmpty()) {
-            wrapper.notIn("category_id", scope.getCategoryBlacklist());
+            wrapper.notInSql("id", String.format(REL_TAG_SUBQUERY, quoteAll(scope.getCategoryBlacklist())));
         }
         if (!scope.getCategoryWhitelist().isEmpty()) {
-            wrapper.in("category_id", scope.getCategoryWhitelist());
+            wrapper.inSql("id", String.format(REL_TAG_SUBQUERY, quoteAll(scope.getCategoryWhitelist())));
         }
         if (!scope.getTagBlacklist().isEmpty()) {
             wrapper.notIn("id", scope.getTagBlacklist());
@@ -72,11 +95,11 @@ public class TagQueryImpl implements TagQuery {
 
     @Override
     public Tag findById(TagId id) {
-        Tag tag = tagAssembler.toDomain(tagMapper.selectById(id.getValue()));
-        if (tag == null) {
+        TagDO dataObject = tagMapper.selectById(id.getValue());
+        if (dataObject == null) {
             throw new TagNotFoundException(id.getValue());
         }
-        return tag;
+        return toDomainWithCategories(dataObject);
     }
 
     @Override
@@ -87,7 +110,24 @@ public class TagQueryImpl implements TagQuery {
         QueryWrapper<TagDO> wrapper = new QueryWrapper<>();
         wrapper.in("id", ids.stream().map(TagId::getValue).toList());
         wrapper.eq("deleted", Boolean.FALSE);
-        return tagMapper.selectList(wrapper).stream().map(tagAssembler::toDomain).toList();
+        return tagMapper.selectList(wrapper).stream().map(this::toDomainWithCategories).toList();
+    }
+
+    private Tag toDomainWithCategories(TagDO dataObject) {
+        Set<TagCategoryId> categoryIds = tagCategoryRelMapper.selectCategoryIdsByTagId(dataObject.getId()).stream()
+                .map(TagCategoryId::new).collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+        java.util.Set<String> aliases = tagAliasMapper.selectAliasesByTagId(dataObject.getId()).stream()
+                .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+        int usageCount = dataObject.getUsageCount() == null ? 0 : dataObject.getUsageCount();
+        return tagAssembler.toDomain(dataObject, categoryIds, aliases, usageCount);
+    }
+
+    private String quote(String value) {
+        return "'" + value.replace("'", "''") + "'";
+    }
+
+    private String quoteAll(Set<String> values) {
+        return values.stream().map(this::quote).collect(Collectors.joining(","));
     }
 
 }

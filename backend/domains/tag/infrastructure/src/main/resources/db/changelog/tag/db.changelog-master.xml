@@ -4,11 +4,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <include file="db/changelog/tag/changes/0001-tag-category.xml"/>
-    <include file="db/changelog/tag/changes/0002-tag.xml"/>
-    <include file="db/changelog/tag/changes/0003-tag-unique-name.xml"/>
-    <include file="db/changelog/tag/changes/0004-tag-auth-category-seed.xml"/>
-    <include file="db/changelog/tag/changes/0005-tag-resource-tag-seed.xml"/>
-    <include file="db/changelog/tag/changes/0006-tag-built-in.xml"/>
+    <include file="db/changelog/tag/changes/tag-0001-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tag/changes/tag-0002-seeds.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

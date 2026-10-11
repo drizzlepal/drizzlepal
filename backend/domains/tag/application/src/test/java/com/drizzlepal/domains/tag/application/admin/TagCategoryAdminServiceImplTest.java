@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.tag.application.admin;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -94,7 +95,7 @@ class TagCategoryAdminServiceImplTest {
     @Test
     void findTagTree_shouldAttachTagsToCategoryNodes() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
-        tagRepository.save(new Tag(new TagId("t1"), "Java", new TagCategoryId("c1"), "#fff000", "java desc"));
+        tagRepository.save(tag("t1", "Java", "c1"));
 
         var tree = service.findTagTree(OPERATOR_ID);
 
@@ -104,13 +105,12 @@ class TagCategoryAdminServiceImplTest {
         assertEquals(1, tree.size());
         assertEquals(1, tree.get(0).getTags().size());
         assertEquals("Java", tree.get(0).getTags().get(0).getName());
-        assertEquals("java desc", tree.get(0).getTags().get(0).getDescription());
     }
 
     @Test
     void delete_shouldRejectWhenCategoryHasTags() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Cat", null, 1, null));
-        tagRepository.save(new Tag(new TagId("t1"), "Tag", new TagCategoryId("c1"), "#fff", null));
+        tagRepository.save(tag("t1", "Tag", "c1"));
 
         TestIo.input("categoryId", "c1");
         TestIo.output("exception", TagCategoryDeleteNotAllowedException.class.getSimpleName());
@@ -276,6 +276,14 @@ class TagCategoryAdminServiceImplTest {
         assertEquals(0, tagCategoryRepository.findAll().size());
     }
 
+    private static Tag tag(String id, String name, String... categoryIds) {
+        Set<TagCategoryId> cats = new LinkedHashSet<>();
+        for (String categoryId : categoryIds) {
+            cats.add(new TagCategoryId(categoryId));
+        }
+        return new Tag(new TagId(id), name, null, "#111", null, cats);
+    }
+
     private PageResult<TagCategory> page(List<TagCategory> all, int page, int size, String keyword,
             TagDataScopeResult scope) {
         List<TagCategory> filtered = all.stream()
@@ -312,6 +320,7 @@ class TagCategoryAdminServiceImplTest {
 
     private static class InMemoryTagRepository implements TagRepository {
         private final List<Tag> store = new ArrayList<>();
+
         public Tag save(Tag tag) {
             store.removeIf(it -> it.getId().equals(tag.getId()));
             store.add(tag);
@@ -327,12 +336,44 @@ class TagCategoryAdminServiceImplTest {
         }
 
         public List<Tag> findByCategoryId(TagCategoryId categoryId) {
-            return store.stream().filter(it -> categoryId.equals(it.getCategoryId())).toList();
+            return store.stream().filter(it -> it.belongsToCategory(categoryId)).toList();
         }
 
-        public boolean existsByNameAndCategoryIdAndIdNot(String name, TagCategoryId categoryId, TagId id) {
-            return store.stream().anyMatch(it -> it.getName().equals(name) && categoryId.equals(it.getCategoryId())
-                    && (id == null || !id.equals(it.getId())));
+        public boolean existsByNameAndIdNot(String name, TagId id) {
+            return store.stream()
+                    .anyMatch(it -> it.getName().equals(name) && (id == null || !id.equals(it.getId())));
+        }
+
+        public boolean existsBySlugAndIdNot(String slug, TagId id) {
+            return store.stream().anyMatch(
+                    it -> slug != null && slug.equals(it.getSlug()) && (id == null || !id.equals(it.getId())));
+        }
+
+        public boolean existsByAnyCategoryId(TagCategoryId categoryId) {
+            return store.stream().anyMatch(it -> it.belongsToCategory(categoryId));
+        }
+
+        public Set<TagCategoryId> findCategoryIdsByTagId(TagId id) {
+            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(Tag::getCategoryIds)
+                    .orElse(Set.of());
+        }
+
+        public boolean existsByAliasAndIdNot(String alias, TagId id) {
+            return store.stream().anyMatch(
+                    it -> it.getAliases().contains(alias) && (id == null || !id.equals(it.getId())));
+        }
+
+        public Optional<Tag> findByAlias(String alias) {
+            return store.stream().filter(it -> it.getAliases().contains(alias)).findFirst();
+        }
+
+        public Set<String> findAliasesByTagId(TagId id) {
+            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(Tag::getAliases)
+                    .orElse(Set.of());
+        }
+
+        public void updateUsageCount(TagId id, int usageCount) {
+            store.stream().filter(it -> it.getId().equals(id)).findFirst().ifPresent(it -> it.setUsageCount(usageCount));
         }
 
         public void deleteById(TagId id) {

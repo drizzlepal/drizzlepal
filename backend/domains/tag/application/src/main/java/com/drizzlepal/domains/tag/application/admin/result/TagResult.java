@@ -1,15 +1,20 @@
 package com.drizzlepal.domains.tag.application.admin.result;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import java.time.LocalDateTime;
+import java.util.List;
+
+import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 
 public class TagResult extends AbstractApplicationResult {
 
     private final String id;
     private final String name;
-    private final String categoryId;
+    private final String slug;
+    private final List<String> categoryIds;
     private final String color;
     private final String description;
+    private final List<String> aliases;
+    private final int usageCount;
     private final String createdBy;
     private final String updatedBy;
     private final LocalDateTime createdAt;
@@ -23,12 +28,18 @@ public class TagResult extends AbstractApplicationResult {
      *        标签ID
      * @param name
      *        标签名称
-     * @param categoryId
-     *        所属类别ID
+     * @param slug
+     *        URL 友好标识
+     * @param categoryIds
+     *        所属类别ID列表
      * @param color
      *        标签颜色
      * @param description
      *        描述
+     * @param aliases
+     *        别名列表
+     * @param usageCount
+     *        使用次数
      * @param createdBy
      *        创建人
      * @param updatedBy
@@ -40,13 +51,17 @@ public class TagResult extends AbstractApplicationResult {
      * @param builtIn
      *        是否系统内置
      */
-    public TagResult(String id, String name, String categoryId, String color, String description, String createdBy,
-            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
+    public TagResult(String id, String name, String slug, List<String> categoryIds, String color, String description,
+            List<String> aliases, int usageCount, String createdBy, String updatedBy, LocalDateTime createdAt,
+            LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;
-        this.categoryId = categoryId;
+        this.slug = slug;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
         this.color = color;
         this.description = description;
+        this.aliases = aliases == null ? List.of() : List.copyOf(aliases);
+        this.usageCount = usageCount;
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
         this.createdAt = createdAt;
@@ -62,8 +77,12 @@ public class TagResult extends AbstractApplicationResult {
         return name;
     }
 
-    public String getCategoryId() {
-        return categoryId;
+    public String getSlug() {
+        return slug;
+    }
+
+    public List<String> getCategoryIds() {
+        return categoryIds;
     }
 
     public String getColor() {
@@ -72,6 +91,14 @@ public class TagResult extends AbstractApplicationResult {
 
     public String getDescription() {
         return description;
+    }
+
+    public List<String> getAliases() {
+        return aliases;
+    }
+
+    public int getUsageCount() {
+        return usageCount;
     }
 
     public String getCreatedBy() {

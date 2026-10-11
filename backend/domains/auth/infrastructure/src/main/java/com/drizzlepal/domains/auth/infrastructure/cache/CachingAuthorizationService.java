@@ -6,6 +6,7 @@ import java.util.Set;
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.authorization.DataScopeFilter;
 import com.drizzlepal.domains.auth.application.authorization.ResourceAccessResult;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -48,7 +49,7 @@ public class CachingAuthorizationService implements AuthorizationService {
         }
         boolean granted = delegate.isResourceGranted(userId, resourceId);
         resourceAccessCache.put(accessKey(userId, resourceId),
-                new CachedAccess(granted, null, null, null, null, null, null));
+                new CachedAccess(granted, null, null, null, null, null, null, null, null, null, null, null, null));
         return granted;
     }
 
@@ -64,12 +65,13 @@ public class CachingAuthorizationService implements AuthorizationService {
         try {
             DataScopeType resolved = delegate.resolveDataScope(userId, resourceId);
             resourceAccessCache.put(accessKey(userId, resourceId),
-                    new CachedAccess(null, resolved.name(), null, null, null, null, null));
+                    new CachedAccess(null, resolved.name(), null, null, null, null, null, null, null, null, null, null,
+                            null));
             return resolved;
         } catch (AccessDeniedException ex) {
             // 未配置策略属稳定事实，缓存空标记避免反复查库
             resourceAccessCache.put(accessKey(userId, resourceId),
-                    new CachedAccess(null, "DENIED", null, null, null, null, null));
+                    new CachedAccess(null, "DENIED", null, null, null, null, null, null, null, null, null, null, null));
             throw ex;
         }
     }
@@ -81,6 +83,20 @@ public class CachingAuthorizationService implements AuthorizationService {
         if (dataScopeType == DataScopeType.SELF && !operatorId.equals(targetUserId)) {
             throw new AccessDeniedException("仅允许操作自己的用户数据");
         }
+    }
+
+    @Override
+    public DataScopeFilter resolveDataScopeFilter(String userId, String resourceId) {
+        ResourceAccessResult result = resolveResourceAccess(userId, resourceId);
+        if (!result.isGranted()) {
+            throw new AccessDeniedException("无权访问资源: " + resourceId);
+        }
+        if (result.getDataScope() == null) {
+            return DataScopeFilter.allowAll();
+        }
+        var scope = result.getDataScope();
+        return new DataScopeFilter(scope.isSelfOnly(), scope.getCategoryBlacklist(), scope.getTagBlacklist(),
+                scope.getOrganizationBlacklist(), scope.getOwnerBlacklist(), scope.getResourceTypeBlacklist());
     }
 
     @Override
@@ -111,19 +127,24 @@ public class CachingAuthorizationService implements AuthorizationService {
         }
         return new ResourceAccessResult(true, new com.drizzlepal.domains.auth.application.authorization.DataAccessScope(
                 Boolean.parseBoolean(cached.selfOnly()), orEmpty(cached.categoryWhitelist()),
-                orEmpty(cached.categoryBlacklist()), orEmpty(cached.tagWhitelist()), orEmpty(cached.tagBlacklist())));
+                orEmpty(cached.categoryBlacklist()), orEmpty(cached.tagWhitelist()), orEmpty(cached.tagBlacklist()),
+                orEmpty(cached.organizationWhitelist()), orEmpty(cached.organizationBlacklist()),
+                orEmpty(cached.ownerWhitelist()), orEmpty(cached.ownerBlacklist()),
+                orEmpty(cached.resourceTypeWhitelist()), orEmpty(cached.resourceTypeBlacklist())));
     }
 
     private CachedAccess fromResult(ResourceAccessResult result) {
         if (!result.isGranted()) {
-            return new CachedAccess(false, null, null, null, null, null, null);
+            return new CachedAccess(false, null, null, null, null, null, null, null, null, null, null, null, null);
         }
         com.drizzlepal.domains.auth.application.authorization.DataAccessScope scope = result.getDataScope();
         if (scope == null) {
-            return new CachedAccess(true, null, null, null, null, null, null);
+            return new CachedAccess(true, null, null, null, null, null, null, null, null, null, null, null, null);
         }
         return new CachedAccess(true, null, String.valueOf(scope.isSelfOnly()), scope.getCategoryWhitelist(),
-                scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist());
+                scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist(),
+                scope.getOrganizationWhitelist(), scope.getOrganizationBlacklist(), scope.getOwnerWhitelist(),
+                scope.getOwnerBlacklist(), scope.getResourceTypeWhitelist(), scope.getResourceTypeBlacklist());
     }
 
     private Set<String> orEmpty(Set<String> values) {
@@ -149,7 +170,9 @@ public class CachingAuthorizationService implements AuthorizationService {
      *        标签黑名单
      */
     record CachedAccess(Boolean granted, String dataScopeType, String selfOnly, Set<String> categoryWhitelist,
-            Set<String> categoryBlacklist, Set<String> tagWhitelist, Set<String> tagBlacklist) {
+            Set<String> categoryBlacklist, Set<String> tagWhitelist, Set<String> tagBlacklist,
+            Set<String> organizationWhitelist, Set<String> organizationBlacklist, Set<String> ownerWhitelist,
+            Set<String> ownerBlacklist, Set<String> resourceTypeWhitelist, Set<String> resourceTypeBlacklist) {
     }
 
 }

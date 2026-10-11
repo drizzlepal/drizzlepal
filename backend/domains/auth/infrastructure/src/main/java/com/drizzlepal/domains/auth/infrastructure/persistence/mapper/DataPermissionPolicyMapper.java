@@ -5,7 +5,9 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
 
@@ -15,7 +17,6 @@ public interface DataPermissionPolicyMapper extends InfrastructureMapper<DataPer
     @Select("""
             <script>
             select id, role_id as roleId, resource_id as resourceId, scope_type as scopeType,
-                   scope_values as scopeValues,
                    deleted, created_by as createdBy, updated_by as updatedBy, deleted_by as deletedBy,
                    created_at as createdAt, updated_at as updatedAt, deleted_at as deletedAt
             from data_permission_policies
@@ -28,5 +29,41 @@ public interface DataPermissionPolicyMapper extends InfrastructureMapper<DataPer
             </script>
             """)
     List<DataPermissionPolicyDO> selectByRoleIdsAndResourceId(List<String> roleIds, String resourceId);
+
+    @Select("""
+            select count(*) from data_permission_policy_scope_values sv
+            join data_permission_policies p on p.id = sv.policy_id
+            where p.deleted = false and sv.value = #{tagId}
+            """)
+    long countByTagIdInScopeValues(@Param("tagId") String tagId);
+
+    @Select("""
+            select p.id, p.role_id as roleId, p.resource_id as resourceId, p.scope_type as scopeType,
+                   p.deleted, p.created_by as createdBy, p.updated_by as updatedBy, p.deleted_by as deletedBy,
+                   p.created_at as createdAt, p.updated_at as updatedAt, p.deleted_at as deletedAt
+            from data_permission_policy_scope_values sv
+            join data_permission_policies p on p.id = sv.policy_id
+            where p.deleted = false and sv.value = #{tagId}
+            """)
+    List<DataPermissionPolicyDO> selectByTagIdInScopeValues(@Param("tagId") String tagId);
+
+    @Update("""
+            update data_permission_policy_scope_values
+            set value = #{toTagId}
+            where value = #{fromTagId}
+            and (scope_type = 'TAG_ID_WHITELIST' or scope_type = 'TAG_ID_BLACKLIST')
+            """)
+    int updateScopeValue(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
+
+    @Select("""
+            select p.id, p.role_id as roleId, p.resource_id as resourceId, p.scope_type as scopeType,
+                   p.deleted, p.created_by as createdBy, p.updated_by as updatedBy, p.deleted_by as deletedBy,
+                   p.created_at as createdAt, p.updated_at as updatedAt, p.deleted_at as deletedAt
+            from data_permission_policy_scope_values sv
+            join data_permission_policies p on p.id = sv.policy_id
+            where p.deleted = false and sv.scope_type = #{scopeType} and sv.value = #{scopeValue}
+            """)
+    List<DataPermissionPolicyDO> selectByScopeTypeAndValue(@Param("scopeType") String scopeType,
+            @Param("scopeValue") String scopeValue);
 
 }

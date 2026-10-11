@@ -40,7 +40,7 @@ class ScheduleAdminServiceImplTest {
     void setUp() {
         scheduleRepository = new InMemoryScheduleRepository();
         Map<String, TagInfo> tagStore = new HashMap<>();
-        tagStore.put("tag-1", new TagInfo("tag-1", "工作", "cat-1", "#ff0000", "工作类标签"));
+        tagStore.put("tag-1", new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"));
         TagQueryPort tagQueryPort = new TagQueryPort() {
             @Override
             public List<TagInfo> findByIds(List<String> ids) {

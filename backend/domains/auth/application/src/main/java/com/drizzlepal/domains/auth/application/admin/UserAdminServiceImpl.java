@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.authorization.DataScopeFilter;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
@@ -113,14 +113,16 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
     @Override
     public PageResult<UserResult> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.users.page");
-        DataScopeType scopeType = authorizationService.resolveDataScope(operatorId, "api.admin.users.page");
-        if (scopeType == DataScopeType.SELF) {
-            PageResult<User> userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, operatorId);
-            List<UserResult> records = userPage.getRecords().stream().map(this::toResult).toList();
-            return new PageResult<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
+        DataScopeFilter filter = authorizationService.resolveDataScopeFilter(operatorId, "api.admin.users.page");
+        PageResult<User> userPage;
+        if (filter.isSelfOnly()) {
+            userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, operatorId);
+        } else {
+            userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
         }
-        PageResult<User> userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
-        List<UserResult> records = userPage.getRecords().stream().map(this::toResult).toList();
+        List<UserResult> records = userPage.getRecords().stream()
+                .filter(user -> !filter.getOwnerBlacklist().contains(user.getId().getValue()))
+                .map(this::toResult).toList();
         return new PageResult<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
     }
 

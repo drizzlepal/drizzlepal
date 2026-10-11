@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
@@ -30,5 +31,11 @@ public interface SettingTagMapper extends InfrastructureMapper {
 
     @Select("select setting_id from setting_tag where tag_id = #{tagId} order by created_at")
     List<String> selectSettingIdsByTagId(@Param("tagId") String tagId);
+
+    @Select("select count(*) from setting_tag where tag_id = #{tagId}")
+    long countByTagId(@Param("tagId") String tagId);
+
+    @Update("update setting_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
+    int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 
 }

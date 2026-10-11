@@ -11,6 +11,7 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
+import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagResult;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
@@ -45,13 +46,13 @@ public class TagApiServiceImpl extends AbstractApiService implements TagApiServi
     }
 
     @Override
-    public ApiTagResult getTagById(ApiGetTagByIdCommand command) {
-        return toResult(tagAdminService.findById(command.getId(), currentUserId()));
+    public ApiTagDetailResult getTagById(ApiGetTagByIdCommand command) {
+        return toDetailResult(tagAdminService.findById(command.getId(), currentUserId()));
     }
 
     @Override
-    public List<ApiTagResult> getTagsByIds(List<String> ids) {
-        return tagAdminService.findByIds(ids, currentUserId()).stream().map(this::toResult).toList();
+    public List<ApiTagDetailResult> getTagsByIds(List<String> ids) {
+        return tagAdminService.findByIds(ids, currentUserId()).stream().map(this::toDetailResult).toList();
     }
 
     @Override
@@ -69,8 +70,13 @@ public class TagApiServiceImpl extends AbstractApiService implements TagApiServi
     }
 
     private ApiTagResult toResult(TagResult result) {
-        return new ApiTagResult(result.getId(), result.getName(), result.getCategoryId(), result.getColor(),
-                result.getDescription());
+        return new ApiTagResult(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
+                result.getColor(), result.getDescription());
+    }
+
+    private ApiTagDetailResult toDetailResult(TagResult result) {
+        return new ApiTagDetailResult(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
+                result.getColor(), result.getDescription(), result.getAliases(), result.getUsageCount());
     }
 
     private ApiTagCategoryTreeNodeResult toTreeResult(TagCategoryTreeNode node) {

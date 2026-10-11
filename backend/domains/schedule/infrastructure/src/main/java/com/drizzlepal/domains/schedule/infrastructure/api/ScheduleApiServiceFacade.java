@@ -61,7 +61,7 @@ public class ScheduleApiServiceFacade extends AbstractApiService implements Sche
 
     private ApiScheduleResult toApiResult(ScheduleResult result) {
         List<ApiScheduleTagResult> tags = result.getTags().stream()
-                .map(tag -> new ApiScheduleTagResult(tag.getId(), tag.getName(), tag.getCategoryId(), tag.getColor()))
+                .map(tag -> new ApiScheduleTagResult(tag.getId(), tag.getName(), tag.getCategoryIds(), tag.getColor()))
                 .toList();
         return new ApiScheduleResult(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
