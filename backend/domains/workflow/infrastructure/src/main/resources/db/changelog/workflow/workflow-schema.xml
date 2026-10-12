@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- workflow 域 schema（合并历史演进，仅新增类变更）。 -->
+
+    <changeSet id="workflow-0001-schema" author="codex">
+        <createTable tableName="workflow_definition">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="code" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="description" type="text"/>
+            <column name="status" type="varchar(32)"><constraints nullable="false"/></column>
+            <column name="graph_json" type="text"/>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+            <column name="deleted" type="bool"><constraints nullable="false"/></column>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="workflow_definition" indexName="idx_workflow_definition_code">
+            <column name="code"/>
+        </createIndex>
+        <createIndex tableName="workflow_definition" indexName="idx_workflow_definition_status">
+            <column name="status"/>
+        </createIndex>
+        <sql dbms="postgresql">
+            CREATE UNIQUE INDEX uk_workflow_definition_code_active
+            ON workflow_definition (code) WHERE deleted = false
+        </sql>
+
+        <createTable tableName="workflow_instance">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="workflow_definition_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="code" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="trigger_source" type="varchar(32)"/>
+            <column name="operator_id" type="varchar(64)"/>
+            <column name="status" type="varchar(32)"><constraints nullable="false"/></column>
+            <column name="graph_json" type="text"/>
+            <column name="nodes_json" type="text"/>
+            <column name="input_json" type="text"/>
+            <column name="variables_json" type="text"/>
+            <column name="events_json" type="text"/>
+            <column name="started_at" type="timestamp"/>
+            <column name="finished_at" type="timestamp"/>
+            <column name="version" type="int"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+            <column name="deleted" type="bool"><constraints nullable="false"/></column>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="workflow_instance" indexName="idx_workflow_instance_def_id">
+            <column name="workflow_definition_id"/>
+        </createIndex>
+        <createIndex tableName="workflow_instance" indexName="idx_workflow_instance_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="workflow_instance" indexName="idx_workflow_instance_code">
+            <column name="code"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

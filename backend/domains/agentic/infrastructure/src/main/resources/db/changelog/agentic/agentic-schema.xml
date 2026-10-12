@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- agentic 域 schema（合并历史演进，仅新增类变更）。 -->
+
+    <changeSet id="agentic-0001-schema" author="codex">
+        <createTable tableName="agentic_providers">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="base_url" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="api_key_encrypted" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="default_model" type="varchar(255)"/>
+            <column name="enabled" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+
+        <createTable tableName="agentic_sessions">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="title" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="provider_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="model" type="varchar(255)"/>
+            <column name="user_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="status" type="varchar(20)" defaultValue="active"><constraints nullable="false"/></column>
+            <column name="message_count" type="int" defaultValue="0"><constraints nullable="false"/></column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_provider_id">
+            <column name="provider_id"/>
+        </createIndex>
+        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_created_at">
+            <column name="created_at"/>
+        </createIndex>
+
+        <createTable tableName="agentic_messages">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="session_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="role" type="varchar(20)"><constraints nullable="false"/></column>
+            <column name="content" type="text"><constraints nullable="false"/></column>
+            <column name="tokens" type="int"/>
+            <column name="metadata" type="text"/>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="agentic_messages" indexName="idx_agentic_messages_session_id">
+            <column name="session_id"/>
+        </createIndex>
+        <createIndex tableName="agentic_messages" indexName="idx_agentic_messages_created_at">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

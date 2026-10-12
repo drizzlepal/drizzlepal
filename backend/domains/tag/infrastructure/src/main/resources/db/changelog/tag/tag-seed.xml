@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- tag 域种子数据：扁平三层内置标签树（系统内置 → 系统权限/内容相关 → 标签）。 -->
+
+    <changeSet id="tag-0002-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO tag_category (id, name, parent_id, sort, description, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('cat-root', '系统内置', NULL, 0, '内置标签根节点', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-perm', '系统权限', 'cat-root', 1, '权限资源相关标签', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-content', '内容相关', 'cat-root', 2, '内容类型相关标签', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO tag (id, name, slug, color, description, usage_count, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('t-api', '接口', 'api', '#3b82f6', 'API 接口类权限资源', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-menu', '菜单', 'menu', '#10b981', '菜单类权限资源', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-button', '按钮', 'button', '#f59e0b', '按钮类权限资源', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-security', '安全设置', 'security', '#ef4444', '认证与安全相关设置', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-article', '文章', 'article', '#8b5cf6', '文章类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-document', '文档', 'document', '#06b6d4', '文档类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-note', '笔记', 'note', '#f97316', '笔记类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-multimedia', '多媒体', 'multimedia', '#ec4899', '图片/音视频类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-attachment', '附件', 'attachment', '#64748b', '附件类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO tag_category_rel (tag_id, category_id, created_at)
+            SELECT t.id, c.id, CURRENT_TIMESTAMP
+            FROM tag t
+            CROSS JOIN tag_category c
+            WHERE (t.id IN ('t-api', 't-menu', 't-button', 't-security') AND c.id = 'cat-perm')
+               OR (t.id IN ('t-article', 't-document', 't-note', 't-multimedia', 't-attachment')
+                   AND c.id = 'cat-content')
+            ON CONFLICT DO NOTHING;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -4,9 +4,9 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <!-- auth 域最终 schema：用户 / RBAC / 会话 / 组织 / 数据权限 / 设置。合并历史演进后的单文件建表。 -->
+    <!-- auth 域 schema：用户 / RBAC / 会话 / 组织 / 数据权限 / 设置（合并历史演进，仅新增类变更）。 -->
 
-    <changeSet id="auth-0001-users" author="codex">
+    <changeSet id="auth-0001-schema" author="codex">
         <createTable tableName="users">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="username" type="varchar(64)"><constraints nullable="false"/></column>
@@ -28,9 +28,7 @@
         <sql dbms="postgresql">
             CREATE UNIQUE INDEX uk_users_username ON users (username) WHERE deleted = false;
         </sql>
-    </changeSet>
 
-    <changeSet id="auth-0002-rbac" author="codex">
         <createTable tableName="roles">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
@@ -104,9 +102,7 @@
         </createTable>
         <addUniqueConstraint tableName="permission_resources" columnNames="permission_id, resource_id"
             constraintName="uk_permission_resource"/>
-    </changeSet>
 
-    <changeSet id="auth-0003-session" author="codex">
         <createTable tableName="sessions">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="user_id" type="varchar(64)"><constraints nullable="false"/></column>
@@ -151,9 +147,7 @@
             <column name="expires_at"/>
         </createIndex>
         <addUniqueConstraint tableName="refresh_tokens" columnNames="token_hash" constraintName="uk_refresh_token_hash"/>
-    </changeSet>
 
-    <changeSet id="auth-0004-organization" author="codex">
         <createTable tableName="organizations">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="name" type="varchar(100)"><constraints nullable="false"/></column>
@@ -200,9 +194,7 @@
         <createIndex tableName="organization_tag" indexName="idx_organization_tag_tag_id">
             <column name="tag_id"/>
         </createIndex>
-    </changeSet>
 
-    <changeSet id="auth-0005-data-permission" author="codex">
         <createTable tableName="data_permission_policies">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="role_id" type="varchar(64)"><constraints nullable="false"/></column>
@@ -240,9 +232,7 @@
         <addForeignKeyConstraint baseTableName="data_permission_policy_scope_values" baseColumnNames="policy_id"
             referencedTableName="data_permission_policies" referencedColumnNames="id"
             constraintName="fk_data_permission_policy_scope_policy"/>
-    </changeSet>
 
-    <changeSet id="auth-0006-setting" author="codex">
         <createTable tableName="setting">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="code" type="varchar(128)"><constraints nullable="false"/></column>
