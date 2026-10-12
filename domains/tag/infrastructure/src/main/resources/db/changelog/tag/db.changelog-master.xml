@@ -4,7 +4,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <include file="db/changelog/tag/changes/tag-0001-schema.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/tag/changes/tag-0002-seeds.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tag/tag-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tag/tag-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

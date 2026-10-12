@@ -4,8 +4,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <include file="db/changelog/auth/changes/auth-0001-schema.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/auth/changes/auth-0002-seeds.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/auth/changes/auth-0003-agentic-session-resources.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/auth-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/auth-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

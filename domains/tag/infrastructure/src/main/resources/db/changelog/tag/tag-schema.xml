@@ -4,7 +4,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <!-- tag 域最终 schema：类别 / 标签（多对多挂载） / 治理（别名 + 使用次数）。 -->
+    <!-- tag 域 schema：类别 / 标签（多对多挂载） / 治理（别名 + 使用次数）。 -->
 
     <changeSet id="tag-0001-schema" author="codex">
         <createTable tableName="tag_category">

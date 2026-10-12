@@ -4,44 +4,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <changeSet id="schedule-0001-schema" author="codex">
-        <createTable tableName="schedule">
-            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
-            <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
-            <column name="title" type="varchar(128)"><constraints nullable="false"/></column>
-            <column name="description" type="varchar(512)"/>
-            <column name="start_time" type="timestamp"><constraints nullable="false"/></column>
-            <column name="end_time" type="timestamp"><constraints nullable="false"/></column>
-            <column name="all_day" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
-            <column name="location" type="varchar(256)"/>
-            <column name="priority" type="varchar(32)"><constraints nullable="false"/></column>
-            <column name="status" type="varchar(32)"><constraints nullable="false"/></column>
-            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
-            <column name="created_by" type="varchar(64)"/>
-            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
-            <column name="updated_by" type="varchar(64)"/>
-            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
-            <column name="deleted_by" type="varchar(64)"/>
-            <column name="deleted_at" type="timestamp"/>
-        </createTable>
-        <createIndex tableName="schedule" indexName="idx_schedule_owner_id">
-            <column name="owner_id"/>
-        </createIndex>
-        <createIndex tableName="schedule" indexName="idx_schedule_start_time">
-            <column name="start_time"/>
-        </createIndex>
-        <createIndex tableName="schedule" indexName="idx_schedule_end_time">
-            <column name="end_time"/>
-        </createIndex>
-
-        <createTable tableName="schedule_tag">
-            <column name="schedule_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
-            <column name="tag_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
-            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
-        </createTable>
-        <createIndex tableName="schedule_tag" indexName="idx_schedule_tag_tag_id">
-            <column name="tag_id"/>
-        </createIndex>
-    </changeSet>
+    <include file="db/changelog/schedule/schedule-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/schedule/schedule-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
