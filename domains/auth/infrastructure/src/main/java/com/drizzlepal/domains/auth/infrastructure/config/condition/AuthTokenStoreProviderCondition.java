@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
-import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.Provider;
 
 public class AuthTokenStoreProviderCondition implements Condition {
 

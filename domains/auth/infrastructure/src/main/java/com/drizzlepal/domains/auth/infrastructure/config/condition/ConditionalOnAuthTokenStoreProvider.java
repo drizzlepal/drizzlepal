@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 import org.springframework.context.annotation.Conditional;
 
-import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.Provider;
 
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Retention(RetentionPolicy.RUNTIME)

@@ -18,7 +18,7 @@ import com.drizzlepal.domains.auth.application.model.SessionStatus;
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
-import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.domains.auth.infrastructure.exception.RedisAccessException;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.SessionAssembler;

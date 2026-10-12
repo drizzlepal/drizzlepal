@@ -6,5 +6,6 @@
 
     <include file="db/changelog/auth/changes/auth-0001-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/changes/auth-0002-seeds.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/changes/auth-0003-agentic-session-resources.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

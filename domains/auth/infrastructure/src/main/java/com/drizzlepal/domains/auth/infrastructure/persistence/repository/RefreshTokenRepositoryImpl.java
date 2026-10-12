@@ -13,7 +13,7 @@ import com.drizzlepal.domains.auth.application.model.RefreshToken;
 import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
-import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties.TokenStore.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RefreshTokenAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
