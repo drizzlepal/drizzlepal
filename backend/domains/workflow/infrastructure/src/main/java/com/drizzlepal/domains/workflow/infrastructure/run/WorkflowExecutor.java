@@ -1,29 +1,20 @@
 package com.drizzlepal.domains.workflow.infrastructure.run;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinTask;
 import java.util.concurrent.RecursiveAction;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
-import com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType;
 import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowEventType;
-import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionPort;
 import com.drizzlepal.domains.workflow.domain.port.AgentExecutionRequest;
@@ -99,18 +90,15 @@ public class WorkflowExecutor {
         try {
             instance.resetInterruptedNodes();
 
-            // 规划期静态分析：识别环、校验合法性、建立执行元数据
             ExecutionPlan plan = ExecutionPlan.build(instance.getGraph());
 
-            // 收集所有初始可运行节点的任务
             List<RecursiveAction> initialTasks = new ArrayList<>();
             for (var execution : instance.getNodeExecutionList()) {
                 if (instance.canExecuteNode(execution.getNodeKey())) {
-                    initialTasks.add(new NodeExecutionTask(instance, execution.getNodeKey(), plan));
+                    initialTasks.add(new NodeExecutionTask(this, instance, execution.getNodeKey(), plan));
                 }
             }
 
-            // 通过 ForkJoinTask.invokeAll 并行执行（work-stealing 自动调度）
             if (!initialTasks.isEmpty()) {
                 ForkJoinTask.invokeAll(initialTasks.toArray(new RecursiveAction[0]));
             }
@@ -123,325 +111,48 @@ public class WorkflowExecutor {
         }
     }
 
-    // ========== 执行计划（静态分析产物） ==========
-
-    /**
-     * 执行计划：包含 SCC 识别、环头、回边、loop_control 等静态信息。
-     */
-    private static class ExecutionPlan {
-        final Map<String, Set<String>> adjacency;
-        final Map<String, Set<String>> reverseAdjacency;
-        final Map<String, LoopInfo> loopInfoByHeader; // header -> LoopInfo
-        final Map<String, String> nodeToLoopHeader; // nodeKey -> loopHeader (或 null)
-        final Set<String> agentIslandNodes;
-
-        private ExecutionPlan(Map<String, Set<String>> adjacency, Map<String, Set<String>> reverseAdjacency,
-                Map<String, LoopInfo> loopInfoByHeader, Map<String, String> nodeToLoopHeader,
-                Set<String> agentIslandNodes) {
-            this.adjacency = adjacency;
-            this.reverseAdjacency = reverseAdjacency;
-            this.loopInfoByHeader = loopInfoByHeader;
-            this.nodeToLoopHeader = nodeToLoopHeader;
-            this.agentIslandNodes = agentIslandNodes;
-        }
-
-        static ExecutionPlan build(WorkflowGraph graph) {
-            // 1. 构建邻接表
-            Map<String, Set<String>> adjacency = new HashMap<>();
-            Map<String, Set<String>> reverseAdjacency = new HashMap<>();
-            for (WorkflowEdgeSpec edge : graph.getEdges()) {
-                adjacency.computeIfAbsent(edge.getFrom(), k -> new HashSet<>()).add(edge.getTo());
-                reverseAdjacency.computeIfAbsent(edge.getTo(), k -> new HashSet<>()).add(edge.getFrom());
-            }
-            // 确保所有节点都在表中
-            for (WorkflowNodeSpec node : graph.getNodes()) {
-                adjacency.putIfAbsent(node.getKey(), new HashSet<>());
-                reverseAdjacency.putIfAbsent(node.getKey(), new HashSet<>());
-            }
-
-            // 2. Tarjan SCC 检测非平凡 SCC（环）
-            List<Set<String>> sccs = tarjanSCC(adjacency, graph.allNodeKeys());
-
-            // 3. 为每个环建立 LoopInfo
-            Map<String, LoopInfo> loopInfoByHeader = new HashMap<>();
-            Map<String, String> nodeToLoopHeader = new HashMap<>();
-            for (Set<String> scc : sccs) {
-                if (scc.size() == 1
-                        && !adjacency.getOrDefault(scc.iterator().next(), Set.of()).contains(scc.iterator().next())) {
-                    continue; // 单节点无自环
-                }
-                // 找环头（外部入口唯一指向的节点，或入度最小的节点）
-                String header = findLoopHeader(graph, scc, adjacency, reverseAdjacency);
-                LoopInfo loopInfo = new LoopInfo(scc, header, graph);
-                loopInfoByHeader.put(header, loopInfo);
-                for (String nodeKey : scc) {
-                    nodeToLoopHeader.put(nodeKey, header);
-                }
-            }
-
-            // 4. 收集 agent_island 节点
-            Set<String> agentIslandNodes = new HashSet<>();
-            for (WorkflowNodeSpec node : graph.getNodes()) {
-                if (node.isAgentIsland()) {
-                    agentIslandNodes.add(node.getKey());
-                }
-            }
-
-            return new ExecutionPlan(adjacency, reverseAdjacency, loopInfoByHeader, nodeToLoopHeader, agentIslandNodes);
-        }
-
-        private static String findLoopHeader(WorkflowGraph graph, Set<String> scc, Map<String, Set<String>> adjacency,
-                Map<String, Set<String>> reverseAdjacency) {
-            // 找外部入口指向的节点
-            Set<String> externalEntries = new HashSet<>();
-            for (String node : scc) {
-                for (String pred : reverseAdjacency.getOrDefault(node, Set.of())) {
-                    if (!scc.contains(pred)) {
-                        externalEntries.add(node);
-                    }
-                }
-            }
-            if (externalEntries.size() == 1) {
-                return externalEntries.iterator().next();
-            }
-            // 无外部入口或多入口（已在 Validator 校验），取 SCC 内入度最小的
-            String header = null;
-            int minInDegree = Integer.MAX_VALUE;
-            for (String node : scc) {
-                int inDeg = 0;
-                for (String pred : reverseAdjacency.getOrDefault(node, Set.of())) {
-                    if (scc.contains(pred)) {
-                        inDeg++;
-                    }
-                }
-                if (inDeg < minInDegree) {
-                    minInDegree = inDeg;
-                    header = node;
-                }
-            }
-            return header != null ? header : scc.iterator().next();
-        }
-
-        private static List<Set<String>> tarjanSCC(Map<String, Set<String>> adjacency, Set<String> keys) {
-            Map<String, Integer> index = new HashMap<>();
-            Map<String, Integer> lowlink = new HashMap<>();
-            Set<String> onStack = new HashSet<>();
-            ArrayDeque<String> stack = new ArrayDeque<>();
-            List<Set<String>> sccs = new ArrayList<>();
-            int[] idx = { 0 };
-
-            for (String v : keys) {
-                if (!index.containsKey(v)) {
-                    strongConnect(v, adjacency, index, lowlink, onStack, stack, sccs, idx);
-                }
-            }
-            return sccs;
-        }
-
-        private static void strongConnect(String v, Map<String, Set<String>> adjacency, Map<String, Integer> index,
-                Map<String, Integer> lowlink, Set<String> onStack, ArrayDeque<String> stack, List<Set<String>> sccs,
-                int[] idx) {
-            index.put(v, idx[0]);
-            lowlink.put(v, idx[0]);
-            idx[0]++;
-            stack.push(v);
-            onStack.add(v);
-
-            for (String w : adjacency.getOrDefault(v, Set.of())) {
-                if (!index.containsKey(w)) {
-                    strongConnect(w, adjacency, index, lowlink, onStack, stack, sccs, idx);
-                    lowlink.put(v, Math.min(lowlink.get(v), lowlink.get(w)));
-                } else if (onStack.contains(w)) {
-                    lowlink.put(v, Math.min(lowlink.get(v), index.get(w)));
-                }
-            }
-
-            if (lowlink.get(v).equals(index.get(v))) {
-                Set<String> scc = new LinkedHashSet<>();
-                String w;
-                do {
-                    w = stack.pop();
-                    onStack.remove(w);
-                    scc.add(w);
-                } while (!w.equals(v));
-                sccs.add(scc);
-            }
-        }
-    }
-
-    /**
-     * 环执行信息。
-     */
-    private static class LoopInfo {
-        final Set<String> nodes; // 环内所有节点
-        final String header; // 环头
-        final List<BackEdge> backEdges; // 指向 header 的回边
-        final List<WorkflowEdgeSpec> exitEdges; // 从环内指向外部的边
-
-        LoopInfo(Set<String> nodes, String header, WorkflowGraph graph) {
-            this.nodes = Set.copyOf(nodes);
-            this.header = header;
-            this.backEdges = new ArrayList<>();
-            this.exitEdges = new ArrayList<>();
-
-            for (WorkflowEdgeSpec edge : graph.getEdges()) {
-                if (nodes.contains(edge.getFrom()) && nodes.contains(edge.getTo())) {
-                    if (header.equals(edge.getTo()) && edge.isBackEdge()) {
-                        backEdges.add(new BackEdge(edge));
-                    }
-                } else if (nodes.contains(edge.getFrom()) && !nodes.contains(edge.getTo())) {
-                    exitEdges.add(edge);
-                }
-            }
-        }
-
-        BackEdge getPrimaryBackEdge() {
-            return backEdges.isEmpty() ? null : backEdges.get(0);
-        }
-    }
-
-    /**
-     * 回边运行时状态。
-     */
-    private static class BackEdge {
-        final WorkflowEdgeSpec edge;
-        final WorkflowEdgeSpec.LoopControl loopControl;
-        final AtomicInteger iterationCount = new AtomicInteger(0);
-        final long startTimeMs = System.currentTimeMillis();
-
-        BackEdge(WorkflowEdgeSpec edge) {
-            this.edge = edge;
-            this.loopControl = edge.getLoopControl();
-        }
-
-        boolean isExhausted() {
-            if (loopControl.maxIterations() != null && iterationCount.get() >= loopControl.maxIterations()) {
-                return true;
-            }
-            if (loopControl.maxWallClockSeconds() != null) {
-                long elapsed = (System.currentTimeMillis() - startTimeMs) / 1000;
-                if (elapsed >= loopControl.maxWallClockSeconds()) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        boolean tryIncrement() {
-            if (isExhausted()) {
-                return false;
-            }
-            iterationCount.incrementAndGet();
-            return true;
-        }
-
-        int getIterationCount() {
-            return iterationCount.get();
-        }
-    }
-
-    // ========== 递归任务 ==========
-
-    /**
-     * 节点执行递归任务（支持环执行）。
-     */
-    private class NodeExecutionTask extends RecursiveAction {
-
-        private static final long serialVersionUID = 1L;
-
-        private final WorkflowInstance instance;
-        private final String nodeKey;
-        private final ExecutionPlan plan;
-
-        NodeExecutionTask(WorkflowInstance instance, String nodeKey, ExecutionPlan plan) {
-            this.instance = instance;
-            this.nodeKey = nodeKey;
-            this.plan = plan;
-        }
-
-        @Override
-        protected void compute() {
-            instance.startNodeExecution(nodeKey);
-            instance.recordEvent(WorkflowEvent.of(WorkflowEventType.NODE_STARTED, nodeKey, instance.getOperatorId()));
-
-            Map<String, Object> config = new LinkedHashMap<>();
-            try {
-                config.putAll(instance.getNodeExecution(nodeKey).getNodeConfig());
-                config.putAll(resolveInputMapping(instance, nodeKey));
-
-                Map<String, Object> output = runNodeSafely(instance, nodeKey, config);
-
-                // MANUAL 节点进入阻塞态，由审批驱动后续；不做完成与推进。
-                if (instance.getNodeExecution(nodeKey).getStatus() != WorkflowNodeExecutionStatus.BLOCKED) {
-                    instance.completeNodeExecution(nodeKey, output);
-                    applyOutputMapping(instance, nodeKey, output);
-                    instance.recordEvent(WorkflowEvent.of(WorkflowEventType.NODE_SUCCEEDED, nodeKey,
-                            instance.getOperatorId(), Map.of("output", output)));
-
-                    // 触发后续节点并递归执行（含环处理）
-                    List<RecursiveAction> nextTasks = collectNextTasks(instance, nodeKey, plan);
-                    if (!nextTasks.isEmpty()) {
-                        invokeAll(nextTasks.toArray(new RecursiveAction[0]));
-                    }
-                }
-            } catch (Throwable t) {
-                handleNodeFailure(instance, nodeKey, config, t);
-                // 重试：如果 handleNodeFailure 将节点重置为 PENDING，提交重试任务
-                if (instance.canExecuteNode(nodeKey)) {
-                    invokeAll(new NodeExecutionTask(instance, nodeKey, plan));
-                }
-            }
-        }
-    }
+    // ========== 收集后续任务 ==========
 
     /**
      * 收集节点执行完毕后应触发的后续节点任务（含环的回边处理）。
      */
-    private List<RecursiveAction> collectNextTasks(WorkflowInstance instance, String completedNodeKey,
-            ExecutionPlan plan) {
+    List<RecursiveAction> collectNextTasks(WorkflowInstance instance, String completedNodeKey, ExecutionPlan plan) {
         List<String> nextKeys = resolveNextNodeKeys(instance, completedNodeKey);
         List<RecursiveAction> tasks = new ArrayList<>();
 
-        // 检查完成的节点是否在某个环内
         String loopHeader = plan.nodeToLoopHeader.get(completedNodeKey);
         if (loopHeader != null) {
             LoopInfo loopInfo = plan.loopInfoByHeader.get(loopHeader);
-            // 检查是否走的是回边
             for (String nextKey : nextKeys) {
                 if (nextKey.equals(loopHeader)) {
-                    // 走回边：检查 loop_control
                     BackEdge backEdge = loopInfo.getPrimaryBackEdge();
                     if (backEdge != null) {
                         if (backEdge.tryIncrement()) {
-                            // 未耗尽，继续下一轮
                             if (instance.canExecuteNode(nextKey)) {
-                                tasks.add(new NodeExecutionTask(instance, nextKey, plan));
+                                tasks.add(new NodeExecutionTask(this, instance, nextKey, plan));
                             }
                         } else {
-                            // 耗尽：走 on_exhausted 跳转
                             String exhaustedTarget = backEdge.loopControl.onExhausted();
                             if (exhaustedTarget != null && !exhaustedTarget.isBlank()) {
                                 LogUtils.interfaceLog("环 {} 回边耗尽，跳转到 on_exhausted={}", loopHeader, exhaustedTarget);
                                 if (instance.canExecuteNode(exhaustedTarget)) {
-                                    tasks.add(new NodeExecutionTask(instance, exhaustedTarget, plan));
+                                    tasks.add(new NodeExecutionTask(this, instance, exhaustedTarget, plan));
                                 }
                             } else {
                                 LogUtils.error("环 {} 回边耗尽但未配置 on_exhausted，实例将阻塞", loopHeader);
                             }
                         }
-                        continue; // 回边已处理，不再作为普通下游
+                        continue;
                     }
                 }
-                // 普通出口边或非回边
                 if (instance.canExecuteNode(nextKey)) {
-                    tasks.add(new NodeExecutionTask(instance, nextKey, plan));
+                    tasks.add(new NodeExecutionTask(this, instance, nextKey, plan));
                 }
             }
         } else {
-            // 不在环内，正常推进
             for (String nextKey : nextKeys) {
                 if (instance.canExecuteNode(nextKey)) {
-                    tasks.add(new NodeExecutionTask(instance, nextKey, plan));
+                    tasks.add(new NodeExecutionTask(this, instance, nextKey, plan));
                 }
             }
         }
@@ -450,7 +161,7 @@ public class WorkflowExecutor {
 
     // ========== 节点执行 ==========
 
-    private Map<String, Object> runNodeSafely(WorkflowInstance instance, String nodeKey, Map<String, Object> config)
+    Map<String, Object> runNodeSafely(WorkflowInstance instance, String nodeKey, Map<String, Object> config)
             throws Exception {
         var execution = instance.getNodeExecution(nodeKey);
         var nodeType = WorkflowNodeType.valueOf(execution.getNodeType());
@@ -478,7 +189,7 @@ public class WorkflowExecutor {
         }
     }
 
-    private void handleNodeFailure(WorkflowInstance instance, String nodeKey, Map<String, Object> config, Throwable t) {
+    void handleNodeFailure(WorkflowInstance instance, String nodeKey, Map<String, Object> config, Throwable t) {
         String error = t.getMessage() == null ? t.toString() : t.getMessage();
         LogUtils.error("节点执行异常 instanceId={} nodeKey={} error={}", instance.getId(), nodeKey, error);
         instance.failNodeExecution(nodeKey, error);
@@ -507,16 +218,10 @@ public class WorkflowExecutor {
         return nextKeys;
     }
 
-    // ========== 节点执行器 ==========
-
-    @FunctionalInterface
-    interface NodeExecutor {
-        Map<String, Object> run(WorkflowInstance instance, String nodeKey, Map<String, Object> config) throws Exception;
-    }
+    // ========== 各类型节点执行 ==========
 
     /**
-     * STATIC_TASK：静态原子任务（shell/sql/python/http/container 等）。 通过 executor
-     * 字段区分具体执行方式，这里简化为 HTTP 调用示例。
+     * STATIC_TASK：静态原子任务（shell/sql/python/http/container 等）。
      */
     private Map<String, Object> runStaticTaskNode(WorkflowInstance instance, String nodeKey,
             Map<String, Object> config) {
@@ -526,7 +231,6 @@ public class WorkflowExecutor {
         switch (executor) {
             case "shell" -> {
                 String command = render(config.get("command"), context);
-                // 实际应调用 ShellExecutor，这里简化返回
                 return Map.of("command", command, "status", "executed");
             }
             case "sql" -> {
@@ -542,15 +246,13 @@ public class WorkflowExecutor {
                 return Map.of("image", image, "status", "executed");
             }
             default -> {
-                // HTTP 兼容
                 return runHttpNode(instance, nodeKey, config);
             }
         }
     }
 
     /**
-     * BOUNDED_FOREACH：有界 foreach，规划期已展开为静态任务，运行时仅作标记。 实际执行时，前端/规划器应已将其展开为多个
-     * STATIC_TASK 节点。 这里仅作兼容：记录日志并返回空输出。
+     * BOUNDED_FOREACH：有界 foreach，规划期已展开为静态任务，运行时仅作标记。
      */
     private Map<String, Object> runBoundedForeachNode(WorkflowInstance instance, String nodeKey,
             Map<String, Object> config) {
@@ -568,7 +270,7 @@ public class WorkflowExecutor {
     }
 
     /**
-     * CONDITIONAL_BRANCH：条件分支，仅求值不执行实质逻辑，路由由边条件决定。 返回条件求值结果供调试。
+     * CONDITIONAL_BRANCH：条件分支，仅求值不执行实质逻辑，路由由边条件决定。
      */
     private Map<String, Object> runConditionalBranchNode(WorkflowInstance instance, String nodeKey,
             Map<String, Object> config) {
@@ -596,7 +298,6 @@ public class WorkflowExecutor {
         String systemPrompt = renderNullable(config.get("systemPrompt"), context);
         List<String> allowedTools = stringList(config.get("allowedTools"));
 
-        // 读取 constraints
         int maxIterations = intValue(config, "maxIterations", 30);
         int timeoutSeconds = intValue(config, "timeoutSeconds", 900);
         double maxCostUsd = doubleValue(config, "maxCostUsd", 5.0);
@@ -604,7 +305,6 @@ public class WorkflowExecutor {
         LogUtils.interfaceLog("执行 AGENT_ISLAND 节点 instanceId={} nodeKey={} maxIterations={} timeout={} maxCost={}",
                 instance.getId(), nodeKey, maxIterations, timeoutSeconds, maxCostUsd);
 
-        // 幂等性键
         String idempotencyKey = (String) config.get("idempotencyKey");
         if (idempotencyKey != null) {
             idempotencyKey = expressionEvaluator.renderTemplate(idempotencyKey, context);
@@ -617,23 +317,18 @@ public class WorkflowExecutor {
 
         AgentExecutionResult result;
         try {
-            // 带超时执行
             var future = new java.util.concurrent.FutureTask<>(() -> agentExecutionPort.execute(request));
             new Thread(future, "wf-agent-island-" + nodeKey).start();
             result = future.get(timeoutSeconds, TimeUnit.SECONDS);
         } catch (java.util.concurrent.TimeoutException e) {
             String violation = config.getOrDefault("onConstraintViolation", "fail").toString();
             if ("best_effort_return".equals(violation)) {
-                // 尝试获取部分结果（Agent 需支持流式中断）
                 return Map.of("status", "timeout", "partial", true);
             }
             throw new IllegalStateException("AGENT_ISLAND 执行超时（" + timeoutSeconds + " 秒）: " + nodeKey);
         } catch (Exception e) {
             throw new IllegalStateException("AGENT_ISLAND 执行失败: " + nodeKey, e);
         }
-
-        // 校验输出 schema
-        // 简化：实际应按 outputSchema 做 JSON Schema 校验
 
         var output = new LinkedHashMap<String, Object>();
         output.put("result", result.getText());
@@ -709,6 +404,56 @@ public class WorkflowExecutor {
         LogUtils.interfaceLog("执行 MANUAL 节点 instanceId={} nodeKey={} 进入阻塞等待审批", instance.getId(), nodeKey);
         instance.blockNodeExecution(nodeKey);
         return Map.of();
+    }
+
+    // ========== 映射 ==========
+
+    /**
+     * 应用 Output Mapping。
+     */
+    void applyOutputMapping(WorkflowInstance instance, String nodeKey, Map<String, Object> output) {
+        var nodeSpec = instance.getGraph().nodeIndex().get(nodeKey);
+        if (nodeSpec == null || nodeSpec.getOutputMapping().isEmpty()) {
+            return;
+        }
+        var ctx = instance.buildContext();
+        for (var entry : nodeSpec.getOutputMapping().entrySet()) {
+            String targetPath = entry.getKey();
+            String valueExpr = String.valueOf(entry.getValue());
+            Object resolved = expressionEvaluator.evaluateValue(valueExpr, ctx.root());
+            if (targetPath.startsWith("variables.")) {
+                ctx.setVariable(targetPath.substring("variables.".length()), resolved);
+            } else if (targetPath.startsWith("steps.")) {
+                String[] parts = targetPath.split("\\.");
+                if (parts.length == 4 && "output".equals(parts[2])) {
+                    ctx.setStepField(parts[1], parts[3], resolved);
+                }
+            } else {
+                ctx.setVariable(targetPath, resolved);
+            }
+            instance.recordEvent(WorkflowEvent.of(WorkflowEventType.VARIABLE_CHANGED, nodeKey, instance.getOperatorId(),
+                    Map.of("path", targetPath, "value", resolved == null ? "" : resolved)));
+        }
+        instance.setVariables(ctx.getVariables());
+    }
+
+    /**
+     * 解析 Input Mapping。
+     */
+    Map<String, Object> resolveInputMapping(WorkflowInstance instance, String nodeKey) {
+        var nodeSpec = instance.getGraph().nodeIndex().get(nodeKey);
+        if (nodeSpec == null || nodeSpec.getInputMapping().isEmpty()) {
+            return Map.of();
+        }
+        var ctx = instance.buildContext();
+        var result = new LinkedHashMap<String, Object>();
+        for (var entry : nodeSpec.getInputMapping().entrySet()) {
+            String paramName = entry.getKey();
+            String expr = String.valueOf(entry.getValue());
+            Object resolved = expressionEvaluator.evaluateValue(expr, ctx.root());
+            result.put(paramName, resolved);
+        }
+        return result;
     }
 
     // ========== 工具方法 ==========
@@ -813,54 +558,6 @@ public class WorkflowExecutor {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-    }
-
-    /**
-     * 应用 Output Mapping。
-     */
-    private void applyOutputMapping(WorkflowInstance instance, String nodeKey, Map<String, Object> output) {
-        var nodeSpec = instance.getGraph().nodeIndex().get(nodeKey);
-        if (nodeSpec == null || nodeSpec.getOutputMapping().isEmpty()) {
-            return;
-        }
-        var ctx = instance.buildContext();
-        for (var entry : nodeSpec.getOutputMapping().entrySet()) {
-            String targetPath = entry.getKey();
-            String valueExpr = String.valueOf(entry.getValue());
-            Object resolved = expressionEvaluator.evaluateValue(valueExpr, ctx.root());
-            if (targetPath.startsWith("variables.")) {
-                ctx.setVariable(targetPath.substring("variables.".length()), resolved);
-            } else if (targetPath.startsWith("steps.")) {
-                String[] parts = targetPath.split("\\.");
-                if (parts.length == 4 && "output".equals(parts[2])) {
-                    ctx.setStepField(parts[1], parts[3], resolved);
-                }
-            } else {
-                ctx.setVariable(targetPath, resolved);
-            }
-            instance.recordEvent(WorkflowEvent.of(WorkflowEventType.VARIABLE_CHANGED, nodeKey, instance.getOperatorId(),
-                    Map.of("path", targetPath, "value", resolved == null ? "" : resolved)));
-        }
-        instance.setVariables(ctx.getVariables());
-    }
-
-    /**
-     * 解析 Input Mapping。
-     */
-    private Map<String, Object> resolveInputMapping(WorkflowInstance instance, String nodeKey) {
-        var nodeSpec = instance.getGraph().nodeIndex().get(nodeKey);
-        if (nodeSpec == null || nodeSpec.getInputMapping().isEmpty()) {
-            return Map.of();
-        }
-        var ctx = instance.buildContext();
-        var result = new LinkedHashMap<String, Object>();
-        for (var entry : nodeSpec.getInputMapping().entrySet()) {
-            String paramName = entry.getKey();
-            String expr = String.valueOf(entry.getValue());
-            Object resolved = expressionEvaluator.evaluateValue(expr, ctx.root());
-            result.put(paramName, resolved);
-        }
-        return result;
     }
 
     /**
