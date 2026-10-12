@@ -3,24 +3,43 @@
 import * as React from "react";
 import { Server, Wrench } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
-import { fetchProviders } from "@/lib/agentic-api";
-import type { Provider } from "@workspace/domains-agentic/domain";
+import { fetchProviders, fetchSessions } from "@/lib/agentic-api";
+import type { Provider, Session } from "@workspace/domains-agentic/domain";
 import { ChatPanel } from "./chat-panel";
 import { ProviderDrawer } from "./provider-drawer";
+import { SessionList } from "./session-list";
 import { ToolDrawer } from "./tool-drawer";
 
 interface AgenticWorkspaceProps {
   initialProviders: Provider[];
+  initialSessions: Session[];
 }
 
-export function AgenticWorkspace({ initialProviders }: AgenticWorkspaceProps) {
+export function AgenticWorkspace({ initialProviders, initialSessions }: AgenticWorkspaceProps) {
   const [providers, setProviders] = React.useState(initialProviders);
+  const [sessions, setSessions] = React.useState(initialSessions);
+  const [activeSession, setActiveSession] = React.useState<Session | null>(
+    initialSessions[0] ?? null,
+  );
   const [providerOpen, setProviderOpen] = React.useState(false);
   const [toolOpen, setToolOpen] = React.useState(false);
 
   const refreshProviders = React.useCallback(() => {
     fetchProviders({ page: 1, size: 100 })
       .then((res) => setProviders(res.records))
+      .catch(() => undefined);
+  }, []);
+
+  const refreshSessions = React.useCallback(() => {
+    fetchSessions({ page: 1, size: 50, status: "ACTIVE" })
+      .then((res) => {
+        setSessions(res.records);
+        setActiveSession((prev) => {
+          if (!prev) return prev;
+          const found = res.records.find((s) => s.id === prev.id);
+          return found ?? null;
+        });
+      })
       .catch(() => undefined);
   }, []);
 
@@ -47,8 +66,19 @@ export function AgenticWorkspace({ initialProviders }: AgenticWorkspaceProps) {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1">
-        <ChatPanel providers={providers} />
+      <div className="flex min-h-0 flex-1">
+        <div className="w-70 shrink-0">
+          <SessionList
+            providers={providers}
+            sessions={sessions}
+            activeSessionId={activeSession?.id ?? null}
+            onSelect={setActiveSession}
+            onSessionsChanged={refreshSessions}
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <ChatPanel session={activeSession} onSessionUpdated={refreshSessions} />
+        </div>
       </div>
 
       <ProviderDrawer

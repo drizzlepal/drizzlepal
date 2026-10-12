@@ -4,6 +4,8 @@ import type { PageResult } from "@workspace/domains-common/domain";
 
 export type { PageResult };
 
+// ============ Provider ============
+
 export interface CreateProviderPayload {
   name: string;
   baseUrl: string;
@@ -25,8 +27,6 @@ export interface ProviderQuery {
   keyword?: string;
 }
 
-// ============ Provider form ============
-
 export interface ProviderFormState {
   name: string;
   baseUrl: string;
@@ -39,4 +39,47 @@ export const EMPTY_PROVIDER_FORM: ProviderFormState = {
   baseUrl: "",
   apiKey: "",
   defaultModel: "",
+};
+
+// ============ Session ============
+
+export interface CreateSessionPayload {
+  title: string;
+  providerId: string;
+  model?: string | null;
+}
+
+export interface UpdateSessionPayload {
+  title?: string;
+  model?: string | null;
+}
+
+export interface SendMessagePayload {
+  sessionId: string;
+  providerId?: string;
+  model?: string;
+  content: string;
+}
+
+export interface SessionQuery {
+  page?: number;
+  size?: number;
+  status?: string;
+}
+
+export interface MessageQuery {
+  page?: number;
+  size?: number;
+}
+
+export interface SessionFormState {
+  title: string;
+  providerId: string;
+  model: string;
+}
+
+export const EMPTY_SESSION_FORM: SessionFormState = {
+  title: "",
+  providerId: "",
+  model: "",
 };
