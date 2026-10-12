@@ -28,11 +28,16 @@ export interface TagCategoryTreeNode extends TagCategory {
 export interface Tag {
   id: string;
   name: string;
-  categoryId: string;
+  /** 所属标签类别（多对多，后端 `tag_category_rel`）。 */
+  categoryIds: string[];
   color?: string | null;
   description?: string | null;
   categoryName?: string;
   slug?: string;
+  aliases?: string[];
+  usageCount?: number;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   builtIn?: boolean;
   createdAt?: Date;
   updatedAt?: Date;

@@ -9,13 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
+import { MultiSelect } from "@workspace/ui/components/multi-select";
 import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
@@ -62,43 +56,56 @@ export function TagFormDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="tag-name">
-              标签名称
-            </label>
-            <Input
-              id="tag-name"
-              placeholder="例如：现场支持"
-              value={form.name}
-              onChange={(event) => update("name", event.target.value)}
-            />
-          </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium">所属分类</label>
-              <Select
-                value={form.categoryId}
-                onValueChange={(value) => update("categoryId", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="选择标签分类" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categoryOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">颜色</label>
-              <ColorPicker
-                value={form.color}
-                onChange={(color) => update("color", color)}
+              <label className="text-sm font-medium" htmlFor="tag-name">
+                标签名称
+              </label>
+              <Input
+                id="tag-name"
+                placeholder="例如：现场支持"
+                value={form.name}
+                onChange={(event) => update("name", event.target.value)}
               />
             </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="tag-slug">
+                标识 slug
+              </label>
+              <Input
+                id="tag-slug"
+                placeholder="留空由后端按名称生成"
+                value={form.slug}
+                onChange={(event) => update("slug", event.target.value)}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">所属分类</label>
+            <MultiSelect
+              value={form.categoryIds}
+              onValueChange={(categoryIds) => update("categoryIds", categoryIds)}
+              options={categoryOptions}
+              placeholder="搜索并选择标签分类…"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="tag-aliases">
+              别名
+            </label>
+            <Textarea
+              id="tag-aliases"
+              placeholder="每行一个别名，或使用逗号分隔"
+              value={form.aliases}
+              onChange={(event) => update("aliases", event.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">颜色</label>
+            <ColorPicker
+              value={form.color}
+              onChange={(color) => update("color", color)}
+            />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="tag-description">

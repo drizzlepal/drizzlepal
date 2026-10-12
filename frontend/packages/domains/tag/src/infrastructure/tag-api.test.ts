@@ -21,12 +21,26 @@ describe("createTagApi", () => {
     const api = createTagApi(request as ApiRequest);
 
     await api.fetchTagCategoryTree();
-    await api.createTag({ name: "Tag A", categoryId: "cat-1", color: null });
+    await api.createTag({ name: "Tag A", categoryIds: ["cat-1"], color: null });
 
     expect(request).toHaveBeenNthCalledWith(1, "/admin/tag-categories/tree");
     expect(request).toHaveBeenNthCalledWith(2, "/admin/tags", {
       method: "POST",
-      body: JSON.stringify({ name: "Tag A", categoryId: "cat-1", color: null }),
+      body: JSON.stringify({ name: "Tag A", categoryIds: ["cat-1"], color: null }),
+    });
+  });
+
+  it("reads tag detail and merges tags", async () => {
+    const request = vi.fn(async () => ({}));
+    const api = createTagApi(request as ApiRequest);
+
+    await api.fetchTag("tag-1");
+    await api.mergeTags({ sourceId: "tag-1", targetId: "tag-2" });
+
+    expect(request).toHaveBeenNthCalledWith(1, "/admin/tags/tag-1");
+    expect(request).toHaveBeenNthCalledWith(2, "/admin/tags/merge", {
+      method: "POST",
+      body: JSON.stringify({ sourceId: "tag-1", targetId: "tag-2" }),
     });
   });
 });

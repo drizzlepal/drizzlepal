@@ -21,7 +21,7 @@ export default async function TagsPage({
   const keyword = params.keyword ?? "";
   const categoryId = params.category ?? "";
 
-  const [tree, result] = await Promise.all([
+  const [tree, result, allTagsResult] = await Promise.all([
     fetchTagCategoryTree(),
     fetchTags({
       page,
@@ -29,12 +29,14 @@ export default async function TagsPage({
       keyword: keyword || undefined,
       categoryId: categoryId || undefined,
     }),
+    fetchTags({ page: 1, size: 1000 }),
   ]);
 
   return (
     <TagsClient
       tree={tree}
       initialRecords={result.records}
+      allTags={allTagsResult.records}
       initialTotal={result.total}
       initialPage={result.page}
       initialSize={result.size}

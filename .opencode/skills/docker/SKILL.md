@@ -1,11 +1,62 @@
 ---
 name: docker
-description: Operate this repo's Docker compose dev clusters — dev.sh commands, host-network model, .env as single source of truth plus runtime host-IP auto-detection, template rendering, actual restart policies, per-service health checks, one-time init scripts, image/disk management, and known failure modes (MinIO grid, keepalived VIP, ES exit 78/36, orphan containers). Use when the user mentions docker, compose, 容器, 起服务, 拉起, 停容器, 重启后恢复, dev.sh, cluster, 集群, prune, 镜像清理, health check, 健康检查, or asks to start/stop/verify infrastructure services.
+description: Operate this repo's Docker compose dev clusters — dev.sh commands, host-network model, .env as single source of truth plus runtime host-IP auto-detection, template rendering, actual restart policies, per-service health checks, one-time init scripts, image/disk management, and known failure modes (MinIO grid, keepalived VIP, ES exit 78/36, orphan containers). Also covers the one-command restore of the frontend/backend dev infrastructure after a host reboot (PG-HA / Redis 7.2 / MinIO / ES / Nacos / Kafka) with per-service verification. Use when the user mentions docker, compose, 容器, 起服务, 拉起, 停容器, 重启后恢复, 前后端基础设施, dev.sh, cluster, 集群, prune, 镜像清理, health check, 健康检查, or asks to start/stop/verify infrastructure services.
 ---
 
 # Docker 操作（本仓库）
 
 > 配置模型、端口表、硬规则的**权威文档是 `infrastructure/AGENTS.md`**。本 skill 补它没写的实操细节、本会话实测出来的坑，以及**它已经过期的几处**（见 §7）。
+
+## 〇、重启后一键恢复前后端所需基础设施（实测配方）
+
+> 触发场景：宿主/WSL 重启后容器大面积 `Exited (255)`（守护进程停止带走的，不是崩溃），需要把跑前后端联调/部署的最小基础设施拉起来。
+
+前后端**真正需要**的基础设施（6 组，`developments/` 下的扁平 compose）：
+
+| 服务 | compose 文件 | 关键端口 | 被谁用 |
+|---|---|---|---|
+| PostgreSQL 18 HA | `postgres-18-ha.yml` | RW `15450` / RO `15451`（VIP `192.168.x.200`） | 后端全部域（`backend/.env` 的 `POSTGRES_*_JDBC_URL`） |
+| Redis 7.2 集群 | `redis-7.2-cluster.yml` | `17379-17384` | 后端缓存（`REDIS_7_2_ADDRS`） |
+| MinIO 集群 | `minio-cluster.yml` | `19000-19005` | 后端对象存储（`MINIO_ENDPOINT`） |
+| Elasticsearch 8.15 | `elasticsearch-8.15.yml` | `19200-19205` | 后端内容检索 |
+| Nacos 3.1 集群 | `nacos-3.1-cluster.yml` | `18948/18951/18954` | 微服务注册/配置（单体 monolith 不依赖，但 dev 栈常驻） |
+| Kafka 集群 | `kafka-cluster.yml` | `29092/29094/29096` | 后端事件总线 |
+
+一条命令拉起（`dev.sh` 会自动探测当前网卡/IP/VIP，见 §二）：
+
+```bash
+cd infrastructure/docker
+for s in postgres-18-ha redis-7.2-cluster minio-cluster elasticsearch-8.15 nacos-3.1-cluster kafka-cluster; do
+  bash scripts/dev.sh up "$s"
+done
+```
+
+> **不要用 `dev.sh up-all`**：它会把 `developments/*.yml` 里的 `backend-*.yml`/`frontend-*.yml` 也一起起来，导致 `drizzlepal-backend-bootstrap` 与 `gateway` 抢 9005、`auth` 与 `auth-shift` 冲突等。**应用容器必须按形态单独起**（见 §五、§十.5）。
+
+拉起后**逐项验证并报告**（不要 `sleep` 死等；ES/Nacos 需要时间，按下表轮询）：
+
+```bash
+cd infrastructure/docker/developments
+docker ps --format "{{.Names}}\t{{.Status}}" | grep -E "dev-|drizzlepal-"
+
+ip -4 addr show | grep "inet 192.168.1.200"                      # PG HA VIP 必须先绑上
+# 宿主通常没有 psql，借 PG 容器执行；15450 是 haproxy RW
+docker exec dev-pg18-ha-node1 psql "host=127.0.0.1 port=15450 user=devuser dbname=postgres" -tAc "select 'pg_ok';"
+docker exec dev-redis72-node1 redis-cli -p 17379 -a 'DevRedis@123456' --no-auth-warning cluster info | grep -E "cluster_state|cluster_size"  # 期望 ok / 3
+for p in 19000 19001 19002 19003 19004 19005; do curl -s -o /dev/null -w "minio:$p=%{http_code}\n" http://127.0.0.1:$p/minio/health/cluster; done   # 期望 6×200
+curl -s http://127.0.0.1:19200/_cluster/health                    # 期望 green / 6 nodes / unassigned 0
+for p in 18948 18951 18954; do curl -s -o /dev/null -w "nacos:$p=%{http_code}\n" http://127.0.0.1:$p/nacos/; done   # 期望 3×200
+for p in 29092 29094 29096; do timeout 2 bash -c "exec 3<>/dev/tcp/127.0.0.1/$p" && echo "kafka:$p=ok"; done
+```
+
+实测耗时（换网段冷启动）：PG/Redis/Kafka/MinIO 秒级就绪；**ES `green` 约 55s；Nacos API 返回 200 约 90s**。所以先看容器在不在，再轮询端口，别盲等固定秒数。
+
+配套要点：
+
+- Redis 7.2 集群状态持久化在 `data/redis72/*/nodes.conf`，重启后通常自动 `cluster_state:ok`；**只有** `clusterdown`/`fail` 时才需要 `bash scripts/redis-cluster-init.sh 7.2` 重建。
+- 跑微服务/网关形态时 Nacos 必须先就绪（3.x 首次启动慢，看日志 `Nacos started successfully in cluster mode`）；单体 bootstrap 不注册 Nacos/Dubbo，可暂不依赖。
+- `gitea`/`nexus3`/`mysql-mgr`/`sonarqube` 等属 `unless-stopped`/`always`，重启后自起，一般无需手工拉起；`etcd`/`redis6.2` 等按需用 `dev.sh up <name>` 单独起。
+- ES 节点重启后若反复 `Exited (78)`，是宿主 `vm.max_map_count < 262144`——sysctl 归用户管，agent 只报告值并交出命令（§九）。
 
 ## 一、布局与入口
 

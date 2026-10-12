@@ -40,7 +40,7 @@ describe("DataPermissionScopeSelector", () => {
           {
             id: "tag-1",
             name: "标签A",
-            categoryId: "cat-1",
+            categoryIds: ["cat-1"],
           },
         ]}
       />,
@@ -73,7 +73,7 @@ describe("DataPermissionScopeSelector", () => {
             children: [],
           },
         ]}
-        tags={[{ id: "tag-1", name: "标签A", categoryId: "cat-has-tags" }]}
+        tags={[{ id: "tag-1", name: "标签A", categoryIds: ["cat-has-tags"] }]}
       />,
     );
 
@@ -105,8 +105,8 @@ describe("DataPermissionScopeSelector - TAG_ID_WHITELIST 编辑场景", () => {
   ];
 
   const tags = [
-    { id: "tag-1", name: "标签A", categoryId: "cat-1" },
-    { id: "tag-2", name: "标签B", categoryId: "cat-2" },
+    { id: "tag-1", name: "标签A", categoryIds: ["cat-1"] },
+    { id: "tag-2", name: "标签B", categoryIds: ["cat-2"] },
   ];
 
   async function openPopover(user: ReturnType<typeof userEvent.setup>) {
@@ -166,8 +166,8 @@ describe("DataPermissionScopeSelector - TAG_ID_WHITELIST 编辑场景", () => {
           },
         ]}
         tags={[
-          { id: "tag-1", name: "标签A", categoryId: "cat-1" },
-          { id: "tag-2", name: "标签B", categoryId: "cat-1" },
+          { id: "tag-1", name: "标签A", categoryIds: ["cat-1"] },
+          { id: "tag-2", name: "标签B", categoryIds: ["cat-1"] },
         ]}
       />,
     );
@@ -223,8 +223,8 @@ describe("DataPermissionScopeSelector inside Dialog", () => {
   ];
 
   const tags = [
-    { id: "tag-1", name: "标签A", categoryId: "cat-1" },
-    { id: "tag-2", name: "标签B", categoryId: "cat-1" },
+    { id: "tag-1", name: "标签A", categoryIds: ["cat-1"] },
+    { id: "tag-2", name: "标签B", categoryIds: ["cat-1"] },
   ];
 
   it("popover opens inside Dialog and allows tag selection", async () => {

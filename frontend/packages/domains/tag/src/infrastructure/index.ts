@@ -14,6 +14,7 @@ export type {
   CategoryFormState,
   CreateTagCategoryPayload,
   CreateTagPayload,
+  MergeTagPayload,
   TagFormState,
   TagPageQuery,
   UpdateTagCategoryPayload,

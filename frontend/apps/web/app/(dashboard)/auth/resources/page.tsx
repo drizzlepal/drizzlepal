@@ -16,7 +16,7 @@ interface ResourcesSearchParams {
 interface SerializableTag {
   id: string;
   name: string;
-  categoryId: string;
+  categoryIds: string[];
   color?: string | null;
 }
 
@@ -50,9 +50,11 @@ function buildTagTree(
   for (const tag of tags) {
     names[tag.id] = tag.name;
     colors[tag.id] = tag.color ?? null;
-    const list = tagByCategory.get(tag.categoryId) ?? [];
+    const categoryId = tag.categoryIds[0];
+    if (!categoryId) continue;
+    const list = tagByCategory.get(categoryId) ?? [];
     list.push(tag);
-    tagByCategory.set(tag.categoryId, list);
+    tagByCategory.set(categoryId, list);
   }
   const pushCategories = (items: SerializableCategory[]): TreeNode[] => {
     const nodes: TreeNode[] = [];
@@ -134,10 +136,12 @@ export default async function ResourcesPage({
   const allTags: SerializableTag[] = tagsResult.records.map((t) => ({
     id: t.id,
     name: t.name,
-    categoryId: t.categoryId,
+    categoryIds: t.categoryIds,
     color: t.color,
   }));
-  const serializableTags = allTags.filter((t) => resTagDescendants.has(t.categoryId));
+  const serializableTags = allTags.filter((t) =>
+    t.categoryIds.some((id) => resTagDescendants.has(id)),
+  );
 
   const findCategoryById = (
     categories: SerializableCategory[],
@@ -155,16 +159,16 @@ export default async function ResourcesPage({
   const { tree: tagTree, names: tagNames, colors: tagColors } = buildTagTree(resTagCategories, serializableTags);
   const categoryTree = buildCategoryTree(resTagCategories);
 
-  const categoryIdByTag = new Map(serializableTags.map((t) => [t.id, t.categoryId]));
+  const categoryIdsByTag = new Map(serializableTags.map((t) => [t.id, t.categoryIds]));
   const allResources = result.records;
 
   const counts: Record<string, number> = { __all: allResources.length };
   for (const resource of allResources) {
     if (resource.tagId) {
-      const tagCategoryId = categoryIdByTag.get(resource.tagId);
-      if (tagCategoryId) {
+      const tagCategoryIds = categoryIdsByTag.get(resource.tagId);
+      if (tagCategoryIds) {
         for (const [catId, descendants] of descendantMap) {
-          if (descendants.includes(tagCategoryId)) {
+          if (tagCategoryIds.some((id) => descendants.includes(id))) {
             counts[catId] = (counts[catId] ?? 0) + 1;
           }
         }
@@ -175,10 +179,12 @@ export default async function ResourcesPage({
   const visible = category
     ? allResources.filter((resource) => {
         if (!resource.tagId) return false;
-        const tagCategoryId = categoryIdByTag.get(resource.tagId);
-        if (!tagCategoryId) return false;
+        const tagCategoryIds = categoryIdsByTag.get(resource.tagId);
+        if (!tagCategoryIds) return false;
         const descendants = descendantMap.get(category);
-        return descendants?.includes(tagCategoryId) ?? false;
+        return (
+          descendants?.some((id) => tagCategoryIds.includes(id)) ?? false
+        );
       })
     : allResources;
   const total = visible.length;
