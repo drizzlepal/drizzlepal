@@ -4,114 +4,111 @@ import * as React from "react";
 import { Bot, Send, User } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
+import { toast } from "@workspace/ui/lib/sonner";
 import { getErrorMessage } from "@workspace/commons/errors";
-import { sendChatMessage } from "@/lib/agentic-api";
-import type { ChatMessage, Provider } from "@workspace/domains-agentic/domain";
+import { fetchSession, sendMessage } from "@/lib/agentic-api";
+import type { Session, SessionMessage } from "@workspace/domains-agentic/domain";
 
 interface ChatPanelProps {
-  providers: Provider[];
+  session: Session | null;
+  onSessionUpdated: () => void;
 }
 
-export function ChatPanel({ providers }: ChatPanelProps) {
-  const [providerId, setProviderId] = React.useState("");
-  const [model, setModel] = React.useState("");
-  const [messages, setMessages] = React.useState<ChatMessage[]>([]);
+export function ChatPanel({ session, onSessionUpdated }: ChatPanelProps) {
+  const [messages, setMessages] = React.useState<SessionMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [sending, setSending] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
 
   React.useEffect(() => {
-    if (!providers.some((p) => p.id === providerId)) {
-      const first = providers[0];
-      setProviderId(first?.id ?? "");
-      setModel(first?.defaultModel ?? "");
+    if (!session) {
+      setMessages([]);
+      return;
     }
-  }, [providers, providerId]);
-
-  const selected = providers.find((p) => p.id === providerId);
+    setLoading(true);
+    fetchSession(session.id)
+      .then((detail) => {
+        setMessages(detail.messages ?? []);
+      })
+      .catch((error) => {
+        toast.error("加载消息失败", {
+          description: getErrorMessage(error, "请稍后重试"),
+        });
+      })
+      .finally(() => setLoading(false));
+  }, [session?.id]);
 
   const handleSend = async () => {
     const content = input.trim();
-    if (!content) return;
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", content }]);
-    setInput("");
+    if (!content || !session) return;
     setSending(true);
+    setInput("");
     try {
-      const reply = await sendChatMessage(providerId, model, content);
-      setMessages((prev) => [...prev, reply]);
+      await sendMessage({
+        sessionId: session.id,
+        providerId: session.providerId,
+        model: session.model ?? undefined,
+        content,
+      });
+      const detail = await fetchSession(session.id);
+      setMessages(detail.messages ?? []);
+      onSessionUpdated();
     } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          content: `（对话后端尚未接入：${getErrorMessage(error, "暂不可用")}）`,
-        },
-      ]);
+      toast.error("发送失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+      setInput(content);
     } finally {
       setSending(false);
     }
   };
 
+  if (!session) {
+    return (
+      <div className="flex h-full items-center justify-center text-center text-muted-foreground">
+        <div>
+          <Bot className="mx-auto mb-3 size-10" />
+          <p className="text-sm">选择或创建一个会话开始对话</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center gap-2 border-b px-6 py-3">
-        <span className="text-sm text-muted-foreground">模型</span>
-        <Select
-          value={providerId}
-          onValueChange={(value) => {
-            setProviderId(value);
-            setModel(providers.find((p) => p.id === value)?.defaultModel ?? "");
-          }}
-        >
-          <SelectTrigger className="w-56" data-testid="chat-provider-select">
-            <SelectValue placeholder="选择模型提供商" />
-          </SelectTrigger>
-          <SelectContent>
-            {providers.map((provider) => (
-              <SelectItem key={provider.id} value={provider.id}>
-                {provider.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Input
-          className="w-56"
-          placeholder="模型名称"
-          value={model}
-          onChange={(event) => setModel(event.target.value)}
-          data-testid="chat-model-input"
-        />
-        {selected?.defaultModel && (
-          <span className="text-sm text-muted-foreground">默认：{selected.defaultModel}</span>
-        )}
+    <div className="flex h-full flex-col" data-testid="chat-panel">
+      <div className="flex shrink-0 items-center justify-between border-b px-6 py-3">
+        <div>
+          <h2 className="text-sm font-semibold">{session.title}</h2>
+          <p className="text-xs text-muted-foreground">
+            {session.model || "默认模型"} · {messages.length} 条消息
+          </p>
+        </div>
+        <Badge status={session.status} />
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-auto px-6 py-5" data-testid="chat-messages">
-        {messages.length === 0 ? (
+        {loading ? (
+          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+            加载中…
+          </div>
+        ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
             <Bot className="mb-3 size-10" />
             <p className="text-sm">开始新的对话</p>
-            <p className="mt-1 text-sm">选择一个模型提供商后输入内容</p>
+            <p className="mt-1 text-sm">在下方输入内容发送第一条消息</p>
           </div>
         ) : (
           messages.map((message) => (
             <div
               key={message.id}
-              className={`flex gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
+              className={`flex gap-3 ${message.role === "USER" ? "flex-row-reverse" : ""}`}
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                {message.role === "user" ? <User className="size-4" /> : <Bot className="size-4" />}
+                {message.role === "USER" ? <User className="size-4" /> : <Bot className="size-4" />}
               </span>
               <div
                 className={`max-w-[42rem] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
-                  message.role === "user"
+                  message.role === "USER"
                     ? "bg-primary text-primary-foreground"
                     : "border bg-card"
                 }`}
@@ -134,13 +131,40 @@ export function ChatPanel({ providers }: ChatPanelProps) {
               void handleSend();
             }
           }}
+          disabled={sending}
           data-testid="chat-input"
         />
-        <Button onClick={() => void handleSend()} disabled={sending} data-testid="chat-send">
+        <Button
+          onClick={() => void handleSend()}
+          disabled={sending || !input.trim()}
+          data-testid="chat-send"
+        >
           <Send />
           {sending ? "发送中…" : "发送"}
         </Button>
       </div>
     </div>
+  );
+}
+
+function Badge({ status }: { status: Session["status"] }) {
+  const map = {
+    ACTIVE: { label: "活跃", variant: "default" as const },
+    ARCHIVED: { label: "已归档", variant: "secondary" as const },
+    DELETED: { label: "已删除", variant: "destructive" as const },
+  };
+  const { label, variant } = map[status] ?? map.ACTIVE;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+        variant === "default"
+          ? "bg-primary/10 text-primary"
+          : variant === "secondary"
+            ? "bg-muted text-muted-foreground"
+            : "bg-destructive/10 text-destructive"
+      }`}
+    >
+      {label}
+    </span>
   );
 }
