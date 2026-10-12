@@ -8,9 +8,6 @@ import com.drizzlepal.domains.agentic.application.admin.result.MessageResult;
 import com.drizzlepal.domains.agentic.application.admin.result.SessionDetailResult;
 import com.drizzlepal.domains.agentic.application.admin.result.SessionPageResult;
 import com.drizzlepal.domains.agentic.application.admin.result.SessionResult;
-import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionStatus;
-
-import java.util.List;
 
 /** 会话管理服务接口。 */
 public interface SessionAdminService {

@@ -10,6 +10,9 @@ public class MessageId extends AbstractDomainValueObject {
 
     private final UUID value;
 
+    /**
+     * 构造消息标识。
+     */
     public MessageId(UUID value) {
         if (value == null) {
             throw new IllegalArgumentException("MessageId value 不能为空");
@@ -23,8 +26,12 @@ public class MessageId extends AbstractDomainValueObject {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         MessageId messageId = (MessageId) o;
         return Objects.equals(value, messageId.value);
     }

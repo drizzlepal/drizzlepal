@@ -10,6 +10,9 @@ public class SessionId extends AbstractDomainValueObject {
 
     private final UUID value;
 
+    /**
+     * 构造会话标识。
+     */
     public SessionId(UUID value) {
         if (value == null) {
             throw new IllegalArgumentException("SessionId value 不能为空");
@@ -23,8 +26,12 @@ public class SessionId extends AbstractDomainValueObject {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         SessionId sessionId = (SessionId) o;
         return Objects.equals(value, sessionId.value);
     }

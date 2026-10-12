@@ -2,13 +2,8 @@ package com.drizzlepal.domains.agentic.infrastructure.controller.admin;
 
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.agentic.application.admin.SessionAdminService;
-import com.drizzlepal.domains.agentic.application.admin.command.CreateSessionCommand;
-import com.drizzlepal.domains.agentic.application.admin.command.SendMessageCommand;
-import com.drizzlepal.domains.agentic.application.admin.command.UpdateSessionCommand;
-import com.drizzlepal.domains.agentic.application.admin.result.MessagePageResult;
 import com.drizzlepal.domains.agentic.application.admin.result.MessageResult;
 import com.drizzlepal.domains.agentic.application.admin.result.SessionDetailResult;
-import com.drizzlepal.domains.agentic.application.admin.result.SessionPageResult;
 import com.drizzlepal.domains.agentic.application.admin.result.SessionResult;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
@@ -39,6 +34,9 @@ public class SessionController extends AbstractInfrastructureController {
     private final SessionAdminService sessionAdminService;
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 构造会话管理控制器。
+     */
     public SessionController(SessionAdminService sessionAdminService,
                              TokenContextProvider tokenContextProvider) {
         this.sessionAdminService = sessionAdminService;
@@ -46,7 +44,9 @@ public class SessionController extends AbstractInfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(() -> new com.drizzlepal.domains.common.application.exception.AccessDeniedException("当前用户不存在或访问令牌无效"));
+        return tokenContextProvider.getUserId().orElseThrow(
+                () -> new com.drizzlepal.domains.common.application.exception.AccessDeniedException(
+                        "当前用户不存在或访问令牌无效"));
     }
 
     /**
@@ -89,7 +89,7 @@ public class SessionController extends AbstractInfrastructureController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String status) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/sessions page={} size={} status={}", page, size, status);
-        com.drizzlepal.domains.agentic.application.admin.result.SessionPageResult result = 
+        com.drizzlepal.domains.agentic.application.admin.result.SessionPageResult result =
                 sessionAdminService.pageByUserId(currentUserId(), page, size, status);
         return ResponseEntity.ok(result);
     }
@@ -100,7 +100,7 @@ public class SessionController extends AbstractInfrastructureController {
     @Operation(summary = "更新会话")
     @PutMapping("/{id}")
     public ResponseEntity<SessionResult> update(@PathVariable @NotBlank String id,
-                                                 @Valid @RequestBody UpdateSessionRequest request) {
+                                                @Valid @RequestBody UpdateSessionRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/agentic/sessions/{id} update id={}", id);
         SessionResult result = sessionAdminService.update(
                 new com.drizzlepal.domains.agentic.application.admin.command.UpdateSessionCommand(
@@ -152,7 +152,7 @@ public class SessionController extends AbstractInfrastructureController {
     @Operation(summary = "发送消息")
     @PostMapping("/{id}/messages")
     public ResponseEntity<MessageResult> sendMessage(@PathVariable @NotBlank String id,
-                                                      @Valid @RequestBody SendMessageRequest request) {
+                                                     @Valid @RequestBody SendMessageRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/agentic/sessions/{id}/messages sendMessage id={}", id);
         MessageResult result = sessionAdminService.sendMessage(
                 new com.drizzlepal.domains.agentic.application.admin.command.SendMessageCommand(

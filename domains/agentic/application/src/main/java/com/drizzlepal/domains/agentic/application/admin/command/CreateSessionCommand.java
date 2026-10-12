@@ -10,6 +10,9 @@ public class CreateSessionCommand extends AbstractApplicationCommand {
     private final String model;
     private final String userId;
 
+    /**
+     * 构造创建会话命令。
+     */
     public CreateSessionCommand(String title, String providerId, String model, String userId) {
         this.title = title;
         this.providerId = providerId;

@@ -9,8 +9,13 @@ public enum MessageRole {
     /** 系统消息 */
     SYSTEM;
 
+    /**
+     * 从字符串解析角色，非法或空返回 null。
+     */
     public static MessageRole of(String value) {
-        if (value == null) return null;
+        if (value == null) {
+            return null;
+        }
         try {
             return MessageRole.valueOf(value.toUpperCase());
         } catch (IllegalArgumentException e) {

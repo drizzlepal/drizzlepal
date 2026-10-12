@@ -11,6 +11,9 @@ public class SendMessageCommand extends AbstractApplicationCommand {
     private final String content;
     private final String userId;
 
+    /**
+     * 构造发送消息命令。
+     */
     public SendMessageCommand(String sessionId, String providerId, String model, String content, String userId) {
         this.sessionId = sessionId;
         this.providerId = providerId;

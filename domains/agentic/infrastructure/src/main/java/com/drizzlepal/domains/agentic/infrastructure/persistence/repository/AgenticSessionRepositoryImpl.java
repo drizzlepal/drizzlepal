@@ -22,7 +22,9 @@ import java.util.stream.Collectors;
 
 /** 会话仓储实现。 */
 @Repository
-public class AgenticSessionRepositoryImpl extends BaseMybatisPlusRepository<AgenticSessionMapper, SessionDO> implements SessionRepository {
+public class AgenticSessionRepositoryImpl
+        extends BaseMybatisPlusRepository<AgenticSessionMapper, SessionDO>
+        implements SessionRepository {
 
     public AgenticSessionRepositoryImpl(AgenticSessionMapper mapper) {
         super(mapper);
