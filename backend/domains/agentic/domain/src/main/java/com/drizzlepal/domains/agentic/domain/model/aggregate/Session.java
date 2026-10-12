@@ -6,7 +6,6 @@ import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

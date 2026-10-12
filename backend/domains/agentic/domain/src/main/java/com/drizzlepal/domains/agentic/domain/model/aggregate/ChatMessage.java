@@ -5,7 +5,6 @@ import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageRole;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
-import java.time.LocalDateTime;
 import java.util.Objects;
 
 import lombok.Data;
@@ -93,8 +92,12 @@ public class ChatMessage extends AbstractAuditableAggregate {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         ChatMessage that = (ChatMessage) o;
         return Objects.equals(this.id, that.id);
     }

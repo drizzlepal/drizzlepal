@@ -9,6 +9,9 @@ public class UpdateSessionCommand extends AbstractApplicationCommand {
     private final String title;
     private final String model;
 
+    /**
+     * 构造更新会话命令。
+     */
     public UpdateSessionCommand(String id, String title, String model) {
         this.id = id;
         this.title = title;

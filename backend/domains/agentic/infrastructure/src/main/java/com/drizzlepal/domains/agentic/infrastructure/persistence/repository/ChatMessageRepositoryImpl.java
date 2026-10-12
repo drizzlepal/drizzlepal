@@ -11,8 +11,6 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import org.springframework.stereotype.Repository;
 
@@ -22,7 +20,9 @@ import java.util.stream.Collectors;
 
 /** 消息仓储实现。 */
 @Repository
-public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMessageMapper, ChatMessageDO> implements ChatMessageRepository {
+public class ChatMessageRepositoryImpl
+        extends BaseMybatisPlusRepository<ChatMessageMapper, ChatMessageDO>
+        implements ChatMessageRepository {
 
     public ChatMessageRepositoryImpl(ChatMessageMapper mapper) {
         super(mapper);
@@ -61,7 +61,6 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
                 .orderByDesc(ChatMessageDO::getCreatedAt)
                 .last("LIMIT " + limit);
         List<ChatMessageDO> records = mapper.selectList(wrapper);
-        // 倒序查出后反转为正序
         List<ChatMessageDO> reversed = new java.util.ArrayList<>(records);
         java.util.Collections.reverse(reversed);
         return reversed.stream()
@@ -84,8 +83,7 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
                 .map(ChatMessageAssembler::toDomain)
                 .collect(Collectors.toList());
 
-        return new com.drizzlepal.domains.common.domain.structure.PageResult<>(
-                records, pageResult.getTotal(), page, size);
+        return new PageResult<>(records, pageResult.getTotal(), page, size);
     }
 
     @Override

@@ -9,8 +9,13 @@ public enum SessionStatus {
     /** 已删除（软删除） */
     DELETED;
 
+    /**
+     * 从字符串解析状态，非法或空返回 null。
+     */
     public static SessionStatus of(String value) {
-        if (value == null) return null;
+        if (value == null) {
+            return null;
+        }
         try {
             return SessionStatus.valueOf(value.toUpperCase());
         } catch (IllegalArgumentException e) {
