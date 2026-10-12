@@ -189,10 +189,10 @@ const mockTagCategories: TagCategoryTreeNode[] = [
 ];
 
 const mockTags: DomainTag[] = [
-  { id: "tag-1", name: "React", categoryId: "cat-2", color: "#3b82f6" },
-  { id: "tag-2", name: "Java", categoryId: "cat-3", color: "#f97316" },
-  { id: "tag-3", name: "CI/CD", categoryId: "cat-5", color: "#8b5cf6" },
-  { id: "tag-4", name: "数据库", categoryId: "cat-3", color: "#06b6d4" },
+  { id: "tag-1", name: "React", categoryIds: ["cat-2"], color: "#3b82f6" },
+  { id: "tag-2", name: "Java", categoryIds: ["cat-3"], color: "#f97316" },
+  { id: "tag-3", name: "CI/CD", categoryIds: ["cat-5"], color: "#8b5cf6" },
+  { id: "tag-4", name: "数据库", categoryIds: ["cat-3"], color: "#06b6d4" },
 ];
 
 export const playgroundScope: Record<string, unknown> = {

@@ -14,9 +14,11 @@ export const createTagCategory = api.createTagCategory;
 export const updateTagCategory = api.updateTagCategory;
 export const deleteTagCategory = api.deleteTagCategory;
 export const fetchTags = api.fetchTags;
+export const fetchTag = api.fetchTag;
 export const createTag = api.createTag;
 export const updateTag = api.updateTag;
 export const deleteTag = api.deleteTag;
+export const mergeTags = api.mergeTags;
 
 export type { PageResult } from "@workspace/domains-common/domain";
 
@@ -25,6 +27,7 @@ export type { Tag, TagCategory, TagCategoryTreeNode } from "@workspace/domains-t
 export type {
   CreateTagCategoryPayload,
   CreateTagPayload,
+  MergeTagPayload,
   TagPageQuery,
   UpdateTagCategoryPayload,
   UpdateTagPayload,

@@ -58,7 +58,7 @@ export function TagTreeSelect({
 }) {
   const selected = React.useMemo(() => values(value), [value]);
   const categoryIds = React.useMemo(
-    () => new Set(tags.map((tag) => tag.categoryId)),
+    () => new Set(tags.flatMap((tag) => tag.categoryIds)),
     [tags],
   );
   const categoryTree = React.useMemo(
@@ -68,12 +68,16 @@ export function TagTreeSelect({
   const tagTree = React.useMemo(
     () => [
       ...flatten(categories, categoryIds),
-      ...tags.map((tag) => ({
-        id: `tag:${tag.id}`,
-        name: tag.name,
-        parentId: tag.categoryId ? `cat:${tag.categoryId}` : undefined,
-        color: tag.color ?? undefined,
-      })),
+      ...tags.map((tag) => {
+        const primaryCategoryId =
+          tag.categoryIds.find((id) => categoryIds.has(id)) ?? tag.categoryIds[0];
+        return {
+          id: `tag:${tag.id}`,
+          name: tag.name,
+          parentId: primaryCategoryId ? `cat:${primaryCategoryId}` : undefined,
+          color: tag.color ?? undefined,
+        };
+      }),
     ],
     [categories, categoryIds, tags],
   );

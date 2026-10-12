@@ -14,6 +14,7 @@ import {
   createTagCategory,
   deleteTag,
   deleteTagCategory,
+  mergeTags,
   updateTag,
   updateTagCategory,
 } from "@/lib/tag-api";
@@ -22,6 +23,7 @@ import { CategoryTree } from "./category-tree";
 import { TagsTable } from "./tags-table";
 import { CategoryFormDialog } from "./category-form-dialog";
 import { TagFormDialog } from "./tag-form-dialog";
+import { TagMergeDialog } from "./tag-merge-dialog";
 import {
   ALL_CATEGORIES,
   ROOT_VALUE,
@@ -31,11 +33,16 @@ import {
   EMPTY_CATEGORY_FORM,
   type CategoryFormState,
 } from "@workspace/domains-tag/application";
-import { EMPTY_TAG_FORM, type TagFormState } from "@workspace/domains-tag/application";
+import {
+  EMPTY_TAG_FORM,
+  type TagFormState,
+  parseAliases,
+} from "@workspace/domains-tag/application";
 
 interface TagsClientProps {
   tree: TagCategoryTreeNode[];
   initialRecords: TagModel[];
+  allTags: TagModel[];
   initialTotal: number;
   initialPage: number;
   initialSize: number;
@@ -46,6 +53,7 @@ interface TagsClientProps {
 export function TagsClient({
   tree,
   initialRecords,
+  allTags,
   initialTotal,
   initialPage,
   initialSize,
@@ -73,6 +81,11 @@ export function TagsClient({
   const [categoryForm, setCategoryForm] = React.useState<CategoryFormState>(
     EMPTY_CATEGORY_FORM,
   );
+
+  const [mergeDialogOpen, setMergeDialogOpen] = React.useState(false);
+  const [mergeSaving, setMergeSaving] = React.useState(false);
+  const [mergeSource, setMergeSource] = React.useState<TagModel | null>(null);
+  const [mergeTargetId, setMergeTargetId] = React.useState("");
 
   const { confirm, ConfirmDialog } = useConfirm();
 
@@ -129,7 +142,7 @@ export function TagsClient({
     [tree],
   );
 
-  const categoryName = React.useMemo(() => {
+  const categoryNameMap = React.useMemo(() => {
     const map = new Map<string, string>();
     const visit = (nodes: TagCategoryTreeNode[]) => {
       nodes.forEach((node) => {
@@ -138,13 +151,18 @@ export function TagsClient({
       });
     };
     visit(tree);
-    return (id?: string | null) => (id ? map.get(id) ?? id : "-");
+    return map;
   }, [tree]);
+
+  const categoryNames = React.useCallback(
+    (ids: string[]) => ids.map((id) => categoryNameMap.get(id) ?? id),
+    [categoryNameMap],
+  );
 
   const selectedCategoryLabel = React.useMemo(() => {
     if (selectedCategoryKey === ALL_CATEGORIES) return "全部分类";
-    return categoryName(selectedCategoryKey);
-  }, [categoryName, selectedCategoryKey]);
+    return categoryNameMap.get(selectedCategoryKey) ?? selectedCategoryKey;
+  }, [categoryNameMap, selectedCategoryKey]);
 
   const availableParentOptions = React.useMemo(() => {
     const options = categoryOptions;
@@ -181,10 +199,12 @@ export function TagsClient({
     setEditingTag(null);
     setTagForm({
       ...EMPTY_TAG_FORM,
-      categoryId:
+      categoryIds:
         selectedCategoryKey !== ALL_CATEGORIES
-          ? selectedCategoryKey
-          : categoryOptions[0]?.value ?? "",
+          ? [selectedCategoryKey]
+          : categoryOptions[0]
+            ? [categoryOptions[0].value]
+            : [],
     });
     setTagDialogOpen(true);
   }, [categoryOptions, selectedCategoryKey]);
@@ -193,9 +213,11 @@ export function TagsClient({
     setEditingTag(tag);
     setTagForm({
       name: tag.name,
-      categoryId: tag.categoryId,
+      slug: tag.slug ?? "",
+      categoryIds: [...tag.categoryIds],
       color: tag.color ?? "",
       description: tag.description ?? "",
+      aliases: (tag.aliases ?? []).join("\n"),
     });
     setTagDialogOpen(true);
   }, []);
@@ -241,9 +263,11 @@ export function TagsClient({
   const handleSaveTag = async () => {
     const payload = {
       name: tagForm.name,
-      categoryId: tagForm.categoryId,
+      slug: tagForm.slug || null,
+      categoryIds: tagForm.categoryIds,
       color: tagForm.color || null,
       description: tagForm.description || null,
+      aliases: parseAliases(tagForm.aliases),
     };
 
     if (editingTag) {
@@ -271,8 +295,29 @@ export function TagsClient({
     refresh();
   };
 
+  const openMergeTag = React.useCallback((tag: TagModel) => {
+    setMergeSource(tag);
+    setMergeTargetId("");
+    setMergeDialogOpen(true);
+  }, []);
+
+  const mergeCandidates = React.useMemo(
+    () => allTags.filter((tag) => tag.id !== mergeSource?.id),
+    [allTags, mergeSource],
+  );
+
+  const handleMergeTag = async () => {
+    if (!mergeSource || !mergeTargetId) return;
+    await mergeTags({ sourceId: mergeSource.id, targetId: mergeTargetId });
+    toast.success("标签已合并");
+    setMergeDialogOpen(false);
+    refresh();
+  };
+
   const canSubmitCategory = Boolean(categoryForm.name.trim());
-  const canSubmitTag = Boolean(tagForm.name.trim() && tagForm.categoryId);
+  const canSubmitTag = Boolean(
+    tagForm.name.trim() && tagForm.categoryIds.length > 0,
+  );
 
   return (
     <div className="flex h-full gap-4 p-4">
@@ -325,11 +370,12 @@ export function TagsClient({
           <TagsTable
             records={initialRecords}
             loading={isPending}
-            categoryName={categoryName}
+            categoryNames={categoryNames}
             onEdit={openEditTag}
             onDelete={(tag) => {
               handleDeleteTag(tag).catch(() => undefined);
             }}
+            onMerge={openMergeTag}
           />
         </div>
       </section>
@@ -373,6 +419,27 @@ export function TagsClient({
               });
             })
             .finally(() => setTagSaving(false));
+        }}
+      />
+
+      <TagMergeDialog
+        open={mergeDialogOpen}
+        onOpenChange={setMergeDialogOpen}
+        source={mergeSource}
+        candidates={mergeCandidates}
+        targetId={mergeTargetId}
+        onTargetIdChange={setMergeTargetId}
+        saving={mergeSaving}
+        canSubmit={Boolean(mergeSource && mergeTargetId)}
+        onSave={() => {
+          setMergeSaving(true);
+          handleMergeTag()
+            .catch((error) => {
+              toast.error("合并失败", {
+                description: getErrorMessage(error, "请稍后重试"),
+              });
+            })
+            .finally(() => setMergeSaving(false));
         }}
       />
 

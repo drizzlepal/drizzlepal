@@ -1,4 +1,4 @@
-import { Inbox, Pencil, Trash2 } from "lucide-react";
+import { Inbox, Merge, Pencil, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
+import { Badge } from "@workspace/ui/components/badge";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { Tag } from "@workspace/business-ui/components/tag";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
@@ -16,17 +17,19 @@ import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 interface TagsTableProps {
   records: TagModel[];
   loading: boolean;
-  categoryName: (id?: string | null) => string;
+  categoryNames: (ids: string[]) => string[];
   onEdit: (tag: TagModel) => void;
   onDelete: (tag: TagModel) => void;
+  onMerge: (tag: TagModel) => void;
 }
 
 export function TagsTable({
   records,
   loading,
-  categoryName,
+  categoryNames,
   onEdit,
   onDelete,
+  onMerge,
 }: TagsTableProps) {
   return (
     <Table
@@ -37,6 +40,7 @@ export function TagsTable({
         <TableRow>
           <TableHead>标签名称</TableHead>
           <TableHead>所属分类</TableHead>
+          <TableHead className="text-right">使用次数</TableHead>
           <TableHead>描述</TableHead>
           <TableHead>预览</TableHead>
           <TableHead className="text-center" fixedRight>操作</TableHead>
@@ -46,7 +50,7 @@ export function TagsTable({
         <DataTableState
           loading={loading}
           isEmpty={records.length === 0}
-          colSpan={5}
+          colSpan={6}
           emptyTitle="暂无标签"
           emptyDescription="当前筛选下没有可展示的标签，试试切换分类或新建。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
@@ -62,8 +66,25 @@ export function TagsTable({
                     </span>
                   )}
                 </span>
+                {tag.aliases && tag.aliases.length > 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    别名：{tag.aliases.join("、")}
+                  </p>
+                )}
               </TableCell>
-              <TableCell>{categoryName(tag.categoryId)}</TableCell>
+              <TableCell>
+                <div className="flex flex-wrap gap-1">
+                  {categoryNames(tag.categoryIds).map((name) => (
+                    <Badge key={name} variant="secondary" className="font-normal">
+                      {name}
+                    </Badge>
+                  ))}
+                  {tag.categoryIds.length === 0 && "-"}
+                </div>
+              </TableCell>
+              <TableCell className="text-right tabular-nums text-muted-foreground">
+                {tag.usageCount ?? 0}
+              </TableCell>
               <TableCell className="max-w-192 truncate text-muted-foreground">
                 {tag.description || "-"}
               </TableCell>
@@ -84,6 +105,16 @@ export function TagsTable({
                       onClick={() => onEdit(tag)}
                     />
                   </Permission>
+                  {!tag.builtIn && (
+                    <Permission resource="button.admin.tags.update">
+                      <TableRowAction
+                        icon={<Merge />}
+                        label="合并"
+                        tooltip="合并到其他标签"
+                        onClick={() => onMerge(tag)}
+                      />
+                    </Permission>
+                  )}
                   {!tag.builtIn && (
                     <Permission resource="button.admin.tags.delete">
                       <TableRowAction

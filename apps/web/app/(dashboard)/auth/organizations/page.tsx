@@ -15,7 +15,7 @@ interface OrganizationsSearchParams {
 interface SerializableTag {
   id: string;
   name: string;
-  categoryId: string;
+  categoryIds: string[];
   color?: string | null;
 }
 
@@ -44,9 +44,11 @@ function buildTagTree(
   const nodes: TreeNodeData[] = [];
   const tagByCategory = new Map<string, SerializableTag[]>();
   for (const tag of tags) {
-    const list = tagByCategory.get(tag.categoryId) ?? [];
+    const categoryId = tag.categoryIds[0];
+    if (!categoryId) continue;
+    const list = tagByCategory.get(categoryId) ?? [];
     list.push(tag);
-    tagByCategory.set(tag.categoryId, list);
+    tagByCategory.set(categoryId, list);
   }
   const pushCategories = (items: SerializableCategory[], parentId?: string) => {
     for (const category of items) {
@@ -99,7 +101,7 @@ export default async function OrganizationsPage({
   const serializableTags: SerializableTag[] = tagsResult.records.map((t) => ({
     id: t.id,
     name: t.name,
-    categoryId: t.categoryId,
+    categoryIds: t.categoryIds,
     color: t.color,
   }));
   const tagTree = buildTagTree(serializableCategories, serializableTags);

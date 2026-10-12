@@ -28,33 +28,59 @@ export interface UpdateTagCategoryPayload {
 
 export interface CreateTagPayload {
   name: string;
-  categoryId: string;
+  slug?: string | null;
+  categoryIds: string[];
   color?: string | null;
   description?: string | null;
+  aliases?: string[] | null;
 }
 
 export interface UpdateTagPayload {
   name: string;
-  categoryId: string;
+  slug?: string | null;
+  categoryIds: string[];
   color?: string | null;
   description?: string | null;
+  aliases?: string[] | null;
+}
+
+export interface MergeTagPayload {
+  sourceId: string;
+  targetId: string;
 }
 
 // ============ Tag form ============
 
 export interface TagFormState {
   name: string;
-  categoryId: string;
+  slug: string;
+  categoryIds: string[];
   color: string;
   description: string;
+  aliases: string;
 }
 
 export const EMPTY_TAG_FORM: TagFormState = {
   name: "",
-  categoryId: "",
+  slug: "",
+  categoryIds: [],
   color: "",
   description: "",
+  aliases: "",
 };
+
+/** 把别名文本（每行一个，或逗号分隔）解析为去空去重的别名数组。 */
+export function parseAliases(value: string): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of value.split(/[\n,]/)) {
+    const item = raw.trim();
+    if (!item || seen.has(item)) continue;
+    seen.add(item);
+    result.push(item);
+  }
+  return result;
+}
 
 // ============ Tag category form ============
 

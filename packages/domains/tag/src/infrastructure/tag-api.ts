@@ -8,6 +8,7 @@ import type { Tag, TagCategory, TagCategoryTreeNode } from "../domain";
 import type {
   CreateTagCategoryPayload,
   CreateTagPayload,
+  MergeTagPayload,
   TagPageQuery,
   UpdateTagCategoryPayload,
   UpdateTagPayload,
@@ -51,6 +52,8 @@ export function createTagApi(request: ApiRequest) {
     fetchTags: (query?: TagPageQuery) =>
       request<PageResult<Tag>>(`/admin/tags${toQueryString(pageParams(query))}`),
 
+    fetchTag: (id: string) => request<Tag>(`/admin/tags/${id}`),
+
     createTag: (payload: CreateTagPayload) =>
       request<Tag>("/admin/tags", {
         method: "POST",
@@ -66,5 +69,11 @@ export function createTagApi(request: ApiRequest) {
     deleteTag: async (id: string) => {
       await request<void>(`/admin/tags/${id}`, { method: "DELETE" });
     },
+
+    mergeTags: (payload: MergeTagPayload) =>
+      request<Tag>("/admin/tags/merge", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
   };
 }
