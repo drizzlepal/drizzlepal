@@ -127,6 +127,7 @@ export function TagFilterSidebar({
           <Tree<SidebarData>
             data={treeData}
             defaultExpandLevel={defaultExpandLevel}
+            indent={32}
             onSelect={(node) => {
               if (node.data?.kind === "category" && !categorySelectable) return;
               onToggle(node.key);
