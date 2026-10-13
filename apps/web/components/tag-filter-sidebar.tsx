@@ -152,7 +152,7 @@ export function TagFilterSidebar({
                         "inline-flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
                         isActive
                           ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border/70 bg-background",
+                          : "border-muted-foreground/40 bg-background",
                       )}
                     >
                       {isActive ? (
@@ -202,7 +202,7 @@ export function TagFilterSidebar({
                     className={cn(
                       "inline-flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
                       checkState === "unchecked"
-                        ? "border-border/70 bg-background"
+                        ? "border-muted-foreground/40 bg-background"
                         : "border-primary bg-primary text-primary-foreground",
                     )}
                   >
