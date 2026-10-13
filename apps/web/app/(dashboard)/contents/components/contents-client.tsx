@@ -27,8 +27,12 @@ import {
 } from "@/lib/content-api";
 import type { Content, ContentTagTreeNode, ContentType } from "@workspace/domains-content/domain";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@workspace/domains-content/domain";
+import {
+  TagFilterSidebar,
+  tagFilterKey,
+  toggleFilterKeys,
+} from "@/components/tag-filter-sidebar";
 import { ContentsTable, type ContentTransition } from "./contents-table";
-import { ContentSidebar } from "./content-sidebar";
 import { ContentFormDialog } from "./content-form-dialog";
 import { ContentDetailDialog } from "./content-detail-dialog";
 import { ContentSearchDialog } from "./content-search-dialog";
@@ -75,7 +79,9 @@ export function ContentsClient({
   const type = initialType;
 
   const [keywordInput, setKeywordInput] = React.useState(initialKeyword);
-  const [activeTagIds, setActiveTagIds] = React.useState<string[]>(initialTagIds);
+  const [activeKeys, setActiveKeys] = React.useState<string[]>(
+    initialTagIds.map(tagFilterKey),
+  );
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Content | null>(null);
@@ -95,8 +101,16 @@ export function ContentsClient({
   }, [keyword]);
 
   React.useEffect(() => {
-    setActiveTagIds(initialTagIds);
+    setActiveKeys(initialTagIds.map(tagFilterKey));
   }, [initialTagIds]);
+
+  const activeTagIds = React.useMemo(
+    () =>
+      activeKeys
+        .map((key) => (key.startsWith("tag:") ? key.slice(4) : null))
+        .filter((id): id is string => id !== null),
+    [activeKeys],
+  );
 
   const updateParams = React.useCallback(
     (patch: Record<string, string | number | null>) => {
@@ -124,19 +138,20 @@ export function ContentsClient({
     [activeTagIds, page, pathname, router, size, type],
   );
 
-  const handleTagToggle = React.useCallback(
-    (tagId: string) => {
-      const next = activeTagIds.includes(tagId)
-        ? activeTagIds.filter((id) => id !== tagId)
-        : [...activeTagIds, tagId];
-      setActiveTagIds(next);
-      updateParams({ tagIds: next.length ? next.join(",") : null, page: 1 });
+  const handleFilterToggle = React.useCallback(
+    (key: string) => {
+      const next = toggleFilterKeys(contentTagTree, activeKeys, key);
+      setActiveKeys(next);
+      const nextTagIds = next
+        .map((k) => (k.startsWith("tag:") ? k.slice(4) : null))
+        .filter((id): id is string => id !== null);
+      updateParams({ tagIds: nextTagIds.length ? nextTagIds.join(",") : null, page: 1 });
     },
-    [activeTagIds, updateParams],
+    [activeKeys, contentTagTree, updateParams],
   );
 
   const handleClearTags = React.useCallback(() => {
-    setActiveTagIds([]);
+    setActiveKeys([]);
     updateParams({ tagIds: null, page: 1 });
   }, [updateParams]);
 
@@ -252,11 +267,16 @@ export function ContentsClient({
 
   return (
     <div className="flex h-full min-h-0 gap-4 p-4">
-      <ContentSidebar
+      <TagFilterSidebar
         tree={contentTagTree}
-        activeTagIds={activeTagIds}
-        onTagToggle={handleTagToggle}
+        activeKeys={activeKeys}
+        onToggle={handleFilterToggle}
         onClear={handleClearTags}
+        defaultExpandLevel={3}
+        title="内容标签"
+        description="按标签类别或标签筛选（多选为并集）"
+        ariaLabel="内容标签树"
+        emptyDescription="暂无可用标签"
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">

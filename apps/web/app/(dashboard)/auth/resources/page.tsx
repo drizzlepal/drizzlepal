@@ -3,14 +3,19 @@ import { fetchTagCategoryTree, fetchTags } from "@/lib/tag-api";
 import { RESOURCE_TAG_CATEGORY_ID } from "@workspace/domains-tag/domain";
 import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import type { TreeNode } from "@workspace/ui/components/tree-select";
-import type { CategoryTreeNode } from "./components/resources-sidebar";
+import {
+  categoryFilterKey,
+  tagFilterKey,
+  type TagFilterTreeNode,
+} from "@/lib/tag-filter";
 import { ResourcesClient } from "./components/resources-client";
 
 interface ResourcesSearchParams {
   page?: string;
   size?: string;
   keyword?: string;
-  category?: string;
+  /** 已选标签 id，逗号分隔（类别级联展开后仅存标签）。 */
+  filter?: string;
 }
 
 interface SerializableTag {
@@ -77,11 +82,19 @@ function buildTagTree(
   return { tree: pushCategories(categories), names, colors };
 }
 
-function buildCategoryTree(categories: SerializableCategory[]): CategoryTreeNode[] {
+function buildSidebarTree(
+  categories: SerializableCategory[],
+  tagByCategory: Map<string, SerializableTag[]>,
+): TagFilterTreeNode[] {
   return categories.map((category) => ({
     id: category.id,
     name: category.name,
-    children: buildCategoryTree(category.children),
+    children: buildSidebarTree(category.children, tagByCategory),
+    tags: (tagByCategory.get(category.id) ?? []).map((tag) => ({
+      id: tag.id,
+      name: tag.name,
+      color: tag.color,
+    })),
   }));
 }
 
@@ -105,6 +118,13 @@ function buildDescendantMap(categories: SerializableCategory[]): Map<string, str
   return map;
 }
 
+function parseFilterTagIds(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export default async function ResourcesPage({
   searchParams,
 }: {
@@ -114,7 +134,7 @@ export default async function ResourcesPage({
   const page = parsePositiveInt(params.page) ?? 1;
   const size = parsePositiveInt(params.size) ?? 20;
   const keyword = params.keyword ?? "";
-  const category = params.category ?? "";
+  const filterTagIds = parseFilterTagIds(params.filter ?? "");
 
   const [result, tagCategoryTree, tagsResult] = await Promise.all([
     fetchResources({
@@ -157,35 +177,37 @@ export default async function ResourcesPage({
   const resTagRoot = findCategoryById(serializableCategories, RESOURCE_TAG_CATEGORY_ID);
   const resTagCategories = resTagRoot ? [resTagRoot] : [];
   const { tree: tagTree, names: tagNames, colors: tagColors } = buildTagTree(resTagCategories, serializableTags);
-  const categoryTree = buildCategoryTree(resTagCategories);
+
+  const tagByCategory = new Map<string, SerializableTag[]>();
+  for (const tag of serializableTags) {
+    for (const categoryId of tag.categoryIds) {
+      if (!resTagDescendants.has(categoryId)) continue;
+      const list = tagByCategory.get(categoryId) ?? [];
+      list.push(tag);
+      tagByCategory.set(categoryId, list);
+    }
+  }
+  const sidebarTree = buildSidebarTree(resTagCategories, tagByCategory);
 
   const categoryIdsByTag = new Map(serializableTags.map((t) => [t.id, t.categoryIds]));
   const allResources = result.records;
 
-  const counts: Record<string, number> = { __all: allResources.length };
+  const counts: Record<string, number> = {};
   for (const resource of allResources) {
-    if (resource.tagId) {
-      const tagCategoryIds = categoryIdsByTag.get(resource.tagId);
-      if (tagCategoryIds) {
-        for (const [catId, descendants] of descendantMap) {
-          if (tagCategoryIds.some((id) => descendants.includes(id))) {
-            counts[catId] = (counts[catId] ?? 0) + 1;
-          }
-        }
+    if (!resource.tagId) continue;
+    counts[tagFilterKey(resource.tagId)] = (counts[tagFilterKey(resource.tagId)] ?? 0) + 1;
+    const tagCategoryIds = categoryIdsByTag.get(resource.tagId);
+    if (!tagCategoryIds) continue;
+    for (const [catId, descendants] of descendantMap) {
+      if (!resTagDescendants.has(catId)) continue;
+      if (tagCategoryIds.some((id) => descendants.includes(id))) {
+        counts[categoryFilterKey(catId)] = (counts[categoryFilterKey(catId)] ?? 0) + 1;
       }
     }
   }
 
-  const visible = category
-    ? allResources.filter((resource) => {
-        if (!resource.tagId) return false;
-        const tagCategoryIds = categoryIdsByTag.get(resource.tagId);
-        if (!tagCategoryIds) return false;
-        const descendants = descendantMap.get(category);
-        return (
-          descendants?.some((id) => tagCategoryIds.includes(id)) ?? false
-        );
-      })
+  const visible = filterTagIds.length
+    ? allResources.filter((resource) => resource.tagId != null && filterTagIds.includes(resource.tagId))
     : allResources;
   const total = visible.length;
   const records = visible.slice((page - 1) * size, page * size);
@@ -197,8 +219,8 @@ export default async function ResourcesPage({
       initialPage={page}
       initialSize={size}
       initialKeyword={keyword}
-      category={category}
-      categoryTree={categoryTree}
+      initialTagIds={filterTagIds}
+      sidebarTree={sidebarTree}
       counts={counts}
       tagTree={tagTree}
       tagNames={tagNames}
