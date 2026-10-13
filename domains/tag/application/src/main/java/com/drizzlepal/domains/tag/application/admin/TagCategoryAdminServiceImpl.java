@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.tag.application.admin;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -164,8 +166,15 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
 
     @Override
     public List<TagCategoryTagTreeNode> findTagTree(String operatorId) {
+        return findTagTree(operatorId, null);
+    }
+
+    @Override
+    public List<TagCategoryTagTreeNode> findTagTree(String operatorId, List<String> categoryIds) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_TREE);
         TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
+        List<TagCategory> allCategories = tagCategoryRepository.findAll();
+        Set<String> keptCategoryIds = resolveKeptCategoryIds(allCategories, categoryIds);
         List<Tag> allTags = tagRepository.findAll().stream()
                 .filter(tag -> scope.allowsTag(tag.getId().getValue(),
                         tag.getCategoryIds().stream().map(TagCategoryId::getValue).toList(), tag.getCreatedBy()))
@@ -176,8 +185,9 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                 .sorted(Map.Entry.comparingByValue(Comparator.comparing(Tag::getName)))
                 .collect(Collectors.groupingBy(Map.Entry::getKey,
                         Collectors.mapping(entry -> toTagResult(entry.getValue()), Collectors.toList())));
-        List<TagCategory> categories = sort(tagCategoryRepository.findAll()).stream()
+        List<TagCategory> categories = sort(allCategories).stream()
                 .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
+                .filter(category -> keptCategoryIds == null || keptCategoryIds.contains(category.getId().getValue()))
                 .toList();
         return TreeBuilder.build(categories, null, TagCategory::getParentId, TagCategory::getId,
                 (category, children) -> new TagCategoryTagTreeNode(category.getId().getValue(), category.getName(),
@@ -185,6 +195,31 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
                         category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
                         category.getCreatedAt(), category.getUpdatedAt(), category.isBuiltIn(), children,
                         tagsByCategory.getOrDefault(category.getId().getValue(), List.of())));
+    }
+
+    /**
+     * 计算过滤后需保留的类别 ID 集合：选中类别 + 各自祖先链（保证 TreeBuilder 仍能从根挂接）。
+     *
+     * @param allCategories
+     *        全部类别
+     * @param categoryIds
+     *        选中的类别 ID 集合；为空返回 null 表示不过滤
+     * @return 保留集合，不过滤时为 null
+     */
+    private Set<String> resolveKeptCategoryIds(List<TagCategory> allCategories, List<String> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return null;
+        }
+        Map<String, TagCategory> byId = allCategories.stream()
+                .collect(Collectors.toMap(category -> category.getId().getValue(), category -> category));
+        Set<String> kept = new HashSet<>();
+        for (String selected : categoryIds) {
+            TagCategory current = byId.get(selected);
+            while (current != null && kept.add(current.getId().getValue())) {
+                current = current.getParentId() == null ? null : byId.get(current.getParentId().getValue());
+            }
+        }
+        return kept;
     }
 
     @Override

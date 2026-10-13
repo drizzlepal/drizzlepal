@@ -9,6 +9,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.api.service.AbstractApiService;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
+import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
@@ -63,6 +64,12 @@ public class TagApiServiceImpl extends AbstractApiService implements TagApiServi
     @Override
     public List<ApiTagCategoryTagTreeNodeResult> getTagCategoryTagTree() {
         return tagCategoryAdminService.findTagTree(currentUserId()).stream().map(this::toTagTreeResult).toList();
+    }
+
+    @Override
+    public List<ApiTagCategoryTagTreeNodeResult> getTagCategoryTagTree(ApiGetTagCategoryTagTreeCommand command) {
+        return tagCategoryAdminService.findTagTree(currentUserId(), command.getCategoryIds()).stream()
+                .map(this::toTagTreeResult).toList();
     }
 
     private String currentUserId() {

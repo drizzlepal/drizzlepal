@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
+import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
@@ -104,6 +105,24 @@ class TagApiServiceImplTest {
         assertEquals("Backend", result.get(0).getName());
         assertEquals("Java", result.get(0).getTags().get(0).getName());
         assertEquals("desc", result.get(0).getTags().get(0).getDescription());
+    }
+
+    @Test
+    void getTagCategoryTagTree_shouldPassCategoryIdsFilter() {
+        TagAdminService tagAdminService = mock(TagAdminService.class);
+        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(tagCategoryAdminService.findTagTree(any(), any())).thenReturn(List.of());
+        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
+
+        var result = impl
+                .getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(List.of("cat-content")));
+
+        TestIo.input("categoryIds", "cat-content");
+        TestIo.output("rootCount", result.size());
+        verify(tagCategoryAdminService).findTagTree("user-1", List.of("cat-content"));
+        assertEquals(0, result.size());
     }
 
 }
