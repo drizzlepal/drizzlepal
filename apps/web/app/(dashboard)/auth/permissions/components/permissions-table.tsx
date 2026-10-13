@@ -17,6 +17,11 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import { TagGroup } from "@workspace/business-ui/components/tag-group";
@@ -86,21 +91,26 @@ export function PermissionsTable({
                   {(permission.resourceIds ?? []).length === 0 ? (
                     <span className="text-muted-foreground">-</span>
                   ) : (
-                    <div
-                      className="-mx-1 cursor-pointer rounded-lg px-1 py-0.5 transition-colors hover:bg-accent/40"
-                      onClick={() => setResourcesPermission(permission)}
-                    >
-                      <TagGroup
-                        max={3}
-                        tags={permission.resourceIds.map((id) => ({
-                          name: resourceLabel(id),
-                        }))}
-                        className="max-w-64"
-                        onOverflowClick={() =>
-                          setResourcesPermission(permission)
-                        }
-                      />
-                    </div>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div
+                          className="cursor-pointer"
+                          onClick={() => setResourcesPermission(permission)}
+                        >
+                          <TagGroup
+                            max={3}
+                            tags={permission.resourceIds.map((id) => ({
+                              name: resourceLabel(id),
+                            }))}
+                            className="max-w-64"
+                            onOverflowClick={() =>
+                              setResourcesPermission(permission)
+                            }
+                          />
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>点击查看详情</TooltipContent>
+                    </Tooltip>
                   )}
                 </TableCell>
                 <TableCell fixedRight>
