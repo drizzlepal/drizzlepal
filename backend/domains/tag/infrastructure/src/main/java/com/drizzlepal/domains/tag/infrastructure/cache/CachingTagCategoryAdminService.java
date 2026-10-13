@@ -65,6 +65,26 @@ public class CachingTagCategoryAdminService implements TagCategoryAdminService {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public List<TagCategoryTagTreeNode> findTagTree(String operatorId, List<String> categoryIds) {
+        String cacheKey = tagTreeCacheKey(operatorId, categoryIds);
+        Object cached = tagTreeCache.get(cacheKey, Object.class).orElse(null);
+        if (cached != null) {
+            return (List<TagCategoryTagTreeNode>) cached;
+        }
+        List<TagCategoryTagTreeNode> tree = delegate.findTagTree(operatorId, categoryIds);
+        tagTreeCache.put(cacheKey, tree);
+        return tree;
+    }
+
+    private String tagTreeCacheKey(String operatorId, List<String> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return operatorId;
+        }
+        return operatorId + "|" + categoryIds.stream().sorted().collect(java.util.stream.Collectors.joining(","));
+    }
+
+    @Override
     public TagCategoryResult create(CreateTagCategoryCommand command, String operatorId) {
         return delegate.create(command, operatorId);
     }

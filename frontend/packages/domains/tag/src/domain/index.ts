@@ -2,10 +2,10 @@
 // Pure domain layer: no framework, no transport, no runtime dependencies.
 
 /**
- * 「资源标签」子树根类别 ID（由 tag 域 0005 迁移种子固定）。
+ * 「资源标签」子树根类别 ID（tag seed 层级：系统内置 > 系统权限 cat-perm）。
  * 资源管理页仅展示该子树下的标签类别与标签。
  */
-export const RESOURCE_TAG_CATEGORY_ID = "cat-res";
+export const RESOURCE_TAG_CATEGORY_ID = "cat-perm";
 
 export interface TagCategory {
   id: string;

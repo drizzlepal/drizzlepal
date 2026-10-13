@@ -9,11 +9,15 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Component
 public class ContentTagQueryPortImpl implements TagQueryPort {
+
+    /** 内容域标签树只挂内容相关类别（tag seed: cat-content），排除系统权限类（cat-perm）。 */
+    private static final List<String> CONTENT_TAG_CATEGORY_IDS = List.of("cat-content");
 
     @Resource
     private TagApiService tagApiService;
@@ -29,7 +33,9 @@ public class ContentTagQueryPortImpl implements TagQueryPort {
 
     @Override
     public List<TagCategoryNode> findTagTree() {
-        return tagApiService.getTagCategoryTagTree().stream().map(this::toTagCategoryNode).toList();
+        return tagApiService
+                .getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(CONTENT_TAG_CATEGORY_IDS)).stream()
+                .map(this::toTagCategoryNode).toList();
     }
 
     private TagCategoryNode toTagCategoryNode(ApiTagCategoryTagTreeNodeResult node) {

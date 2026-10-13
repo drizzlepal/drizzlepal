@@ -108,6 +108,43 @@ class TagCategoryAdminServiceImplTest {
     }
 
     @Test
+    void findTagTree_shouldKeepOnlySelectedCategoriesAndAncestors() {
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("root"), "系统内置", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategory(new TagCategoryId("cat-perm"), "系统权限", new TagCategoryId("root"), 2, null));
+        tagCategoryRepository.save(
+                new TagCategory(new TagCategoryId("cat-content"), "内容相关", new TagCategoryId("root"), 3, null));
+        tagRepository.save(tag("t-api", "接口", "cat-perm"));
+        tagRepository.save(tag("t-article", "文章", "cat-content"));
+
+        var tree = service.findTagTree(OPERATOR_ID, List.of("cat-content"));
+
+        TestIo.input("categoryIds", "cat-content");
+        TestIo.output("rootCount", tree.size());
+        TestIo.output("childNames", tree.get(0).getChildren().stream().map(n -> n.getName()).toList());
+        assertEquals(1, tree.size());
+        assertEquals("系统内置", tree.get(0).getName());
+        assertEquals(1, tree.get(0).getChildren().size());
+        assertEquals("内容相关", tree.get(0).getChildren().get(0).getName());
+        assertEquals(1, tree.get(0).getChildren().get(0).getTags().size());
+        assertEquals("文章", tree.get(0).getChildren().get(0).getTags().get(0).getName());
+    }
+
+    @Test
+    void findTagTree_shouldReturnFullTreeWhenCategoryIdsEmpty() {
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
+        tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Frontend", null, 2, null));
+        tagRepository.save(tag("t1", "Java", "c1"));
+        tagRepository.save(tag("t2", "Vue", "c2"));
+
+        var tree = service.findTagTree(OPERATOR_ID, List.of());
+
+        TestIo.input("categoryIds", "[]");
+        TestIo.output("rootCount", tree.size());
+        assertEquals(2, tree.size());
+    }
+
+    @Test
     void delete_shouldRejectWhenCategoryHasTags() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Cat", null, 1, null));
         tagRepository.save(tag("t1", "Tag", "c1"));
