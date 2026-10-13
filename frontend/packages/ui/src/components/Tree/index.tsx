@@ -130,6 +130,7 @@ export function Tree<T = unknown>({
   renderNode,
   className,
   indent = 16,
+  indentGuides = false,
   "aria-label": ariaLabel = "Tree",
 }: TreeProps<T>) {
   const isExpandedControlled = expandedKeys !== undefined
@@ -268,7 +269,7 @@ export function Tree<T = unknown>({
   }
 
   return (
-    <div className={cn(styles.root, className)}>
+    <div className={cn(styles.root, indentGuides && styles.guides, className)}>
       <div className={styles.viewport} role="tree" aria-label={ariaLabel}>
         <div className={styles.list}>{data.map((node) => renderTreeNode(node, 0))}</div>
       </div>
