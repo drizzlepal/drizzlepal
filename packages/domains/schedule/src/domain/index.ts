@@ -1,6 +1,12 @@
 // Schedule domain - entities, enums and constants - match backend
 // domains/schedule contract. Pure domain layer.
 
+/**
+ * 「日程相关」标签类别 ID（tag seed 层级：日程相关 cat-schedule，与系统内置同级）。
+ * 日程选择/管理标签仅限定该类别子树下的类别与标签。
+ */
+export const SCHEDULE_TAG_CATEGORY_ID = "cat-schedule";
+
 export type SchedulePriority = "LOW" | "MEDIUM" | "HIGH";
 
 export type ScheduleStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
