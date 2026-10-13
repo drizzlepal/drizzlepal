@@ -137,14 +137,7 @@ export function TagFilterSidebar({
               if (item?.kind === "tag") {
                 const isActive = activeSet.has(node.key);
                 return (
-                  <div
-                    className={cn(
-                      "flex min-h-(--control-h-md) items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors",
-                      isActive
-                        ? "bg-accent text-accent-foreground"
-                        : "hover:bg-accent/50",
-                    )}
-                  >
+                  <div className="flex min-h-(--control-h-md) items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-accent/50">
                     {isActive ? (
                       <Check className="size-4 shrink-0 text-primary" />
                     ) : (
@@ -167,14 +160,7 @@ export function TagFilterSidebar({
                 ? computeCategoryState(tree, activeSet, categoryId)
                 : "unchecked";
               return (
-                <div
-                  className={cn(
-                    "flex min-h-(--control-h-md) items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors",
-                    checkState !== "unchecked"
-                      ? "bg-accent text-accent-foreground"
-                      : "hover:bg-accent/50",
-                  )}
-                >
+                <div className="flex min-h-(--control-h-md) items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-accent/50">
                   <button
                     type="button"
                     className="inline-flex size-5 items-center justify-center rounded-sm hover:bg-accent"
