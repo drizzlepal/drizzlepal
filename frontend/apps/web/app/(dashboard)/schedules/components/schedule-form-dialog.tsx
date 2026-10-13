@@ -20,11 +20,11 @@ import {
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
-import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { SCHEDULE_PRIORITIES, SCHEDULE_PRIORITY_LABELS, SCHEDULE_STATUSES, SCHEDULE_STATUS_LABELS } from "@workspace/domains-schedule/domain";
 import type { Schedule } from "@workspace/domains-schedule/domain";
 import type { ScheduleFormState } from "@workspace/domains-schedule/application";
+import { ScheduleTagPicker } from "./schedule-tag-picker";
 
 interface ScheduleFormDialogProps {
   open: boolean;
@@ -58,8 +58,6 @@ export function ScheduleFormDialog({
     form.startTime &&
     form.endTime &&
     form.endTime.getTime() < form.startTime.getTime();
-
-  const selectedTagIds = form.tagIds.map((id) => `tag:${id}`);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -173,20 +171,11 @@ export function ScheduleFormDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">标签</label>
-            <TreeSelectMultiple
-              data={tagTree ?? []}
-              value={selectedTagIds}
-              onValueChange={(value) =>
-                update(
-                  "tagIds",
-                  value
-                    .filter((id) => id.startsWith("tag:"))
-                    .map((id) => id.slice("tag:".length)),
-                )
-              }
-              placeholder={tagTree?.length ? "按分类选择标签…" : "暂无可用标签"}
-              disabled={!tagTree?.length}
+            <ScheduleTagPicker
+              open={open}
+              value={form.tagIds}
+              onChange={(tagIds) => update("tagIds", tagIds)}
+              initialTree={tagTree}
             />
           </div>
           <div className="space-y-2">

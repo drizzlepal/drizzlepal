@@ -32,6 +32,8 @@ interface CategoryFormDialogProps {
   saving: boolean;
   canSubmit: boolean;
   onSave: () => void;
+  /** 是否允许选择「无上级（根节点）」；限定子树管理时传 false。默认 true。 */
+  allowRoot?: boolean;
 }
 
 export function CategoryFormDialog({
@@ -44,6 +46,7 @@ export function CategoryFormDialog({
   saving,
   canSubmit,
   onSave,
+  allowRoot = true,
 }: CategoryFormDialogProps) {
   const update = <K extends keyof CategoryFormState>(
     key: K,
@@ -84,7 +87,9 @@ export function CategoryFormDialog({
                   <SelectValue placeholder="选择上级分类" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ROOT_VALUE}>无上级（根节点）</SelectItem>
+                  {allowRoot ? (
+                    <SelectItem value={ROOT_VALUE}>无上级（根节点）</SelectItem>
+                  ) : null}
                   {availableParentOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
