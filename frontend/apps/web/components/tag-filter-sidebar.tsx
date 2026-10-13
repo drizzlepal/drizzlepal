@@ -142,6 +142,12 @@ export function TagFilterSidebar({
                   <div className="flex min-h-(--control-h-md) items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-accent/50">
                     <span
                       aria-hidden
+                      className="inline-flex size-5 shrink-0 items-center justify-center"
+                    >
+                      <span className="size-4" />
+                    </span>
+                    <span
+                      aria-hidden
                       className={cn(
                         "inline-flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
                         isActive
@@ -149,7 +155,9 @@ export function TagFilterSidebar({
                           : "border-border/70 bg-background",
                       )}
                     >
-                      {isActive ? <Check className="size-3" strokeWidth={3} /> : null}
+                      {isActive ? (
+                        <Check className="size-3" strokeWidth={3} />
+                      ) : null}
                     </span>
                     <span
                       className="size-4 shrink-0 rounded-full border border-border/50"
@@ -180,7 +188,10 @@ export function TagFilterSidebar({
                   >
                     {!isLeaf ? (
                       <ChevronRight
-                        className={cn("size-4 transition-transform", isExpanded && "rotate-90")}
+                        className={cn(
+                          "size-4 transition-transform",
+                          isExpanded && "rotate-90",
+                        )}
                       />
                     ) : (
                       <span className="size-4" />
@@ -202,7 +213,9 @@ export function TagFilterSidebar({
                     ) : null}
                   </span>
                   <Folder className="size-4 shrink-0 text-primary" />
-                  <span className="flex-1 truncate font-medium">{item?.label ?? node.key}</span>
+                  <span className="flex-1 truncate font-medium">
+                    {item?.label ?? node.key}
+                  </span>
                   {typeof item?.count === "number" ? (
                     <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                       {item.count}
