@@ -37,3 +37,9 @@
   width: 100%;
   min-width: 0;
 }
+
+.guides .children {
+  width: auto;
+  margin-left: 1rem;
+  border-left: 0.0625rem solid var(--border);
+}

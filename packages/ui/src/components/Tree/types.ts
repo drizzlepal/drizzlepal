@@ -26,6 +26,7 @@ export interface TreeProps<T = unknown> {
   renderNode: (ctx: TreeRenderContext<T>) => React.ReactNode
   className?: string
   indent?: number
+  indentGuides?: boolean
   "aria-label"?: string
 }
 
