@@ -12,11 +12,22 @@ import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
  */
 class LoopInfo {
 
+    /** 环内节点集合。 */
     final Set<String> nodes;
+    /** 环头节点标识。 */
     final String header;
+    /** 回边列表（指向环头）。 */
     final List<BackEdge> backEdges;
+    /** 出环边列表（环内 → 环外）。 */
     final List<WorkflowEdgeSpec> exitEdges;
 
+    /**
+     * 从工作流图中提取指定环集合的执行信息（回边与出环边）。
+     *
+     * @param nodes 环内节点集合
+     * @param header 环头节点标识
+     * @param graph 工作流图
+     */
     LoopInfo(Set<String> nodes, String header, WorkflowGraph graph) {
         this.nodes = Set.copyOf(nodes);
         this.header = header;
