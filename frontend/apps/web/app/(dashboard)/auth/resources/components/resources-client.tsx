@@ -15,7 +15,12 @@ import {
 import type { AdminResource } from "@workspace/domains-auth/domain";
 import { useHasResource } from "@/components/permission";
 import type { TreeNode } from "@workspace/ui/components/tree-select";
-import { ResourcesSidebar, type CategoryTreeNode } from "./resources-sidebar";
+import {
+  TagFilterSidebar,
+  tagFilterKey,
+  toggleFilterKeys,
+  type TagFilterTreeNode,
+} from "@/components/tag-filter-sidebar";
 import { ResourcesTable } from "./resources-table";
 import { ResourceFormDialog } from "./resource-form-dialog";
 import { EMPTY_FORM, toFormState, type ResourceFormState } from "./resource-form";
@@ -26,8 +31,9 @@ interface ResourcesClientProps {
   initialPage: number;
   initialSize: number;
   initialKeyword: string;
-  category: string;
-  categoryTree: CategoryTreeNode[];
+  /** 已选标签 id 列表（URL filter 参数）。 */
+  initialTagIds: string[];
+  sidebarTree: TagFilterTreeNode[];
   counts: Record<string, number>;
   tagTree: TreeNode[];
   tagNames: Record<string, string>;
@@ -40,8 +46,8 @@ export function ResourcesClient({
   initialPage,
   initialSize,
   initialKeyword,
-  category,
-  categoryTree,
+  initialTagIds,
+  sidebarTree,
   counts,
   tagTree,
   tagNames,
@@ -58,6 +64,9 @@ export function ResourcesClient({
   const keyword = initialKeyword;
 
   const [keywordInput, setKeywordInput] = React.useState(initialKeyword);
+  const [activeKeys, setActiveKeys] = React.useState<string[]>(
+    initialTagIds.map(tagFilterKey),
+  );
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<AdminResource | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -69,12 +78,24 @@ export function ResourcesClient({
     setKeywordInput(keyword);
   }, [keyword]);
 
+  React.useEffect(() => {
+    setActiveKeys(initialTagIds.map(tagFilterKey));
+  }, [initialTagIds]);
+
+  const activeTagIds = React.useMemo(
+    () =>
+      activeKeys
+        .map((key) => (key.startsWith("tag:") ? key.slice(4) : null))
+        .filter((id): id is string => id !== null),
+    [activeKeys],
+  );
+
   const updateParams = React.useCallback(
     (patch: Record<string, string | number | null>) => {
       const params = new URLSearchParams();
       const entries: Record<string, string | number | null> = {
         keyword: keyword || null,
-        category: category || null,
+        filter: activeTagIds.length ? activeTagIds.join(",") : null,
         page: page === 1 ? null : page,
         size: size === 20 ? null : size,
         ...patch,
@@ -92,7 +113,7 @@ export function ResourcesClient({
         });
       });
     },
-    [keyword, category, page, pathname, router, size],
+    [activeTagIds, keyword, page, pathname, router, size],
   );
 
   React.useEffect(() => {
@@ -156,24 +177,35 @@ export function ResourcesClient({
 
   const canSubmit = Boolean(form.id && form.name);
 
-  const handleCategorySelect = React.useCallback(
+  const handleFilterToggle = React.useCallback(
     (key: string) => {
-      if (key === "__all__") {
-        updateParams({ category: null, page: 1 });
-      } else {
-        updateParams({ category: key, page: 1 });
-      }
+      const next = toggleFilterKeys(sidebarTree, activeKeys, key);
+      setActiveKeys(next);
+      const nextTagIds = next
+        .map((k) => (k.startsWith("tag:") ? k.slice(4) : null))
+        .filter((id): id is string => id !== null);
+      updateParams({ filter: nextTagIds.length ? nextTagIds.join(",") : null, page: 1 });
     },
-    [updateParams],
+    [activeKeys, sidebarTree, updateParams],
   );
+
+  const handleClearFilters = React.useCallback(() => {
+    setActiveKeys([]);
+    updateParams({ filter: null, page: 1 });
+  }, [updateParams]);
 
   return (
     <div className="flex h-full min-h-0 gap-4">
-      <ResourcesSidebar
-        categories={categoryTree}
+      <TagFilterSidebar
+        tree={sidebarTree}
+        activeKeys={activeKeys}
+        onToggle={handleFilterToggle}
+        onClear={handleClearFilters}
         counts={counts}
-        selectedKey={category || "__all__"}
-        onSelect={handleCategorySelect}
+        resizable
+        title="标签筛选"
+        description="按标签类别或标签筛选（多选为并集）"
+        ariaLabel="资源标签树"
       />
 
       <section className="flex min-w-0 flex-1 flex-col gap-4">
@@ -199,12 +231,12 @@ export function ResourcesClient({
         />
 
         <div className="min-h-0 flex-1">
-<ResourcesTable
-          records={initialRecords}
-          loading={isPending}
-          tagNames={tagNames}
-          tagColors={tagColors}
-          onEdit={openEdit}
+          <ResourcesTable
+            records={initialRecords}
+            loading={isPending}
+            tagNames={tagNames}
+            tagColors={tagColors}
+            onEdit={openEdit}
             onDelete={(resource) => {
               handleDelete(resource).catch(() => undefined);
             }}
