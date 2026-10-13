@@ -87,7 +87,7 @@ const nextConfig = {
     return [
       {
         source: "/auth",
-        destination: "/auth/organizations",
+        destination: "/auth/users",
         permanent: false,
       },
     ];
