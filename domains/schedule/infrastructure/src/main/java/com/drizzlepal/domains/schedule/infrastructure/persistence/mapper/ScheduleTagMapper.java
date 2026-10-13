@@ -35,7 +35,11 @@ public interface ScheduleTagMapper extends InfrastructureMapper {
             """)
     List<String> selectScheduleIdsByTagIds(@Param("tagIds") List<String> tagIds);
 
-    @Select("select count(*) from schedule_tag where tag_id = #{tagId}")
+    @Select("""
+            select count(*) from schedule_tag st
+            join schedule s on s.id = st.schedule_id and s.deleted = false
+            where st.tag_id = #{tagId}
+            """)
     long countByTagId(@Param("tagId") String tagId);
 
     @Update("update schedule_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
