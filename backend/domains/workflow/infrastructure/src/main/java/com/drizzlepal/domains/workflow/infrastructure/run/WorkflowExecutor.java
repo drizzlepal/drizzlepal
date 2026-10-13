@@ -11,7 +11,6 @@ import java.util.concurrent.RecursiveAction;
 import java.util.concurrent.TimeUnit;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeType;
 import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowEventType;
@@ -161,6 +160,15 @@ public class WorkflowExecutor {
 
     // ========== 节点执行 ==========
 
+    /**
+     * 安全执行单个节点：解析节点类型并委托对应执行器，支持按配置的超时时间中断。
+     *
+     * @param instance 工作流实例
+     * @param nodeKey 节点标识
+     * @param config 节点配置（可含 timeoutSeconds）
+     * @return 节点执行输出
+     * @throws Exception 节点执行失败或超时
+     */
     Map<String, Object> runNodeSafely(WorkflowInstance instance, String nodeKey, Map<String, Object> config)
             throws Exception {
         var execution = instance.getNodeExecution(nodeKey);
@@ -189,6 +197,14 @@ public class WorkflowExecutor {
         }
     }
 
+    /**
+     * 处理节点执行失败：记录错误、标记失败状态，并在重试额度内调度重试。
+     *
+     * @param instance 工作流实例
+     * @param nodeKey 节点标识
+     * @param config 节点配置（可含 retry 次数）
+     * @param t 触发的异常
+     */
     void handleNodeFailure(WorkflowInstance instance, String nodeKey, Map<String, Object> config, Throwable t) {
         String error = t.getMessage() == null ? t.toString() : t.getMessage();
         LogUtils.error("节点执行异常 instanceId={} nodeKey={} error={}", instance.getId(), nodeKey, error);

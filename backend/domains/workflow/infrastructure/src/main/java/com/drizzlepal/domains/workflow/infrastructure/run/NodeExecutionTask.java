@@ -22,6 +22,14 @@ class NodeExecutionTask extends RecursiveAction {
     private final String nodeKey;
     private final ExecutionPlan plan;
 
+    /**
+     * 构造节点执行递归任务。
+     *
+     * @param executor 工作流执行器
+     * @param instance 工作流实例
+     * @param nodeKey 节点标识
+     * @param plan 执行计划
+     */
     NodeExecutionTask(WorkflowExecutor executor, WorkflowInstance instance, String nodeKey, ExecutionPlan plan) {
         this.executor = executor;
         this.instance = instance;

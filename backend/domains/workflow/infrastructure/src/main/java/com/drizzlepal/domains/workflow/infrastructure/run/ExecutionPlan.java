@@ -18,12 +18,26 @@ import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
  */
 class ExecutionPlan {
 
+    /** 邻接表：节点 → 后继节点集合。 */
     final Map<String, Set<String>> adjacency;
+    /** 逆邻接表：节点 → 前驱节点集合。 */
     final Map<String, Set<String>> reverseAdjacency;
+    /** 环头 → 环执行信息。 */
     final Map<String, LoopInfo> loopInfoByHeader;
+    /** 节点 → 所属环的环头（无环则不出现）。 */
     final Map<String, String> nodeToLoopHeader;
+    /** 无回边可达的纯执行岛节点集合（可并行调度）。 */
     final Set<String> agentIslandNodes;
 
+    /**
+     * 构造执行计划快照。
+     *
+     * @param adjacency 邻接表
+     * @param reverseAdjacency 逆邻接表
+     * @param loopInfoByHeader 环头到环信息的映射
+     * @param nodeToLoopHeader 节点到环头的映射
+     * @param agentIslandNodes 可并行调度的岛节点集合
+     */
     ExecutionPlan(Map<String, Set<String>> adjacency, Map<String, Set<String>> reverseAdjacency,
             Map<String, LoopInfo> loopInfoByHeader, Map<String, String> nodeToLoopHeader,
             Set<String> agentIslandNodes) {
@@ -34,6 +48,12 @@ class ExecutionPlan {
         this.agentIslandNodes = agentIslandNodes;
     }
 
+    /**
+     * 由工作流图静态构建执行计划：识别 SCC、环头、回边与 loop_control 信息。
+     *
+     * @param graph 工作流图
+     * @return 执行计划
+     */
     static ExecutionPlan build(WorkflowGraph graph) {
         Map<String, Set<String>> adjacency = new HashMap<>();
         Map<String, Set<String>> reverseAdjacency = new HashMap<>();
