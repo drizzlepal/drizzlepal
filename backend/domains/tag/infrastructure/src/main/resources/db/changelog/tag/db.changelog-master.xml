@@ -6,5 +6,6 @@
 
     <include file="db/changelog/tag/tag-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/tag/tag-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tag/tag-schedule-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
