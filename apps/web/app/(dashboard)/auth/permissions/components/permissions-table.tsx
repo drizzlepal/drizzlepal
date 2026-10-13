@@ -1,14 +1,5 @@
 import { useState } from "react";
-import { Inbox, Pencil, Trash2, X } from "lucide-react";
-import { Button } from "@workspace/ui/components/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@workspace/ui/components/drawer";
+import { Inbox, Pencil, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -17,16 +8,12 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
-import { TagGroup } from "@workspace/business-ui/components/tag-group";
 import type { AdminPermission } from "@workspace/domains-auth/domain";
 import { Permission, useHasResource } from "@/components/permission";
+import { DetailListDrawer } from "@/components/detail-list-drawer";
+import { TagGroupDetailCell } from "@/components/tag-group-detail-cell";
 
 interface PermissionsTableProps {
   records: AdminPermission[];
@@ -46,7 +33,6 @@ export function PermissionsTable({
   const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
   const [resourcesPermission, setResourcesPermission] =
     useState<AdminPermission | null>(null);
-  const drawerResourceIds = resourcesPermission?.resourceIds ?? [];
   return (
     <>
       <Table
@@ -91,26 +77,13 @@ export function PermissionsTable({
                   {(permission.resourceIds ?? []).length === 0 ? (
                     <span className="text-muted-foreground">-</span>
                   ) : (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div
-                          className="cursor-pointer"
-                          onClick={() => setResourcesPermission(permission)}
-                        >
-                          <TagGroup
-                            max={3}
-                            tags={permission.resourceIds.map((id) => ({
-                              name: resourceLabel(id),
-                            }))}
-                            className="max-w-64"
-                            onOverflowClick={() =>
-                              setResourcesPermission(permission)
-                            }
-                          />
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>点击查看详情</TooltipContent>
-                    </Tooltip>
+                    <TagGroupDetailCell
+                      tags={permission.resourceIds.map((id) => ({
+                        name: resourceLabel(id),
+                      }))}
+                      className="max-w-64"
+                      onOpen={() => setResourcesPermission(permission)}
+                    />
                   )}
                 </TableCell>
                 <TableCell fixedRight>
@@ -142,54 +115,23 @@ export function PermissionsTable({
         </TableBody>
       </Table>
 
-      <Drawer
+      <DetailListDrawer
         open={resourcesPermission !== null}
         onOpenChange={(open) => {
           if (!open) setResourcesPermission(null);
         }}
-        direction="right"
-      >
-        <DrawerContent className="w-full sm:max-w-2xl">
-          <DrawerHeader className="flex-row items-center justify-between gap-2">
-            <div className="space-y-1">
-              <DrawerTitle>权限资源</DrawerTitle>
-              <DrawerDescription>
-                {resourcesPermission
-                  ? `${resourcesPermission.name}（${resourcesPermission.id}）绑定的资源`
-                  : ""}
-              </DrawerDescription>
-            </div>
-            <DrawerClose asChild>
-              <Button variant="ghost" size="icon" aria-label="关闭">
-                <X />
-              </Button>
-            </DrawerClose>
-          </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-auto px-5 pb-5">
-            {drawerResourceIds.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                该权限未绑定资源。
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {drawerResourceIds.map((id) => (
-                  <li
-                    key={id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/70 px-3 py-2"
-                  >
-                    <span className="text-sm font-medium">
-                      {resourceLabel(id)}
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {id}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </DrawerContent>
-      </Drawer>
+        title="权限资源"
+        description={
+          resourcesPermission
+            ? `${resourcesPermission.name}（${resourcesPermission.id}）绑定的资源`
+            : ""
+        }
+        items={(resourcesPermission?.resourceIds ?? []).map((id) => ({
+          id,
+          name: resourceLabel(id),
+        }))}
+        emptyText="该权限未绑定资源。"
+      />
     </>
   );
 }
