@@ -983,24 +983,6 @@
   .ui-json-match-line:not(.ui-json-active-line) {
     background: color-mix(in oklab, var(--primary) 9%, transparent);
   }
-  .ui-table-sticky-left,
-  .ui-table-sticky-right {
-    background: var(--dp-table-header);
-    box-shadow: var(--dp-shadow-sticky);
-  }
-  .ui-table-cell-sticky-left,
-  .ui-table-cell-sticky-right {
-    background: var(--dp-surface-1);
-    box-shadow: var(--dp-shadow-sticky);
-  }
-  .ui-table-sticky-left,
-  .ui-table-cell-sticky-left {
-    border-right: 0.0625rem solid var(--dp-border-subtle);
-  }
-  .ui-table-sticky-right,
-  .ui-table-cell-sticky-right {
-    border-left: 0.0625rem solid var(--dp-border-subtle);
-  }
   .ui-date-day {
     border-radius: var(--dp-radius-control);
     font-size: var(--dp-font-size-md);
