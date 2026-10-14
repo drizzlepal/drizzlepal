@@ -81,6 +81,15 @@ spring:
               uri: lb://drizzlepal-domains-agentic
               predicates:
                 - Path=/docs/agentic/**
+            - id: tool
+              uri: lb://drizzlepal-domains-tool
+              predicates:
+                - Path=/api/tools/**,/api/admin/tools/**
+            # tool 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/tool 前缀下，直通
+            - id: tool-docs
+              uri: lb://drizzlepal-domains-tool
+              predicates:
+                - Path=/docs/tool/**
             # medgo 域按子域拆分部署（staffing 9070 / shift 9080 / registration 9090），
             # 各子域独立注册 Nacos，网关按更精确的 Path 分别路由；无聚合形态（本域聚合 bootstrap 已移除）。
             - id: medgo-staffing

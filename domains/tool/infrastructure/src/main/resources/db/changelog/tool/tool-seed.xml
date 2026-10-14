@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- tool 域种子数据：内置工具（编码/加解密/格式化/颜色/路径/图片/证件照）。 -->
+
+    <changeSet id="tool-0002-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO tool (id, code, name, description, category, icon, enabled, sort_order, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('tool-base64', 'base64', 'Base64 编解码', '文本与 Base64 互相转换', 'ENCODING', 'att:base64', true, 1, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-url', 'url', 'URL 编解码', '文本与 URL 编码互相转换', 'ENCODING', 'att:url', true, 2, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-hex', 'hex', '十六进制编解码', '文本与十六进制互相转换', 'ENCODING', 'att:hex', true, 3, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-html-entity', 'html-entity', 'HTML 实体编解码', '特殊字符与 HTML 实体互相转换', 'ENCODING', 'att:html-entity', true, 4, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-unicode-escape', 'unicode-escape', 'Unicode 转义', '文本与 Unicode 转义序列互相转换', 'ENCODING', 'att:unicode', true, 5, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-aes', 'aes', 'AES 加解密', 'AES 对称加解密（CBC/GCM/ECB）', 'CRYPTO', 'att:aes', true, 10, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-des', 'des', 'DES 加解密', 'DES 对称加解密', 'CRYPTO', 'att:des', true, 11, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-rsa', 'rsa', 'RSA 加解密', 'RSA 非对称加解密与密钥生成', 'CRYPTO', 'att:rsa', true, 12, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-hash', 'hash', '摘要哈希', 'MD5/SHA-1/SHA-256/SHA-512 摘要', 'CRYPTO', 'att:hash', true, 13, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-hmac', 'hmac', 'HMAC', 'HMAC 消息认证码计算', 'CRYPTO', 'att:hmac', true, 14, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-json-format', 'json-format', 'JSON 格式化', 'JSON 格式化、压缩与校验', 'FORMAT', 'att:json', true, 20, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-xml-format', 'xml-format', 'XML 格式化', 'XML 格式化、压缩与校验', 'FORMAT', 'att:xml', true, 21, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-sql-format', 'sql-format', 'SQL 格式化', 'SQL 语句关键字大写与换行缩进', 'FORMAT', 'att:sql', true, 22, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-color-convert', 'color-convert', '颜色格式转换', 'HEX/RGB/HSL/HSV 颜色互相转换', 'COLOR', 'att:color', true, 30, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-path-search', 'path-search', '路径匹配搜索', '路径 glob 模式匹配与筛选', 'PATH', 'att:path', true, 40, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-image-process', 'image-process', '图片处理', '图片缩放/裁剪/旋转/翻转/灰度/格式转换/压缩', 'IMAGE', 'att:image', true, 50, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tool-id-photo', 'id-photo', '证件照制作', '证件照标准尺寸套版与背景色替换', 'ID_PHOTO', 'att:idphoto', true, 51, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

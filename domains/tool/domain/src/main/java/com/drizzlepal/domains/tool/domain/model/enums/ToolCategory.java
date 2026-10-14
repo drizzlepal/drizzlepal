@@ -1,0 +1,27 @@
+package com.drizzlepal.domains.tool.domain.model.enums;
+
+/** 工具类别：用于工具箱分组与筛选。 */
+public enum ToolCategory {
+
+    /** 编码解码。 */
+    ENCODING,
+
+    /** 加密解密。 */
+    CRYPTO,
+
+    /** 格式化（JSON/XML/SQL）。 */
+    FORMAT,
+
+    /** 颜色处理。 */
+    COLOR,
+
+    /** 路径处理。 */
+    PATH,
+
+    /** 图片处理。 */
+    IMAGE,
+
+    /** 证件照处理。 */
+    ID_PHOTO
+
+}

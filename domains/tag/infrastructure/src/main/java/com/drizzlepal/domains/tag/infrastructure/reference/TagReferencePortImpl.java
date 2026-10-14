@@ -7,9 +7,10 @@ import com.drizzlepal.domains.auth.api.service.AuthTagReferenceApiService;
 import com.drizzlepal.domains.content.api.service.ContentTagReferenceApiService;
 import com.drizzlepal.domains.schedule.api.service.ScheduleTagReferenceApiService;
 import com.drizzlepal.domains.tag.application.port.TagReferencePort;
+import com.drizzlepal.domains.tool.api.service.ToolTagReferenceApiService;
 
 /**
- * 标签跨域引用端口实现：聚合 auth（资源/组织/设置/数据权限）、content、schedule 三个引用域的
+ * 标签跨域引用端口实现：聚合 auth（资源/组织/设置/数据权限）、content、schedule、tool 四个引用域的
  * 引用计数与重映射。各域经 Dubbo 门面暴露，单体下同进程注入；注入用 @Lazy 避免单体下
  * auth 的 DataPermissionPolicyMapper 等 bean 初始化顺序问题。
  */
@@ -22,6 +23,8 @@ public class TagReferencePortImpl implements TagReferencePort {
 
     private final ScheduleTagReferenceApiService scheduleTagReferenceApiService;
 
+    private final ToolTagReferenceApiService toolTagReferenceApiService;
+
     /**
      * 构造标签跨域引用端口实现。
      *
@@ -31,13 +34,17 @@ public class TagReferencePortImpl implements TagReferencePort {
      *        content 域标签引用门面
      * @param scheduleTagReferenceApiService
      *        schedule 域标签引用门面
+     * @param toolTagReferenceApiService
+     *        tool 域标签引用门面
      */
     public TagReferencePortImpl(@Lazy AuthTagReferenceApiService authTagReferenceApiService,
             @Lazy ContentTagReferenceApiService contentTagReferenceApiService,
-            @Lazy ScheduleTagReferenceApiService scheduleTagReferenceApiService) {
+            @Lazy ScheduleTagReferenceApiService scheduleTagReferenceApiService,
+            @Lazy ToolTagReferenceApiService toolTagReferenceApiService) {
         this.authTagReferenceApiService = authTagReferenceApiService;
         this.contentTagReferenceApiService = contentTagReferenceApiService;
         this.scheduleTagReferenceApiService = scheduleTagReferenceApiService;
+        this.toolTagReferenceApiService = toolTagReferenceApiService;
     }
 
     @Override
@@ -51,6 +58,9 @@ public class TagReferencePortImpl implements TagReferencePort {
         }
         if (scheduleTagReferenceApiService != null) {
             count += scheduleTagReferenceApiService.countTagReferences(tagId);
+        }
+        if (toolTagReferenceApiService != null) {
+            count += toolTagReferenceApiService.countTagReferences(tagId);
         }
         return count;
     }
@@ -66,6 +76,9 @@ public class TagReferencePortImpl implements TagReferencePort {
         }
         if (scheduleTagReferenceApiService != null) {
             remapped += scheduleTagReferenceApiService.remapTagReferences(fromTagId, toTagId);
+        }
+        if (toolTagReferenceApiService != null) {
+            remapped += toolTagReferenceApiService.remapTagReferences(fromTagId, toTagId);
         }
         return remapped;
     }
