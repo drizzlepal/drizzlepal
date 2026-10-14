@@ -16,6 +16,7 @@ public class ToolTagResponse {
 
     public ToolTagResponse() { }
 
+    /** 全参构造。 */
     public ToolTagResponse(String id, String name, List<String> categoryIds, String color, String description) {
         this.id = id;
         this.name = name;

@@ -82,6 +82,7 @@ public class ToolController extends AbstractInfrastructureController {
                 result.getTotal(), result.getPage(), result.getSize()));
     }
 
+    /** 执行工具计算。 */
     @Operation(summary = "执行工具计算")
     @PostMapping("/execute")
     public ResponseEntity<ToolExecuteResponse> execute(@Valid @RequestBody ToolExecuteRequest request) {

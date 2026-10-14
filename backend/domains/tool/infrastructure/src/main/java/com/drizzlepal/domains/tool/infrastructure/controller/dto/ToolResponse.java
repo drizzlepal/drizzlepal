@@ -26,6 +26,7 @@ public class ToolResponse {
 
     public ToolResponse() { }
 
+    /** 全参构造。 */
     public ToolResponse(String id, String code, String name, String description, String category, String icon,
             boolean enabled, int sortOrder, boolean builtIn, List<ToolTagResponse> tags) {
         this.id = id;

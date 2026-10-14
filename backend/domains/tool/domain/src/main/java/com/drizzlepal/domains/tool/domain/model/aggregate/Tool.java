@@ -21,7 +21,7 @@ public class Tool extends AbstractAuditableAggregate {
 
     private ToolCategory category;
 
-    /** 图标：内容管理附件引用（att:<attachmentId>）或外链 URL。 */
+    /** 图标：内容管理附件引用（{@code att:<attachmentId>}）或外链 URL。 */
     private String icon;
 
     /** 是否启用（停用后用户侧不展示、不可执行）。 */

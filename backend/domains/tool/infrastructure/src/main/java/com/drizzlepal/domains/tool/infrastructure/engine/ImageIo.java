@@ -89,6 +89,12 @@ final class ImageIo {
         }
     }
 
+    /**
+     * 规范化图片格式名（空值回落 png，jpg 归一为 jpeg）。
+     *
+     * @param format 原始格式名，可为 null/空白
+     * @return 规范化后的格式名
+     */
     static String normalizeFormat(String format) {
         if (format == null || format.isBlank()) {
             return "png";

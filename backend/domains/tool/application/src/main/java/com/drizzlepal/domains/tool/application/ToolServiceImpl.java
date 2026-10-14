@@ -71,7 +71,8 @@ public class ToolServiceImpl extends AbstractApplicationService implements ToolS
     public ToolResult findByCode(String code, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         Tool tool = toolQuery.findPage(1, 500, code, null, true, null).getRecords().stream()
-                .filter(item -> item.getCode().equals(code)).findFirst().orElseThrow(() -> new ToolNotFoundException(code));
+                .filter(item -> item.getCode().equals(code)).findFirst()
+                .orElseThrow(() -> new ToolNotFoundException(code));
         return toResult(tool);
     }
 
