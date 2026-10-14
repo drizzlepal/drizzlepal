@@ -72,8 +72,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isAgenticSection =
     pathname === "/agentic" || pathname.startsWith("/agentic/");
 
+  const isToolSection =
+    pathname === "/tools" || pathname.startsWith("/tools/");
+
   const isStandaloneSection =
-    isTagSection || isScheduleSection || isContentSection || isWorkflowSection || isMedgoSection || isAgenticSection;
+    isTagSection || isScheduleSection || isContentSection || isWorkflowSection || isMedgoSection || isAgenticSection || isToolSection;
 
   const selectedKey = visibleNavItems.find((item) => item.href === pathname)?.key ?? visibleNavItems[0]?.key;
   const sidebarTitle = "认证管理后台";

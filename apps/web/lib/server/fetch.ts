@@ -18,6 +18,13 @@ function isAuthExpired(status: number, message: string | undefined): boolean {
   return status === 401 || message === TOKEN_INVALID_MESSAGE;
 }
 
+/** 把 `/tools?page=1` 拆成 `["/tools", "?page=1"]`，便于按路径段匹配路由规则。 */
+function splitPathAndQuery(path: string): [string, string | null] {
+  const index = path.indexOf("?");
+  if (index < 0) return [path, null];
+  return [path.slice(0, index), path.slice(index)];
+}
+
 function resolveBackendUrl(path: string): string {
   if (path.startsWith("/api/")) return `${BACKEND_BASE}${path}`;
   if (path.startsWith("/admin/")) return `${BACKEND_BASE}/api/admin/${path.slice("/admin/".length)}`;
@@ -29,6 +36,12 @@ function resolveBackendUrl(path: string): string {
   if (path.startsWith("/tag-categories/")) return `${BACKEND_BASE}/tag/categories/${path.slice("/tag-categories/".length)}`;
   if (path.startsWith("/tags/")) return `${BACKEND_BASE}/tag/${path.slice("/tags/".length)}`;
   if (path.startsWith("/workflow/")) return `${BACKEND_BASE}/api/workflow/${path.slice("/workflow/".length)}`;
+  // 工具域区分用户侧(/tools)与管理侧(/admin/tools)；后者已被上面的 /admin/ 分支接走，
+  // 这里只补前缀。查询串要在匹配前剥离。
+  const [toolsPathPart, toolsQuery] = splitPathAndQuery(path);
+  if (toolsPathPart === "/tools" || toolsPathPart.startsWith("/tools/")) {
+    return `${BACKEND_BASE}/api/tools${toolsPathPart.slice("/tools".length)}${toolsQuery ?? ""}`;
+  }
   return `${BACKEND_BASE}${path}`;
 }
 
