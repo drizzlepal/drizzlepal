@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 修正 tool-0002-seed 的占位图标引用：`att:<短名>` 并非真实内容附件 id，
+         渲染时永远解析不出预签名直链，只会白打一次附件查询后静默回退。
+         统一置空，卡片回退到默认「扳手」图标，待管理员在管理对话框上传真实图标。 -->
+
+    <changeSet id="tool-0003-icon-placeholder-cleanup" author="codex">
+        <sql dbms="postgresql">
+            UPDATE tool
+            SET icon = NULL, updated_at = CURRENT_TIMESTAMP
+            WHERE built_in = true
+              AND icon IS NOT NULL
+              AND icon LIKE 'att:%';
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -23,6 +23,7 @@
         <module>port</module>
         <module>combined</module>
         <module>agentic</module>
+        <module>tool</module>
     </modules>
     <name>DrizzlePal Domains</name>
     <description>drizzlePal 领域代码</description>

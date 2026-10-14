@@ -81,6 +81,10 @@ const nextConfig = {
         source: "/tool/:path*",
         destination: `${GATEWAY_BASE_URL}/tool/:path*`,
       },
+      {
+        source: "/api/tools/:path*",
+        destination: `${GATEWAY_BASE_URL}/api/tools/:path*`,
+      },
     ];
   },
   async redirects() {
