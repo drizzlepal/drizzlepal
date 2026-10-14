@@ -168,7 +168,9 @@ public class ToolAdminServiceImpl extends AbstractApplicationService implements 
         List<TagInfo> tags = tagQueryPort.findByIds(tagIds);
         Set<String> found = tags.stream().map(TagInfo::getId).collect(Collectors.toSet());
         tagIds.stream().filter(tagId -> !found.contains(tagId)).findFirst()
-                .ifPresent(tagId -> { throw new ToolTagNotFoundException(tagId); });
+                .ifPresent(tagId -> {
+                    throw new ToolTagNotFoundException(tagId);
+                });
         return tags;
     }
 

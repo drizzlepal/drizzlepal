@@ -14,6 +14,7 @@ public class ToolPageResponse {
 
     public ToolPageResponse() { }
 
+    /** 全参构造。 */
     public ToolPageResponse(List<ToolResponse> records, long total, int page, int size) {
         this.records = records;
         this.total = total;

@@ -20,6 +20,7 @@ public class ToolTagTreeResponse {
 
     public ToolTagTreeResponse() { }
 
+    /** 全参构造。 */
     public ToolTagTreeResponse(String id, String name, String parentId, int sort, String description,
             List<ToolTagTreeResponse> children, List<ToolTagResponse> tags) {
         this.id = id;

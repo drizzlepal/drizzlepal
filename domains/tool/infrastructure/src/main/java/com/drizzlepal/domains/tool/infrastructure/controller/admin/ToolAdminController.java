@@ -55,6 +55,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /** 创建工具。 */
     @Operation(summary = "创建工具")
     @PostMapping
     public ResponseEntity<ToolResponse> create(@Valid @RequestBody ToolCreateRequest request) {
@@ -66,6 +67,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
         return ResponseEntity.ok(toResponse(toolAdminService.create(command, currentOperatorId())));
     }
 
+    /** 更新工具。 */
     @Operation(summary = "更新工具")
     @PutMapping("/{id}")
     public ResponseEntity<ToolResponse> update(@PathVariable String id,
