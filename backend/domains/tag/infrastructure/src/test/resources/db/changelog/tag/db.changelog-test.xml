@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 集成测试专用 master：与主 master 保持一致，但不含 tag-0005-tool-tag-seed。  -->
+    <!-- 该 changeset 会向 tool 域的 tool_tag 表插种子数据，而 Testcontainers 只回放 -->
+    <!-- tag 域自身 changelog（无 tool 域表结构），回放必然失败。主资源里的 master   -->
+    <!-- 与 0005 均已落库，语义不得改写，故以独立测试 changelog 隔离跨域回放。       -->
+    <include file="db/changelog/tag/tag-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tag/tag-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tag/tag-schedule-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tag/tag-tool-seed.xml" relativeToChangelogFile="false"/>
+
+</databaseChangeLog>
