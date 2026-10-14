@@ -12,6 +12,13 @@
     <groupId>com.drizzlepal.domains.agentic</groupId>
     <artifactId>drizzlepal-domains-agentic-api</artifactId>
     <packaging>jar</packaging>
+    <name>Drizzlepal Domains Agentic Api</name>
+    <description>drizzlepal 模型提供商域对外接口（含跨域对称加解密能力）</description>
     <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <version>${revision}</version>
+        </dependency>
     </dependencies>
 </project>
