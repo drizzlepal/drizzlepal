@@ -23,7 +23,9 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("spring.liquibase.default-schema", () -> "tag");
-        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/tag/db.changelog-master.xml");
+        // 测试专用 changelog：主 master 含跨域的 tag-0005-tool-tag-seed（写 tool_tag 表），
+        // Testcontainers 只回放 tag 域表结构，直接用主 master 会因 tool_tag 不存在而失败
+        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/tag/db.changelog-test.xml");
     }
 
 }
