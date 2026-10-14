@@ -75,7 +75,7 @@ export function ToolPanel({ tool, onClose }: ToolPanelProps) {
         if (!open) onClose();
       }}
     >
-      <DrawerContent className="mx-auto max-h-[85vh] max-w-3xl">
+      <DrawerContent className="h-dvh w-full rounded-none border-t-0 data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:rounded-t-none data-[vaul-drawer-direction=bottom]:border-t-0">
         <div className="relative flex items-start gap-2 px-5 pt-5 pr-14">
           <div className="min-w-0 flex-1">
             <DrawerTitle className="flex items-center gap-2">
@@ -94,7 +94,9 @@ export function ToolPanel({ tool, onClose }: ToolPanelProps) {
             <X className="h-4 w-4" />
           </Button>
         </div>
-        <div className="overflow-y-auto px-5 pt-4 pb-8">{tool ? resolveToolUI(tool.code) : null}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-8">
+          {tool ? resolveToolUI(tool.code) : null}
+        </div>
       </DrawerContent>
     </Drawer>
   );
