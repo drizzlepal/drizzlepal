@@ -8,10 +8,7 @@
 
     <changeSet id="content-0002-body-format-nullable" author="codex">
         <dropNotNullConstraint tableName="content" columnName="body_format" columnDataType="varchar(32)"/>
-        <update tableName="content">
-            <column name="body_format" valueNull="true"/>
-            <where>type = 'MULTIMEDIA'</where>
-        </update>
+        <sql>UPDATE content SET body_format = NULL WHERE type = 'MULTIMEDIA'</sql>
     </changeSet>
 
 </databaseChangeLog>
