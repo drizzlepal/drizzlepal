@@ -27,6 +27,7 @@ export const TOP_NAV_ITEMS: NavBarItem[] = [
   { id: "auth", label: "认证中心", href: "/auth" },
   { id: "schedules", label: "日程管理", href: "/schedules" },
   { id: "contents", label: "内容管理", href: "/contents" },
+  { id: "resumes", label: "简历", href: "/resumes" },
   { id: "workflow", label: "工作流", href: "/workflow" },
   { id: "medgo", label: "挂号管理", href: "/medgo" },
   { id: "agentic", label: "智能体", href: "/agentic" },
