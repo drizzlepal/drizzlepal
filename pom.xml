@@ -514,9 +514,12 @@
                     <version>3.6.1</version>
                     <executions>
                         <execution>
+                            <?m2e ignore?>
                             <id>copy-dependencies</id>
                             <phase>package</phase>
-                            <goals><goal>copy-dependencies</goal></goals>
+                            <goals>
+                                <goal>copy-dependencies</goal>
+                            </goals>
                             <configuration>
                                 <outputDirectory>${project.build.directory}/jars</outputDirectory>
                             </configuration>
@@ -638,6 +641,7 @@
                         </configuration>
                         <executions>
                             <execution>
+                                <?m2e ignore?>
                                 <id>pmd-report</id>
                                 <phase>verify</phase>
                                 <goals>
