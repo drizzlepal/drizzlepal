@@ -90,6 +90,15 @@ spring:
               uri: lb://drizzlepal-domains-tool
               predicates:
                 - Path=/docs/tool/**
+            - id: resume
+              uri: lb://drizzlepal-domains-resume
+              predicates:
+                - Path=/api/resumes/**
+            # resume 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/resume 前缀下，直通
+            - id: resume-docs
+              uri: lb://drizzlepal-domains-resume
+              predicates:
+                - Path=/docs/resume/**
             # medgo 域按子域拆分部署（staffing 9070 / shift 9080 / registration 9090），
             # 各子域独立注册 Nacos，网关按更精确的 Path 分别路由；无聚合形态（本域聚合 bootstrap 已移除）。
             - id: medgo-staffing

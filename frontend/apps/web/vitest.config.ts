@@ -17,6 +17,7 @@ export default defineConfig({
       '@workspace/domains-tag': path.resolve(__dirname, '../../packages/domains/tag/src'),
       '@workspace/domains-schedule': path.resolve(__dirname, '../../packages/domains/schedule/src'),
       '@workspace/domains-content': path.resolve(__dirname, '../../packages/domains/content/src'),
+      '@workspace/domains-resume': path.resolve(__dirname, '../../packages/domains/resume/src'),
     },
   },
   resolve: {
@@ -28,6 +29,7 @@ export default defineConfig({
       '@workspace/domains-tag': path.resolve(__dirname, '../../packages/domains/tag/src'),
       '@workspace/domains-schedule': path.resolve(__dirname, '../../packages/domains/schedule/src'),
       '@workspace/domains-content': path.resolve(__dirname, '../../packages/domains/content/src'),
+      '@workspace/domains-resume': path.resolve(__dirname, '../../packages/domains/resume/src'),
     },
   },
 })

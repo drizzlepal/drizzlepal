@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- resume 域 schema：简历主档 / 技能 / 知识条目 / 项目经历 / 简历模板 + 三张关联表。 -->
+
+    <changeSet id="resume-0001-schema" author="codex">
+
+        <createTable tableName="resume">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="target_position" type="varchar(128)"/>
+            <column name="status" type="varchar(32)"><constraints nullable="false"/></column>
+            <column name="template_id" type="varchar(64)"/>
+            <column name="profile_json" type="text"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="resume" indexName="idx_resume_owner_id">
+            <column name="owner_id"/>
+        </createIndex>
+        <createIndex tableName="resume" indexName="idx_resume_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="resume" indexName="idx_resume_updated_at">
+            <column name="updated_at"/>
+        </createIndex>
+
+        <createTable tableName="skill">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="category" type="varchar(64)"/>
+            <column name="proficiency" type="integer"><constraints nullable="false"/></column>
+            <column name="years" type="integer"/>
+            <column name="description" type="varchar(512)"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="skill" indexName="idx_skill_owner_id">
+            <column name="owner_id"/>
+        </createIndex>
+        <createIndex tableName="skill" indexName="idx_skill_category">
+            <column name="category"/>
+        </createIndex>
+        <createIndex tableName="skill" indexName="idx_skill_updated_at">
+            <column name="updated_at"/>
+        </createIndex>
+
+        <createTable tableName="knowledge_entry">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="title" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="summary" type="varchar(512)"/>
+            <column name="body" type="text"/>
+            <column name="body_format" type="varchar(32)"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="knowledge_entry" indexName="idx_knowledge_entry_owner_id">
+            <column name="owner_id"/>
+        </createIndex>
+        <createIndex tableName="knowledge_entry" indexName="idx_knowledge_entry_updated_at">
+            <column name="updated_at"/>
+        </createIndex>
+
+        <createTable tableName="project_experience">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="organization" type="varchar(128)"/>
+            <column name="role" type="varchar(64)"/>
+            <column name="start_date" type="varchar(16)"/>
+            <column name="end_date" type="varchar(16)"/>
+            <column name="tech_stack" type="varchar(512)"/>
+            <column name="highlights" type="text"/>
+            <column name="description" type="text"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="project_experience" indexName="idx_project_experience_owner_id">
+            <column name="owner_id"/>
+        </createIndex>
+        <createIndex tableName="project_experience" indexName="idx_project_experience_updated_at">
+            <column name="updated_at"/>
+        </createIndex>
+
+        <createTable tableName="resume_template">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="owner_id" type="varchar(64)"/>
+            <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="description" type="varchar(512)"/>
+            <column name="layout_json" type="text"><constraints nullable="false"/></column>
+            <column name="builtin" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex tableName="resume_template" indexName="idx_resume_template_owner_id">
+            <column name="owner_id"/>
+        </createIndex>
+
+        <createTable tableName="resume_skill_rel">
+            <column name="resume_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="skill_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="sort" type="integer"><constraints nullable="false"/></column>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="resume_skill_rel" indexName="idx_resume_skill_rel_skill_id">
+            <column name="skill_id"/>
+        </createIndex>
+
+        <createTable tableName="resume_project_rel">
+            <column name="resume_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="project_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="sort" type="integer"><constraints nullable="false"/></column>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="resume_project_rel" indexName="idx_resume_project_rel_project_id">
+            <column name="project_id"/>
+        </createIndex>
+
+        <createTable tableName="skill_knowledge_rel">
+            <column name="skill_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="knowledge_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="skill_knowledge_rel" indexName="idx_skill_knowledge_rel_knowledge_id">
+            <column name="knowledge_id"/>
+        </createIndex>
+
+    </changeSet>
+
+</databaseChangeLog>

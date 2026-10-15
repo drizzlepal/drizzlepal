@@ -11,6 +11,7 @@ const ROUTE_ORDER: Array<[string, number]> = [
   ["/auth/resources", 3],
   ["/schedules", 4],
   ["/contents", 5],
+  ["/resumes", 7],
   ["/tags", 6],
 ];
 

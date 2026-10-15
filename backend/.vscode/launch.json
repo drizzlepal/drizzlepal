@@ -38,6 +38,14 @@
         },
         {
             "type": "java",
+            "name": "DrizzlepalDomainsResumeBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.resume.bootstrap.DrizzlepalDomainsResumeBootstrap",
+            "projectName": "com.drizzlepal.domains.resume-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
             "name": "GatewayBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",

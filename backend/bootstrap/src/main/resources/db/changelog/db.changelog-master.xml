@@ -15,5 +15,6 @@
     <include file="db/changelog/medgo-registration/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/agentic/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/tool/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/resume/db.changelog-master.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

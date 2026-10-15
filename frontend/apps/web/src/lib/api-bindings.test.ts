@@ -22,6 +22,12 @@ import {
   updateCurrentUserSetting,
   updateSystemSetting,
 } from "@/lib/settings-api";
+import {
+  createResume,
+  fetchResumePage,
+  fetchSkillList,
+  replaceResumeSkills,
+} from "@/lib/resume-api";
 
 describe("web api bindings", () => {
   beforeEach(() => {
@@ -81,6 +87,27 @@ describe("web api bindings", () => {
     expect(serverFetchMock).toHaveBeenNthCalledWith(5, "/admin/system-settings/dashboard.layout", {
       method: "PUT",
       body: JSON.stringify({ value: { density: "comfortable" } }),
+    });
+  });
+
+  it("binds resume domain infrastructure to serverFetch", async () => {
+    await fetchResumePage({ page: 1, size: 20, keyword: "简历", status: "DRAFT" });
+    await createResume({ name: "我的简历" });
+    await fetchSkillList({ keyword: "java" });
+    await replaceResumeSkills("r1", ["s1", "s2"]);
+
+    expect(serverFetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/resumes?page=1&size=20&keyword=%E7%AE%80%E5%8E%86&status=DRAFT",
+    );
+    expect(serverFetchMock).toHaveBeenNthCalledWith(2, "/api/resumes", {
+      method: "POST",
+      body: JSON.stringify({ name: "我的简历" }),
+    });
+    expect(serverFetchMock).toHaveBeenNthCalledWith(3, "/api/resumes/skills?keyword=java");
+    expect(serverFetchMock).toHaveBeenNthCalledWith(4, "/api/resumes/r1/skills", {
+      method: "PUT",
+      body: JSON.stringify({ skillIds: ["s1", "s2"] }),
     });
   });
 });

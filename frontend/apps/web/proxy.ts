@@ -14,7 +14,7 @@ import {
 // in next/headers (unavailable in the proxy runtime), so the auth logic lives in
 // a runtime-agnostic core module (src/lib/server/proxy-auth-core.ts).
 
-const PROTECTED_PREFIXES = ["/auth", "/contents", "/schedules", "/settings", "/tags", "/workflow"];
+const PROTECTED_PREFIXES = ["/auth", "/contents", "/resumes", "/schedules", "/settings", "/tags", "/workflow"];
 
 const BACKEND_BASE =
   process.env.GATEWAY_BASE_URL ||
@@ -78,6 +78,7 @@ export const config = {
   matcher: [
     "/auth/:path*",
     "/contents/:path*",
+    "/resumes/:path*",
     "/schedules/:path*",
     "/settings/:path*",
     "/tags/:path*",

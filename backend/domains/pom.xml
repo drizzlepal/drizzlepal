@@ -24,6 +24,7 @@
         <module>combined</module>
         <module>agentic</module>
         <module>tool</module>
+        <module>resume</module>
     </modules>
     <name>DrizzlePal Domains</name>
     <description>drizzlePal 领域代码</description>
