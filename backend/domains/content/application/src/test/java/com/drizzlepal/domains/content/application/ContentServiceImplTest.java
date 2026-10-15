@@ -19,6 +19,7 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
 import com.drizzlepal.domains.content.application.query.ContentQuery;
+import com.drizzlepal.domains.content.domain.exception.ContentBodyNotAllowedException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedException;
 import com.drizzlepal.domains.content.domain.exception.ContentTagNotFoundException;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
@@ -119,6 +120,43 @@ class ContentServiceImplTest {
         TestIo.output("exception", ContentTagNotFoundException.class.getSimpleName());
         assertThrows(ContentTagNotFoundException.class, () -> service.create(new CreateContentCommand(ContentType.NOTE,
                 "标题", null, "MARKDOWN", "正文", Visibility.PRIVATE, null, List.of("missing-tag")), "user-1"));
+    }
+
+    @Test
+    void create_shouldRejectBodyOnMultimedia() {
+        TestIo.input("type", "MULTIMEDIA");
+        TestIo.output("exception", ContentBodyNotAllowedException.class.getSimpleName());
+        assertThrows(ContentBodyNotAllowedException.class,
+                () -> service.create(new CreateContentCommand(ContentType.MULTIMEDIA, "图标", "附件容器", "MARKDOWN",
+                        "不该有正文", Visibility.PRIVATE, null, List.of()), "user-1"));
+    }
+
+    @Test
+    void create_shouldRejectBodyFormatOutsideAllowedSet() {
+        TestIo.input("bodyFormat", "BBCode");
+        TestIo.output("exception", ContentBodyNotAllowedException.class.getSimpleName());
+        assertThrows(ContentBodyNotAllowedException.class,
+                () -> service.create(new CreateContentCommand(ContentType.NOTE, "标题", "摘要", "BBCode", "正文",
+                        Visibility.PRIVATE, null, List.of()), "user-1"));
+    }
+
+    @Test
+    void create_shouldRejectMissingBodyOnNote() {
+        TestIo.input("type", "NOTE");
+        TestIo.output("exception", ContentBodyNotAllowedException.class.getSimpleName());
+        assertThrows(ContentBodyNotAllowedException.class,
+                () -> service.create(new CreateContentCommand(ContentType.NOTE, "标题", "摘要", "MARKDOWN", null,
+                        Visibility.PRIVATE, null, List.of()), "user-1"));
+    }
+
+    @Test
+    void create_multimedia_shouldPersistNullBodyFormat() {
+        var result = service.create(new CreateContentCommand(ContentType.MULTIMEDIA, "图标", "附件容器", null, null,
+                Visibility.PRIVATE, null, List.of()), "user-1");
+
+        TestIo.input("type", "MULTIMEDIA");
+        TestIo.output("bodyFormat", String.valueOf(result.getBodyFormat()));
+        assertEquals(null, result.getBodyFormat());
     }
 
     @Test

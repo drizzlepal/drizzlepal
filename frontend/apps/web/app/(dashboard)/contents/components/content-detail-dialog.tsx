@@ -223,29 +223,33 @@ export function ContentDetailDialog({
               </div>
             </div>
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-medium text-muted-foreground">正文预览</p>
-                <BodyFormatBadge bodyFormat={content.bodyFormat || "PLAIN_TEXT"} />
-              </div>
-              {content.bodyFormat === "MARKDOWN" ? (
-                <div className="max-h-[24rem] overflow-auto rounded-md border bg-card p-4">
-                  <MarkdownPreview
-                    value={content.body}
-                    theme={theme}
-                    className="h-full"
-                  />
-                </div>
-              ) : content.bodyFormat === "HTML" ? (
-                <HtmlPreview
-                  value={content.body || ""}
-                  theme={theme}
-                  className="h-72"
-                />
-              ) : (
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-md border bg-muted p-3 font-mono text-sm">
-                  {content.body || "-"}
-                </pre>
-              )}
+              {content.bodyFormat ? (
+                <>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-medium text-muted-foreground">正文预览</p>
+                    <BodyFormatBadge bodyFormat={content.bodyFormat} />
+                  </div>
+                  {content.bodyFormat === "MARKDOWN" ? (
+                    <div className="max-h-[24rem] overflow-auto rounded-md border bg-card p-4">
+                      <MarkdownPreview
+                        value={content.body}
+                        theme={theme}
+                        className="h-full"
+                      />
+                    </div>
+                  ) : content.bodyFormat === "HTML" ? (
+                    <HtmlPreview
+                      value={content.body || ""}
+                      theme={theme}
+                      className="h-72"
+                    />
+                  ) : (
+                    <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-md border bg-muted p-3 font-mono text-sm">
+                      {content.body || "-"}
+                    </pre>
+                  )}
+                </>
+              ) : null}
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3">

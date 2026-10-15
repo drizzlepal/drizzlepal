@@ -77,7 +77,7 @@ export function ContentSearchDialog({
 
                   <div className="flex flex-wrap items-center gap-2">
                     <TypeBadge type={content.type} />
-                    <BodyFormatBadge bodyFormat={content.bodyFormat || "PLAIN_TEXT"} />
+                    <BodyFormatBadge bodyFormat={content.bodyFormat} />
                     {content.attachments?.length ? (
                       <span className="text-[0.6875rem] text-muted-foreground">
                         {content.attachments.length} 个附件

@@ -21,6 +21,7 @@ import com.drizzlepal.domains.content.application.result.ContentResult;
 import com.drizzlepal.domains.content.application.result.RevisionResult;
 import com.drizzlepal.domains.content.application.result.ShareResult;
 import com.drizzlepal.domains.content.domain.exception.ContentAttachmentNotFoundException;
+import com.drizzlepal.domains.content.domain.exception.ContentBodyNotAllowedException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotBelongToUserException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotFoundException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedException;
@@ -111,6 +112,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
 
     @Override
     public ContentResult create(CreateContentCommand command, String ownerId) {
+        validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
         Content content = new Content(new ContentId(UUID.randomUUID().toString()), ownerId, command.getType(),
                 command.getTitle(), command.getSummary(), command.getBodyFormat(), command.getBody(), null,
@@ -125,6 +127,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
 
     @Override
     public ContentResult update(UpdateContentCommand command, String ownerId) {
+        validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
         Content content = requireOwnedContent(command.getId(), ownerId);
         snapshotCurrent(content, command.getChangeNote(), ownerId);
@@ -323,6 +326,37 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         List<ContentResult> records = ordered.stream().map(c -> toResult(c, tagIndex, List.of(),
                 toHighlightResult(outcome.getHighlights().get(c.getId().getValue())))).toList();
         return new PageResult<>(records, outcome.getTotal(), page, size);
+    }
+
+    /**
+     * 校验正文与类型能力匹配：不支持正文的类型不得携带正文/格式；支持正文的类型格式必须在允许集内；
+     * 正文必填的类型正文不能为空。
+     *
+     * @param type
+     *        内容类型
+     * @param bodyFormat
+     *        请求的正文格式
+     * @param body
+     *        请求的正文内容
+     */
+    private void validateBodyCapability(com.drizzlepal.domains.content.domain.model.enums.ContentType type,
+            String bodyFormat, String body) {
+        boolean hasBody = body != null && !body.isBlank();
+        boolean hasFormat = bodyFormat != null && !bodyFormat.isBlank();
+        if (!type.allowsBody()) {
+            if (hasBody || hasFormat) {
+                throw new ContentBodyNotAllowedException(
+                        String.format("%s 类型不支持文本正文，请勿携带 body/bodyFormat", type.name()));
+            }
+            return;
+        }
+        if (hasFormat && !type.getAllowedBodyFormats().contains(bodyFormat)) {
+            throw new ContentBodyNotAllowedException(String.format(
+                    "正文格式 %s 不在 %s 类型允许集 %s 内", bodyFormat, type.name(), type.getAllowedBodyFormats()));
+        }
+        if (type.requiresBody() && !hasBody) {
+            throw new ContentBodyNotAllowedException(String.format("%s 类型正文必填", type.name()));
+        }
     }
 
     private Content requireOwnedContent(String id, String ownerId) {

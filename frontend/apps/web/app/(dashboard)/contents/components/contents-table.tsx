@@ -131,7 +131,7 @@ export function ContentsTable({
               </TableCell>
               <TableCell>
                 <div className="flex flex-col gap-1">
-                  <BodyFormatBadge bodyFormat={content.bodyFormat || "PLAIN_TEXT"} />
+                  <BodyFormatBadge bodyFormat={content.bodyFormat} />
                   {content.attachments && content.attachments.length > 0 ? (
                     <span className="text-[0.6875rem] text-muted-foreground">
                       {content.attachments.length} 个附件
