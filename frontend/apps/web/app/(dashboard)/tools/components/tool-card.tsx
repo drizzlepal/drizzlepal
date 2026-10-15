@@ -11,6 +11,8 @@ import { Wrench } from "lucide-react";
 
 import type { Tool } from "@workspace/domains-tool/domain";
 
+import { BUILTIN_TOOL_ICONS } from "./builtin-tool-icons";
+
 interface ToolCardProps {
   tool: Tool;
   iconUrl?: string;
@@ -18,6 +20,8 @@ interface ToolCardProps {
 }
 
 export function ToolCard({ tool, iconUrl, onSelect }: ToolCardProps) {
+  // 图标优先级：自定义上传图标（att: 预签名直链）> 内置图标映射 > 默认扳手
+  const BuiltinIcon = tool.builtIn ? BUILTIN_TOOL_ICONS[tool.code] : undefined;
   return (
     <Card
       role="button"
@@ -40,6 +44,8 @@ export function ToolCard({ tool, iconUrl, onSelect }: ToolCardProps) {
           {iconUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={iconUrl} alt="" className="h-full w-full object-contain" />
+          ) : BuiltinIcon ? (
+            <BuiltinIcon className="h-5 w-5" />
           ) : (
             <Wrench className="h-5 w-5" />
           )}

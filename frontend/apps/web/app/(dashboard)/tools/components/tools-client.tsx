@@ -26,7 +26,7 @@ import {
   EMPTY_TOOL_FORM,
   type ToolFormState,
 } from "@workspace/domains-tool/application";
-import { fetchToolPage, fetchToolTagTree } from "@/lib/tool-api";
+import { fetchToolPage, fetchToolTagTree, type ToolWithIcon } from "@/lib/tool-api";
 import { Permission } from "@/components/permission";
 import { EmptyState } from "@workspace/ui/components/empty-state";
 import { ToolCard } from "./tool-card";
@@ -34,7 +34,7 @@ import { ToolPanel } from "./tool-panel";
 import { ToolAdminDialog } from "./tool-admin-dialog";
 
 interface ToolsClientProps {
-  initialTools: Tool[];
+  initialTools: ToolWithIcon[];
   initialTotal: number;
 }
 
@@ -54,7 +54,7 @@ export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
   const [activeTagIds, setActiveTagIds] = React.useState<string[]>([]);
   const [tagOptions, setTagOptions] = React.useState<ToolTag[]>([]);
 
-  const [tools, setTools] = React.useState<Tool[]>(initialTools);
+  const [tools, setTools] = React.useState<ToolWithIcon[]>(initialTools);
   const [total, setTotal] = React.useState(initialTotal);
   const [page, setPage] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
@@ -325,7 +325,7 @@ export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
             {tools.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} onSelect={setActiveTool} />
+              <ToolCard key={tool.id} tool={tool} iconUrl={tool.iconUrl ?? undefined} onSelect={setActiveTool} />
             ))}
           </div>
         )}

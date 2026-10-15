@@ -13,7 +13,6 @@ import { resolveToolIconRef, uploadToolIcon } from "./server/tool-assets";
 
 const api = createToolApi(serverFetch);
 
-export const fetchToolPage = api.fetchToolPage;
 export const executeTool = api.executeTool;
 export const fetchToolTagTree = api.fetchToolTagTree;
 export const fetchAdminToolPage = api.fetchAdminToolPage;
@@ -35,8 +34,14 @@ export interface ToolWithIcon extends Tool {
   iconUrl?: string | null;
 }
 
-/** 分页查询工具并把 `att:` 图标引用解析为预签名直链。 */
-export async function fetchToolPageWithIcons(query?: {
+/**
+ * 分页查询工具，并把 `att:<id>` 图标引用解析为预签名直链。
+ *
+ * 这是唯一的查询入口（RSC 首屏、客户端筛选重查、加载更多共用），因此图标
+ * 解析必须放在这里——否则客户端重查会把首屏带 iconUrl 的记录覆盖掉，
+ * 自定义图标就会退化成内置图标。
+ */
+export async function fetchToolPage(query?: {
   page?: number;
   size?: number;
   keyword?: string;
