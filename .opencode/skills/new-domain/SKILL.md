@@ -76,7 +76,7 @@ description: 按 drizzlepal 规范新建业务领域模块（domains/<name>）�
 
 - `DrizzlepalDomains<Name>Bootstrap`：`@EnableDubbo(scanBasePackages = "com.drizzlepal.domains.<name>")` + `@SpringBootApplication(scanBasePackages = "com.drizzlepal.domains.<name>")`。
 - `application.yml`（参考 schedule/bootstrap）：
-  - `server.port: ${<NAME>_SERVER_PORT:90NN}`（服务端口统一落在 9000~9999；已用 gateway 9000、auth 9010、tag 9020、schedule 9030、content 9040、workflow 9060、medgo 子域 9070-9093、auth-shift 9100-9103、agentic 9110-9113，新域从 9120 起每 10 个一段顺延）。
+  - `server.port: ${<NAME>_SERVER_PORT:90NN}`（服务端口统一落在 9000~9999；已用 gateway 9000、auth 9010、tag 9020、schedule 9030、content 9040、workflow 9060、medgo 子域 9070-9093、auth-shift 9100-9103、agentic 9110-9113、tool 9120-9123、resume 9130-9133，新域从 9140 起每 10 个一段顺延）。
   - datasource：`url: ${POSTGRES_DOMAIN_<NAME>_JDBC_URL}`（带 `currentSchema=<name>`）、`username/password: ${POSTGRES_ENV_MANAGER_USER/PASSWORD}`。
   - nacos discovery：`server-addr/username/password` + `namespace: ${NACOS_NAMESPACE:}` + `group: ${NACOS_GROUP:DEFAULT_GROUP}`。
   - springdoc：`path: /docs/<name>/v3/api-docs`、`swagger-ui: /docs/<name>/swagger-ui.html`。

@@ -205,6 +205,22 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- resume 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.resume</groupId>
+            <artifactId>drizzlepal-domains-resume-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- 共享领域基础设施（提供 BaseMybatisPlusRepository、MybatisPlusConfig、DomainLogger 等） -->
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>

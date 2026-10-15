@@ -1,0 +1,101 @@
+package com.drizzlepal.domains.resume.domain.model.aggregate;
+
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
+
+/** 简历模板聚合：布局 JSON + 展示配置；内置模板归属用户为空且 builtin 为 true，不可修改。 */
+public class ResumeTemplate extends AbstractAuditableAggregate {
+
+    private final ResumeTemplateId id;
+
+    private final String ownerId;
+
+    private String name;
+
+    private String description;
+
+    private String layoutJson;
+
+    private boolean builtin;
+
+    /**
+     * 构造简历模板聚合。
+     *
+     * @param id
+     *        模板标识
+     * @param ownerId
+     *        归属用户标识；内置模板为 null
+     * @param name
+     *        模板名称
+     * @param description
+     *        模板描述
+     * @param layoutJson
+     *        布局 JSON 字符串
+     * @param builtin
+     *        是否内置模板
+     */
+    public ResumeTemplate(ResumeTemplateId id, String ownerId, String name, String description, String layoutJson,
+            boolean builtin) {
+        this.id = requireNotNull(id, "简历模板标识不能为空");
+        this.ownerId = ownerId;
+        this.name = requireText(name, "模板名称不能为空");
+        this.description = description;
+        this.layoutJson = requireText(layoutJson, "模板布局不能为空");
+        this.builtin = builtin;
+    }
+
+    public ResumeTemplateId getId() {
+        return id;
+    }
+
+    public String getOwnerId() {
+        return ownerId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = requireText(name, "模板名称不能为空");
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getLayoutJson() {
+        return layoutJson;
+    }
+
+    public void setLayoutJson(String layoutJson) {
+        this.layoutJson = requireText(layoutJson, "模板布局不能为空");
+    }
+
+    public boolean isBuiltin() {
+        return builtin;
+    }
+
+    public void setBuiltin(boolean builtin) {
+        this.builtin = builtin;
+    }
+
+    private static String requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(message);
+        }
+        return value;
+    }
+
+    private static <T> T requireNotNull(T value, String message) {
+        if (value == null) {
+            throw new IllegalArgumentException(message);
+        }
+        return value;
+    }
+
+}
