@@ -50,7 +50,7 @@ pipeline {
                 script {
                     sh '''
                         set -e
-                        DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
+                        DEPLOY_DIR="${DRIZZLEPAL_DEPLOY_DIR:?未配置 Jenkins 全局环境变量 DRIZZLEPAL_DEPLOY_DIR}"
                         COMPOSE="$DEPLOY_DIR/${COMPOSE_FILE}"
                         test -f "$COMPOSE" || { echo "compose 文件不存在: $COMPOSE"; exit 1; }
                         CONTAINER_NAME=drizzlepal-backend-${SVC}
@@ -73,7 +73,7 @@ pipeline {
                     def rc = sh(returnStatus: true, script: '''
                         set -u
                         CID="drizzlepal-backend-${SVC}"
-                        DEPLOY_DIR="/home/songyu/data/organization/drizzlepal/infrastructure/docker/developments"
+                        DEPLOY_DIR="${DRIZZLEPAL_DEPLOY_DIR:?未配置 Jenkins 全局环境变量 DRIZZLEPAL_DEPLOY_DIR}"
                         PORT=$(grep -E "^${SVC_PORT_VAR}=" "$DEPLOY_DIR/../../../backend/.env" | head -1 | cut -d= -f2 | tr -d '"')
                         PROBE_PATH="${PROBE_PATH}"
                         echo "==> 等待 ${CID} 就绪（${SVC_PORT_VAR}=${PORT} 探针 ${PROBE_PATH} 期望 ${PROBE_EXPECT}）"

@@ -25,7 +25,7 @@
 		"editor.formatOnSave": true,
 		"files.autoSave": "onFocusChange",
 		"java.format.settings.profile": "MyFormatter",
-		"java.format.settings.url": "/home/songyu/data/organization/drizzlepal/backend/settings/java-formatter.xml",
+		"java.format.settings.url": "${workspaceFolder}/backend/settings/java-formatter.xml",
 		"[java]": {
 			"editor.defaultFormatter": "redhat.java",
 			"editor.detectIndentation": false,
