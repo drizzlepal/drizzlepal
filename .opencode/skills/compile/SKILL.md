@@ -49,7 +49,7 @@ $(mise where mvnd)/bin/mvnd \
   '-Dmaven.test.skip=true' clean compile
 ```
 
-Workdir: `/home/songyu/data/organization/drizzlepal/backend`
+Workdir: `<仓库根>/backend`（即会话工作目录下的 `backend/`，用 `cd backend` 进入）
 
 ### Compile single module (for faster iteration)
 
@@ -62,7 +62,7 @@ $(mise where mvnd)/bin/mvnd \
   '-Dmaven.test.skip=true' clean compile
 ```
 
-Workdir: `/home/songyu/data/organization/drizzlepal/backend`
+Workdir: `<仓库根>/backend`（即会话工作目录下的 `backend/`，用 `cd backend` 进入）
 
 ## Workflow
 
