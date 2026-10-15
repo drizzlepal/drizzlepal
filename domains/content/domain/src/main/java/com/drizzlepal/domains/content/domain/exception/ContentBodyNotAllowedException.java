@@ -1,0 +1,12 @@
+package com.drizzlepal.domains.content.domain.exception;
+
+import com.drizzlepal.domains.common.domain.exception.DomainException;
+
+/** 内容正文与类型能力不匹配异常（类型不支持正文 / 格式不在允许集 / 必填正文缺失）。 */
+public class ContentBodyNotAllowedException extends DomainException {
+
+    public ContentBodyNotAllowedException(String message) {
+        super(message);
+    }
+
+}

@@ -54,7 +54,7 @@ public class Content extends AbstractAuditableAggregate {
      * @param summary
      *        摘要
      * @param bodyFormat
-     *        正文格式，默认 MARKDOWN
+     *        正文格式；不支持正文的类型恒为 null，支持正文的类型缺省取类型默认格式（MARKDOWN）
      * @param body
      *        正文内容
      * @param status
@@ -73,12 +73,28 @@ public class Content extends AbstractAuditableAggregate {
         this.type = requireNotNull(type, "内容类型不能为空");
         this.title = requireText(title, "内容标题不能为空");
         this.summary = summary;
-        this.bodyFormat = bodyFormat == null || bodyFormat.isBlank() ? "MARKDOWN" : bodyFormat;
-        this.body = body;
+        this.bodyFormat = normalizeBodyFormat(type, bodyFormat);
+        this.body = type.allowsBody() ? body : null;
         this.status = status == null ? ContentStatus.DRAFT : status;
         this.visibility = visibility == null ? Visibility.PRIVATE : visibility;
         this.coverObjectKey = coverObjectKey;
         this.tagIds = normalizeTagIds(tagIds);
+    }
+
+    /**
+     * 按类型能力归一化正文格式：不支持正文的类型恒为 null；支持正文的类型缺省取类型默认格式。
+     *
+     * @param type
+     *        内容类型
+     * @param bodyFormat
+     *        请求的正文格式
+     * @return 归一化后的正文格式
+     */
+    private static String normalizeBodyFormat(ContentType type, String bodyFormat) {
+        if (!type.allowsBody()) {
+            return null;
+        }
+        return bodyFormat == null || bodyFormat.isBlank() ? type.getDefaultBodyFormat() : bodyFormat;
     }
 
     public ContentId getId() {
@@ -118,7 +134,7 @@ public class Content extends AbstractAuditableAggregate {
     }
 
     public void setBodyFormat(String bodyFormat) {
-        this.bodyFormat = bodyFormat == null || bodyFormat.isBlank() ? "MARKDOWN" : bodyFormat;
+        this.bodyFormat = normalizeBodyFormat(this.type, bodyFormat);
     }
 
     public String getBody() {

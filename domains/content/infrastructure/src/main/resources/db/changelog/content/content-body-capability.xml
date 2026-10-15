@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 类型能力重设计：MULTIMEDIA（纯附件容器）不再有文本正文，body_format 允许 NULL。 -->
+
+    <changeSet id="content-0002-body-format-nullable" author="codex">
+        <dropNotNullConstraint tableName="content" columnName="body_format" columnDataType="varchar(32)"/>
+        <update tableName="content">
+            <column name="body_format" valueNull="true"/>
+            <where>type = 'MULTIMEDIA'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>
