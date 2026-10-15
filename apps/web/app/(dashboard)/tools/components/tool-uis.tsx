@@ -191,14 +191,45 @@ export function HmacToolUI({ code }: { code: string }) {
 
 // ============ 对称加解密（aes/des） ============
 
+function randomBase62(length: number) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+function randomHex(byteLength: number) {
+  const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export function SymmetricCryptoToolUI({ code }: { code: string }) {
   const isAes = code === "aes";
   const [action, setAction] = React.useState("encrypt");
   const [mode, setMode] = React.useState("CBC");
+  const [padding, setPadding] = React.useState("PKCS5Padding");
   const [secret, setSecret] = React.useState("");
+  const [iv, setIv] = React.useState("");
   const [input, setInput] = React.useState("");
   const { loading, result, error, run } = useToolExecute();
   const output = result ? resultText(result) : "";
+
+  const modes = isAes ? ["CBC", "GCM", "ECB"] : ["CBC", "ECB"];
+  const needsIv = mode !== "ECB";
+  const fixedNoPadding = mode === "GCM";
+  // IV 字节长度：AES-CBC 16 / AES-GCM 12 / DES-CBC 8
+  const ivHexLength = isAes ? (mode === "GCM" ? 24 : 32) : 16;
+  const keyLength = isAes ? 16 : 8;
+  const resultIv = typeof result?.iv === "string" ? (result.iv as string) : "";
+
+  const onRun = () =>
+    run(code, {
+      action,
+      text: input,
+      key: secret,
+      mode,
+      padding: fixedNoPadding ? "NoPadding" : padding,
+      ...(needsIv && iv.trim() ? { iv: iv.trim() } : {}),
+    });
 
   return (
     <div className="space-y-4">
@@ -213,29 +244,61 @@ export function SymmetricCryptoToolUI({ code }: { code: string }) {
             <SelectItem value="decrypt">解密</SelectItem>
           </SelectContent>
         </Select>
-        {isAes ? (
+        <Label className="w-12">模式</Label>
+        <Select
+          value={mode}
+          onValueChange={(next) => {
+            setMode(next);
+            setIv("");
+          }}
+        >
+          <SelectTrigger className="w-32">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {modes.map((m) => (
+              <SelectItem key={m} value={m}>
+                {m}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Label className="w-12">填充</Label>
+        {fixedNoPadding ? (
+          <span className="text-muted-foreground text-dp-sm">NoPadding（GCM 固定）</span>
+        ) : (
+          <Select value={padding} onValueChange={setPadding}>
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="PKCS5Padding">PKCS5Padding</SelectItem>
+              <SelectItem value="NoPadding">NoPadding</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Label className="w-16">密钥</Label>
+        <Input value={secret} onChange={(e) => setSecret(e.target.value)} className="w-56" placeholder="密钥" />
+        <Button variant="outline" onClick={() => setSecret(randomBase62(keyLength))}>
+          生成 {keyLength} 字节
+        </Button>
+        {needsIv ? (
           <>
-            <Label className="w-12">模式</Label>
-            <Select value={mode} onValueChange={setMode}>
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {["CBC", "GCM", "ECB"].map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {m}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label className="w-8">IV</Label>
+            <Input
+              value={iv}
+              onChange={(e) => setIv(e.target.value)}
+              className="w-72"
+              placeholder={`${ivHexLength} 位 Hex，留空则随机生成`}
+            />
+            <Button variant="outline" onClick={() => setIv(randomHex(ivHexLength / 2))}>
+              生成 IV
+            </Button>
           </>
         ) : null}
-        <Label className="w-12">密钥</Label>
-        <Input value={secret} onChange={(e) => setSecret(e.target.value)} className="w-56" placeholder="密钥" />
-        <Button
-          onClick={() => run(code, { action, text: input, key: secret, ...(isAes ? { mode } : {}) })}
-          disabled={loading || !input.trim() || !secret.trim()}
-        >
+        <Button onClick={onRun} disabled={loading || !input.trim() || !secret.trim()}>
           {loading ? "计算中…" : "执行"}
         </Button>
       </div>
@@ -250,7 +313,10 @@ export function SymmetricCryptoToolUI({ code }: { code: string }) {
           />
         </div>
         <div className="space-y-1">
-          <Label>{action === "encrypt" ? "密文（Base64）" : "明文"}</Label>
+          <Label>
+            {action === "encrypt" ? "密文（Base64）" : "明文"}
+            {resultIv && action === "encrypt" ? `（本次 IV：${resultIv}）` : ""}
+          </Label>
           <Textarea value={output} readOnly rows={8} placeholder="结果" />
         </div>
       </div>
@@ -264,6 +330,7 @@ export function SymmetricCryptoToolUI({ code }: { code: string }) {
 export function RsaToolUI({ code }: { code: string }) {
   const [action, setAction] = React.useState("keygen");
   const [keySize, setKeySize] = React.useState("2048");
+  const [padding, setPadding] = React.useState("PKCS1");
   const [publicKey, setPublicKey] = React.useState("");
   const [privateKey, setPrivateKey] = React.useState("");
   const [input, setInput] = React.useState("");
@@ -281,6 +348,7 @@ export function RsaToolUI({ code }: { code: string }) {
     run(code, {
       action,
       text: input,
+      padding,
       ...(action === "encrypt" ? { publicKey: publicKey || generatedPub } : { privateKey: privateKey || generatedPriv }),
     });
   };
@@ -312,6 +380,20 @@ export function RsaToolUI({ code }: { code: string }) {
                     {s}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </>
+        ) : null}
+        {action !== "keygen" ? (
+          <>
+            <Label className="w-12">填充</Label>
+            <Select value={padding} onValueChange={setPadding}>
+              <SelectTrigger className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="PKCS1">PKCS1</SelectItem>
+                <SelectItem value="OAEP">OAEP</SelectItem>
               </SelectContent>
             </Select>
           </>
