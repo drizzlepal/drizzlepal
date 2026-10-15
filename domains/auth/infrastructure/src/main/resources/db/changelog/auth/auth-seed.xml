@@ -715,4 +715,18 @@
         </sql>
     </changeSet>
 
+    <!-- ui.tools：工具图标资产的系统设置定义。
+         前端 ensureToolsContentId 会把「工具图标」内容实体 id 登记到该设置；
+         缺少定义行时 updateSystemSetting 抛 SettingNotFoundException，
+         导致每次调用都新建一条空内容实体（曾堆积 51 条孤儿）。 -->
+    <changeSet id="auth-0003-ui-tools-setting" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO setting (id, code, name, description, setting_type, sort,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES ('sett-ui-tools', 'ui.tools', 'ui.tools', null, 'JSON', 0,
+                false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>
