@@ -14,9 +14,20 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
 
-/** AES 对称加解密工具执行器（支持 CBC/GCM/ECB，密钥不足自动派生）。 */
+/**
+ * AES 对称加解密工具执行器（支持 CBC/GCM/ECB 模式、CBC/ECB 填充切换、可选自定义 IV，密钥不足自动派生）。
+ *
+ * <p>
+ * 加密输出统一为 Base64（IV 前置随密文存储，ECB 无 IV 前缀），故解密无需回传 IV；自定义 IV
+ * 仅影响本次加密（用于确定性密文场景），生成结果中的 {@code iv} 字段为小写十六进制。
+ * </p>
+ */
 @Component
 public class AesToolExecutor implements ToolExecutor {
+
+    private static final int AES_BLOCK = 16;
+
+    private static final int GCM_IV = 12;
 
     @Override
     public String code() {
@@ -28,18 +39,18 @@ public class AesToolExecutor implements ToolExecutor {
         String action = ExecutorParams.action(params, "encrypt");
         String text = ExecutorParams.requireStr(params, "text", "文本");
         String key = ExecutorParams.requireStr(params, "key", "密钥");
-        String mode = ExecutorParams.str(params, "mode");
-        String normalizedMode = mode == null || mode.isBlank() ? "CBC" : mode.trim().toUpperCase();
+        String mode = ExecutorParams.choice(params, "mode", "CBC", "CBC", "GCM", "ECB");
+        String padding = ExecutorParams.choice(params, "padding", "PKCS5Padding", "PKCS5Padding", "NoPadding");
         Base64.Encoder encoder = Base64.getEncoder();
         Base64.Decoder decoder = Base64.getDecoder();
         try {
-            if ("GCM".equals(normalizedMode)) {
-                return executeGcm(action, text, key, decoder, encoder);
+            if ("GCM".equals(mode)) {
+                return executeGcm(action, text, key, decoder, encoder, params);
             }
-            if ("ECB".equals(normalizedMode)) {
-                return executeEcb(action, text, key, decoder, encoder);
+            if ("ECB".equals(mode)) {
+                return executeEcb(action, text, key, decoder, encoder, padding, mode);
             }
-            return executeCbc(action, text, key, decoder, encoder);
+            return executeCbc(action, text, key, decoder, encoder, padding, mode, params);
         } catch (ToolExecutionException ex) {
             throw ex;
         } catch (Exception ex) {
@@ -48,57 +59,63 @@ public class AesToolExecutor implements ToolExecutor {
     }
 
     private Map<String, Object> executeCbc(String action, String text, String key, Base64.Decoder decoder,
-            Base64.Encoder encoder) throws Exception {
-        SecretKeySpec secretKey = deriveKey(key, 16);
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            Base64.Encoder encoder, String padding, String mode, Map<String, Object> params) throws Exception {
+        SecretKeySpec secretKey = deriveKey(key, AES_BLOCK);
+        Cipher cipher = Cipher.getInstance("AES/CBC/" + padding);
         if ("encrypt".equals(action)) {
-            byte[] iv = new byte[16];
-            new SecureRandom().nextBytes(iv);
+            byte[] iv = ExecutorParams.hexOrNull(params, "iv", AES_BLOCK, "IV");
+            if (iv == null) {
+                iv = new byte[AES_BLOCK];
+                new SecureRandom().nextBytes(iv);
+            }
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, new IvParameterSpec(iv));
             byte[] encrypted = cipher.doFinal(text.getBytes(StandardCharsets.UTF_8));
             byte[] payload = new byte[iv.length + encrypted.length];
             System.arraycopy(iv, 0, payload, 0, iv.length);
             System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-            return Map.of("result", encoder.encodeToString(payload));
+            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParams.toHex(iv), "mode", mode);
         }
         byte[] payload = decoder.decode(text);
-        byte[] iv = new byte[16];
-        System.arraycopy(payload, 0, iv, 0, 16);
+        byte[] iv = new byte[AES_BLOCK];
+        System.arraycopy(payload, 0, iv, 0, AES_BLOCK);
         cipher.init(Cipher.DECRYPT_MODE, secretKey, new IvParameterSpec(iv));
-        byte[] decrypted = cipher.doFinal(payload, 16, payload.length - 16);
+        byte[] decrypted = cipher.doFinal(payload, AES_BLOCK, payload.length - AES_BLOCK);
         return Map.of("result", new String(decrypted, StandardCharsets.UTF_8));
     }
 
     private Map<String, Object> executeGcm(String action, String text, String key, Base64.Decoder decoder,
-            Base64.Encoder encoder) throws Exception {
-        SecretKeySpec secretKey = deriveKey(key, 16);
+            Base64.Encoder encoder, Map<String, Object> params) throws Exception {
+        SecretKeySpec secretKey = deriveKey(key, AES_BLOCK);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         if ("encrypt".equals(action)) {
-            byte[] iv = new byte[12];
-            new SecureRandom().nextBytes(iv);
+            byte[] iv = ExecutorParams.hexOrNull(params, "iv", GCM_IV, "IV");
+            if (iv == null) {
+                iv = new byte[GCM_IV];
+                new SecureRandom().nextBytes(iv);
+            }
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
             byte[] encrypted = cipher.doFinal(text.getBytes(StandardCharsets.UTF_8));
             byte[] payload = new byte[iv.length + encrypted.length];
             System.arraycopy(iv, 0, payload, 0, iv.length);
             System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-            return Map.of("result", encoder.encodeToString(payload));
+            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParams.toHex(iv), "mode", "GCM");
         }
         byte[] payload = decoder.decode(text);
-        byte[] iv = new byte[12];
-        System.arraycopy(payload, 0, iv, 0, 12);
+        byte[] iv = new byte[GCM_IV];
+        System.arraycopy(payload, 0, iv, 0, GCM_IV);
         cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
-        byte[] decrypted = cipher.doFinal(payload, 12, payload.length - 12);
+        byte[] decrypted = cipher.doFinal(payload, GCM_IV, payload.length - GCM_IV);
         return Map.of("result", new String(decrypted, StandardCharsets.UTF_8));
     }
 
     private Map<String, Object> executeEcb(String action, String text, String key, Base64.Decoder decoder,
-            Base64.Encoder encoder) throws Exception {
-        SecretKeySpec secretKey = deriveKey(key, 16);
-        Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+            Base64.Encoder encoder, String padding, String mode) throws Exception {
+        SecretKeySpec secretKey = deriveKey(key, AES_BLOCK);
+        Cipher cipher = Cipher.getInstance("AES/ECB/" + padding);
         if ("encrypt".equals(action)) {
             cipher.init(Cipher.ENCRYPT_MODE, secretKey);
-            return Map.of("result",
-                    encoder.encodeToString(cipher.doFinal(text.getBytes(StandardCharsets.UTF_8))));
+            return Map.of("result", encoder.encodeToString(cipher.doFinal(text.getBytes(StandardCharsets.UTF_8))),
+                    "mode", mode);
         }
         cipher.init(Cipher.DECRYPT_MODE, secretKey);
         return Map.of("result", new String(cipher.doFinal(decoder.decode(text)), StandardCharsets.UTF_8));

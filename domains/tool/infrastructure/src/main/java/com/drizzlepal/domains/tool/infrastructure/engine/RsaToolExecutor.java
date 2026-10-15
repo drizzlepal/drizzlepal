@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
 
-/** RSA 非对称加解密工具执行器（支持密钥生成/加密/解密，密钥 Base64）。 */
+/** RSA 非对称加解密工具执行器（支持密钥生成/加密/解密，填充 PKCS1/OAEP，密钥 Base64）。 */
 @Component
 public class RsaToolExecutor implements ToolExecutor {
 
@@ -41,11 +41,14 @@ public class RsaToolExecutor implements ToolExecutor {
                         encoder.encodeToString(keyPair.getPrivate().getEncoded()));
             }
             String text = ExecutorParams.requireStr(params, "text", "文本");
+            String padding = ExecutorParams.choice(params, "padding", "PKCS1", "PKCS1", "OAEP");
+            String transform = "RSA/ECB/"
+                    + ("OAEP".equals(padding) ? "OAEPWithSHA-1AndMGF1Padding" : "PKCS1Padding");
             if ("encrypt".equals(action)) {
                 String publicKeyBase64 = ExecutorParams.requireStr(params, "publicKey", "公钥");
                 PublicKey publicKey = KeyFactory.getInstance("RSA")
                         .generatePublic(new X509EncodedKeySpec(decoder.decode(publicKeyBase64)));
-                Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+                Cipher cipher = Cipher.getInstance(transform);
                 cipher.init(Cipher.ENCRYPT_MODE, publicKey);
                 return Map.of("result",
                         encoder.encodeToString(cipher.doFinal(text.getBytes(StandardCharsets.UTF_8))));
@@ -54,7 +57,7 @@ public class RsaToolExecutor implements ToolExecutor {
                 String privateKeyBase64 = ExecutorParams.requireStr(params, "privateKey", "私钥");
                 PrivateKey privateKey = KeyFactory.getInstance("RSA")
                         .generatePrivate(new PKCS8EncodedKeySpec(decoder.decode(privateKeyBase64)));
-                Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+                Cipher cipher = Cipher.getInstance(transform);
                 cipher.init(Cipher.DECRYPT_MODE, privateKey);
                 return Map.of("result",
                         new String(cipher.doFinal(decoder.decode(text)), StandardCharsets.UTF_8));

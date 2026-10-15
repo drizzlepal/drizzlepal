@@ -86,6 +86,78 @@ final class ExecutorParams {
     }
 
     /**
+     * 取枚举型字符串参数（白名单校验，忽略大小写）。
+     *
+     * @param params
+     *        参数
+     * @param key
+     *        键
+     * @param defaultValue
+     *        缺省值
+     * @param allowed
+     *        允许值
+     * @return 标准形式允许值（与 allowed 中的写法一致）
+     */
+    static String choice(Map<String, Object> params, String key, String defaultValue, String... allowed) {
+        String value = str(params, key);
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        String trimmed = value.trim();
+        for (String candidate : allowed) {
+            if (candidate.equalsIgnoreCase(trimmed)) {
+                return candidate;
+            }
+        }
+        throw new ToolExecutionException("参数 " + key + " 不支持: " + trimmed + "，允许: " + String.join("/", allowed));
+    }
+
+    /**
+     * 取十六进制字节参数（如 IV），缺失返回 null。
+     *
+     * @param params
+     *        参数
+     * @param key
+     *        键
+     * @param lenBytes
+     *        要求的字节长度
+     * @param label
+     *        参数中文名（用于报错）
+     * @return 字节值；参数缺失或空白返回 null
+     */
+    static byte[] hexOrNull(Map<String, Object> params, String key, int lenBytes, String label) {
+        String value = str(params, key);
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.length() != lenBytes * 2 || !trimmed.matches("[0-9a-fA-F]+")) {
+            throw new ToolExecutionException(label + " 必须是 " + lenBytes + " 字节十六进制（"
+                    + lenBytes * 2 + " 个字符）");
+        }
+        byte[] bytes = new byte[lenBytes];
+        for (int i = 0; i < lenBytes; i++) {
+            bytes[i] = (byte) Integer.parseInt(trimmed.substring(i * 2, i * 2 + 2), 16);
+        }
+        return bytes;
+    }
+
+    /**
+     * 字节数组转十六进制字符串。
+     *
+     * @param bytes
+     *        字节数组
+     * @return 小写十六进制字符串
+     */
+    static String toHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
+        }
+        return sb.toString();
+    }
+
+    /**
      * 取小写动作参数（encode/decode 等）。
      *
      * @param params
