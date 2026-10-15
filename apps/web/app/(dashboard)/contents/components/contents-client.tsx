@@ -42,6 +42,7 @@ import {
   EMPTY_FORM,
   toFormState,
   toPayload,
+  validateContentBody,
   type ContentFormState,
 } from "@workspace/domains-content/application";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
@@ -200,6 +201,11 @@ export function ContentsClient({
   }, []);
 
   const handleSave = async () => {
+    const bodyError = validateContentBody(form);
+    if (bodyError) {
+      toast.error(bodyError);
+      return;
+    }
     const payload = toPayload(form, Boolean(editing));
 
     if (editing) {
@@ -263,7 +269,9 @@ export function ContentsClient({
     }
   }, [router, viewing]);
 
-  const canSubmit = Boolean(form.title.trim() && form.summary.trim());
+  const canSubmit = Boolean(
+    form.title.trim() && form.summary.trim() && !validateContentBody(form),
+  );
 
   return (
     <div className="flex h-full min-h-0 gap-4 p-4">

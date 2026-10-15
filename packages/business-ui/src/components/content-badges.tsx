@@ -1,5 +1,6 @@
 import { Badge } from "@workspace/ui/components/badge";
 import type {
+  ContentBodyFormat,
   ContentStatus,
   ContentType,
   ContentVisibility,
@@ -40,10 +41,17 @@ export function ContentVisibilityBadge({
     </Badge>
   );
 }
-export function ContentBodyFormatBadge({ bodyFormat }: { bodyFormat: string }) {
+export function ContentBodyFormatBadge({
+  bodyFormat,
+}: {
+  bodyFormat?: string | null;
+}) {
+  // 无正文类型（如多媒体）没有正文格式，不渲染徽章而不是假托纯文本
+  if (!bodyFormat) return null;
   return (
     <Badge variant="outline">
-      {CONTENT_BODY_FORMAT_LABELS[bodyFormat] ?? bodyFormat}
+      {CONTENT_BODY_FORMAT_LABELS[bodyFormat as ContentBodyFormat] ??
+        bodyFormat}
     </Badge>
   );
 }

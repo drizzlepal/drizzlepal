@@ -25,12 +25,14 @@ import { SourceEditor } from "@workspace/ui/components/source-editor";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import {
-  CONTENT_BODY_FORMATS,
   CONTENT_BODY_FORMAT_LABELS,
   CONTENT_TYPES,
+  CONTENT_TYPE_BODY_FORMATS,
   CONTENT_TYPE_LABELS,
   CONTENT_VISIBILITIES,
   CONTENT_VISIBILITY_LABELS,
+  defaultBodyFormat,
+  typeAllowsBody,
 } from "@workspace/domains-content/domain";
 import type { Content } from "@workspace/domains-content/domain";
 import type { ContentFormState } from "@workspace/domains-content/application";
@@ -60,6 +62,11 @@ const STEP_DESCRIPTIONS: Record<Step, string> = {
   info: "填写内容的基本信息：可见性、标签等",
   body: "选择正文格式，并按所选格式编写正文内容",
 };
+
+/** 按类型能力收敛步骤：无正文类型（MULTIMEDIA）不出「编辑正文」步。 */
+function stepsForBodyType(allowsBody: boolean) {
+  return allowsBody ? STEPS : STEPS.filter((step) => step.id !== "body");
+}
 
 const RequiredMark = () => (
   <span aria-hidden className="ml-0.5 text-destructive">
@@ -91,9 +98,31 @@ export function ContentFormDialog({
 
   const selectedTagIds = form.tagIds.map((id) => `tag:${id}`);
 
+  const allowsBody = typeAllowsBody(form.type);
+  const steps = stepsForBodyType(allowsBody);
+  const bodyFormats = CONTENT_TYPE_BODY_FORMATS[form.type];
+
   const canLeaveTypeStep = Boolean(
     form.title.trim() && form.summary.trim(),
   );
+
+  // 切换类型时按新类型能力重置正文与格式，避免残留不合规值
+  const handleTypeChange = (nextType: ContentFormState["type"]) => {
+    const nextAllowsBody = typeAllowsBody(nextType);
+    const nextFormats = CONTENT_TYPE_BODY_FORMATS[nextType];
+    onFormChange({
+      ...form,
+      type: nextType,
+      bodyFormat: nextAllowsBody
+        ? nextFormats.includes(
+            form.bodyFormat as (typeof nextFormats)[number],
+          )
+          ? form.bodyFormat
+          : defaultBodyFormat(nextType)
+        : "",
+      body: nextAllowsBody ? form.body : "",
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -107,9 +136,9 @@ export function ContentFormDialog({
         </DialogHeader>
 
         <div className="flex shrink-0 items-center gap-4">
-          {STEPS.map((item, index) => {
+          {steps.map((item, index) => {
             const active = step === item.id;
-            const done = index < STEPS.findIndex((s) => s.id === step);
+            const done = index < steps.findIndex((s) => s.id === step);
             return (
               <React.Fragment key={item.id}>
                 <div
@@ -128,7 +157,7 @@ export function ContentFormDialog({
                   </span>
                   <span className="text-xs font-medium">{item.label}</span>
                 </div>
-                {index < STEPS.length - 1 ? (
+                {index < steps.length - 1 ? (
                   <div className="h-px flex-1 bg-border" />
                 ) : null}
               </React.Fragment>
@@ -144,7 +173,7 @@ export function ContentFormDialog({
                 <Select
                   value={form.type}
                   onValueChange={(value) =>
-                    update("type", value as ContentFormState["type"])
+                    handleTypeChange(value as ContentFormState["type"])
                   }
                 >
                   <SelectTrigger>
@@ -259,7 +288,7 @@ export function ContentFormDialog({
                       <SelectValue placeholder="选择正文格式" />
                     </SelectTrigger>
                     <SelectContent>
-                      {CONTENT_BODY_FORMATS.map((format) => (
+                      {bodyFormats.map((format) => (
                         <SelectItem key={format} value={format}>
                           {CONTENT_BODY_FORMAT_LABELS[format] ?? format}
                         </SelectItem>
@@ -320,7 +349,13 @@ export function ContentFormDialog({
               >
                 上一步
               </Button>
-              <Button onClick={() => setStep("body")}>下一步</Button>
+              {allowsBody ? (
+                <Button onClick={() => setStep("body")}>下一步</Button>
+              ) : (
+                <Button onClick={onSave} disabled={saving || !canSubmit}>
+                  {saving ? "保存中…" : "保存"}
+                </Button>
+              )}
             </>
           ) : (
             <>

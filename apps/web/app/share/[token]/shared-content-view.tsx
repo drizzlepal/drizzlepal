@@ -65,21 +65,23 @@ export function SharedContentView({ content }: SharedContentViewProps) {
             ) : null}
           </header>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-medium text-muted-foreground">正文</p>
-              <BodyFormatBadge bodyFormat={content.bodyFormat || "PLAIN_TEXT"} />
+          {content.bodyFormat ? (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-medium text-muted-foreground">正文</p>
+                <BodyFormatBadge bodyFormat={content.bodyFormat} />
+              </div>
+              {content.bodyFormat === "MARKDOWN" ? (
+                <MarkdownPreview value={content.body} theme={theme} />
+              ) : content.bodyFormat === "HTML" ? (
+                <HtmlPreview value={content.body || ""} theme={theme} />
+              ) : (
+                <pre className="overflow-auto whitespace-pre-wrap rounded-md border bg-muted p-3 font-mono text-sm">
+                  {content.body || "-"}
+                </pre>
+              )}
             </div>
-            {content.bodyFormat === "MARKDOWN" ? (
-              <MarkdownPreview value={content.body} theme={theme} />
-            ) : content.bodyFormat === "HTML" ? (
-              <HtmlPreview value={content.body || ""} theme={theme} />
-            ) : (
-              <pre className="overflow-auto whitespace-pre-wrap rounded-md border bg-muted p-3 font-mono text-sm">
-                {content.body || "-"}
-              </pre>
-            )}
-          </div>
+          ) : null}
 
           {content.attachments && content.attachments.length > 0 ? (
             <div className="space-y-2">

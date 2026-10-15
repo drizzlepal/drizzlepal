@@ -50,7 +50,8 @@ export interface Content {
   type: ContentType;
   title: string;
   summary: string;
-  bodyFormat: string;
+  /** 正文格式；MULTIMEDIA 等无正文类型为 null。 */
+  bodyFormat: string | null;
   body: string;
   status: ContentStatus;
   visibility: ContentVisibility;
@@ -79,6 +80,39 @@ export const CONTENT_TYPES: ContentType[] = [
   "MULTIMEDIA",
 ];
 
+export type ContentBodyFormat = "MARKDOWN" | "HTML" | "PLAIN_TEXT";
+
+// 类型 → 正文能力矩阵（与后端 ContentType 能力对齐的单一事实来源）：
+// - NOTE/ARTICLE：正文必填
+// - DOCUMENT：附件为主，正文选填
+// - MULTIMEDIA：纯附件容器，无文本正文（bodyFormat 恒为空）
+export const CONTENT_TYPE_BODY_FORMATS: Record<
+  ContentType,
+  readonly ContentBodyFormat[]
+> = {
+  NOTE: ["MARKDOWN", "HTML", "PLAIN_TEXT"],
+  ARTICLE: ["MARKDOWN", "HTML", "PLAIN_TEXT"],
+  DOCUMENT: ["MARKDOWN", "HTML", "PLAIN_TEXT"],
+  MULTIMEDIA: [],
+};
+
+export const CONTENT_TYPE_BODY_REQUIRED: Record<ContentType, boolean> = {
+  NOTE: true,
+  ARTICLE: true,
+  DOCUMENT: false,
+  MULTIMEDIA: false,
+};
+
+/** 该类型是否支持文本正文（允许集非空）。 */
+export function typeAllowsBody(type: ContentType): boolean {
+  return CONTENT_TYPE_BODY_FORMATS[type].length > 0;
+}
+
+/** 取类型默认正文格式；不支持正文的类型返回空串。 */
+export function defaultBodyFormat(type: ContentType): string {
+  return CONTENT_TYPE_BODY_FORMATS[type][0] ?? "";
+}
+
 export const CONTENT_STATUSES: ContentStatus[] = [
   "DRAFT",
   "PUBLISHED",
@@ -87,9 +121,7 @@ export const CONTENT_STATUSES: ContentStatus[] = [
 
 export const CONTENT_VISIBILITIES: ContentVisibility[] = ["PRIVATE", "PUBLIC"];
 
-export const CONTENT_BODY_FORMATS = ["MARKDOWN", "HTML", "PLAIN_TEXT"];
-
-export const CONTENT_BODY_FORMAT_LABELS: Record<string, string> = {
+export const CONTENT_BODY_FORMAT_LABELS: Record<ContentBodyFormat, string> = {
   MARKDOWN: "Markdown",
   HTML: "富文本 / HTML",
   PLAIN_TEXT: "纯文本",
