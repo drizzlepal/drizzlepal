@@ -28,12 +28,9 @@ public class ContentQueryImpl implements ContentQuery {
     /**
      * 构造 ContentQueryImpl。
      *
-     * @param contentMapper
-     *        内容 Mapper
-     * @param contentTagMapper
-     *        内容标签关联 Mapper
-     * @param contentAssembler
-     *        内容装配器
+     * @param contentMapper    内容 Mapper
+     * @param contentTagMapper 内容标签关联 Mapper
+     * @param contentAssembler 内容装配器
      */
     public ContentQueryImpl(ContentMapper contentMapper, ContentTagMapper contentTagMapper,
             ContentAssembler contentAssembler) {
@@ -48,8 +45,7 @@ public class ContentQueryImpl implements ContentQuery {
         wrapper.eq("id", id.getValue());
         wrapper.eq("deleted", Boolean.FALSE);
         ContentDO dataObject = contentMapper.selectOne(wrapper);
-        Content content = dataObject == null
-                ? null
+        Content content = dataObject == null ? null
                 : contentAssembler.toDomain(dataObject, contentTagMapper.selectTagIdsByContentId(dataObject.getId()));
         if (content == null) {
             throw new ContentNotFoundException(id.getValue());
