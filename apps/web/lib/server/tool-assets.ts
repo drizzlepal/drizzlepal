@@ -7,6 +7,7 @@
 
 import {
   createContent,
+  deleteContent,
   fetchContentAttachmentUrl,
   uploadContentAttachment,
 } from "@/lib/content-api";
@@ -25,7 +26,22 @@ export interface ToolIconUpload {
 }
 
 /** 工具图标所属的专用内容实体 id：首次使用时自动创建，登记到系统级 ui.tools。 */
+// 进程内 memo：同一 Next.js 进程内并发/重复调用只走一次创建流程。
+// 历史 bug：后端缺 ui.tools 设置定义时 updateSystemSetting 抛异常，
+// 每次调用都新建一条空内容实体（曾堆积 51 条孤儿），故此处必须幂等。
+let toolsContentIdMemo: Promise<string> | null = null;
+
 export async function ensureToolsContentId(): Promise<string> {
+  if (toolsContentIdMemo) return toolsContentIdMemo;
+  toolsContentIdMemo = resolveOrCreateToolsContentId().catch((error) => {
+    // 失败不 memo，下次重试；但绝不静默留下孤儿实体
+    toolsContentIdMemo = null;
+    throw error;
+  });
+  return toolsContentIdMemo;
+}
+
+async function resolveOrCreateToolsContentId(): Promise<string> {
   const setting = await fetchSystemSetting("ui.tools").catch(() => null);
   const value = setting?.value;
   const existing =
@@ -43,10 +59,18 @@ export async function ensureToolsContentId(): Promise<string> {
     visibility: "PRIVATE",
   });
   const contentId = created.id;
-  await updateSystemSetting("ui.tools", {
-    ...existing,
-    assetsContentId: contentId,
-  });
+  try {
+    await updateSystemSetting("ui.tools", {
+      ...existing,
+      assetsContentId: contentId,
+    });
+  } catch (error) {
+    // 登记失败说明后端设置链路有问题：删除刚建的空实体，避免孤儿堆积
+    await deleteContent(contentId).catch(() => null);
+    throw new Error(
+      `工具图标内容实体登记失败（已清理刚创建的空实体）: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
   return contentId;
 }
 
