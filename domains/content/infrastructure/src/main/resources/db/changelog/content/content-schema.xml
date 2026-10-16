@@ -96,4 +96,9 @@
         </createIndex>
     </changeSet>
 
+
+<changeSet id="content-0002-body-format-nullable" author="codex" logicalFilePath="db/changelog/content/content-body-capability.xml">
+        <dropNotNullConstraint tableName="content" columnName="body_format" columnDataType="varchar(32)"/>
+        <sql>UPDATE content SET body_format = NULL WHERE type = 'MULTIMEDIA'</sql>
+    </changeSet>
 </databaseChangeLog>

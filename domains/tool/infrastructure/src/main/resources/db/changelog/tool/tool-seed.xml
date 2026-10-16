@@ -32,4 +32,14 @@
         </sql>
     </changeSet>
 
+
+<changeSet id="tool-0003-icon-placeholder-cleanup" author="codex" logicalFilePath="db/changelog/tool/tool-0003-icon-placeholder-cleanup.xml">
+        <sql dbms="postgresql">
+            UPDATE tool
+            SET icon = NULL, updated_at = CURRENT_TIMESTAMP
+            WHERE built_in = true
+              AND icon IS NOT NULL
+              AND icon LIKE 'att:%';
+        </sql>
+    </changeSet>
 </databaseChangeLog>

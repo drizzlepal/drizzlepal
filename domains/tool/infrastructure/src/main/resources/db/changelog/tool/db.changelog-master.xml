@@ -6,6 +6,5 @@
 
     <include file="db/changelog/tool/tool-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/tool/tool-seed.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/tool/tool-0003-icon-placeholder-cleanup.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
