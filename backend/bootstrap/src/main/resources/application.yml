@@ -31,6 +31,11 @@ spring:
       timeout: 5s
       cluster:
         nodes: ${REDIS_7_2_ADDRS:}
+  servlet:
+    multipart:
+      # 系统数据备份导入上传压缩包上限（默认与导出压缩包规模匹配）
+      max-file-size: ${SPRING_MULTIPART_MAX_FILE_SIZE:512MB}
+      max-request-size: ${SPRING_MULTIPART_MAX_REQUEST_SIZE:512MB}
 
 # Swagger UI 的 swagger-config 端点显式固定为 springdoc 默认 api-docs 路径：
 # springdoc 会按请求前缀动态推导 configUrl 并固化到单例参数，/docs/<分组> 直达路由的
@@ -68,6 +73,13 @@ drizzlepal:
       host: ${ELASTICSEARCH_HOST:127.0.0.1}
       port: ${ELASTICSEARCH_PORT:19200}
       index: ${ELASTICSEARCH_CONTENT_INDEX:drizzlepal-content}
+  backup:
+    storage:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket: ${MINIO_BACKUP_BUCKET:drizzlepal-backups}
+      presigned-expiry-seconds: ${MINIO_BACKUP_PRESIGNED_EXPIRY_SECONDS:3600}
   agentic:
     encryption:
       key: ${AGENTIC_ENCRYPTION_KEY:}

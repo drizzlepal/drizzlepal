@@ -1,0 +1,11 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.dto;
+
+/**
+ * 系统数据备份导入结果响应。
+ *
+ * @param tableCount 涉及表数量
+ * @param statementCount 执行语句数量
+ * @param durationMs 执行耗时毫秒
+ */
+public record SystemBackupImportDto(int tableCount, long statementCount, long durationMs) {
+}

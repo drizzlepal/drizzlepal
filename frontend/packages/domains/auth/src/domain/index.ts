@@ -217,3 +217,30 @@ export interface UpdateSettingPayload {
 export interface UpdateSettingTagsPayload {
   tagIds: string[];
 }
+
+// ============ System data backups ============
+
+/** 系统数据备份记录（/api/admin/system-backups）。 */
+export interface SystemBackupRecord {
+  id: string;
+  /** backup-20261016-001500.zip */
+  fileName: string;
+  /** 字节数 */
+  fileSize: number;
+  tableCount: number;
+  rowCount: number;
+  createdAt: string;
+}
+
+/** 下载接口返回的预签名地址。 */
+export interface SystemBackupDownloadInfo {
+  url: string;
+  fileName: string;
+}
+
+/** 导入备份后的执行结果。 */
+export interface SystemBackupImportResult {
+  tableCount: number;
+  statementCount: number;
+  durationMs: number;
+}

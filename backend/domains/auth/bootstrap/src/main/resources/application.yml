@@ -23,6 +23,11 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/auth/db.changelog-master.xml
+  servlet:
+    multipart:
+      # 系统数据备份导入上传压缩包上限
+      max-file-size: ${SPRING_MULTIPART_MAX_FILE_SIZE:512MB}
+      max-request-size: ${SPRING_MULTIPART_MAX_REQUEST_SIZE:512MB}
   cloud:
     nacos:
       discovery:
@@ -59,6 +64,13 @@ dubbo:
 drizzlepal:
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+  backup:
+    storage:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket: ${MINIO_BACKUP_BUCKET:drizzlepal-backups}
+      presigned-expiry-seconds: ${MINIO_BACKUP_PRESIGNED_EXPIRY_SECONDS:3600}
   cache:
     # 策略按启动形态自动决定：microservice profile → TWO_LEVEL（L1 本地 30s + L2 Redis，失效广播）；单体 → LOCAL
     l1ExpireAfterWrite: 30s

@@ -23,6 +23,12 @@ const nextConfig = {
   turbopack: {
     root: workspaceRoot,
   },
+  experimental: {
+    // 系统备份 zip（数据导出包）经 Server Action 传输，默认 1MB 会 413
+    serverActions: {
+      bodySizeLimit: "50mb",
+    },
+  },
   async rewrites() {
     return [
       {
