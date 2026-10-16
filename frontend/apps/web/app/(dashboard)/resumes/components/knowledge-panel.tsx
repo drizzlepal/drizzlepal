@@ -136,7 +136,7 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
+    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
       <AdminToolbar
         title="知识库"
         description={`共 ${knowledge.length} 条知识，可关联到技能形成知识体系`}
