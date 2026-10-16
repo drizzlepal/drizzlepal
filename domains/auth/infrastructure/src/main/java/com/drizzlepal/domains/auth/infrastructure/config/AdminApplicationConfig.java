@@ -20,6 +20,8 @@ import com.drizzlepal.domains.auth.application.admin.SettingAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.admin.UserAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.SystemBackupService;
+import com.drizzlepal.domains.auth.application.service.SystemBackupServiceImpl;
 import com.drizzlepal.domains.auth.application.query.DataPermissionPolicyQuery;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
@@ -27,6 +29,8 @@ import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
+import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
 import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
@@ -36,6 +40,7 @@ import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
+import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
@@ -100,6 +105,13 @@ public class AdminApplicationConfig extends AbstractInfrastructureConfig {
     public SettingAdminService settingAdminService(SettingRepository settingRepository,
             AuthorizationService authorizationService, DomainLogger domainLogger) {
         return new SettingAdminServiceImpl(settingRepository, authorizationService, domainLogger);
+    }
+
+    @Bean
+    public SystemBackupService systemBackupService(SystemBackupRepository systemBackupRepository,
+            BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort, DomainLogger domainLogger) {
+        return new SystemBackupServiceImpl(systemBackupRepository, backupDatabasePort, backupStoragePort,
+                domainLogger);
     }
 
 }
