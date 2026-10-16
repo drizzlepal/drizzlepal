@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { Pagination } from "@workspace/ui/components/pagination";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
@@ -56,6 +57,8 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
   const [saving, setSaving] = React.useState(false);
   const [editing, setEditing] = React.useState<KnowledgeItem | null>(null);
   const [form, setForm] = React.useState<KnowledgeFormState>(EMPTY_KNOWLEDGE_FORM);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10);
 
   const filtered = React.useMemo(() => {
     const kw = keyword.trim().toLowerCase();
@@ -67,6 +70,11 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
         item.body.toLowerCase().includes(kw),
     );
   }, [keyword, knowledge]);
+
+  const paginated = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, currentPage, pageSize]);
 
   const skillOptions = React.useMemo(
     () => skills.map((skill) => ({ value: skill.id, label: skill.name })),
@@ -167,7 +175,7 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
               emptyDescription="沉淀你的技术知识，并关联到对应技能"
               emptyIcon={<NotebookPen className="h-10 w-10" />}
             >
-              {filtered.map((entry) => (
+              {paginated.map((entry) => (
                 <TableRow key={entry.id}>
                   <TableCell className="font-medium">{entry.title}</TableCell>
                   <TableCell className="max-w-64 truncate text-muted-foreground">
@@ -215,6 +223,23 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
             </DataTableState>
           </TableBody>
         </Table>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 shrink-0">
+        <p className="text-dp-sm text-muted-foreground">
+          共 {filtered.length} 条知识
+        </p>
+        <Pagination
+          className="shrink-0"
+          total={filtered.length}
+          page={currentPage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setCurrentPage(1);
+          }}
+        />
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
