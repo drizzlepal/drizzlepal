@@ -259,8 +259,8 @@ class AuthApplicationServiceIntegrationTest {
         assertEquals(loginResult.getSessionId(), authenticationInfo.getSessionId());
         assertEquals(Set.of("super.admin"), authenticationInfo.getRoleIds());
         assertEquals(Set.of("super.admin.permission"), authenticationInfo.getPermissionIds());
-        // 123 = seed 后 super.admin 持有的全部资源（含 agentic sessions 与 tool 域相关资源）
-        assertEquals(123, authenticationInfo.getResourceIds().size());
+        // 130 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域与 system-backups 资源）
+        assertEquals(130, authenticationInfo.getResourceIds().size());
     }
 
 }
