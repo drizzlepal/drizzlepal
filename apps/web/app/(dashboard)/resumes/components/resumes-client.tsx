@@ -78,7 +78,7 @@ export function ResumesClient({
         ))}
       </TabsList>
 
-      <TabsContent value="resumes" className="min-h-0 flex-1">
+      <TabsContent value="resumes" className="min-h-0 flex-1 w-full">
         <ResumesPanel
           records={initialRecords}
           total={initialTotal}
@@ -94,7 +94,7 @@ export function ResumesClient({
         />
       </TabsContent>
 
-      <TabsContent value="skills" className="min-h-0 flex-1">
+      <TabsContent value="skills" className="min-h-0 flex-1 w-full">
         <SkillsPanel
           skills={initialSkills}
           knowledge={initialKnowledge}
@@ -103,7 +103,7 @@ export function ResumesClient({
         />
       </TabsContent>
 
-      <TabsContent value="knowledge" className="min-h-0 flex-1">
+      <TabsContent value="knowledge" className="min-h-0 flex-1 w-full">
         <KnowledgePanel
           knowledge={initialKnowledge}
           skills={initialSkills}
@@ -112,11 +112,11 @@ export function ResumesClient({
         />
       </TabsContent>
 
-      <TabsContent value="projects" className="min-h-0 flex-1">
+      <TabsContent value="projects" className="min-h-0 flex-1 w-full">
         <ProjectsPanel projects={initialProjects} loading={isPending} refresh={refresh} />
       </TabsContent>
 
-      <TabsContent value="templates" className="min-h-0 flex-1">
+      <TabsContent value="templates" className="min-h-0 flex-1 w-full">
         <TemplatesPanel
           templates={initialTemplates}
           loading={isPending}
