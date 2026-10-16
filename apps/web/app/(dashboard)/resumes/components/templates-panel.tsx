@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
+import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import {
@@ -54,12 +55,23 @@ export function TemplatesPanel({ templates, loading, refresh }: TemplatesPanelPr
   const [saving, setSaving] = React.useState(false);
   const [editing, setEditing] = React.useState<TemplateItem | null>(null);
   const [form, setForm] = React.useState<TemplateFormState>(EMPTY_TEMPLATE_FORM);
+  const [keyword, setKeyword] = React.useState("");
 
   const openCreate = () => {
     setEditing(null);
     setForm(EMPTY_TEMPLATE_FORM);
     setDialogOpen(true);
   };
+
+  const filteredTemplates = React.useMemo(() => {
+    const kw = keyword.trim().toLowerCase();
+    if (!kw) return templates;
+    return templates.filter(
+      (item) =>
+        item.name.toLowerCase().includes(kw) ||
+        (item.description || "").toLowerCase().includes(kw),
+    );
+  }, [keyword, templates]);
 
   const openEdit = (template: TemplateItem) => {
     setEditing(template);
@@ -127,22 +139,18 @@ export function TemplatesPanel({ templates, loading, refresh }: TemplatesPanelPr
     .join(" → ");
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-dp-lg font-semibold">简历模板</h1>
-          <p className="mt-1 text-dp-md text-muted-foreground">
-            共 {templates.length} 个模板，模板决定简历预览的配色与章节顺序
-          </p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4 mr-2" />
-          新建模板
-        </Button>
-      </div>
+    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
+      <AdminToolbar
+        title="简历模板"
+        description={`共 ${templates.length} 个模板，模板决定简历预览的配色与章节顺序`}
+        keyword={keyword}
+        onKeywordChange={setKeyword}
+        onCreate={openCreate}
+        createLabel="新建模板"
+      />
 
       <div className="min-h-0 flex-1">
-        <Table containerClassName="h-full" className={templates.length === 0 ? "h-full" : undefined}>
+        <Table containerClassName="h-full" className={filteredTemplates.length === 0 ? "h-full" : undefined}>
           <TableHeader>
             <TableRow>
               <TableHead>模板名称</TableHead>
@@ -156,13 +164,13 @@ export function TemplatesPanel({ templates, loading, refresh }: TemplatesPanelPr
           <TableBody>
             <DataTableState
               loading={loading}
-              isEmpty={templates.length === 0}
+              isEmpty={filteredTemplates.length === 0}
               colSpan={6}
               emptyTitle="还没有模板"
               emptyDescription="内置模板与自定义模板都会显示在这里"
               emptyIcon={<LayoutTemplate className="h-10 w-10" />}
             >
-              {templates.map((template) => {
+              {filteredTemplates.map((template) => {
                 let accent = "#2563eb";
                 let sections: string[] = [];
                 try {

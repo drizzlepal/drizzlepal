@@ -81,6 +81,7 @@ export function ResumesPanel({
     (patch: Record<string, string | number | null>) => {
       const entries: Record<string, string | number | null> = {
         page: page === 1 ? null : page,
+        size: size === 20 ? null : size,
         keyword: keyword || null,
         status: status || null,
         ...patch,
@@ -162,7 +163,7 @@ export function ResumesPanel({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
+    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
       <AdminToolbar
         title="我的简历"
         description={`共 ${total} 份简历，选择模板并组装技能与项目经验`}
@@ -191,6 +192,20 @@ export function ResumesPanel({
           </Select>
         }
       />
+
+      <div className="flex items-center justify-between gap-4 shrink-0">
+        <p className="text-dp-sm text-muted-foreground">
+          {resumeStatusHint(status)}
+        </p>
+        <Pagination
+          className="shrink-0"
+          total={total}
+          page={page}
+          pageSize={size}
+          onPageChange={(next) => updateParams({ page: next })}
+          onPageSizeChange={(nextSize) => updateParams({ size: nextSize, page: 1 })}
+        />
+      </div>
 
       <div className="min-h-0 flex-1">
         <Table containerClassName="h-full" className={records.length === 0 ? "h-full" : undefined}>
@@ -275,18 +290,6 @@ export function ResumesPanel({
             </DataTableState>
           </TableBody>
         </Table>
-      </div>
-
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-dp-sm text-muted-foreground">
-          {resumeStatusHint(status)}
-        </p>
-        <Pagination
-          total={total}
-          page={page}
-          pageSize={size}
-          onPageChange={(next) => updateParams({ page: next })}
-        />
       </div>
 
       <ResumeFormDialog

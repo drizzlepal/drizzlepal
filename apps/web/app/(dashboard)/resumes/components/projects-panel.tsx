@@ -124,7 +124,7 @@ export function ProjectsPanel({ projects, loading, refresh }: ProjectsPanelProps
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
+    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
       <AdminToolbar
         title="项目经验"
         description={`共 ${projects.length} 段项目经历，可在简历组装中按顺序展示`}

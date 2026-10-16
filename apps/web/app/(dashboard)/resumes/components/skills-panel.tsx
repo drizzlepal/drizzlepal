@@ -135,7 +135,7 @@ export function SkillsPanel({ skills, knowledge, loading, refresh }: SkillsPanel
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
+    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
       <AdminToolbar
         title="技能管理"
         description={`共 ${skills.length} 项技能，分类与熟练度用于简历技能清单`}
