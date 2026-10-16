@@ -193,12 +193,12 @@ export function ResumesPanel({
         }
       />
 
-      <div className="flex items-center justify-between gap-4 shrink-0">
+      <div className="flex items-center justify-between gap-4 flex-1">
         <p className="text-dp-sm text-muted-foreground">
           {resumeStatusHint(status)}
         </p>
         <Pagination
-          className="shrink-0"
+          className="flex-1"
           total={total}
           page={page}
           pageSize={size}

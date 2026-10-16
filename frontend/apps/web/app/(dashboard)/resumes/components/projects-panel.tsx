@@ -141,6 +141,24 @@ export function ProjectsPanel({ projects, loading, refresh }: ProjectsPanelProps
         onCreate={openCreate}
         createLabel="新建项目"
       />
+      <div className="flex items-center justify-between gap-4 flex-1">
+        <p className="text-dp-sm text-muted-foreground">
+          共 {filtered.length} 个项目经验
+        </p>
+        <Pagination
+          className="flex-1"
+          total={filtered.length}
+          page={currentPage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setCurrentPage(1);
+          }}
+        />
+      </div>
+
+
 
       <div className="min-h-0 flex-1">
         <Table containerClassName="h-full" className={filtered.length === 0 ? "h-full" : undefined}>
@@ -199,25 +217,8 @@ export function ProjectsPanel({ projects, loading, refresh }: ProjectsPanelProps
         </Table>
       </div>
 
-      <div className="flex items-center justify-between gap-4 shrink-0">
-        <p className="text-dp-sm text-muted-foreground">
-          共 {filtered.length} 个项目经验
-        </p>
-        <Pagination
-          className="shrink-0"
-          total={filtered.length}
-          page={currentPage}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={(nextSize) => {
-            setPageSize(nextSize);
-            setCurrentPage(1);
-          }}
-        />
-      </div>
-
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-2xl">
+          <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editing ? "编辑项目经验" : "新建项目经验"}</DialogTitle>
             <DialogDescription>
