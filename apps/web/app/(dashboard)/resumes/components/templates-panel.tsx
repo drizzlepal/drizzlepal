@@ -246,23 +246,6 @@ export function TemplatesPanel({ templates, loading, refresh }: TemplatesPanelPr
         </Table>
       </div>
 
-      <div className="flex items-center justify-between gap-4 shrink-0">
-        <p className="text-dp-sm text-muted-foreground">
-          共 {filteredTemplates.length} 个模板
-        </p>
-        <Pagination
-          className="shrink-0"
-          total={filteredTemplates.length}
-          page={currentPage}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={(nextSize) => {
-            setPageSize(nextSize);
-            setCurrentPage(1);
-          }}
-        />
-      </div>
-
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>

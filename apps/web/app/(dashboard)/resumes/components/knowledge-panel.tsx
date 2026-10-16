@@ -154,6 +154,23 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
         createLabel="新建知识"
       />
 
+      <div className="flex items-center justify-between gap-4 flex-1">
+        <p className="text-dp-sm text-muted-foreground">
+          共 {filtered.length} 条知识
+        </p>
+        <Pagination
+          className="flex-1"
+          total={filtered.length}
+          page={currentPage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setCurrentPage(1);
+          }}
+        />
+      </div>
+
       <div className="min-h-0 flex-1">
         <Table containerClassName="h-full" className={filtered.length === 0 ? "h-full" : undefined}>
           <TableHeader>
@@ -223,23 +240,6 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
             </DataTableState>
           </TableBody>
         </Table>
-      </div>
-
-      <div className="flex items-center justify-between gap-4 shrink-0">
-        <p className="text-dp-sm text-muted-foreground">
-          共 {filtered.length} 条知识
-        </p>
-        <Pagination
-          className="shrink-0"
-          total={filtered.length}
-          page={currentPage}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={(nextSize) => {
-            setPageSize(nextSize);
-            setCurrentPage(1);
-          }}
-        />
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
