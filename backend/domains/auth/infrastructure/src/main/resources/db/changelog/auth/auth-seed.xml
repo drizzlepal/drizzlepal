@@ -729,4 +729,63 @@
         </sql>
     </changeSet>
 
+
+<changeSet id="auth-0003-tool-seed" author="codex" logicalFilePath="db/changelog/auth/auth-tool-seed.xml">
+        <sql dbms="postgresql">
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.tools.page', 'API', '工具列表', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.tools.execute', 'API', '执行工具', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.tools.page', 'API', '工具管理列表', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.tools.detail', 'API', '工具管理详情', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.tools.create', 'API', '创建工具', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.tools.update', 'API', '更新工具', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.tools.delete', 'API', '删除工具', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('button.admin.tools.create', 'BUTTON', '新建工具', 't-button', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('button.admin.tools.update', 'BUTTON', '编辑工具', 't-button', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('button.admin.tools.delete', 'BUTTON', '删除工具', 't-button', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.admin.tools', 'MENU', '工具管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', v.resource_id, CURRENT_TIMESTAMP
+            FROM (VALUES
+                ('api.tools.page'),
+                ('api.tools.execute'),
+                ('api.admin.tools.page'),
+                ('api.admin.tools.detail'),
+                ('api.admin.tools.create'),
+                ('api.admin.tools.update'),
+                ('api.admin.tools.delete'),
+                ('button.admin.tools.create'),
+                ('button.admin.tools.update'),
+                ('button.admin.tools.delete'),
+                ('menu.admin.tools')
+            ) AS v(resource_id)
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources pr
+                WHERE pr.permission_id = 'super.admin.permission' AND pr.resource_id = v.resource_id
+            );
+        </sql>
+    </changeSet>
 </databaseChangeLog>

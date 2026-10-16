@@ -6,7 +6,5 @@
 
     <include file="db/changelog/auth/auth-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/auth-seed.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/auth/auth-tool-seed.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/auth/auth-0004-system-backup.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
