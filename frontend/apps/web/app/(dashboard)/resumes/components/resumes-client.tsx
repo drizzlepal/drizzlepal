@@ -69,7 +69,7 @@ export function ResumesClient({
   );
 
   return (
-    <Tabs value={tab} onValueChange={handleTabChange} className="flex h-full flex-col gap-4 p-6">
+    <Tabs value={tab} onValueChange={handleTabChange} className="flex h-full flex-col gap-4 p-0">
       <TabsList>
         {TAB_LABELS.map((item) => (
           <TabsTrigger key={item.value} value={item.value}>
