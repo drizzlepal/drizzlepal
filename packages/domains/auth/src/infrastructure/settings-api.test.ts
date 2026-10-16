@@ -64,11 +64,11 @@ describe("createSettingsApi", () => {
 
     expect(request).toHaveBeenNthCalledWith(1, "/api/users/me/settings/dashboard.layout", {
       method: "PUT",
-      body: JSON.stringify({ density: "compact" }),
+      body: JSON.stringify({ value: { density: "compact" } }),
     });
     expect(request).toHaveBeenNthCalledWith(2, "/admin/system-settings/dashboard.layout", {
       method: "PUT",
-      body: JSON.stringify({ density: "comfortable" }),
+      body: JSON.stringify({ value: { density: "comfortable" } }),
     });
   });
 });

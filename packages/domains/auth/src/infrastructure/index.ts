@@ -4,6 +4,7 @@ export { createAdminApi } from "./admin-api";
 export { createBackendSessionApi } from "./backend-session-api";
 export { createDataPermissionApi } from "./data-permission-api";
 export { createSettingsApi } from "./settings-api";
+export { createSystemBackupApi } from "./system-backup-api";
 export { AUTH_USER_KEY, getOrCreateDeviceId, login, logout, logoutAllSessions, refresh } from "./session-api";
 export type {
   AuthToken,
@@ -40,4 +41,10 @@ export type {
   SettingValueEntry,
   UpdateSettingPayload,
   UpdateSettingTagsPayload,
+} from "../domain";
+
+export type {
+  SystemBackupDownloadInfo,
+  SystemBackupImportResult,
+  SystemBackupRecord,
 } from "../domain";

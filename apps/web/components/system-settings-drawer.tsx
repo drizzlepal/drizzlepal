@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { DatabaseBackup, Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
 import { getErrorMessage } from "@workspace/commons/errors";
 
@@ -39,6 +39,8 @@ import {
 import { fetchTagCategoryTree } from "@/lib/tag-api";
 import type { TagCategoryTreeNode } from "@/lib/tag-api";
 import { SettingTypeInput } from "@/components/settings/setting-type-input";
+import { SystemBackupPanel } from "@/components/settings/system-backup-panel";
+import { useHasResource } from "@/components/permission";
 
 const SETTING_TYPES: { value: SettingType; label: string }[] = [
   { value: "STRING", label: "文本" },
@@ -53,6 +55,12 @@ interface SystemSettingsDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+/**
+ * 左侧 rail 的分区：`settings` 为原有的标签分类 + 设置项 CRUD，
+ * `backups` 为固定分区「数据备份」（渲染 SystemBackupPanel）。
+ */
+type SettingsSection = "settings" | "backups";
 
 interface SettingWithValues {
   setting: SettingDef;
@@ -101,6 +109,16 @@ export function SystemSettingsDrawer({
     string | null
   >(null);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [section, setSection] = React.useState<SettingsSection>("settings");
+
+  // 分区入口与面板内的写操作都按动作级资源码门控（export 或 import 任一有权限即可进入）。
+  const canExportBackups = useHasResource("button.admin.system-backups.export");
+  const canImportBackups = useHasResource("button.admin.system-backups.import");
+  const canOpenBackups = canExportBackups || canImportBackups;
+  const activeSection: SettingsSection = canOpenBackups ? section : "settings";
+  /** 备份分区下不高亮任何分类，避免 rail 上出现两个选中态。 */
+  const railSelectedId =
+    activeSection === "settings" ? selectedCategoryId : null;
 
   const [adding, setAdding] = React.useState(false);
   const [addDraft, setAddDraft] = React.useState<DraftSetting>({
@@ -287,6 +305,12 @@ export function SystemSettingsDrawer({
     [loadAll],
   );
 
+  /** 点击「全部」或任一分类时回到设置项分区（离开数据备份分区）。 */
+  const selectCategory = React.useCallback((id: string | null) => {
+    setSection("settings");
+    setSelectedCategoryId(id);
+  }, []);
+
   const filteredSettings = React.useMemo(() => {
     let list = settings;
     if (selectedCategoryId) {
@@ -310,7 +334,9 @@ export function SystemSettingsDrawer({
       <DrawerContent className="w-full max-w-[80rem] p-0">
         <DrawerHeader className="sr-only">
           <DrawerTitle>系统设置</DrawerTitle>
-          <DrawerDescription>管理设置项定义和配置值</DrawerDescription>
+          <DrawerDescription>
+            管理设置项定义、配置值和系统数据备份
+          </DrawerDescription>
         </DrawerHeader>
         <DrawerClose asChild>
           <Button
@@ -325,14 +351,16 @@ export function SystemSettingsDrawer({
 
         {/* 顶部留白让出关闭按钮区域，避免与搜索行/新增按钮重叠 */}
         <div className="flex h-[calc(100dvh-2rem)] min-h-0 pt-12">
-          <aside className="hidden w-[14rem] shrink-0 border-r border-border p-3 lg:block">
+          <aside className="hidden w-[14rem] shrink-0 flex-col border-r border-border p-3 lg:flex">
             <p className="mb-2 text-[0.75rem] font-medium text-muted-foreground">
               分类
             </p>
             <button
-              onClick={() => setSelectedCategoryId(null)}
+              onClick={() => selectCategory(null)}
               className={`mb-1 block w-full rounded-md px-2 py-1 text-left text-[0.8125rem] hover:bg-accent ${
-                selectedCategoryId === null ? "bg-accent font-medium" : ""
+                activeSection === "settings" && railSelectedId === null
+                  ? "bg-accent font-medium"
+                  : ""
               }`}
             >
               全部
@@ -342,86 +370,113 @@ export function SystemSettingsDrawer({
                 key={cat.id}
                 node={cat}
                 depth={0}
-                selectedId={selectedCategoryId}
-                onSelect={setSelectedCategoryId}
+                selectedId={railSelectedId}
+                onSelect={selectCategory}
               />
             ))}
+
+            {/* 固定分区：与标签分类并列的入口，选中后主区渲染数据备份面板 */}
+            {canOpenBackups && (
+              <div className="mt-auto border-t border-border pt-2">
+                <p className="mb-1.5 text-[0.75rem] font-medium text-muted-foreground">
+                  系统
+                </p>
+                <button
+                  onClick={() => setSection("backups")}
+                  aria-current={
+                    activeSection === "backups" ? "page" : undefined
+                  }
+                  className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-[0.8125rem] hover:bg-accent ${
+                    activeSection === "backups" ? "bg-accent font-medium" : ""
+                  }`}
+                >
+                  <DatabaseBackup className="size-3.5 shrink-0" />
+                  <span className="truncate">数据备份</span>
+                </button>
+              </div>
+            )}
           </aside>
 
           <main className="flex min-w-0 flex-1 flex-col">
-            <div className="flex items-center gap-2 border-b border-border px-4 py-2">
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="搜索设置名称或编码…"
-                className="max-w-[20rem]"
-              />
-              <span className="ml-auto text-[0.75rem] text-muted-foreground">
-                {filteredSettings.length} 项设置
-              </span>
-              {!adding && (
-                <Button size="sm" onClick={() => setAdding(true)}>
-                  <Plus className="size-3.5" />
-                  新增
-                </Button>
-              )}
-            </div>
-
-            <div className="flex-1 overflow-auto">
-              {loading ? (
-                <div className="flex items-center justify-center py-16 text-muted-foreground">
-                  加载中…
-                </div>
-              ) : (
-                <div className="divide-y divide-border">
-                  {adding && (
-                    <InlineAddForm
-                      draft={addDraft}
-                      onChange={setAddDraft}
-                      onSave={handleAdd}
-                      onCancel={() => {
-                        setAdding(false);
-                        setAddDraft({ ...emptyDraft });
-                      }}
-                      saving={addingSaving}
-                      allTags={allTags}
-                    />
+            {activeSection === "backups" ? (
+              <SystemBackupPanel />
+            ) : (
+              <>
+                <div className="flex items-center gap-2 border-b border-border px-4 py-2">
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="搜索设置名称或编码…"
+                    className="max-w-[20rem]"
+                  />
+                  <span className="ml-auto text-[0.75rem] text-muted-foreground">
+                    {filteredSettings.length} 项设置
+                  </span>
+                  {!adding && (
+                    <Button size="sm" onClick={() => setAdding(true)}>
+                      <Plus className="size-3.5" />
+                      新增
+                    </Button>
                   )}
-                  {filteredSettings.length === 0 && !adding ? (
+                </div>
+
+                <div className="flex-1 overflow-auto">
+                  {loading ? (
                     <div className="flex items-center justify-center py-16 text-muted-foreground">
-                      暂无设置
+                      加载中…
                     </div>
                   ) : (
-                    filteredSettings.map((s) => {
-                      const sv = settingValues.get(s.code);
-                      const isEditing = editingId === s.id;
-                      return isEditing ? (
-                        <InlineEditForm
-                          key={s.id}
-                          draft={editDraft}
-                          onChange={setEditDraft}
-                          onSave={handleSaveEdit}
-                          onCancel={() => setEditingId(null)}
-                          saving={editSaving}
+                    <div className="divide-y divide-border">
+                      {adding && (
+                        <InlineAddForm
+                          draft={addDraft}
+                          onChange={setAddDraft}
+                          onSave={handleAdd}
+                          onCancel={() => {
+                            setAdding(false);
+                            setAddDraft({ ...emptyDraft });
+                          }}
+                          saving={addingSaving}
                           allTags={allTags}
                         />
+                      )}
+                      {filteredSettings.length === 0 && !adding ? (
+                        <div className="flex items-center justify-center py-16 text-muted-foreground">
+                          暂无设置
+                        </div>
                       ) : (
-                        <SettingRow
-                          key={s.code}
-                          setting={s}
-                          entry={sv}
-                          onDraftChange={handleDraftChange}
-                          onSave={handleSaveValue}
-                          saving={savingKey === s.code}
-                          onEdit={() => handleStartEdit(s)}
-                          onDelete={() => handleDelete(s)}
-                        />
-                      );
-                    })
+                        filteredSettings.map((s) => {
+                          const sv = settingValues.get(s.code);
+                          const isEditing = editingId === s.id;
+                          return isEditing ? (
+                            <InlineEditForm
+                              key={s.id}
+                              draft={editDraft}
+                              onChange={setEditDraft}
+                              onSave={handleSaveEdit}
+                              onCancel={() => setEditingId(null)}
+                              saving={editSaving}
+                              allTags={allTags}
+                            />
+                          ) : (
+                            <SettingRow
+                              key={s.code}
+                              setting={s}
+                              entry={sv}
+                              onDraftChange={handleDraftChange}
+                              onSave={handleSaveValue}
+                              saving={savingKey === s.code}
+                              onEdit={() => handleStartEdit(s)}
+                              onDelete={() => handleDelete(s)}
+                            />
+                          );
+                        })
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </main>
         </div>
       </DrawerContent>
