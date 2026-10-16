@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { Pagination } from "@workspace/ui/components/pagination";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
@@ -57,6 +58,8 @@ export function SkillsPanel({ skills, knowledge, loading, refresh }: SkillsPanel
   const [editing, setEditing] = React.useState<SkillItem | null>(null);
   const [form, setForm] = React.useState<SkillFormState>(EMPTY_SKILL_FORM);
   const [knowledgeTarget, setKnowledgeTarget] = React.useState<SkillItem | null>(null);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10);
 
   const filtered = React.useMemo(() => {
     const kw = keyword.trim().toLowerCase();
@@ -68,6 +71,11 @@ export function SkillsPanel({ skills, knowledge, loading, refresh }: SkillsPanel
         item.description.toLowerCase().includes(kw),
     );
   }, [keyword, skills]);
+
+  const paginated = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, currentPage, pageSize]);
 
   const categories = React.useMemo(
     () => Array.from(new Set(skills.map((s) => s.category).filter(Boolean))),
@@ -178,7 +186,7 @@ export function SkillsPanel({ skills, knowledge, loading, refresh }: SkillsPanel
               emptyDescription="点击右上角「新建技能」录入你的第一项技能"
               emptyIcon={<BookOpen className="h-10 w-10" />}
             >
-              {filtered.map((skill) => (
+              {paginated.map((skill) => (
                 <TableRow key={skill.id}>
                   <TableCell className="font-medium">{skill.name}</TableCell>
                   <TableCell>
@@ -228,6 +236,23 @@ export function SkillsPanel({ skills, knowledge, loading, refresh }: SkillsPanel
             </DataTableState>
           </TableBody>
         </Table>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 shrink-0">
+        <p className="text-dp-sm text-muted-foreground">
+          共 {filtered.length} 项技能
+        </p>
+        <Pagination
+          className="shrink-0"
+          total={filtered.length}
+          page={currentPage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setCurrentPage(1);
+          }}
+        />
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

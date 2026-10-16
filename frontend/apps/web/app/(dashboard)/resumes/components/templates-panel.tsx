@@ -31,6 +31,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { Pagination } from "@workspace/ui/components/pagination";
 import { LayoutTemplate, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   EMPTY_TEMPLATE_FORM,
@@ -56,6 +57,8 @@ export function TemplatesPanel({ templates, loading, refresh }: TemplatesPanelPr
   const [editing, setEditing] = React.useState<TemplateItem | null>(null);
   const [form, setForm] = React.useState<TemplateFormState>(EMPTY_TEMPLATE_FORM);
   const [keyword, setKeyword] = React.useState("");
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10);
 
   const openCreate = () => {
     setEditing(null);
@@ -72,6 +75,11 @@ export function TemplatesPanel({ templates, loading, refresh }: TemplatesPanelPr
         (item.description || "").toLowerCase().includes(kw),
     );
   }, [keyword, templates]);
+
+  const paginatedTemplates = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredTemplates.slice(start, start + pageSize);
+  }, [filteredTemplates, currentPage, pageSize]);
 
   const openEdit = (template: TemplateItem) => {
     setEditing(template);
@@ -236,6 +244,23 @@ export function TemplatesPanel({ templates, loading, refresh }: TemplatesPanelPr
             </DataTableState>
           </TableBody>
         </Table>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 shrink-0">
+        <p className="text-dp-sm text-muted-foreground">
+          共 {filteredTemplates.length} 个模板
+        </p>
+        <Pagination
+          className="shrink-0"
+          total={filteredTemplates.length}
+          page={currentPage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setCurrentPage(1);
+          }}
+        />
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
