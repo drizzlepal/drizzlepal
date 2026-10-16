@@ -26,6 +26,7 @@ import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
+import com.drizzlepal.domains.auth.application.service.SystemBackupService;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
@@ -91,6 +92,11 @@ public class TestWebMvcApplication {
     @Bean
     public SettingValueService settingValueService() {
         return org.mockito.Mockito.mock(SettingValueService.class);
+    }
+
+    @Bean
+    public SystemBackupService systemBackupService() {
+        return org.mockito.Mockito.mock(SystemBackupService.class);
     }
 
     @Bean
