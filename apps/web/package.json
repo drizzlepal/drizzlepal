@@ -23,6 +23,7 @@
     "@flowgram.ai/free-snap-plugin": "1.0.15",
     "@flowgram.ai/minimap-plugin": "1.0.15",
     "@workspace/business-ui": "workspace:*",
+    "@workspace/domains-audit": "workspace:*",
     "@workspace/ui": "workspace:*",
     "axios": "^1.13.6",
     "lucide-react": "^0.563.0",

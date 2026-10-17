@@ -2,7 +2,13 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Boxes, KeyRound, Shield, Users } from "lucide-react";
+import {
+  Boxes,
+  KeyRound,
+  ScrollText,
+  Shield,
+  Users,
+} from "lucide-react";
 import {
   PageLayout,
   PageLayoutBody,
@@ -21,6 +27,7 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
   { key: "organizations", label: "组织管理", icon: Boxes, href: "/auth/organizations" },
   { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
+  { key: "logs", label: "日志管理", icon: ScrollText, href: "/auth/logs" },
 ];
 
 const AUTH_MENU_RESOURCES: Record<string, string> = {
@@ -30,6 +37,7 @@ const AUTH_MENU_RESOURCES: Record<string, string> = {
   resources: "menu.admin.resources",
   organizations: "menu.admin.organizations",
   "data-permission-policies": "menu.admin.data-permission-policies",
+  logs: "menu.admin.logs",
 };
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
