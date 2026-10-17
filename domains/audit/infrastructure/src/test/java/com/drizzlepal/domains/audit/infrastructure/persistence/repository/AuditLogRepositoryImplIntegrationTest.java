@@ -73,7 +73,7 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         TestIo.input("event.userId", "u1");
         auditIngestService.enqueueOperation(new OperationAuditEvent(null, TRACE_ID, NOW, "u1", "tester", "tool",
                 "create", "POST", "/api/admin/tools", "tool", "tool-1", "{\"name\":\"demo\"}", "SUCCESS", null,
-                "127.0.0.1", "ua", 120));
+                "127.0.0.1", "ua", null, 120));
         int flushed = auditIngestService.flushPending();
         PageResult<OperationAuditRecord> page = operationRepository
                 .page(new OperationLogQuery(1, 20, null, null, "u1", null, null, null, null, null));
@@ -121,9 +121,10 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     void countErrorSince_shouldCountErrorLevelOnly() {
         TestIo.input("runtime.levels", "ERROR,WARN");
         auditIngestService.enqueueRuntime(new RuntimeLogEvent(NOW, "ERROR", TRACE_ID, "audit-test", "com.example.Demo",
-                "main", "boom", "RuntimeException: boom"));
+                "main", "boom", "RuntimeException: boom", null));
         auditIngestService.enqueueRuntime(
-                new RuntimeLogEvent(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2", "main", "careful", null));
+                new RuntimeLogEvent(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2", "main", "careful", null,
+                        null));
         auditIngestService.flushPending();
         PageResult<RuntimeLogRecord> errorPage = runtimeRepository
                 .page(new RuntimeLogQuery(1, 20, null, null, "ERROR", null, null, null, null));
@@ -165,7 +166,7 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
 
     private void enqueueOperationDirect(String id, String result, LocalDateTime occurredAt) {
         auditIngestService.enqueueOperation(new OperationAuditEvent(id, TRACE_ID, occurredAt, "u1", "tester", "tool",
-                "create", "POST", "/api/admin/tools", null, null, null, result, null, "127.0.0.1", "ua", 80));
+                "create", "POST", "/api/admin/tools", null, null, null, result, null, "127.0.0.1", "ua", null, 80));
     }
 
 }

@@ -45,7 +45,7 @@ class TrafficStatWebFilterTest {
         TrafficStatWebFilter filter = new TrafficStatWebFilter(statisticsService);
 
         filter.filter(exchange, chain -> {
-            GatewayRequestContext ctx = new GatewayRequestContext("POST", "/api/tags", "10.0.0.1", "tid-stat");
+            GatewayRequestContext ctx = new GatewayRequestContext("POST", "/api/tags", "10.0.0.1", "tid-stat", null);
             GatewayExchangeContext.put(chain, ctx);
             return Mono.empty();
         }).block();

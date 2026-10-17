@@ -24,7 +24,8 @@ public class RequestContextFilter implements Filter {
             throws IOException, ServletException {
         if (request instanceof HttpServletRequest httpRequest) {
             GatewayRequestContext context = new GatewayRequestContext(httpRequest.getMethod(),
-                    httpRequest.getRequestURI(), RemoteAddressResolver.resolve(httpRequest), TraceId.get());
+                    httpRequest.getRequestURI(), RemoteAddressResolver.resolve(httpRequest), TraceId.get(),
+                    httpRequest.getHeader("X-Device-Id"));
             GatewayRequestContext.bind(context);
             try {
                 chain.doFilter(request, response);

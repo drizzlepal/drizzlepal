@@ -39,6 +39,8 @@ public class OperationLogResponse {
 
     private String userAgent;
 
+    private String deviceId;
+
     private Integer costMs;
 
     /** 无参构造。 */
@@ -47,7 +49,8 @@ public class OperationLogResponse {
     /** 全参构造。 */
     public OperationLogResponse(String id, String traceId, LocalDateTime occurredAt, String userId, String username,
             String module, String action, String method, String path, String targetType, String targetId,
-            String paramsDigest, String result, String errorCode, String clientIp, String userAgent, Integer costMs) {
+            String paramsDigest, String result, String errorCode, String clientIp, String userAgent,
+            String deviceId, Integer costMs) {
         this.id = id;
         this.traceId = traceId;
         this.occurredAt = occurredAt;
@@ -64,6 +67,7 @@ public class OperationLogResponse {
         this.errorCode = errorCode;
         this.clientIp = clientIp;
         this.userAgent = userAgent;
+        this.deviceId = deviceId;
         this.costMs = costMs;
     }
 
@@ -129,6 +133,10 @@ public class OperationLogResponse {
 
     public String getUserAgent() {
         return userAgent;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
     }
 
     public Integer getCostMs() {

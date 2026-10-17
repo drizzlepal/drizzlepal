@@ -7,4 +7,5 @@ import java.time.LocalDateTime;
  */
 public record OperationAuditEvent(String id, String traceId, LocalDateTime occurredAt, String userId, String username,
         String module, String action, String method, String path, String targetType, String targetId,
-        String paramsDigest, String result, String errorCode, String clientIp, String userAgent, int costMs) {}
+        String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
+        int costMs) {}

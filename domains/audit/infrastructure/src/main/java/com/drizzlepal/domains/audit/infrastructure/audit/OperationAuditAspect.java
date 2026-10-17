@@ -89,7 +89,8 @@ public class OperationAuditAspect {
                     LocalDateTime.now(), token == null ? null : token.getUserId(),
                     token == null ? null : token.getUsername(), module, action, "INVOKE",
                     signature.getDeclaringType().getName(), annotation.targetType(), null,
-                    AuditParamsDigest.digest(joinPoint.getArgs()), result, errorCode, null, null, costMs));
+                    AuditParamsDigest.digest(joinPoint.getArgs()), result, errorCode, null, null,
+                    gateway == null ? null : gateway.getDeviceId(), costMs));
         } catch (RuntimeException exception) {
             LogUtils.warn("采集操作审计事件失败 result={} reason={}", result, exception.getMessage());
         }

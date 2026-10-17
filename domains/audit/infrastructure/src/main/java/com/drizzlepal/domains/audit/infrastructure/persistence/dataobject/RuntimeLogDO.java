@@ -31,6 +31,8 @@ public class RuntimeLogDO {
 
     private String exception;
 
+    private String deviceId;
+
     private LocalDateTime createdAt;
 
     public Long getId() {
@@ -103,6 +105,14 @@ public class RuntimeLogDO {
 
     public void setException(String exception) {
         this.exception = exception;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public void setDeviceId(String deviceId) {
+        this.deviceId = deviceId;
     }
 
     public LocalDateTime getCreatedAt() {
