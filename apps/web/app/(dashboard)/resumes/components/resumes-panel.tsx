@@ -193,7 +193,7 @@ export function ResumesPanel({
         }
       />
 
-      <div className="flex items-center justify-between gap-4 flex-1">
+      <div className="flex items-center justify-between gap-4">
         <p className="text-dp-sm text-muted-foreground">
           {resumeStatusHint(status)}
         </p>
