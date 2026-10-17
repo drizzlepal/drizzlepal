@@ -7,7 +7,6 @@ import { toast } from "@workspace/ui/lib/sonner";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
 import {
   Drawer,
   DrawerClose,
@@ -23,6 +22,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components/tabs";
+import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
+import { Input } from "@workspace/ui/components/input";
 import { getErrorMessage } from "@workspace/commons/errors";
 import {
   fetchAuditTrace,
@@ -51,6 +52,15 @@ import { RuntimeTable } from "./runtime-table";
 
 export type LogsTab = "operations" | "logins" | "runtime";
 
+interface TabState {
+  page: number;
+  size: number;
+  keyword: string;
+  result?: string;
+  eventType?: string;
+  level?: string;
+}
+
 interface LogsClientProps {
   stats: AuditStats | null;
   tab: LogsTab;
@@ -60,15 +70,10 @@ interface LogsClientProps {
   initialResult?: string;
   initialEventType?: string;
   initialLevel?: string;
-  initialOperations:
-    | OperationLogPageResponse
-    | { records: OperationLog[]; total: number; page: number; size: number }
-    | null;
+  initialOperations: OperationLogPageResponse | null;
   initialLogins: LoginLogPageResponse | null;
   initialRuntime: RuntimeLogPageResponse | null;
 }
-
-// 筛选下拉的实际数据项在各表格组件内维护。
 
 function occurredAtText(value: string) {
   return value.replace("T", " ").slice(0, 19);
@@ -77,8 +82,9 @@ function occurredAtText(value: string) {
 export function LogsClient(props: LogsClientProps) {
   const {
     stats,
-    tab,
+    tab: initialTabFromUrl,
     initialPage,
+    initialSize,
     initialKeyword,
     initialResult,
     initialEventType,
@@ -90,8 +96,36 @@ export function LogsClient(props: LogsClientProps) {
 
   const router = useRouter();
   const pathname = usePathname();
+  const [isPending, startTransition] = React.useTransition();
 
-  const [keywordInput, setKeywordInput] = React.useState(initialKeyword);
+  const initialStates: Record<LogsTab, TabState> = {
+    operations: {
+      page: initialPage,
+      size: initialSize,
+      keyword: initialKeyword,
+      result: initialResult,
+    },
+    logins: {
+      page: initialPage,
+      size: initialSize,
+      keyword: initialKeyword,
+      eventType: initialEventType,
+    },
+    runtime: {
+      page: initialPage,
+      size: initialSize,
+      keyword: initialKeyword,
+      level: initialLevel,
+    },
+  };
+
+  const [tabStates, setTabStates] = React.useState<Record<LogsTab, TabState>>(
+    initialStates,
+  );
+  const [tab, setTab] = React.useState<LogsTab>(initialTabFromUrl);
+
+  const currentState = tabStates[tab];
+  const [keywordInput, setKeywordInput] = React.useState(currentState.keyword);
   const [traceOpen, setTraceOpen] = React.useState(false);
   const [traceQuery, setTraceQuery] = React.useState(initialKeyword);
   const [traceLoading, setTraceLoading] = React.useState(false);
@@ -104,30 +138,57 @@ export function LogsClient(props: LogsClientProps) {
   >(null);
   const [detailOpen, setDetailOpen] = React.useState(false);
 
+  // Tab 切换时同步关键词输入框
+  React.useEffect(() => {
+    setKeywordInput(currentState.keyword);
+  }, [tab, currentState.keyword]);
+
   const updateParams = React.useCallback(
-    (patch: Record<string, string | number | null | undefined>) => {
+    (patch: Partial<TabState> & { tab?: LogsTab }) => {
+      const nextTab = patch.tab ?? tab;
+      const nextState = { ...tabStates[nextTab], ...patch };
+      delete nextState.tab;
+
+      setTabStates((prev) => ({ ...prev, [nextTab]: nextState }));
+      if (nextTab !== tab) {
+        setTab(nextTab);
+      }
+
       const params = new URLSearchParams();
-      const merged: Record<string, string | number | null> = {
-        ...(initialKeyword ? { keyword: initialKeyword } : {}),
-        page: initialPage === 1 ? null : initialPage,
-        ...(initialResult ? { result: initialResult } : {}),
-        ...(initialEventType ? { eventType: initialEventType } : {}),
-        ...(initialLevel ? { level: initialLevel } : {}),
-        ...patch,
+      const entries: Record<string, string | number | null> = {
+        tab: nextTab,
+        keyword: nextState.keyword || null,
+        page: nextState.page === 1 ? null : nextState.page,
+        size: nextState.size === 20 ? null : nextState.size,
+        ...(nextState.result ? { result: nextState.result } : {}),
+        ...(nextState.eventType ? { eventType: nextState.eventType } : {}),
+        ...(nextState.level ? { level: nextState.level } : {}),
       };
-      Object.entries(merged).forEach(([key, value]) => {
+      Object.entries(entries).forEach(([key, value]) => {
         if (value === null || value === "" || value === undefined) return;
         if (key === "page" && Number(value) === 1) return;
         if (key === "size" && Number(value) === 20) return;
         params.set(key, String(value));
       });
       const query = params.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, {
-        scroll: false,
+      startTransition(() => {
+        router.replace(query ? `${pathname}?${query}` : pathname, {
+          scroll: false,
+        });
       });
     },
-    [initialEventType, initialKeyword, initialLevel, initialPage, initialResult, pathname, router],
+    [tab, tabStates, pathname, router, startTransition],
   );
+
+  // 关键词 400ms 防抖后同步到 URL
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (keywordInput !== currentState.keyword) {
+        updateParams({ keyword: keywordInput, page: 1 });
+      }
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [keywordInput, currentState.keyword, updateParams]);
 
   const openTrace = async (traceId: string) => {
     setTraceOpen(true);
@@ -152,10 +213,21 @@ export function LogsClient(props: LogsClientProps) {
     }
   };
 
+  const activeData =
+    tab === "operations"
+      ? initialOperations
+      : tab === "logins"
+        ? initialLogins
+        : initialRuntime;
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard title="今日操作日志" value={stats?.operationTotal} icon={<Zap className="size-4" />} />
+        <KpiCard
+          title="今日操作日志"
+          value={stats?.operationTotal}
+          icon={<Zap className="size-4" />}
+        />
         <KpiCard
           title="今日登录成功"
           value={stats?.loginSuccessCount}
@@ -173,89 +245,109 @@ export function LogsClient(props: LogsClientProps) {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          value={keywordInput}
-          onChange={(event) => setKeywordInput(event.target.value)}
-          placeholder={
-            tab === "runtime"
-              ? "消息 / 异常关键字"
-              : tab === "logins"
-                ? "登录标识 / 用户名 / 失败原因"
-                : "路径 / 操作人 / 模块 / 动作"
-          }
-          className="w-72"
-          startIcon={<Search />}
-        />
-        <Button variant="outline" onClick={() => updateParams({ keyword: keywordInput || null, page: 1 })}>
-          搜索
-        </Button>
-        <TraceSearchButton query={traceQuery} onQueryChange={setTraceQuery} onOpen={openTrace} />
-      </div>
-
-      <Tabs
-        value={tab}
-        onValueChange={(value) => updateParams({ tab: value, page: 1 })}
-        className="flex min-h-0 flex-1 flex-col"
-      >
-        <TabsList variant="line">
-          <TabsTrigger value="operations">操作日志</TabsTrigger>
-          <TabsTrigger value="logins">登录日志</TabsTrigger>
-          <TabsTrigger value="runtime">运行日志</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="operations" className="min-h-0 flex-1 flex-col">
-          <OperationsTable
-            records={initialOperations?.records ?? []}
-            loading={!initialOperations}
-            resultFilter={initialResult}
-            onResultFilterChange={(result) => updateParams({ result, page: 1 })}
-            onDetailClick={openOperationDetail}
-            onTraceClick={openTrace}
-          />
-        </TabsContent>
-
-        <TabsContent value="logins" className="min-h-0 flex-1 flex-col">
-          <LoginsTable
-            records={initialLogins?.records ?? []}
-            loading={!initialLogins}
-            eventTypeFilter={initialEventType}
-            onEventTypeFilterChange={(eventType) =>
-              updateParams({ eventType: eventType ?? null, page: 1 })
-            }
-            onDetailClick={(record) => {
-              setDetail({ kind: "login", record });
-              setDetailOpen(true);
-            }}
-            onTraceClick={openTrace}
-          />
-        </TabsContent>
-
-        <TabsContent value="runtime" className="min-h-0 flex-1 flex-col">
-          <RuntimeTable
-            records={initialRuntime?.records ?? []}
-            loading={!initialRuntime}
-            levelFilter={initialLevel}
-            onLevelFilterChange={(level) => updateParams({ level: level ?? null, page: 1 })}
-            onDetailClick={(record) => {
-              setDetail({ kind: "runtime", record });
-              setDetailOpen(true);
-            }}
-            onTraceClick={openTrace}
-          />
-        </TabsContent>
-      </Tabs>
-
-      <LogPager
-        tab={tab}
-        operations={initialOperations}
-        logins={initialLogins}
-        runtime={initialRuntime}
-        updateParams={updateParams}
+      <AdminToolbar
+        title="系统日志管理"
+        description="操作日志、登录日志与运行日志的查询、链路追踪与统计"
+        keyword={keywordInput}
+        onKeywordChange={(value) => setKeywordInput(value)}
+        onCreate={() => {}}
+        createAccess={false}
+        extra={<TraceSearchButton
+          query={traceQuery}
+          onQueryChange={setTraceQuery}
+          onOpen={openTrace}
+        />}
       />
 
-      <TraceDrawer open={traceOpen} loading={traceLoading} trace={trace} onClose={() => setTraceOpen(false)} />
-      <DetailViewer detail={detail} open={detailOpen} onClose={() => setDetailOpen(false)} />
+      <Pagination
+        className="shrink-0"
+        total={activeData?.total ?? 0}
+        page={currentState.page}
+        pageSize={currentState.size}
+        onPageChange={(nextPage) =>
+          updateParams({ page: nextPage, tab })
+        }
+        onPageSizeChange={(nextSize) =>
+          updateParams({ size: nextSize, page: 1, tab })
+        }
+      />
+
+      <div className="min-h-0 flex-1">
+        <Tabs
+          value={tab}
+          onValueChange={(value) => updateParams({ tab: value as LogsTab })}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <TabsList variant="line">
+            <TabsTrigger value="operations">操作日志</TabsTrigger>
+            <TabsTrigger value="logins">登录日志</TabsTrigger>
+            <TabsTrigger value="runtime">运行日志</TabsTrigger>
+          </TabsList>
+
+          <TabsContent
+            value="operations"
+            className="min-h-0 flex-1 flex-col"
+          >
+            <OperationsTable
+              records={initialOperations?.records ?? []}
+              loading={!initialOperations}
+              resultFilter={currentState.result}
+              onResultFilterChange={(result) =>
+                updateParams({ result, page: 1, tab })
+              }
+              onDetailClick={openOperationDetail}
+              onTraceClick={openTrace}
+            />
+          </TabsContent>
+
+          <TabsContent value="logins" className="min-h-0 flex-1 flex-col">
+            <LoginsTable
+              records={initialLogins?.records ?? []}
+              loading={!initialLogins}
+              eventTypeFilter={currentState.eventType}
+              onEventTypeFilterChange={(eventType) =>
+                updateParams({ eventType: eventType || undefined, page: 1, tab })
+              }
+              onDetailClick={(record) => {
+                setDetail({ kind: "login", record });
+                setDetailOpen(true);
+              }}
+              onTraceClick={openTrace}
+            />
+          </TabsContent>
+
+          <TabsContent
+            value="runtime"
+            className="min-h-0 flex-1 flex-col"
+          >
+            <RuntimeTable
+              records={initialRuntime?.records ?? []}
+              loading={!initialRuntime}
+              levelFilter={currentState.level}
+              onLevelFilterChange={(level) =>
+                updateParams({ level: level || undefined, page: 1, tab })
+              }
+              onDetailClick={(record) => {
+                setDetail({ kind: "runtime", record });
+                setDetailOpen(true);
+              }}
+              onTraceClick={openTrace}
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <TraceDrawer
+        open={traceOpen}
+        loading={traceLoading}
+        trace={trace}
+        onClose={() => setTraceOpen(false)}
+      />
+      <DetailViewer
+        detail={detail}
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+      />
     </div>
   );
 }
@@ -319,38 +411,13 @@ function TraceSearchButton({
         placeholder="traceId 链路查询"
         className="w-64"
       />
-      <Button variant="secondary" disabled={submitting || !query.trim()} onClick={() => void open()}>
+      <Button
+        variant="secondary"
+        disabled={submitting || !query.trim()}
+        onClick={() => void open()}
+      >
         链路视图
       </Button>
-    </div>
-  );
-}
-
-/** 底部分页器：按当前 Tab 选择对应列表。 */
-function LogPager({
-  tab,
-  operations,
-  logins,
-  runtime,
-  updateParams,
-}: {
-  tab: LogsTab;
-  operations: { total: number; page: number; size: number } | null;
-  logins: { total: number; page: number; size: number } | null;
-  runtime: { total: number; page: number; size: number } | null;
-  updateParams: (patch: Record<string, string | number | null>) => void;
-}) {
-  const active = tab === "operations" ? operations : tab === "logins" ? logins : runtime;
-  if (!active) return null;
-  return (
-    <div className="mt-auto flex justify-center border-t border-border pt-2">
-      <Pagination
-        total={active.total}
-        page={active.page}
-        pageSize={active.size}
-        onPageChange={(nextPage) => updateParams({ page: nextPage })}
-        onPageSizeChange={(nextSize) => updateParams({ size: nextSize, page: 1 })}
-      />
     </div>
   );
 }
