@@ -1,18 +1,15 @@
+import { redirect } from "next/navigation";
 import { asString, parsePositiveInt } from "@workspace/commons/utils/parse";
 import {
-  fetchKnowledgeList,
   fetchProjectList,
   fetchResumePage,
   fetchSkillList,
   fetchTemplateList,
 } from "@/lib/resume-api";
 import { asResumeStatus } from "@workspace/domains-resume/domain";
-import { ResumesClient } from "./components/resumes-client";
+import { ResumesListClient } from "./components/panel-clients";
 
 export const dynamic = "force-dynamic";
-
-const TABS = ["resumes", "skills", "knowledge", "projects", "templates"] as const;
-type Tab = (typeof TABS)[number];
 
 const DEFAULT_SIZE = 20;
 
@@ -22,35 +19,36 @@ interface PageProps {
 
 export default async function ResumesPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const rawTab = asString(params.tab);
-  const tab: Tab = TABS.includes(rawTab as Tab) ? (rawTab as Tab) : "resumes";
+
+  // 旧 ?tab=… 链接兼容跳转到子路由
+  const legacyTab = asString(params.tab);
+  if (legacyTab && ["skills", "knowledge", "projects", "templates"].includes(legacyTab)) {
+    redirect(`/resumes/${legacyTab}`);
+  }
+
   const keyword = asString(params.keyword) ?? "";
   const status = asResumeStatus(asString(params.status));
   const page = Math.max(1, parsePositiveInt(asString(params.page)) ?? 1);
   const size = Math.max(1, parsePositiveInt(asString(params.size)) ?? DEFAULT_SIZE);
 
-  const [resumePage, skills, knowledge, projects, templates] =
-    await Promise.all([
-      fetchResumePage({ page, size, keyword: keyword || undefined, status }),
-      fetchSkillList(),
-      fetchKnowledgeList(),
-      fetchProjectList(),
-      fetchTemplateList(),
-    ]);
+  const [resumePage, skills, projects, templates] = await Promise.all([
+    fetchResumePage({ page, size, keyword: keyword || undefined, status }),
+    fetchSkillList(),
+    fetchProjectList(),
+    fetchTemplateList(),
+  ]);
 
   return (
-    <ResumesClient
-      initialTab={tab}
-      initialRecords={resumePage.records}
-      initialTotal={resumePage.total}
-      initialPage={resumePage.page}
-      initialSize={resumePage.size}
-      initialKeyword={keyword}
-      initialStatus={status ?? null}
-      initialSkills={skills}
-      initialKnowledge={knowledge}
-      initialProjects={projects}
-      initialTemplates={templates}
+    <ResumesListClient
+      records={resumePage.records}
+      total={resumePage.total}
+      page={resumePage.page}
+      size={resumePage.size}
+      keyword={keyword}
+      status={status ?? null}
+      skills={skills}
+      projects={projects}
+      templates={templates}
     />
   );
 }
