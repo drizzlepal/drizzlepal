@@ -1,0 +1,257 @@
+package com.drizzlepal.domains.audit.infrastructure.controller.admin;
+
+import java.time.LocalDateTime;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.audit.application.admin.AuditLogAdminService;
+import com.drizzlepal.domains.audit.application.admin.result.AuditStatsResult;
+import com.drizzlepal.domains.audit.application.admin.result.AuditTraceView;
+import com.drizzlepal.domains.audit.domain.model.LoginAuditRecord;
+import com.drizzlepal.domains.audit.domain.model.OperationAuditRecord;
+import com.drizzlepal.domains.audit.domain.model.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.query.LoginLogQuery;
+import com.drizzlepal.domains.audit.domain.query.OperationLogQuery;
+import com.drizzlepal.domains.audit.domain.query.RuntimeLogQuery;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.AuditStatsResponse;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.AuditTraceResponse;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.LoginLogPageResponse;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.LoginLogResponse;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.OperationLogPageResponse;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.OperationLogResponse;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.RuntimeLogPageResponse;
+import com.drizzlepal.domains.audit.infrastructure.controller.dto.RuntimeLogResponse;
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+/**
+ * 审计日志管理端控制器：操作/登录/运行日志分页、操作详情、traceId 链路聚合与概览统计（只读）。
+ */
+@Tag(name = "审计日志管理")
+@RestController
+@RequestMapping("/api/admin/logs")
+public class AuditLogAdminController extends AbstractInfrastructureController {
+
+    private static final String TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
+
+    private final AuditLogAdminService auditLogAdminService;
+
+    private final TokenContextProvider tokenContextProvider;
+
+    /**
+     * 构造审计日志管理控制器。
+     *
+     * @param auditLogAdminService
+     *        审计日志查询服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     */
+    public AuditLogAdminController(AuditLogAdminService auditLogAdminService,
+            TokenContextProvider tokenContextProvider) {
+        this.auditLogAdminService = auditLogAdminService;
+        this.tokenContextProvider = tokenContextProvider;
+    }
+
+    /**
+     * 分页查询操作日志。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param timeFrom
+     *        起始时间（含）
+     * @param timeTo
+     *        截止时间（含）
+     * @param userId
+     *        操作人编码
+     * @param module
+     *        模块编码
+     * @param action
+     *        动作编码
+     * @param result
+     *        结果（SUCCESS/FAIL）
+     * @param traceId
+     *        链路追踪标识
+     * @param keyword
+     *        关键字（路径/操作人/模块/动作模糊匹配）
+     * @return 操作日志分页响应
+     */
+    @Operation(summary = "分页查询操作日志")
+    @GetMapping("/operations")
+    public ResponseEntity<OperationLogPageResponse> operations(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeFrom,
+            @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeTo,
+            @RequestParam(required = false) String userId, @RequestParam(required = false) String module,
+            @RequestParam(required = false) String action, @RequestParam(required = false) String result,
+            @RequestParam(required = false) String traceId, @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/logs/operations page={} size={} userId={} module={}", page, size,
+                userId, module);
+        OperationLogQuery query = new OperationLogQuery(page, size, timeFrom, timeTo, userId, module, action, result,
+                traceId, keyword);
+        PageResult<OperationAuditRecord> pageResult = auditLogAdminService.pageOperations(query, currentUserId());
+        return ResponseEntity
+                .ok(new OperationLogPageResponse(pageResult.getRecords().stream().map(this::toResponse).toList(),
+                        pageResult.getTotal(), pageResult.getPage(), pageResult.getSize()));
+    }
+
+    /**
+     * 查询操作日志详情。
+     *
+     * @param id
+     *        记录编码
+     * @return 操作日志详情
+     */
+    @Operation(summary = "查询操作日志详情")
+    @GetMapping("/operations/{id}")
+    public ResponseEntity<OperationLogResponse> operationDetail(@PathVariable String id) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/logs/operations/{id} id={}", id);
+        OperationAuditRecord record = auditLogAdminService.operationDetail(id, currentUserId());
+        return ResponseEntity.ok(toResponse(record));
+    }
+
+    /**
+     * 分页查询登录日志。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param timeFrom
+     *        起始时间（含）
+     * @param timeTo
+     *        截止时间（含）
+     * @param eventType
+     *        事件类型
+     * @param identifier
+     *        登录标识模糊匹配
+     * @param terminal
+     *        终端类型
+     * @param traceId
+     *        链路追踪标识
+     * @param keyword
+     *        关键字（标识/用户名/失败原因模糊匹配）
+     * @return 登录日志分页响应
+     */
+    @Operation(summary = "分页查询登录日志")
+    @GetMapping("/logins")
+    public ResponseEntity<LoginLogPageResponse> logins(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeFrom,
+            @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeTo,
+            @RequestParam(required = false) String eventType, @RequestParam(required = false) String identifier,
+            @RequestParam(required = false) String terminal, @RequestParam(required = false) String traceId,
+            @RequestParam(required = false) String keyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/logs/logins page={} size={} eventType={}", page, size, eventType);
+        LoginLogQuery query = new LoginLogQuery(page, size, timeFrom, timeTo, eventType, identifier, terminal, traceId,
+                keyword);
+        PageResult<LoginAuditRecord> result = auditLogAdminService.pageLogins(query, currentUserId());
+        return ResponseEntity.ok(new LoginLogPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
+                result.getTotal(), result.getPage(), result.getSize()));
+    }
+
+    /**
+     * 分页查询运行日志。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param timeFrom
+     *        起始时间（含）
+     * @param timeTo
+     *        截止时间（含）
+     * @param level
+     *        日志级别（WARN/ERROR）
+     * @param service
+     *        服务标识
+     * @param traceId
+     *        链路追踪标识
+     * @param loggerKeyword
+     *        Logger 名模糊匹配
+     * @param messageKeyword
+     *        消息/异常关键字模糊匹配
+     * @return 运行日志分页响应
+     */
+    @Operation(summary = "分页查询运行日志")
+    @GetMapping("/runtime")
+    public ResponseEntity<RuntimeLogPageResponse> runtime(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeFrom,
+            @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeTo,
+            @RequestParam(required = false) String level, @RequestParam(required = false) String service,
+            @RequestParam(required = false) String traceId, @RequestParam(required = false) String loggerKeyword,
+            @RequestParam(required = false) String messageKeyword) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/logs/runtime page={} size={} level={}", page, size, level);
+        RuntimeLogQuery query = new RuntimeLogQuery(page, size, timeFrom, timeTo, level, service, traceId,
+                loggerKeyword, messageKeyword);
+        PageResult<RuntimeLogRecord> result = auditLogAdminService.pageRuntime(query, currentUserId());
+        return ResponseEntity.ok(new RuntimeLogPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
+                result.getTotal(), result.getPage(), result.getSize()));
+    }
+
+    /**
+     * 按 traceId 聚合链路视图（24 小时窗口内三类事件混排）。
+     *
+     * @param traceId
+     *        链路追踪标识
+     * @return 链路视图响应
+     */
+    @Operation(summary = "traceId 链路聚合视图")
+    @GetMapping("/trace")
+    public ResponseEntity<AuditTraceResponse> trace(@RequestParam String traceId) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/logs/trace traceId={}", traceId);
+        AuditTraceView view = auditLogAdminService.trace(traceId, currentUserId());
+        return ResponseEntity.ok(new AuditTraceResponse(view.traceId(), view.entries()));
+    }
+
+    /**
+     * 当日概览统计。
+     *
+     * @return 统计响应
+     */
+    @Operation(summary = "当日概览统计")
+    @GetMapping("/stats")
+    public ResponseEntity<AuditStatsResponse> stats() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/logs/stats");
+        AuditStatsResult result = auditLogAdminService.stats(currentUserId());
+        return ResponseEntity.ok(new AuditStatsResponse(result.getOperationTotal(), result.getLoginSuccessCount(),
+                result.getLoginFailCount(), result.getRuntimeErrorCount()));
+    }
+
+    private String currentUserId() {
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
+    }
+
+    private OperationLogResponse toResponse(OperationAuditRecord record) {
+        return new OperationLogResponse(record.id(), record.traceId(), record.occurredAt(), record.userId(),
+                record.username(), record.module(), record.action(), record.method(), record.path(),
+                record.targetType(), record.targetId(), record.paramsDigest(), record.result(), record.errorCode(),
+                record.clientIp(), record.userAgent(), record.costMs());
+    }
+
+    private LoginLogResponse toResponse(LoginAuditRecord record) {
+        return new LoginLogResponse(record.id(), record.traceId(), record.occurredAt(), record.eventType(),
+                record.identifier(), record.userId(), record.username(), record.sessionId(), record.terminal(),
+                record.deviceId(), record.clientIp(), record.userAgent(), record.failReason());
+    }
+
+    private RuntimeLogResponse toResponse(RuntimeLogRecord record) {
+        return new RuntimeLogResponse(record.id(), record.occurredAt(), record.level(), record.traceId(),
+                record.service(), record.logger(), record.thread(), record.message(), record.exception());
+    }
+
+}

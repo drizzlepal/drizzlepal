@@ -24,6 +24,12 @@
     <allow pkg="reactor.core" />
     <disallow pkg="cn.hutool" />
 
+    <!-- audit 域运行日志采集（程序化挂载 logback Appender）与操作审计切面 -->
+    <subpackage name="domains.audit.infrastructure">
+        <allow pkg="org.slf4j" />
+        <allow pkg="org.aspectj" />
+    </subpackage>
+
     <!-- tool 域 XML 执行器使用 JDK 自带 DOM/SAX API -->
     <subpackage name="domains.tool.infrastructure">
         <allow pkg="org.w3c.dom" />

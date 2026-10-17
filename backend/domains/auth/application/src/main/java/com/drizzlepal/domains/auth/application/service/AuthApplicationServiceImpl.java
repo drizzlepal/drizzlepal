@@ -10,12 +10,14 @@ import java.util.Set;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.domains.auth.application.model.AuthLoginAuditEvent;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.model.RefreshToken;
 import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.Session;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
+import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
@@ -83,6 +85,8 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
 
     private final DomainLogger domainLogger;
 
+    private final LoginAuditRecorder loginAuditRecorder;
+
     /**
      * 构造认证应用服务。
      *
@@ -112,13 +116,15 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
      *        设置值服务
      * @param domainLogger
      *        领域日志
+     * @param loginAuditRecorder
+     *        认证审计上报端口
      */
     public AuthApplicationServiceImpl(UserRepository userRepository, SessionRepository sessionRepository,
             RefreshTokenRepository refreshTokenRepository, AuthQueryRepository authQueryRepository,
             PasswordEncoder passwordEncoder, IdentifierGenerator identifierGenerator,
             RefreshTokenGenerator refreshTokenGenerator, RefreshTokenHasher refreshTokenHasher, TokenCodec tokenCodec,
             AuthTokenPolicy authTokenPolicy, AuthDomainService authDomainService,
-            SettingValueService settingValueService, DomainLogger domainLogger) {
+            SettingValueService settingValueService, DomainLogger domainLogger, LoginAuditRecorder loginAuditRecorder) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -132,6 +138,7 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         this.authDomainService = authDomainService;
         this.settingValueService = settingValueService;
         this.domainLogger = domainLogger;
+        this.loginAuditRecorder = loginAuditRecorder;
     }
 
     @Override
@@ -164,10 +171,12 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         } catch (AccountLockedException e) {
             candidate.ifPresent(userRepository::save);
             domainLogger.audit("登录失败（锁定） identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
+            recordLoginAudit(EVENT_LOGIN_LOCKED, command, null, null, e.getMessage());
             throw e;
         } catch (AuthenticationFailedException | InactiveUserException e) {
             candidate.ifPresent(userRepository::save);
             domainLogger.audit("登录失败 identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
+            recordLoginAudit(EVENT_LOGIN_FAIL, command, null, null, e.getMessage());
             throw e;
         }
         userRepository.save(user);
@@ -180,11 +189,22 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         domainLogger.operation("登录成功 userId={} sessionId={} username={} deviceType={} clientIp={}",
                 user.getId().getValue(), session.getId().getValue(), user.getUsername(), command.getDeviceType(),
                 command.getClientIp());
+        recordLoginAudit(EVENT_LOGIN_SUCCESS, command, user, session.getId().getValue(), null);
         return buildTokenResult(user, session, rawRefreshToken, refreshToken.getExpiresAt(), now);
     }
 
     @Override
     public AuthTokenResult refresh(RefreshAccessTokenCommand command) {
+        try {
+            return doRefresh(command);
+        } catch (InvalidRefreshTokenException | InvalidSessionException | InactiveUserException e) {
+            loginAuditRecorder.record(new AuthLoginAuditEvent(EVENT_REFRESH_REJECT, null, null, null, null, null,
+                    null, null, null, e.getMessage()));
+            throw e;
+        }
+    }
+
+    private AuthTokenResult doRefresh(RefreshAccessTokenCommand command) {
         LocalDateTime now = LocalDateTime.now();
         RefreshToken refreshToken = loadRefreshToken(command.getRefreshToken(), now);
         Session session = loadSession(refreshToken.getSessionId(), now);
@@ -208,6 +228,8 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         sessionRepository.revokeById(sessionId);
         refreshTokenRepository.revokeBySessionId(sessionId);
         domainLogger.operation("退出登录 sessionId={}", sessionId.getValue());
+        loginAuditRecorder.record(new AuthLoginAuditEvent(EVENT_LOGOUT, null, null, null, sessionId.getValue(), null,
+                null, null, null, null));
     }
 
     @Override
@@ -218,6 +240,35 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         }
         sessionRepository.revokeByUserId(userId);
         domainLogger.operation("退出全部登录 userId={}", userId.getValue());
+        loginAuditRecorder.record(new AuthLoginAuditEvent(EVENT_LOGOUT_ALL, null, command.getUserId(), null, null,
+                null, null, null, null, null));
+    }
+
+    /** 登录成功。 */
+    private static final String EVENT_LOGIN_SUCCESS = "LOGIN_SUCCESS";
+
+    /** 登录失败（密码错误/账号不存在/账号停用）。 */
+    private static final String EVENT_LOGIN_FAIL = "LOGIN_FAIL";
+
+    /** 登录失败（账号锁定）。 */
+    private static final String EVENT_LOGIN_LOCKED = "LOGIN_LOCKED";
+
+    /** 退出登录（单会话）。 */
+    private static final String EVENT_LOGOUT = "LOGOUT";
+
+    /** 退出全部登录。 */
+    private static final String EVENT_LOGOUT_ALL = "LOGOUT_ALL";
+
+    /** 刷新令牌被拒。 */
+    private static final String EVENT_REFRESH_REJECT = "REFRESH_REJECT";
+
+    /** 上报认证审计事件（由基础设施适配器吞住投递异常）。 */
+    private void recordLoginAudit(String eventType, LoginCommand command, User user, String sessionId,
+            String failReason) {
+        loginAuditRecorder.record(new AuthLoginAuditEvent(eventType, command.getIdentifier(),
+                user == null ? null : user.getId().getValue(), user == null ? null : user.getUsername(), sessionId,
+                command.getDeviceType(), command.getDeviceId(), command.getClientIp(), command.getUserAgent(),
+                failReason));
     }
 
     private Session buildSession(User user, LoginCommand command, LocalDateTime now, Duration sessionTtl) {

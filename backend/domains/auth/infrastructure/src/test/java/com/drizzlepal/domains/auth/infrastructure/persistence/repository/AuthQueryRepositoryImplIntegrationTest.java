@@ -186,7 +186,7 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("hasOrganizationsTreeResource",
                 resourceIds.contains(new ResourceId("api.admin.organizations.tree")));
         // 150 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域、system-backups 与前端菜单资源）
-        assertEquals(150, resourceIds.size());
+        assertEquals(158, resourceIds.size());
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.page")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.detail")));
         assertTrue(resourceIds.contains(new ResourceId("api.admin.users.create")));

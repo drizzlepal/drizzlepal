@@ -15,7 +15,8 @@
       "@workspace/domains-port/*": ["../../packages/domains/port/src/*"],
       "@workspace/domains-agentic/*": ["../../packages/domains/agentic/src/*"],
       "@workspace/domains-tool/*": ["../../packages/domains/tool/src/*"],
-      "@workspace/domains-resume/*": ["../../packages/domains/resume/src/*"]
+      "@workspace/domains-resume/*": ["../../packages/domains/resume/src/*"],
+      "@workspace/domains-audit/*": ["../../packages/domains/audit/src/*"]
     },
     "plugins": [
       {

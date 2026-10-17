@@ -17,5 +17,7 @@
     <!-- tool 域排在 tag 域之后：tag-0005-tool-tag-seed 已归入 tool 域，需 tag 域先建表。 -->
     <include file="db/changelog/tool/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/resume/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <!-- audit 域排在最后：审计资源 seed 依赖 auth 域建表（auth-0001 之前），表结构无跨域依赖。 -->
+    <include file="db/changelog/audit/db.changelog-master.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

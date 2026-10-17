@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.tag.api.service.TagApiService;
+import com.drizzlepal.domains.audit.api.service.AuditLogApiService;
 
 @Configuration
 @Profile("microservice")
@@ -20,6 +21,14 @@ public class AuthDubboReferenceConfig extends AbstractInfrastructureConfig {
     public ReferenceBean<TagApiService> tagApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
         builder.setInterface(TagApiService.class);
+        builder.setCheck(false);
+        return builder.build();
+    }
+
+    @Bean("auditLogApiService")
+    public ReferenceBean<AuditLogApiService> auditLogApiService() {
+        ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
+        builder.setInterface(AuditLogApiService.class);
         builder.setCheck(false);
         return builder.build();
     }

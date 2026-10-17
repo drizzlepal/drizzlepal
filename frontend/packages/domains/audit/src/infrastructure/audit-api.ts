@@ -1,0 +1,75 @@
+// Audit infrastructure - HTTP request definitions for the audit log admin
+// endpoints. Transport-agnostic: the concrete transport is injected by the app
+// shell. Backend: domains/audit controller/admin/*.
+
+import type { ApiRequest } from "@workspace/commons/transport";
+import { toQueryString } from "@workspace/commons/utils/query";
+import type {
+  AuditStats,
+  AuditTraceView,
+  OperationLog,
+} from "../domain";
+import type {
+  LoginLogPageResponse,
+  LoginLogQuery,
+  OperationLogPageResponse,
+  OperationLogQuery,
+  RuntimeLogPageResponse,
+  RuntimeLogQuery,
+} from "../application";
+
+/** 把查询对象压平为可序列化查询参数（丢弃非原始值/空值，补 page/size 默认）。 */
+function toParams<T extends object>(query?: T) {
+  const params: Record<string, string | number | undefined | null> = {};
+  Object.entries(query ?? {}).forEach(([key, value]) => {
+    if (typeof value === "string" || typeof value === "number") {
+      params[key] = value;
+    }
+  });
+  const pageQuery = query as { page?: number } | undefined;
+  const sizeQuery = query as { size?: number } | undefined;
+  params.page = pageQuery?.page ?? 1;
+  params.size = sizeQuery?.size ?? 20;
+  return params;
+}
+
+export function createAuditApi(request: ApiRequest) {
+  return {
+    // ============ 操作日志 ============
+
+    /** 分页查询操作日志。 */
+    fetchOperationLogs: (query?: Omit<OperationLogQuery, "operationId">) =>
+      request<OperationLogPageResponse>(
+        `/admin/logs/operations${toQueryString(toParams(query))}`,
+      ),
+
+    /** 查询单条操作日志（含参数脱敏摘要），供详情抽屉使用。 */
+    fetchOperationLogDetail: (id: string) =>
+      request<OperationLog>(`/admin/logs/operations/${id}`),
+
+    // ============ 登录日志 ============
+
+    /** 分页查询登录/登出/刷新拒绝等认证事件。 */
+    fetchLoginLogs: (query?: LoginLogQuery) =>
+      request<LoginLogPageResponse>(
+        `/admin/logs/logins${toQueryString(toParams(query))}`,
+      ),
+
+    // ============ 运行日志 ============
+
+    /** 分页查询 WARN/ERROR 运行日志（服务端 traceId 可跨类型关联）。 */
+    fetchRuntimeLogs: (query?: RuntimeLogQuery) =>
+      request<RuntimeLogPageResponse>(
+        `/admin/logs/runtime${toQueryString(toParams(query))}`,
+      ),
+
+    // ============ 链路与统计 ============
+
+    /** 同一 traceId 下三类审计事件的时间线视图（近 24 小时）。 */
+    fetchAuditTrace: (traceId: string) =>
+      request<AuditTraceView>(`/admin/logs/trace${toQueryString({ traceId })}`),
+
+    /** 当日概览统计（KPI 卡片数据源）。 */
+    fetchAuditStats: () => request<AuditStats>("/admin/logs/stats"),
+  };
+}
