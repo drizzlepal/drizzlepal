@@ -7,9 +7,9 @@ import { toast } from "@workspace/ui/lib/sonner";
 import { getErrorMessage } from "@workspace/commons/errors";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
-import { EmptyState } from "@workspace/ui/components/empty-state";
 import { Pagination } from "@workspace/ui/components/pagination";
+import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import {
   Table,
   TableBody,
@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
-import { Play, Plus } from "lucide-react";
+import { Play } from "lucide-react";
 import { StatusBadge } from "../shared/status-badge";
 import { useBreakpoint, getTableConfig } from "../shared/responsive-utils";
 import {
@@ -130,7 +130,7 @@ export function DefinitionList({
       );
       if (result) {
         showSuccessToast(`流程已触发，运行号 ${result.instanceId?.slice(0, 8)}`);
-        router.replace(`${pathname}?tab=instances`);
+        router.push("/workflow/instances");
       }
     },
     [pathname, router]
@@ -162,49 +162,55 @@ export function DefinitionList({
   );
 
   return (
-    <>
-      <div className="flex flex-col gap-3">
-        {/* 工具栏 */}
-        <div className="flex items-center gap-2">
-          <Input
-            value={keywordInput}
-            placeholder="搜索流程编码或名称"
-            className="max-w-72"
-            onChange={(e) => setKeywordInput(e.target.value)}
-          />
-          <Button variant="outline" onClick={() => updateParams({ keyword: keywordInput || null, page: 1 })}>
-            搜索
-          </Button>
-          <div className="ml-auto">
-            <Button onClick={onCreate}>
-              <Plus className="size-4" />
-              新建流程
-            </Button>
-          </div>
-        </div>
+    <div className="flex h-full min-h-0 flex-col gap-4 p-4">
+      <AdminToolbar
+        title="流程定义"
+        description={`共 ${total} 个流程定义，编排完成后可发布并运行`}
+        keyword={keywordInput}
+        onKeywordChange={setKeywordInput}
+        onCreate={onCreate}
+        createLabel="新建流程"
+      />
 
-        {/* 表格 */}
-        <div className="min-h-0 flex-1 overflow-auto">
-          {definitions.length === 0 ? (
-            <EmptyState
-              title={keyword ? "没有匹配的流程定义" : "还没有流程定义"}
-              description={keyword ? "换个关键词试试" : "点击「新建流程」开始编排"}
-            />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>编码</TableHead>
-                  <TableHead>名称</TableHead>
-                  <TableHead>状态</TableHead>
-                  {!tableConfig.hideColumns.includes("nodeCount") && <TableHead>节点</TableHead>}
-                  {!isMobile && <TableHead>连线</TableHead>}
-                  {!tableConfig.hideColumns.includes("updatedAt") && <TableHead>更新时间</TableHead>}
-                  <TableHead className="text-right">操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {definitions.map((definition) => (
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-dp-sm text-muted-foreground">共 {total} 个流程定义</p>
+        <Pagination
+          className="flex-1"
+          total={total}
+          page={page}
+          pageSize={size}
+          itemsText="条定义"
+          onPageChange={(page) => updateParams({ page })}
+          onPageSizeChange={(size) => updateParams({ size, page: 1 })}
+        />
+      </div>
+
+      {/* 表格 */}
+      <div className="min-h-0 flex-1">
+        <Table
+          containerClassName="h-full"
+          className={definitions.length === 0 ? "h-full overflow-auto" : undefined}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>编码</TableHead>
+              <TableHead>名称</TableHead>
+              <TableHead>状态</TableHead>
+              {!tableConfig.hideColumns.includes("nodeCount") && <TableHead>节点</TableHead>}
+              {!isMobile && <TableHead>连线</TableHead>}
+              {!tableConfig.hideColumns.includes("updatedAt") && <TableHead>更新时间</TableHead>}
+              <TableHead className="text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <DataTableState
+              loading={false}
+              isEmpty={definitions.length === 0}
+              colSpan={7}
+              emptyTitle={keyword ? "没有匹配的流程定义" : "还没有流程定义"}
+              emptyDescription={keyword ? "换个关键词试试" : "点击右上角「新建流程」开始编排"}
+            >
+              {definitions.map((definition) => (
                   <TableRow key={definition.id}>
                     <TableCell className="font-mono text-xs">{definition.code}</TableCell>
                     <TableCell className="font-medium">{definition.name}</TableCell>
@@ -252,24 +258,13 @@ export function DefinitionList({
                     </TableCell>
                   </TableRow>
                 ))}
-              </TableBody>
-            </Table>
-          )}
-        </div>
-
-        {/* 分页 */}
-        <Pagination
-          total={total}
-          page={page}
-          pageSize={size}
-          itemsText="条定义"
-          onPageChange={(page) => updateParams({ page })}
-          onPageSizeChange={(size) => updateParams({ size, page: 1 })}
-        />
+            </DataTableState>
+          </TableBody>
+        </Table>
       </div>
 
       <ConfirmDialog />
-    </>
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { fetchWorkflowDefinitions } from "@/lib/workflow-api";
 import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { WorkflowClient } from "./workflow-client";
@@ -16,6 +17,12 @@ export default async function WorkflowPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+
+  // 旧 ?tab=instances 链接兼容跳转到子路由
+  if (params.tab === "instances") {
+    redirect("/workflow/instances");
+  }
+
   const page = parsePositiveInt(params.page) ?? 1;
   const size = parsePositiveInt(params.size) ?? 20;
   const keyword = params.keyword ?? "";
@@ -35,7 +42,6 @@ export default async function WorkflowPage({
       size={size}
       keyword={keyword}
       status={status}
-      activeTab={params.tab === "instances" ? "instances" : "definitions"}
     />
   );
 }
