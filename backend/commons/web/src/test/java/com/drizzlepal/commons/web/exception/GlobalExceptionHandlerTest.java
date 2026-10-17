@@ -27,6 +27,7 @@ import jakarta.validation.ConstraintViolationException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class GlobalExceptionHandlerTest {
 
@@ -237,6 +238,15 @@ class GlobalExceptionHandlerTest {
         assertEquals("INTERNAL_ERROR", response.getBody().code());
         assertEquals("SYSTEM", response.getBody().type());
         assertEquals("服务器内部错误", response.getBody().message());
+    }
+
+    @Test
+    void traceIdIsNullWhenNoMdcBound() {
+        // 单测不走 TraceIdFilter，MDC 未绑定，响应体 traceId 应为 null
+        ResponseEntity<ErrorResponse> response = handler.handleDomainException(new TestDomainException("用户名已存在"));
+        TestIo.input("exception", "DomainException");
+        TestIo.output("traceId", null);
+        assertNull(response.getBody().traceId());
     }
 
 }

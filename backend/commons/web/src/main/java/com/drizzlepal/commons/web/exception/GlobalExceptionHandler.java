@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.application.exception.ApplicationException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
@@ -169,7 +170,10 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String type, String code, String message) {
-        ErrorResponse body = new ErrorResponse(code, type, message == null ? status.getReasonPhrase() : message);
+        // traceId 由 TraceIdFilter 绑定到当前线程 MDC（请求头 X-Trace-Id 透传或自动生成），
+        // 既回写响应头，也带入响应体供前端 toast 展示（增强报障闭环）。
+        ErrorResponse body = new ErrorResponse(code, type,
+                message == null ? status.getReasonPhrase() : message, TraceId.get());
         if (Objects.nonNull(status)) {
             return ResponseEntity.status(status).body(body);
         } else {

@@ -14,6 +14,7 @@ import com.drizzlepal.commons.gateway.config.GatewayProperties.KeyStrategy;
 import com.drizzlepal.commons.gateway.config.GatewayProperties.RateLimit;
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.service.ReactiveRateLimitService;
+import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -83,7 +84,8 @@ public class RateLimitWebFilter implements WebFilter, Ordered {
         exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
         byte[] bytes;
         try {
-            bytes = objectMapper.writeValueAsBytes(new ErrorResponse("RATE_LIMITED", "SYSTEM", "请求过于频繁，请稍后再试"));
+            bytes = objectMapper.writeValueAsBytes(new ErrorResponse("RATE_LIMITED", "SYSTEM",
+                    "请求过于频繁，请稍后再试", TraceId.get()));
         } catch (Exception ex) {
             bytes = "{\"code\":\"RATE_LIMITED\",\"type\":\"SYSTEM\",\"message\":\"请求过于频繁\"}"
                     .getBytes(StandardCharsets.UTF_8);
