@@ -166,7 +166,7 @@ class RateLimitWebFilterTest {
         RecordingReactiveRateLimitService service = new RecordingReactiveRateLimitService(true);
         RateLimitWebFilter filter = new RateLimitWebFilter(service, config, new ObjectMapper());
         MockServerWebExchange exchange = buildExchange("GET", "/api/tags", "127.0.0.1");
-        GatewayRequestContext ctx = new GatewayRequestContext("GET", "/api/tags", "10.0.0.9", "tid-ctx");
+        GatewayRequestContext ctx = new GatewayRequestContext("GET", "/api/tags", "10.0.0.9", "tid-ctx", null);
         GatewayExchangeContext.put(exchange, ctx);
 
         filter.filter(exchange, chain -> Mono.empty()).block();

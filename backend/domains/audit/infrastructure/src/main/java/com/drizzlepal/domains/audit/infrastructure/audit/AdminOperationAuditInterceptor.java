@@ -73,7 +73,8 @@ public class AdminOperationAuditInterceptor implements HandlerInterceptor {
                 token == null ? null : token.getUsername(), moduleOf(handlerMethod), request.getMethod(),
                 request.getMethod(), request.getRequestURI(), null, null, paramsDigestOf(request),
                 success ? "SUCCESS" : "FAIL", null, gateway == null ? null : gateway.getClientIp(),
-                request.getHeader("User-Agent"), gateway == null ? 0 : (int) gateway.costMillis()));
+                request.getHeader("User-Agent"), gateway == null ? null : gateway.getDeviceId(),
+                gateway == null ? 0 : (int) gateway.costMillis()));
     }
 
     private String moduleOf(HandlerMethod handlerMethod) {

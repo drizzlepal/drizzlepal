@@ -20,16 +20,18 @@ public class GatewayRequestContext {
     private final String path;
     private final String clientIp;
     private final String traceId;
+    private final String deviceId;
 
     /**
      * 构造请求上下文。
      */
-    public GatewayRequestContext(String method, String path, String clientIp, String traceId) {
+    public GatewayRequestContext(String method, String path, String clientIp, String traceId, String deviceId) {
         this.startTimeMillis = System.currentTimeMillis();
         this.method = method;
         this.path = path;
         this.clientIp = clientIp;
         this.traceId = traceId;
+        this.deviceId = deviceId;
     }
 
     /** 绑定当前线程的请求上下文（MVC 专用）。 */
@@ -70,6 +72,11 @@ public class GatewayRequestContext {
     /** 当前请求的 traceId。 */
     public String getTraceId() {
         return traceId;
+    }
+
+    /** 当前请求的前端设备指纹（浏览器端 {@code X-Device-Id} 请求头，未设置时为 {@code null}）。 */
+    public String getDeviceId() {
+        return deviceId;
     }
 
     /** 从请求开始到当前时刻的耗时（毫秒）。 */

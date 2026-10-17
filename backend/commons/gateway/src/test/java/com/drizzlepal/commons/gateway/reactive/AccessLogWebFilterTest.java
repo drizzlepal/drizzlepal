@@ -51,7 +51,7 @@ class AccessLogWebFilterTest {
         AccessLogWebFilter filter = new AccessLogWebFilter();
 
         filter.filter(exchange, chain -> {
-            GatewayRequestContext ctx = new GatewayRequestContext("GET", "/api/test", "1.2.3.4", "tid-log");
+            GatewayRequestContext ctx = new GatewayRequestContext("GET", "/api/test", "1.2.3.4", "tid-log", null);
             GatewayExchangeContext.put(chain, ctx);
             return Mono.empty();
         }).block();

@@ -31,7 +31,7 @@ public class RequestContextWebFilter implements WebFilter, Ordered {
         String traceId = (forwarded != null && !forwarded.isBlank()) ? forwarded : TraceId.getOrCreate();
         GatewayRequestContext context = new GatewayRequestContext(exchange.getRequest().getMethod().name(),
                 exchange.getRequest().getPath().value(), ReactiveAddressResolver.resolve(exchange.getRequest()),
-                traceId);
+                traceId, null);
         GatewayExchangeContext.put(exchange, context);
         ServerWebExchange mutated = exchange.mutate().request(r -> r.headers(h -> h.set("X-Trace-Id", traceId)))
                 .build();

@@ -240,7 +240,7 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
         return new OperationLogResponse(record.id(), record.traceId(), record.occurredAt(), record.userId(),
                 record.username(), record.module(), record.action(), record.method(), record.path(),
                 record.targetType(), record.targetId(), record.paramsDigest(), record.result(), record.errorCode(),
-                record.clientIp(), record.userAgent(), record.costMs());
+                record.clientIp(), record.userAgent(), record.deviceId(), record.costMs());
     }
 
     private LoginLogResponse toResponse(LoginAuditRecord record) {
@@ -251,7 +251,8 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
 
     private RuntimeLogResponse toResponse(RuntimeLogRecord record) {
         return new RuntimeLogResponse(record.id(), record.occurredAt(), record.level(), record.traceId(),
-                record.service(), record.logger(), record.thread(), record.message(), record.exception());
+                record.service(), record.logger(), record.thread(), record.message(), record.exception(),
+                record.deviceId());
     }
 
 }

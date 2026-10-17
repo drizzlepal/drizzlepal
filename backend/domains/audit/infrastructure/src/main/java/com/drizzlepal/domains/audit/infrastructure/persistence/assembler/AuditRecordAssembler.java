@@ -36,6 +36,7 @@ public final class AuditRecordAssembler {
         dataObject.setErrorCode(record.errorCode());
         dataObject.setClientIp(record.clientIp());
         dataObject.setUserAgent(record.userAgent());
+        dataObject.setDeviceId(record.deviceId());
         dataObject.setCostMs(record.costMs());
         dataObject.setCreatedAt(LocalDateTime.now());
         return dataObject;
@@ -47,7 +48,7 @@ public final class AuditRecordAssembler {
                 dataObject.getUserId(), dataObject.getUsername(), dataObject.getModule(), dataObject.getAction(),
                 dataObject.getMethod(), dataObject.getPath(), dataObject.getTargetType(), dataObject.getTargetId(),
                 dataObject.getParamsDigest(), dataObject.getResult(), dataObject.getErrorCode(),
-                dataObject.getClientIp(), dataObject.getUserAgent(), dataObject.getCostMs());
+                dataObject.getClientIp(), dataObject.getUserAgent(), dataObject.getDeviceId(), dataObject.getCostMs());
     }
 
     /** DO 列表转领域记录列表。 */
@@ -100,6 +101,7 @@ public final class AuditRecordAssembler {
         dataObject.setThread(record.thread());
         dataObject.setMessage(record.message());
         dataObject.setException(record.exception());
+        dataObject.setDeviceId(record.deviceId());
         dataObject.setCreatedAt(LocalDateTime.now());
         return dataObject;
     }
@@ -108,7 +110,7 @@ public final class AuditRecordAssembler {
     public static RuntimeLogRecord toRecord(RuntimeLogDO dataObject) {
         return new RuntimeLogRecord(dataObject.getId(), dataObject.getOccurredAt(), dataObject.getLevel(),
                 dataObject.getTraceId(), dataObject.getService(), dataObject.getLogger(), dataObject.getThread(),
-                dataObject.getMessage(), dataObject.getException());
+                dataObject.getMessage(), dataObject.getException(), dataObject.getDeviceId());
     }
 
     /** DO 列表转领域记录列表。 */

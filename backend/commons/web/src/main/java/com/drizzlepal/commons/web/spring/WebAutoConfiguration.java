@@ -8,6 +8,7 @@ import org.springframework.core.annotation.Order;
 
 import com.drizzlepal.commons.web.ServletCurrentAccessTokenProvider;
 import com.drizzlepal.commons.web.TraceIdFilter;
+import com.drizzlepal.commons.web.DeviceIdFilter;
 import com.drizzlepal.commons.web.exception.GlobalExceptionHandler;
 
 @AutoConfiguration
@@ -18,6 +19,12 @@ public class WebAutoConfiguration {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     public TraceIdFilter traceIdFilter() {
         return new TraceIdFilter();
+    }
+
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    public DeviceIdFilter deviceIdFilter() {
+        return new DeviceIdFilter();
     }
 
     @Bean

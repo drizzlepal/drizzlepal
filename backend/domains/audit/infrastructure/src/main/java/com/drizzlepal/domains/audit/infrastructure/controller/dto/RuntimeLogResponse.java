@@ -25,12 +25,14 @@ public class RuntimeLogResponse {
 
     private String exception;
 
+    private String deviceId;
+
     /** 无参构造。 */
     public RuntimeLogResponse() {}
 
     /** 全参构造。 */
     public RuntimeLogResponse(Long id, LocalDateTime occurredAt, String level, String traceId, String service,
-            String logger, String thread, String message, String exception) {
+            String logger, String thread, String message, String exception, String deviceId) {
         this.id = id;
         this.occurredAt = occurredAt;
         this.level = level;
@@ -40,6 +42,7 @@ public class RuntimeLogResponse {
         this.thread = thread;
         this.message = message;
         this.exception = exception;
+        this.deviceId = deviceId;
     }
 
     public Long getId() {
@@ -76,6 +79,10 @@ public class RuntimeLogResponse {
 
     public String getException() {
         return exception;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
     }
 
 }

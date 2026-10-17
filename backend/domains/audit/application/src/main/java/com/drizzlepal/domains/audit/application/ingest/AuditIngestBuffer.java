@@ -61,7 +61,7 @@ public class AuditIngestBuffer {
             drained.add(new OperationAuditRecord(id, event.traceId(), event.occurredAt(), event.userId(),
                     event.username(), event.module(), event.action(), event.method(), event.path(), event.targetType(),
                     event.targetId(), event.paramsDigest(), event.result(), event.errorCode(), event.clientIp(),
-                    event.userAgent(), event.costMs()));
+                    event.userAgent(), event.deviceId(), event.costMs()));
         }
         return drained;
     }
@@ -84,7 +84,7 @@ public class AuditIngestBuffer {
         RuntimeLogEvent event;
         while ((event = runtimes.poll()) != null) {
             drained.add(new RuntimeLogRecord(null, event.occurredAt(), event.level(), event.traceId(), event.service(),
-                    event.logger(), event.thread(), event.message(), event.exception()));
+                    event.logger(), event.thread(), event.message(), event.exception(), event.deviceId()));
         }
         return drained;
     }

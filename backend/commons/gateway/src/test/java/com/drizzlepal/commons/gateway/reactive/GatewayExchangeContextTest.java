@@ -16,7 +16,7 @@ class GatewayExchangeContextTest {
     @Test
     void putAndRetrieveContext() {
         MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/test").build());
-        GatewayRequestContext context = new GatewayRequestContext("GET", "/api/test", "127.0.0.1", "tid-1");
+        GatewayRequestContext context = new GatewayRequestContext("GET", "/api/test", "127.0.0.1", "tid-1", null);
 
         GatewayExchangeContext.put(exchange, context);
         var retrieved = GatewayExchangeContext.from(exchange);
@@ -45,8 +45,8 @@ class GatewayExchangeContextTest {
     @Test
     void overwritesExistingContext() {
         MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/test").build());
-        GatewayRequestContext first = new GatewayRequestContext("GET", "/api/test", "127.0.0.1", "tid-1");
-        GatewayRequestContext second = new GatewayRequestContext("POST", "/api/test", "10.0.0.1", "tid-2");
+        GatewayRequestContext first = new GatewayRequestContext("GET", "/api/test", "127.0.0.1", "tid-1", null);
+        GatewayRequestContext second = new GatewayRequestContext("POST", "/api/test", "10.0.0.1", "tid-2", null);
 
         GatewayExchangeContext.put(exchange, first);
         GatewayExchangeContext.put(exchange, second);

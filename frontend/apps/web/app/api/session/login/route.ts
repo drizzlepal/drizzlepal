@@ -46,6 +46,14 @@ export async function POST(request: NextRequest) {
         maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
       });
     }
+    // 浏览器指纹持久化为 Cookie，供后续 serverFetch 带上 X-Device-Id 头透传至后端日志链路。
+    const deviceId = body?.deviceId || crypto.randomUUID();
+    response.cookies.set("drizzlepal_device_id", String(deviceId), {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365,
+    });
     await syncAppearanceCookie(response, token.accessToken);
     return response;
   } catch (error) {

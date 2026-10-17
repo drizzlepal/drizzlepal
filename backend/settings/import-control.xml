@@ -40,6 +40,10 @@
         <allow pkg="cn.hutool" />
     </subpackage>
 
+    <subpackage name="commons.web">
+        <allow pkg="org.slf4j" />
+    </subpackage>
+
     <subpackage name="commons.test">
         <allow pkg="org.junit" />
     </subpackage>

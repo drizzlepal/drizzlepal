@@ -45,6 +45,8 @@ public class OperationLogDO {
 
     private String userAgent;
 
+    private String deviceId;
+
     private Integer costMs;
 
     private LocalDateTime createdAt;
@@ -175,6 +177,14 @@ public class OperationLogDO {
 
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public void setDeviceId(String deviceId) {
+        this.deviceId = deviceId;
     }
 
     public Integer getCostMs() {
