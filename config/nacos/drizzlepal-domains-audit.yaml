@@ -1,0 +1,7 @@
+# audit 域专属（保留期与采集BufferSize 动态调整；采集冲刷间隔 2s 固化在代码层）
+drizzlepal:
+  audit:
+    retention:
+      operation-days: 90
+      login-days: 90
+      runtime-days: 30

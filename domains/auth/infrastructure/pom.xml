@@ -37,6 +37,12 @@
             <artifactId>drizzlepal-domains-tag-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 审计领域 API（认证审计事件上报，单体/微服务经门面分发） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.audit</groupId>
+            <artifactId>drizzlepal-domains-audit-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 公共缓存组件（权限读路径缓存：本地/Redis/二级） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>

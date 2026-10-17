@@ -24,6 +24,7 @@
         <module>combined</module>
         <module>agentic</module>
         <module>tool</module>
+        <module>audit</module>
         <module>resume</module>
     </modules>
     <name>DrizzlePal Domains</name>

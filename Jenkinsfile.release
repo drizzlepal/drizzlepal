@@ -218,6 +218,7 @@ def serviceMap() {
         'medgo-registration':  [ctx: 'domains/medgo/registration/bootstrap',  df: 'Dockerfile.medgo-registration'],
         'auth-shift':          [ctx: 'domains/combined/auth-shift/bootstrap', df: 'Dockerfile.auth-shift'],
         agentic:  [ctx: 'domains/agentic/bootstrap',      df: 'Dockerfile.agentic'],
+        audit:    [ctx: 'domains/audit/bootstrap',        df: 'Dockerfile.audit'],
     ]
 }
 

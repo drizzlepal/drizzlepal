@@ -20,6 +20,7 @@ import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
 import com.drizzlepal.domains.auth.application.service.SettingValueServiceImpl;
+import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
@@ -71,10 +72,11 @@ public class AuthApplicationConfig extends AbstractInfrastructureConfig {
             AuthQueryRepository authQueryRepository, PasswordEncoder passwordEncoder,
             IdentifierGenerator identifierGenerator, RefreshTokenGenerator refreshTokenGenerator,
             RefreshTokenHasher refreshTokenHasher, TokenCodec tokenCodec, AuthTokenPolicy authTokenPolicy,
-            AuthDomainService authDomainService, SettingValueService settingValueService, DomainLogger domainLogger) {
+            AuthDomainService authDomainService, SettingValueService settingValueService, DomainLogger domainLogger,
+            LoginAuditRecorder loginAuditRecorder) {
         return new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger);
+                tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger, loginAuditRecorder);
     }
 
     /**

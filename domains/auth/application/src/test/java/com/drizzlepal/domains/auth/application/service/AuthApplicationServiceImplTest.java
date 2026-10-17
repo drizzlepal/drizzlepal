@@ -15,6 +15,7 @@ import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
 import com.drizzlepal.domains.auth.application.model.Session;
 import com.drizzlepal.domains.auth.application.model.SessionId;
 import com.drizzlepal.domains.auth.application.model.SessionStatus;
+import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
@@ -85,7 +86,8 @@ class AuthApplicationServiceImplTest {
         domainLogger = mock(DomainLogger.class);
         service = new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger);
+                tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger,
+                mock(LoginAuditRecorder.class));
     }
 
     @Test
