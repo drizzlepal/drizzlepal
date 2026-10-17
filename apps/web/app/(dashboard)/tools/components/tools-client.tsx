@@ -1,7 +1,8 @@
 "use client";
 
-// 工具箱页：sticky 搜索 + 类别快捷筛选 + 标签筛选 + 自适应卡片网格无限滚动。
-// 左上有管理入口（按 button.admin.tools.update 权限显隐），点击卡片从底部开抽屉。
+// 工具箱页：左侧栏为分类快捷筛选 + 工具标签云，右侧常驻搜索栏 + 卡片网格无限滚动。
+// 窄屏（<md）时侧栏隐藏，筛选控件以内联形式出现在搜索栏下方。左上有管理入口
+// （按 button.admin.tools.update 权限显隐），点击卡片从底部开抽屉。
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Badge } from "@workspace/ui/components/badge";
 import { cn } from "@workspace/ui/lib/utils";
-import { Search, Settings2, X } from "lucide-react";
+import { Search, Settings2, Tags, Wrench, X } from "lucide-react";
 
 import { toast } from "@workspace/ui/lib/sonner";
 import { getErrorMessage } from "@workspace/commons/errors";
@@ -44,6 +45,88 @@ const PAGE_SIZE = 24;
 function hasMore(loaded: number, total: number) {
   return loaded < total;
 }
+
+// ==================== 侧栏筛选控件（侧栏与窄屏内联复用） ====================
+
+interface FilterControlsProps {
+  category: ToolCategory | "";
+  onCategoryChange: (category: ToolCategory | "") => void;
+  tags: ToolTag[];
+  activeTagIds: string[];
+  onToggleTag: (tagId: string) => void;
+  onClearTags: () => void;
+}
+
+function CategoryList({ category, onCategoryChange }: Pick<FilterControlsProps, "category" | "onCategoryChange">) {
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        className={cn(
+          "flex items-center rounded-lg px-3 py-1.5 text-dp-sm transition-colors",
+          category === ""
+            ? "bg-accent text-accent-foreground"
+            : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+        )}
+        onClick={() => onCategoryChange("")}
+      >
+        全部
+      </button>
+      {TOOL_CATEGORIES.map((item) => (
+        <button
+          key={item}
+          type="button"
+          className={cn(
+            "flex items-center rounded-lg px-3 py-1.5 text-dp-sm transition-colors",
+            category === item
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+          )}
+          onClick={() => onCategoryChange(category === item ? "" : item)}
+        >
+          {TOOL_CATEGORY_LABELS[item]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TagCloud({ tags, activeTagIds, onToggleTag, onClearTags }: Omit<FilterControlsProps, "category" | "onCategoryChange">) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => {
+        const active = activeTagIds.includes(tag.id);
+        return (
+          <button
+            key={tag.id}
+            type="button"
+            onClick={() => onToggleTag(tag.id)}
+            className={cn(
+              "rounded-full border px-2.5 py-0.5 text-[0.6875rem] transition-colors",
+              active ? "border-transparent text-[color:var(--background)]" : "text-muted-foreground hover:text-foreground",
+            )}
+            style={
+              active && tag.color
+                ? { backgroundColor: tag.color }
+                : tag.color
+                  ? { borderColor: tag.color, color: tag.color }
+                  : undefined
+            }
+          >
+            {tag.name}
+          </button>
+        );
+      })}
+      {activeTagIds.length > 0 ? (
+        <Button variant="link" size="sm" className="h-auto px-1 py-0 text-dp-sm" onClick={onClearTags}>
+          清空
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+// ==================== 主组件 ====================
 
 export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
   const router = useRouter();
@@ -155,7 +238,7 @@ export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
     }
   }, [activeTagIds, category, debouncedKeyword, page, tools.length, total]);
 
-  // 无限滚动监听哨兵元素。
+  // 无限滚动监听哨兵元素（面向视口即可，内部滚动容器的裁剪会被 IntersectionObserver 计入）。
   React.useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
@@ -215,18 +298,68 @@ export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
     setAdminOpen(true);
   }, []);
 
-  const activeToolTags = React.useMemo(
-    () => tagOptions.filter((tag) => activeTagIds.includes(tag.id)),
-    [activeTagIds, tagOptions],
-  );
-
   const showEmpty = !loading && tools.length === 0;
 
+  const filterControls = (layout: "sidebar" | "inline") =>
+    layout === "sidebar" ? (
+      <CategoryList category={category} onCategoryChange={setCategory} />
+    ) : (
+      <div className="flex flex-wrap items-center gap-2">
+        {(["", ...TOOL_CATEGORIES] as (ToolCategory | "")[]).map((item) => (
+          <Button
+            key={item || "all"}
+            variant={category === item ? "secondary" : "ghost"}
+            size="sm"
+            className="h-7 rounded-full px-3 text-dp-sm"
+            onClick={() => setCategory(item)}
+          >
+            {item === "" ? "全部" : TOOL_CATEGORY_LABELS[item]}
+          </Button>
+        ))}
+      </div>
+    );
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pt-4 pb-3 backdrop-blur supports-backdrop-filter:bg-background/80">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="flex flex-1 items-center gap-2">
+    <div className="flex h-full min-h-0 w-full overflow-hidden bg-(--bg) p-4">
+      {/* 左侧栏：分类 + 标签云（窄屏隐藏） */}
+      <aside className="relative hidden shrink-0 flex-col overflow-hidden rounded-[1.25rem] border-r border-border bg-card/50 backdrop-blur-xl lg:flex lg:w-60">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border/60 px-4 text-sm font-medium tracking-[-0.01em]">
+          <Wrench className="size-4 shrink-0 text-primary" />
+          <span className="truncate">工具箱</span>
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
+          <section>
+            <p className="px-3 pb-2 text-muted-foreground text-xs">分类</p>
+            {filterControls("sidebar")}
+          </section>
+
+          <section className="min-h-0">
+            <p className="flex items-center gap-1 px-3 pb-2 text-muted-foreground text-xs">
+              <Tags className="size-3" />
+              标签云
+            </p>
+            <TagCloud
+              tags={tagOptions}
+              activeTagIds={activeTagIds}
+              onToggleTag={toggleTag}
+              onClearTags={() => setActiveTagIds([])}
+            />
+            {tagOptions.length === 0 ? (
+              <p className="px-3 text-muted-foreground text-xs">暂无标签</p>
+            ) : null}
+          </section>
+        </div>
+
+        <div className="shrink-0 border-t border-border/60 px-4 py-3 text-muted-foreground text-xs">
+          共 {total} 个工具
+        </div>
+      </aside>
+
+      {/* 右侧：常驻搜索 + 卡片无限滚动 */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col pl-0 lg:pl-4">
+        <div className="shrink-0 space-y-2 pb-3">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center">
             <div className="relative flex-1 md:max-w-md">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -236,113 +369,69 @@ export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
                 className="pl-9"
                 aria-label="搜索工具"
               />
-            </div>
-            {keyword ? (
-              <Button variant="ghost" size="icon" aria-label="清空搜索" onClick={() => setKeyword("")}>
-                <X className="h-4 w-4" />
-              </Button>
-            ) : null}
-          </div>
-          <Permission resource="button.admin.tools.update">
-            <Button variant="outline" onClick={openAdminCreate} className="shrink-0">
-              <Settings2 className="h-4 w-4" />
-              管理工具
-            </Button>
-          </Permission>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Button
-            variant={category === "" ? "secondary" : "ghost"}
-            size="sm"
-            className="h-7 rounded-full px-3 text-dp-sm"
-            onClick={() => setCategory("")}
-          >
-            全部
-          </Button>
-          {TOOL_CATEGORIES.map((item) => (
-            <Button
-              key={item}
-              variant={category === item ? "secondary" : "ghost"}
-              size="sm"
-              className="h-7 rounded-full px-3 text-dp-sm"
-              onClick={() => setCategory(category === item ? "" : item)}
-            >
-              {TOOL_CATEGORY_LABELS[item]}
-            </Button>
-          ))}
-        </div>
-
-        {tagOptions.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-muted-foreground text-dp-sm">标签：</span>
-            {tagOptions.map((tag) => {
-              const active = activeTagIds.includes(tag.id);
-              return (
-                <button
-                  key={tag.id}
-                  type="button"
-                  onClick={() => toggleTag(tag.id)}
-                  className={cn(
-                    "rounded-full border px-2.5 py-0.5 text-[0.6875rem] transition-colors",
-                    active
-                      ? "border-transparent text-[color:var(--background)]"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                  style={
-                    active && tag.color
-                      ? { backgroundColor: tag.color }
-                      : tag.color
-                        ? { borderColor: tag.color, color: tag.color }
-                        : undefined
-                  }
+              {keyword ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2"
+                  aria-label="清空搜索"
+                  onClick={() => setKeyword("")}
                 >
-                  {tag.name}
-                </button>
-              );
-            })}
-            {activeToolTags.length > 0 ? (
-              <Button
-                variant="link"
-                size="sm"
-                className="h-auto px-1 text-dp-sm"
-                onClick={() => setActiveTagIds([])}
-              >
-                清空
+                  <X className="h-4 w-4" />
+                </Button>
+              ) : null}
+            </div>
+            <Permission resource="button.admin.tools.update">
+              <Button variant="outline" onClick={openAdminCreate} className="shrink-0">
+                <Settings2 className="h-4 w-4" />
+                管理工具
               </Button>
+            </Permission>
+          </div>
+
+          {/* 窄屏内联筛选（替代侧栏） */}
+          <div className="flex flex-col gap-2 lg:hidden">
+            {filterControls("inline")}
+            {tagOptions.length > 0 ? (
+              <TagCloud
+                tags={tagOptions}
+                activeTagIds={activeTagIds}
+                onToggleTag={toggleTag}
+                onClearTags={() => setActiveTagIds([])}
+              />
             ) : null}
           </div>
-        ) : null}
-      </div>
+        </div>
 
-      <div className="flex-1 px-4 py-4">
-        {showEmpty ? (
-          <EmptyState
-            title="暂无工具"
-            description="换个关键词或调整筛选条件试试。"
-            icon={<Settings2 className="h-8 w-8" />}
-          />
-        ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
-            {tools.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} iconUrl={tool.iconUrl ?? undefined} onSelect={setActiveTool} />
-            ))}
-          </div>
-        )}
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+          {showEmpty ? (
+            <EmptyState
+              title="暂无工具"
+              description="换个关键词或调整筛选条件试试。"
+              icon={<Settings2 className="h-8 w-8" />}
+            />
+          ) : (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
+              {tools.map((tool) => (
+                <ToolCard key={tool.id} tool={tool} iconUrl={tool.iconUrl ?? undefined} onSelect={setActiveTool} />
+              ))}
+            </div>
+          )}
 
-        {hasMore(tools.length, total) ? (
-          <div ref={sentinelRef} className="flex justify-center py-6">
-            {loading ? (
-              <Badge variant="secondary">加载中…</Badge>
-            ) : (
-              <Button variant="outline" onClick={() => void loadMore()}>
-                加载更多
-              </Button>
-            )}
-          </div>
-        ) : tools.length > 0 ? (
-          <p className="py-6 text-center text-muted-foreground text-dp-sm">已加载全部 {total} 个工具</p>
-        ) : null}
+          {hasMore(tools.length, total) ? (
+            <div ref={sentinelRef} className="flex justify-center py-6">
+              {loading ? (
+                <Badge variant="secondary">加载中…</Badge>
+              ) : (
+                <Button variant="outline" onClick={() => void loadMore()}>
+                  加载更多
+                </Button>
+              )}
+            </div>
+          ) : tools.length > 0 ? (
+            <p className="py-6 text-center text-muted-foreground text-dp-sm">已加载全部 {total} 个工具</p>
+          ) : null}
+        </div>
       </div>
 
       <ToolPanel tool={activeTool} onClose={() => setActiveTool(null)} />
