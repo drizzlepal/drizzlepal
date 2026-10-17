@@ -87,19 +87,26 @@ export async function serverFetch<T>(
 
     if (!response.ok) {
       const message = (data as { message?: string } | null)?.message;
+      const traceId = (data as { traceId?: string } | null)?.traceId;
+      const baseMessage = message || `请求失败 (${response.status})`;
+      // 把服务端返回的 traceId 带入错误消息，供前端 toast 展示（增强报障闭环，可直接定位后端日志）。
+      const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
       if (!allowUnauthorized && isAuthExpired(response.status, message)) {
         redirect("/login?reason=expired");
       }
-      throw new ApiError(message || `请求失败 (${response.status})`, response.status);
+      throw new ApiError(detail, response.status);
     }
 
     if (data && typeof data === "object" && "success" in data) {
-      const body = data as { success: boolean; data?: unknown; message?: string };
+      const body = data as { success: boolean; data?: unknown; message?: string; traceId?: string };
       if (body.success === false) {
+        const traceId = body.traceId;
+        const baseMessage = body.message || "请求失败";
+        const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
         if (!allowUnauthorized && isAuthExpired(response.status, body.message)) {
           redirect("/login?reason=expired");
         }
-        throw new ApiError(body.message || "请求失败");
+        throw new ApiError(detail);
       }
       if ("data" in body) return body.data as T;
     }
