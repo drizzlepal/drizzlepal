@@ -10,12 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-
 import org.springframework.test.context.ActiveProfiles;
 
 import com.drizzlepal.commons.security.AccessToken;
@@ -35,33 +29,19 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.TestAuthInfrastructureApplication;
 import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = TestAuthInfrastructureApplication.class)
 @ActiveProfiles({ "integration", "microservice" })
-@Testcontainers(disabledWithoutDocker = true)
-class AuthApplicationServiceIntegrationTest {
+class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     private static final String SEEDED_ADMIN_ID = "super.admin.user";
 
     private static final String SEEDED_ADMIN_USERNAME = "admin";
 
     private static final String SEEDED_ADMIN_PASSWORD = "Admin@123456";
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
-            .withUsername("test").withPassword("test");
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-        registry.add("liquibase.enabled", () -> "true");
-        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/auth/db.changelog-master.xml");
-        registry.add("drizzlepal.auth.tokenStore.provider", () -> "DB");
-    }
 
     @Autowired
     private AuthApplicationService authApplicationService;
@@ -259,8 +239,8 @@ class AuthApplicationServiceIntegrationTest {
         assertEquals(loginResult.getSessionId(), authenticationInfo.getSessionId());
         assertEquals(Set.of("super.admin"), authenticationInfo.getRoleIds());
         assertEquals(Set.of("super.admin.permission"), authenticationInfo.getPermissionIds());
-        // 130 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域与 system-backups 资源）
-        assertEquals(130, authenticationInfo.getResourceIds().size());
+        // 150 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域、system-backups 与前端菜单资源）
+        assertEquals(150, authenticationInfo.getResourceIds().size());
     }
 
 }
