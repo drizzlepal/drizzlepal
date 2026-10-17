@@ -246,6 +246,66 @@
                 ('menu.admin.settings', 'MENU', '系统设置', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             ON CONFLICT (id) DO NOTHING;
             INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.auth', 'MENU', '认证中心', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.tags', 'MENU', '标签', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.schedules', 'MENU', '日程管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.contents', 'MENU', '内容管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.resumes', 'MENU', '简历', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.resumes.my', 'MENU', '我的简历', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.resumes.skills', 'MENU', '技能管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.resumes.knowledge', 'MENU', '知识库', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.resumes.projects', 'MENU', '项目经验', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.resumes.templates', 'MENU', '简历模板', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.workflow', 'MENU', '工作流', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.workflow.definitions', 'MENU', '流程定义', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.workflow.instances', 'MENU', '运行记录', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.medgo', 'MENU', '挂号管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.medgo.departments', 'MENU', '科室管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.medgo.doctors', 'MENU', '医生管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.medgo.shifts', 'MENU', '号源排班', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.medgo.registrations', 'MENU', '挂号记录', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.agentic', 'MENU', '智能体', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.tools', 'MENU', '工具箱', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
                 ('button.admin.users.create', 'BUTTON', '新建用户', 't-button', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             ON CONFLICT (id) DO NOTHING;
             INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
@@ -417,6 +477,26 @@
                 ('menu.admin.organizations'),
                 ('menu.admin.data-permission-policies'),
                 ('menu.admin.settings'),
+                ('menu.auth'),
+                ('menu.tags'),
+                ('menu.schedules'),
+                ('menu.contents'),
+                ('menu.resumes'),
+                ('menu.resumes.my'),
+                ('menu.resumes.skills'),
+                ('menu.resumes.knowledge'),
+                ('menu.resumes.projects'),
+                ('menu.resumes.templates'),
+                ('menu.workflow'),
+                ('menu.workflow.definitions'),
+                ('menu.workflow.instances'),
+                ('menu.medgo'),
+                ('menu.medgo.departments'),
+                ('menu.medgo.doctors'),
+                ('menu.medgo.shifts'),
+                ('menu.medgo.registrations'),
+                ('menu.agentic'),
+                ('menu.tools'),
                 ('button.admin.users.create'),
                 ('button.admin.users.update'),
                 ('button.admin.users.delete'),
