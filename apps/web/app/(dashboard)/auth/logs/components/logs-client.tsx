@@ -17,6 +17,13 @@ import {
 } from "@workspace/ui/components/drawer";
 import { Pagination } from "@workspace/ui/components/pagination";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select";
+import {
   Tabs,
   TabsContent,
   TabsList,
@@ -259,20 +266,8 @@ export function LogsClient(props: LogsClientProps) {
         />}
       />
 
-      <Pagination
-        className="shrink-0"
-        total={activeData?.total ?? 0}
-        page={currentState.page}
-        pageSize={currentState.size}
-        onPageChange={(nextPage) =>
-          updateParams({ page: nextPage, tab })
-        }
-        onPageSizeChange={(nextSize) =>
-          updateParams({ size: nextSize, page: 1, tab })
-        }
-      />
-
-      <div className="min-h-0 flex-1">
+      {/* 日志分类切换与下拉筛选：与表格解耦，位于分页之上 */}
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
         <Tabs
           value={tab}
           onValueChange={(value) => updateParams({ tab: value as LogsTab })}
@@ -283,58 +278,166 @@ export function LogsClient(props: LogsClientProps) {
             <TabsTrigger value="logins">登录日志</TabsTrigger>
             <TabsTrigger value="runtime">运行日志</TabsTrigger>
           </TabsList>
-
-          <TabsContent
-            value="operations"
-            className="min-h-0 flex-1 flex-col"
-          >
-            <OperationsTable
-              records={initialOperations?.records ?? []}
-              loading={!initialOperations}
-              resultFilter={currentState.result}
-              onResultFilterChange={(result) =>
-                updateParams({ result, page: 1, tab })
-              }
-              onDetailClick={openOperationDetail}
-              onTraceClick={openTrace}
-            />
-          </TabsContent>
-
-          <TabsContent value="logins" className="min-h-0 flex-1 flex-col">
-            <LoginsTable
-              records={initialLogins?.records ?? []}
-              loading={!initialLogins}
-              eventTypeFilter={currentState.eventType}
-              onEventTypeFilterChange={(eventType) =>
-                updateParams({ eventType: eventType || undefined, page: 1, tab })
-              }
-              onDetailClick={(record) => {
-                setDetail({ kind: "login", record });
-                setDetailOpen(true);
-              }}
-              onTraceClick={openTrace}
-            />
-          </TabsContent>
-
-          <TabsContent
-            value="runtime"
-            className="min-h-0 flex-1 flex-col"
-          >
-            <RuntimeTable
-              records={initialRuntime?.records ?? []}
-              loading={!initialRuntime}
-              levelFilter={currentState.level}
-              onLevelFilterChange={(level) =>
-                updateParams({ level: level || undefined, page: 1, tab })
-              }
-              onDetailClick={(record) => {
-                setDetail({ kind: "runtime", record });
-                setDetailOpen(true);
-              }}
-              onTraceClick={openTrace}
-            />
-          </TabsContent>
         </Tabs>
+
+        <div className="flex items-center gap-2">
+          {tab === "operations" && (
+            <>
+              <Select
+                value={currentState.result ?? "all"}
+                onValueChange={(value) =>
+                  updateParams({
+                    result: value === "all" ? undefined : value,
+                    page: 1,
+                    tab,
+                  })
+                }
+              >
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="结果筛选" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">全部结果</SelectItem>
+                  {Object.entries(AUDIT_OPERATION_RESULT_LABELS).map(
+                    ([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ),
+                  )}
+                </SelectContent>
+              </Select>
+              {currentState.result ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    updateParams({ result: undefined, page: 1, tab })
+                  }
+                >
+                  清除筛选
+                </Button>
+              ) : null}
+            </>
+          )}
+          {tab === "logins" && (
+            <>
+              <Select
+                value={currentState.eventType ?? "all"}
+                onValueChange={(value) =>
+                  updateParams({
+                    eventType: value === "all" ? undefined : value,
+                    page: 1,
+                    tab,
+                  })
+                }
+              >
+                <SelectTrigger className="w-44">
+                  <SelectValue placeholder="事件类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">全部事件</SelectItem>
+                  {Object.entries(LOGIN_AUDIT_EVENT_TYPE_LABELS).map(
+                    ([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ),
+                  )}
+                </SelectContent>
+              </Select>
+              {currentState.eventType ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    updateParams({ eventType: undefined, page: 1, tab })
+                  }
+                >
+                  清除筛选
+                </Button>
+              ) : null}
+            </>
+          )}
+          {tab === "runtime" && (
+            <>
+              <Select
+                value={currentState.level ?? "all"}
+                onValueChange={(value) =>
+                  updateParams({
+                    level: value === "all" ? undefined : value,
+                    page: 1,
+                    tab,
+                  })
+                }
+              >
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="级别筛选" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">全部级别</SelectItem>
+                  <SelectItem value="WARN">WARN</SelectItem>
+                  <SelectItem value="ERROR">ERROR</SelectItem>
+                </SelectContent>
+              </Select>
+              {currentState.level ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    updateParams({ level: undefined, page: 1, tab })
+                  }
+                >
+                  清除筛选
+                </Button>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        <Pagination
+          className="shrink-0"
+          total={activeData?.total ?? 0}
+          page={currentState.page}
+          pageSize={currentState.size}
+          onPageChange={(nextPage) =>
+            updateParams({ page: nextPage, tab })
+          }
+          onPageSizeChange={(nextSize) =>
+            updateParams({ size: nextSize, page: 1, tab })
+          }
+        />
+      </div>
+
+      <div className="min-h-0 flex-1">
+        {tab === "operations" ? (
+          <OperationsTable
+            records={initialOperations?.records ?? []}
+            loading={!initialOperations}
+            onDetailClick={openOperationDetail}
+            onTraceClick={openTrace}
+          />
+        ) : tab === "logins" ? (
+          <LoginsTable
+            records={initialLogins?.records ?? []}
+            loading={!initialLogins}
+            onDetailClick={(record) => {
+              setDetail({ kind: "login", record });
+              setDetailOpen(true);
+            }}
+            onTraceClick={openTrace}
+          />
+        ) : (
+          <RuntimeTable
+            records={initialRuntime?.records ?? []}
+            loading={!initialRuntime}
+            onDetailClick={(record) => {
+              setDetail({ kind: "runtime", record });
+              setDetailOpen(true);
+            }}
+            onTraceClick={openTrace}
+          />
+        )}
       </div>
 
       <TraceDrawer
