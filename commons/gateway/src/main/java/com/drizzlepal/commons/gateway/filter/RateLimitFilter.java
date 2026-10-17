@@ -19,6 +19,7 @@ import com.drizzlepal.commons.gateway.config.GatewayProperties.RateLimit;
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.service.RateLimitService;
 import com.drizzlepal.commons.gateway.util.RemoteAddressResolver;
+import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -82,7 +83,8 @@ public class RateLimitFilter implements Filter {
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        objectMapper.writeValue(response.getWriter(), new ErrorResponse("RATE_LIMITED", "SYSTEM", "请求过于频繁，请稍后再试"));
+        objectMapper.writeValue(response.getWriter(),
+                new ErrorResponse("RATE_LIMITED", "SYSTEM", "请求过于频繁，请稍后再试", TraceId.get()));
     }
 
 }
