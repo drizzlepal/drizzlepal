@@ -2,6 +2,7 @@
 // calls the backend gateway directly (mirrors next.config.mjs rewrites).
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { getAccessToken } from "./session";
 import { ApiError } from "@workspace/commons/errors";
 
@@ -64,6 +65,7 @@ export async function serverFetch<T>(
 ): Promise<T> {
   const { token, timeoutMs = 15000, allowUnauthorized = false, ...init } = options;
   const resolvedToken = token === undefined ? await getAccessToken() : token;
+  const deviceIdCookie = (await cookies()).get("drizzlepal_device_id")?.value;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -77,6 +79,7 @@ export async function serverFetch<T>(
           ? {}
           : { "Content-Type": "application/json" }),
         ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
+        ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
         ...init.headers,
       },
       cache: "no-store",
