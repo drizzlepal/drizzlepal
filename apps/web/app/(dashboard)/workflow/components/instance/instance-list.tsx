@@ -6,8 +6,8 @@ import { toast } from "@workspace/ui/lib/sonner";
 import { getErrorMessage } from "@workspace/commons/errors";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { Button } from "@workspace/ui/components/button";
-import { EmptyState } from "@workspace/ui/components/empty-state";
 import { Pagination } from "@workspace/ui/components/pagination";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import {
   Table,
   TableBody,
@@ -16,9 +16,9 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
-import { RefreshCw, Square } from "lucide-react";
+import { Square } from "lucide-react";
 import { StatusBadge } from "../shared/status-badge";
-import { TableSkeleton, RefreshButton } from "../shared/loading-states";
+import { RefreshButton } from "../shared/loading-states";
 import { InstanceDetail } from "./instance-detail";
 import { fetchWorkflowInstances, cancelWorkflowInstance } from "@/lib/workflow-api";
 import { showErrorToast, showSuccessToast, handleError } from "../../lib/error-handler";
@@ -111,35 +111,56 @@ export function InstanceList({ className }: InstanceListProps) {
 
   return (
     <>
-      <div className={cn("flex flex-col gap-3", className)}>
-        {/* 工具栏 */}
-        <div className="flex items-center gap-2">
-          <RefreshButton onClick={() => loadInstances(page)} loading={loading} />
-          <div className="ml-auto text-xs text-muted-foreground">
-            {loading ? "刷新中..." : `共 ${total} 条`}
+      <div className={cn("flex h-full min-h-0 flex-col gap-4 p-4", className)}>
+        {/* 头部 */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-dp-lg font-semibold">运行记录</h1>
+            <p className="mt-1 text-dp-md text-muted-foreground">
+              流程运行实例与节点执行进度，运行中的记录每 5 秒自动刷新
+            </p>
           </div>
+          <RefreshButton onClick={() => loadInstances(page)} loading={loading} />
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-dp-sm text-muted-foreground">共 {total} 次运行</p>
+          <Pagination
+            className="flex-1"
+            total={total}
+            page={page}
+            pageSize={pageSize}
+            itemsText="条运行"
+            showPageSize={false}
+            onPageChange={setPage}
+          />
         </div>
 
         {/* 表格 */}
-        <div className="min-h-0 flex-1 overflow-auto">
-          {loading && instances.length === 0 ? (
-            <TableSkeleton rows={5} columns={6} />
-          ) : instances.length === 0 ? (
-            <EmptyState title="暂无运行记录" description="在「流程定义」中点击运行后在这里查看" />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>运行号</TableHead>
-                  <TableHead>流程</TableHead>
-                  <TableHead>状态</TableHead>
-                  <TableHead>节点进度</TableHead>
-                  <TableHead>开始时间</TableHead>
-                  <TableHead>结束时间</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+        <div className="min-h-0 flex-1">
+          <Table
+            containerClassName="h-full"
+            className={instances.length === 0 ? "h-full overflow-auto" : undefined}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>运行号</TableHead>
+                <TableHead>流程</TableHead>
+                <TableHead>状态</TableHead>
+                <TableHead>节点进度</TableHead>
+                <TableHead>开始时间</TableHead>
+                <TableHead>结束时间</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <DataTableState
+                loading={loading && instances.length === 0}
+                isEmpty={instances.length === 0}
+                colSpan={7}
+                emptyTitle="暂无运行记录"
+                emptyDescription="在「流程定义」中点击运行后在这里查看"
+              >
                 {instances.map((instance) => (
                   <TableRow key={instance.id}>
                     <TableCell className="font-mono text-xs">{instance.id.slice(0, 8)}</TableCell>
@@ -174,20 +195,10 @@ export function InstanceList({ className }: InstanceListProps) {
                     </TableCell>
                   </TableRow>
                 ))}
-              </TableBody>
-            </Table>
-          )}
+              </DataTableState>
+            </TableBody>
+          </Table>
         </div>
-
-        {/* 分页 */}
-        <Pagination
-          total={total}
-          page={page}
-          pageSize={pageSize}
-          itemsText="条运行"
-          showPageSize={false}
-          onPageChange={setPage}
-        />
       </div>
 
       {/* 详情弹窗 */}
