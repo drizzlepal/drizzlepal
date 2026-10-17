@@ -267,11 +267,10 @@ export function LogsClient(props: LogsClientProps) {
       />
 
       {/* 日志分类切换与下拉筛选：与表格解耦，位于分页之上 */}
-      <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex flex-col gap-2">
         <Tabs
           value={tab}
           onValueChange={(value) => updateParams({ tab: value as LogsTab })}
-          className="flex min-h-0 flex-1 flex-col"
         >
           <TabsList variant="line">
             <TabsTrigger value="operations">操作日志</TabsTrigger>
