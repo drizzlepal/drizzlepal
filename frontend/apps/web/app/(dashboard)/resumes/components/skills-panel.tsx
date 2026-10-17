@@ -164,7 +164,7 @@ export function SkillsPanel({ skills, knowledge, loading, refresh }: SkillsPanel
         }
       />
 
-      <div className="flex items-center justify-between gap-4 flex-1">
+      <div className="flex items-center justify-between gap-4">
         <p className="text-dp-sm text-muted-foreground">
           共 {filtered.length} 项技能
         </p>

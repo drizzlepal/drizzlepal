@@ -141,7 +141,7 @@ export function ProjectsPanel({ projects, loading, refresh }: ProjectsPanelProps
         onCreate={openCreate}
         createLabel="新建项目"
       />
-      <div className="flex items-center justify-between gap-4 flex-1">
+      <div className="flex items-center justify-between gap-4">
         <p className="text-dp-sm text-muted-foreground">
           共 {filtered.length} 个项目经验
         </p>

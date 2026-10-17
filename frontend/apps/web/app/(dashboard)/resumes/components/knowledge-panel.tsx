@@ -154,7 +154,7 @@ export function KnowledgePanel({ knowledge, skills, loading, refresh }: Knowledg
         createLabel="新建知识"
       />
 
-      <div className="flex items-center justify-between gap-4 flex-1">
+      <div className="flex items-center justify-between gap-4">
         <p className="text-dp-sm text-muted-foreground">
           共 {filtered.length} 条知识
         </p>
