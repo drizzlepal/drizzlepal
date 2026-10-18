@@ -4,14 +4,16 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <!-- content 域种子数据深化：三篇公开文章正文/摘要覆盖为深度长文（历史 0002-seed 不可回写，覆盖式更新）。
+    <!-- content 域种子数据深化：三篇公开文章正文/摘要/标题覆盖为深度长文（历史 0002-seed 不可回写，覆盖式更新）。
+         正文用普通单引号 SQL 字符串（PG JDBC replaceProcessing 不支持命名 dollar-quote $tag$，曾致启动失败），
+         正文中一律用中文弯引号/反引号，避免 ASCII 撇号转义。
          updated_at 按 001 > 002 > 003 递减，保持首页列表排序不变。 -->
 
     <changeSet id="content-0003-enrich-seed" author="codex">
         <sql dbms="postgresql"><![CDATA[
             UPDATE content SET
-                summary = '审计域 P0 交付复盘：三张日志流水表、三条采集链路、查询 API 与保留期治理，RBAC 全链接入，含异步批量落库与traceId 链路聚合的设计取舍。',
-                body = $md$# 系统日志体系落地实践
+                summary = '审计域 P0 交付复盘：三张日志流水表、三条采集链路、查询 API 与保留期治理，RBAC 全链接入，含异步批量落库与 traceId 链路聚合的设计取舍。',
+                body = '# 系统日志体系落地实践
 
 > 审计域 audit P0 交付复盘：三张日志流水表、三条采集链路、四组查询 API 与保留期治理，全部经流水线发版与浏览器实测验收。
 
@@ -89,7 +91,7 @@ auth 域定义应用端口 `LoginAuditRecorder`，由 auth infrastructure 的 `L
 
 ## 7. 验收
 
-前端 `/auth/logs` 三 Tab 页（操作 / 登录 / 运行）全部验收通过，保留期清理与 trace 聚合在 dev 环境实测可用，全程经 backend-release 流水线发版验证。$md$,
+前端 `/auth/logs` 三 Tab 页（操作 / 登录 / 运行）全部验收通过，保留期清理与 trace 聚合在 dev 环境实测可用，全程经 backend-release 流水线发版验证。',
                 body_format = 'MARKDOWN',
                 status = 'PUBLISHED',
                 visibility = 'PUBLIC',
@@ -99,7 +101,7 @@ auth 域定义应用端口 `LoginAuditRecorder`，由 auth infrastructure 的 `L
 
             UPDATE content SET
                 summary = '风控域 api/domain/application/infrastructure/bootstrap 五层齐备：规则、黑白名单、风险事件、评分一体化判定，含接入 checklist 与集成测试实践。',
-                body = $md$# 风控域（risk）五层架构落地
+                body = '# 风控域（risk）五层架构落地
 
 > 风控域采用六边形架构，api / domain / application / infrastructure / bootstrap 五层齐备，风险规则、黑白名单、风险事件、风险评分一体化，配套集成测试 11 个全部通过。
 
@@ -137,12 +139,12 @@ judge(subject, action):
 
 ## 3. 契约与异常规范
 
-api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo 传输；异常复用 `domains/common/domain` 的三层体系（DomainException / ApplicationException / InfrastructureException，错误码由类名派生），由 `GlobalExceptionHandler` 统一序列化 `ErrorResponse`，HTTP 状态码走全局映射，业务异常体不重复承载协议语义。
+api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo 传输；异常复用 `domains/common/domain` 的三层体系（DomainException / ApplicationException / InfrastructureException，错误码由类名派生），由 `GlobalExceptionHandler` 统一序列化 ErrorResponse，HTTP 状态码走全局映射，业务异常体不重复承载协议语义。
 
 ## 4. 集成测试（11 个全部通过）
 
 - PostgreSQL 容器走 Testcontainers；容器用 JVM 级 static 单例初始化，避免每测试类起容器与动态端口漂移导致的上下文缓存连接失败；
-- 测试上下文 `@ComponentScan` 必须 `excludeFilters` 排除跨域端口实现（如依赖 Dubbo 的 tag/auth 端口），并为它们提供 mock Bean，否则上下文启动即失败；
+- 测试上下文 `@ComponentScan` 必须 excludeFilters 排除跨域端口实现（如依赖 Dubbo 的 tag/auth 端口），并为它们提供 mock Bean，否则上下文启动即失败；
 - 依赖 MinIO / ES 等外部服务的端口测试用 `Assumptions.assumeTrue` 在缺环境变量时以 SKIPPED 结束而非 ERROR，保证任何机器都能红绿可判。
 
 ## 5. 新域五层接入 checklist（本次沉淀）
@@ -155,9 +157,9 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 
 ## 6. 后续演进
 
-- 规则命中统计与评分分布报表（可直接复用 audit `stats` 端点模式）；
+- 规则命中统计与评分分布报表（可直接复用 audit stats 端点模式）；
 - 黑白名单批量导入（附件上传 + CSV 解析）；
-- 与 workflow 域联动：高风险事件流转人工复核审批流（BLOCKED → approve）。$md$,
+- 与 workflow 域联动：高风险事件流转人工复核审批流（BLOCKED → approve）。',
                 body_format = 'MARKDOWN',
                 status = 'PUBLISHED',
                 visibility = 'PUBLIC',
@@ -168,15 +170,15 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
             UPDATE content SET
                 title = '内容中心：真实数据接入与匿名公开阅读链路',
                 summary = '首页从静态数据迁移为内容域 API 真实数据，并在此之上补齐匿名公开只读能力：列表与详情对游客可见，可见性由 auth 域 RBAC 控制，含方案对比与踩坑实录。',
-                body = $md$# 内容中心：真实数据接入与匿名公开阅读链路
+                body = '# 内容中心：真实数据接入与匿名公开阅读链路
 
 > 首页从静态博客数据迁移为内容域 API 真实数据，并在此之上补齐匿名（未登录）公开只读能力：文章列表与详情对游客可见，可见性由 auth 域 RBAC 控制。
 
 ## 1. 真实数据接入
 
 - **数据源切换**：移除 `lib/blog-data.ts` 静态硬编码，全部改走 `fetchContentPage` / `fetchContentById`；
-- **RSC 读取**：首页是 async 服务器组件，`serverFetch` 从 httpOnly cookie 取 access token 直连后端（`GATEWAY_BASE_URL`），内容在服务端取好后随 HTML 直出，无客户端水合闪烁；
-- **阅读时长**：由正文长度推导（"N 分钟阅读"），正文的丰富度直接体现在列表卡片上；
+- **RSC 读取**：首页是 async 服务器组件，`serverFetch` 从 httpOnly cookie 取 access token 直连后端（GATEWAY_BASE_URL），内容在服务端备好后随 HTML 直出，无客户端水合闪烁；
+- **阅读时长**：由正文长度推导（N 分钟阅读），正文的丰富度直接体现在列表卡片上；
 - **详情页**：`/contents/[id]` 按正文格式分支渲染 `MarkdownPreview`（标题层级、列表、表格、代码块高亮）。
 
 ## 2. 匿名公开只读方案
@@ -188,23 +190,23 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 | A. 全局匿名上下文（TokenContext 注入） | 否——认证语义全域改写，审计字段与 Dubbo envelope 全受影响，回归面太大 |
 | B. 匿名实体 + 读端点收口（采用） | 匿名用户落 auth 域 RBAC，content 三个只读端点降级，写端点不变 |
 | C. content 域硬编码公开读 | 否——可见性写死在代码里，无法运营态切换 |
-| D. 复用 Share 分享机制 | 否——share token 7 天过期且需预生成，语义是"临时分享"不是"公开可见" |
+| D. 复用 Share 分享机制 | 否——share token 7 天过期且需预生成，语义是临时分享不是公开可见 |
 
 方案 B 的组成：
 
 - **auth 域**：种子新增匿名用户 `anonymous.user`（INACTIVE 状态，不可登录）+ 匿名访客角色 + `api.content.public.read` 资源全链绑定；运营摘掉绑定即可整体关闭游客可见性，无需发版；
-- **content 域**：`page / findById / search` 三个读端点无 token 时降级匿名；匿名分支先经 `AuthContentAuthorizationPort` 授权（`resolveResourceAccess`），再走 `PUBLISHED + PUBLIC` 公开读；写端点保持强制登录；对匿名搜索不进 ES（索引按 ownerId 过滤对匿名语义不成立），统一降级数据库公开分页；
+- **content 域**：`page / findById / search` 三个读端点无 token 时降级匿名；匿名分支先经 `AuthContentAuthorizationPort` 授权（resolveResourceAccess），再走 PUBLISHED + PUBLIC 公开读；写端点保持强制登录；对匿名搜索不进 ES（索引按 ownerId 过滤对匿名语义不成立），统一降级数据库公开分页；
 - **前端**：proxy 放行 `/contents/<id>` 详情路径（`/contents` 管理列表仍 307 保护）；`DashboardShell` 对详情路由跳过登录门禁；`serverFetch` 无 token 照常发起请求。
 
 ## 3. 踩坑实录
 
-1. **权限缓存不随 SQL 生效**：auth 查询仓储按用户缓存角色/权限/资源集合（进程内 LocalCacheManager）。黑盒验证"摘绑定"时必须重启后端才观察到 403；运营态切换必须走认证中心 API（内部经 `PermissionCachePortImpl` 失效缓存），不要直连改库。
-2. **否定用例先行**：上线前用 PRIVATE 草稿做反向验证——匿名 GET 返回 ContentNotFound、列表不含草稿；证明过滤语义是"白名单读取"而不是"少鉴权"。
-3. **RBAC 开关双向实测**：摘绑定重启 → 匿名读 403 `AccessDenied: 无权访问资源: api.content.public.read`；恢复绑定重启 → 200。可见性控制权确证归 auth 域。
+1. **权限缓存不随 SQL 生效**：auth 查询仓储按用户缓存角色/权限/资源集合（进程内 LocalCacheManager）。黑盒验证摘绑定时必须重启后端才观察到 403；运营态切换必须走认证中心 API（内部经 `PermissionCachePortImpl` 失效缓存），不要直连改库。
+2. **否定用例先行**：上线前用 PRIVATE 草稿做反向验证——匿名 GET 返回 ContentNotFound、列表不含草稿；证明过滤语义是「白名单读取」而不是「少鉴权」。
+3. **RBAC 开关双向实测**：摘绑定重启 → 匿名读 403 AccessDenied（无权访问资源 api.content.public.read）；恢复绑定重启 → 200。可见性控制权确证归 auth 域。
 
 ## 4. 验证矩阵
 
-- 后端：单测 12/12 通过；全量 `clean package` 再发版（防增量编译假成功）；
+- 后端：单测 12/12 通过；全量 clean package 再发版（防增量编译假成功）；
 - API 契约：PUBLISHED+PUBLIC 匿名 200；PRIVATE 草稿匿名拒绝；
 - RBAC 开关：403 ↔ 200 双向实测；
 - 浏览器（Playwright 全新上下文）：无登录首页列表 → 点进详情完整渲染（类型/状态 Badge、日期、阅读时长、正文、返回链接），0 控制台错误；
@@ -213,7 +215,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 
 ## 5. 收益
 
-"游客可浏览、会员可管理"没有向鉴权公共层增加一条代码分支：匿名身份与授归 auth 域，可见性从代码语义升级为 RBAC 数据语义，运营平台即可控制。$md$,
+游客可浏览、会员可管理，没有向鉴权公共层增加一条代码分支：匿名身份与授权归 auth 域，可见性从代码语义升级为 RBAC 数据语义，运营平台即可控制。',
                 body_format = 'MARKDOWN',
                 status = 'PUBLISHED',
                 visibility = 'PUBLIC',
@@ -226,7 +228,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
                 UPDATE content SET
                     title = '前端首页真实数据接入',
                     summary = '首页从静态博客数据迁移为内容领域真实数据，通过内容 API 获取文章列表，实现真实数据展示。',
-                    body = $md$# 前端首页真实数据接入
+                    body = '# 前端首页真实数据接入
 
 首页原使用静态 blog-data.ts 硬编码数据，现已迁移为从内容领域 API 获取真实文章。
 
@@ -235,12 +237,12 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 - 使用 fetchContentPage 从内容 API 获取已发布文章
 - 首页展示内容标题、摘要、发布时间、标签等真实字段
 
-如果内容域暂无文章，可在 content-seed.xml 中新增种子数据。$md$
+如果内容域暂无文章，可在 content-seed.xml 中新增种子数据。'
                 WHERE id = 'content-003' AND deleted = false;
 
                 UPDATE content SET
                     summary = '风控域 api/domain/application/infrastructure/bootstrap 五层齐备，包含风险规则、黑白名单、风险事件、风险评分，配套集成测试 11 个全部通过。',
-                    body = $md$# 风控域（risk）五层架构落地
+                    body = '# 风控域（risk）五层架构落地
 
 风控域采用六边形架构，五层模块全部落地：
 
@@ -250,12 +252,12 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 - **infrastructure**：REST 控制器、MyBatis-Plus 仓储、Liquibase schema、风险判定引擎
 - **bootstrap**：微服务启动编排
 
-集成测试 11 个全部通过，集成点（domains/pom.xml、bootstrap/pom.xml、db.changelog-master.xml）已全部补全。$md$
+集成测试 11 个全部通过，集成点（domains/pom.xml、bootstrap/pom.xml、db.changelog-master.xml）已全部补全。'
                 WHERE id = 'content-002' AND deleted = false;
 
                 UPDATE content SET
                     summary = '审计域 P0 全部落地，三张日志表、三条采集链路、查询 API、清理任务，前端三 Tab 页全部验收通过。',
-                    body = $md$# 系统日志体系落地实践
+                    body = '# 系统日志体系落地实践
 
 本次审计域 P0 全部落地，包含以下核心能力：
 
@@ -264,7 +266,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 3. 查询 API：操作/登录/运行日志分页查询、traceId 链路聚合、统计概览
 4. 清理任务：每日 03:30 按保留期物理清理过期日志
 
-前端 /auth/logs 三 Tab 页全部验收通过，线上运行正常。$md$
+前端 /auth/logs 三 Tab 页全部验收通过，线上运行正常。'
                 WHERE id = 'content-001' AND deleted = false;
             ]]></sql>
         </rollback>
