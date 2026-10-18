@@ -1,7 +1,9 @@
 "use client";
 
 // 首页文章无限滚动流：初始卡片由 RSC 预渲染传入，后续页通过
-// fetchContentPage（server action）在哨兵元素进入视口时自动追加。
+// fetchContentPage（server action）追加。
+// 节奏是严格手势驱动：每批加载后哨兵必须先离开视口（用户滚回去），
+// 再滑到底才解锁下一批——停在底部不会连发取完。
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -33,11 +35,15 @@ export function HomeArticleFeed({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  // 哨兵「准星」：true = 哨兵再次进入视口时允许加载下一批。
+  // 加载一批后立即熄灭，哨兵离开视口（用户滚回去）才重新点亮。
+  const armedRef = useRef(true);
 
   const loadMore = useCallback(async () => {
     if (nextPage === null || loading) {
       return;
     }
+    armedRef.current = false;
     setLoading(true);
     setError(null);
     try {
@@ -63,7 +69,13 @@ export function HomeArticleFeed({
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        const intersecting = entries.some((entry) => entry.isIntersecting);
+        if (!intersecting) {
+          // 哨兵离开视口：重新点亮准星，等待下一次滑到底
+          armedRef.current = true;
+          return;
+        }
+        if (armedRef.current) {
           void loadMore();
         }
       },
