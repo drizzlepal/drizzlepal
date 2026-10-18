@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- content 域种子数据深化：三篇公开文章正文/摘要覆盖为深度长文（历史 0002-seed 不可回写，覆盖式更新）。
+         updated_at 按 001 > 002 > 003 递减，保持首页列表排序不变。 -->
+
+    <changeSet id="content-0003-enrich-seed" author="codex">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '审计域 P0 交付复盘：三张日志流水表、三条采集链路、查询 API 与保留期治理，RBAC 全链接入，含异步批量落库与traceId 链路聚合的设计取舍。',
+                body = $md$# 系统日志体系落地实践
+
+> 审计域 audit P0 交付复盘：三张日志流水表、三条采集链路、四组查询 API 与保留期治理，全部经流水线发版与浏览器实测验收。
+
+## 1. 背景与目标
+
+平台此前缺少统一的系统级审计能力：管理员在后台做了什么操作、谁在什么时候登录失败、运行时报错如何回溯，都分散在各域应用日志里，无法集中检索与治理。审计域 P0 的目标是补齐这一层：
+
+- 三张日志流水表：`operation_logs`、`login_logs`、`runtime_logs`
+- 三条采集链路：操作日志、认证日志、运行日志
+- 四组查询能力：三类分页查询、traceId 链路聚合、统计概览、按保留期清理
+- RBAC 全链接入：管理端日志查询全部走 auth 域动作级权限校验
+
+## 2. 存储层设计
+
+### 2.1 三张表的定位
+
+| 表 | 主键 | 记录什么 |
+| --- | --- | --- |
+| operation_logs | String | 后台写操作：谁、何时、对哪个实体、参数摘要、结果 |
+| login_logs | String | 认证事件：成功 / 失败 / 锁定 / 登出 / refresh 拒绝 |
+| runtime_logs | Long（自增） | 运行时 WARN/ERROR 及其 traceId |
+
+### 2.2 两个刻意的设计决策
+
+**DO 不继承 BaseDO / BaseAuditDO。** 日志流水是不可变数据：没有软删除，也没有 updated_by / updated_at 语义，继承通用审计基类反而引入永远为空的审计列与无意义的钩子调用。运行日志用 Long 自增主键，是因为它由 logback appender 高频直接产生，不经过领域层生成业务 ID。
+
+**主控资源 seed 放在 auth 域。** 日志的菜单 / 接口 / 按钮资源属于 auth 域 RBAC 数据，全部登记在 `auth-0003-audit-seed.xml`：`menu.admin.logs`、`api.admin.logs.*`、`button.admin.logs.export`，并为超管绑定 6 条 ALL 数据权限策略。
+
+## 3. 三条采集链路
+
+### 3.1 操作日志：注解优先、拦截器兜底
+
+- 入口一：`@AuditLog` AOP 切面（`OperationAuditAspect`），被注解方法执行后异步入队，参数经 `AuditParamsDigest` 做 Jackson 脱敏摘要；
+- 入口二：MVC 兜底拦截器 `AdminOperationAuditInterceptor`，对 `/api/admin/**` 非 GET 请求强制记录；同时排除 `/api/admin/logs/**`（防日志自激荡）与已被注解覆盖的方法（防重复记录）。
+
+```java
+// AOP 切面：方法执行后把操作日志异步入队
+@Around("@annotation(auditLog)")
+public Object around(ProceedingJoinPoint pjp, AuditLog auditLog) {
+    // 执行业务方法 → 提取操作者/参数摘要/结果 → AuditIngestBuffer.add(...)
+}
+```
+
+### 3.2 认证日志：跨域端口解耦
+
+auth 域定义应用端口 `LoginAuditRecorder`，由 auth infrastructure 的 `LoginAuditRecorderAdapter` 经 audit `AuditLogApiService` 门面调用（单体同进程本地 bean；微服务 profile 由 `AuthDubboReferenceConfig` 提供 ReferenceBean）。埋点覆盖：登录成功、登录失败、账号锁定、logout、logoutAll、refresh 拒绝。
+
+### 3.3 运行日志：不改 logback 配置的程序化挂载
+
+`RuntimeLogCollectorMount`（SmartLifecycle）在启动阶段程序化向 root logger 挂载采集 Appender，只捕获 **WARN/ERROR 且携带 traceId** 的日志——logback-spring.xml 一行未动，多域整合零配置冲突。
+
+## 4. 异步缓冲与批量落库
+
+三条链路统一走「异步入队 → 每 2s 批量落库」：
+
+- `AuditIngestBuffer` 为有界队列，缓冲打满时丢弃并累计 `droppedSoFar()`——日志子系统自身过载不能拖垮业务请求；
+- 集成测试中把 `drizzlepal.audit.flush-interval-ms` 调大，避免与测试内的显式冲刷竞争，保证断言不出现重复/缺失。
+
+## 5. 查询 API 与权限
+
+`AuditLogAdminController`（`/api/admin/logs/**`）提供：
+
+- 操作 / 登录 / 运行日志分页查询；
+- `trace` 端点：按 traceId 聚合多表日志，还原一次请求的完整链路；
+- `stats` 端点：统计概览；
+- 保留期治理：每日 03:30 cron 按 `drizzlepal.audit.retention.*`（操作 90 天 / 登录 90 天 / 运行 30 天）物理 DELETE。
+
+权限双层校验：应用层统一入口先过 `AuthAuditAuthorizationPort`（动作级资源 `api.admin.logs.*`），查询结果再受数据权限策略收敛——不允许只靠前端按钮隐藏兜底。
+
+## 6. 踩坑与规范沉淀
+
+1. **TokenContext 必须随请求清理。** 它是线程级缓存，Tomcat 复用工作线程，不清理会让下一个未认证请求命中残留令牌，造成 403→200 的幽灵越权；`TraceIdFilter` 的 finally 中与 TraceId 一并清理。
+2. **异步日志保留 traceId。** 日志事件在调用线程捕获 MDC 快照，异步 Appender 输出时仍带 trace，traceId 链路聚合才成立。
+3. **拦截器防重复三件套**：排除自查询路径、排除已注解方法、只拦非 GET。
+
+## 7. 验收
+
+前端 `/auth/logs` 三 Tab 页（操作 / 登录 / 运行）全部验收通过，保留期清理与 trace 聚合在 dev 环境实测可用，全程经 backend-release 流水线发版验证。$md$,
+                body_format = 'MARKDOWN',
+                status = 'PUBLISHED',
+                visibility = 'PUBLIC',
+                updated_by = 'super.admin.user',
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = 'content-001' AND deleted = false;
+
+            UPDATE content SET
+                summary = '风控域 api/domain/application/infrastructure/bootstrap 五层齐备：规则、黑白名单、风险事件、评分一体化判定，含接入 checklist 与集成测试实践。',
+                body = $md$# 风控域（risk）五层架构落地
+
+> 风控域采用六边形架构，api / domain / application / infrastructure / bootstrap 五层齐备，风险规则、黑白名单、风险事件、风险评分一体化，配套集成测试 11 个全部通过。
+
+## 1. 五层职责边界
+
+| 层 | 交付物 | 职责 |
+| --- | --- | --- |
+| api | 风险判定门面 + command/result | 跨域 Dubbo 契约，POJO 实现 Serializable |
+| domain | RiskRule / RiskEvent / RiskBlacklist / RiskWhitelist | 纯领域模型与仓储接口，零框架依赖 |
+| application | 规则管理 / 风险事件查询 / 风险判定 | 用例编排与功能权限校验统一入口 |
+| infrastructure | REST 控制器、MyBatis-Plus 仓储、Liquibase schema、判定引擎 | 技术实现与持久化 |
+| bootstrap | 微服务启动编排 | 独立部署形态 |
+
+选择六边形架构的收益：风险判定引擎只依赖领域抽象，黑白名单与规则存储替换实现不会波及应用层用例；跨域契约与其他域（auth / tag / content）保持同一消费模式（单体本地 bean 注入 / 微服务 Dubbo Reference）。
+
+## 2. 领域模型与判定流程
+
+四个聚合各自闭环：
+
+- **RiskRule**：可配置的风险规则（启用状态、阈值参数），规则装载先行；
+- **RiskBlacklist / RiskWhitelist**：黑白名单在判定时**短路优先**——白名单命中直接放行，黑名单命中直接拒绝，都不进入规则评估，避免规则误杀；
+- **RiskEvent**：判定产生的事件流水（命中规则、增减分值、处置动作），无论结论如何全量落库。
+
+判定时序（伪代码）：
+
+```text
+judge(subject, action):
+    1. 装载启用规则与名单
+    2. whitelist 命中        → allow（短路）
+    3. blacklist 命中        → deny（短路，写 RiskEvent）
+    4. 逐条评估 RiskRule     → 累计风险评分
+    5. 评分越过阈值          → deny，否则 allow
+    6. 全过程写 RiskEvent
+```
+
+## 3. 契约与异常规范
+
+api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo 传输；异常复用 `domains/common/domain` 的三层体系（DomainException / ApplicationException / InfrastructureException，错误码由类名派生），由 `GlobalExceptionHandler` 统一序列化 `ErrorResponse`，HTTP 状态码走全局映射，业务异常体不重复承载协议语义。
+
+## 4. 集成测试（11 个全部通过）
+
+- PostgreSQL 容器走 Testcontainers；容器用 JVM 级 static 单例初始化，避免每测试类起容器与动态端口漂移导致的上下文缓存连接失败；
+- 测试上下文 `@ComponentScan` 必须 `excludeFilters` 排除跨域端口实现（如依赖 Dubbo 的 tag/auth 端口），并为它们提供 mock Bean，否则上下文启动即失败；
+- 依赖 MinIO / ES 等外部服务的端口测试用 `Assumptions.assumeTrue` 在缺环境变量时以 SKIPPED 结束而非 ERROR，保证任何机器都能红绿可判。
+
+## 5. 新域五层接入 checklist（本次沉淀）
+
+1. 在 `domains/pom.xml` 与聚合 `bootstrap/pom.xml` 按依赖顺序接入 modules 与依赖（domain → application → infrastructure → bootstrap）；
+2. 本域 Liquibase master 在应用配置 `spring.liquibase.change-log` 指向本域文件，多域整合 classpath 不冲突；
+3. 跨域端口双向打通：对外暴露 api 层 Dubbo 门面，对内消费 tag/auth 走 api 门面（单体本地 bean / 微服务 profile ReferenceBean）；
+4. 鉴权收口：动作级资源编码 `api.<domain>.<entity>.<action>` seed + 应用层统一校验入口；数据权限不混入 resource，单独经 data_permission_policies 表达；
+5. 日志三层对齐 audit 域约定：控制器 `LogUtils.interfaceLog`、服务 `DomainLogger`、管理端写操作标记 `@AuditLog`。
+
+## 6. 后续演进
+
+- 规则命中统计与评分分布报表（可直接复用 audit `stats` 端点模式）；
+- 黑白名单批量导入（附件上传 + CSV 解析）；
+- 与 workflow 域联动：高风险事件流转人工复核审批流（BLOCKED → approve）。$md$,
+                body_format = 'MARKDOWN',
+                status = 'PUBLISHED',
+                visibility = 'PUBLIC',
+                updated_by = 'super.admin.user',
+                updated_at = CURRENT_TIMESTAMP - interval '1 minute'
+            WHERE id = 'content-002' AND deleted = false;
+
+            UPDATE content SET
+                title = '内容中心：真实数据接入与匿名公开阅读链路',
+                summary = '首页从静态数据迁移为内容域 API 真实数据，并在此之上补齐匿名公开只读能力：列表与详情对游客可见，可见性由 auth 域 RBAC 控制，含方案对比与踩坑实录。',
+                body = $md$# 内容中心：真实数据接入与匿名公开阅读链路
+
+> 首页从静态博客数据迁移为内容域 API 真实数据，并在此之上补齐匿名（未登录）公开只读能力：文章列表与详情对游客可见，可见性由 auth 域 RBAC 控制。
+
+## 1. 真实数据接入
+
+- **数据源切换**：移除 `lib/blog-data.ts` 静态硬编码，全部改走 `fetchContentPage` / `fetchContentById`；
+- **RSC 读取**：首页是 async 服务器组件，`serverFetch` 从 httpOnly cookie 取 access token 直连后端（`GATEWAY_BASE_URL`），内容在服务端取好后随 HTML 直出，无客户端水合闪烁；
+- **阅读时长**：由正文长度推导（"N 分钟阅读"），正文的丰富度直接体现在列表卡片上；
+- **详情页**：`/contents/[id]` 按正文格式分支渲染 `MarkdownPreview`（标题层级、列表、表格、代码块高亮）。
+
+## 2. 匿名公开只读方案
+
+四个备选方案的结论：
+
+| 方案 | 结论 |
+| --- | --- |
+| A. 全局匿名上下文（TokenContext 注入） | 否——认证语义全域改写，审计字段与 Dubbo envelope 全受影响，回归面太大 |
+| B. 匿名实体 + 读端点收口（采用） | 匿名用户落 auth 域 RBAC，content 三个只读端点降级，写端点不变 |
+| C. content 域硬编码公开读 | 否——可见性写死在代码里，无法运营态切换 |
+| D. 复用 Share 分享机制 | 否——share token 7 天过期且需预生成，语义是"临时分享"不是"公开可见" |
+
+方案 B 的组成：
+
+- **auth 域**：种子新增匿名用户 `anonymous.user`（INACTIVE 状态，不可登录）+ 匿名访客角色 + `api.content.public.read` 资源全链绑定；运营摘掉绑定即可整体关闭游客可见性，无需发版；
+- **content 域**：`page / findById / search` 三个读端点无 token 时降级匿名；匿名分支先经 `AuthContentAuthorizationPort` 授权（`resolveResourceAccess`），再走 `PUBLISHED + PUBLIC` 公开读；写端点保持强制登录；对匿名搜索不进 ES（索引按 ownerId 过滤对匿名语义不成立），统一降级数据库公开分页；
+- **前端**：proxy 放行 `/contents/<id>` 详情路径（`/contents` 管理列表仍 307 保护）；`DashboardShell` 对详情路由跳过登录门禁；`serverFetch` 无 token 照常发起请求。
+
+## 3. 踩坑实录
+
+1. **权限缓存不随 SQL 生效**：auth 查询仓储按用户缓存角色/权限/资源集合（进程内 LocalCacheManager）。黑盒验证"摘绑定"时必须重启后端才观察到 403；运营态切换必须走认证中心 API（内部经 `PermissionCachePortImpl` 失效缓存），不要直连改库。
+2. **否定用例先行**：上线前用 PRIVATE 草稿做反向验证——匿名 GET 返回 ContentNotFound、列表不含草稿；证明过滤语义是"白名单读取"而不是"少鉴权"。
+3. **RBAC 开关双向实测**：摘绑定重启 → 匿名读 403 `AccessDenied: 无权访问资源: api.content.public.read`；恢复绑定重启 → 200。可见性控制权确证归 auth 域。
+
+## 4. 验证矩阵
+
+- 后端：单测 12/12 通过；全量 `clean package` 再发版（防增量编译假成功）；
+- API 契约：PUBLISHED+PUBLIC 匿名 200；PRIVATE 草稿匿名拒绝；
+- RBAC 开关：403 ↔ 200 双向实测；
+- 浏览器（Playwright 全新上下文）：无登录首页列表 → 点进详情完整渲染（类型/状态 Badge、日期、阅读时长、正文、返回链接），0 控制台错误；
+- 登录态全量回归：登录后导航全量、详情仍可读；
+- 流水线：backend-release / frontend-release / 两个 deploy 全部 SUCCESS。
+
+## 5. 收益
+
+"游客可浏览、会员可管理"没有向鉴权公共层增加一条代码分支：匿名身份与授归 auth 域，可见性从代码语义升级为 RBAC 数据语义，运营平台即可控制。$md$,
+                body_format = 'MARKDOWN',
+                status = 'PUBLISHED',
+                visibility = 'PUBLIC',
+                updated_by = 'super.admin.user',
+                updated_at = CURRENT_TIMESTAMP - interval '2 minutes'
+            WHERE id = 'content-003' AND deleted = false;
+        ]]></sql>
+        <rollback>
+            <sql dbms="postgresql"><![CDATA[
+                UPDATE content SET
+                    title = '前端首页真实数据接入',
+                    summary = '首页从静态博客数据迁移为内容领域真实数据，通过内容 API 获取文章列表，实现真实数据展示。',
+                    body = $md$# 前端首页真实数据接入
+
+首页原使用静态 blog-data.ts 硬编码数据，现已迁移为从内容领域 API 获取真实文章。
+
+主要变更：
+- 移除对 lib/blog-data.ts 静态数据的依赖
+- 使用 fetchContentPage 从内容 API 获取已发布文章
+- 首页展示内容标题、摘要、发布时间、标签等真实字段
+
+如果内容域暂无文章，可在 content-seed.xml 中新增种子数据。$md$
+                WHERE id = 'content-003' AND deleted = false;
+
+                UPDATE content SET
+                    summary = '风控域 api/domain/application/infrastructure/bootstrap 五层齐备，包含风险规则、黑白名单、风险事件、风险评分，配套集成测试 11 个全部通过。',
+                    body = $md$# 风控域（risk）五层架构落地
+
+风控域采用六边形架构，五层模块全部落地：
+
+- **api**：风险判定门面与命令/结果契约
+- **domain**：领域模型（RiskRule/RiskEvent/RiskBlacklist/RiskWhitelist）与仓储接口
+- **application**：规则管理 / 风险事件查询 / 风险判定应用服务
+- **infrastructure**：REST 控制器、MyBatis-Plus 仓储、Liquibase schema、风险判定引擎
+- **bootstrap**：微服务启动编排
+
+集成测试 11 个全部通过，集成点（domains/pom.xml、bootstrap/pom.xml、db.changelog-master.xml）已全部补全。$md$
+                WHERE id = 'content-002' AND deleted = false;
+
+                UPDATE content SET
+                    summary = '审计域 P0 全部落地，三张日志表、三条采集链路、查询 API、清理任务，前端三 Tab 页全部验收通过。',
+                    body = $md$# 系统日志体系落地实践
+
+本次审计域 P0 全部落地，包含以下核心能力：
+
+1. 三张日志流水表：operation_logs、login_logs、runtime_logs
+2. 三条采集链路：操作日志（AOP 切面 + MVC 拦截器）、认证日志（AuthApplicationService 埋点）、运行日志（logback Appender 挂载）
+3. 查询 API：操作/登录/运行日志分页查询、traceId 链路聚合、统计概览
+4. 清理任务：每日 03:30 按保留期物理清理过期日志
+
+前端 /auth/logs 三 Tab 页全部验收通过，线上运行正常。$md$
+                WHERE id = 'content-001' AND deleted = false;
+            ]]></sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
