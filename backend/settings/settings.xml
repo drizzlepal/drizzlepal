@@ -299,6 +299,7 @@ under the License.
           <url>http://localhost:18081/repository/maven-public/</url>
           <releases>
             <enabled>true</enabled>
+            <updatePolicy>always</updatePolicy>
           </releases>
           <snapshots>
             <enabled>false</enabled>
