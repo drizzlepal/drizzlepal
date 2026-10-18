@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.audit.domain.model.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogId;
 import com.drizzlepal.domains.audit.domain.query.RuntimeLogQuery;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
 import com.drizzlepal.domains.audit.infrastructure.persistence.assembler.AuditRecordAssembler;
@@ -46,8 +47,8 @@ public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepositor
     }
 
     @Override
-    public Optional<RuntimeLogRecord> findById(Long id) {
-        return Optional.ofNullable(mapper.selectById(id)).map(AuditRecordAssembler::toRecord);
+    public Optional<RuntimeLogRecord> findById(RuntimeLogId id) {
+        return Optional.ofNullable(mapper.selectById(id.getValue())).map(AuditRecordAssembler::toRecord);
     }
 
     @Override

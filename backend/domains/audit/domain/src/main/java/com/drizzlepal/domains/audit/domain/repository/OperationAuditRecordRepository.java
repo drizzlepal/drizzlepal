@@ -6,13 +6,15 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.drizzlepal.domains.audit.domain.model.OperationAuditRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditId;
 import com.drizzlepal.domains.audit.domain.query.OperationLogQuery;
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 
 /**
  * 操作审计记录仓储。
  */
-public interface OperationAuditRecordRepository {
+public interface OperationAuditRecordRepository extends DomainRepository<OperationAuditRecord, OperationAuditId> {
 
     /**
      * 批量落库（幂等：按 id 覆盖）。
@@ -29,7 +31,7 @@ public interface OperationAuditRecordRepository {
      *        记录编码
      * @return 记录（不存在返回空）
      */
-    Optional<OperationAuditRecord> findById(String id);
+    Optional<OperationAuditRecord> findById(OperationAuditId id);
 
     /**
      * 分页查询（occurred_at 倒序）。

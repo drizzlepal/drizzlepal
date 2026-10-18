@@ -4,14 +4,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import com.drizzlepal.domains.risk.domain.model.RiskBlacklist;
-import com.drizzlepal.domains.risk.domain.query.RiskBlacklistQuery;
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.risk.domain.model.RiskBlacklist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistId;
+import com.drizzlepal.domains.risk.domain.query.RiskBlacklistQuery;
 
 /**
  * 黑名单仓储。
  */
-public interface RiskBlacklistRepository {
+public interface RiskBlacklistRepository extends DomainRepository<RiskBlacklist, RiskBlacklistId> {
 
     void save(RiskBlacklist blacklist);
 

@@ -5,13 +5,15 @@ import java.util.List;
 import java.util.Optional;
 
 import com.drizzlepal.domains.audit.domain.model.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogId;
 import com.drizzlepal.domains.audit.domain.query.RuntimeLogQuery;
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 
 /**
  * 运行日志记录仓储。
  */
-public interface RuntimeLogRecordRepository {
+public interface RuntimeLogRecordRepository extends DomainRepository<RuntimeLogRecord, RuntimeLogId> {
 
     /**
      * 批量落库。
@@ -28,7 +30,7 @@ public interface RuntimeLogRecordRepository {
      *        主键
      * @return 记录（不存在返回空）
      */
-    Optional<RuntimeLogRecord> findById(Long id);
+    Optional<RuntimeLogRecord> findById(RuntimeLogId id);
 
     /**
      * 分页查询（occurred_at 倒序）。
