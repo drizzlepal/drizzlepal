@@ -54,6 +54,22 @@ curl -s -u admin:PASS "$J/queue/api/json?tree=items\[id,task\[name\]\]"
 # 此时 lastBuild 仍是旧的，别据此判断触发失败
 ```
 
+### 触发后的构建号定位（**不要用 `nextBuildNumber`**）
+
+实测（2026-10-18）：触发后立即读 `nextBuildNumber` 得到 58，但实际创建的构建是 **#57**——`nextBuildNumber` 触发后含义是"下一个"（构建已创建时 = 目标号+1；还在队列时 = 目标号），**两种情况都不能直接当构建号用**。拿它当构建号去查 → 404 → 全是 HTML 页 → 误判"流水线都报错了"。
+
+正确流程：
+
+```bash
+# 1) 触发前记住当前 lastBuild 号
+PREV=$(curl -s -u admin:PASS "$J/job/<name>/lastBuild/api/json" | python3 -c "import sys,json;print(json.load(sys.stdin)['number'])")
+# 2) 触发（201）
+# 3) 目标构建号 = PREV+1，直接轮询它
+curl -s -u admin:PASS "$J/job/<name>/$((PREV+1))/api/json?tree=building,result,duration"
+# HTTP 200 + building:true → 已在跑；HTTP 404 → 还在队列没创建号（继续等）
+# 4) 保险：等出结果后 grep consoleText 里的版本号（如 1.5.6）确认参数没触发错
+```
+
 ## 三、轮询到结束
 
 读 JSON 的 `building` 字段，**不要**用日志关键字或 HTTP 状态判断：
@@ -74,6 +90,13 @@ done
 ```
 
 `result` 只在 `building:false` 时出现，脚本里别对 `building:true` 的响应取 `result`。
+
+**轮询脚本必须 fail-fast，不许吞错空转**（2026-10-18 实测教训）：
+
+- 不要在循环里 `2>/dev/null` 吞掉 curl/解析错误再 `sleep`——有一次错误被吞、60 轮全空转 20 分钟，屏幕上看起来还像"全报错"。
+- 每轮先 `-w "%{http_code}"` 拿状态码；**非 200 立即 break** 重新定位（多半是构建号错了，回看上一节的 `PREV+1` 口径）。
+- 构建号不存在时 Jenkins 返回 **`HTTP 404 + 完整 HTML 404 页面`**（内含海量 SVG path 数据）；`api/json` 对不存在的构建也返回 HTML 而非 JSON。看到 `<!DOCTYPE html>` 就该意识到构建号/资源不对，**不要去 grep 这段 HTML**（SVG 路径数据里有 "version" 等假阳性匹配，纯噪音）。
+- `?tree=` 的嵌套参数在某些 shell 引号嵌套下会返回**空 body（200）**。状态类轮询直接用不带 tree 的 `api/json` 全量解析最稳；非要 tree 时整个 URL 用单引号包住。
 
 ## 四、读日志
 
@@ -167,6 +190,32 @@ const get=async(u,a)=>(await fetch(u,{headers:{authorization:h,...(a?{accept:a}:
 4. 目标 job `lastBuild.building == false`，`queue` 为空
 5. 若 job 会跑测试/部署：先按基础设施健康逐项检查（见 `infrastructure/AGENTS.md`）
 
+## 八、部署后数据验证：PG 直连与 auth RBAC 缓存坑
+
+### PG 直连口径（发版后查 seed/数据落库用）
+
+| 项 | 值 |
+|---|---|
+| 容器 | `dev-pg18-ha-node1`（备 `dev-pg18-ha-node2`，容器内端口 **15440**；宿主经 haproxy VIP 口 **15450**，backend JDBC URL 里写的 15450/`currentSchema=auth` **与实际不符**）|
+| 库/表位置 | `postgres` 库的 **`public` schema**（users/roles/permissions/resources/user_roles/role_permissions/contents 等都在 public，别按 env 里的 `currentSchema=auth` 去查 auth schema）|
+| 密码 | `.env` 的 `POSTGRES18_PASSWORD=DevPg@123456` |
+
+```bash
+docker exec dev-pg18-ha-node1 sh -c \
+  'PGPASSWORD="DevPg@123456" psql -h 127.0.0.1 -p 15440 -U devuser -d postgres -tAc "SELECT 1"'
+```
+
+宿主机没有 psql；注意 5432/5433 全部不是 PG（ listen 15440），别浪费时间试常规端口。
+
+### auth RBAC 权限缓存：**改 SQL 不生效，要重启**
+
+`CachingAuthQueryRepository` / `CachingAuthorizationService` 用进程内 `LocalCacheManager`（ConcurrentMap）按用户缓存角色/权限/资源集合与最终判定。实测：DELETE `role_permissions` 里匿名角色的绑定后，后续请求**仍然 200**（缓存命中）；`docker restart drizzlepal-backend-bootstrap` 后立刻变 403 `AccessDenied`。
+
+- 黑盒验证 RBAC 开关：改 SQL → **重启后端** → 验证；恢复 SQL → 再重启。
+- 运营态切换权限：走认证中心 UI/API（内部有 `PermissionCachePortImpl` 缓存失效），**不要直连改库**。
+
+（顺带：验证匿名读时可以用 `docker restart` 触发缓存失效，全程无需代码变更。）
+
 ## 端口速查
 
-`8080` 无 · `13000` web · `13001` ui-docs · `13010` med-go · `13011` 前端统一入口 nginx · `13080` Gitea · `18081` Nexus UI/API · `18082` Nexus Docker · `18880` **Jenkins** · `9005` 后端单体
+`8080` 无 · `13000` web · `13001` ui-docs · `13010` med-go · `13011` 前端统一入口 nginx · `13080` Gitea · `15440` PG node 直连（容器内）/`15450` PG haproxy（宿主） · `18081` Nexus UI/API · `18082` Nexus Docker · `18880` **Jenkins** · `9005` 后端单体
