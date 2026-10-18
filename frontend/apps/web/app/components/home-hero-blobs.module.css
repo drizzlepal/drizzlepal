@@ -1,6 +1,16 @@
 /* 首页 hero 的常驻 CSS 光斑层：不依赖 WebGPU，任何浏览器都有环境动效。
    只用合成器属性（transform/opacity），拖动滚动不触发重排。 */
 
+/* 外层渐隐遮罩：上下 + 左右两侧同时渐隐（intersect），避免光晕被矩形硬切 */
+.fadeMask {
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent),
+    linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+  mask-image: linear-gradient(to bottom, black 55%, transparent),
+    linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
 .heroBlobs {
   position: absolute;
   inset: 0;

@@ -30,7 +30,7 @@ export function HomeHeroShader({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)] ${className ?? ""}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${styles.fadeMask} ${className ?? ""}`}
     >
       {/* 常驻底层：CSS 光斑漂移（不依赖 WebGPU） */}
       <div className={`${styles.heroBlobs} ${dark ? "" : styles.light}`}>
