@@ -45,6 +45,12 @@
             <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 操作审计注解 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.audit</groupId>
+            <artifactId>drizzlepal-domains-audit-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
             <artifactId>drizzlepal-commons-test</artifactId>

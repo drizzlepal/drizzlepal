@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.admin;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.agentic.application.admin.SessionAdminService;
 import com.drizzlepal.domains.agentic.application.admin.result.MessageResult;
@@ -53,6 +54,7 @@ public class SessionController extends AbstractInfrastructureController {
      * 创建会话。
      */
     @Operation(summary = "创建会话")
+    @AuditLog(module = "agentic-session", action = "create", targetType = "session")
     @PostMapping
     public ResponseEntity<SessionResult> create(@Valid @RequestBody CreateSessionRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/agentic/sessions create title={}", request.getTitle());
@@ -98,6 +100,7 @@ public class SessionController extends AbstractInfrastructureController {
      * 更新会话标题/模型。
      */
     @Operation(summary = "更新会话")
+    @AuditLog(module = "agentic-session", action = "update", targetType = "session")
     @PutMapping("/{id}")
     public ResponseEntity<SessionResult> update(@PathVariable @NotBlank String id,
                                                 @Valid @RequestBody UpdateSessionRequest request) {
@@ -117,6 +120,7 @@ public class SessionController extends AbstractInfrastructureController {
      * 归档会话。
      */
     @Operation(summary = "归档会话")
+    @AuditLog(module = "agentic-session", action = "archive", targetType = "session")
     @PutMapping("/{id}/archive")
     public ResponseEntity<Void> archive(@PathVariable @NotBlank String id) {
         LogUtils.interfaceLog("接口调用 PUT /api/agentic/sessions/{id}/archive archive id={}", id);
@@ -128,6 +132,7 @@ public class SessionController extends AbstractInfrastructureController {
      * 恢复归档会话。
      */
     @Operation(summary = "恢复归档会话")
+    @AuditLog(module = "agentic-session", action = "restore", targetType = "session")
     @PutMapping("/{id}/restore")
     public ResponseEntity<Void> restore(@PathVariable @NotBlank String id) {
         LogUtils.interfaceLog("接口调用 PUT /api/agentic/sessions/{id}/restore restore id={}", id);
@@ -139,6 +144,7 @@ public class SessionController extends AbstractInfrastructureController {
      * 删除会话（软删除）。
      */
     @Operation(summary = "删除会话")
+    @AuditLog(module = "agentic-session", action = "delete", targetType = "session")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable @NotBlank String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/agentic/sessions/{id} delete id={}", id);
@@ -150,6 +156,7 @@ public class SessionController extends AbstractInfrastructureController {
      * 发送消息（用户消息 + 自动触发助手回复占位）。
      */
     @Operation(summary = "发送消息")
+    @AuditLog(module = "agentic-session", action = "sendMessage", targetType = "session")
     @PostMapping("/{id}/messages")
     public ResponseEntity<MessageResult> sendMessage(@PathVariable @NotBlank String id,
                                                      @Valid @RequestBody SendMessageRequest request) {

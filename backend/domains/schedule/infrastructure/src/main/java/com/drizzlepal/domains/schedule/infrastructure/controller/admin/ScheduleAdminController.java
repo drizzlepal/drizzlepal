@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -103,6 +104,7 @@ public class ScheduleAdminController extends AbstractInfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除日程")
+    @AuditLog(module = "schedule", action = "delete", targetType = "schedule")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/schedules/{id} delete id={}", id);

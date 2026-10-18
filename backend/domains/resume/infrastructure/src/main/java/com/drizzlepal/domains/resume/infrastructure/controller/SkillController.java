@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -87,6 +88,7 @@ public class SkillController extends AbstractInfrastructureController {
      * @return 创建后的技能
      */
     @Operation(summary = "创建个人技能")
+    @AuditLog(module = "resume-skill", action = "create", targetType = "skill")
     @PostMapping
     public ResponseEntity<SkillResponse> create(@Valid @RequestBody SkillRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/skills create name={}", request.getName());
@@ -105,6 +107,7 @@ public class SkillController extends AbstractInfrastructureController {
      * @return 更新后的技能
      */
     @Operation(summary = "更新个人技能")
+    @AuditLog(module = "resume-skill", action = "update", targetType = "skill")
     @PutMapping("/{id}")
     public ResponseEntity<SkillResponse> update(@PathVariable String id, @Valid @RequestBody SkillRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/skills/{id} update id={} name={}", id, request.getName());
@@ -121,6 +124,7 @@ public class SkillController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除个人技能")
+    @AuditLog(module = "resume-skill", action = "delete", targetType = "skill")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/resumes/skills/{id} delete id={}", id);

@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.admin;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 import java.util.List;
@@ -54,6 +55,7 @@ public class ProviderAdminController extends AbstractInfrastructureController {
      * @return 提供商响应
      */
     @Operation(summary = "创建提供商")
+    @AuditLog(module = "agentic-provider", action = "create", targetType = "provider")
     @PostMapping
     public ResponseEntity<ProviderResult> create(@Valid @RequestBody ProviderCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/agentic/providers create name={}", request.getName());
@@ -77,6 +79,7 @@ public class ProviderAdminController extends AbstractInfrastructureController {
      * @return 提供商响应
      */
     @Operation(summary = "更新提供商")
+    @AuditLog(module = "agentic-provider", action = "update", targetType = "provider")
     @PutMapping("/{id}")
     public ResponseEntity<ProviderResult> update(@PathVariable String id,
                                                  @Valid @RequestBody ProviderUpdateRequest request) {
@@ -128,6 +131,7 @@ public class ProviderAdminController extends AbstractInfrastructureController {
      * @return 无响应体
      */
     @Operation(summary = "删除提供商")
+    @AuditLog(module = "agentic-provider", action = "delete", targetType = "provider")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/agentic/providers/{id} delete id={}", id);

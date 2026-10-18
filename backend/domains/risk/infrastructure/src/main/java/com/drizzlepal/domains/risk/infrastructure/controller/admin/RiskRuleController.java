@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -63,6 +64,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "新建风控规则")
+    @AuditLog(module = "risk-rule", action = "create", targetType = "rule")
     @PostMapping
     public ResponseEntity<RiskRuleResponse> createRule(
             @RequestParam String code, @RequestParam String name,
@@ -78,6 +80,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "启用风控规则")
+    @AuditLog(module = "risk-rule", action = "enable", targetType = "rule")
     @PutMapping("/{id}/enable")
     public ResponseEntity<Void> enableRule(@PathVariable String id,
             @RequestParam String operatorId) {
@@ -86,6 +89,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "停用风控规则")
+    @AuditLog(module = "risk-rule", action = "disable", targetType = "rule")
     @PutMapping("/{id}/disable")
     public ResponseEntity<Void> disableRule(@PathVariable String id,
             @RequestParam String operatorId) {
@@ -94,6 +98,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "删除风控规则")
+    @AuditLog(module = "risk-rule", action = "delete", targetType = "rule")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRule(@PathVariable String id) {
         riskAdminService.delete(id);

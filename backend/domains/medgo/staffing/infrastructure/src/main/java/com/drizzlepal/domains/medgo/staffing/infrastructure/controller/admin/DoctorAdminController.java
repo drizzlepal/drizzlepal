@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -88,6 +89,7 @@ public class DoctorAdminController extends AbstractInfrastructureController {
      * @return 医生响应
      */
     @Operation(summary = "创建医生")
+    @AuditLog(module = "medgo-staffing", action = "create", targetType = "doctor")
     @PostMapping
     public ResponseEntity<DoctorResponse> create(@Valid @RequestBody DoctorCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/medgo/doctors create name={} deptId={}", request.getName(),
@@ -107,6 +109,7 @@ public class DoctorAdminController extends AbstractInfrastructureController {
      * @return 医生响应
      */
     @Operation(summary = "更新医生")
+    @AuditLog(module = "medgo-staffing", action = "update", targetType = "doctor")
     @PutMapping("/{id}")
     public ResponseEntity<DoctorResponse> update(@PathVariable String id,
             @Valid @RequestBody DoctorUpdateRequest request) {
@@ -127,6 +130,7 @@ public class DoctorAdminController extends AbstractInfrastructureController {
      * @return 医生响应
      */
     @Operation(summary = "设置医生接诊状态")
+    @AuditLog(module = "medgo-staffing", action = "setAccepting", targetType = "doctor")
     @PutMapping("/{id}/accepting")
     public ResponseEntity<DoctorResponse> setAccepting(@PathVariable String id,
             @RequestParam(defaultValue = "true") boolean accepting) {
@@ -143,6 +147,7 @@ public class DoctorAdminController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除医生")
+    @AuditLog(module = "medgo-staffing", action = "delete", targetType = "doctor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         requireOperator();

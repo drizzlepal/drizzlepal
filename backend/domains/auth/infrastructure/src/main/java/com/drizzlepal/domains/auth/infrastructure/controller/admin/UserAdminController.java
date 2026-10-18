@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 import java.util.List;
@@ -55,6 +56,7 @@ public class UserAdminController extends AbstractInfrastructureController {
      * @return 创建后的用户
      */
     @Operation(summary = "创建用户")
+    @AuditLog(module = "auth-user", action = "create", targetType = "user")
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users create username={}", request.getUsername());
@@ -73,6 +75,7 @@ public class UserAdminController extends AbstractInfrastructureController {
      * @return 更新后的用户
      */
     @Operation(summary = "更新用户")
+    @AuditLog(module = "auth-user", action = "update", targetType = "user")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/users/{id} update id={}", id);
@@ -127,6 +130,7 @@ public class UserAdminController extends AbstractInfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除用户")
+    @AuditLog(module = "auth-user", action = "delete", targetType = "user")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/users/{id} delete id={}", id);
@@ -135,6 +139,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "启用用户")
+    @AuditLog(module = "auth-user", action = "activate", targetType = "user")
     @PostMapping("/{id}/activate")
     public ResponseEntity<UserResponse> activate(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/activate id={}", id);
@@ -142,6 +147,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "停用用户")
+    @AuditLog(module = "auth-user", action = "deactivate", targetType = "user")
     @PostMapping("/{id}/deactivate")
     public ResponseEntity<UserResponse> deactivate(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/deactivate id={}", id);
@@ -149,6 +155,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "锁定用户")
+    @AuditLog(module = "auth-user", action = "lock", targetType = "user")
     @PostMapping("/{id}/lock")
     public ResponseEntity<UserResponse> lock(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/lock id={}", id);
@@ -156,6 +163,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "解锁用户")
+    @AuditLog(module = "auth-user", action = "unlock", targetType = "user")
     @PostMapping("/{id}/unlock")
     public ResponseEntity<UserResponse> unlock(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users/{id}/unlock id={}", id);

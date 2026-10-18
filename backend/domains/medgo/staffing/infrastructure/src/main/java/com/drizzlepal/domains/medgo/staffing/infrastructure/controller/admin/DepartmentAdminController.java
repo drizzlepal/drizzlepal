@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -80,6 +81,7 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
      * @return 科室响应
      */
     @Operation(summary = "创建科室")
+    @AuditLog(module = "medgo-staffing", action = "create", targetType = "department")
     @PostMapping
     public ResponseEntity<DepartmentResponse> create(@Valid @RequestBody DepartmentCreateRequest request) {
         requireOperator();
@@ -99,6 +101,7 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
      * @return 科室响应
      */
     @Operation(summary = "更新科室")
+    @AuditLog(module = "medgo-staffing", action = "update", targetType = "department")
     @PutMapping("/{id}")
     public ResponseEntity<DepartmentResponse> update(@PathVariable String id,
             @Valid @RequestBody DepartmentUpdateRequest request) {
@@ -117,6 +120,7 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
      * @return 空响应
      */
     @Operation(summary = "删除科室")
+    @AuditLog(module = "medgo-staffing", action = "delete", targetType = "department")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         requireOperator();

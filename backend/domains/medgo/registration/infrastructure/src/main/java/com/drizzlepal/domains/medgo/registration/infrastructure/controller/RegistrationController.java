@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -59,6 +60,7 @@ public class RegistrationController extends AbstractInfrastructureController {
      * @return 挂号单响应
      */
     @Operation(summary = "创建挂号单")
+    @AuditLog(module = "medgo-registration", action = "create", targetType = "registration")
     @PostMapping
     public ResponseEntity<RegistrationResponse> create(
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId,
@@ -72,6 +74,7 @@ public class RegistrationController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "模拟支付挂号单")
+    @AuditLog(module = "medgo-registration", action = "pay", targetType = "registration")
     @PutMapping("/{id}/pay")
     public ResponseEntity<RegistrationResponse> pay(@PathVariable String id,
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId,
@@ -81,6 +84,7 @@ public class RegistrationController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "取消挂号")
+    @AuditLog(module = "medgo-registration", action = "cancel", targetType = "registration")
     @PutMapping("/{id}/cancel")
     public ResponseEntity<RegistrationResponse> cancel(@PathVariable String id,
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId) {

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -54,6 +55,7 @@ public class TagAdminController extends AbstractInfrastructureController {
      * @return 创建后的标签响应
      */
     @Operation(summary = "创建标签")
+    @AuditLog(module = "tag", action = "create", targetType = "tag")
     @PostMapping
     public ResponseEntity<TagResponse> create(@Valid @RequestBody TagCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} slug={} categoryIds={}",
@@ -73,6 +75,7 @@ public class TagAdminController extends AbstractInfrastructureController {
      * @return 更新后的标签响应
      */
     @Operation(summary = "更新标签")
+    @AuditLog(module = "tag", action = "update", targetType = "tag")
     @PutMapping("/{id}")
     public ResponseEntity<TagResponse> update(@PathVariable String id, @Valid @RequestBody TagUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tags/{id} update id={}", id);
@@ -122,6 +125,7 @@ public class TagAdminController extends AbstractInfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除标签")
+    @AuditLog(module = "tag", action = "delete", targetType = "tag")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/tags/{id} delete id={}", id);
@@ -137,6 +141,7 @@ public class TagAdminController extends AbstractInfrastructureController {
      * @return 合并后的标签响应
      */
     @Operation(summary = "合并标签")
+    @AuditLog(module = "tag", action = "merge", targetType = "tag")
     @PostMapping("/merge")
     public ResponseEntity<TagResponse> merge(@Valid @RequestBody TagMergeRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tags/merge sourceId={} targetId={}", request.getSourceId(),

@@ -3,6 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
@@ -79,6 +80,7 @@ public class SettingValueController extends AbstractInfrastructureController {
      * @return 更新后的设置值
      */
     @Operation(summary = "更新当前用户个人设置值")
+    @AuditLog(module = "auth-setting", action = "update", targetType = "setting")
     @PutMapping("/users/me/settings/{key}")
     public ResponseEntity<SettingValueDto> updateMySetting(@PathVariable String key,
             @RequestBody SettingValueRequest request) {

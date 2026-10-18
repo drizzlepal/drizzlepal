@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -46,6 +47,7 @@ public class RiskListController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "新增黑名单")
+    @AuditLog(module = "risk-blacklist", action = "create", targetType = "blacklist")
     @PostMapping("/blacklist")
     public ResponseEntity<Void> addBlacklist(@RequestParam String type,
             @RequestParam String value, @RequestParam String reason,
@@ -65,6 +67,7 @@ public class RiskListController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "删除黑名单")
+    @AuditLog(module = "risk-blacklist", action = "delete", targetType = "blacklist")
     @DeleteMapping("/blacklist/{id}")
     public ResponseEntity<Void> deleteBlacklist(@PathVariable String id) {
         blacklistRepository.delete(id);
@@ -72,6 +75,7 @@ public class RiskListController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "新增白名单")
+    @AuditLog(module = "risk-whitelist", action = "create", targetType = "whitelist")
     @PostMapping("/whitelist")
     public ResponseEntity<Void> addWhitelist(@RequestParam String type,
             @RequestParam String value, @RequestParam String reason,
@@ -91,6 +95,7 @@ public class RiskListController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "删除白名单")
+    @AuditLog(module = "risk-whitelist", action = "delete", targetType = "whitelist")
     @DeleteMapping("/whitelist/{id}")
     public ResponseEntity<Void> deleteWhitelist(@PathVariable String id) {
         whitelistRepository.delete(id);

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -68,6 +69,7 @@ public class WorkflowController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "创建流程定义")
+    @AuditLog(module = "workflow", action = "create", targetType = "definition")
     @PostMapping("/definitions")
     public ResponseEntity<WorkflowDefinitionResult> createDefinition(
             @RequestBody CreateWorkflowDefinitionCommand command) {
@@ -85,6 +87,7 @@ public class WorkflowController extends AbstractInfrastructureController {
      * @return 更新后的流程定义
      */
     @Operation(summary = "更新流程定义")
+    @AuditLog(module = "workflow", action = "update", targetType = "definition")
     @PutMapping("/definitions/{id}")
     public ResponseEntity<WorkflowDefinitionResult> updateDefinition(@PathVariable String id,
             @RequestBody UpdateWorkflowDefinitionCommand command) {
@@ -110,6 +113,7 @@ public class WorkflowController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "删除流程定义")
+    @AuditLog(module = "workflow", action = "delete", targetType = "definition")
     @DeleteMapping("/definitions/{id}")
     public ResponseEntity<Void> deleteDefinition(@PathVariable String id) {
         workflowDefinitionAdminService.delete(id, currentUserId());
@@ -117,12 +121,14 @@ public class WorkflowController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "发布流程定义")
+    @AuditLog(module = "workflow", action = "publish", targetType = "definition")
     @PostMapping("/definitions/{id}/publish")
     public ResponseEntity<WorkflowDefinitionResult> publishDefinition(@PathVariable String id) {
         return ResponseEntity.ok(workflowDefinitionAdminService.publish(id, currentUserId()));
     }
 
     @Operation(summary = "停用流程定义")
+    @AuditLog(module = "workflow", action = "disable", targetType = "definition")
     @PostMapping("/definitions/{id}/disable")
     public ResponseEntity<WorkflowDefinitionResult> disableDefinition(@PathVariable String id) {
         return ResponseEntity.ok(workflowDefinitionAdminService.disable(id, currentUserId()));
@@ -142,6 +148,7 @@ public class WorkflowController extends AbstractInfrastructureController {
      * @return 流程运行结果
      */
     @Operation(summary = "触发流程运行")
+    @AuditLog(module = "workflow", action = "run", targetType = "instance")
     @PostMapping("/definitions/{id}/run")
     public ResponseEntity<RunWorkflowResult> runDefinition(@PathVariable String id,
             @RequestBody(required = false) Map<String, Object> input) {
@@ -187,6 +194,7 @@ public class WorkflowController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "审批工作流节点")
+    @AuditLog(module = "workflow", action = "approve", targetType = "instance")
     @PostMapping("/instances/{id}/nodes/{nodeKey}/approve")
     public ResponseEntity<WorkflowInstanceResult> approveNode(@PathVariable String id, @PathVariable String nodeKey,
             @RequestParam(defaultValue = "true") boolean approve, @RequestParam(required = false) String comment,
@@ -196,6 +204,7 @@ public class WorkflowController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "取消工作流实例")
+    @AuditLog(module = "workflow", action = "cancel", targetType = "instance")
     @PostMapping("/instances/{id}/cancel")
     public ResponseEntity<WorkflowInstanceResult> cancelInstance(@PathVariable String id) {
         return ResponseEntity
@@ -203,6 +212,7 @@ public class WorkflowController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "恢复工作流实例（Checkpoint 续跑）")
+    @AuditLog(module = "workflow", action = "resume", targetType = "instance")
     @PostMapping("/instances/{id}/resume")
     public ResponseEntity<WorkflowInstanceResult> resumeInstance(@PathVariable String id) {
         return ResponseEntity.ok(workflowExecutionService.resume(id));
