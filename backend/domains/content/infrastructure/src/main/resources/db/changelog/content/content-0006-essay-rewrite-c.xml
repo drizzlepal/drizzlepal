@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 批一（C）：架构立论文 007~009 重写。技术事实原样保留，外覆五段式骨架；updated_at 不动。 -->
+
+    <changeSet id="content-0006-essay-07" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于缓存的立论文：缓存的真功夫不是快，而是把「可丢弃」与「可缺席」当成两条必须兑现的承诺——失效是数据语义问题，不是 SQL 问题。',
+                body = '# 缓存体系：策略化淘汰与本地/Redis 自适应降级
+
+> 「结硬寨，打呆仗。」缓存是典型的硬寨：料理得好少流血，料理失当全营被反噬。本篇复盘 commons/cache 的核心命题——不是快，而是**可丢弃**与**可缺席**。
+
+## 一、界定：缓存是可丢的有界副本
+
+缓存的第一定义不是「快」，而是「**允许消失**」：任一缓存条目在任何时刻蒸发，都不影响正确性。由此派生两条纪律：副本必须有界（不能无限长大），失效必须由应用层声明（不能指望数据库替你记得）。LocalCacheManager 据此给出可插拔的淘汰策略——LRU / LFU / FIFO 之上叠加可配置 TTL，按命名 cache 独立配置；api 与实现分离，Spring 场景有 SpringCacheManagerAdapter 适配。
+
+## 二、为什么必须：幽灵 200（真实事故）
+
+失效声明的缺失曾有一场真实翻车：auth 权限缓存按用户缓存角色/权限/资源集合，黑盒测试直接 DELETE role_permissions 一条绑定后，请求依然 200——**缓存不随 SQL 失效**；重启后端（进程内缓存清空）才观察到 403 AccessDenied。教训结晶为两条铁律：权限修改必须走认证中心 API（内部经 PermissionCachePortImpl 失效缓存，可单用户失效或全量 clear），绝不直连改库；缓存「最终判定」而非「原始数据」时，**尽量按单用户失效，全量 clear 是昂贵且危险的武器**。
+
+## 三、机理：可缺席的依赖与可预热的冷启
+
+Redis 在本体系里是 optional 依赖：classpath 没有时自动回退本地缓存，有 Redis 时是 additive 的加持而非重构——这让几乎一切域（小服务、脚本、单测）零依赖启动。CacheWarmer 是 jar 内 SPI 的预热钩子，把高频热点提前 load，避免冷启动毛刺。auth 场景是本体系的实例范本：
+
+| 层 | cache | 内容 |
+| --- | --- | --- |
+| CachingAuthQueryRepository | role-ids / permission-ids / resource-ids | 按用户缓存角色/权限/资源集合 |
+| CachingAuthorizationService | resource-access | 缓存 resolveResourceAccess 的最终判定 |
+
+## 四、思辨：优化的终极是重算得起
+
+缓存层最深的一课是：**一切缓存优化的兜底都是最慢路径（回源重算）**——所以缓存设计的真正问题不是「能有多快」，而是「失效那一刻系统多沉稳」。有界队列满时丢弃、过期抖动、雪崩熔断，都是在为「失效时刻」定价。这与审计允许丢弃的取舍同构：**承认不完美，才能把不完美安置得不伤人**。
+
+## 五、回到现实：三条纪律
+
+1. cache key 必须带语义（如 auth-resource-ids），禁裸字符串——便于治理与失效；
+2. 入队型结构必须有界、必须显式满时策略——保护调用线程永远优先；
+3. 缓存失效永远走应用层 port，而不是直接改库——最后这条值得为它背一次事故。'
+            WHERE id = 'content-007' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-08" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于横切能力的立论文：横切最有价值的形态是一次实现、双运行时装配、零侵入——业务代码里没有它的痕迹。',
+                body = '# Web/RPC/网关横切：接口日志、流量统计与限流
+
+> 大音希声。真正成功的横切能力，是业务代码里没有任何人提起它的痕迹。本篇复盘 commons/gateway 把同一份能力在 MVC 与 WebFlux 双栈落地的做法：一次实现、双运行时装配、零侵入。
+
+## 一、界定：横切是与业务正交的可开关机制
+
+先划清：接口日志、流量统计、限流、请求上下文——不是某个业务的组成部分，而是**所有业务都必须「面对」而不必「关心」的通用机制**。判据很简单：明天下线任何一个业务，这些能力不应跟着改动一行。
+
+## 二、为什么必须：双栈的持久矛盾
+
+平台运行时谱系横跨两栈：业务服务与单体聚合是 MVC（Servlet 容器），独立网关是 Reactive（WebFlux）。同一套能力写两遍就是双倍维护，砍一遍就在另一半运行时白白缺位。答案落在装配层：**能力各实现两套 Filter 链，经 @ConditionalOnWebApplication 自动二选一注册**——业务服务零配置获得全部能力，实现细节留在 gateway 模块内部。
+
+## 三、机理：统计、限流与原子性
+
+流量统计按分钟桶记录：key 形如 gateway:stat:<yyyyMMddHHmm> 的 Hash，字段为「方法 + 路径 + 状态」，过期键自然滚动。限流走 Redis ZSet 滑动窗口：时间戳为 score 写成员、ZREMRANGEBYSCORE 清过期、计数判定、超限返回 429 并序列化统一 ErrorResponse（code=RATE_LIMITED）；key 按 KeyStrategy（IP / IP_PATH）构造，白名单放行 swagger 等文档路径，默认关闭、开启需要 Redis。
+
+```text
+限流四步（必须原子）：
+读窗口 → 清过期成员 → 计数判定 → 写回
+若不用 Lua 原子化，并发下读数互相污染
+```
+
+请求上下文由 GatewayRequestContext 声明为纯值对象（方法/路径/IP/traceId/起始时间），MVC 用 ThreadLocal 绑定（finally 解绑）、Reactive 存 ServerWebExchange attributes；客户端 IP 统一在 RemoteAddressResolver 处理（优先 X-Forwarded-For 首段）。接口日志默认开：ACCESS 方法 状态码 耗时 IP traceId，与响应头 X-Trace-Id 对齐。独立网关（默认 9000）按 /api/<prefix>/** lb:// 路由；Nacos namespace/group 全 env 驱动，HTTP 与 Dubbo 的 group 各自独立（NacosDiscoveryProperties 单值限制，踩出来的规定）。
+
+## 四、思辨：默认关闭的哲学
+
+监控类横切常被默认打开，但这套包给限流与统计选了默认关、给接口日志选了默认开——区别在于**能力不是按钮里的状态，而是可「安装」可「拆卸」的装置**：开箱加配置、关箱删配置，中间态才是治理与升级的真实难题；默认值只决定第一印象。横切能力的开与关、以及全局异常收口（三层异常 → 400/500、状态码走 HTTP、traceId 走响应头、业务异常体不重复承载协议语义），都是同一哲学：让默认值替使用者省一次决定，但保留每一次改主意的可能。
+
+## 五、回到现实：三条规约
+
+1. 依赖保持 optional——没有 Redis 也要能起服务；
+2. 开关走 env/配置，不写死在代码；
+3. 异常与响应码永不私造——429 与它身后的 ErrorResponse 统一走全局序列化。'
+            WHERE id = 'content-008' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-09" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于 schema 演进的立论文：schema 是法典，代码与迁移是判例——changeset 只追加不回写，让「重放历史」永远可能。',
+                body = '# 数据持久化规范：通用仓储基类与 Liquibase 追加式演进
+
+> 「法而不议，则法所不及者必废。」——徒有法典而没有判例补充，法之外的角落必然荒废。数据持久化的世界里，schema 是法典，代码与迁移是判例，两者各行其是就会两败俱伤。
+
+## 一、界定：两类「真相」的不同寿命
+
+先接受一个初始设定：**代码是可回滚、可重试、可废弃的；而 schema 的生命由演进顺序本身定义**。一个 changeset 在被执行的那一刻起，就从「可修改的源码」变成「不可机改的历史」，此后所有变更只能追加，绝不回写。这不是保守主义，是承认两类对象寿命不同的诚实。
+
+## 二、为什么必须：回放环境的 md5 法庭
+
+回写历史 changeset 为什么必败？因为既有环境的 databasechangelog 里存着每条 changeset 的校验和，一处原子级改动，所有环境在下一次启动时集体报 checksum mismatch。DEV 可以清库重来，生产不行。**追加式演进（判例法）的正义在于：让「重放历史」这个最基础的需求永远可能**。dev 环境的数据级 seed 深化同理——覆盖式更新放新 changeset、带 rollback、走新文件。
+
+## 三、机理：基类钩子链、部分唯一索引与乐观锁
+
+仓储规约围绕 BaseDO / BaseAuditDO / BaseMybatisPlusRepository 三个类展开：saveOrUpdate 走主键 selectById 判定，beforeCreate / beforeUpdate / deleteById 三个钩子收敛审计字段；操作人统一 tokenContextProvider.getUserId().orElse(null)（令牌中的 userId，非 username），禁止 mapper.xml 直接 SQL 绕过——**有审计列的表必须全有写入路径**。
+
+软删除与唯一性之间有个经典冲突：删除后的名字要不要允许复用？PG 的部分唯一索引给出优雅解——WHERE deleted = false，历史名可复用而活跃行仍唯一；Liquibase 4.23 的 createIndex 不支持 where 条件，一律内联 SQL 落地。乐观锁的经典陷阱是「update 条件带当前 version」却把内存里未加一的 version 原样写回：**刀在鞘里，却当它已经出鞘**——必须 setVersion(当前 + 1) 让列真实递增。
+
+MyBatis-Plus 的 lambda 表达式在 Java 17 下是运行时坑：合成方法名无法反推签名，条件构造器序列化时抛 OgnlException——一律方法引用（Entity::getXxx）。JDBC 连接必须环境/域级显式声明（如 POSTGRES_DOMAIN_AUTH_JDBC_URL + currentSchema=auth），**schema 归属是部署的一部分，不是兜底项**。
+
+## 四、思辨：失败的迁移也是判例
+
+追加式的深层价值接近史官笔法：**它承认演进必然出现失败，且失败的迁移本身有价值**——它是这张 schema 的判例库，标记着哪些想当然曾经错过。任何「把旧 changeset 改到正确」的冲动，抹掉的不是错误，而是教训的地址。知其不可改而记录之，schema 才有历史。
+
+## 五、回到现实：一个动作
+
+下一个需求来时，无论 schema、seed 还是资源绑定调整，起手式是同一个：新增更高版本的 changeset 文件、master include 追加、写 rollback。**附加而不回写**，是持久化世界里的法度与温情。'
+            WHERE id = 'content-009' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

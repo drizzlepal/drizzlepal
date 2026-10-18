@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 批一（A）：交付复盘 001~003 重写为评述文。技术事实原样保留，外覆五段式骨架；updated_at 不动。 -->
+
+    <changeSet id="content-0006-essay-01" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于审计的立场评述：日志要与业务分清生存权——不可变流水、异步缓冲与 RBAC 帘口，允许有界丢弃并自曝丢弃量。',
+                body = '# 系统日志体系落地实践
+
+> 「兼听则明，偏信则暗。」系统之明，不在功能多寡，而在能否看见自己每一次行动的回声。本篇是审计域 P0 交付的再叙述：从「多埋点」的坊间直觉，走向「不可变流水 + 异步缓冲」的结构自觉。
+
+## 一、界定：日志不是业务数据的影子
+
+谈审计，先划边界：**日志是对过往事实的不可变记号，不是业务数据的附属品**。业务表关心可变的当前状态，日志表只允许追加；前者靠外键与事务保证一致，后者靠「只许写入、不许修改」的结构保证可信。
+
+| 表 | 主键 | 记录什么 |
+| --- | --- | --- |
+| operation_logs | String | 后台写操作：谁、何时、对哪个实体、参数摘要、结果 |
+| login_logs | String | 认证事件：成功 / 失败 / 锁定 / 登出 / refresh 拒绝 |
+| runtime_logs | Long（自增） | 运行时 WARN/ERROR 及其 traceId |
+
+有了这条界定，三个看似「别扭」的设计顺理成章：日志表不继承 BaseDO（没有软删除与更新语义可供继承）、运行日志用 Long 自增主键（logback Appender 高频直写，不经领域层）、日志的管理资源 seed 放进 auth 域（权限归 RBAC，代码里不藏开关）。
+
+## 二、为什么必须：矛盾藏在「顺便记录」里
+
+没有日志体系的系统并非一片黑暗，而是**记录依附于业务的记忆**：管理员昨天改了什么，要到一屏一屏的应用日志里打捞；登录失败想升级为锁定，要靠零散打点自己拼图；运行时报错想把「同错误连续累积」归因到某次发布，却因缺 traceId 而无法把散点串成线。矛盾的根源一句话：**日志由业务顺手记，就会随业务每一次重构而残缺**。
+
+设计方向因此被决定：记录不能依赖业务「记得写」，必须成为基础设施自带的副产品。
+
+## 三、方案机理：两条入口、一条缓冲
+
+操作日志设双入口、互不重复：
+
+- 显式打点：@AuditLog 注解由 AOP 切面（OperationAuditAspect）在方法执行后异步入队，参数经 AuditParamsDigest 做 Jackson 脱敏摘要；
+- 兜底记录：MVC 拦截器对 /api/admin/** 非 GET 请求强制记录，同时排除 /api/admin/logs/**（防日志自激荡）与已被注解覆盖的方法（防重复记录）。
+
+```text
+显式路径：@AuditLog → 方法执行后 → 提取操作者/参数摘要 → 异步入队
+兜底路径：/api/admin/** 非 GET → 拦截器 → 同样入队（两类排除）
+```
+
+认证日志与运行日志各解一个传播问题：auth 域定义应用端口 LoginAuditRecorder，由 auth infrastructure 适配经 audit 门面调用——单体是本地 bean，微服务自然成为 Dubbo Reference，**跨域记录而不互相焊死**；RuntimeLogCollectorMount 在启动阶段程序化向 root logger 挂载 Appender，只捕获 WARN/ERROR 且带 traceId 的日志，logback-spring.xml 一行未改。
+
+三条链路共用一条「镇静剂」：异步入队、每 2 秒批量落库。AuditIngestBuffer 是有界队列，打满则丢弃并累计 droppedSoFar——日志子系统自身的过载，不能反过来压垮它正在观察的业务。
+
+## 四、思辨：容忍丢弃的诚实，胜过完备的幻觉
+
+表面看，「允许丢弃」是这次交付里最难堪的妥协：谁不想拥有百分之百完整的审计？但把写日志做成与业务同生共死的强事务，一次日志库抖动就可以让一笔正常交易失败——为记功而误本业，审计就背叛了自己。所以真正诚实的立场是：**与其假装完备，不如坦白间隙**——有界、丢弃、自报家底（droppedSoFar）。
+
+史官记事，笔力不足时宁标「此处阙文」，不补一段完整的故事。完备的幻觉比坦白的缺口危险得多。**知其有界而记录之，是为「虽限犹荣」。**
+
+权限同理：动作级校验（api.admin.logs.*）先行，数据权限策略收敛于后——任何想用「前端隐藏按钮」替代其中一层的设计，都是把审计交给运气。
+
+## 五、回到现实：此刻该做什么
+
+落到写代码的今天，三条可携带的规矩：
+
+1. 新增请求级上下文或缓冲，先想清楚两件事：finally 清理点在哪、打满后什么行为（本库的答案写在 TraceIdFilter 与 AuditIngestBuffer 里）；
+2. 写管理端接口时问一句「这个动作值得被审计吗」——值得就大方加 @AuditLog，不值得就放心交给拦截器兜底；
+3. 别相信「日志可以事后补」，后补的日志不是历史，是申辩。
+
+TokenContext 随请求清理、异步事件保留 traceId、拦截器防重复三件套——都是以上取舍推出来的细节，长在代码里，不写在口号里。'
+            WHERE id = 'content-001' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-02" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于分层的立场评述：五层架构的价值不在整齐，而在于让风险判定的每个部件都可替换——规则能运营而不用发版。',
+                body = '# 风控域（risk）五层架构落地
+
+> 「不以规矩，不能成方圆。」规矩所以为规矩，因为它敢于在这一票说「不予批准」。本篇复盘 risk 域从零落地：风险规则、黑白名单、风险事件、风险评分一体化判定，五层齐备，集成测试 11 个全部通过。
+
+## 一、界定：分层的意义是「让某物可替换」
+
+六边形架构最常被读歪成一种目录仪式——api 放契约、domain 放实体、infrastructure 放 SQL，看起来工整，其实什么也没保证。**分层的真正承诺只有一个：让某物可替换**。判定引擎只依赖领域抽象，那么「规则怎么存、名单放哪里、事件怎么流」全都是可换的零件，而不是焊死在底座上的结构钢筋。
+
+| 层 | 交付物 | 职责 |
+| --- | --- | --- |
+| api | 风险判定门面 + command/result | 跨域 Dubbo 契约，POJO 实现 Serializable |
+| domain | RiskRule / RiskEvent / RiskBlacklist / RiskWhitelist | 纯领域模型与仓储接口，零框架依赖 |
+| application | 规则管理 / 风险事件查询 / 风险判定 | 用例编排与功能权限校验统一入口 |
+| infrastructure | REST 控制器、MyBatis-Plus 仓储、Liquibase schema、判定引擎 | 技术实现与持久化 |
+| bootstrap | 微服务启动编排 | 独立部署形态 |
+
+## 二、为什么必须：风控的两条命门矛盾
+
+风控域与生俱来两个别处少见的矛盾。其一，**风险规则要能在运营态改变**——凌晨三点把误杀账户加回白名单，不能靠发版解决；其二，**名单与规则绝不能一起失效**——名单错了要能摁住规则，规则错了要能被名单逃过，二者的错误从来不商量着一起发生。
+
+第一个矛盾要求规则与名单成为可运营的数据而不只是常量；第二个矛盾要求它们在判定时序上存在短路关系。两个答案汇成同一个结构：用例编排归 application，判定自洽归 domain，可变的存储归 infrastructure——语义变化才发版，名单运营不发版。
+
+## 三、机理：宪法先于法律
+
+判定时序是对这套结构最贴切的注脚：
+
+```text
+judge(subject, action):
+    1. 装载启用规则与名单
+    2. whitelist 命中        → allow（短路）
+    3. blacklist 命中        → deny（短路，写 RiskEvent）
+    4. 逐条评估 RiskRule     → 累计风险评分
+    5. 评分越过阈值          → deny，否则 allow
+    6. 全过程写 RiskEvent
+```
+
+黑白名单**短路优先**是全文最重要的地基：白名单命中直接放行，黑名单命中直接拒绝，任何一方都不进入规则评估——避免规则误杀。它背后的次序观是：**名单是判定的宪法，规则是判定的法律；宪法一句顶法律万句，先把宪法说清楚，法律才有发言的资格**。无论结论如何都写 RiskEvent，判定过程自身也可被事后审计。
+
+api 契约与其他域保持同一消费模式（单体本地 bean / 微服务 Dubbo Reference），异常收敛到 domains/common/domain 的三层体系并由 GlobalExceptionHandler 统一序列化——新域不再发明规范，规范本来就在走廊尽头。
+
+## 四、思辨：分层崇拜也是税
+
+不能唱满赞歌。分层本身是一笔持续支付的成本：每一次「看得见却够不着」的绕行、每一份为接口而接口的样板，都在交税。若一个业务只有一条判定规则和一份名单，五层齐备就是给草棚镶上大理石。
+
+六边形架构是**付得起这笔税的复杂业务**的门票。risk 域值得：规则、名单、事件、评分的复杂度名实相副。但下一个域来的时候，先审复杂度、再定层数——结构服务于业务，而不是反客为主。五层是答案，不是信仰。
+
+## 五、回到现实：五步接入清单
+
+1. domains/pom.xml 与聚合 bootstrap/pom.xml 按依赖顺序接入（domain → application → infrastructure → bootstrap）；
+2. 本域 Liquibase master 按域路径 include，应用配置 spring.liquibase.change-log 指向本域文件；
+3. 跨域端口双向打通：对外暴露 api 层 Dubbo 门面，对内消费 tag/auth 走 api 门面（单体本地 bean / 微服务 profile ReferenceBean）；
+4. 鉴权收口：动作级资源编码 api.<domain>.<entity>.<action> seed + 应用层统一校验入口；数据权限单独经 data_permission_policies 表达；
+5. 日志对齐 audit 约定：控制器 LogUtils.interfaceLog、服务 DomainLogger、管理端写操作 @AuditLog。
+
+后续演进（命中统计报表、名单批量导入、与 workflow 联动的人工复核）都是在这块地基上添砖，而不是另起炉灶。'
+            WHERE id = 'content-002' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-03" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于可见性的立场评述：公开不该是代码里的一句条件，而应从代码语义升级为 RBAC 数据语义——运营可关闭，无需发版。',
+                body = '# 内容中心：真实数据接入与匿名公开阅读链路
+
+> 「凿户牖以为室，当其无，有室之用。」房屋的可居不在砖墙，而在门窗的空处；系统的可读，最微妙于那部分「尚未登录」的访客。本篇复盘内容中心从静态数据到匿名公开阅读链路的完整改造。
+
+## 一、界定：公开的两种语义
+
+「公开」在系统里至少有两种含义，混用就会把权限做成一锅粥：一种是**代码里写死的公开**——某个分支放行，改一次语义发一次版；另一种是**运营可关闭的公开**——可见性是一行 RBAC 数据，摘掉绑定，游客即刻不可见。本篇落地的是第二种。
+
+| 方案 | 结论 |
+| --- | --- |
+| A. 全局匿名上下文（TokenContext 注入） | 否——认证语义全域改写，审计与 Dubbo envelope 全受影响，回归面太大 |
+| B. 匿名实体 + 读端点收口（采用） | 匿名用户落 auth 域 RBAC，content 三个只读端点降级，写端点不变 |
+| C. content 域硬编码公开读 | 否——可见性写死在代码里，无法运营态切换 |
+| D. 复用 Share 分享机制 | 否——share token 7 天过期且需预生成，语义是临时分享不是公开可见 |
+
+## 二、为什么必须：瓶颈与归属
+
+首页长期活在静态硬编码里：文章与代码同库同生死，改一个摘要要联调三端。内容 API 化之后，紧接着的问题是「游客从哪来」——四个方案对比的实质，是「公开」这个词应当由谁拥有：认证公共层（A 会殃及全平台）、内容域自己（C 把权限藏进代码）、还是分享票据（D 是另一件事）。方案 B 把答案交回本家：**匿名主体落在 auth 域，作为 RBAC 数据语义存在**——INACTIVE 匿名账号、匿名访客角色、api.content.public.read 资源与全链绑定；运营摘掉绑定即整体关闭游客可见性，无需发版。
+
+## 三、机理：内容域只收缩，不越权
+
+方案 B 的分工是一张反向的授权表：**auth 域扩大管辖（新增匿名主体），content 域相应收缩（只保留降级语义）**。
+
+- content 域的 page / findById / search 三个读端点在无 token 时降级匿名分支：先经 AuthContentAuthorizationPort 授权（resolveResourceAccess），再走 PUBLISHED + PUBLIC 公开读；写端点保持强制登录；
+- 匿名搜索不进 ES——索引按 ownerId 过滤的语义对匿名不成立，统一降级数据库公开分页；
+- 前端 proxy 放行 /contents/<id> 详情路径（/contents 管理列表仍 307 保护），DashboardShell 对详情路由跳过登录门禁，serverFetch 无 token 照常发起请求。
+
+## 四、思辨：404 的掩蔽与 403 的坦白
+
+这套链路里最深的一层思辨在错误码的诚实度上。匿名读一篇 PRIVATE 草稿，系统返回 ContentNotFound（404）而非无权限（403）：**403 等于告诉探测者「这个 id 存在，只是你进不来」；404 才是白名单读取——不存在于你的世界，就当整个世界没有它**。可见性升级为 RBAC 数据之后，权限同时成了产品体验：对合法读者绝不吝啬，对枚举者绝不泄密。
+
+RBAC 开关双向实测还沉淀了一条铁律：权限缓存的删改不随 SQL 生效——黑盒验证必须重启后端，运营切换必须走认证中心 API 内部失效缓存（PermissionCachePortImpl）。**直连改库的便利，是用真实性换来的自欺。**
+
+## 五、回到现实：此刻读到了什么
+
+游客可浏览、会员可管理、运营可关闭——没有向鉴权公共层增加一条分支代码。下一次设计「公开」能力时，先问自己：这个语义将写在什么介质上——是代码里的一个条件，还是权限域里的一行数据。答案的不同，决定了它之后每一次修改的成本。'
+            WHERE id = 'content-003' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

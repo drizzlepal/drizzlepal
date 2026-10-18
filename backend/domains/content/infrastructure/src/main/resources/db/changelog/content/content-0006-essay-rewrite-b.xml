@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 批一（B）：架构立论文 004~006 重写。技术事实原样保留，外覆五段式骨架；updated_at 不动。 -->
+
+    <changeSet id="content-0006-essay-04" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于六边形架构的立论文：把「跨域只走 api 门面」从口头约定写成编译期不可逾越的结构——单体聚合与微服务双形态业务代码零改动。',
+                body = '# 平台架构全景：六边形架构与多域单体整合
+
+> 「问渠那得清如许？为有源头活水来。」系统的清爽从不在各域自扫门前雪，而在「源」与「廊」的结构：源头只进不改，走廊只此一条。本篇叙述全平台架构——五层六边形、跨域唯一门面、单体聚合与微服务双形态。
+
+## 一、界定：六边形不是目录仪式
+
+先划清边界：五层架构讨论的是**依赖方向与对话路径**，不是「哪个文件放哪个目录」。层是责任的下界：api 是唯一对外走廊，domain 是纯领域，application 只做编排，infrastructure 承载技术，bootstrap 负责启动。违反层界不是「不规范」，而是「把地板抄进屋顶」。
+
+| 层 | 职责 | 关键约定 |
+| --- | --- | --- |
+| api | 对外 Dubbo 契约门面 + command/result POJO | 方法返回 result，POJO 实现 Serializable；实现类用 @DubboService 注册 |
+| domain | 纯领域模型、仓储接口、领域端口 | 不引入任何框架依赖 |
+| application | 用例编排、事务、功能权限校验统一入口、跨域端口 | ApplicationQuery / ApplicationPort 抽象；不直接依赖基础设施 |
+| infrastructure | REST 控制器、MyBatis-Plus 仓储、Redis、Liquibase schema、OpenAPI 分组 | 只扫本域包；只声明本域特有依赖 |
+| bootstrap | 微服务启动编排 | 每域独立端口段 |
+
+## 二、为什么必须：靠约定终将崩塌
+
+没有这套结构的平台完全可以「靠约定」生长：新域随意 import 别人的应用类、共享全局配置，直到单体聚合那天处处冲突——SpringDoc 全局 Bean 被覆盖、Dubbo starter 冲突、跨域装配连环失败，每一条拆开看都没问题，合到一起全部爆掉。约定的脆弱在于：**它依赖记忆与自觉，而记忆与自觉会随人员流失而蒸发**。结构的好处因此是第一性的：把「跨域只走 api 门面」从口头约定，写成编译期不可逾越的结构。
+
+## 三、机理：走廊、聚合与双形态
+
+每个域五层闭环之后，平台只剩两件事：横向共享与纵向聚合。
+
+- **横向共享**：domains/common/domain 放三层异常与分页等纯抽象；domains/common/infrastructure 收拢共享依赖（web / mybatis-plus / liquibase / dubbo 随本模块透传）；commons/* 提供语言级能力——业务域只见能力不见框架；
+- **纵向聚合**：根 bootstrap 单体（monolith profile，端口 9005）逐域追加 infrastructure 依赖，master changelog 按域 include 各不冲突，@EnableDubbo 扫描所有门面实现，SpringDoc 各域分组自动合并并由 MonolithDocsRouteController 提供 /drizzlepal/apidoc/<分组>/swagger 直达路由；
+- **双形态**：单体只是聚合形态，微服务 profile 切换为各域独立 bootstrap 与 Dubbo Reference——**业务域代码一行不改**。
+
+Monorepo 三仓库（backend / frontend / infrastructure）经子树脚本同步，「写后即推」是动作而不是项目。
+
+## 四、思辨：分层是有税的
+
+要诚实说出「过犹不及」：为每个简单用例付出的样板代码，是分层征收的利息。六边形是**付得起这笔税的复杂业务**的门票，不是 hello world 的圣旨。检验的良知尺是「去一验证」：去掉 infrastructure 分层，简单业务照样活；去掉 domain 与 application 的边界，判定逻辑与用例编排绞死在一起——前一种可省，后一种不能省。结构服务于业务，而不是反客为主。
+
+## 五、回到现实：新域五步
+
+新域接入从五步开始：模块接入（domains/pom.xml 与聚合 bootstrap/pom.xml 按依赖顺序）、changelog include、双向端口打通、鉴权收口、日志对齐——细节清单见风控域一文。分层的价值最终只在一处兑现：新东西来的时候，有地方放。'
+            WHERE id = 'content-004' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-05" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于公共组件的立论文：commons 的价值不在它有什么，而在它禁止什么——import-control 才是真正的产品。',
+                body = '# commons 公共组件体系：十个模块各自守什么边界
+
+> 「井，德之地也。」村口的老井供养所有人，却几乎无人记得谁修的。公共组件是系统的井——它的德性不在于提供多少惊喜，而在于从不意外。本篇导读 commons 十个模块的分工、两类硬收口与构建顺序。
+
+## 一、界定：收口不是封装，是权限
+
+公共体系最容易被忽略的核心武器是 import-control：**每个模块守一条硬边界，违者直接编译失败**——org.junit 只放行 commons/test、org.slf4j 只放行 commons/logging、hutool 只放行 commons/utils（且收编为 com.drizzlepal.shaded.hutool）。这不是礼貌的防呆建议，而是「夺走工具」的强制：业务域不需要知道日志的门怎么开，正如饮井水的人不必懂水文。
+
+| 模块 | 守什么 |
+| --- | --- |
+| utils | Java 8 目标（全仓唯一）+ 唯一 hutool 引入点 |
+| jdbc | 数据库连接装配：env / 域级变量、schema 显式选择 |
+| test | 测试基础设施（TestIo / SPI 自动注册） |
+| logging | AsyncLogAppender（有界队列 + 后台投递）、Marker 分类拆文件 |
+| security | JwtTokenCodec（HS256）、TokenContextProvider |
+| cache | 策略化缓存（LRU/LFU/FIFO+TTL）、CacheWarmer SPI、无 Redis 自动回退 |
+| web | TraceIdFilter（响应头回写 + TokenContext 清理）、GlobalExceptionHandler |
+| rpc | Dubbo 上下文透传 + 单一 attachment envelope |
+| gateway | 接口日志 / 流量统计 / 限流的 MVC 与 Reactive 双运行时 |
+
+## 二、为什么必须：一次泄漏，整栋爆炸
+
+立规矩的理由只有一条但足够惨烈：**任何一处框架泄漏，都会在多域整合单体时爆炸**。SpringDoc 全局 Bean 覆盖事故、未清理 ThreadLocal 引起的越权、hutool 重复类冲突——都是先付过学费的真实事故。公共组件的第一性不是提供能力，而是守住「依赖地图的可控」：任何一处 Spring / Dubbo / Logback 的散装泄漏，都会让整合时的冲突从「可定位」变成「玄学」。
+
+## 三、机理：两类收口与一条建链
+
+两类收口之外是构建顺序的铁律：多模块自下而上，否则本地 Nexus 找不到兄弟包——
+
+utils → {jdbc, test, logging, security, cache} → domains/common/domain（commons/web 引用其分层异常，必须先建）→ {web, rpc, gateway} → 任意 domains 子模块 → bootstrap → 根级 gateway。
+
+命令口径 mvnd -s settings/settings.xml，JAVA_HOME 固定 Java 17；日常构建默认不跑质量插件，门禁用 -Pchecks。依赖收拢则由 domains/common/infrastructure 集中声明共享依赖，业务域 infrastructure 只写特有依赖——版本升级只动一处。
+
+## 四、思辨：被夺走的自由是刻意的摩擦
+
+收口的代价不必讳言：业务域引个字符串工具都要绕道 utils，失去了「自己拉把椅子」的自由。但这摩擦是刻意的——它换来的是：日志总走同一扇门、密钥总同一来源、hutool 永远不会三胞胎并存。**公共组件的无用之用，恰在于替所有业务域默默承担了「不一致的诱惑」**。井德未及之处，才是业务域真正的自由区。
+
+## 五、回到现实：下一次想引依赖时
+
+以后在新域里想 import hutool、slf4j、org.junit 时，记得那不是人格审查，而是替你挡住已经发生过的事故。绕远路的下一个动作是找正确的模块，而不是往 pom 里抄一段依赖——编译器会替你记住这一切，只要你别关掉它。'
+            WHERE id = 'content-005' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-06" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '一篇关于身份的立论文：身份的难题不在认出谁，而在让每一行代码在同一时刻得到同一个答案——线程缓存与清理协议是同一回事的两面。',
+                body = '# 认证与令牌上下文：JWT 无状态主体与线程级缓存的越权事故复盘
+
+> 「解铃还须系铃人。」令牌由请求系上，也必须由请求解下——这不是纪律条文，而是一场真实幽灵越权事故换来的结构自觉。本篇复盘认证与令牌体系的设计，与那次 403→200 的静默翻车。
+
+## 一、界定：主体是令牌的，上下文是线程的
+
+先把两个易混概念分开：**主体（身份）**是无状态事实——JWT（HS256，载荷 sub / sid / uname / iat / exp，15 分钟短寿）申明「现在是谁」；**上下文**是线程内的取用机制——TokenContext 懒加载缓存令牌解析结果，同一请求内重复调用不再重复解码。
+
+```text
+请求进入 → TraceIdFilter
+  ├─ TraceId.getOrCreate()    （MDC）
+  └─ TokenContextProvider.getUserId()
+        ├─ 首次调用：解析 Bearer JWT → 写入线程缓存
+        └─ 同请求再次调用：直接读缓存
+请求结束 → finally：TraceId.clear() + TokenContext.clear()
+```
+
+## 二、为什么必须：幽灵越权（事故复盘）
+
+事故这样发生：TokenContext 是线程级缓存，而 Tomcat 复用工作线程。某个请求结束没有清理上下文，下一个匿名请求恰被分到同一线程，白捡了残留的身份——权限校验从 403 变成 200。一场幽灵越权，无攻击者、无异常、无声无息；**它可怕在是静默的：日志里什么都没有，因为它根本不算事件**。修复随之成为结构：TraceIdFilter 的 finally 负责清理（新增任何请求级 ThreadLocal 必须在同点清理，并由单测覆盖「同线程二次请求」）；领域层审计钩子统一 orElse(null)，不许空令牌冒名主体。
+
+refresh token 是同一矛盾的另一面：access 令牌无状态不可撤销，于是撤销与轮换走有状态——随机生成、只存 SHA-256 哈希于 Redis，refresh 拒绝事件进认证审计。
+
+## 三、机理：跨进程的第二把锁
+
+跨 Dubbo 调用时，上下文传播收口为单一 attachment envelope（key：drizzlepal-rpc-context），DubboAttachmentContext 统一代理读写——consumer 只写、provider 只读，业务代码禁用散装 RpcContext 操作。序列化白名单只放行共享分层异常包，业务异常原样穿透；auth 域 AuthApiService 只做授权信息查询（角色/权限/资源解析），「我是谁」永远不跨域去问。
+
+## 四、思辨：无状态的便利，有状态的义务
+
+JWT 的一切优点（自包含、无查询、天然分布式）伴随一个致命缺点：**签发后无法作废**。工程以 15 分钟短寿控制风险窗口、以 refresh 哈希承担撤销义务——这不是折中的诗句，而是认账：**没有免餐的安全性，只有被明确分配过位置的风险**。解铃还须系铃人：由请求系上的上下文必须由请求解下；由系统发出去的身份，就必须有办法收回。
+
+## 五、回到现实：三条可携带
+
+1. 新增请求级 ThreadLocal，必须在同一点清理并写「同线程二次请求」的单测；
+2. 信任边界上「谁是当前用户」一律取 token 中的 userId，不查 username、不跨域求证；
+3. 跨进程上下文只认单一 envelope key——第二个 attachment key 出现之日，就是透传失控开始之时。'
+            WHERE id = 'content-006' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>
