@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- content 域种子：技术栈与架构系列技术文章 8 篇（content-004 ~ content-011）。
+         正文用普通单引号 SQL 字符串；避免 ASCII 撇号与 ASCII 分号（PG JDBC 语句级联坑）。 -->
+
+    <changeSet id="content-0004-tech-architecture-01" author="codex" runOnError="HALT" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-004', 'super.admin.user', 'ARTICLE', '平台架构全景：六边形架构与多域单体整合',
+            '五层领域的六边形架构口径：api/domain/application/infrastructure/bootstrap 各层职责边界、跨域只经域 Api 门面、根 bootstrap 单体聚合与微服务形态的切换点。',
+            'MARKDOWN',
+            '# 平台架构全景：六边形架构与多域单体整合
+
+> 回顾整个平台：每个业务域（auth / tag / content / schedule / workflow / audit / agentic / resume / medgo）都按同一套五层六边形架构落地，并支持「单体聚合」与「微服务拆分」两种运行形态。
+
+## 1. 仓库拓扑
+
+Monorepo 内三个主仓库（子树一键同步）：
+
+- **backend**：全部业务域与公共组件；
+- **frontend**：Next.js 应用与共享包；
+- **infrastructure**：docker / compose / Jenkins / Nexus 部署编排，统一经 `docker/developments/.env` 维护端口与连接信息（宿主网络、基础设施端口区间 10000~39999，服务自身端口 9000~9999）。
+
+## 2. 五层职责边界
+
+| 层 | 职责 | 关键约定 |
+| --- | --- | --- |
+| api | 对外 Dubbo 契约门面 + command/result POJO | 方法返回 result，POJO 实现 Serializable；实现类用 @DubboService 注册 |
+| domain | 纯领域模型、仓储接口、领域端口 | 不引入任何框架依赖 |
+| application | 用例编排、事务、**功能权限校验统一入口**、跨域端口 | ApplicationQuery / ApplicationPort 抽象；不直接依赖基础设施 |
+| infrastructure | REST 控制器、MyBatis-Plus 仓储、Redis、Liquibase schema、OpenAPI 分组 | 只扫本域包；只声明本域特有依赖 |
+| bootstrap | 微服务启动编排 | 每域独立端口段（HTTP + 0/1/2/3） |
+
+依赖方向永远是外层依赖内层；**跨域消费必须只走对方 api 门面对象，不允许直接 import 对方 application / infrastructure 内部组件**。单体形态下 api 门面是同进程本地 bean，微服务 profile 由各域 DubboReferenceConfig 提供 ReferenceBean，业务代码无感知。
+
+## 3. 根 bootstrap 单体聚合
+
+根 `bootstrap` 模块（profile monolith，端口 9005）聚合全部领域 infrastructure：
+
+- pom 逐域追加 `-infrastructure` 依赖（对聚合形态排除 dubbo starter 的冲突项）；
+- master changelog 追加各域 include， Liquibase 按域路径互不冲突；
+- `@EnableDubbo` 扫描所有域 api 门面实现，Dubbo 服务照常注册到 Nacos；
+- SpringDoc 各域分组 Bean 自动合并，`MonolithDocsRouteController` 提供 `/drizzlepal/apidoc/<分组>/swagger` 分组直达路由。
+
+这套聚合口径让「新域接入」变成勾选清单， platforms 从骨架到可部署只需五步（详见风控域文章的 checklist）。
+
+## 4. 横向共享层
+
+- `domains/common/domain`：三层异常基类、ErrorResponse、分页/树构建等纯抽象；
+- `domains/common/infrastructure`：共享依赖收拢（web / mybatis-plus / liquibase / dubbo 等随本模块透传）+ DomainLogger 适配 + 共享 MybatisPlus 拦截器；
+- `commons/*`：语言级能力（见专门文章）。
+
+## 5. 一句话立场
+
+**业务复杂度收进 domain，用例复杂度收进 application，技术复杂度收进 infrastructure 与 commons——api 门面是唯一的跨域走廊，把靠约定变成靠结构承载。**',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP, 'super.admin.user', CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0004-tech-architecture-02" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-005', 'super.admin.user', 'ARTICLE', 'commons 公共组件体系：十个模块各自守什么边界',
+            'commons/utils、jdbc、test、logging、security、cache、web、rpc、gateway、structure 的职责矩阵、依赖构建顺序、以及 import-control 收口规范。',
+            'MARKDOWN',
+            '# commons 公共组件体系：十个模块各自守什么边界
+
+> 公共组件不是大杂烩：每个模块守一条硬边界（权限/职责），并通过 import-control 强制收口。
+
+## 1. 模块矩阵
+
+| 模块 | 守什么 | 代表能力 |
+| --- | --- | --- |
+| utils | Java 8 目标（全仓唯一）+ 唯一 hutool 引入点 | hutool 收编 → com.drizzlepal.shaded.hutool |
+| jdbc | 数据库连接装配 | env / 域级 JDBC 变量、schema 显式选择 |
+| test | 测试基础设施（main 源码） | TestIo / TestIoExtension 自动注册 + JSON 落盘 |
+| logging | 日志体系封装 | AsyncLogAppender（有界队列+后台投递）、Marker 分类拆文件 |
+| security | 令牌取件/编解码/线程上下文 | JwtTokenCodec（HS256）、TokenContextProvider |
+| cache | 策略化缓存 | LocalCacheManager（LRU/LFU/FIFO+TTL）、CacheWarmer 预热 SPI、无 Redis 自动回退 |
+| web | Web 侧横切 | TraceIdFilter（响应头回写 X-Trace-Id + TokenContext 清理）、GlobalExceptionHandler |
+| rpc | Dubbo 横切 | 上下文透传过滤链 + 单一 attachment 收口 envelope |
+| gateway | 接口日志/统计/限流 双运行时 | MVC 与 Reactive 自动装配二选一 |
+| structure（历史） | 已移除，抽象迁入 domains/common/domain | — |
+
+## 2. 两类硬收口
+
+- **包级权限**：settings/import-control.xml 只在指定包放行框架 import（org.junit 只放行 commons/test；org.slf4j 只放行 commons/logging；hutool 只放行 commons/utils）——越界编译失败，防止依赖地图失控。
+- **依赖收拢**：domains/common/infrastructure 集中声明 spring-boot-starter-web、mybatis-plus、liquibase、dubbo、springdoc 等，业务域 infrastructure 只写特有依赖，版本升级仅需暴露位。
+
+## 3. 构建顺序（MUST）
+
+多模块构建自下而上，否则本地 Nexus 找不到 sibling:
+
+utils → {jdbc,test,logging,security,cache} → domains/common/domain（commons/web 引用其分层异常，必须先建）→ {web,rpc,gateway} → 任意 domains 子模块 → bootstrap → 根级 gateway。
+
+命令口径：`mvnd -s settings/settings.xml`，JAVA_HOME 硬编码 Java 17（mise 的默认 26 会击穿 MyBatis-Plus lambda 序列化，utils 目标 Java 8）。日常构建默认不跑质量插件，门禁用 `-Pchecks`。
+
+## 4. 设计一以贯之的原因
+
+公共层的目标是**让业务域只看到纯能力**：任何一处 Spring/Dubbo/Logback 泄漏都会在整合单体时爆炸——历史上 SpringDoc 全局 Bean 覆盖、ThreadLocal 残留令牌等，都是边界失守要出的事故。矩阵化 + 编译期强限制是最便宜的防线。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '1 minute', 'super.admin.user', CURRENT_TIMESTAMP - interval '1 minute')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0004-tech-architecture-03" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-006', 'super.admin.user', 'ARTICLE', '认证与令牌上下文：JWT 无状态主体与线程级缓存的越权事故复盘',
+            'JWT HS256 无状态主体、TokenContext 线程级懒加载、refresh token 轮换与 Redis 存储的设计，含 Tomcat 线程复用幽灵越权事故复盘。',
+            'MARKDOWN',
+            '# 认证与令牌上下文：JWT 无状态主体与线程级缓存的越权事故复盘
+
+> 身份判断不是「有没有 Filter」的问题，而是每条请求路径上「同一时刻谁是主体」的一致性问题。
+
+## 1. JWT：无状态主体
+
+- 编解码：`JwtTokenCodec`（HS256），载荷仅 sub / sid / uname / iat / exp；
+- 密钥：auth/tag 两端绑同一 `AUTH_ACCESS_TOKEN_SECRET`，密钥轮转即全平台失效语义；
+- 有效期：15 分钟；
+- **当前身份的获取统一为 token 中的 userId**，不走 username，也不为「当前用户」跨 Dubbo 调 auth API。
+
+## 2. TokenContext：线程级懒加载
+
+```text
+请求进入 → TraceIdFilter（最高优先级）
+  ├─ TraceId.getOrCreate()   （MDC）
+  └─ TokenContextProvider.getUserId()
+        ├─ 首次调用：解析 Bearer JWT → ThreadLocal 缓存载荷
+        └─ 同线程再次调用：直接读缓存（不重复解码）
+请求结束 → finally：TraceId.clear() + TokenContext.clear()
+```
+
+选线程缓存收益明显：一个请求里 currentUserId() 被调 N 次（审计钩子、权限校验、业务），只解码一次 JWT。
+
+## 3. 事故复盘：403→200 幽灵越权
+
+实测踩过的坑：**TokenContext 是线程级缓存，Tomcat 复用工作线程**——若请求结束不清理，下一个未认证请求命中同线程残留载荷，权限校验直接放行。修复与规范：
+
+1. commons/web 的 TraceIdFilter finally 内一并 TokenContext.clear()（清点：新增任何请求级 ThreadLocal 都必须在同点清理，单测覆盖同线程二次请求场景）；
+2. 领域层审计钩子必须 `orElse(null)`，禁止用 empty 请求冒充主体。
+
+## 4. Refresh Token：反向的「有状态设计」
+
+- 随机生成（UUID/SecureRandom），**只存 SHA-256 哈希**与 Redis（轮换语义）；
+- 登录返回 access + refresh 双 token；refresh 拒绝事件进认证审计；
+- 会话（Session）与 RefreshToken 全走 Redis，与 JWT 无状态主体形成互补。
+
+## 5. 跨 Dubbo 透传：单一 envelope
+
+- 收口到单一 attachment key `drizzlepal-rpc-context`，由 `DubboAttachmentContext` 统一代理读写（当前内含 traceId、authorization）；
+- consumer 只写 envelope，provider 只从 envelope 绑定/读取，业务代码禁用离散 RpcContext 操作；
+- Dubbo 序列化白名单只放行共享分层异常包，业务异常原样穿透（exception filter 链保留 com.drizzlepal.* 异常）。
+
+## 6. 与 auth 域的关系
+
+`AuthApiService` 仅作为授权信息查询的 Dubbo 门面（角色/权限/资源解析），不用于「我是谁」的判定；**匿名（未登录）主体走独立 seed 语义**（INACTIVE 账号 + 动作级资源），认证公共层不加载任何默认主体.',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '2 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '2 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0004-tech-architecture-04" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-007', 'super.admin.user', 'ARTICLE', '缓存体系：策略化淘汰与本地/Redis 自适应降级',
+            'LocalCacheManager 策略化淘汰（LRU/LFU/FIFO+TTL）、Redis optional 与无依赖自动回退、CacheWarmer 预热 SPI，以及 auth RBAC 缓存语义与失效教训。',
+            'MARKDOWN',
+            '# 缓存体系：策略化淘汰与本地/Redis 自适应降级
+
+> 缓存层的真正难点不是 put/get，而是**淘汰策略可插拔**与**依赖可缺席**。
+
+## 1. LocalCacheManager：策略化淘汰
+
+- 基于 ConcurrentMap 的命名 cache；每个 cache 可独立配置**淘汰策略**：LRU / LFU / FIFO，叠加 TTL 过期；
+- api 与实现分离：`CacheManager` 是接口，LocalCacheManager 是默认实现，Spring 场景有 SpringCacheManagerAdapter 适配。
+
+## 2. Redis 是 optional 依赖
+
+Redis 子模块为 optional 依赖——**无 Redis classpath 时自动回退本地缓存**。这个口径的价值：几乎所有域（小服务 / 脚本 / 单测）都能零依赖启动，有 Redis 的形态也只是 additive升级，不是重构。
+
+## 3. CacheWarmer 预热 SPI
+
+启动阶段可注册预热器（jar 内 SPI 发现），把高频热点数据提前 load 进 cache——避免冷启动毛刺。
+
+## 4. 案例：auth RBAC 按用户缓存
+
+**结构**：
+
+| 层 | cache | 内容 |
+| --- | --- | --- |
+| CachingAuthQueryRepository | role-ids / permission-ids / resource-ids | 按用户缓存角色集合、权限集合、资源集合 |
+| CachingAuthorizationService | resource-access | 缓存 resolveResourceAccess 的最终判定 |
+
+**失效语义（MUST）**：权限修改走 PermissionCachePortImpl（可单用户失效或全量 clear）。**教训**：黑盒测试/运维直连 SQL 改 role_permissions —— 缓存不随 SQL 失效，DELETE 后请求仍 200；重启后端（进程内缓存清空）才观察到 403。运营切换必须走认证中心 API，工程内自证也按此口径。
+
+## 5. 实践建议
+
+1. cache 键保留语义（如 auth-resource-ids），禁止裸字符串泛用，便于治理与失效；
+2. **有界性优先**：任何入队型结构（buffer / queue / cache）都必须有界+满时丢弃策略，保护调用线程；
+3. 缓存「最终判定」而非「原始数据」时，失效代价很大——尽量按单用户失效，避免全量 clear。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '3 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '3 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0004-tech-architecture-05" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-008', 'super.admin.user', 'ARTICLE', 'Web/RPC/网关横切：接口日志、流量统计与限流',
+            '同一批能力在 MVC 与 WebFlux 双运行时自动装配；ZSet 滑动窗口限流 + Lua 原子计数；Nacos 服务发现与 dubbo group 隔离。',
+            'MARKDOWN',
+            '# Web/RPC/网关横切：接口日志、流量统计与限流
+
+> 一次实现，两种运行时：MVC 与 Reactive 各自装配同一批能力。
+
+## 1. 双运行时自动装配
+
+commons/gateway 把同一批横切能力（请求上下文 / 接口日志 / 流量统计 / 限流）同时实现为 **MVC Servlet Filter 链**与 **WebFlux WebFilter 链**，经自动装配按 `@ConditionalOnWebApplication` 自动二选一注册——业务服务零配置获得能力。
+
+## 2. 请求上下文与客户端 IP
+
+- `GatewayRequestContext` 为纯值对象（方法/路径/IP/traceId/起始时间）；
+- MVC 由 RequestContextFilter 绑定 ThreadLocal（finally 解绑）；Reactive 存入 ServerWebExchange attributes；
+- 客户端 IP 统一由 RemoteAddressResolver 解析：优先 X-Forwarded-For 首段。
+
+## 3. 接口日志（默认开）
+
+请求级 `LogUtils.interfaceLog` 落 `interface.log`，格式：`ACCESS <method> <uri> status=<n> cost=<n>ms ip=<ip> traceId=<tid>`——与响应头 X-Trace-Id 对齐。
+
+## 4. 流量统计 / 限流（默认关，开启需 Redis）
+
+| 维度 | 实现 |
+| --- | --- |
+| 流量统计 | 按分钟桶 `gateway:stat:<yyyyMMddHHmm>` 的 Hash 字段计数：`<method> <path> <status>` |
+| 限流 | ZSet 滑动窗口（`RateLimitService` / Reactive 版本，Lua 脚本原子计数），key 按 KeyStrategy（IP / IP_PATH）构造 `gateway:rl:<dimension>`，超限返回 429 并序列化 ErrorResponse（code=RATE_LIMITED） |
+| 排除 | rate-limit.excludePaths 放行 swagger / api-docs 等路径 |
+
+## 5. 独立网关路由约定
+
+独立 gateway（Reactive，默认 9000）按路径前缀路由：`/api/auth/** → lb://drizzlepal-domains-auth`、admin 路由到 auth/tag。**Nacos namespace / group 统一由 env 驱动**；HTTP 服务发现与 Dubbo 注册的 group 独立（Dubbo 用 `-dubbo` 后缀 group），因为 NacosDiscoveryProperties 的 group 是单值，跨域混用会导致标准 discovery client 无法发现服务。
+
+## 6. 全局异常序列化
+
+GlobalExceptionHandler（@RestControllerAdvice 自动装配）统一收口：三层业务异常（Domain / Application → 400，Infrastructure → 500）与框架异常（参数校验、405/415、404、兜底 500）序列化 ErrorResponse——**仅 code/type/message**，状态码走 HTTP，traceId 走 X-Trace-Id 响应头，未捕获异常不泄露内部消息。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '4 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '4 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0004-tech-architecture-06" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-009', 'super.admin.user', 'ARTICLE', '数据持久化规范：通用仓储基类与 Liquibase 追加式演进',
+            'BaseDO/BaseAuditDO/BaseMybatisPlusRepository 的审计钩子口径、软删除部分唯一索引、乐观锁手工实现陷阱、MyBatis-Plus lambda 禁令与 Liquibase 追加规范。',
+            'MARKDOWN',
+            '# 数据持久化规范：通用仓储基类与 Liquibase 追加式演进
+
+> 持久化层的演进策略：**通用能力收敛到基类，schema 变更只追加不回写**——两者共同保证任何环境都能安全回放。
+
+## 1. 三层 DO / 仓储基类
+
+- `BaseDO`：id（@TableId(IdType.INPUT)）+ deleted（软删除）+ createdAt + updatedAt；
+- `BaseAuditDO`：+ createdBy / updatedBy / deletedBy / deletedAt；
+- `BaseMybatisPlusRepository`：构造注入 Mapper；**saveOrUpdate 走主键 selectById 判定**插入/更新，beforeCreate / beforeUpdate 钩子收敛审计字段；findActiveById 软删/不存在回 empty；softDeleteById 置 deleted=true + 刷新 updatedAt。
+
+## 2. 审计操作人规范（MUST）
+
+- 域内所有继承 BaseAuditDO 的实体仓储必须实现 beforeCreate（双写 createdBy / updatedBy）、beforeUpdate（只写 updatedBy，保留 existed 的 createdBy / deletedBy / deletedAt）、deleteById（先 setDeletedBy + setDeletedAt）；
+- 操作人统一 `tokenContextProvider.getUserId().orElse(null)`（**token 中的 userId**，非 username）；
+- **禁止 mapper.xml 直接 SQL 绕过仓储钩子**——有审计列的表必须全有写入路径。
+
+## 3. 软删除与部分唯一索引
+
+软删记录会占住名称，阻止复用。规范：实体表 name 唯一约束用 Postgres **部分唯一索引 `WHERE deleted = false`**。注：Liquibase 4.23 的 createIndex 不支持 where 条件，一律以 `<sql dbms="postgresql"><![CDATA[` 内联 SQL 实现。
+
+## 4. 两个持久化级陷阱（原文重放）
+
+1. **手工乐观锁**：`mapper.update(doObj, wrapper.eq(id).eq(version, 当前版本))` 时 doObj 必须 setVersion(当前 + 1) 让列真实递增；把当前版本写回去会让异步续跑反复报「实例已被修改」。
+2. **lambda 禁令**：Java 17+ 下 `s -> s.getXxx()` 合成方法名序列化失败（OgnlException at runtime），一律方法引用 `UserDO::getUsername`。
+
+## 5. Liquibase 追加规范（MUST）
+
+已提交/已执行的历史 changeset 只保留兼容回放——**任何 schema / seed / 权限资源调整都新增更高版本 changeset 文件**，并在本域 db.changelog-master.xml 追加 include。旧设计不满足需求走「新增修正迁移 + 必要 rollback」，绝不回写已执行文件。dev 环境里哪怕是数据类 seed 深化（长文覆盖、匿名访客绑定），也按更高 changeset 追加，保证 checksum 语义稳定。
+
+## 6. JDBC 连接口径
+
+连接必须用环境/域级 JDBC 变量并显式 schema 选择（如 `POSTGRES_DOMAIN_AUTH_JDBC_URL` + currentSchema=auth），**禁止**应用配置回退数据库级默认 URL——schema 归属是部署形态的一部分，不是兜底项。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '5 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '5 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0004-tech-architecture-07" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-010', 'super.admin.user', 'ARTICLE', '前端工程实践：Next.js App Router 与 pnpm monorepo',
+            'App Router 异步服务端组件 + serverFetch 直连后端的取数口径、proxy 鉴权链路、UI 共享包的传输无关设计，Playwright 实测口径。',
+            'MARKDOWN',
+            '# 前端工程实践：Next.js App Router 与 pnpm monorepo
+
+> 前端的把关原则与后端同构：**能力在下层，组合在上层**。
+
+## 1. 仓库工作区
+
+pnpm workspace：
+
+- `apps/web`：内容中心站点（首页 / 阅读视图 / 各中心管理页）；
+- `packages/ui`：共享 UI 组件（含 MarkdownPreview——自研块级解析 + hljs 高亮）；
+- `packages/domains-*`：**传输无关**的领域请求定义（如 domains-content 的 infrastructure 定义 /api/contents 端点与契约类型）。
+
+组合根模式：`lib/content-api.ts` 将 createContentApi 绑定到 serverFetch——同一份请求定义可在任意传输（server / SPA / SSR runtime）复用。
+
+## 2. 数据获取口径
+
+- 首页与详情页是 **async 服务器组件**：数据在服务端取好后随 HTML 直出，无客户端水合闪烁；
+- `serverFetch`（src/lib/server）从 httpOnly cookie 读 access token 直连后端（GATEWAY_BASE_URL），把 `/api/**` 的 rewrites 镜像到服务端 URL 推导；
+- 令牌失效语义：后端 401 / 403 / 400 消息「当前用户不存在或访问令牌无效」三态统一识别，触发刷新或登录跳转。
+
+## 3. 鉴权闸门分层（不越层）
+
+1. **edge 层（proxy / middleware）**：PROTECTED_PREFIXES 保护管理页，游客访问 /contents 307 回首页；内容详情 `/contents/<id>` 放行匿名——公开阅读语义；
+2. **组件层（DashboardShell）**：`canAccessAuth` 闸门不通过则弹回，但**对公开阅读路由放行**——不 return null；
+3. **按钮级**：`hasResourceAccess(user, resource)` 按 auth 域菜单/按钮资源显隐，最终以后端应用层兜底校验为准。
+
+## 4. 会话与水合
+
+登录后 sessionStorage 写 `auth_user`（用户/权限载荷），AuthProvider 水合 `user`：同名防护——**为未登录态提供的页面不得依赖 hydrated user 可用**；AppTopNav 对匿名只显示品牌 + 主题切换。
+
+## 5. 质量门与验证口径
+
+- 类型：`tsc --noEmit`；单测：vitest（proxy-auth-core 16 用例）；构建：next build；
+- 发布：frontend-release-web（版本源 package.json version）→ deploy-frontend-web（IMAGE_TAG）→ 容器 13000；
+- 页面正确性：**Playwright 全新上下文实测**（无登录首页 → 详情），快照 + DOM 双口径，不靠 curl 推断。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '6 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '6 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0004-tech-architecture-08" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-011', 'super.admin.user', 'ARTICLE', 'DevOps 工具链：Jenkins 三级流水线与制品治理',
+            'ci → release → deploy 三级流水线、版本源与 git tag 幂等语义、镜像三 tag 与 OCI label、Trivy SCA 阻断口径。',
+            'MARKDOWN',
+            '# DevOps 工具链：Jenkins 三级流水线与制品治理
+
+> 工具链的关键不是工具本身，而是**语义的确定性**：版本号、tag、镜像、漏洞等级必须都是可判定事实。
+
+## 1. 流水线拓扑
+
+44 个 job，三级串联：`<stack>-ci-<app>` → `<stack>-release-<app>` → `deploy-<stack>-<app>`，外加 backend-sonar、Trivy 镜像扫描阶段内嵌于 release。
+
+## 2. release：版本源与幂等语义
+
+| 栈 | 版本字段 | git tag |
+| --- | --- | --- |
+| backend | `backend/pom.xml` <revision>（flatten 插件管理） | `<app>-v<version>` |
+| frontend | `frontend/apps/<app>/package.json` version | 同口径 |
+
+- tag 幂等：已存在且指向同一 commit → 幂等跳过（继续推镜像）；指向不同 commit → 失败。**重跑 job 安全**是设计目标。
+- 镜像三 tag：`<version>` / `sha-<commit7>` / `latest`，五个 OCI label（title / version / revision / source / ref.name）。
+- **约定（MUST）**：镜像 tag 被占用时宁愿再 bump 版本（本次匿名发版 1.5.5 → 1.5.8 四连跳），绝不覆盖标签。
+- 版本获取口径：直接从 pom / package.json 读，禁止手工传错——参数化触发只补 SERVICE / APP 之外的变量。
+
+## 3. deploy：确定性就绪
+
+容器重建 + **就绪检查**：后端单体 9005 起来后健康状态未达就绪即 FAILURE（本次内容 seed 启动失败被就绪闸门拦下，正确暴露了 dollar-quote 问题），exit 1 → 流水线标 FAILURE。
+
+## 4. SCA (Trivy)
+
+- 仅 **CRITICAL** 阻断（--severity CRITICAL --exit-code 1）；
+- --ignore-unfixed 跳过无修复版本漏洞；
+- 漏洞库经 Nexus Docker registry 缓存（容器内经 host.docker.internal 访问宿主 Nexus，--env-file 传递认证避免特殊字符转义问题）。
+
+## 5. 子树同步
+
+Monorepo ↔ sibling 仓库的写路径只经 `scripts/subtree-push.sh`（backend / frontend / infrastructure），运行前确认子树已推（子树未推是 release 失败排查的第一项）。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '7 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '7 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>
