@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- 批二（E）：八股主线改造 013~015。updated_at 不动。 -->
+
+    <changeSet id="content-0006-essay-13" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '八股的读法改造版：JVM 的一切规则都可由一条公理推出——宿主是磁盘慢、内存贵而 CPU 快的资源折衷机器；分代是折衷的变现，类加载是折衷的边界。',
+                body = '# JVM 八股速刷：内存区域、分代回收与类加载
+
+> **主线：JVM 的一切规则都可由一条公理推出——宿主机器磁盘慢、内存贵，而 CPU 快。** 内存分代是这条公理的折衷表，类加载双亲委派是它的边界条约。背现象不如记公理。
+
+## 一、公理与推论
+
+磁盘 IO 慢十万倍于 CPU，所以 GC 的全部智慧都在向「少碰慢资源」收敛：分代按「朝生暮死者多、老而不死者少」的统计假设分区，让大多数回收只触碰新代的小块内存。类加载的双亲委派则承认了「内存是共享的」——同一个核心类永远只有一个身份，身份由层级签发。
+
+## 二、Q&A 速答
+
+**Q：运行时数据区？**
+线程私有：虚拟机栈（栈帧：局部变量表 + 操作数栈 + 动态链接 + 返回地址）、程序计数器、本地方法栈；共享：堆（对象实例）、方法区（Java 8 起为元空间，走本地内存）。
+
+**Q：对象一定在堆上吗？**
+逃逸分析后，未逃逸对象可标量替换 / 栈上分配——是 JIT 优化手段而非语义保证。
+
+**Q：GC Roots 有哪些？**
+栈帧局部变量、静态字段、常量引用、JNI 引用、活跃线程——从根出发可达者为活。
+
+**Q：分代与收集器？**
+新生代复制算法（Eden + 两个 Survivor），Minor GC 快且按年龄阈值晋升；老年代标记整理。G1 把堆切 Region、混合回收逼近可预测停顿；ZGC 着色指针 + 读屏障做到亚毫秒停顿；CMS 已被 G1 取代。
+
+**Q：OOM 排查顺序？**
+先分类：heap（jmap 直方图；GC 基线只涨不落即泄漏）、Metaspace（类加载器泄漏）、无法创建线程、GC overhead。工程里最常见的形态其实是**线程池无界队列慢慢吃光堆**——有界 + 拒绝策略永远是对的。
+
+**Q：双亲委派是什么、为什么、何时破坏？**
+加载请求先委托父加载器，自底向上查、自顶向下加载——保证核心类唯一、不可篡改。破坏场景：SPI（JDBC）、线程上下文类加载器、热部署。
+
+**工程锚点**：本库不碰自定义 ClassLoader，冲突治理用 **shade 改包名**——hutool 全量收编为 com.drizzlepal.shaded.hutool，配 import-control 只允许 utils 引用。面试被问类冲突，shade 是这个仓库的真实答案：**与其切分唯一身份，不如给外来者一个本源户口**。
+
+**Q：Java 17 的实战坑与甜头？**
+record / 密封类 / 文本块提升表达力；模块封印要求反射框架加 --add-opens。MyBatis-Plus 条件构造器序列化函数指针时**必须方法引用（Entity::getXxx）**——`s -> s.getXxx()` 是合成方法名无法反推签名，运行时 OgnlException，本库明确禁止 lambda 形式。
+
+## 三、思辨：折衷的价值不在最优，而在可负担
+
+分代假设并非永恒真理——对象寿命分布改变时（大量中寿命对象、函数式风格的小对象风暴），分代也会失准；双亲委派的层级解释在 OSGi 与热部署面前也显笨拙。但工程采纳的是「**错误中可运转**」的方案，不是「恰好完美」的方案：GC 早已放弃「最优停顿」追求「可控停顿」，类加载学会在不推翻层级的前提下开侧门。知其固陋而善用之，比迷信某个最优解更接近工程的本义。
+
+## 四、回到现实
+
+三个动作：评估大对象时先问「它会活多久」；容量规划先问「重算与回收会变多贵」；类冲突时先想 shade 而不是自造 ClassLoader。'
+            WHERE id = 'content-013' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-14" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '八股的读法改造版：注解背后是代理不是魔法——Spring 八成的事故源于绕开代理或误读代理，事务失效八场景只是样本库。',
+                body = '# Spring 八股：Bean 生命周期、循环依赖与事务失效场景
+
+> **主线：注解背后是代理，不是魔法——Spring 的事故大多源于绕开了代理或误读了代理，事务失效八场景只是这本公理的样本库。**
+
+## 一、公理与推论
+
+接受「每个受注解保护的方法调用都要经过同一个代理对象」这条前提后，事务失效、AOP 自调用失效都不再是玄学，而是同一公理的直接推论。读这类八股先抓机制，再背现象——顺序不能反。
+
+## 二、Q&A 速答
+
+**Q：Bean 生命周期？**
+实例化 → 属性填充 → Aware 回调 → BeanPostProcessor 前置 → 初始化三选一（@PostConstruct / afterPropertiesSet / init-method）→ **BPP 后置（AOP 代理在此织入）** → 使用 → 销毁回调。分水岭在 BPP 后置：代理生成在这里，所以「代理能否被提前引用」成为后一级考题。
+
+**Q：循环依赖三级缓存怎么解？**
+一级成品、二级早期引用、三级 ObjectFactory——B 依赖 A 时由工厂拿到同一个代理，不重复创建。**构造器循环依赖无解**（三级缓存的前提是先有可暴露的实例），prototype 亦然；工程答案是换依赖方向。
+
+**Q：AOP 用什么代理？什么时候失效？**
+有接口 JDK 动态代理，无接口 CGLIB（Spring Boot 2.x 起默认全 CGLIB）。自调用 this.xxx() 绕过代理——本库锚点：审计的 @AuditLog 切面与 MVC 兜底拦截器是双入口，为防重复记录，拦截器必须同时排除自查询路径与已被注解覆盖的方法（防重三件套）。
+
+**Q：事务失效八场景？**
+1 方法非 public；2 同类自调用；3 异常被 try 吞掉；4 默认只回滚 RuntimeException/Error（checked 必须 rollbackFor）；5 传播属性误解（REQUIRES_NEW 挂起外层而非嵌套）；6 事务内开线程另起连接；7 rollbackOnly 标记冲突（UnexpectedRollbackException）；8 存储引擎不支持事务。八个场景全部能由「代理」公理推出——自调用失效就是 this 不过代理。
+
+**工程锚点**：审计日志刻意异步批量落库、不走主事务——日志写失败不能连坐业务回滚，这是传播行为语义最真实的运用。
+
+**Q：MVC 请求链路？**
+Filter（TraceId / TokenContext 清理点）→ DispatcherServlet → HandlerMapping → Interceptor pre / post / afterCompletion（兜底拦截器挂点）→ 控制器 → @RestControllerAdvice 统一 ErrorResponse。
+
+## 三、思辨：魔法与机制的信任边界
+
+「注解黑箱」式信任会让开发者丧失追问能力。事务失效八场景的真正价值，是教会人**每个注解背后都站着一张机制图**：代理是机制的机制，但机制终有边界——循环依赖无解、自调用失效、TransactionManager 单值语义。把这些边界写进肌肉记忆，比在事故后要求框架「更聪明一些」现实得多。框架不是魔法，是明码标价的机制。
+
+## 四、回到现实
+
+三个动作：同类调用先怀疑代理；排查事务先过八场景清单；定制切面先想清「与拦截器的职责划分」。'
+            WHERE id = 'content-014' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0006-essay-15" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            UPDATE content SET
+                summary = '八股的读法改造版：缓存、锁与一致性问题的共同根源是「读-改-写」跨多步而存储不保证原子——单飞、Lua、SET NX 三件套都是对它的回应。',
+                body = '# 缓存与 Redis 八股：穿透/击穿/雪崩、一致性与分布式锁
+
+> **主线：缓存、锁与一致性问题的共同根源是——「读-改-写」跨越多步而存储不保证原子。** 单飞重建、Lua 脚本、SET NX 三件套，全部是对这一条公理的回应。
+
+## 一、公理与推论
+
+穿透是「读一步就撞库」，击穿是「重建多并发」，雪崩是「失效共时」——三者共同的敌人不是 Redis，而是**共享数据的时间性被并发撕裂**。所以一切解法的本质，都是把多步操作还原成一次原子决策。
+
+## 二、Q&A 速答
+
+| 问题 | 定义 | 标准解法 |
+| --- | --- | --- |
+| 穿透 | 查询根本不存在的 key，缓存不命中，直打到库 | 空值缓存（短 TTL）、布隆过滤器、入口参数校验 |
+| 击穿 | 热点 key 过期瞬间高并发同时重建 | 互斥重建（单飞锁）、逻辑过期不物理删 |
+| 雪崩 | 大量 key 同时刻失效或 Redis 整体宕机 | TTL 随机抖动、多级缓存、熔断限流兜底 |
+
+**Q：先更库还是先删缓存？**
+主推 Cache Aside：先更新数据库，再删除缓存。先删后更在并发下让旧值回填且停留更久；延迟双删是补救不是首选；「更新缓存而非删除」引出写并发覆盖，除非能按序写入。
+
+**本库锚点（真实翻车）**：auth 权限缓存按用户缓存角色/权限/资源集合且不随 SQL 失效——黑盒删除 role_permissions 后请求仍 200，重启才见 403。所以：缓存失效必须走应用层 API（PermissionCachePortImpl），**绝不直连改库**。
+
+**Q：过期与淘汰策略？**
+过期：惰性删除 + 定期抽查；淘汰：noeviction 与 LRU / LFU / random / ttl 变体。对照本库 LocalCacheManager——同一套语义的进程内可插拔实现（LRU/LFU/FIFO+TTL 按命名 cache 独立配置），Redis 不在 classpath 时自动回退本地。
+
+**Q：分布式锁的正确姿势？**
+SET key uniqueValue NX PX 30000；解锁必须走 Lua「校验 value 一致再 DEL」，否则可能误删他人锁；业务超 TTL 需要续期（看门狗）。Redlock 的争议一句话收束：**锁是概率承诺，最终防线用闭环校验（唯一索引/状态机/乐观锁）兜底**。
+
+**Q：RDB 与 AOF 怎么取舍？**
+RDB：fork + 写时复制快照，恢复快、可能丢尾段窗口；AOF：追加命令，everysec 折中，重写压缩体积；4.0 起混合持久化。fork 瞬间阻塞主进程，大实例要控内存规模。
+
+## 三、思辨：原子性与完美主义
+
+缓存一致性领域最深的一课：**不存在毫发无损的一致性方案，只有「什么窗口、什么代价」的分配**。Cache Aside 有窗口、延迟双删有时序赌注、单飞锁是重建排队。原子性不是终态，而是**把失去原子性的伤害集中到可计算的一小片**——承认不能完美，把风险安置进它的房间。
+
+## 四、回到现实
+
+三个动作：共享数据先定「失效窗口多大可接受」；并发互斥之外永远补一道唯一约束之类的闭环校验；写 Lua 前先问「这是不是又在用多步换一步」。'
+            WHERE id = 'content-015' AND deleted = false;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

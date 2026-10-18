@@ -9,5 +9,11 @@
     <include file="db/changelog/content/content-0003-enrich-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/content/content-0004-tech-articles.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/content/content-0005-interview-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/content/content-0006-essay-rewrite-a.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/content/content-0006-essay-rewrite-b.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/content/content-0006-essay-rewrite-c.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/content/content-0006-essay-rewrite-d.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/content/content-0006-essay-rewrite-e.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/content/content-0006-essay-rewrite-f.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
