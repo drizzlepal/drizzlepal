@@ -67,7 +67,7 @@ export function HomeArticleFeed({
           void loadMore();
         }
       },
-      { rootMargin: "12rem 0px" },
+      { rootMargin: "192px 0px" },
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
