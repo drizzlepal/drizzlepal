@@ -7,7 +7,7 @@
     <!-- content 域种子：技术栈与架构系列技术文章 8 篇（content-004 ~ content-011）。
          正文用普通单引号 SQL 字符串；避免 ASCII 撇号与 ASCII 分号（PG JDBC 语句级联坑）。 -->
 
-    <changeSet id="content-0004-tech-architecture-01" author="codex" runOnError="HALT" failOnError="true">
+    <changeSet id="content-0004-tech-architecture-01" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-004', 'super.admin.user', 'ARTICLE', '平台架构全景：六边形架构与多域单体整合',
             '五层领域的六边形架构口径：api/domain/application/infrastructure/bootstrap 各层职责边界、跨域只经域 Api 门面、根 bootstrap 单体聚合与微服务形态的切换点。',
