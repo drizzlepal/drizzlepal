@@ -868,4 +868,131 @@
             );
         </sql>
     </changeSet>
+
+    <!-- ===== 由 auth-0003-audit-seed.xml 合并而来（changeset 原文未动）===== -->
+
+    <!-- audit 域资源种子：认证中心日志管理（菜单/API/按钮）+ 超管权限绑定 + ALL 数据权限策略（仅 INSERT，幂等）。 -->
+
+    <changeSet id="auth-0003-audit-seed" author="songyu">
+        <sql dbms="postgresql">
+
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('menu.admin.logs', 'MENU', '日志管理', 't-menu', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.logs.operations.page', 'API', '操作日志列表', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.logs.operations.detail', 'API', '操作日志详情', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.logs.logins.page', 'API', '登录日志列表', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.logs.runtime.page', 'API', '运行日志列表', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.logs.trace', 'API', 'traceId 链路视图', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.logs.stats', 'API', '日志概览统计', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('button.admin.logs.export', 'BUTTON', '日志导出按钮', 't-button', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            SELECT 'super.admin.permission', v.resource_id, CURRENT_TIMESTAMP
+            FROM (VALUES
+                ('menu.admin.logs'),
+                ('api.admin.logs.operations.page'),
+                ('api.admin.logs.operations.detail'),
+                ('api.admin.logs.logins.page'),
+                ('api.admin.logs.runtime.page'),
+                ('api.admin.logs.trace'),
+                ('api.admin.logs.stats'),
+                ('button.admin.logs.export')
+            ) AS v(resource_id)
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permission_resources pr
+                WHERE pr.permission_id = 'super.admin.permission' AND pr.resource_id = v.resource_id
+            );
+
+
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            VALUES ('super.admin.data.scope.logs.operations.page', 'super.admin', 'api.admin.logs.operations.page', 'ALL', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            VALUES ('super.admin.data.scope.logs.operations.detail', 'super.admin', 'api.admin.logs.operations.detail', 'ALL', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            VALUES ('super.admin.data.scope.logs.logins.page', 'super.admin', 'api.admin.logs.logins.page', 'ALL', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            VALUES ('super.admin.data.scope.logs.runtime.page', 'super.admin', 'api.admin.logs.runtime.page', 'ALL', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            VALUES ('super.admin.data.scope.logs.trace', 'super.admin', 'api.admin.logs.trace', 'ALL', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+            INSERT INTO data_permission_policies (id, role_id, resource_id, scope_type, deleted, created_at, updated_at)
+            VALUES ('super.admin.data.scope.logs.stats', 'super.admin', 'api.admin.logs.stats', 'ALL', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+        </sql>
+    </changeSet>
+
+    <!-- ===== 由 auth-0004-anonymous-seed.xml 合并而来（changeset 原文未动）===== -->
+
+    <!-- auth 域种子：匿名（未登录）用户上下文。匿名用户以 INACTIVE 状态落库（不可登录），
+         通过角色/权限/资源绑定链授予 api.content.public.read，控制内容公开只读可见性。 -->
+
+    <changeSet id="auth-0004-anonymous-seed" author="codex">
+        <sql dbms="postgresql">
+
+            INSERT INTO users (id, username, password_hash, email, mobile, status, built_in, deleted, created_at, updated_at)
+            VALUES ('anonymous.user', 'anonymous',
+                '$2a$10$7Ybq0nslmQQidbMA4vWn9OZLd8Ut7pYVzUT4bBsJmjaTz1aKMmMcq',
+                null, null, 'INACTIVE', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO roles (id, name, status, built_in, deleted, created_at, updated_at)
+            VALUES ('anonymous', '匿名访客', 'ACTIVE', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO permissions (id, name, built_in, deleted, created_at, updated_at)
+            VALUES ('anonymous.permission', '匿名访客权限', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO user_roles (user_id, role_id, created_at)
+            VALUES ('anonymous.user', 'anonymous', CURRENT_TIMESTAMP)
+            ON CONFLICT (user_id, role_id) DO NOTHING;
+
+            INSERT INTO role_permissions (role_id, permission_id, created_at)
+            VALUES ('anonymous', 'anonymous.permission', CURRENT_TIMESTAMP)
+            ON CONFLICT (role_id, permission_id) DO NOTHING;
+
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.content.public.read', 'API', '内容公开只读', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            VALUES ('anonymous.permission', 'api.content.public.read', CURRENT_TIMESTAMP)
+            ON CONFLICT (permission_id, resource_id) DO NOTHING;
+
+        </sql>
+        <rollback>
+            <sql dbms="postgresql">
+                DELETE FROM permission_resources WHERE permission_id = 'anonymous.permission' AND resource_id = 'api.content.public.read';
+                DELETE FROM resources WHERE id = 'api.content.public.read';
+                DELETE FROM role_permissions WHERE role_id = 'anonymous' AND permission_id = 'anonymous.permission';
+                DELETE FROM user_roles WHERE user_id = 'anonymous.user' AND role_id = 'anonymous';
+                DELETE FROM permissions WHERE id = 'anonymous.permission';
+                DELETE FROM roles WHERE id = 'anonymous';
+                DELETE FROM users WHERE id = 'anonymous.user';
+            </sql>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>
