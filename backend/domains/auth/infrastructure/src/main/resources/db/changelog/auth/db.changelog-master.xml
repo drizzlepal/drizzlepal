@@ -7,5 +7,6 @@
     <include file="db/changelog/auth/auth-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/auth-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/auth-0003-audit-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/auth-0004-anonymous-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

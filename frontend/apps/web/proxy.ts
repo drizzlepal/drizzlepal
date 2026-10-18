@@ -22,6 +22,11 @@ const BACKEND_BASE =
   "http://127.0.0.1:8088";
 
 function isProtectedPath(pathname: string): boolean {
+  // 匿名公开只读路径：内容详情页（/contents/<id> 单段）放行，
+  // 内容可见性由 auth 域「匿名访客」RBAC（api.content.public.read）控制。
+  if (/^\/contents\/[^/]+$/.test(pathname)) {
+    return false;
+  }
   return PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(prefix + "/"),
   );

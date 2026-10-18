@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- auth 域种子：匿名（未登录）用户上下文。匿名用户以 INACTIVE 状态落库（不可登录），
+         通过角色/权限/资源绑定链授予 api.content.public.read，控制内容公开只读可见性。 -->
+
+    <changeSet id="auth-0004-anonymous-seed" author="codex">
+        <sql dbms="postgresql">
+
+            INSERT INTO users (id, username, password_hash, email, mobile, status, built_in, deleted, created_at, updated_at)
+            VALUES ('anonymous.user', 'anonymous',
+                '$2a$10$7Ybq0nslmQQidbMA4vWn9OZLd8Ut7pYVzUT4bBsJmjaTz1aKMmMcq',
+                null, null, 'INACTIVE', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO roles (id, name, status, built_in, deleted, created_at, updated_at)
+            VALUES ('anonymous', '匿名访客', 'ACTIVE', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO permissions (id, name, built_in, deleted, created_at, updated_at)
+            VALUES ('anonymous.permission', '匿名访客权限', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO user_roles (user_id, role_id, created_at)
+            VALUES ('anonymous.user', 'anonymous', CURRENT_TIMESTAMP)
+            ON CONFLICT (user_id, role_id) DO NOTHING;
+
+            INSERT INTO role_permissions (role_id, permission_id, created_at)
+            VALUES ('anonymous', 'anonymous.permission', CURRENT_TIMESTAMP)
+            ON CONFLICT (role_id, permission_id) DO NOTHING;
+
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.content.public.read', 'API', '内容公开只读', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            VALUES ('anonymous.permission', 'api.content.public.read', CURRENT_TIMESTAMP)
+            ON CONFLICT (permission_id, resource_id) DO NOTHING;
+
+        </sql>
+        <rollback>
+            <sql dbms="postgresql">
+                DELETE FROM permission_resources WHERE permission_id = 'anonymous.permission' AND resource_id = 'api.content.public.read';
+                DELETE FROM resources WHERE id = 'api.content.public.read';
+                DELETE FROM role_permissions WHERE role_id = 'anonymous' AND permission_id = 'anonymous.permission';
+                DELETE FROM user_roles WHERE user_id = 'anonymous.user' AND role_id = 'anonymous';
+                DELETE FROM permissions WHERE id = 'anonymous.permission';
+                DELETE FROM roles WHERE id = 'anonymous';
+                DELETE FROM users WHERE id = 'anonymous.user';
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

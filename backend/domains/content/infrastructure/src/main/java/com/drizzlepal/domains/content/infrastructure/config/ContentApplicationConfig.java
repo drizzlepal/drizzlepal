@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.ContentServiceImpl;
+import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
 import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
@@ -25,9 +26,11 @@ public class ContentApplicationConfig extends AbstractInfrastructureConfig {
             ContentRevisionRepository revisionRepository, ContentAttachmentRepository attachmentRepository,
             ContentShareRepository shareRepository, ContentQuery contentQuery, TagQueryPort tagQueryPort,
             ObjectStoragePort objectStoragePort, ContentIndexPort contentIndexPort,
-            TextExtractionPort textExtractionPort, DomainLogger domainLogger) {
+            TextExtractionPort textExtractionPort, ContentAuthorizationPort authorizationPort,
+            DomainLogger domainLogger) {
         return new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
-                contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort, domainLogger);
+                contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort,
+                authorizationPort, domainLogger);
     }
 
 }

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
 import com.drizzlepal.domains.content.application.query.ContentQuery;
@@ -97,7 +98,7 @@ class ContentServiceImplTest {
 
         service = new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
                 contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, mock(TextExtractionPort.class),
-                mock(DomainLogger.class));
+                mock(ContentAuthorizationPort.class), mock(DomainLogger.class));
     }
 
     @Test
@@ -370,6 +371,18 @@ class ContentServiceImplTest {
                 String ownerId) {
             List<Content> records = contentRepository.all().stream()
                     .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId))
+                    .filter(it -> type == null || it.getType().name().equals(type))
+                    .filter(it -> keyword == null || it.getTitle().contains(keyword)
+                            || (it.getSummary() != null && it.getSummary().contains(keyword)))
+                    .toList();
+            return new PageResult<>(records, records.size(), page, size);
+        }
+
+        @Override
+        public PageResult<Content> findPublicPage(int page, int size, String keyword, String type,
+                List<String> tagIds) {
+            List<Content> records = contentRepository.all().stream()
+                    .filter(it -> it.getStatus() == ContentStatus.PUBLISHED && it.getVisibility() == Visibility.PUBLIC)
                     .filter(it -> type == null || it.getType().name().equals(type))
                     .filter(it -> keyword == null || it.getTitle().contains(keyword)
                             || (it.getSummary() != null && it.getSummary().contains(keyword)))

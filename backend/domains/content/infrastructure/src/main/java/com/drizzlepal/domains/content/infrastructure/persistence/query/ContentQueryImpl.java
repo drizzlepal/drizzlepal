@@ -10,6 +10,8 @@ import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.exception.ContentNotFoundException;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
+import com.drizzlepal.domains.content.domain.model.enums.Visibility;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
@@ -75,6 +77,35 @@ public class ContentQueryImpl implements ContentQuery {
         if (ownerId != null && !ownerId.isBlank()) {
             wrapper.eq("owner_id", ownerId);
         }
+        if (type != null && !type.isBlank()) {
+            wrapper.eq("type", type);
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.and(w -> w.like("title", keyword).or().like("summary", keyword));
+        }
+        if (tagIds != null && !tagIds.isEmpty()) {
+            List<String> contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);
+            if (contentIds.isEmpty()) {
+                return new PageResult<>(List.of(), 0, page, size);
+            }
+            wrapper.in("id", contentIds);
+        }
+        wrapper.orderByDesc("updated_at");
+        mpPage = contentMapper.selectPage(mpPage, wrapper);
+        List<Content> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
+                contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
+    }
+
+    @Override
+    public PageResult<Content> findPublicPage(int page, int size, String keyword, String type,
+            List<String> tagIds) {
+        Page<ContentDO> mpPage = new Page<>(page, size);
+        QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        // 匿名公开只读语义：仅已发布且公开可见
+        wrapper.eq("status", ContentStatus.PUBLISHED.name());
+        wrapper.eq("visibility", Visibility.PUBLIC.name());
         if (type != null && !type.isBlank()) {
             wrapper.eq("type", type);
         }
