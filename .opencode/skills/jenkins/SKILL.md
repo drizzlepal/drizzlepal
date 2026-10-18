@@ -220,6 +220,8 @@ docker exec dev-pg18-ha-node1 sh -c \
 
 1. **`<sql>` 体禁用命名 dollar-quote（`$md$…$md$`）**：PG JDBC `replaceProcessing` 只认 `$$`，命名 tag 直接 `Unterminated dollar quote … Expected terminating $$` → 启动失败。正文类长文本一律用普通单引号字符串，且正文里避免 ASCII 撇号（`''` 转义易错）。
 2. **`runOnError` 属性不被 allowed**：`cvc-complex-type.3.2.2: Attribute 'runOnError' is not allowed`（xsi 校验严格）。changeset 属性只用白名单里的（id/author/failOnError 等）。解析失败发生在执行前，库未动，文件可原地修（但镜像 tag 已占用仍要 bump 版本重发）。
+3. **changeset 文件合并惯例（2026-10）**：每域 changelog 收敛为 master/schema/seed 三文件。旧文件的 changeset 搬入 schema（DDL）/seed（数据）时 id/author 原样保留；若存在已执行环境，必须补 `logicalFilePath="<旧文件路径>"`，否则旧环境按 (id, author, filename) 识别为**新变更会重跑一遍**；配合整库重建（删 PG 数据目录再 deploy）可免。
+4. **整库重建验证配方**：`dev.sh down postgres-18-ha` → 用一次性 postgres 容器删数据目录（`docker run --rm -v <abs>/developments/data/pg18-ha:/d postgres:18.1 rm -rf /d/node1 /d/node2`；目录 root 属主，宿主无 sudo 时用容器删）→ `dev.sh up postgres-18-ha`（node1 initdb 自动建 replicator；node2 standby 脚本 basebackup；haproxy RW 15450 / RO 15451）→ deploy bootstrap（就绪闸门=全量 Liquibase 回放验收）。连通性验证：haproxy 容器内无 psql，用 `docker exec dev-pg18-ha-node1 psql -h 127.0.0.1 -p 15450`。删库重放后 admin 登录=种子 `admin/Admin@123456`。
 3. **写完后必须事务内预检**：把 `<sql>` 文本抽出来，`BEGIN; …statements…; ROLLBACK;` 过一遍 psql（容器直连 15440），同时用脚本扫「SQL 撇号奇偶 + 语句分隔符 `;` 数量」（正文里出现 ASCII 分号会被 Liquibase 切成多条语句导致伪 SQL 片段入库）。XML 校验用 ElementTree 只查良构不查 schema——schema 级错误只能靠启动时的报错或预检兜住。
 
 ## 端口速查
