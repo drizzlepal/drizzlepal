@@ -1,0 +1,78 @@
+server:
+  port: ${RISK_SERVER_PORT:9150}
+
+spring:
+  application:
+    name: drizzlepal-domains-risk
+  config:
+    import:
+      - optional:nacos:drizzlepal-domains-risk.yaml
+      - optional:nacos:common.yaml
+  datasource:
+    url: ${POSTGRES_DOMAIN_RISK_JDBC_URL}
+    username: ${POSTGRES_ENV_MANAGER_USER}
+    password: ${POSTGRES_ENV_MANAGER_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      max-lifetime: ${DB_POOL_MAX_LIFETIME:120000}
+      keepalive-time: ${DB_POOL_KEEPALIVE_TIME:45000}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT:60000}
+      connection-init-sql: CREATE SCHEMA IF NOT EXISTS risk
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/risk/db.changelog-master.xml
+    default-schema: risk
+  cloud:
+    nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDRS:127.0.0.1:18948}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:DevNacos@123456}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        file-extension: yaml
+        refresh-enabled: true
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDRS}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: input
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /docs/risk/v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /docs/risk/swagger-ui.html
+
+drizzlepal:
+  security:
+    token-secret: ${RISK_ACCESS_TOKEN_SECRET:${AUTH_ACCESS_TOKEN_SECRET:change-me-risk-access-token-secret}}
+
+dubbo:
+  application:
+    name: ${spring.application.name}
+    qos-port: ${RISK_DUBBO_QOS_PORT:9153}
+    metadata-service-port: ${RISK_DUBBO_METADATA_PORT:9152}
+  protocol:
+    name: dubbo
+    port: ${RISK_DUBBO_PORT:9151}
+  registry:
+    address: nacos://${NACOS_DUBBO_ADDRS:127.0.0.1:18948}
+    username: ${NACOS_USERNAME}
+    password: ${NACOS_PASSWORD}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}-dubbo
+    parameters:
+      namespace: ${NACOS_NAMESPACE:}

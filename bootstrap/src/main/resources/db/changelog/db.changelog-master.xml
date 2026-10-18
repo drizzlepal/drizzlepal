@@ -19,5 +19,7 @@
     <include file="db/changelog/resume/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <!-- audit 域排在最后：审计资源 seed 依赖 auth 域建表（auth-0001 之前），表结构无跨域依赖。 -->
     <include file="db/changelog/audit/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <!-- 风控域：表结构无跨域依赖，可放在 audit 之后。 -->
+    <include file="db/changelog/risk/db.changelog-master.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
