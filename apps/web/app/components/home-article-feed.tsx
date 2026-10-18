@@ -96,7 +96,7 @@ export function HomeArticleFeed({
         <Link
           key={post.slug}
           href={`/contents/${post.slug}`}
-          className="group -mx-3 flex flex-col gap-2.5 rounded-2xl px-3 py-5 transition-colors hover:bg-muted/50"
+          className="group -mx-3 flex flex-col gap-2.5 rounded-2xl border border-transparent px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/15 hover:bg-muted/60 hover:shadow-sm"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
