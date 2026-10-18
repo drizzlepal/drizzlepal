@@ -248,7 +248,8 @@ function renderToken(token: Token): string {
       tableHtml += "</tr></thead><tbody>";
       for (let i = 2; i < tableLines.length; i++) {
         const line = tableLines[i] ?? '';
-        if (!line.match(/^\|?[\s:-]+\|?/)) {
+        // 分隔行 = 整行仅由竖线/空格/冒号/短横组成；数据行（含 GFM 常见的 "| cell |" 带空格写法）一律渲染
+        if (!line.match(/^[\s|:|-]+$/)) {
           const cells = line.split("|").filter((c) => c.trim());
           tableHtml += "<tr>";
           cells.forEach((cell, idx) => {
