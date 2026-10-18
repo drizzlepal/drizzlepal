@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- risk 域 schema 修正：对齐 auth 领域审计规范后，实体 DO 继承 BaseAuditDO（含 createdBy/updatedBy/deletedBy/deletedAt），
+         为三张实体表补齐缺失审计列。 -->
+
+    <changeSet id="risk-0002-schema-audit" author="songyu">
+        <sql dbms="postgresql">
+            ALTER TABLE risk_rule
+                ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_at timestamp;
+            ALTER TABLE risk_blacklist
+                ADD COLUMN IF NOT EXISTS updated_at timestamp,
+                ADD COLUMN IF NOT EXISTS updated_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_at timestamp;
+            ALTER TABLE risk_whitelist
+                ADD COLUMN IF NOT EXISTS updated_at timestamp,
+                ADD COLUMN IF NOT EXISTS updated_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_at timestamp;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>
