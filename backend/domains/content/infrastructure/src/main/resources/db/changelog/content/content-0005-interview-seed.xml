@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- content 域种子：技术栈面试八股系列 7 篇（content-012 ~ content-018），问答式结构，
+         每条八股都给出本库真实实践/事故锚点。正文 CDATA + 单引号 SQL 字符串；
+         正文避免 ASCII 撇号、ASCII 分号与美元符（PG JDBC 三个已知坑）。 -->
+
+    <changeSet id="content-0005-interview-01" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-012', 'super.admin.user', 'ARTICLE', 'Java 并发八股：ThreadLocal、线程池与上下文清理',
+            'ThreadLocal 原理与内存泄漏、线程池参数顺序与拒绝策略、volatile 与 AQS 高频问答，全部配上本库真实事故锚点（403→200 幽灵越权、有界队列丢弃策略）。',
+            'MARKDOWN',
+            '# Java 并发八股：ThreadLocal、线程池与上下文清理
+
+> 面试问并发，十有八九从 ThreadLocal 开始；本库的 TokenContext 就是一份被真实事故验证过的标准答案素材。
+
+## 一、ThreadLocal
+
+**Q：ThreadLocal 的原理？**
+每个 Thread 内持有一个 ThreadLocalMap，key 是 ThreadLocal 对象的弱引用，value 是强引用。set/get 都以当前线程为入口定位 map——「线程隔离」是按线程单位静默完成的。
+
+**Q：为什么会内存泄漏？**
+key 被回收后，Entry 变成 null key 的 stale entry，value 从此无法触达也无法回收。因此 ThreadLocal 必须配 finally remove——尤其在线程池里，线程极长寿命会持续持有陈旧 value。
+
+**本库锚点（真实事故）**：TokenContext 是线程级缓存，Tomcat 复用工作线程——请求结束不清理，下一个匿名请求命中同线程残留令牌，造成 403→200 幽灵越权。规范：所有请求级 ThreadLocal（TraceId、TokenContext）统一在 TraceIdFilter 的 finally 里 clear，任何新加的请求级 ThreadLocal 都必须在同点清理并由单测覆盖「同线程二次请求」场景。
+
+## 二、线程池
+
+**Q：核心参数与执行顺序？**
+corePoolSize、maximumPoolSize、keepAliveTime、workQueue、threadFactory、handler。**顺序陷阱**：先填满 core、再排队、队满才开到 max——不是「先开满核心再入队」，这是最常见的口背错误。
+
+**Q：拒绝策略怎么选？**
+Abort（快速失败）、CallerRuns（回压）、Discard / DiscardOldest。本库立场更有意思：**入队型结构必须有界 + 满时确定性行为**——审计日志的 AuditIngestBuffer 打满即丢弃并累计 droppedSoFar 暴露，而不是抛异常打断业务请求。
+
+## 三、其他高频速刷
+
+- volatile：保证可见性 + 禁令重排，DCL 单例必加；synchronized 是偏向→轻量→重的锁升级路径；
+- happens-before 是理解 JMM 的钥匙：A HB B 不是说时间先后，而是可见性传递；
+- CompletableFuture 的价值在依赖编排表达力：thenCombine / allOf 把回调地狱压成流水线；
+- wait/notify 必须 synchronized 持锁，LockSupport park/unpark 无此限制且可先发 permit。
+
+## 四、面试官追问尺
+
+答出「原理」只算及格线，能接「所以你的工程里怎么防」才算加分——把幽灵越权事故的一句话复盘背熟，比背十页 JMM 更有说服力。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP, 'super.admin.user', CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0005-interview-02" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-013', 'super.admin.user', 'ARTICLE', 'JVM 八股速刷：内存区域、分代回收与类加载',
+            '运行时数据区、GC Roots 与分代回收（G1/ZGC 一句话）、双亲委派与 shade 平替、Java 17 的 lambda 合成名实战坑。',
+            'MARKDOWN',
+            '# JVM 八股速刷：内存区域、分代回收与类加载
+
+## 一、运行时数据区
+
+线程私有：虚拟机栈（栈帧：局部变量表 + 操作数栈 + 动态链接 + 返回地址）、程序计数器、本地方法栈；线程共享：堆（对象实例）、方法区（Java 8 起为元空间，走本地内存，对象类元数据）。
+
+**Q：对象一定分配在堆上吗？**
+JIT 逃逸分析后，未逃逸对象可标量替换/栈上分配——这是优化手段，不是语义保证，答题要点是「逃逸分析 + 省掉堆上分配与回收」。
+
+## 二、垃圾回收
+
+**Q：GC Roots 有哪些？**
+栈帧局部变量、静态字段、常量引用、JNI 引用、活跃线程等——「从这些根向下能到达的对象都是活的」。
+
+**Q：各代算法？**
+新生代（Eden + 两个 Survivor）复制算法，Minor GC 快且带来年龄阈值晋升；老年代标记整理。G1 把堆切成 Region，混合回收 + 可预测停顿目标；ZGC 用着色指针 + 读屏障做到亚毫秒停顿。CMS 并发标记清除（碎片问题已被 G1 取代）。
+
+**Q：OOM 排查顺序？**
+先看是哪种 OOM：Java heap space（直方图 jmap / GC 基线只涨不落＝泄漏）、Metaspace（类加载器泄漏）、unable to create new native thread（线程数配置）、GC overhead（慢性死亡）。工程里最常见形态其实是：**线程池用无界队列把堆慢慢吃光**——有界 + 拒绝策略永远是对的。
+
+## 三、类加载
+
+**Q：双亲委派是什么、为什么？**
+加载请求先委托父加载器，自底向上查、自顶向下加载——保证 rt.jar 核心类在 JVM 内唯一，防核心类被篡改。
+破坏场景：SPI（JDBC）、线程上下文类加载器、热部署/OSGi。
+
+**工程平替锚点**：本库不碰自定义 ClassLoader，冲突治理用 **shade 改包名**——hutool 全量收编为 com.drizzlepal.shaded.hutool 并配 import-control 只允许 utils 引用，从源头消灭依赖冲突。面试官问「类冲突怎么办」，shade 是这个仓库的真实答案。
+
+## 四、Java 17 实战区
+
+- lambda 与方法引用的关键差异在元数据：MyBatis-Plus 条件构造器把函数指针序列化进 SQL 时，**必须用方法引用（Entity::getXxx）**——`s -> s.getXxx()` 是合成方法名，运行时无法反推签名直接抛 OgnlException——本库明确禁止 lambda 形式；
+- record（不可变数据载体）、密封类（受控继承）、文本块提升表达力；LTS 升级重心在模块封印（反射框架要 --add-opens）。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '1 minute', 'super.admin.user', CURRENT_TIMESTAMP - interval '1 minute')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0005-interview-03" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-014', 'super.admin.user', 'ARTICLE', 'Spring 八股：Bean 生命周期、循环依赖与事务失效场景',
+            'Bean 生命周期全流程、三级缓存如何解循环依赖（构造器为何无解）、AOP 自调用失效、事务失效八场景、MVC 请求链路速答。',
+            'MARKDOWN',
+            '# Spring 八股：Bean 生命周期、循环依赖与事务失效场景
+
+## 一、Bean 生命周期
+
+实例化 → 属性填充 → Aware 回调（BeanName/BeanFactory/ApplicationContext）→ BeanPostProcessor 前置 → @PostConstruct / afterPropertiesSet / init-method → **BPP 后置（AOP 代理在此织入）** → 使用 → 销毁回调。
+
+初始化钩子三选一都得会写；**代理在 BPP 后置生成**这一点，是后面理解很多问题的钥匙。
+
+## 二、循环依赖
+
+**Q：三级缓存怎么回事？**
+一级：成熟 Bean；二级：已实例化未填充的早期引用；三级：ObjectFactory。A 填充时发现依赖 B，B 再依赖 A 时从三级缓存的工厂拿到 A 的早期引用——若 A 需要 AOP 代理，工厂保证可获得同一个代理，避免重复创建。
+
+**Q：构造器循环依赖能不能解？**
+不能——三级缓存的前提是「先有实例可暴露」，构造器注入在实例化阶段就要对方。prototype 作用域同样救不了。工程答案其实就是重新设计依赖方向。
+
+## 三、AOP
+
+**Q：代理实现？**
+有接口用 JDK 动态代理，无接口用 CGLIB；Spring Boot 2.x 起默认 proxyTargetClass=true（全 CGLIB）。
+
+**Q：自调用为什么失效？**
+this.work() 绕过了代理对象，通知逻辑自然不执行。本库锚点：审计有两道入口——@AuditLog 注解切片面 + 兜底 MVC 拦截器，为防重复记录，拦截器必须同时排除自查询路径与已被切片面覆盖的方法，这组「防重三件套」本身就是面试最爱。
+
+## 四、事务失效场景清单
+
+1. 方法非 public；2. 同类自调用；3. 异常被 try-catch 吞掉；4. 默认只回滚 RuntimeException/Error，checked 必须 rollbackFor；5. 传播属性误解（REQUIRES_NEW 挂起外层而不是嵌套）；6. 事务内多线程另开连接，不同会话；7. rollbackOnly 标记冲突（UnexpectedRollbackException）；8. 引擎不支持事务。
+
+工程锚点：审计日志刻意**异步批量落库**，不走主事务——日志写入失败绝不能连坐业务回滚，这是「传播行为」最真实的运用题。
+
+## 五、请求链路速答
+
+Filter（TraceId/TokenContext 清理点）→ DispatcherServlet → HandlerMapping → Interceptor pre/post/afterCompletion（兜底拦截器的挂点）→ 控制器 → @RestControllerAdvice 统一序列化 ErrorResponse。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '2 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '2 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0005-interview-04" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-015', 'super.admin.user', 'ARTICLE', '缓存与 Redis 八股：穿透/击穿/雪崩、一致性与分布式锁',
+            '三大经典问题的解法矩阵、删缓存还是更新缓存的一致性取舍、过期与淘汰策略（对照本库 LocalCacheManager）、SET NX 分布式锁三件套与持久化。',
+            'MARKDOWN',
+            '# 缓存与 Redis 八股：穿透/击穿/雪崩、一致性与分布式锁
+
+## 一、三大经典问题
+
+| 问题 | 定义 | 标准解法 |
+| --- | --- | --- |
+| 穿透 | 查询根本不存在的 key，缓存永远不命中，直打到库 | 空值缓存（短 TTL）、布隆过滤器、入口参数合法性校验 |
+| 击穿 | 热点 key 过期瞬间，高并发同时击到库上重建 | 互斥重建（单飞锁）、逻辑过期不物理删 |
+| 雪崩 | 大量 key 同一时刻失效，或 Redis 整体不可用 | 过期时间加随机抖动、多级缓存、熔断限流兜底
+
+再补一句工程话：穿透防「查不了」，击穿防「重建并发」，雪崩防「集体失效」——三者性质不同，解法也不能通用。
+
+## 二、缓存一致性
+
+**Q：先更新库还是先删缓存？**
+主推 Cache Aside：「先更新数据库，再删除缓存」。「先删缓存再更新库」在并发下会让旧值回填且停留更久；「延迟双删」是补救而非首选；「更新缓存而不是删」会引入写并发覆盖问题，除非能按序写入。
+
+**工程锚点（真实翻过车）**：本库 auth 权限缓存按用户缓存角色/权限/资源集合且**不随 SQL 失效**——黑盒删除 role_permissions 后请求仍 200，重启才观察到 403。所以规定：缓存失效必须走应用层 API（PermissionCachePortImpl），**绝不直连改库**。面试时这个案例比口背「先更库再删缓存」更有说服力。
+
+## 三、过期与淘汰
+
+过期策略：惰性删除（访问时发现过期才删）＋ 定期抽查删除；淘汰策略：noeviction 与 LRU / LFU / random / ttl 变体。
+
+**本库对照**：LocalCacheManager 把同一套语义做成了进程内可插拔实现——LRU/LFU/FIFO + TTL，按命名 cache 独立配置；Redis 不在 classpath 时自动回退本地，依赖可缺席是设计出来的，不是将就出来的。
+
+## 四、分布式锁
+
+**Q：正确姿势？**
+SET key uniqueValue NX PX 30000：NX 保证互斥，PX 防死锁，唯一 value 标识持有者；解锁必须走 **Lua 脚本「校验 value 一致再 DEL」**，否则可能误删他人的锁。业务超过 TTL 需要续期（看门狗）。
+
+**Q：Redlock 靠谱吗？**
+争议的结论话术：「锁本质是概率承诺而非绝对保证，关键场景用闭环校验（唯一索引/状态机/乐观锁）兜底」——这是安全答题点。
+
+## 五、持久化
+
+RDB：fork + 写时复制快照，恢复快、可能丢尾段窗口数据；AOF：追加命令，everysec 折中，重写压缩文件体积；4.0 起混合持久化（RDB 头 + AOF 增量）。答题要点：fork 瞬间会阻塞主进程，大实例要控制内存规模。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '3 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '3 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0005-interview-05" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-016', 'super.admin.user', 'ARTICLE', '数据库八股：B+ 树索引、MVCC 与隔离级别',
+            'B+ 树为什么赢、回表/覆盖索引/最左前缀/失效场景、RC 与 RR 的 ReadView 差异、幻读解法、部分唯一索引与乐观锁的 PG 实践。',
+            'MARKDOWN',
+            '# 数据库八股：B+ 树索引、MVCC 与隔离级别
+
+## 一、索引
+
+**Q：为什么是 B+ 树？**
+非叶节点不存数据 → 单页扇出更大，三层可承载数千万行；叶子层成链 → 范围扫描友好。根约束是磁盘 IO 次数，二叉树/红黑树败在树高，B 树败在叶子不带链。
+
+**Q：几个关键概念串起来？**
+聚簇索引（叶子即整行）→ 二级索引只存主键 → 需要列在索引外就要**回表** → 被查询列全在索引内即**覆盖索引**免回表 → 联合索引按**最左前缀**匹配 → 极端情况下才用**索引下推**减少回表次数。
+
+**Q：索引什么时候失效？**
+列上做函数/运算、隐式类型转换（字符串列传数字）、like 以 % 开头、OR 两侧没有全覆盖索引、优化器判断回表代价高于全扫（低区分度列）。
+
+## 二、事务与 MVCC
+
+**Q：隔离级别？**
+读未提交 / 读已提交（RC）/ 可重复读（RR）/ 串行化。脏读→不可重复读→幻读逐步解决。
+
+**Q：MVCC 怎么实现 RC 与 RR？**
+undo log 构成版本链，读时按 ReadView 判断可见性：**RC 每次读都生成新 ReadView，RR 复用第一次的 ReadView**——一个字的差异同时解释了两个级别，也解释了 RR 下为什么能重复读。
+
+**Q：幻读呢？**
+快照读走 MVCC 看不到新插入行；当前读（for update）用临键锁（间隙 + 记录）把间隙锁住——MySQL 把两类读的机制合起来在 RR 下解决幻读。
+
+## 三、本库 PG 实践（加分区）
+
+1. **部分唯一索引 WHERE deleted = false**：软删除记录占名问题——被删除的历史名允许复用，同时活跃行仍唯一。Liquibase 4.23 的 createIndex 不支持 where，用内联 SQL 实现；
+2. **乐观锁的正确写法**：update 条件带 version 并将内存值 +1 一起写回；把当前 version 原样写回等于没加锁，是真实翻过车的 bug（异步续跑反复报实例已被修改）；
+3. 慢查询先 EXPLAIN：预估行数与实际偏差、filtered 比例，再决定索引而不是先加一堆组合索引。
+
+## 四、PG 与 MySQL 差异速答
+
+事务内 DDL：PG 可回滚 DDL，MySQL 会隐式提交；默认隔离：PG 用 RC，MySQL 用 RR；多版本实现：PG 把旧版本存于表内靠 vacuum 清理，MySQL 用 undo log；PG 支持 partial / 表达式索引与更丰富类型体系。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '4 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '4 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0005-interview-06" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-017', 'super.admin.user', 'ARTICLE', '分布式八股：CAP、限流算法、幂等与链路追踪',
+            'CAP 与注册中心选型、四种限流算法对比（对照本库 ZSet 滑动窗口 + Lua ）、幂等方案矩阵与锁的区别、traceId 从 MDC 到 Dubbo envelope 的跨进程透传。',
+            'MARKDOWN',
+            '# 分布式八股：CAP、限流算法、幂等与链路追踪
+
+## 一、CAP 与注册中心
+
+网络分区（P）无法回避时，C 与 A 二选一：CP 同步复制 + 拒绝服务，AP 异步复制 + 继续可用。注册中心选型答案：Nacos 同一产品支持 AP（临时实例）与 CP（持久实例），按服务性质选——这就是高频问题的标准答法。
+
+**本库锚点**：Nacos namespace / group 全部 env 驱动，且 **HTTP 服务发现与 Dubbo 注册用不同 group**（Dubbo 侧加后缀隔离）——NacosDiscoveryProperties 的 group 是单值，混用会导致标准 discovery client 找不到服务，这条是踩出来的。
+
+## 二、限流算法
+
+**Q：算法演进？**
+固定窗口计数（临界两倍突刺）→ 滑动窗口（解决突刺）→ 漏桶（恒定速率整流，削一切峰）→ 令牌桶（允许按预存令牌突发，弹性最好）。
+
+**本库实现（真实代码口径）**：Redis ZSet 滑动窗口 — 以时间戳 score 写入成员、ZREMRANGEBYSCORE 清过期、计数判断、超限返回 429；整段逻辑用 **Lua 保证原子**（为什么 Lua 是必考追问：读-删-计-写四步不原子时，并发计数会互相覆盖）。维度按 KeyStrategy（IP / IP_PATH）构造 key；白名单放行 Swagger 等基础设施路径；默认关、开启需 Redis。
+
+## 三、幂等
+
+**Q：常用方案？**
+唯一索引兜底（终局防线）→ 防重 token（先领后交）→ 状态机约束（非法状态迁移直接拒绝）→ 外部一次一性凭证。
+
+**Q：和分布式锁什么区别？**
+锁解决「并发互斥」，幂等解决「重试重复」——MQ 至少一次投递 + 客户端重试的世界里，两者常年都要同时上。
+
+## 四、链路与事件
+
+- traceId 从入口生成进 MDC，响应头回写，Dubbo 侧**收口到单一 attachment envelope**（consumer 只写、provider 只读全部凭据），业务代码禁止散装操作 RpcContext——跨进程链路不断，这比背 Zipkin 架构更能打；
+- 旁路写模式：事件先进**有界缓冲**（满则丢弃并自暴计数）再批量落库——日志域 AuditIngestBuffer 的口径可平移到任何「容忍少量丢失的异步写」（审计日志、埋点、通知）。
+
+**Q：强一致与最终一致怎么选？**
+主链路写库即返回（强一致），旁路异步最终一致——不追求无脑统一，按错误容忍度切分。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '5 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '5 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="content-0005-interview-07" author="codex" failOnError="true">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES ('content-018', 'super.admin.user', 'ARTICLE', '网络与安全八股：TCP/HTTPS/JWT 与状态码语义',
+            '三次握手与 TIME_WAIT 的为什么、HTTPS 握手分工、cookie/session 与 JWT 取舍（对照本库 access+refresh 双令牌）、401/403/429/307/404 的真实语义差别。',
+            'MARKDOWN',
+            '# 网络与安全八股：TCP/HTTPS/JWT 与状态码语义
+
+## 一、TCP
+
+**Q：为什么三次握手而不是两次？**
+双方都要确认「双向可达 + 初始序列号同步」；两次握手无法阻止历史半连接请求借旧 SYN 复活。四次挥手后 TIME_WAIT 驻留 2MSL：保最后一个 ACK 可重传，同时让旧报文在网络中消亡，防止串扰复用五元组的新连接。
+
+**Q：大量 TIME_WAIT 怎么办？**
+先明确它出现在主动关闭一方且是正常状态；优化（开启复用/加大端口范围）之前，应优先找「谁在频繁短连接」这个根因。
+
+## 二、HTTPS
+
+握手流程：TCP 三次握手 → ClientHello（套件随机数）→ 服务端发证书链 → 客户端验证证书（信任链 + 域名 + 有效期）→ ECDHE 协商预主密钥 → 双方推导对称会话密钥 → 之后对称加密传输。TLS 1.3 压到 1-RTT 且强制前向安全。
+
+一句话记忆：**非对称负责交换与认证，对称负责传输**——快慢分工。
+
+## 三、会话与令牌
+
+**Q：cookie/session 与 JWT ？**
+session：状态在服务端，天然可撤销，分布式要共享存储；JWT：无状态自包含，签名防篡改，缺点「签发后无法主动作废」。
+
+**本库答案（背这段最强）**：access token 短寿命 15 分钟控制风险窗口 + refresh token 只在 Redis 存 **SHA-256 哈希**并提供轮换——无状态的便捷与有状态的可撤销各取一半。
+
+**Q：JWT 放哪？**
+httpOnly cookie（XSS 读不到）+ SameSite 兜 CSRF；放 localStorage 是把 XSS 的危害特权化到令牌级。
+
+## 四、状态码语义（本库真实口径，答区分度满分）
+
+| 码 | 语义 | 本库触发场景 |
+| --- | --- | --- |
+| 401 | 未认证 | 令牌无效/过期 → 前端触发 refresh 或跳登录 |
+| 403 | 已认证但无权限 | RBAC AccessDenied（动作级资源校验不过） |
+| 429 | 限流 | ZSet 滑动窗口超限（code=RATE_LIMITED） |
+| 307 | 临时重定向保留方法/体 | 受保护管理页对游客 307 回首页（POST 也不丢） |
+| 404 | 资源不存在/不愿泄露 | **匿名读他人私有草稿也返回 404**——防资源枚举的安全语义 |
+
+最后一行是高光答案：「匿名访问 PRIVATE 文章返回的是 404 而不是 403」——因为 403 等于告诉探测者「这个 id 存在」，白名单读取 + 404 掩蔽才是多租户鉴权的正确姿势。',
+            'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '6 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '6 minutes')
+            ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>
