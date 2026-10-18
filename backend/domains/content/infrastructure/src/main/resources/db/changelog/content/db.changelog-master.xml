@@ -6,5 +6,6 @@
 
     <include file="db/changelog/content/content-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/content/content-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/content/content-0003-enrich-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
