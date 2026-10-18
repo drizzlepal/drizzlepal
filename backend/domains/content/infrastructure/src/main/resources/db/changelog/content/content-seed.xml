@@ -4,6 +4,55 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <!-- content 域无种子数据。 -->
+    <!-- content 域种子数据：首页展示用的公开文章。 -->
+    <changeSet id="content-0002-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            VALUES
+            ('content-001', 'super.admin.user', 'ARTICLE', '系统日志体系落地实践',
+             '审计域 P0 全部落地，三张日志表、三条采集链路、查询 API、清理任务，前端三 Tab 页全部验收通过。',
+             'MARKDOWN',
+             '# 系统日志体系落地实践
 
+本次审计域 P0 全部落地，包含以下核心能力：
+
+1. 三张日志流水表：operation_logs、login_logs、runtime_logs
+2. 三条采集链路：操作日志（AOP 切面 + MVC 拦截器）、认证日志（AuthApplicationService 埋点）、运行日志（logback Appender 挂载）
+3. 查询 API：操作/登录/运行日志分页查询、traceId 链路聚合、统计概览
+4. 清理任务：每日 03:30 按保留期物理清理过期日志
+
+前端 /auth/logs 三 Tab 页全部验收通过，线上运行正常。',
+             'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP, 'super.admin.user', CURRENT_TIMESTAMP),
+            ('content-002', 'super.admin.user', 'ARTICLE', '风控域（risk）五层架构落地',
+             '风控域 api/domain/application/infrastructure/bootstrap 五层齐备，包含风险规则、黑白名单、风险事件、风险评分，配套集成测试 11 个全部通过。',
+             'MARKDOWN',
+             '# 风控域（risk）五层架构落地
+
+风控域采用六边形架构，五层模块全部落地：
+
+- **api**：风险判定门面与命令/结果契约
+- **domain**：领域模型（RiskRule/RiskEvent/RiskBlacklist/RiskWhitelist）与仓储接口
+- **application**：规则管理 / 风险事件查询 / 风险判定应用服务
+- **infrastructure**：REST 控制器、MyBatis-Plus 仓储、Liquibase schema、风险判定引擎
+- **bootstrap**：微服务启动编排
+
+集成测试 11 个全部通过，集成点（domains/pom.xml、bootstrap/pom.xml、db.changelog-master.xml）已全部补全。',
+             'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP, 'super.admin.user', CURRENT_TIMESTAMP),
+            ('content-003', 'super.admin.user', 'NOTE', '前端首页真实数据接入',
+             '首页从静态博客数据迁移为内容领域真实数据，通过内容 API 获取文章列表，实现真实数据展示。',
+             'MARKDOWN',
+             '# 前端首页真实数据接入
+
+首页原使用静态 blog-data.ts 硬编码数据，现已迁移为从内容领域 API 获取真实文章。
+
+主要变更：
+- 移除对 lib/blog-data.ts 静态数据的依赖
+- 使用 fetchContentPage 从内容 API 获取已发布文章
+- 首页展示内容标题、摘要、发布时间、标签等真实字段
+
+如果内容域暂无文章，可在 content-seed.xml 中新增种子数据。',
+             'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP, 'super.admin.user', CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        </sql>
+    </changeSet>
 </databaseChangeLog>
