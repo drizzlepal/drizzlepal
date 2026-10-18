@@ -1,0 +1,25 @@
+package com.drizzlepal.domains.risk.infrastructure.config;
+
+import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.drizzlepal.domains.common.infrastructure.spring.AbstractDomainSpringDocConfig;
+
+/**
+ * 风控域 OpenAPI 分组配置。
+ */
+@Configuration
+public class RiskSpringDocConfig extends AbstractDomainSpringDocConfig {
+
+    public RiskSpringDocConfig() {
+        super("risk", "com.drizzlepal.domains.risk");
+    }
+
+    @Bean
+    public GroupedOpenApi riskGroupedOpenApi() {
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**")
+                .packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer()).build();
+    }
+
+}
