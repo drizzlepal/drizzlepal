@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.auth.api.AuthConstants;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
@@ -112,7 +113,7 @@ public class ContentController extends AbstractInfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<ContentResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/contents/{id} findById id={}", id);
-        return ResponseEntity.ok(toContentResponse(contentService.findById(id, currentUserId())));
+        return ResponseEntity.ok(toContentResponse(contentService.findById(id, currentReaderId())));
     }
 
     /**
@@ -141,8 +142,8 @@ public class ContentController extends AbstractInfrastructureController {
         LogUtils.interfaceLog("接口调用 GET /api/contents page page={} size={} keyword={} type={} tagIds={} search={}",
                 page, size, keyword, type, tagIds, search);
         PageResult<ContentResult> result = search
-                ? contentService.search(page, size, keyword, type, tagIds, currentUserId())
-                : contentService.page(page, size, keyword, type, tagIds, currentUserId());
+                ? contentService.search(page, size, keyword, type, tagIds, currentReaderId())
+                : contentService.page(page, size, keyword, type, tagIds, currentReaderId());
         return ResponseEntity
                 .ok(new ContentPageResponse(result.getRecords().stream().map(this::toContentResponse).toList(),
                         result.getTotal(), result.getPage(), result.getSize()));
@@ -380,6 +381,15 @@ public class ContentController extends AbstractInfrastructureController {
 
     private String currentUserId() {
         return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+    }
+
+    /**
+     * 读取当前用户 ID：未登录时降级为匿名用户（公开只读语义，由 ContentServiceImpl 匿名分支处理）。
+     *
+     * @return 当前用户 ID 或匿名用户 ID
+     */
+    private String currentReaderId() {
+        return tokenContextProvider.getUserId().orElse(AuthConstants.ANONYMOUS_USER_ID);
     }
 
     private CreateContentCommand toCreateCommand(ContentCreateRequest request) {

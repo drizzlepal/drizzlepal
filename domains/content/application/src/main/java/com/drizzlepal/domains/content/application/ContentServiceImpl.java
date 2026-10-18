@@ -10,8 +10,10 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.drizzlepal.domains.auth.api.AuthConstants;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
 import com.drizzlepal.domains.content.application.query.ContentQuery;
@@ -68,6 +70,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     private final ObjectStoragePort objectStoragePort;
     private final ContentIndexPort contentIndexPort;
     private final TextExtractionPort textExtractionPort;
+    private final ContentAuthorizationPort authorizationPort;
     private final DomainLogger domainLogger;
 
     /**
@@ -91,13 +94,16 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
      *        内容索引端口
      * @param textExtractionPort
      *        文本提取端口
+     * @param authorizationPort
+     *        授权端口（匿名公开只读权限判定）
      * @param domainLogger
      *        领域日志
      */
     public ContentServiceImpl(ContentRepository contentRepository, ContentRevisionRepository revisionRepository,
             ContentAttachmentRepository attachmentRepository, ContentShareRepository shareRepository,
             ContentQuery contentQuery, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
-            ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort, DomainLogger domainLogger) {
+            ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort,
+            ContentAuthorizationPort authorizationPort, DomainLogger domainLogger) {
         this.contentRepository = contentRepository;
         this.revisionRepository = revisionRepository;
         this.attachmentRepository = attachmentRepository;
@@ -107,6 +113,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         this.objectStoragePort = objectStoragePort;
         this.contentIndexPort = contentIndexPort;
         this.textExtractionPort = textExtractionPort;
+        this.authorizationPort = authorizationPort;
         this.domainLogger = domainLogger;
     }
 
@@ -148,22 +155,32 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
 
     @Override
     public ContentResult findById(String id, String ownerId) {
+        if (AuthConstants.ANONYMOUS_USER_ID.equals(ownerId)) {
+            ensureAnonymousReadGranted(ownerId);
+            return detailResult(requirePublicContent(id));
+        }
         return detailResult(requireOwnedContent(id, ownerId));
     }
 
     @Override
     public PageResult<ContentResult> page(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId) {
+        if (AuthConstants.ANONYMOUS_USER_ID.equals(ownerId)) {
+            ensureAnonymousReadGranted(ownerId);
+            return contentDetailPage(contentQuery.findPublicPage(page, size, keyword, type, tagIds));
+        }
         PageResult<Content> result = contentQuery.findPage(page, size, keyword, type, tagIds, ownerId);
-        Map<String, TagInfo> tagIndex = loadTagIndex(
-                result.getRecords().stream().flatMap(c -> c.getTagIds().stream()).toList());
-        List<ContentResult> records = result.getRecords().stream().map(c -> toResult(c, tagIndex, List.of())).toList();
-        return new PageResult<>(records, result.getTotal(), result.getPage(), result.getSize());
+        return contentDetailPage(result);
     }
 
     @Override
     public PageResult<ContentResult> search(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId) {
+        if (AuthConstants.ANONYMOUS_USER_ID.equals(ownerId)) {
+            // 匿名搜索统一降级为公开分页（不进 ES 索引，索引按 ownerId 过滤对匿名语义不成立）
+            ensureAnonymousReadGranted(ownerId);
+            return page(page, size, keyword, type, tagIds, ownerId);
+        }
         if (tagIds != null && !tagIds.isEmpty()) {
             return page(page, size, keyword, type, tagIds, ownerId);
         }
@@ -366,6 +383,43 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             throw new ContentNotBelongToUserException(id);
         }
         return content;
+    }
+
+    /**
+     * 匿名公开只读统一校验：经 auth 域 RBAC 判定匿名用户是否仍持有公开只读资源权限。
+     *
+     * @param ownerId
+     *        当前 ownerId（匿名用户固定 ID）
+     */
+    private void ensureAnonymousReadGranted(String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationPort.RESOURCE_PUBLIC_READ);
+    }
+
+    /**
+     * 按公开可见语义读取内容（仅 PUBLISHED + PUBLIC，不按归属过滤）。
+     *
+     * @param id
+     *        内容 ID
+     * @return 公开可见的内容聚合
+     */
+    private Content requirePublicContent(String id) {
+        return contentRepository.findById(new ContentId(id))
+                .filter(c -> c.getStatus() == ContentStatus.PUBLISHED && c.getVisibility() == Visibility.PUBLIC)
+                .orElseThrow(() -> new ContentNotFoundException(id));
+    }
+
+    /**
+     * 把内容分页查询结果映射为详情级结果（统一补标签索引）。
+     *
+     * @param result
+     *        内容聚合分页
+     * @return 内容结果分页
+     */
+    private PageResult<ContentResult> contentDetailPage(PageResult<Content> result) {
+        Map<String, TagInfo> tagIndex = loadTagIndex(
+                result.getRecords().stream().flatMap(c -> c.getTagIds().stream()).toList());
+        List<ContentResult> records = result.getRecords().stream().map(c -> toResult(c, tagIndex, List.of())).toList();
+        return new PageResult<>(records, result.getTotal(), result.getPage(), result.getSize());
     }
 
     private ContentResult applyTransition(String id, String ownerId, java.util.function.Consumer<Content> transition,

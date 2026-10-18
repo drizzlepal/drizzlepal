@@ -15,4 +15,21 @@ public interface ContentQuery extends ApplicationQuery {
 
     PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds, String ownerId);
 
+    /**
+     * 公开分页查询：不按归属过滤，仅返回已发布且公开可见的内容（匿名访客阅读语义）。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字（标题/摘要模糊匹配）
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
+     * @return 公开内容分页结果
+     */
+    PageResult<Content> findPublicPage(int page, int size, String keyword, String type, List<String> tagIds);
+
 }
