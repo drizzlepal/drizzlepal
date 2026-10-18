@@ -47,7 +47,7 @@ public class RiskRuleRepositoryImpl implements RiskRuleRepository {
     public Optional<RiskRule> findByCode(String code) {
         LambdaQueryWrapper<RiskRuleDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskRuleDO::getCode, code);
-        wrapper.eq(RiskRuleDO::isDeleted, false);
+        wrapper.eq(RiskRuleDO::getDeleted, false);
         return Optional.ofNullable(mapper.selectOne(wrapper)).map(RiskRecordAssembler::toRecord);
     }
 
@@ -55,7 +55,7 @@ public class RiskRuleRepositoryImpl implements RiskRuleRepository {
     public PageResult<RiskRule> page(RiskRuleQuery query) {
         Page<RiskRuleDO> page = new Page<>(query.page(), query.size());
         LambdaQueryWrapper<RiskRuleDO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(RiskRuleDO::isDeleted, false);
+        wrapper.eq(RiskRuleDO::getDeleted, false);
         if (query.code() != null && !query.code().isBlank()) {
             wrapper.eq(RiskRuleDO::getCode, query.code());
         }
@@ -98,7 +98,7 @@ public class RiskRuleRepositoryImpl implements RiskRuleRepository {
     @Override
     public long countByScene(String scene) {
         LambdaQueryWrapper<RiskRuleDO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(RiskRuleDO::isDeleted, false);
+        wrapper.eq(RiskRuleDO::getDeleted, false);
         if (scene != null && !scene.isBlank()) {
             wrapper.eq(RiskRuleDO::getScene, scene);
         }

@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.audit.domain.model.LoginAuditRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditId;
 import com.drizzlepal.domains.audit.domain.query.LoginLogQuery;
 import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
 import com.drizzlepal.domains.audit.infrastructure.persistence.assembler.AuditRecordAssembler;
@@ -49,8 +50,8 @@ public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepositor
     }
 
     @Override
-    public Optional<LoginAuditRecord> findById(String id) {
-        return Optional.ofNullable(mapper.selectById(id)).map(AuditRecordAssembler::toRecord);
+    public Optional<LoginAuditRecord> findById(LoginAuditId id) {
+        return Optional.ofNullable(mapper.selectById(id.getValue())).map(AuditRecordAssembler::toRecord);
     }
 
     @Override

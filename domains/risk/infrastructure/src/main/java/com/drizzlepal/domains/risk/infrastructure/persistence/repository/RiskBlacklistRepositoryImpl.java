@@ -47,7 +47,7 @@ public class RiskBlacklistRepositoryImpl implements RiskBlacklistRepository {
         LambdaQueryWrapper<RiskBlacklistDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskBlacklistDO::getType, type);
         wrapper.eq(RiskBlacklistDO::getValue, value);
-        wrapper.eq(RiskBlacklistDO::isDeleted, false);
+        wrapper.eq(RiskBlacklistDO::getDeleted, false);
         return mapper.selectCount(wrapper) > 0;
     }
 
@@ -55,7 +55,7 @@ public class RiskBlacklistRepositoryImpl implements RiskBlacklistRepository {
     public PageResult<RiskBlacklist> page(RiskBlacklistQuery query) {
         Page<RiskBlacklistDO> page = new Page<>(query.page(), query.size());
         LambdaQueryWrapper<RiskBlacklistDO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(RiskBlacklistDO::isDeleted, false);
+        wrapper.eq(RiskBlacklistDO::getDeleted, false);
         if (query.type() != null && !query.type().isBlank()) {
             wrapper.eq(RiskBlacklistDO::getType, query.type());
         }

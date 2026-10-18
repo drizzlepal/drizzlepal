@@ -2,18 +2,14 @@ package com.drizzlepal.domains.risk.infrastructure.persistence.dataobject;
 
 import java.time.LocalDateTime;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /**
  * 白名单持久化对象。
  */
 @TableName("risk_whitelist")
-public class RiskWhitelistDO {
-
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+public class RiskWhitelistDO extends BaseAuditDO {
 
     private String type;
 
@@ -22,20 +18,6 @@ public class RiskWhitelistDO {
     private String reason;
 
     private LocalDateTime expiredAt;
-
-    private LocalDateTime createdAt;
-
-    private String createdBy;
-
-    private boolean deleted;
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
 
     public String getType() {
         return type;
@@ -69,27 +51,4 @@ public class RiskWhitelistDO {
         this.expiredAt = expiredAt;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    public boolean isDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
-    }
 }

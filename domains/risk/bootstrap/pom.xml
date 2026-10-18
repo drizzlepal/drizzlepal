@@ -4,9 +4,9 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.drizzlepal</groupId>
-        <artifactId>drizzlepal-parent</artifactId>
-        <version>1.5.1</version>
+        <groupId>com.drizzlepal.domains</groupId>
+        <artifactId>drizzlepal-domains-risk</artifactId>
+        <version>${revision}</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.risk</groupId>
@@ -28,6 +28,11 @@
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-logging</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>

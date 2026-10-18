@@ -6,13 +6,15 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.drizzlepal.domains.audit.domain.model.LoginAuditRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditId;
 import com.drizzlepal.domains.audit.domain.query.LoginLogQuery;
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 
 /**
  * 认证审计记录仓储。
  */
-public interface LoginAuditRecordRepository {
+public interface LoginAuditRecordRepository extends DomainRepository<LoginAuditRecord, LoginAuditId> {
 
     /**
      * 批量落库（幂等：按 id 覆盖）。
@@ -29,7 +31,7 @@ public interface LoginAuditRecordRepository {
      *        记录编码
      * @return 记录（不存在返回空）
      */
-    Optional<LoginAuditRecord> findById(String id);
+    Optional<LoginAuditRecord> findById(LoginAuditId id);
 
     /**
      * 分页查询（occurred_at 倒序）。

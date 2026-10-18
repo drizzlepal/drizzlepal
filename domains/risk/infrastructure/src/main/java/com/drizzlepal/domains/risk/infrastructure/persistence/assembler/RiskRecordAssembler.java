@@ -46,7 +46,8 @@ public final class RiskRecordAssembler {
                 dataObject.getScene(), dataObject.getPriority(), dataObject.getConditionsJson(),
                 dataObject.getAction(), dataObject.getMessage(), dataObject.getStatus(),
                 dataObject.getCreatedAt(), dataObject.getUpdatedAt(), dataObject.getCreatedBy(),
-                dataObject.getUpdatedBy(), dataObject.isDeleted());
+                dataObject.getUpdatedBy(),
+                dataObject.getDeleted() != null && dataObject.getDeleted());
     }
 
     /** 领域记录转 DO（入库用）。 */
@@ -97,7 +98,8 @@ public final class RiskRecordAssembler {
     public static RiskBlacklist toRecord(RiskBlacklistDO dataObject) {
         return new RiskBlacklist(dataObject.getId(), dataObject.getType(), dataObject.getValue(),
                 dataObject.getReason(), dataObject.getExpiredAt(), dataObject.getCreatedAt(),
-                dataObject.getCreatedBy(), dataObject.isDeleted());
+                dataObject.getCreatedBy(),
+                dataObject.getDeleted() != null && dataObject.getDeleted());
     }
 
     /** 领域记录转 DO（入库用）。 */
@@ -118,7 +120,8 @@ public final class RiskRecordAssembler {
     public static RiskWhitelist toRecord(RiskWhitelistDO dataObject) {
         return new RiskWhitelist(dataObject.getId(), dataObject.getType(), dataObject.getValue(),
                 dataObject.getReason(), dataObject.getExpiredAt(), dataObject.getCreatedAt(),
-                dataObject.getCreatedBy(), dataObject.isDeleted());
+                dataObject.getCreatedBy(),
+                dataObject.getDeleted() != null && dataObject.getDeleted());
     }
 
     /** DO 列表转领域记录列表。 */
