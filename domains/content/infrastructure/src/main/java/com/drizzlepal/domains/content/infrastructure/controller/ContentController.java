@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -74,6 +75,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 创建后的内容
      */
     @Operation(summary = "创建个人内容")
+    @AuditLog(module = "content", action = "create", targetType = "content")
     @PostMapping
     public ResponseEntity<ContentResponse> create(@Valid @RequestBody ContentCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/contents create title={}", request.getTitle());
@@ -90,6 +92,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 更新后的内容
      */
     @Operation(summary = "更新个人内容")
+    @AuditLog(module = "content", action = "update", targetType = "content")
     @PutMapping("/{id}")
     public ResponseEntity<ContentResponse> update(@PathVariable String id,
             @Valid @RequestBody ContentUpdateRequest request) {
@@ -153,6 +156,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除个人内容")
+    @AuditLog(module = "content", action = "delete", targetType = "content")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/contents/{id} delete id={}", id);
@@ -168,6 +172,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 发布后的内容
      */
     @Operation(summary = "发布内容")
+    @AuditLog(module = "content", action = "publish", targetType = "content")
     @PostMapping("/{id}/publish")
     public ResponseEntity<ContentResponse> publish(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/publish id={}", id);
@@ -182,6 +187,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 取消发布后的内容
      */
     @Operation(summary = "取消发布内容")
+    @AuditLog(module = "content", action = "unpublish", targetType = "content")
     @PostMapping("/{id}/unpublish")
     public ResponseEntity<ContentResponse> unpublish(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/unpublish id={}", id);
@@ -196,6 +202,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 归档后的内容
      */
     @Operation(summary = "归档内容")
+    @AuditLog(module = "content", action = "archive", targetType = "content")
     @PostMapping("/{id}/archive")
     public ResponseEntity<ContentResponse> archive(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/archive id={}", id);
@@ -210,6 +217,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 取消归档后的内容
      */
     @Operation(summary = "取消归档内容")
+    @AuditLog(module = "content", action = "unarchive", targetType = "content")
     @PostMapping("/{id}/unarchive")
     public ResponseEntity<ContentResponse> unarchive(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/unarchive id={}", id);
@@ -241,6 +249,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 附件信息
      */
     @Operation(summary = "上传内容附件")
+    @AuditLog(module = "content", action = "addAttachment", targetType = "content")
     @PostMapping("/{id}/attachments")
     public ResponseEntity<AttachmentResponse> addAttachment(@PathVariable String id,
             @RequestPart("file") MultipartFile file) {
@@ -285,6 +294,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除内容附件")
+    @AuditLog(module = "content", action = "deleteAttachment", targetType = "content")
     @DeleteMapping("/{id}/attachments/{attachmentId}")
     public ResponseEntity<Void> deleteAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         LogUtils.interfaceLog("接口调用 DELETE /api/contents/{id}/attachments/{attachmentId} id={} attachmentId={}", id,
@@ -334,6 +344,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 回滚后的内容
      */
     @Operation(summary = "回滚内容到指定版本")
+    @AuditLog(module = "content", action = "revert", targetType = "content")
     @PostMapping("/{id}/revisions/{revNo}/revert")
     public ResponseEntity<ContentResponse> revert(@PathVariable String id, @PathVariable int revNo) {
         LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/revisions/{revNo}/revert id={} revNo={}", id, revNo);
@@ -360,6 +371,7 @@ public class ContentController extends AbstractInfrastructureController {
      * @return 分享链接
      */
     @Operation(summary = "创建内容公开分享链接")
+    @AuditLog(module = "content", action = "createShare", targetType = "content")
     @PostMapping("/{id}/shares")
     public ResponseEntity<ShareResponse> createShare(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/shares id={}", id);

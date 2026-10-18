@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -78,6 +79,7 @@ public class KnowledgeController extends AbstractInfrastructureController {
      * @return 创建后的知识条目
      */
     @Operation(summary = "创建个人知识条目")
+    @AuditLog(module = "resume-knowledge", action = "create", targetType = "knowledge")
     @PostMapping
     public ResponseEntity<KnowledgeResponse> create(@Valid @RequestBody KnowledgeRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/knowledge create title={}", request.getTitle());
@@ -96,6 +98,7 @@ public class KnowledgeController extends AbstractInfrastructureController {
      * @return 更新后的知识条目
      */
     @Operation(summary = "更新个人知识条目")
+    @AuditLog(module = "resume-knowledge", action = "update", targetType = "knowledge")
     @PutMapping("/{id}")
     public ResponseEntity<KnowledgeResponse> update(@PathVariable String id,
             @Valid @RequestBody KnowledgeRequest request) {
@@ -114,6 +117,7 @@ public class KnowledgeController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除个人知识条目")
+    @AuditLog(module = "resume-knowledge", action = "delete", targetType = "knowledge")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/resumes/knowledge/{id} delete id={}", id);

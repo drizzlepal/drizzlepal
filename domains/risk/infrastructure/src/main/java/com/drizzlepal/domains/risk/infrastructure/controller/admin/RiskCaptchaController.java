@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskCaptchaGenerateResponse;
@@ -37,6 +38,7 @@ public class RiskCaptchaController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "校验图形验证码")
+    @AuditLog(module = "risk-captcha", action = "verify", targetType = "captcha")
     @PostMapping("/verify")
     public ResponseEntity<Boolean> verifyCaptcha(@RequestBody RiskCaptchaVerifyRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/risk/captcha/verify captchaId={}",

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -57,6 +58,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
 
     /** 创建工具。 */
     @Operation(summary = "创建工具")
+    @AuditLog(module = "tool", action = "create", targetType = "tool")
     @PostMapping
     public ResponseEntity<ToolResponse> create(@Valid @RequestBody ToolCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tools create code={} name={}", request.getCode(),
@@ -69,6 +71,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
 
     /** 更新工具。 */
     @Operation(summary = "更新工具")
+    @AuditLog(module = "tool", action = "update", targetType = "tool")
     @PutMapping("/{id}")
     public ResponseEntity<ToolResponse> update(@PathVariable String id,
             @Valid @RequestBody ToolUpdateRequest request) {
@@ -120,6 +123,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除工具")
+    @AuditLog(module = "tool", action = "delete", targetType = "tool")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/tools/{id} delete id={}", id);

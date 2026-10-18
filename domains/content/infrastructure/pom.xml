@@ -55,6 +55,12 @@
             <groupId>org.commonmark</groupId>
             <artifactId>commonmark</artifactId>
         </dependency>
+        <!-- 操作审计注解 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.audit</groupId>
+            <artifactId>drizzlepal-domains-audit-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- Apache Tika 附件全文文本抽取 -->
         <dependency>
             <groupId>org.apache.tika</groupId>

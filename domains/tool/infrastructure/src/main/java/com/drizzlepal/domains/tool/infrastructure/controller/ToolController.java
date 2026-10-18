@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -84,6 +85,7 @@ public class ToolController extends AbstractInfrastructureController {
 
     /** 执行工具计算。 */
     @Operation(summary = "执行工具计算")
+    @AuditLog(module = "tool", action = "execute", targetType = "tool")
     @PostMapping("/execute")
     public ResponseEntity<ToolExecuteResponse> execute(@Valid @RequestBody ToolExecuteRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/tools/execute code={}", request.getCode());

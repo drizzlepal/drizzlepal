@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -71,6 +72,7 @@ public class ProjectController extends AbstractInfrastructureController {
      * @return 创建后的项目经历
      */
     @Operation(summary = "创建个人项目经历")
+    @AuditLog(module = "resume-project", action = "create", targetType = "project")
     @PostMapping
     public ResponseEntity<ProjectResponse> create(@Valid @RequestBody ProjectRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/projects create name={}", request.getName());
@@ -90,6 +92,7 @@ public class ProjectController extends AbstractInfrastructureController {
      * @return 更新后的项目经历
      */
     @Operation(summary = "更新个人项目经历")
+    @AuditLog(module = "resume-project", action = "update", targetType = "project")
     @PutMapping("/{id}")
     public ResponseEntity<ProjectResponse> update(@PathVariable String id, @Valid @RequestBody ProjectRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/projects/{id} update id={} name={}", id, request.getName());
@@ -107,6 +110,7 @@ public class ProjectController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除个人项目经历")
+    @AuditLog(module = "resume-project", action = "delete", targetType = "project")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/resumes/projects/{id} delete id={}", id);

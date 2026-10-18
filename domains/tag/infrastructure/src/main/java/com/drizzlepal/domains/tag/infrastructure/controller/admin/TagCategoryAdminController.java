@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -57,6 +58,7 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
      * @return 创建后的标签类别响应
      */
     @Operation(summary = "创建标签类别")
+    @AuditLog(module = "tag-category", action = "create", targetType = "tag-category")
     @PostMapping
     public ResponseEntity<TagCategoryResponse> create(@Valid @RequestBody TagCategoryCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tag-categories create name={}", request.getName());
@@ -75,6 +77,7 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
      * @return 更新后的标签类别响应
      */
     @Operation(summary = "更新标签类别")
+    @AuditLog(module = "tag-category", action = "update", targetType = "tag-category")
     @PutMapping("/{id}")
     public ResponseEntity<TagCategoryResponse> update(@PathVariable String id,
             @Valid @RequestBody TagCategoryUpdateRequest request) {
@@ -136,6 +139,7 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
      * @return 无内容响应
      */
     @Operation(summary = "删除标签类别")
+    @AuditLog(module = "tag-category", action = "delete", targetType = "tag-category")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/tag-categories/{id} delete id={}", id);

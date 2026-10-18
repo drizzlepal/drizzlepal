@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -96,6 +97,7 @@ public class ResumeController extends AbstractInfrastructureController {
      * @return 创建后的简历
      */
     @Operation(summary = "创建个人简历")
+    @AuditLog(module = "resume", action = "create", targetType = "resume")
     @PostMapping
     public ResponseEntity<ResumeResponse> create(@Valid @RequestBody ResumeCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes create name={}", request.getName());
@@ -128,6 +130,7 @@ public class ResumeController extends AbstractInfrastructureController {
      * @return 更新后的简历
      */
     @Operation(summary = "更新个人简历")
+    @AuditLog(module = "resume", action = "update", targetType = "resume")
     @PutMapping("/{id}")
     public ResponseEntity<ResumeResponse> update(@PathVariable String id,
             @Valid @RequestBody ResumeUpdateRequest request) {
@@ -145,6 +148,7 @@ public class ResumeController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除个人简历")
+    @AuditLog(module = "resume", action = "delete", targetType = "resume")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/resumes/{id} delete id={}", id);
@@ -162,6 +166,7 @@ public class ResumeController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "替换简历技能")
+    @AuditLog(module = "resume", action = "replaceSkills", targetType = "resume")
     @PutMapping("/{id}/skills")
     public ResponseEntity<Void> replaceSkills(@PathVariable String id,
             @Valid @RequestBody ReplaceSkillsRequest request) {
@@ -181,6 +186,7 @@ public class ResumeController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "替换简历项目经历")
+    @AuditLog(module = "resume", action = "replaceProjects", targetType = "resume")
     @PutMapping("/{id}/projects")
     public ResponseEntity<Void> replaceProjects(@PathVariable String id,
             @Valid @RequestBody ReplaceProjectsRequest request) {

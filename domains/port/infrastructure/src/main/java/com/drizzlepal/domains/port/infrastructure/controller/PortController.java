@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.common.domain.structure.Pageable;
 import com.drizzlepal.domains.port.application.PortService;
 import com.drizzlepal.domains.port.domain.model.Port;
@@ -36,6 +37,7 @@ public class PortController {
     private PortService portService;
 
     @Operation(summary = "创建端口")
+    @AuditLog(module = "port", action = "create", targetType = "port")
     @PostMapping
     public ResponseEntity<Port> createPort(@RequestBody Port port) {
         return ResponseEntity.ok(portService.createPort(port));
@@ -67,6 +69,7 @@ public class PortController {
      * 更新端口。
      */
     @Operation(summary = "更新端口")
+    @AuditLog(module = "port", action = "update", targetType = "port")
     @PutMapping("/{id}")
     public ResponseEntity<Port> updatePort(@PathVariable String id, @RequestBody Port port) {
         port.setId(com.drizzlepal.domains.port.domain.model.valueobject.PortId.of(id));
@@ -74,6 +77,7 @@ public class PortController {
     }
 
     @Operation(summary = "删除端口")
+    @AuditLog(module = "port", action = "delete", targetType = "port")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePort(@PathVariable String id) {
         portService.deletePort(id);
@@ -84,6 +88,7 @@ public class PortController {
      * 调用端口。
      */
     @Operation(summary = "调用端口")
+    @AuditLog(module = "port", action = "invoke", targetType = "port")
     @PostMapping("/{id}/invoke")
     public ResponseEntity<Map<String, Object>> invokePort(@Parameter(description = "端口 ID") @PathVariable String id,
             @RequestBody Map<String, Object> input) {

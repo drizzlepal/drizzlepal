@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -71,6 +72,7 @@ public class TemplateController extends AbstractInfrastructureController {
      * @return 创建后的模板
      */
     @Operation(summary = "创建自定义简历模板")
+    @AuditLog(module = "resume-template", action = "create", targetType = "template")
     @PostMapping
     public ResponseEntity<TemplateResponse> create(@Valid @RequestBody TemplateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/templates create name={}", request.getName());
@@ -89,6 +91,7 @@ public class TemplateController extends AbstractInfrastructureController {
      * @return 更新后的模板
      */
     @Operation(summary = "更新自定义简历模板")
+    @AuditLog(module = "resume-template", action = "update", targetType = "template")
     @PutMapping("/{id}")
     public ResponseEntity<TemplateResponse> update(@PathVariable String id,
             @Valid @RequestBody TemplateRequest request) {
@@ -106,6 +109,7 @@ public class TemplateController extends AbstractInfrastructureController {
      * @return 空响应
      */
     @Operation(summary = "删除自定义简历模板")
+    @AuditLog(module = "resume-template", action = "delete", targetType = "template")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/resumes/templates/{id} delete id={}", id);

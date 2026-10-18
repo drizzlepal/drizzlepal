@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -63,6 +64,7 @@ public class ShiftAdminController extends AbstractInfrastructureController {
      * @return 生成数量响应
      */
     @Operation(summary = "生成排班")
+    @AuditLog(module = "medgo-shift", action = "generate", targetType = "shift")
     @PostMapping("/generate")
     public ResponseEntity<ShiftGenerateResponse> generate(@Valid @RequestBody ShiftGenerateRequest request) {
         requireOperator();
@@ -117,6 +119,7 @@ public class ShiftAdminController extends AbstractInfrastructureController {
      * @return 号源排班响应
      */
     @Operation(summary = "更新排班")
+    @AuditLog(module = "medgo-shift", action = "update", targetType = "shift")
     @PutMapping("/{id}")
     public ResponseEntity<ShiftResponse> update(@PathVariable String id,
             @Valid @RequestBody ShiftUpdateRequest request) {
@@ -134,6 +137,7 @@ public class ShiftAdminController extends AbstractInfrastructureController {
      * @return 号源排班响应
      */
     @Operation(summary = "停诊排班")
+    @AuditLog(module = "medgo-shift", action = "close", targetType = "shift")
     @PutMapping("/{id}/close")
     public ResponseEntity<ShiftResponse> close(@PathVariable String id) {
         requireOperator();
@@ -149,6 +153,7 @@ public class ShiftAdminController extends AbstractInfrastructureController {
      * @return 号源排班响应
      */
     @Operation(summary = "恢复排班")
+    @AuditLog(module = "medgo-shift", action = "open", targetType = "shift")
     @PutMapping("/{id}/open")
     public ResponseEntity<ShiftResponse> open(@PathVariable String id) {
         requireOperator();

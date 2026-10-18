@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.drizzlepal</groupId>
         <artifactId>drizzlepal-parent</artifactId>
-        <version>1.4.0</version>
+        <version>1.5.0</version>
     </parent>
 
     <groupId>com.drizzlepal.domains.risk</groupId>
@@ -34,6 +34,12 @@
         <dependency>
             <groupId>com.drizzlepal.domains.auth</groupId>
             <artifactId>drizzlepal-domains-auth-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 操作审计注解 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.audit</groupId>
+            <artifactId>drizzlepal-domains-audit-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 请求上下文（traceId/客户端 IP/设备指纹）：GatewayRequestContext -->

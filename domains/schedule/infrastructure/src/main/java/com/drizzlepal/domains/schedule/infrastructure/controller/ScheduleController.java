@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -58,6 +59,7 @@ public class ScheduleController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "创建个人日程")
+    @AuditLog(module = "schedule", action = "create", targetType = "schedule")
     @PostMapping
     public ResponseEntity<ScheduleResponse> create(@Valid @RequestBody ScheduleCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/schedules create title={}", request.getTitle());
@@ -65,6 +67,7 @@ public class ScheduleController extends AbstractInfrastructureController {
     }
 
     @Operation(summary = "更新个人日程")
+    @AuditLog(module = "schedule", action = "update", targetType = "schedule")
     @PutMapping("/{id}")
     public ResponseEntity<ScheduleResponse> update(@PathVariable String id,
             @Valid @RequestBody ScheduleUpdateRequest request) {
@@ -110,6 +113,7 @@ public class ScheduleController extends AbstractInfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除个人日程")
+    @AuditLog(module = "schedule", action = "delete", targetType = "schedule")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/schedules/{id} delete id={}", id);

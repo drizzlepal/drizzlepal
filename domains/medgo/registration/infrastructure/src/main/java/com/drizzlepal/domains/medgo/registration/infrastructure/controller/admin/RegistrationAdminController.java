@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -92,6 +93,7 @@ public class RegistrationAdminController extends AbstractInfrastructureControlle
      * @return 挂号单响应
      */
     @Operation(summary = "完成就诊")
+    @AuditLog(module = "medgo-registration", action = "complete", targetType = "registration")
     @PutMapping("/{id}/complete")
     public ResponseEntity<RegistrationResponse> complete(@PathVariable String id) {
         requireOperator();
@@ -107,6 +109,7 @@ public class RegistrationAdminController extends AbstractInfrastructureControlle
      * @return 退号数量响应
      */
     @Operation(summary = "停诊退号（释放对应号源）")
+    @AuditLog(module = "medgo-registration", action = "refundByShift", targetType = "registration")
     @PutMapping("/refund-shift/{shiftId}")
     public ResponseEntity<RegistrationRefundResponse> refundByShift(@PathVariable String shiftId) {
         requireOperator();
