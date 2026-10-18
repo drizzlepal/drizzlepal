@@ -16,6 +16,7 @@ import com.drizzlepal.domains.audit.domain.model.LoginAuditEventType;
 import com.drizzlepal.domains.audit.domain.model.LoginAuditRecord;
 import com.drizzlepal.domains.audit.domain.model.OperationAuditRecord;
 import com.drizzlepal.domains.audit.domain.model.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditId;
 import com.drizzlepal.domains.audit.domain.query.LoginLogQuery;
 import com.drizzlepal.domains.audit.domain.query.OperationLogQuery;
 import com.drizzlepal.domains.audit.domain.query.RuntimeLogQuery;
@@ -81,7 +82,8 @@ public class AuditLogAdminServiceImpl implements AuditLogAdminService {
     @Override
     public OperationAuditRecord operationDetail(String id, String userId) {
         authorizationPort.ensureResourceGranted(userId, RESOURCE_OPERATIONS_DETAIL);
-        return operationRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("操作日志不存在: " + id));
+        return operationRepository.findById(new OperationAuditId(id))
+                .orElseThrow(() -> new EntityNotFoundException("操作日志不存在: " + id));
     }
 
     @Override
