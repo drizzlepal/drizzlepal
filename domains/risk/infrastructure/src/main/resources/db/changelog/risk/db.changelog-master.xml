@@ -5,6 +5,5 @@
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
     <include file="db/changelog/risk/risk-schema.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/risk/risk-0002-schema-audit.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

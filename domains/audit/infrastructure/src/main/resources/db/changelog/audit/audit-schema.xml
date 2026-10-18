@@ -92,4 +92,16 @@
         </createIndex>
     </changeSet>
 
+    <!-- ===== 由 audit-0002-device-id.xml 合并而来（changeset 原文未动）===== -->
+
+    <!-- audit 域 0002：操作日志/运行日志表新增前端设备指纹列 device_id，用于跨请求链路关联同一浏览器。 -->
+
+    <changeSet id="audit-0002-device-id" author="songyu">
+        <addColumn tableName="operation_logs">
+            <column name="device_id" type="varchar(128)"/>
+        </addColumn>
+        <addColumn tableName="runtime_logs">
+            <column name="device_id" type="varchar(128)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

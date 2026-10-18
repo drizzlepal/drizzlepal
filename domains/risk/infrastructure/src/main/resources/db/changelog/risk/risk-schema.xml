@@ -67,4 +67,26 @@
         <createIndex tableName="risk_whitelist" indexName="idx_risk_whitelist_expired_at"><column name="expired_at"/></createIndex>
     </changeSet>
 
+    <!-- ===== 由 risk-0002-schema-audit.xml 合并而来（changeset 原文未动）===== -->
+
+    <!-- risk 域 schema 修正：对齐 auth 领域审计规范后，实体 DO 继承 BaseAuditDO（含 createdBy/updatedBy/deletedBy/deletedAt），
+         为三张实体表补齐缺失审计列。 -->
+
+    <changeSet id="risk-0002-schema-audit" author="songyu">
+        <sql dbms="postgresql">
+            ALTER TABLE risk_rule
+                ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_at timestamp;
+            ALTER TABLE risk_blacklist
+                ADD COLUMN IF NOT EXISTS updated_at timestamp,
+                ADD COLUMN IF NOT EXISTS updated_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_at timestamp;
+            ALTER TABLE risk_whitelist
+                ADD COLUMN IF NOT EXISTS updated_at timestamp,
+                ADD COLUMN IF NOT EXISTS updated_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
+                ADD COLUMN IF NOT EXISTS deleted_at timestamp;
+        </sql>
+    </changeSet>
 </databaseChangeLog>
