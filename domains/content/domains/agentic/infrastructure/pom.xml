@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal.domains</groupId>
+        <artifactId>drizzlepal-domains-agentic</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>com.drizzlepal.domains.agentic</groupId>
+    <artifactId>drizzlepal-domains-agentic-infrastructure</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.agentic</groupId>
+            <artifactId>drizzlepal-domains-agentic-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.agentic</groupId>
+            <artifactId>drizzlepal-domains-agentic-application</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 共享领域基础设施：web/rpc/security/mybatis-plus/liquibase/postgresql/dubbo 等依赖随其透传 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- Dubbo 引入 auth-api 门面 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 操作审计注解 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.audit</groupId>
+            <artifactId>drizzlepal-domains-audit-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+    </dependencies>
+</project>

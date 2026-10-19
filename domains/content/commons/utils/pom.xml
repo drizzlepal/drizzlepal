@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal</groupId>
+        <artifactId>drizzlepal-commons</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>com.drizzlepal.commons</groupId>
+    <artifactId>drizzlepal-commons-utils</artifactId>
+    <name>Drizzlepal Commons Utils</name>
+    <description>drizzlepal 公共工具包</description>
+
+    <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-bom</artifactId>
+                <version>5.8.47</version>
+                <type>pom</type>
+                <!-- 注意这里是import -->
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-core</artifactId>
+        </dependency>
+        <!-- 测试基础设施（junit 等测试依赖随本模块透传） -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <filters>
+                                <filter>
+                                    <artifact>cn.hutool:hutool-core</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <exclude>META-INF/maven/**</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <!-- 只打入指定的依赖,别的依赖保持原样不动 -->
+                            <artifactSet>
+                                <includes>
+                                    <include>cn.hutool:hutool-core</include>
+                                </includes>
+                            </artifactSet>
+                            <!-- 强烈建议做包名重定位,避免和下游/其他模块版本冲突 -->
+                            <relocations>
+                                <relocation>
+                                    <pattern>cn.hutool</pattern>
+                                    <shadedPattern>com.drizzlepal.shaded.hutool</shadedPattern>
+                                </relocation>
+                            </relocations>
+                            <createDependencyReducedPom>true</createDependencyReducedPom>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

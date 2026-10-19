@@ -1,0 +1,44 @@
+package com.drizzlepal.domains.medgo.shift.infrastructure.controller.dto;
+
+import java.math.BigDecimal;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+
+import jakarta.validation.constraints.NotNull;
+
+/** 更新排班请求。 */
+public class ShiftUpdateRequest implements InfrastructureRequest {
+
+    private String timeRange;
+
+    @NotNull(message = "挂号费用不能为空")
+    private BigDecimal fee;
+
+    @NotNull(message = "总号源数不能为空")
+    private Integer totalQuota;
+
+    public String getTimeRange() {
+        return timeRange;
+    }
+
+    public void setTimeRange(String timeRange) {
+        this.timeRange = timeRange;
+    }
+
+    public BigDecimal getFee() {
+        return fee;
+    }
+
+    public void setFee(BigDecimal fee) {
+        this.fee = fee;
+    }
+
+    public Integer getTotalQuota() {
+        return totalQuota;
+    }
+
+    public void setTotalQuota(Integer totalQuota) {
+        this.totalQuota = totalQuota;
+    }
+
+}

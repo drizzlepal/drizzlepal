@@ -1,0 +1,112 @@
+// 后端单服务 CI 流水线（开发阶段校验）
+// 每个服务一个 Job（backend-ci-<svc>），Job 上已固化默认 SERVICE，本文件按参数分派。
+// 阶段：编译+Checkstyle → 单测 → 集成测试(Testcontainers) → PMD/SpotBugs
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 90, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    environment {
+        MAVEN_OPTS = '-Dmaven.repo.local=/var/lib/jenkins/.m2/repository'
+        JAVA_HOME = '/var/lib/jenkins/.mise-java'
+    }
+    stages {
+        stage('Preflight') {
+            steps {
+                script {
+                    def svcMap = serviceMap()
+                    env.SVC = params.SERVICE
+                    def ctx = svcMap[env.SVC]?.ctx
+                    if (!ctx) { error "未知服务: ${env.SVC}，可选: ${svcMap.keySet().join(', ')}" }
+                    env.SVC_CTX = ctx
+                }
+            }
+        }
+        stage('Compile & Checkstyle') {
+            steps {
+                sh "mvn -s settings/settings.xml -B -q -Pchecks -pl ${env.SVC_CTX} -am clean compile"
+            }
+        }
+        stage('Unit Tests') {
+            steps {
+                sh "mvn -s settings/settings.xml -B -pl ${env.SVC_CTX} -am test " +
+                   "-Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false " +
+                   "-Dsurefire.rerunFailingTestsCount=2 -Dapi.version=1.44"
+            }
+        }
+        stage('Integration Tests (Testcontainers)') {
+            when { expression { serviceItClasses().size() > 0 } }
+            steps {
+                withEnv(['DOCKER_HOST=unix:///var/run/docker.sock']) {
+                    sh "mvn -s settings/settings.xml -B -pl ${env.SVC_CTX} -am test " +
+                       "-Dtest='${serviceItClasses().join(',')}' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false " +
+                       "-Dsurefire.rerunFailingTestsCount=1 -DforkCount=1 -Dapi.version=1.44 " +
+                       "-Ddubbo.config-center.address=N/A " +
+                       "-Ddubbo.registry.address=multicast://224.5.6.7:1234 " +
+                       "-Dspring.cloud.nacos.discovery.server-addr=127.0.0.1:1 " +
+                       "-Dspring.cloud.nacos.config.server-addr=127.0.0.1:1"
+                }
+            }
+        }
+        stage('Static Analysis (PMD / SpotBugs)') {
+            steps {
+                sh "mvn -s settings/settings.xml -B -Pchecks -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am " +
+                   "compile pmd:pmd pmd:check spotbugs:spotbugs spotbugs:check " +
+                   "-Dspotbugs.excludeFilterFile=spotbugs-exclude.xml"
+            }
+        }
+    }
+    post {
+        always { deleteDir() }
+    }
+}
+
+// 服务 → Maven 模块上下文 映射（与 Docker 构建 ctx 一致）
+def serviceMap() {
+    return [
+        bootstrap:  [ctx: 'bootstrap'],
+        auth:       [ctx: 'domains/auth/bootstrap'],
+        tag:        [ctx: 'domains/tag/bootstrap'],
+        schedule:   [ctx: 'domains/schedule/bootstrap'],
+        content:    [ctx: 'domains/content/bootstrap'],
+        workflow:   [ctx: 'domains/workflow/bootstrap'],
+        gateway:    [ctx: 'gateway'],
+        'medgo-staffing':      [ctx: 'domains/medgo/staffing/bootstrap'],
+        'medgo-shift':         [ctx: 'domains/medgo/shift/bootstrap'],
+        'medgo-registration':  [ctx: 'domains/medgo/registration/bootstrap'],
+        'auth-shift':          [ctx: 'domains/combined/auth-shift/bootstrap'],
+        agentic:  [ctx: 'domains/agentic/bootstrap'],
+        // port 只有 api-less 三层模块，无独立镜像/部署，仅参与 CI
+        port:       [ctx: 'domains/port/infrastructure'],
+    ]
+}
+
+// 各模块的集成测试（Testcontainers）类名清单——唯一事实来源。
+// key 与 serviceMap() 的服务名对齐；commons/* 归到对应 job，bootstrap（单体）取全量并集，
+// 保证单体 CI 覆盖整栈仓储/集成行为（此前 bootstrap 为空数组，IT 阶段被 when 整段跳过）。
+def itClassesByModule() {
+    return [
+        auth:        ['UserRepositoryImplIntegrationTest','UserQueryImplIntegrationTest','RedisSessionRepositoryImplIntegrationTest','RedisRefreshTokenRepositoryImplIntegrationTest','AuthApplicationServiceIntegrationTest','RefreshTokenRepositoryImplIntegrationTest','SessionRepositoryImplIntegrationTest','AuthQueryRepositoryImplIntegrationTest','DataPermissionPolicyQueryImplIntegrationTest','DataPermissionPolicyRepositoryImplIntegrationTest','ResourceRepositoryImplIntegrationTest'],
+        tag:         ['TagCategoryRepositoryImplIntegrationTest','TagRepositoryImplIntegrationTest','TagQueryImplIntegrationTest'],
+        schedule:    ['ScheduleRepositoryImplIntegrationTest','ScheduleQueryImplIntegrationTest','ScheduleTagQueryPortImplIntegrationTest'],
+        content:     ['ContentRepositoryImplIntegrationTest','ContentRevisionRepositoryImplIntegrationTest','ContentAttachmentRepositoryImplIntegrationTest','ContentShareRepositoryImplIntegrationTest','ContentQueryImplIntegrationTest','ObjectStoragePortImplIntegrationTest','ContentIndexPortImplIntegrationTest'],
+        workflow:    ['WorkflowInstanceRepositoryIntegrationTest','WorkflowExecutionIntegrationTest'],
+        gateway:     ['GatewayRedisIntegrationTest'],
+        'common-cache': ['RedisCacheIntegrationTest','TwoLevelCacheIntegrationTest'],
+        'medgo-staffing':      [],  // medgo 子域暂无 Testcontainers 集成测试
+        'medgo-shift':         [],
+        'medgo-registration':  [],
+        'auth-shift':          [],  // 组合服务（auth+medgo-shift）暂无 Testcontainers 集成测试
+        agentic:  [],  // agentic 域暂无 Testcontainers 集成测试
+        port:        [],  // port 域暂无 Testcontainers 集成测试
+    ]
+}
+
+def serviceItClasses() {
+    def m = itClassesByModule()
+    // 单体聚合全部模块的集成测试
+    if (env.SVC == 'bootstrap') { return m.values().flatten().unique() }
+    return m[env.SVC] ?: []
+}

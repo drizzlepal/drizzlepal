@@ -1,0 +1,40 @@
+package com.drizzlepal.domains.audit.domain.model.valueobject;
+
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
+import java.util.Objects;
+
+/** 运行日志记录 ID 值对象。 */
+public class RuntimeLogId extends AbstractDomainValueObject {
+
+    private final Long value;
+
+    public RuntimeLogId(Long value) {
+        if (value == null) {
+            throw new IllegalArgumentException("运行日志记录 ID 不能为空");
+        }
+        this.value = value;
+    }
+
+    public Long getValue() {
+        return value;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        RuntimeLogId that = (RuntimeLogId) o;
+        return Objects.equals(value, that.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(value);
+    }
+
+}

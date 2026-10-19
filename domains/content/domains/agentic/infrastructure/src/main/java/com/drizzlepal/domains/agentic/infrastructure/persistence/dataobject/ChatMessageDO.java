@@ -1,0 +1,19 @@
+package com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject;
+
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/** 消息持久化对象。 */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("agentic_messages")
+public class ChatMessageDO extends BaseAuditDO {
+
+    private String sessionId;
+    private String role;
+    private String content;
+    private Integer tokens;
+    private String metadata;
+}

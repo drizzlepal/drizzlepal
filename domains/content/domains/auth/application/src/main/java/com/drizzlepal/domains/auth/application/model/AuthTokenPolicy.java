@@ -1,0 +1,43 @@
+package com.drizzlepal.domains.auth.application.model;
+
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
+import java.time.Duration;
+
+public class AuthTokenPolicy extends AbstractDomainValueObject {
+
+    private final Duration accessTokenTtl;
+
+    private final Duration refreshTokenTtl;
+
+    private final Duration sessionTtl;
+
+    /**
+     * 构造令牌策略。
+     *
+     * @param accessTokenTtl
+     *        访问令牌有效期
+     * @param refreshTokenTtl
+     *        刷新令牌有效期
+     * @param sessionTtl
+     *        会话有效期
+     */
+    public AuthTokenPolicy(Duration accessTokenTtl, Duration refreshTokenTtl, Duration sessionTtl) {
+        this.accessTokenTtl = accessTokenTtl;
+        this.refreshTokenTtl = refreshTokenTtl;
+        this.sessionTtl = sessionTtl;
+    }
+
+    public Duration getAccessTokenTtl() {
+        return accessTokenTtl;
+    }
+
+    public Duration getRefreshTokenTtl() {
+        return refreshTokenTtl;
+    }
+
+    public Duration getSessionTtl() {
+        return sessionTtl;
+    }
+
+}

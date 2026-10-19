@@ -1,0 +1,60 @@
+package com.drizzlepal.domains.tool.domain.model.valueobject;
+
+import java.util.List;
+
+/** 跨域标签数据（供工具聚合装配标签展示）。 */
+public final class TagInfo {
+
+    private final String id;
+
+    private final String name;
+
+    private final List<String> categoryIds;
+
+    private final String color;
+
+    private final String description;
+
+    /**
+     * 构造标签信息。
+     *
+     * @param id
+     *        标签标识
+     * @param name
+     *        标签名
+     * @param categoryIds
+     *        所属类别标识列表
+     * @param color
+     *        颜色
+     * @param description
+     *        描述
+     */
+    public TagInfo(String id, String name, List<String> categoryIds, String color, String description) {
+        this.id = id;
+        this.name = name;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
+        this.color = color;
+        this.description = description;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<String> getCategoryIds() {
+        return categoryIds;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+}

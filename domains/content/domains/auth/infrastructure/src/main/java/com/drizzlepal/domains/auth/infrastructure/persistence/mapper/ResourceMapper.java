@@ -1,0 +1,21 @@
+package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
+
+import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
+
+@Mapper
+public interface ResourceMapper extends InfrastructureMapper<ResourceDO> {
+
+    @Select("select count(*) from resources where tag_id = #{tagId} and deleted = false")
+    long countByTagId(@Param("tagId") String tagId);
+
+    @Update("update resources set tag_id = #{toTagId} where tag_id = #{fromTagId}")
+    int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
+
+}

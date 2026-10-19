@@ -1,0 +1,12 @@
+# tag 域专属（标签树/单项缓存，按缓存名独立过期/容量/淘汰策略）
+drizzlepal:
+  cache:
+    specs:
+      tag-item:
+        capacity: 2048
+        expireAfterWrite: 120s
+        evictionPolicy: LRU
+      tag-tag-tree:
+        expireAfterWrite: 60s
+      tag-category-tree:
+        expireAfterWrite: 60s

@@ -1,0 +1,39 @@
+// 后端整体质量门禁流水线（SonarQube）
+// 独立于各服务 CI：全仓一次分析，避免每个服务重复消耗。由任一服务发版后或手动触发。
+pipeline {
+    agent any
+    options {
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    environment {
+        MAVEN_OPTS        = '-Dmaven.repo.local=/var/lib/jenkins/.m2/repository'
+        JAVA_HOME = '/var/lib/jenkins/.mise-java'
+        SONAR_HOST_URL    = 'http://127.0.0.1:18090'
+        SONAR_PROJECT_KEY = 'drizzlepal-backend'
+        SONAR_PROJECT_NAME = 'drizzlepal-backend'
+    }
+    stages {
+        stage('Compile (test-compile)') {
+            steps {
+                sh "mvn -s settings/settings.xml -B -q -Dmaven.test.skip=true -f pom.xml test-compile"
+            }
+        }
+        stage('SonarQube 质量门禁') {
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -f pom.xml " +
+                       "org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar " +
+                       "-Dsonar.host.url=${SONAR_HOST_URL} " +
+                       "-Dsonar.login=${SONAR_TOKEN} " +
+                       "-Dsonar.projectKey=${SONAR_PROJECT_KEY} " +
+                       "-Dsonar.projectName=${SONAR_PROJECT_NAME}"
+                }
+            }
+        }
+    }
+    post {
+        always { deleteDir() }
+    }
+}

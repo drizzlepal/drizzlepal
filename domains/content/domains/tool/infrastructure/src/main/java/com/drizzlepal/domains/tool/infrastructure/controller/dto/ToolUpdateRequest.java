@@ -1,0 +1,82 @@
+package com.drizzlepal.domains.tool.infrastructure.controller.dto;
+
+import java.util.List;
+
+import jakarta.validation.constraints.Size;
+
+public class ToolUpdateRequest {
+
+    @Size(max = 128)
+    private String name;
+
+    @Size(max = 1024)
+    private String description;
+
+    private String category;
+
+    @Size(max = 512)
+    private String icon;
+
+    private Boolean enabled;
+
+    private Integer sortOrder;
+
+    private List<String> tagIds;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public Integer getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = tagIds;
+    }
+
+}

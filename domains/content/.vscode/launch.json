@@ -1,0 +1,56 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsAuthBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.auth.bootstrap.DrizzlepalDomainsAuthBootstrap",
+            "projectName": "com.drizzlepal.domains.auth-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsTagBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.tag.bootstrap.DrizzlepalDomainsTagBootstrap",
+            "projectName": "com.drizzlepal.domains.tag-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsScheduleBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.schedule.bootstrap.DrizzlepalDomainsScheduleBootstrap",
+            "projectName": "com.drizzlepal.domains.schedule-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsContentBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.content.bootstrap.DrizzlepalDomainsContentBootstrap",
+            "projectName": "com.drizzlepal.domains.content-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsResumeBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.resume.bootstrap.DrizzlepalDomainsResumeBootstrap",
+            "projectName": "com.drizzlepal.domains.resume-bootstrap",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "GatewayBootstrap",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",
+            "projectName": "com.drizzlepal.gateway-gateway",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

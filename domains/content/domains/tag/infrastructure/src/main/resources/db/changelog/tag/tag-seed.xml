@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- tag 域种子数据：扁平三层内置标签树（系统内置 → 系统权限/内容相关 → 标签）。 -->
+
+    <changeSet id="tag-0002-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO tag_category (id, name, parent_id, sort, description, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('cat-root', '系统内置', NULL, 0, '内置标签根节点', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-perm', '系统权限', 'cat-root', 1, '权限资源相关标签', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('cat-content', '内容相关', 'cat-root', 2, '内容类型相关标签', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO tag (id, name, slug, color, description, usage_count, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('t-api', '接口', 'api', '#3b82f6', 'API 接口类权限资源', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-menu', '菜单', 'menu', '#10b981', '菜单类权限资源', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-button', '按钮', 'button', '#f59e0b', '按钮类权限资源', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-security', '安全设置', 'security', '#ef4444', '认证与安全相关设置', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-article', '文章', 'article', '#8b5cf6', '文章类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-document', '文档', 'document', '#06b6d4', '文档类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-note', '笔记', 'note', '#f97316', '笔记类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-multimedia', '多媒体', 'multimedia', '#ec4899', '图片/音视频类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('t-attachment', '附件', 'attachment', '#64748b', '附件类内容', 0, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO tag_category_rel (tag_id, category_id, created_at)
+            SELECT t.id, c.id, CURRENT_TIMESTAMP
+            FROM tag t
+            CROSS JOIN tag_category c
+            WHERE (t.id IN ('t-api', 't-menu', 't-button', 't-security') AND c.id = 'cat-perm')
+               OR (t.id IN ('t-article', 't-document', 't-note', 't-multimedia', 't-attachment')
+                   AND c.id = 'cat-content')
+            ON CONFLICT DO NOTHING;
+        </sql>
+    </changeSet>
+
+
+<changeSet id="tag-0003-schedule-seed" author="codex" logicalFilePath="db/changelog/tag/tag-schedule-seed.xml">
+        <sql dbms="postgresql">
+            INSERT INTO tag_category (id, name, parent_id, sort, description, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('cat-schedule', '日程相关', NULL, 3, '日程标签相关类别', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        </sql>
+    </changeSet>
+
+<changeSet id="tag-0004-tool-seed" author="codex" logicalFilePath="db/changelog/tag/tag-tool-seed.xml">
+        <sql dbms="postgresql">
+            INSERT INTO tag_category (id, name, parent_id, sort, description, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('cat-tool', '工具相关', NULL, 4, '工具标签相关类别', true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        </sql>
+    </changeSet>
+
+    <changeSet id="tag-0005-article-tags" author="songyu" logicalFilePath="db/changelog/tag/tag-seed.xml">
+        <sql dbms="postgresql">
+            INSERT INTO tag (id, name, slug, color, description, usage_count, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('tag-doc-architecture', '架构', 'architecture', '#8b5cf6', '六边形架构与多域单体整合类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tag-doc-engineering', '工程实践', 'engineering', '#0ea5e9', '工程化与落地实践类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tag-doc-cache', '缓存', 'cache', '#f59e0b', '缓存体系与退化降级策略类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tag-doc-database', '数据库', 'database', '#3b82f6', '数据库规范与索引事务类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tag-doc-distributed', '分布式', 'distributed', '#6366f1', '分布式一致性与链路类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tag-doc-network-security', '网络与安全', 'network-security', '#ef4444', '网络协议与安全语义类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tag-doc-review', '复盘', 'review', '#10b981', '事故复盘与评述类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('tag-doc-interview', '八股', 'interview', '#a855f7', '面试考点推演类文章', 0, false, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO tag_category_rel (tag_id, category_id, created_at)
+            SELECT t.id, c.id, CURRENT_TIMESTAMP
+            FROM tag t
+            CROSS JOIN tag_category c
+            WHERE t.id IN ('tag-doc-architecture', 'tag-doc-engineering', 'tag-doc-cache', 'tag-doc-database', 'tag-doc-distributed', 'tag-doc-network-security', 'tag-doc-review', 'tag-doc-interview')
+              AND c.id = 'cat-content';
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

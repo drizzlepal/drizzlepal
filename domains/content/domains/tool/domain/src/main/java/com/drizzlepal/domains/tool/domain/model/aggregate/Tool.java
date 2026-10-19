@@ -1,0 +1,165 @@
+package com.drizzlepal.domains.tool.domain.model.aggregate;
+
+import java.util.List;
+import java.util.Objects;
+
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+import com.drizzlepal.domains.tool.domain.model.enums.ToolCategory;
+import com.drizzlepal.domains.tool.domain.model.valueobject.ToolId;
+
+/** 工具聚合：系统内置工具的元信息（编码/加解密/格式化/图片等）。 */
+public class Tool extends AbstractAuditableAggregate {
+
+    private final ToolId id;
+
+    /** 稳定工具编码（前端据以选择实现与后端执行器路由，唯一）。 */
+    private final String code;
+
+    private String name;
+
+    private String description;
+
+    private ToolCategory category;
+
+    /** 图标：内容管理附件引用（{@code att:<attachmentId>}）或外链 URL。 */
+    private String icon;
+
+    /** 是否启用（停用后用户侧不展示、不可执行）。 */
+    private boolean enabled;
+
+    /** 排序值（升序）。 */
+    private int sortOrder;
+
+    /** 系统内置工具不可删除、编码不可变。 */
+    private boolean builtIn;
+
+    private List<String> tagIds;
+
+    /**
+     * 构造工具聚合。
+     *
+     * @param id
+     *        工具标识
+     * @param code
+     *        稳定工具编码
+     * @param name
+     *        工具名
+     * @param description
+     *        描述
+     * @param category
+     *        类别
+     * @param icon
+     *        图标引用
+     * @param enabled
+     *        是否启用
+     * @param sortOrder
+     *        排序值
+     * @param builtIn
+     *        是否系统内置
+     * @param tagIds
+     *        标签标识列表
+     */
+    public Tool(ToolId id, String code, String name, String description, ToolCategory category, String icon,
+            boolean enabled, int sortOrder, boolean builtIn, List<String> tagIds) {
+        this.id = Objects.requireNonNull(id, "工具标识不能为空");
+        this.code = requireText(code, "工具编码不能为空");
+        this.name = requireText(name, "工具名不能为空");
+        this.description = description;
+        this.category = category == null ? ToolCategory.ENCODING : category;
+        this.icon = icon;
+        this.enabled = enabled;
+        this.sortOrder = sortOrder;
+        this.builtIn = builtIn;
+        this.tagIds = normalizeTagIds(tagIds);
+    }
+
+    public ToolId getId() {
+        return id;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = requireText(name, "工具名不能为空");
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public ToolCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(ToolCategory category) {
+        this.category = category == null ? ToolCategory.ENCODING : category;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public int getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(int sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public List<String> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(List<String> tagIds) {
+        this.tagIds = normalizeTagIds(tagIds);
+    }
+
+    /** 内置工具不可删除；返回可删除判定（内置且无删除内置权限时不可删）。 */
+    public void assertDeletable(boolean canDeleteBuiltIn) {
+        if (builtIn && !canDeleteBuiltIn) {
+            throw new IllegalStateException("系统内置工具不可删除");
+        }
+    }
+
+    private List<String> normalizeTagIds(List<String> tagIds) {
+        if (tagIds == null) {
+            return List.of();
+        }
+        return tagIds.stream().filter(Objects::nonNull).filter(tagId -> !tagId.isBlank()).distinct().toList();
+    }
+
+    private String requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(message);
+        }
+        return value;
+    }
+
+}
