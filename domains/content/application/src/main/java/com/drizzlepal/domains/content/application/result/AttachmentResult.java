@@ -1,17 +1,31 @@
 package com.drizzlepal.domains.content.application.result;
 
+import java.time.LocalDateTime;
+
 import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 
 /** 内容附件结果（含对象存储预签名访问链接）。 */
 public class AttachmentResult extends AbstractApplicationResult {
 
     private final String id;
+
     private final String contentId;
+
     private final String fileName;
+
     private final String mimeType;
+
     private final long sizeBytes;
+
     private final String kind;
+
     private final String url;
+
+    private final Boolean archived;
+
+    private final LocalDateTime archivedAt;
+
+    private final LocalDateTime purgeAt;
 
     /**
      * 构造内容附件结果。
@@ -30,9 +44,15 @@ public class AttachmentResult extends AbstractApplicationResult {
      *        附件种类
      * @param url
      *        预签名访问链接
+     * @param archived
+     *        是否已归档
+     * @param archivedAt
+     *        归档时间
+     * @param purgeAt
+     *        彻底删除时限
      */
     public AttachmentResult(String id, String contentId, String fileName, String mimeType, long sizeBytes, String kind,
-            String url) {
+            String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt) {
         this.id = id;
         this.contentId = contentId;
         this.fileName = fileName;
@@ -40,6 +60,9 @@ public class AttachmentResult extends AbstractApplicationResult {
         this.sizeBytes = sizeBytes;
         this.kind = kind;
         this.url = url;
+        this.archived = archived;
+        this.archivedAt = archivedAt;
+        this.purgeAt = purgeAt;
     }
 
     public String getId() {
@@ -68,6 +91,18 @@ public class AttachmentResult extends AbstractApplicationResult {
 
     public String getUrl() {
         return url;
+    }
+
+    public Boolean getArchived() {
+        return archived;
+    }
+
+    public LocalDateTime getArchivedAt() {
+        return archivedAt;
+    }
+
+    public LocalDateTime getPurgeAt() {
+        return purgeAt;
     }
 
 }

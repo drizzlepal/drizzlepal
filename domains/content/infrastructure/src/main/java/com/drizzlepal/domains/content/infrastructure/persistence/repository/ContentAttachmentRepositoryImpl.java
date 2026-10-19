@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,6 +63,54 @@ public class ContentAttachmentRepositoryImpl
     @Override
     public void deleteById(String id) {
         contentAttachmentMapper.deleteById(id);
+    }
+
+    @Override
+    public void archiveById(String id, LocalDateTime archivedAt, LocalDateTime purgeAt) {
+        ContentAttachmentDO dataObject = contentAttachmentMapper.selectById(id);
+        if (dataObject == null) {
+            return;
+        }
+        dataObject.setArchived(true);
+        dataObject.setArchivedAt(archivedAt);
+        dataObject.setPurgeAt(purgeAt);
+        contentAttachmentMapper.updateById(dataObject);
+    }
+
+    @Override
+    public void restoreById(String id) {
+        ContentAttachmentDO dataObject = contentAttachmentMapper.selectById(id);
+        if (dataObject == null) {
+            return;
+        }
+        dataObject.setArchived(false);
+        dataObject.setArchivedAt(null);
+        dataObject.setPurgeAt(null);
+        contentAttachmentMapper.updateById(dataObject);
+    }
+
+    @Override
+    public List<ContentAttachment> findArchived() {
+        QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("archived", true);
+        wrapper.orderByAsc("archived_at");
+        return contentAttachmentMapper.selectList(wrapper).stream().map(contentAttachmentAssembler::toDomain).toList();
+    }
+
+    @Override
+    public List<ContentAttachment> findPurgeDue(LocalDateTime before) {
+        QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("archived", true);
+        wrapper.le("purge_at", before);
+        wrapper.orderByAsc("purge_at");
+        return contentAttachmentMapper.selectList(wrapper).stream().map(contentAttachmentAssembler::toDomain).toList();
+    }
+
+    @Override
+    public List<ContentAttachment> findAll() {
+        QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
+        wrapper.orderByDesc("created_at");
+        return contentAttachmentMapper.selectList(wrapper).stream().map(contentAttachmentAssembler::toDomain).toList();
     }
 
 }

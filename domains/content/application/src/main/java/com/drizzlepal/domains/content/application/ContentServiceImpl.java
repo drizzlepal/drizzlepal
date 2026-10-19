@@ -263,7 +263,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             extractedText = textExtractionPort.extractText(new java.io.ByteArrayInputStream(fileBytes), contentType);
         }
         ContentAttachment attachment = new ContentAttachment(UUID.randomUUID().toString(), contentId, objectKey,
-                fileName, contentType, size, kind, null, null, extractedText, LocalDateTime.now());
+                fileName, contentType, size, kind, null, null, extractedText, LocalDateTime.now(), false, null, null);
         attachment = attachmentRepository.save(attachment);
         reindexContent(content);
         domainLogger.operation("上传内容附件 contentId={} attachmentId={} fileName={} size={}", contentId, attachment.getId(),
@@ -294,15 +294,88 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
 
     @Override
     public void deleteAttachment(String contentId, String attachmentId, String ownerId) {
+        archiveAttachment(contentId, attachmentId, ownerId);
+    }
+
+    @Override
+    public void archiveAttachment(String contentId, String attachmentId, String ownerId) {
+        requireOwnedContent(contentId, ownerId);
+        ContentAttachment attachment = requireAttachment(contentId, attachmentId);
+        if (Boolean.TRUE.equals(attachment.getArchived())) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        attachmentRepository.archiveById(attachmentId, now, now.plusDays(30));
+        domainLogger.operation("归档内容附件 contentId={} attachmentId={} purgeAt={}", contentId, attachmentId,
+                now.plusDays(30));
+    }
+
+    @Override
+    public void restoreAttachment(String contentId, String attachmentId, String ownerId) {
+        requireOwnedContent(contentId, ownerId);
+        ContentAttachment attachment = requireAttachment(contentId, attachmentId);
+        if (!Boolean.TRUE.equals(attachment.getArchived())) {
+            return;
+        }
+        attachmentRepository.restoreById(attachmentId);
+        domainLogger.operation("恢复内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+    }
+
+    @Override
+    public void purgeAttachment(String contentId, String attachmentId, String ownerId) {
         requireOwnedContent(contentId, ownerId);
         ContentAttachment attachment = requireAttachment(contentId, attachmentId);
         try {
             objectStoragePort.deleteObject(attachment.getObjectKey());
         } catch (RuntimeException e) {
-            domainLogger.warn("删除对象存储文件失败 objectKey={} error={}", attachment.getObjectKey(), e.getMessage());
+            domainLogger.warn("彻底删除对象存储文件失败 objectKey={} error={}", attachment.getObjectKey(), e.getMessage());
         }
         attachmentRepository.deleteById(attachmentId);
-        domainLogger.operation("删除内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+        domainLogger.operation("彻底删除内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+    }
+
+    @Override
+    public List<AttachmentResult> listAttachments(String ownerId) {
+        // 管理端口径：列出当前操作者的全部附件（含归档），附带归档状态与关联内容标题
+        List<ContentAttachment> attachments = attachmentRepository.findAll();
+        return attachments.stream().map(a -> {
+            Content content = contentRepository.findById(new ContentId(a.getContentId()))
+                    .orElse(null);
+            String contentTitle = content == null ? null : content.getTitle();
+            return new AttachmentResult(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(),
+                    a.getSizeBytes(), a.getKind().name(),
+                    objectStoragePort.presignedGetUrl(a.getObjectKey()), a.getArchived(), a.getArchivedAt(),
+                    a.getPurgeAt());
+        }).sorted((a, b) -> {
+            // 归档的排在后面，同状态内按归档/创建时间倒序
+            int archivedCmp = Boolean.compare(b.getArchived() == Boolean.TRUE, a.getArchived() == Boolean.TRUE);
+            if (archivedCmp != 0) {
+                return archivedCmp;
+            }
+            LocalDateTime ta = a.getArchivedAt() != null ? a.getArchivedAt() : a.getCreatedAt();
+            LocalDateTime tb = b.getArchivedAt() != null ? b.getArchivedAt() : b.getCreatedAt();
+            return tb.compareTo(ta);
+        }).toList();
+    }
+
+    @Override
+    public int purgeArchivedAttachments() {
+        LocalDateTime now = LocalDateTime.now();
+        List<ContentAttachment> due = attachmentRepository.findPurgeDue(now);
+        int count = 0;
+        for (ContentAttachment attachment : due) {
+            try {
+                objectStoragePort.deleteObject(attachment.getObjectKey());
+            } catch (RuntimeException e) {
+                domainLogger.warn("定时清理对象存储文件失败 objectKey={} error={}", attachment.getObjectKey(), e.getMessage());
+                continue;
+            }
+            attachmentRepository.deleteById(attachment.getId());
+            domainLogger.operation("定时清理归档附件 attachmentId={} objectKey={}", attachment.getId(),
+                    attachment.getObjectKey());
+            count++;
+        }
+        return count;
     }
 
     @Override
@@ -555,7 +628,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     private AttachmentResult toAttachmentResult(ContentAttachment attachment) {
         return new AttachmentResult(attachment.getId(), attachment.getContentId(), attachment.getFileName(),
                 attachment.getMimeType(), attachment.getSizeBytes(), attachment.getKind().name(),
-                objectStoragePort.presignedGetUrl(attachment.getObjectKey()));
+                objectStoragePort.presignedGetUrl(attachment.getObjectKey()),
+                attachment.getArchived(), attachment.getArchivedAt(), attachment.getPurgeAt());
     }
 
     private RevisionResult toRevisionResult(ContentRevision revision) {

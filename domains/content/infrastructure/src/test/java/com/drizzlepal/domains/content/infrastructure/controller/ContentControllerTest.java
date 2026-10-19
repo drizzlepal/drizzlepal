@@ -96,7 +96,7 @@ class ContentControllerTest {
     void addAttachment_shouldReturn200() throws Exception {
         when(contentService.addAttachment(anyString(), anyString(), anyString(), anyString(), anyLong(), any()))
                 .thenReturn(new AttachmentResult("att-1", "content-1", "demo.txt", "text/plain", 4, "OTHER",
-                        "https://storage.local/demo.txt"));
+                        "https://storage.local/demo.txt", false, null, null));
         MockMultipartFile file = new MockMultipartFile("file", "demo.txt", "text/plain", "demo".getBytes());
 
         TestIo.input("fileName", "demo.txt");
