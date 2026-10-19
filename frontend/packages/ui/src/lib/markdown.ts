@@ -35,16 +35,18 @@ function escapeHtml(text: string): string {
 }
 
 function convertImageUrl(url: string): string {
-  // Already a full URL, data URL, or blob URL - pass through
+  // Already a full URL, data URL, blob URL, or site-relative path - pass through
   if (
     url.startsWith("http://") ||
     url.startsWith("https://") ||
     url.startsWith("data:") ||
-    url.startsWith("blob:")
+    url.startsWith("blob:") ||
+    // 站内相对路径直接使用（如内容附件公开直链 /api/contents/<id>/attachments/<aid>/raw）
+    url.startsWith("/")
   ) {
     return url;
   }
-  // Convert relative path to proxy URL
+  // Convert bucket-style relative path to proxy URL
   // e.g., drizzlepal-content/files/xxx.png -> /api/files/proxy/drizzlepal-content/files/xxx.png
   return `/api/files/proxy/${url}`;
 }
