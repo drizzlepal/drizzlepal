@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.content.infrastructure.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -362,6 +363,20 @@ public class ContentController extends AbstractInfrastructureController {
     public ResponseEntity<List<ContentTagTreeResponse>> getTagTree() {
         LogUtils.interfaceLog("接口调用 GET /api/contents/tags/tree getTagTree");
         return ResponseEntity.ok(contentService.getTagTree().stream().map(this::toTagTreeResponse).toList());
+    }
+
+    /**
+     * 全量重建内容全文索引（管理端运维操作，本品仅 SUPER ADMIN 可调用）。
+     *
+     * @return 成功索引的内容数量
+     */
+    @Operation(summary = "全量重建内容全文索引")
+    @AuditLog(module = "content", action = "reindex", targetType = "content")
+    @PostMapping("/reindex")
+    public ResponseEntity<Map<String, Integer>> reindex() {
+        LogUtils.interfaceLog("接口调用 POST /api/contents/reindex");
+        int indexed = contentService.reindexAll(currentUserId());
+        return ResponseEntity.ok(Map.of("indexed", indexed));
     }
 
     /**

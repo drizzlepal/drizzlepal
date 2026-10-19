@@ -66,7 +66,11 @@ public class ContentIndexPortImpl implements ContentIndexPort {
                             .size(criteria.getSize()).query(query -> query.bool(bool -> {
                                 bool.must(must -> must.multiMatch(match -> match
                                         .fields("title^3", "summary^2", "body^1", "attachmentText^1").query(keyword)));
-                                if (criteria.getOwnerId() != null && !criteria.getOwnerId().isBlank()) {
+                                if (criteria.isPublicOnly()) {
+                                    // 匿名公开检索：仅 PUBLISHED + PUBLIC，不做归属过滤
+                                    bool.filter(filter -> filter
+                                            .term(term -> term.field("visibility.keyword").value("PUBLIC")));
+                                } else if (criteria.getOwnerId() != null && !criteria.getOwnerId().isBlank()) {
                                     bool.filter(filter -> filter
                                             .term(term -> term.field("ownerId.keyword").value(criteria.getOwnerId())));
                                 }

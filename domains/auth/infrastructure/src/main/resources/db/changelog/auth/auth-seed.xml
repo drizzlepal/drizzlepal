@@ -995,4 +995,22 @@
             </sql>
         </rollback>
     </changeSet>
+    <!-- 内容域全量重建索引的管理端资源：仅超级管理员（super.admin.permission 挂载） -->
+    <changeSet id="auth-0005-content-reindex-resource" author="songyu">
+        <sql dbms="postgresql">
+            INSERT INTO resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+                ('api.admin.content.reindex', 'API', '内容索引重建', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO permission_resources (permission_id, resource_id, created_at)
+            VALUES ('super.admin.permission', 'api.admin.content.reindex', CURRENT_TIMESTAMP)
+            ON CONFLICT (permission_id, resource_id) DO NOTHING;
+        </sql>
+        <rollback>
+            <sql dbms="postgresql">
+                DELETE FROM permission_resources WHERE permission_id = 'super.admin.permission' AND resource_id = 'api.admin.content.reindex';
+                DELETE FROM resources WHERE id = 'api.admin.content.reindex';
+            </sql>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

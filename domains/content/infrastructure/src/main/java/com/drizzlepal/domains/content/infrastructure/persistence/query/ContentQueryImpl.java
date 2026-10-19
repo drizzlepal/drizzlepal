@@ -81,7 +81,9 @@ public class ContentQueryImpl implements ContentQuery {
             wrapper.eq("type", type);
         }
         if (keyword != null && !keyword.isBlank()) {
-            wrapper.and(w -> w.like("title", keyword).or().like("summary", keyword));
+            // PG ILIKE：大小写不敏感；属主控制台检索只匹配标题/摘要
+            String kw = "%" + keyword + "%";
+            wrapper.and(w -> w.apply("title ILIKE {0}", kw).or().apply("summary ILIKE {0}", kw));
         }
         if (tagIds != null && !tagIds.isEmpty()) {
             List<String> contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);
@@ -110,7 +112,10 @@ public class ContentQueryImpl implements ContentQuery {
             wrapper.eq("type", type);
         }
         if (keyword != null && !keyword.isBlank()) {
-            wrapper.and(w -> w.like("title", keyword).or().like("summary", keyword));
+            // PG ILIKE：大小写不敏感；全文检索覆盖标题/摘要/正文
+            String kw = "%" + keyword + "%";
+            wrapper.and(w -> w.apply("title ILIKE {0}", kw).or().apply("summary ILIKE {0}", kw)
+                    .or().apply("body ILIKE {0}", kw));
         }
         if (tagIds != null && !tagIds.isEmpty()) {
             List<String> contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);
