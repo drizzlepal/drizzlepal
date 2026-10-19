@@ -101,13 +101,28 @@ public interface ContentService extends ApplicationService {
     void purgeAttachment(String contentId, String attachmentId, String ownerId);
 
     /**
-     * 列出所有附件（含归档态），附带归档时间与彻底删除时限，用于附件管理页。
+     * 列出所有附件（含归档态），支持分页、关键字（文件名）与类型/归档筛选、排序，用于附件管理页。
      *
+     * @param page
+     *        页码（从 1 开始）
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字（匹配文件名，大小写不敏感；可为 null）
+     * @param kind
+     *        附件类型（如 IMAGE/VIDEO/DOC，可为 null）
+     * @param archived
+     *        是否归档（可为 null）
+     * @param sortBy
+     *        排序字段（sizeBytes/createdAt，可为 null 则按 created_at 降序）
+     * @param asc
+     *        是否升序
      * @param ownerId
      *        操作者用户标识
-     * @return 附件结果列表
+     * @return 附件分页结果
      */
-    List<AttachmentResult> listAttachments(String ownerId);
+    PageResult<AttachmentResult> listAttachments(int page, int size, String keyword, String kind, Boolean archived,
+            String sortBy, boolean asc, String ownerId);
 
     /**
      * 后台定时任务：物理删除已超彻底删除时限的归档附件，并移除数据库记录。

@@ -335,29 +335,33 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     }
 
     @Override
-    public List<AttachmentResult> listAttachments(String ownerId) {
-        // 管理端口径：列出当前操作者的全部附件（含归档），附带归档状态与关联内容标题
-        List<ContentAttachment> attachments = attachmentRepository.findAll();
-        return attachments.stream().map(a -> {
-            Content content = contentRepository.findById(new ContentId(a.getContentId()))
-                    .orElse(null);
-            String contentTitle = content == null ? null : content.getTitle();
+    public PageResult<AttachmentResult> listAttachments(int page, int size, String keyword, String kind,
+            Boolean archived, String sortBy, boolean asc, String ownerId) {
+        // 管理端口径：列出全部附件（含归档），支持关键字（文件名/内容标题）与类型/归档筛选、排序
+        List<String> contentIds = null;
+        if (keyword != null && !keyword.isBlank()) {
+            // 查出标题命中的内容 ID，与文件名关键字共同作为 OR 筛选条件
+            List<Content> titleMatched = contentQuery.findByTitleLike(keyword);
+            contentIds = titleMatched.stream().map(Content::getId).map(ContentId::getValue).toList();
+        }
+        PageResult<ContentAttachment> attachmentPage = attachmentRepository.findPage(page, size, keyword, kind,
+                archived, contentIds, sortBy, asc);
+        List<ContentAttachment> attachments = attachmentPage.getRecords();
+        // 批量查关联内容标题
+        List<String> attachmentContentIds = attachments.stream().map(ContentAttachment::getContentId).toList();
+        List<Content> contents = contentQuery.findByIds(
+                attachmentContentIds.stream().map(ContentId::new).toList());
+        Map<String, String> titleMap = contents.stream()
+                .collect(Collectors.toMap(c -> c.getId().getValue(), Content::getTitle, (a, b) -> a));
+        List<AttachmentResult> results = attachments.stream().map(a -> {
+            String contentTitle = titleMap.get(a.getContentId());
             return new AttachmentResult(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(),
                     a.getSizeBytes(), a.getKind().name(),
                     objectStoragePort.presignedGetUrl(a.getObjectKey()), a.getArchived(), a.getArchivedAt(),
-                    a.getPurgeAt(), a.getCreatedAt());
-        }).sorted((a, b) -> {
-            // 归档的排在后面，同状态内按归档/创建时间倒序
-            int archivedCmp = Boolean.compare(b.getArchived() == Boolean.TRUE, a.getArchived() == Boolean.TRUE);
-            if (archivedCmp != 0) {
-                return archivedCmp;
-            }
-            LocalDateTime ta = a.getArchivedAt() != null ? a.getArchivedAt()
-                    : (a.getCreatedAt() != null ? a.getCreatedAt() : LocalDateTime.MIN);
-            LocalDateTime tb = b.getArchivedAt() != null ? b.getArchivedAt()
-                    : (b.getCreatedAt() != null ? b.getCreatedAt() : LocalDateTime.MIN);
-            return tb.compareTo(ta);
+                    a.getPurgeAt(), a.getCreatedAt(), contentTitle);
         }).toList();
+        return new PageResult<>(results, attachmentPage.getTotal(), attachmentPage.getPage(),
+                attachmentPage.getSize());
     }
 
     @Override

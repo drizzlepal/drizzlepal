@@ -529,19 +529,32 @@ public class ContentController extends AbstractInfrastructureController {
     }
 
     /**
-     * 管理端：列出所有附件（含归档态），附带归档时间与彻底删除时限。
+     * 管理端：分页列出所有附件（含归档态），支持关键字、类型与归档筛选、排序。
      *
-     * @return 附件列表
+     * @return 附件分页结果
      */
-    @Operation(summary = "管理端：列出所有附件")
+    @Operation(summary = "管理端：分页列出所有附件")
     @GetMapping("/admin/contents/attachments")
-    public ResponseEntity<List<AttachmentResponse>> listAllAttachments() {
+    public ResponseEntity<PageResult<AttachmentResponse>> listAllAttachments(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String kind,
+            @RequestParam(required = false) Boolean archived,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(defaultValue = "false") boolean asc) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/contents/attachments");
-        return ResponseEntity.ok(contentService.listAttachments(currentUserId()).stream()
-                .map(r -> new AttachmentResponse(r.getId(), r.getContentId(), r.getFileName(), r.getMimeType(),
-                        r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(), r.getArchivedAt(), r.getPurgeAt(),
-                        r.getCreatedAt()))
-                .toList());
+        String ownerId = currentUserId();
+        PageResult<AttachmentResult> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
+                sortBy, asc, ownerId);
+        PageResult<AttachmentResponse> responsePage = new PageResult<>(
+                resultPage.getRecords().stream()
+                        .map(r -> new AttachmentResponse(r.getId(), r.getContentId(), r.getFileName(),
+                                r.getMimeType(), r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(),
+                                r.getArchivedAt(), r.getPurgeAt(), r.getCreatedAt(), r.getContentTitle()))
+                        .toList(),
+                resultPage.getTotal(), resultPage.getPage(), resultPage.getSize());
+        return ResponseEntity.ok(responsePage);
     }
 
     /**

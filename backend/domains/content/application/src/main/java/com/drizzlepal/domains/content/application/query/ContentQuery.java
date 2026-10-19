@@ -16,6 +16,15 @@ public interface ContentQuery extends ApplicationQuery {
     PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds, String ownerId);
 
     /**
+     * 按标题模糊匹配查询内容（附件管理页关键字筛选内容标题使用）。
+     *
+     * @param keyword
+     *        关键字（标题模糊匹配，大小写不敏感；可为 null）
+     * @return 标题命中的内容列表
+     */
+    List<Content> findByTitleLike(String keyword);
+
+    /**
      * 公开分页查询：不按归属过滤，仅返回已发布且公开可见的内容（匿名访客阅读语义）。
      *
      * @param page

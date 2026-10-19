@@ -29,19 +29,27 @@ public class AttachmentResponse implements InfrastructureResponse {
 
     private final LocalDateTime createdAt;
 
+    private final String contentTitle;
+
     public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url) {
-        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, false, null, null, null);
+        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, false, null, null, null, null);
     }
 
     public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt) {
-        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, null);
+        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, null, null);
     }
 
     public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt,
             LocalDateTime createdAt) {
+        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, createdAt, null);
+    }
+
+    public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
+            String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt,
+            LocalDateTime createdAt, String contentTitle) {
         this.id = id;
         this.contentId = contentId;
         this.fileName = fileName;
@@ -53,6 +61,7 @@ public class AttachmentResponse implements InfrastructureResponse {
         this.archivedAt = archivedAt;
         this.purgeAt = purgeAt;
         this.createdAt = createdAt;
+        this.contentTitle = contentTitle;
     }
 
     public String getId() {
@@ -97,6 +106,10 @@ public class AttachmentResponse implements InfrastructureResponse {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getContentTitle() {
+        return contentTitle;
     }
 
 }

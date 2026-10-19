@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
 import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentAttachmentAssembler;
@@ -111,6 +112,41 @@ public class ContentAttachmentRepositoryImpl
         QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
         wrapper.orderByDesc("created_at");
         return contentAttachmentMapper.selectList(wrapper).stream().map(contentAttachmentAssembler::toDomain).toList();
+    }
+
+    @Override
+    public PageResult<ContentAttachment> findPage(int page, int size, String keyword, String kind, Boolean archived,
+            List<String> contentIds, String sortBy, boolean asc) {
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<ContentAttachmentDO> mpPage =
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size);
+        QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.and(w -> w.like("file_name", keyword));
+            if (contentIds != null && !contentIds.isEmpty()) {
+                wrapper.or().in("content_id", contentIds);
+            }
+        } else if (contentIds != null && !contentIds.isEmpty()) {
+            wrapper.in("content_id", contentIds);
+        }
+        if (kind != null && !kind.isBlank()) {
+            wrapper.eq("kind", kind);
+        }
+        if (archived != null) {
+            wrapper.eq("archived", archived);
+        }
+        if (sortBy != null && !sortBy.isBlank()) {
+            if ("sizeBytes".equals(sortBy)) {
+                wrapper.orderBy(true, asc, "size_bytes");
+            } else {
+                wrapper.orderBy(true, asc, "created_at");
+            }
+        } else {
+            wrapper.orderByDesc("created_at");
+        }
+        mpPage = contentAttachmentMapper.selectPage(mpPage, wrapper);
+        List<ContentAttachment> records = mpPage.getRecords().stream().map(contentAttachmentAssembler::toDomain)
+                .toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

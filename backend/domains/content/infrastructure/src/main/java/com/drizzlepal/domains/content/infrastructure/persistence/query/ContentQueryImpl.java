@@ -100,6 +100,20 @@ public class ContentQueryImpl implements ContentQuery {
     }
 
     @Override
+    public List<Content> findByTitleLike(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return List.of();
+        }
+        QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        String kw = "%" + keyword + "%";
+        wrapper.apply("title ILIKE {0}", kw);
+        wrapper.orderByDesc("updated_at");
+        return contentMapper.selectList(wrapper).stream().map(dataObject -> contentAssembler.toDomain(dataObject,
+                contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
+    }
+
+    @Override
     public PageResult<Content> findPublicPage(int page, int size, String keyword, String type,
             List<String> tagIds) {
         Page<ContentDO> mpPage = new Page<>(page, size);

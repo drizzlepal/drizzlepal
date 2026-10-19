@@ -29,6 +29,8 @@ public class AttachmentResult extends AbstractApplicationResult {
 
     private final LocalDateTime createdAt;
 
+    private final String contentTitle;
+
     /**
      * 构造内容附件结果。
      *
@@ -55,11 +57,17 @@ public class AttachmentResult extends AbstractApplicationResult {
      */
     public AttachmentResult(String id, String contentId, String fileName, String mimeType, long sizeBytes, String kind,
             String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt) {
-        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, null);
+        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, null, null);
     }
 
     public AttachmentResult(String id, String contentId, String fileName, String mimeType, long sizeBytes, String kind,
             String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt, LocalDateTime createdAt) {
+        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, createdAt, null);
+    }
+
+    public AttachmentResult(String id, String contentId, String fileName, String mimeType, long sizeBytes, String kind,
+            String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt, LocalDateTime createdAt,
+            String contentTitle) {
         this.id = id;
         this.contentId = contentId;
         this.fileName = fileName;
@@ -71,6 +79,7 @@ public class AttachmentResult extends AbstractApplicationResult {
         this.archivedAt = archivedAt;
         this.purgeAt = purgeAt;
         this.createdAt = createdAt;
+        this.contentTitle = contentTitle;
     }
 
     public String getId() {
@@ -115,6 +124,10 @@ public class AttachmentResult extends AbstractApplicationResult {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getContentTitle() {
+        return contentTitle;
     }
 
 }
