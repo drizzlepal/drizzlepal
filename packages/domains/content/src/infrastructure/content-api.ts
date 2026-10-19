@@ -104,6 +104,29 @@ export function createContentApi(request: ApiRequest) {
       });
     },
 
+    archiveContentAttachment: (id: string, attachmentId: string) =>
+      request<void>(`/api/contents/${id}/attachments/${attachmentId}/archive`, {
+        method: "POST",
+      }),
+
+    restoreContentAttachment: (id: string, attachmentId: string) =>
+      request<void>(`/api/contents/${id}/attachments/${attachmentId}/restore`, {
+        method: "POST",
+      }),
+
+    purgeContentAttachment: (id: string, attachmentId: string) =>
+      request<void>(`/api/contents/${id}/attachments/${attachmentId}/purge`, {
+        method: "DELETE",
+      }),
+
+    fetchAllContentAttachments: () =>
+      request<ContentAttachment[]>(`/api/admin/contents/attachments`),
+
+    purgeArchivedContentAttachments: () =>
+      request<{ count?: number }>(`/api/admin/contents/attachments/purge`, {
+        method: "POST",
+      }),
+
     createContentShare: (id: string) =>
       request<ShareResponse>(`/api/contents/${id}/shares`, {
         method: "POST",

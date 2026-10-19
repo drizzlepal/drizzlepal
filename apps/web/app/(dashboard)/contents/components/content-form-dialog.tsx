@@ -38,7 +38,7 @@ import {
 import type { Content } from "@workspace/domains-content/domain";
 import type { ContentFormState } from "@workspace/domains-content/application";
 import { toast } from "@workspace/ui/lib/sonner";
-import { uploadContentAttachment } from "@/lib/content-api";
+import { uploadContentAttachment, deleteContentAttachment } from "@/lib/content-api";
 
 interface ContentFormDialogProps {
   open: boolean;

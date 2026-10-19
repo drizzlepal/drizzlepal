@@ -8,7 +8,15 @@ import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
 import { Button } from "@workspace/ui/components/button";
-import { RefreshCw } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog";
+import { Archive, RefreshCw } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -19,6 +27,7 @@ import {
 import {
   createContent,
   deleteContent,
+  deleteContentAttachment,
   fetchContentById,
   fetchContentPage,
   reindexContentIndex,
@@ -28,7 +37,7 @@ import {
   archiveContent,
   unarchiveContent,
 } from "@/lib/content-api";
-import type { Content, ContentTagTreeNode, ContentType } from "@workspace/domains-content/domain";
+import type { Content, ContentAttachment, ContentTagTreeNode, ContentType } from "@workspace/domains-content/domain";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@workspace/domains-content/domain";
 import {
   TagFilterSidebar,
@@ -41,6 +50,7 @@ import { ContentDetailDialog } from "./content-detail-dialog";
 import { ContentSearchDialog } from "./content-search-dialog";
 import { ContentShareDialog } from "./content-share-dialog";
 import { ContentRevisionsDialog } from "./content-revisions-dialog";
+import { ContentAttachmentsClient } from "../../components/content-attachments-client";
 import {
   EMPTY_FORM,
   toFormState,
@@ -77,6 +87,7 @@ export function ContentsClient({
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
   const [reindexing, setReindexing] = React.useState(false);
+  const [attachmentsOpen, setAttachmentsOpen] = React.useState(false);
 
   /** 全量重建内容全文索引：ES 文档按库内全量内容重写（超管权限）。 */
   const handleReindex = React.useCallback(async () => {
@@ -226,6 +237,14 @@ export function ContentsClient({
       toast.error(bodyError);
       return;
     }
+    // 正文中已删除的图片附件：归档不再被引用的附件（MinIO 对象保留，30 天后彻底删除）
+    if (editing) {
+      try {
+        await deleteOrphanAttachments(editing.id, form.body, editing.attachments ?? []);
+      } catch (error) {
+        toast.error(getErrorMessage(error, "附件清理失败"));
+      }
+    }
     const payload = toPayload(form, Boolean(editing));
 
     if (editing) {
@@ -238,6 +257,27 @@ export function ContentsClient({
     setDialogOpen(false);
     refresh();
   };
+
+  /** 归档正文中已不再引用的附件（对比正文中 /api/contents/{id}/attachments/{aid}/raw 引用）。 */
+  async function deleteOrphanAttachments(
+    contentId: string,
+    body: string,
+    existingAttachments: ContentAttachment[],
+  ) {
+    const referencedIds = new Set<string>();
+    const regex = new RegExp(`/api/contents/${contentId}/attachments/([^/]+)/raw`, "g");
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(body)) !== null) {
+      if (match[1]) referencedIds.add(match[1]);
+    }
+    const toArchive = existingAttachments.filter((a) => !referencedIds.has(a.id));
+    await Promise.all(
+      toArchive.map((a) => deleteContentAttachment(contentId, a.id)),
+    );
+    if (toArchive.length > 0) {
+      toast.success(`已归档 ${toArchive.length} 个不再使用的附件`);
+    }
+  }
 
   const handleDelete = async (content: Content) => {
     const ok = await confirm({
@@ -328,6 +368,14 @@ export function ContentsClient({
               >
                 <RefreshCw className={reindexing ? "animate-spin" : undefined} />
                 重建索引
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setAttachmentsOpen(true)}
+                title="附件管理：查看全部附件、归档附件及恢复/彻底删除操作"
+              >
+                <Archive className="size-4 mr-1" />
+                附件管理
               </Button>
               <Select
               value={type ?? "all"}
@@ -432,6 +480,23 @@ export function ContentsClient({
       />
 
       <ConfirmDialog />
+
+      <Dialog open={attachmentsOpen} onOpenChange={setAttachmentsOpen}>
+        <DialogContent className="flex h-[85vh] w-[85vw] flex-col sm:max-w-none">
+          <DialogHeader>
+            <DialogTitle>附件管理</DialogTitle>
+            <DialogDescription>
+              查看全部附件及其关联内容，对已归档附件执行恢复或立即彻底删除。归档附件将在 30 天后被后台自动彻底删除。
+            </DialogDescription>
+          </DialogHeader>
+          <ContentAttachmentsClient />
+        </DialogContent>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setAttachmentsOpen(false)}>
+            关闭
+          </Button>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }
