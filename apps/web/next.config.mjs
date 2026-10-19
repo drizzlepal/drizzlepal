@@ -52,6 +52,11 @@ const nextConfig = {
         destination: `${GATEWAY_BASE_URL}/api/auth/:path*`,
       },
       {
+        // 站内静态资源口径：内容附件（文章配图等）经公开可读直链端点供浏览器 <img> 引用
+        source: "/api/contents/:path*",
+        destination: `${GATEWAY_BASE_URL}/api/contents/:path*`,
+      },
+      {
         source: "/api/admin/:path*",
         destination: `${GATEWAY_BASE_URL}/api/admin/:path*`,
       },
