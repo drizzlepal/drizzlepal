@@ -70,6 +70,7 @@ public class AttachmentResult extends AbstractApplicationResult {
         this.archived = archived;
         this.archivedAt = archivedAt;
         this.purgeAt = purgeAt;
+        this.createdAt = createdAt;
     }
 
     public String getId() {
