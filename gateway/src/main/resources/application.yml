@@ -58,7 +58,7 @@ spring:
             - id: content
               uri: lb://drizzlepal-domains-content
               predicates:
-                - Path=/api/contents/**,/api/public/share/**
+                - Path=/api/contents/**,/api/admin/contents/**,/api/public/share/**
             # content 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/content 前缀下，直通
             - id: content-docs
               uri: lb://drizzlepal-domains-content
