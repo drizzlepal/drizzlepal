@@ -4,7 +4,7 @@ import {
   computePreviewAnchor,
   computeSourceAnchorLine,
   scanSourceBlocks,
-  type SourceBlock,
+  SourceBlock,
 } from "@workspace/ui/components/markdown-editor";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
 import { parseMarkdown } from "@workspace/ui/lib/markdown";
