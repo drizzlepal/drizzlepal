@@ -1,7 +1,7 @@
 // Content application layer - command / query DTOs and form use-case logic
 // that bound the content domain to HTTP contracts and UI form state.
 
-import type { Content, ContentType, ContentVisibility } from "../domain";
+import type { Content, ContentAttachment, ContentType, ContentVisibility } from "../domain";
 import {
   CONTENT_TYPE_BODY_FORMATS,
   CONTENT_TYPE_BODY_REQUIRED,
@@ -38,6 +38,25 @@ export interface ContentQuery {
   type?: ContentType;
   tagIds?: string[];
   search?: boolean;
+}
+
+/** 附件管理页：附件分页查询响应（后端返回 PageResult<AttachmentResponse>）。 */
+export interface AttachmentPageResponse {
+  records: ContentAttachment[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+/** 附件管理页：附件列表查询参数。 */
+export interface AttachmentQuery {
+  page?: number;
+  size?: number;
+  keyword?: string;
+  kind?: string;
+  archived?: boolean;
+  sortBy?: "sizeBytes" | "createdAt";
+  asc?: boolean;
 }
 
 /** 全量重建内容全文索引的响应（管理端运维操作）。 */

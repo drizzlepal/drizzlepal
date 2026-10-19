@@ -38,6 +38,8 @@ export interface ContentAttachment {
   archived?: boolean;
   archivedAt?: string;
   purgeAt?: string;
+  /** 关联内容标题（附件管理页展示用，可能为 null） */
+  contentTitle?: string | null;
 }
 
 export interface ContentHighlight {
