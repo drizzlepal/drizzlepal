@@ -34,6 +34,10 @@ export interface ContentAttachment {
   sizeBytes: number;
   kind: string;
   url: string;
+  createdAt: string;
+  archived?: boolean;
+  archivedAt?: string;
+  purgeAt?: string;
 }
 
 export interface ContentHighlight {

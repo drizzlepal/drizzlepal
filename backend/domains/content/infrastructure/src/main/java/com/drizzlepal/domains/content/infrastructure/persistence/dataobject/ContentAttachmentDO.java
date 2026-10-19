@@ -33,6 +33,12 @@ public class ContentAttachmentDO extends BaseDO {
 
     private LocalDateTime createdAt;
 
+    private Boolean archived;
+
+    private LocalDateTime archivedAt;
+
+    private LocalDateTime purgeAt;
+
     public String getId() {
         return id;
     }
@@ -119,6 +125,30 @@ public class ContentAttachmentDO extends BaseDO {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getArchived() {
+        return archived;
+    }
+
+    public void setArchived(Boolean archived) {
+        this.archived = archived;
+    }
+
+    public LocalDateTime getArchivedAt() {
+        return archivedAt;
+    }
+
+    public void setArchivedAt(LocalDateTime archivedAt) {
+        this.archivedAt = archivedAt;
+    }
+
+    public LocalDateTime getPurgeAt() {
+        return purgeAt;
+    }
+
+    public void setPurgeAt(LocalDateTime purgeAt) {
+        this.purgeAt = purgeAt;
     }
 
 }

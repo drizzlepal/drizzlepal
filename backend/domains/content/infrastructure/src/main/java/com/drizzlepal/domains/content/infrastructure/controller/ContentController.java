@@ -330,6 +330,63 @@ public class ContentController extends AbstractInfrastructureController {
     }
 
     /**
+     * 归档内容附件（正文解除引用时调用），不物理删除 MinIO 对象，30 天内可恢复。
+     *
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @return 空响应
+     */
+    @Operation(summary = "归档内容附件")
+    @AuditLog(module = "content", action = "archiveAttachment", targetType = "content")
+    @PostMapping("/{id}/attachments/{attachmentId}/archive")
+    public ResponseEntity<Void> archiveAttachment(@PathVariable String id, @PathVariable String attachmentId) {
+        LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/attachments/{attachmentId}/archive id={} attachmentId={}",
+                id, attachmentId);
+        contentService.archiveAttachment(id, attachmentId, currentUserId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 恢复已归档附件，取消归档标记。
+     *
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @return 空响应
+     */
+    @Operation(summary = "恢复内容附件")
+    @AuditLog(module = "content", action = "restoreAttachment", targetType = "content")
+    @PostMapping("/{id}/attachments/{attachmentId}/restore")
+    public ResponseEntity<Void> restoreAttachment(@PathVariable String id, @PathVariable String attachmentId) {
+        LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/attachments/{attachmentId}/restore id={} attachmentId={}",
+                id, attachmentId);
+        contentService.restoreAttachment(id, attachmentId, currentUserId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 立即彻底删除附件（物理删除 MinIO 对象并移除数据库记录）。
+     *
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @return 空响应
+     */
+    @Operation(summary = "彻底删除内容附件")
+    @AuditLog(module = "content", action = "purgeAttachment", targetType = "content")
+    @DeleteMapping("/{id}/attachments/{attachmentId}/purge")
+    public ResponseEntity<Void> purgeAttachment(@PathVariable String id, @PathVariable String attachmentId) {
+        LogUtils.interfaceLog("接口调用 DELETE /api/contents/{id}/attachments/{attachmentId}/purge id={} attachmentId={}",
+                id, attachmentId);
+        contentService.purgeAttachment(id, attachmentId, currentUserId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
      * 查询内容修订历史。
      *
      * @param id
@@ -467,7 +524,37 @@ public class ContentController extends AbstractInfrastructureController {
 
     private AttachmentResponse toAttachmentResponse(AttachmentResult result) {
         return new AttachmentResponse(result.getId(), result.getContentId(), result.getFileName(), result.getMimeType(),
-                result.getSizeBytes(), result.getKind(), result.getUrl());
+                result.getSizeBytes(), result.getKind(), result.getUrl(), result.getArchived(), result.getArchivedAt(),
+                result.getPurgeAt());
+    }
+
+    /**
+     * 管理端：列出所有附件（含归档态），附带归档时间与彻底删除时限。
+     *
+     * @return 附件列表
+     */
+    @Operation(summary = "管理端：列出所有附件")
+    @GetMapping("/admin/contents/attachments")
+    public ResponseEntity<List<AttachmentResponse>> listAllAttachments() {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/contents/attachments");
+        return ResponseEntity.ok(contentService.listAttachments(currentUserId()).stream()
+                .map(r -> new AttachmentResponse(r.getId(), r.getContentId(), r.getFileName(), r.getMimeType(),
+                        r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(), r.getArchivedAt(), r.getPurgeAt()))
+                .toList());
+    }
+
+    /**
+     * 管理端：物理删除已超彻底删除时限的归档附件（后台定时任务调用）。
+     *
+     * @return 本次清理的附件数量
+     */
+    @Operation(summary = "管理端：清理到期归档附件")
+    @AuditLog(module = "content", action = "purgeArchivedAttachments", targetType = "content")
+    @PostMapping("/admin/contents/attachments/purge")
+    public ResponseEntity<Map<String, Integer>> purgeArchivedAttachments() {
+        LogUtils.interfaceLog("接口调用 POST /api/admin/contents/attachments/purge");
+        int count = contentService.purgeArchivedAttachments();
+        return ResponseEntity.ok(Map.of("count", count));
     }
 
     private RevisionResponse toRevisionResponse(RevisionResult result) {

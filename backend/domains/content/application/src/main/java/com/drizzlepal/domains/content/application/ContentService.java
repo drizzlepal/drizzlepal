@@ -64,6 +64,58 @@ public interface ContentService extends ApplicationService {
 
     void deleteAttachment(String contentId, String attachmentId, String ownerId);
 
+    /**
+     * 将附件标记为归档（正文解除引用时调用），不物理删除 MinIO 对象，30 天内可恢复。
+     *
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param ownerId
+     *        操作者用户标识（须为内容属主）
+     */
+    void archiveAttachment(String contentId, String attachmentId, String ownerId);
+
+    /**
+     * 恢复已归档附件，取消归档标记。
+     *
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param ownerId
+     *        操作者用户标识
+     */
+    void restoreAttachment(String contentId, String attachmentId, String ownerId);
+
+    /**
+     * 立即彻底删除附件（物理删除 MinIO 对象并移除数据库记录），仅管理员或内容属主在归档后使用。
+     *
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param ownerId
+     *        操作者用户标识
+     */
+    void purgeAttachment(String contentId, String attachmentId, String ownerId);
+
+    /**
+     * 列出所有附件（含归档态），附带归档时间与彻底删除时限，用于附件管理页。
+     *
+     * @param ownerId
+     *        操作者用户标识
+     * @return 附件结果列表
+     */
+    List<AttachmentResult> listAttachments(String ownerId);
+
+    /**
+     * 后台定时任务：物理删除已超彻底删除时限的归档附件，并移除数据库记录。
+     *
+     * @return 本次清理的附件数量
+     */
+    int purgeArchivedAttachments();
+
     List<RevisionResult> listRevisions(String contentId, String ownerId);
 
     RevisionResult getRevision(String contentId, int revNo, String ownerId);

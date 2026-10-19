@@ -30,6 +30,12 @@ public final class ContentAttachment extends AbstractDomainValueObject {
 
     private final LocalDateTime createdAt;
 
+    private final Boolean archived;
+
+    private final LocalDateTime archivedAt;
+
+    private final LocalDateTime purgeAt;
+
     /**
      * 构造内容附件元数据。
      *
@@ -55,10 +61,16 @@ public final class ContentAttachment extends AbstractDomainValueObject {
      *        提取的文本内容，无可提取文本时为 null
      * @param createdAt
      *        创建时间
+     * @param archived
+     *        是否已归档（被正文解除引用后标记，30 天内可恢复）
+     * @param archivedAt
+     *        归档时间
+     * @param purgeAt
+     *        归档后的彻底删除时限（归档后 30 天，超时将被后台定时任务物理删除）
      */
     public ContentAttachment(String id, String contentId, String objectKey, String fileName, String mimeType,
             long sizeBytes, ContentAttachmentKind kind, Integer width, Integer height, String extractedText,
-            LocalDateTime createdAt) {
+            LocalDateTime createdAt, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt) {
         this.id = id;
         this.contentId = contentId;
         this.objectKey = objectKey;
@@ -70,6 +82,9 @@ public final class ContentAttachment extends AbstractDomainValueObject {
         this.height = height;
         this.extractedText = extractedText;
         this.createdAt = createdAt;
+        this.archived = archived;
+        this.archivedAt = archivedAt;
+        this.purgeAt = purgeAt;
     }
 
     public String getId() {
@@ -114,6 +129,18 @@ public final class ContentAttachment extends AbstractDomainValueObject {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public Boolean getArchived() {
+        return archived;
+    }
+
+    public LocalDateTime getArchivedAt() {
+        return archivedAt;
+    }
+
+    public LocalDateTime getPurgeAt() {
+        return purgeAt;
     }
 
 }
