@@ -1858,4 +1858,49 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
             WHERE id = 'content-018' AND deleted = false;
         ]]></sql>
     </changeSet>
+
+    <!-- 18 篇首页文章的标签关联：新 8 个文章类标签 + 复用 tag-tool-* 既有标签。 -->
+    <changeSet id="content-0045-tags-seed" author="songyu">
+        <sql dbms="postgresql"><![CDATA[
+            INSERT INTO content_tag (content_id, tag_id, created_at)
+            VALUES
+                ('content-001', 'tag-doc-architecture', CURRENT_TIMESTAMP),
+                ('content-001', 'tag-doc-engineering', CURRENT_TIMESTAMP),
+                ('content-002', 'tag-doc-architecture', CURRENT_TIMESTAMP),
+                ('content-003', 'tag-doc-engineering', CURRENT_TIMESTAMP),
+                ('content-004', 'tag-doc-architecture', CURRENT_TIMESTAMP),
+                ('content-005', 'tag-doc-architecture', CURRENT_TIMESTAMP),
+                ('content-005', 'tag-doc-engineering', CURRENT_TIMESTAMP),
+                ('content-006', 'tag-doc-network-security', CURRENT_TIMESTAMP),
+                ('content-006', 'tag-doc-review', CURRENT_TIMESTAMP),
+                ('content-007', 'tag-doc-cache', CURRENT_TIMESTAMP),
+                ('content-008', 'tag-doc-engineering', CURRENT_TIMESTAMP),
+                ('content-008', 'tag-tool-backend', CURRENT_TIMESTAMP),
+                ('content-009', 'tag-doc-database', CURRENT_TIMESTAMP),
+                ('content-010', 'tag-tool-frontend', CURRENT_TIMESTAMP),
+                ('content-011', 'tag-doc-engineering', CURRENT_TIMESTAMP),
+                ('content-011', 'tag-tool-devops', CURRENT_TIMESTAMP),
+                ('content-012', 'tag-tool-backend', CURRENT_TIMESTAMP),
+                ('content-012', 'tag-doc-interview', CURRENT_TIMESTAMP),
+                ('content-013', 'tag-tool-backend', CURRENT_TIMESTAMP),
+                ('content-013', 'tag-doc-interview', CURRENT_TIMESTAMP),
+                ('content-014', 'tag-tool-backend', CURRENT_TIMESTAMP),
+                ('content-014', 'tag-doc-interview', CURRENT_TIMESTAMP),
+                ('content-015', 'tag-doc-cache', CURRENT_TIMESTAMP),
+                ('content-015', 'tag-doc-interview', CURRENT_TIMESTAMP),
+                ('content-016', 'tag-doc-database', CURRENT_TIMESTAMP),
+                ('content-016', 'tag-doc-interview', CURRENT_TIMESTAMP),
+                ('content-017', 'tag-doc-distributed', CURRENT_TIMESTAMP),
+                ('content-017', 'tag-doc-interview', CURRENT_TIMESTAMP),
+                ('content-018', 'tag-doc-network-security', CURRENT_TIMESTAMP),
+                ('content-018', 'tag-doc-interview', CURRENT_TIMESTAMP)
+            ON CONFLICT (content_id, tag_id) DO NOTHING;
+
+            UPDATE tag t
+            SET usage_count = (SELECT count(*) FROM content_tag ct WHERE ct.tag_id = t.id),
+                updated_at = CURRENT_TIMESTAMP
+            WHERE t.id IN ('tag-doc-architecture', 'tag-doc-engineering', 'tag-doc-cache', 'tag-doc-database', 'tag-doc-distributed', 'tag-doc-network-security', 'tag-doc-review', 'tag-doc-interview', 'tag-tool-backend', 'tag-tool-frontend', 'tag-tool-devops');
+        ]]></sql>
+    </changeSet>
 </databaseChangeLog>
+
