@@ -24,9 +24,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'APP_ENV=test node node_modules/next/dist/bin/next dev -p 13000',
+    command: 'APP_ENV=test GATEWAY_BASE_URL=http://127.0.0.1:9005 node node_modules/next/dist/bin/next dev -p 13000',
     url: baseUrl,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120000,
   },
 })
