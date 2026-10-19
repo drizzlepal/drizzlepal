@@ -57,6 +57,11 @@ public class TagApiServiceImpl extends AbstractApiService implements TagApiServi
     }
 
     @Override
+    public List<ApiTagDetailResult> getTagMetadataByIds(List<String> ids) {
+        return tagAdminService.findMetadataByIds(ids).stream().map(this::toDetailResult).toList();
+    }
+
+    @Override
     public List<ApiTagCategoryTreeNodeResult> getTagCategoryTree() {
         return tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResult).toList();
     }

@@ -168,6 +168,19 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
                 .map(this::toResult).toList();
     }
 
+    /**
+     * 跨域标签元数据读取：按 id 批量返回标签名称/颜色/类别等展示信息，
+     * 不做操作者授权与数据范围过滤——调用方已在自己的聚合层判定读权
+     * （例如内容域匿名公开列表按 api.content.public.read 授权）。
+     */
+    @Override
+    public List<TagResult> findMetadataByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream().map(this::toResult).toList();
+    }
+
     @Override
     public PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);

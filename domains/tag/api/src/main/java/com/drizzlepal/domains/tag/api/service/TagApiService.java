@@ -15,6 +15,13 @@ public interface TagApiService extends ApiService {
 
     List<ApiTagDetailResult> getTagsByIds(List<String> ids);
 
+    /**
+     * 跨域标签元数据读取：按 id 批量返回标签展示信息。
+     * 与 {@link #getTagsByIds(List)} 不同，本方法不做操作者提取与授权检查，
+     * 供调用方在自己的聚合层授权后使用（示例：内容域匿名公开列表）。
+     */
+    List<ApiTagDetailResult> getTagMetadataByIds(List<String> ids);
+
     List<ApiTagCategoryTreeNodeResult> getTagCategoryTree();
 
     List<ApiTagCategoryTagTreeNodeResult> getTagCategoryTagTree();

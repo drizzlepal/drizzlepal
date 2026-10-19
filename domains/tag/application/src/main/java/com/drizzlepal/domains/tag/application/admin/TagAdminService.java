@@ -20,6 +20,12 @@ public interface TagAdminService extends ApplicationService {
 
     List<TagResult> findByIds(List<String> ids, String operatorId);
 
+    /**
+     * 跨域标签元数据读取：按 id 批量返回标签展示信息（名称/颜色/类别等），
+     * 不做操作者授权与数据范围过滤——读权由调用方在其聚合层判定。
+     */
+    List<TagResult> findMetadataByIds(List<String> ids);
+
     PageResult<TagResult> page(Pageable pageable, String keyword, String categoryId, String operatorId);
 
     void delete(String id, String operatorId);
