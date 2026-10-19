@@ -43,7 +43,7 @@ export interface MarkdownEditorProps {
 type ViewMode = "edit" | "split" | "preview";
 
 /** 源码中的顶层块区间（0 起始、 inclusive 行号），与 preview 渲染出的顶层元素一一对应。 */
-interface SourceBlock {
+export interface SourceBlock {
   start: number;
   end: number;
 }
