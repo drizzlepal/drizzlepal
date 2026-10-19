@@ -279,6 +279,20 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     }
 
     @Override
+    public String getAttachmentViewUrl(String contentId, String attachmentId, String readerId) {
+        Content content = contentRepository.findById(new ContentId(contentId))
+                .orElseThrow(() -> new ContentNotFoundException(contentId));
+        boolean publicReadable = ContentStatus.PUBLISHED.equals(content.getStatus())
+                && Visibility.PUBLIC.equals(content.getVisibility());
+        if (!publicReadable) {
+            // 非公开内容维持属主口径：匿名读者一律按不属于当前用户拒绝
+            requireOwnedContent(contentId, readerId);
+        }
+        ContentAttachment attachment = requireAttachment(contentId, attachmentId);
+        return objectStoragePort.presignedGetUrl(attachment.getObjectKey());
+    }
+
+    @Override
     public void deleteAttachment(String contentId, String attachmentId, String ownerId) {
         requireOwnedContent(contentId, ownerId);
         ContentAttachment attachment = requireAttachment(contentId, attachmentId);

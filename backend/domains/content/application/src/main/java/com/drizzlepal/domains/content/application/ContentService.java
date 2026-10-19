@@ -45,6 +45,23 @@ public interface ContentService extends ApplicationService {
 
     String getAttachmentUrl(String contentId, String attachmentId, String ownerId);
 
+    /**
+     * 获取附件访问直链（公开可读口径）。
+     *
+     * <p>与 {@link #getAttachmentUrl(String, String, String)} 的属主口径不同：当目标内容处于
+     * PUBLISHED + PUBLIC 时，任何读者（含匿名）都可获得预签名直链用于站内图片渲染；
+     * 其余情况仍要求读者为内容属主。</p>
+     *
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param readerId
+     *        当前读者 ID（匿名时为 {@code AuthConstants.ANONYMOUS_USER_ID}）
+     * @return 预签名访问直链
+     */
+    String getAttachmentViewUrl(String contentId, String attachmentId, String readerId);
+
     void deleteAttachment(String contentId, String attachmentId, String ownerId);
 
     List<RevisionResult> listRevisions(String contentId, String ownerId);
