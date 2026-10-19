@@ -42,6 +42,85 @@ export interface MarkdownEditorProps {
 
 type ViewMode = "edit" | "split" | "preview";
 
+/** 源码中的顶层块区间（0 起始、 inclusive 行号），与 preview 渲染出的顶层元素一一对应。 */
+interface SourceBlock {
+  start: number;
+  end: number;
+}
+
+const HR_LINE = /^(---|\*\*\*)$/;
+const BLOCK_START =
+  /^(#{1,6}\s|[-*+]\s|\d+\.\s|>\s?|```|\||---$|\*\*\*$)/;
+
+/** 按行扫描源码顶层块，扫描口径需与 lib/markdown.ts 的 parseBlock 保持一致。 */
+function scanSourceBlocks(value: string): SourceBlock[] {
+  const lines = value.split("\n");
+  const blocks: SourceBlock[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i] ?? "";
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    const start = i;
+    if (/^```/.test(line)) {
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i] ?? "")) i++;
+      if (i < lines.length) i++; // 闭合围栏
+      blocks.push({ start, end: Math.min(i, lines.length) - 1 });
+      continue;
+    }
+    if (/^#{1,6}\s/.test(line) || HR_LINE.test(line.trim())) {
+      blocks.push({ start, end: i });
+      i++;
+      continue;
+    }
+    if (/^([-*+]|\d+\.)\s/.test(line)) {
+      // 列表块：连续列表行 + 缩进续行
+      i++;
+      while (
+        i < lines.length &&
+        (lines[i] ?? "").trim() &&
+        ((/^([-*+]|\d+\.)\s/.test(lines[i] ?? "")) || /^\s/.test(lines[i] ?? ""))
+      ) {
+        i++;
+      }
+      blocks.push({ start, end: i - 1 });
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      i++;
+      while (i < lines.length && /^>\s?/.test(lines[i] ?? "")) i++;
+      blocks.push({ start, end: i - 1 });
+      continue;
+    }
+    if (/^\|/.test(line)) {
+      i++;
+      while (i < lines.length && /^\|/.test(lines[i] ?? "")) i++;
+      blocks.push({ start, end: i - 1 });
+      continue;
+    }
+    // 普通段落：读至空行或下一个块起始
+    i++;
+    while (
+      i < lines.length &&
+      (lines[i] ?? "").trim() &&
+      !BLOCK_START.test(lines[i] ?? "")
+    ) {
+      i++;
+    }
+    blocks.push({ start, end: i - 1 });
+  }
+  return blocks;
+}
+
+/** textarea 实际行高（px），拿不到时退回 20。 */
+function readLineHeight(textarea: HTMLTextAreaElement): number {
+  const parsed = parseFloat(window.getComputedStyle(textarea).lineHeight);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 20;
+}
+
 interface HistoryEntry {
   value: string;
   sel: [number, number];
@@ -64,6 +143,113 @@ export function MarkdownEditor({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [showImageDialog, setShowImageDialog] = useState(false);
+
+  // ── 分屏滚动联动：以「源码行块 ↔ 预览顶层元素」锚定对齐，所有者锁隔离两窗格回环 ──
+  const previewScrollRef = useRef<HTMLDivElement>(null);
+  const syncLockRef = useRef<"editor" | "preview" | null>(null);
+  const syncLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blockMapRef = useRef<SourceBlock[]>([]);
+
+  useEffect(() => {
+    blockMapRef.current = scanSourceBlocks(value);
+  }, [value]);
+
+  const claimSyncLock = useCallback((owner: "editor" | "preview") => {
+    syncLockRef.current = owner;
+    if (syncLockTimerRef.current) clearTimeout(syncLockTimerRef.current);
+    syncLockTimerRef.current = setTimeout(() => {
+      syncLockRef.current = null;
+    }, 120);
+  }, []);
+
+  /** 编辑器 → 预览：把首个可见源码行所在的块对齐到预览窗口顶部。 */
+  const syncFromEditor = useCallback(() => {
+    const textarea = textareaRef.current;
+    const preview = previewScrollRef.current;
+    if (!textarea || !preview || viewMode !== "split") return;
+    if (syncLockRef.current === "preview") return;
+    claimSyncLock("editor");
+
+    const lineHeight = readLineHeight(textarea);
+    const firstLine = Math.floor(textarea.scrollTop / lineHeight);
+    const blocks = blockMapRef.current;
+    const root = preview.querySelector<HTMLElement>(".markdown-body");
+    const children = root ? Array.from(root.children) : [];
+    let anchor: number | null = null;
+    if (children.length === blocks.length && children.length > 0) {
+      let index = -1;
+      for (let i = 0; i < blocks.length; i++) {
+        if (firstLine >= (blocks[i] as SourceBlock).start) index = i;
+        else break;
+      }
+      if (index >= 0) {
+        const block = blocks[index] as SourceBlock;
+        const child = children[index] as HTMLElement;
+        // 元素顶端相对滚动容器的文档位置（不能直接用 offsetTop，父级未定位）
+        const relativeTop =
+          child.getBoundingClientRect().top -
+          preview.getBoundingClientRect().top +
+          preview.scrollTop;
+        const span = Math.max(1, block.end - block.start + 1);
+        const progress = Math.min(1, Math.max(0, (firstLine - block.start) / span));
+        anchor = relativeTop + progress * child.offsetHeight;
+      }
+    }
+    if (anchor !== null) {
+      preview.scrollTop = Math.max(0, anchor);
+      return;
+    }
+    // 块数对不上（扫描与解析口径漂移）→ 退化为按滚动比例联动
+    const maxSource = textarea.scrollHeight - textarea.clientHeight;
+    const maxPreview = preview.scrollHeight - preview.clientHeight;
+    if (maxSource > 0 && maxPreview > 0) {
+      preview.scrollTop = (textarea.scrollTop / maxSource) * maxPreview;
+    }
+  }, [claimSyncLock, viewMode]);
+
+  /** 预览 → 编辑器：把首个可见的预览块映射回源码行，让 textarea 滚到对应行。 */
+  const syncFromPreview = useCallback(() => {
+    const textarea = textareaRef.current;
+    const preview = previewScrollRef.current;
+    if (!textarea || !preview || viewMode !== "split") return;
+    if (syncLockRef.current === "editor") return;
+    claimSyncLock("preview");
+
+    const blocks = blockMapRef.current;
+    const root = preview.querySelector<HTMLElement>(".markdown-body");
+    const children = root ? Array.from(root.children) : [];
+    const previewRect = preview.getBoundingClientRect();
+    const lineHeight = readLineHeight(textarea);
+    let anchorLine: number | null = null;
+    if (children.length === blocks.length && children.length > 0) {
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i] as HTMLElement;
+        const relativeTop =
+          child.getBoundingClientRect().top - previewRect.top + preview.scrollTop;
+        const relativeBottom = relativeTop + child.offsetHeight;
+        if (preview.scrollTop < relativeBottom) {
+          const block = blocks[i] as SourceBlock;
+          const span = Math.max(1, block.end - block.start + 1);
+          const progress = Math.min(
+            1,
+            Math.max(0, (preview.scrollTop - relativeTop) / Math.max(1, child.offsetHeight)),
+          );
+          anchorLine = block.start + progress * span;
+          break;
+        }
+      }
+      if (anchorLine !== null) {
+        textarea.scrollTop = anchorLine * lineHeight;
+        return;
+      }
+    }
+    // 块数对不上 → 退化为按滚动比例联动
+    const maxSource = textarea.scrollHeight - textarea.clientHeight;
+    const maxPreview = preview.scrollHeight - preview.clientHeight;
+    if (maxPreview > 0 && maxSource > 0) {
+      textarea.scrollTop = (preview.scrollTop / maxPreview) * maxSource;
+    }
+  }, [claimSyncLock, viewMode]);
 
   const historyRef = useRef<HistoryEntry[]>([{ value, sel: [0, 0] }]);
   const historyIndexRef = useRef(0);
@@ -411,6 +597,7 @@ export function MarkdownEditor({
             onChange={(e) => commit(e.target.value)}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
+            onScroll={syncFromEditor}
             placeholder={placeholder}
             spellCheck={false}
             className={cn(
@@ -420,7 +607,11 @@ export function MarkdownEditor({
           />
         )}
         {viewMode !== "edit" && (
-          <div className="flex-1 overflow-auto p-3">
+          <div
+            ref={previewScrollRef}
+            onScroll={syncFromPreview}
+            className="flex-1 overflow-auto p-3"
+          >
             <MarkdownPreview value={value} />
           </div>
         )}
