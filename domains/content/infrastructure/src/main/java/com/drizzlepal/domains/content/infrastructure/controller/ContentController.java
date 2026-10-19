@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.content.infrastructure.controller;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -284,6 +286,28 @@ public class ContentController extends AbstractInfrastructureController {
                 attachmentId);
         String url = contentService.getAttachmentUrl(id, attachmentId, currentUserId());
         return ResponseEntity.ok(new AttachmentResponse(attachmentId, id, null, null, 0, null, url));
+    }
+
+    /**
+     * 读取附件文件（站内图片等静态资源口径）。
+     *
+     * <p>内容为 PUBLISHED + PUBLIC 时匿名可访问，其余情况要求属主；命中后 302
+     * 跳转到对象存储预签名直链，浏览器端 {@code <img>}、Markdown 图片引用等
+     * 均可直接使用本端点的相对地址。</p>
+     *
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @return 302，Location 为对象存储预签名直链
+     */
+    @Operation(summary = "读取附件文件")
+    @GetMapping("/{id}/attachments/{attachmentId}/raw")
+    public ResponseEntity<Void> readAttachment(@PathVariable String id, @PathVariable String attachmentId) {
+        LogUtils.interfaceLog("接口调用 GET /api/contents/{id}/attachments/{attachmentId}/raw id={} attachmentId={}",
+                id, attachmentId);
+        String url = contentService.getAttachmentViewUrl(id, attachmentId, currentReaderId());
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).build();
     }
 
     /**
