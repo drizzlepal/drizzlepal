@@ -629,7 +629,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         return new AttachmentResult(attachment.getId(), attachment.getContentId(), attachment.getFileName(),
                 attachment.getMimeType(), attachment.getSizeBytes(), attachment.getKind().name(),
                 objectStoragePort.presignedGetUrl(attachment.getObjectKey()),
-                attachment.getArchived(), attachment.getArchivedAt(), attachment.getPurgeAt());
+                attachment.getArchived(), attachment.getArchivedAt(), attachment.getPurgeAt(),
+                attachment.getCreatedAt());
     }
 
     private RevisionResult toRevisionResult(ContentRevision revision) {
