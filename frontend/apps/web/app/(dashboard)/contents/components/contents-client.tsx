@@ -27,9 +27,9 @@ import {
 import {
   createContent,
   deleteContent,
-  deleteContentAttachment,
   fetchContentById,
   fetchContentPage,
+  purgeContentAttachment,
   reindexContentIndex,
   updateContent,
   publishContent,
@@ -272,10 +272,10 @@ export function ContentsClient({
     }
     const toArchive = existingAttachments.filter((a) => !referencedIds.has(a.id));
     await Promise.all(
-      toArchive.map((a) => deleteContentAttachment(contentId, a.id)),
+      toArchive.map((a) => purgeContentAttachment(contentId, a.id)),
     );
     if (toArchive.length > 0) {
-      toast.success(`已归档 ${toArchive.length} 个不再使用的附件`);
+      toast.success(`已彻底删除 ${toArchive.length} 个不再使用的附件（MinIO 对象已清理）`);
     }
   }
 
