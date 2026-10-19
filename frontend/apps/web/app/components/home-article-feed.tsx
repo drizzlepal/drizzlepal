@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { animate, stagger } from "animejs";
 import { ArrowRight, CalendarDays, Clock, Loader2 } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import type { ArticleCard } from "@/lib/article-card";
@@ -35,6 +36,9 @@ export function HomeArticleFeed({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLElement>(null);
+  // 已做过「归位」动画的卡片数：mount 时动画初始一批，之后只动画新追加的批次。
+  const settledRef = useRef(0);
   // 哨兵「准星」：true = 哨兵再次进入视口时允许加载下一批。
   // 加载一批后立即熄灭，哨兵离开视口（用户滚回去）才重新点亮。
   const armedRef = useRef(true);
@@ -85,8 +89,32 @@ export function HomeArticleFeed({
     return () => observer.disconnect();
   }, [nextPage, loadMore]);
 
+  // anime.js 归位动画：卡片自下方淡入上浮到原位，同批 stagger 交错。
+  // prefers-reduced-motion 时直接标记已就位、跳过动画。
+  useEffect(() => {
+    if (settledRef.current === articles.length) {
+      return;
+    }
+    const start = settledRef.current;
+    settledRef.current = articles.length;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const cards = feedRef.current?.querySelectorAll<HTMLElement>("[data-feed-item]");
+    if (!cards) {
+      return;
+    }
+    animate(Array.from(cards).slice(start), {
+      opacity: [0, 1],
+      translateY: [28, 0],
+      duration: 600,
+      ease: "outExpo",
+      delay: stagger(70, { start: start === 0 ? 120 : 0 }),
+    });
+  }, [articles]);
+
   return (
-    <section className="flex flex-col gap-1 py-12">
+    <section ref={feedRef} className="flex flex-col gap-1 py-12">
       <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
         <ArrowRight className="size-4" />
         最新文章 · 共 {total} 篇
@@ -96,6 +124,7 @@ export function HomeArticleFeed({
         <Link
           key={post.slug}
           href={`/contents/${post.slug}`}
+          data-feed-item
           className="group -mx-3 flex flex-col gap-2.5 rounded-2xl border border-transparent px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/15 hover:bg-muted/60 hover:shadow-sm"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">

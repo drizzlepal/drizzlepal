@@ -1,6 +1,6 @@
 {
   "name": "web",
-  "version": "2.0.41",
+  "version": "2.0.42",
   "type": "module",
   "private": true,
   "scripts": {
@@ -25,6 +25,7 @@
     "@workspace/business-ui": "workspace:*",
     "@workspace/domains-audit": "workspace:*",
     "@workspace/ui": "workspace:*",
+    "animejs": "^4.5.0",
     "axios": "^1.13.6",
     "lucide-react": "^0.563.0",
     "next": "16.3.3",
@@ -32,8 +33,7 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-live": "^4.1.8",
-    "react-router-dom": "^7.13.1",
-    "shaders": "^4.0.4"
+    "react-router-dom": "^7.13.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
