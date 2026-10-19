@@ -22,14 +22,19 @@ description: Operate this repo's Docker compose dev clusters — dev.sh commands
 | Nacos 3.1 集群 | `nacos-3.1-cluster.yml` | `18948/18951/18954` | 微服务注册/配置（单体 monolith 不依赖，但 dev 栈常驻） |
 | Kafka 集群 | `kafka-cluster.yml` | `29092/29094/29096` | 后端事件总线 |
 
-一条命令拉起（`dev.sh` 会自动探测当前网卡/IP/VIP，见 §二）：
+更推荐使用封装好的一键脚本（自动按依赖顺序拉起 + 健康检查，包含在 `scripts/` 下）：
 
 ```bash
-cd infrastructure/docker
-for s in postgres-18-ha redis-7.2-cluster minio-cluster elasticsearch-8.15 nacos-3.1-cluster kafka-cluster; do
-  bash scripts/dev.sh up "$s"
-done
+bash infrastructure/docker/scripts/infra-up.sh up      # 启动全部后端基础设施并做健康检查
+bash infrastructure/docker/scripts/infra-up.sh down    # 停止全部后端基础设施
+bash infrastructure/docker/scripts/infra-up.sh ps      # 查看基础设施容器状态
+bash infrastructure/docker/scripts/infra-up.sh health  # 基础设施健康检查（PG/Redis/MinIO/ES/Nacos/Kafka）
+bash infrastructure/docker/scripts/infra-up.sh redis-init  # 初始化 Redis 集群（首次启动后执行一次）
 ```
+
+该脚本内部依然调用 `dev.sh up <name>`，只是把 6 组服务的启动顺序与健康检查封装了一遍，避免手工逐个 `up` 与逐项 `curl` 验证。
+
+> **不要用 `dev.sh up-all`**：它会把 `developments/*.yml` 里的 `backend-*.yml`/`frontend-*.yml` 也一起起来，导致 `drizzlepal-backend-bootstrap` 与 `gateway` 抢 9005、`auth` 与 `auth-shift` 冲突等。**应用容器必须按形态单独起**（见 §五、§十.5）。
 
 > **不要用 `dev.sh up-all`**：它会把 `developments/*.yml` 里的 `backend-*.yml`/`frontend-*.yml` 也一起起来，导致 `drizzlepal-backend-bootstrap` 与 `gateway` 抢 9005、`auth` 与 `auth-shift` 冲突等。**应用容器必须按形态单独起**（见 §五、§十.5）。
 
