@@ -57,9 +57,6 @@
             <column name="height" type="integer"/>
             <column name="extracted_text" type="text"/>
             <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
-            <column name="archived" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
-            <column name="archived_at" type="timestamp"/>
-            <column name="purge_at" type="timestamp"/>
             <column name="updated_at" type="timestamp"/>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
