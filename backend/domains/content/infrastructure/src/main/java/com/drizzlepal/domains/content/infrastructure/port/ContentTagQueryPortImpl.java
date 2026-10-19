@@ -27,7 +27,7 @@ public class ContentTagQueryPortImpl implements TagQueryPort {
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
+        return tagApiService.getTagMetadataByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
                 tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
     }
 

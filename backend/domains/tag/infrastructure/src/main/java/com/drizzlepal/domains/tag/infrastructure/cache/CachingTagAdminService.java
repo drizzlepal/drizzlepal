@@ -59,6 +59,12 @@ public class CachingTagAdminService implements TagAdminService {
         return loaded;
     }
 
+    /** 元数据批量读：无操作者语义，直接透传（调用方聚合层已判定读权）。 */
+    @Override
+    public List<TagResult> findMetadataByIds(List<String> ids) {
+        return delegate.findMetadataByIds(ids);
+    }
+
     @Override
     public List<TagResult> findByIds(List<String> ids, String operatorId) {
         // 保持原语义：不存在的 id 静默跳过（与委托实现一致）
