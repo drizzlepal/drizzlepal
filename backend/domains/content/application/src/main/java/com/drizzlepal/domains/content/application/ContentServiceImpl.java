@@ -345,15 +345,17 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             return new AttachmentResult(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(),
                     a.getSizeBytes(), a.getKind().name(),
                     objectStoragePort.presignedGetUrl(a.getObjectKey()), a.getArchived(), a.getArchivedAt(),
-                    a.getPurgeAt());
+                    a.getPurgeAt(), a.getCreatedAt());
         }).sorted((a, b) -> {
             // 归档的排在后面，同状态内按归档/创建时间倒序
             int archivedCmp = Boolean.compare(b.getArchived() == Boolean.TRUE, a.getArchived() == Boolean.TRUE);
             if (archivedCmp != 0) {
                 return archivedCmp;
             }
-            LocalDateTime ta = a.getArchivedAt() != null ? a.getArchivedAt() : a.getCreatedAt();
-            LocalDateTime tb = b.getArchivedAt() != null ? b.getArchivedAt() : b.getCreatedAt();
+            LocalDateTime ta = a.getArchivedAt() != null ? a.getArchivedAt()
+                    : (a.getCreatedAt() != null ? a.getCreatedAt() : LocalDateTime.MIN);
+            LocalDateTime tb = b.getArchivedAt() != null ? b.getArchivedAt()
+                    : (b.getCreatedAt() != null ? b.getCreatedAt() : LocalDateTime.MIN);
             return tb.compareTo(ta);
         }).toList();
     }
