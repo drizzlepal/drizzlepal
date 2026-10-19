@@ -7,6 +7,8 @@ import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
+import { Button } from "@workspace/ui/components/button";
+import { RefreshCw } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -19,6 +21,7 @@ import {
   deleteContent,
   fetchContentById,
   fetchContentPage,
+  reindexContentIndex,
   updateContent,
   publishContent,
   unpublishContent,
@@ -73,6 +76,23 @@ export function ContentsClient({
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = React.useTransition();
+  const [reindexing, setReindexing] = React.useState(false);
+
+  /** 全量重建内容全文索引：ES 文档按库内全量内容重写（超管权限）。 */
+  const handleReindex = React.useCallback(async () => {
+    if (reindexing) {
+      return;
+    }
+    setReindexing(true);
+    try {
+      const { indexed } = await reindexContentIndex();
+      toast.success(`索引重建完成：本次更新 ${indexed} 条`);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setReindexing(false);
+    }
+  }, [reindexing]);
 
   const page = initialPage;
   const size = initialSize;
@@ -299,7 +319,17 @@ export function ContentsClient({
           onCreate={openCreate}
           createLabel="新建内容"
           extra={
-            <Select
+            <>
+              <Button
+                variant="outline"
+                disabled={reindexing}
+                onClick={handleReindex}
+                title="把库里全部内容重新写入全文检索索引"
+              >
+                <RefreshCw className={reindexing ? "animate-spin" : undefined} />
+                重建索引
+              </Button>
+              <Select
               value={type ?? "all"}
               onValueChange={(value) =>
                 updateParams({
@@ -320,6 +350,7 @@ export function ContentsClient({
                 ))}
               </SelectContent>
             </Select>
+            </>
           }
         />
 

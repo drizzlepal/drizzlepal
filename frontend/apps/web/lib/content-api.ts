@@ -11,6 +11,7 @@ const api = createContentApi(serverFetch);
 
 export const fetchContentPage = api.fetchContentPage;
 export const fetchContentTagTree = api.fetchContentTagTree;
+export const reindexContentIndex = api.reindexContentIndex;
 export const fetchContentById = api.fetchContentById;
 export const createContent = api.createContent;
 export const updateContent = api.updateContent;
@@ -39,6 +40,7 @@ export type {
   ContentPageResponse,
   ContentPayload,
   ContentQuery,
+  ContentReindexResult,
   ContentUpdatePayload,
   ShareResponse,
 } from "@workspace/domains-content/application";

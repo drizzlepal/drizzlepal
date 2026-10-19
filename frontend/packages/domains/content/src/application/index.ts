@@ -40,6 +40,12 @@ export interface ContentQuery {
   search?: boolean;
 }
 
+/** 全量重建内容全文索引的响应（管理端运维操作）。 */
+export interface ContentReindexResult {
+  /** 本次成功索引的内容数 */
+  indexed: number;
+}
+
 export interface ShareResponse {
   token: string;
   contentId: string;
