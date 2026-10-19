@@ -14,6 +14,12 @@ public interface ContentAuthorizationPort extends ApplicationPort {
     String RESOURCE_PUBLIC_READ = "api.content.public.read";
 
     /**
+     * 内容索引重建资源编码（管理端运维操作），对应 auth 域资源 seed（api.admin.content.reindex），
+     * 由超级管理员权限绑定控制。
+     */
+    String RESOURCE_INDEX_REBUILD = "api.admin.content.reindex";
+
+    /**
      * 校验用户是否拥有指定资源权限，无权限抛
      * {@link com.drizzlepal.domains.common.application.exception.AccessDeniedException}。
      *

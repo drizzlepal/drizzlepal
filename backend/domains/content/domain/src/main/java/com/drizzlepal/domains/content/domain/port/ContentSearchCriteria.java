@@ -15,6 +15,9 @@ public final class ContentSearchCriteria extends AbstractDomainValueObject {
 
     private final int size;
 
+    /** 公开域限定：true 时仅检索 PUBLISHED + PUBLIC 文档，忽略 ownerId 过滤（匿名公开检索语义）。 */
+    private final boolean publicOnly;
+
     /**
      * 构造内容检索条件。
      *
@@ -30,11 +33,33 @@ public final class ContentSearchCriteria extends AbstractDomainValueObject {
      *        每页大小
      */
     public ContentSearchCriteria(String keyword, String ownerId, String type, int page, int size) {
+        this(keyword, ownerId, type, page, size, false);
+    }
+
+    /**
+     * 构造内容检索条件（含公开域限定）。
+     *
+     * @param keyword
+     *        检索关键词
+     * @param ownerId
+     *        归属用户标识
+     * @param type
+     *        内容类型
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param publicOnly
+     *        是否仅检索公开可见文档
+     */
+    public ContentSearchCriteria(String keyword, String ownerId, String type, int page, int size,
+            boolean publicOnly) {
         this.keyword = keyword;
         this.ownerId = ownerId;
         this.type = type;
         this.page = page;
         this.size = size;
+        this.publicOnly = publicOnly;
     }
 
     public String getKeyword() {
@@ -55,6 +80,10 @@ public final class ContentSearchCriteria extends AbstractDomainValueObject {
 
     public int getSize() {
         return size;
+    }
+
+    public boolean isPublicOnly() {
+        return publicOnly;
     }
 
 }

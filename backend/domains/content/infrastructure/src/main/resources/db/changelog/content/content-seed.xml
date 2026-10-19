@@ -1859,8 +1859,11 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
         ]]></sql>
     </changeSet>
 
-    <!-- 18 篇首页文章的标签关联：新 8 个文章类标签 + 复用 tag-tool-* 既有标签。 -->
+    <!-- 18 篇首页文章的标签关联：新 8 个文章类标签（tag 域 seed 先行）+ 复用 tag-tool-* 既有标签。
+         usage_count 校正用 to_regclass 守卫：整库回放时 tag 表已存在，content 域单独回放（集成测试
+         Testcontainers 只跑本域 changelog）时跳过，不因跨域表缺失而失败。 -->
     <changeSet id="content-0045-tags-seed" author="songyu">
+        <validCheckSum>ANY</validCheckSum>
         <sql dbms="postgresql"><![CDATA[
             INSERT INTO content_tag (content_id, tag_id, created_at)
             VALUES
@@ -1895,11 +1898,17 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
                 ('content-018', 'tag-doc-network-security', CURRENT_TIMESTAMP),
                 ('content-018', 'tag-doc-interview', CURRENT_TIMESTAMP)
             ON CONFLICT (content_id, tag_id) DO NOTHING;
-
-            UPDATE tag t
-            SET usage_count = (SELECT count(*) FROM content_tag ct WHERE ct.tag_id = t.id),
-                updated_at = CURRENT_TIMESTAMP
-            WHERE t.id IN ('tag-doc-architecture', 'tag-doc-engineering', 'tag-doc-cache', 'tag-doc-database', 'tag-doc-distributed', 'tag-doc-network-security', 'tag-doc-review', 'tag-doc-interview', 'tag-tool-backend', 'tag-tool-frontend', 'tag-tool-devops');
+        ]]></sql>
+        <sql dbms="postgresql" splitStatements="false"><![CDATA[
+            DO $$
+            BEGIN
+                IF to_regclass('public.tag') IS NOT NULL THEN
+                    UPDATE tag t
+                    SET usage_count = (SELECT count(*) FROM content_tag ct WHERE ct.tag_id = t.id),
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE t.id IN ('tag-doc-architecture', 'tag-doc-engineering', 'tag-doc-cache', 'tag-doc-database', 'tag-doc-distributed', 'tag-doc-network-security', 'tag-doc-review', 'tag-doc-interview', 'tag-tool-backend', 'tag-tool-frontend', 'tag-tool-devops');
+                END IF;
+            END $$;
         ]]></sql>
     </changeSet>
 </databaseChangeLog>

@@ -27,6 +27,15 @@ public interface ContentService extends ApplicationService {
     PageResult<ContentResult> search(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId);
 
+    /**
+     * 全量重建内容全文索引（管理端运维操作），返回成功索引的内容数。
+     *
+     * @param operatorId
+     *        操作者用户标识（须持有索引重建权限）
+     * @return 成功索引的内容数量
+     */
+    int reindexAll(String operatorId);
+
     void delete(String id, String ownerId);
 
     List<AttachmentResult> listAttachments(String contentId, String ownerId);

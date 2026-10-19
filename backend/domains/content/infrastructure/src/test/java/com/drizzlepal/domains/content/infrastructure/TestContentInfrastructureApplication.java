@@ -13,6 +13,7 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -43,6 +44,12 @@ public class TestContentInfrastructureApplication {
     @Bean
     public TagQueryPort tagQueryPort() {
         return mock(TagQueryPort.class);
+    }
+
+    /** 跨域授权门面 mock：授权断言属 auth 域行为，不在 content 域集成测试覆盖范围。 */
+    @Bean
+    public AuthApiService authApiService() {
+        return mock(AuthApiService.class);
     }
 
 }

@@ -177,9 +177,17 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     public PageResult<ContentResult> search(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId) {
         if (AuthConstants.ANONYMOUS_USER_ID.equals(ownerId)) {
-            // 匿名搜索统一降级为公开分页（不进 ES 索引，索引按 ownerId 过滤对匿名语义不成立）
             ensureAnonymousReadGranted(ownerId);
-            return page(page, size, keyword, type, tagIds, ownerId);
+            if (tagIds != null && !tagIds.isEmpty()) {
+                // 标签过滤依赖 content_tag 关联表，走数据库
+                return page(page, size, keyword, type, tagIds, ownerId);
+            }
+            try {
+                return searchFromIndex(page, size, keyword, type, ownerId, true);
+            } catch (RuntimeException e) {
+                domainLogger.warn("匿名全文检索失败，降级为公开分页 keyword={} error={}", keyword, e.getMessage());
+                return page(page, size, keyword, type, tagIds, ownerId);
+            }
         }
         if (tagIds != null && !tagIds.isEmpty()) {
             return page(page, size, keyword, type, tagIds, ownerId);
@@ -193,6 +201,34 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             domainLogger.warn("全文检索失败，降级为数据库模糊查询 keyword={} error={}", keyword, e.getMessage());
             return page(page, size, keyword, type, null, ownerId);
         }
+    }
+
+    @Override
+    public int reindexAll(String operatorId) {
+        authorizationPort.ensureResourceGranted(operatorId, ContentAuthorizationPort.RESOURCE_INDEX_REBUILD);
+        int page = 1;
+        int size = 100;
+        int indexed = 0;
+        int failed = 0;
+        PageResult<Content> batch;
+        // 全库逻辑分页（不按属主过滤），把所有内容重建进索引；文档仍带 status/visibility，
+        // 检索端按语义过滤（属主检索不加归属过滤条件之外的字段，匿名检索加 PUBLIC 过滤）。
+        do {
+            batch = contentQuery.findPage(page, size, null, null, null, null);
+            for (Content content : batch.getRecords()) {
+                try {
+                    contentIndexPort.index(toIndexEntry(content));
+                    indexed++;
+                } catch (RuntimeException e) {
+                    failed++;
+                    domainLogger.warn("内容索引重建失败 contentId={} error={}", content.getId().getValue(),
+                            e.getMessage());
+                }
+            }
+            page++;
+        } while (batch.getRecords().size() == size);
+        domainLogger.operation("内容索引全量重建 operatorId={} indexed={} failed={}", operatorId, indexed, failed);
+        return indexed;
     }
 
     @Override
@@ -333,8 +369,13 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     }
 
     private PageResult<ContentResult> searchFromIndex(int page, int size, String keyword, String type, String ownerId) {
+        return searchFromIndex(page, size, keyword, type, ownerId, false);
+    }
+
+    private PageResult<ContentResult> searchFromIndex(int page, int size, String keyword, String type, String ownerId,
+            boolean publicOnly) {
         ContentSearchOutcome outcome = contentIndexPort
-                .search(new ContentSearchCriteria(keyword, ownerId, type, page, size));
+                .search(new ContentSearchCriteria(keyword, ownerId, type, page, size, publicOnly));
         List<ContentId> ids = outcome.getContentIds().stream().map(ContentId::new).toList();
         Map<String, Content> contentMap = contentQuery.findByIds(ids).stream()
                 .collect(Collectors.toMap(c -> c.getId().getValue(), Function.identity()));
