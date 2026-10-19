@@ -14,6 +14,7 @@ import type {
   ContentPageResponse,
   ContentPayload,
   ContentQuery,
+  ContentReindexResult,
   ContentUpdatePayload,
   ShareResponse,
 } from "../application";
@@ -33,6 +34,16 @@ export function createContentApi(request: ApiRequest) {
       ),
 
     fetchContentTagTree: () => request<ContentTagTreeNode[]>("/api/contents/tags/tree"),
+
+    /** 全量重建内容全文索引：ES 重新写入全部内容文档（超管权限）。 */
+    reindexContentIndex: async () => {
+      const result = await request<{ indexed?: number } | ContentReindexResult | null>(
+        "/api/contents/reindex",
+        { method: "POST" },
+      );
+      // 平铺 {indexed} 与 {success,data} 包裹两种形态统一归一
+      return { indexed: result?.indexed ?? 0 } satisfies ContentReindexResult;
+    },
 
     fetchContentById: (id: string) => request<Content>(`/api/contents/${id}`),
 
@@ -118,4 +129,5 @@ export type {
   ContentAttachment,
   ContentRevision,
   ContentTagTreeNode,
+  ContentReindexResult,
 };

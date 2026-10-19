@@ -5,13 +5,13 @@
 // 节奏是严格手势驱动：每批加载后哨兵必须先离开视口（用户滚回去），
 // 再滑到底才解锁下一批——停在底部不会连发取完。
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, stagger } from "animejs";
 import { ArrowRight, CalendarDays, Clock, Loader2, Search, SearchX, X } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import type { ArticleCard } from "@/lib/article-card";
-import { toArticleCard, isPublished } from "@/lib/article-card";
+import { parseHighlight, toArticleCard, isPublished } from "@/lib/article-card";
 import { fetchContentPage } from "@/lib/content-api";
 
 interface HomeArticleFeedProps {
@@ -24,6 +24,11 @@ interface HomeArticleFeedProps {
 
 /** 文章卡片公共形态：信息流与检索结果共用同一 markup 与 hover 反馈。 */
 function FeedCard({ post }: { post: ArticleCard }) {
+  const hi = post.highlight;
+  const hasHighlightTitle = Boolean(hi?.title);
+  const hasHighlightSummary = Boolean(hi?.summary);
+  // 标题/摘要都未命中而正文命中时，展示正文命中片段，解释「为什么命中」
+  const bodySnippet = !hasHighlightTitle && !hasHighlightSummary && hi?.body ? hi.body : null;
   return (
     <Link
       href={`/contents/${post.slug}`}
@@ -49,12 +54,40 @@ function FeedCard({ post }: { post: ArticleCard }) {
       </div>
 
       <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary">
-        {post.title}
+        {hi?.title ? <HitText text={hi.title} bold /> : post.title}
       </h2>
       <p className="text-sm leading-6 text-muted-foreground">
-        {post.summary}
+        {hi?.summary ? <HitText text={hi.summary} /> : post.summary}
       </p>
+      {bodySnippet && (
+        <p className="border-l-2 border-primary/30 pl-2 text-xs leading-5 text-muted-foreground line-clamp-2">
+          <HitText text={bodySnippet} plain />
+        </p>
+      )}
     </Link>
+  );
+}
+
+/**
+ * 命中词文本：把 ES 高亮串按 <em> 标记拆段渲染。
+ * 不用 dangerouslySetInnerHTML——其余 HTML 会被当作字面文本由 React 转义。
+ */
+function HitText({ text, bold = false, plain = false }: { text: string; bold?: boolean; plain?: boolean }) {
+  return parseHighlight(text).map((segment, index) =>
+    segment.em ? (
+      <em
+        key={index}
+        className={
+          plain
+            ? "font-medium not-italic text-primary"
+            : `rounded-sm bg-primary/10 px-0.5 not-italic text-primary ${bold ? "font-semibold" : "font-medium"}`
+        }
+      >
+        {segment.text}
+      </em>
+    ) : (
+      <Fragment key={index}>{segment.text}</Fragment>
+    ),
   );
 }
 
