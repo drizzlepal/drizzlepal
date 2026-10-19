@@ -52,8 +52,57 @@ const HR_LINE = /^(---|\*\*\*)$/;
 const BLOCK_START =
   /^(#{1,6}\s|[-*+]\s|\d+\.\s|>\s?|```|\||---$|\*\*\*$)/;
 
+/** 预览窗格单个顶层元素的几何信息（相对滚动容器的文档位置 + 自身高度）。 */
+export interface PreviewChildGeometry {
+  height: number;
+  relativeTop: number;
+}
+
+/** 编辑器首可见行 → 预览锚点（px）；返回 null 表示块映射不可用（调用方退化为比例联动）。 */
+export function computePreviewAnchor(
+  firstLine: number,
+  blocks: SourceBlock[],
+  children: PreviewChildGeometry[],
+): number | null {
+  if (children.length === 0 || children.length !== blocks.length) return null;
+  let index = -1;
+  for (let i = 0; i < blocks.length; i++) {
+    if (firstLine >= (blocks[i] as SourceBlock).start) index = i;
+    else break;
+  }
+  if (index < 0) return 0;
+  const block = blocks[index] as SourceBlock;
+  const child = children[index] as PreviewChildGeometry;
+  const span = Math.max(1, block.end - block.start + 1);
+  const progress = Math.min(1, Math.max(0, (firstLine - block.start) / span));
+  return Math.max(0, child.relativeTop + progress * child.height);
+}
+
+/** 预览滚动位置 → 源码锚点行（小数）；返回 null 同上。 */
+export function computeSourceAnchorLine(
+  previewScrollTop: number,
+  blocks: SourceBlock[],
+  children: PreviewChildGeometry[],
+): number | null {
+  if (children.length === 0 || children.length !== blocks.length) return null;
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i] as PreviewChildGeometry;
+    const bottom = child.relativeTop + child.height;
+    if (previewScrollTop < bottom) {
+      const block = blocks[i] as SourceBlock;
+      const span = Math.max(1, block.end - block.start + 1);
+      const progress = Math.min(
+        1,
+        Math.max(0, (previewScrollTop - child.relativeTop) / Math.max(1, child.height)),
+      );
+      return block.start + progress * span;
+    }
+  }
+  return (blocks[blocks.length - 1] as SourceBlock).start;
+}
+
 /** 按行扫描源码顶层块，扫描口径需与 lib/markdown.ts 的 parseBlock 保持一致。 */
-function scanSourceBlocks(value: string): SourceBlock[] {
+export function scanSourceBlocks(value: string): SourceBlock[] {
   const lines = value.split("\n");
   const blocks: SourceBlock[] = [];
   let i = 0;
@@ -77,12 +126,13 @@ function scanSourceBlocks(value: string): SourceBlock[] {
       continue;
     }
     if (/^([-*+]|\d+\.)\s/.test(line)) {
-      // 列表块：连续列表行 + 缩进续行
+      // 列表块：只把同层列表项并入同一块（与 lib/markdown.ts parseBlock 口径一致）。
+      // 缩进嵌套项不作为本块续行，会落入段落扫描（直至空行或下一个块起始）。
       i++;
       while (
         i < lines.length &&
         (lines[i] ?? "").trim() &&
-        ((/^([-*+]|\d+\.)\s/.test(lines[i] ?? "")) || /^\s/.test(lines[i] ?? ""))
+        /^([-*+]|\d+\.)\s/.test(lines[i] ?? "")
       ) {
         i++;
       }
@@ -174,32 +224,23 @@ export function MarkdownEditor({
     const firstLine = Math.floor(textarea.scrollTop / lineHeight);
     const blocks = blockMapRef.current;
     const root = preview.querySelector<HTMLElement>(".markdown-body");
-    const children = root ? Array.from(root.children) : [];
-    let anchor: number | null = null;
-    if (children.length === blocks.length && children.length > 0) {
-      let index = -1;
-      for (let i = 0; i < blocks.length; i++) {
-        if (firstLine >= (blocks[i] as SourceBlock).start) index = i;
-        else break;
-      }
-      if (index >= 0) {
-        const block = blocks[index] as SourceBlock;
-        const child = children[index] as HTMLElement;
-        // 元素顶端相对滚动容器的文档位置（不能直接用 offsetTop，父级未定位）
-        const relativeTop =
-          child.getBoundingClientRect().top -
-          preview.getBoundingClientRect().top +
-          preview.scrollTop;
-        const span = Math.max(1, block.end - block.start + 1);
-        const progress = Math.min(1, Math.max(0, (firstLine - block.start) / span));
-        anchor = relativeTop + progress * child.offsetHeight;
-      }
-    }
+    const previewRect = preview.getBoundingClientRect();
+    const children = root
+      ? Array.from(root.children).map((element) => {
+          const node = element as HTMLElement;
+          return {
+            height: node.offsetHeight,
+            relativeTop:
+              node.getBoundingClientRect().top - previewRect.top + preview.scrollTop,
+          };
+        })
+      : [];
+    const anchor = computePreviewAnchor(firstLine, blocks, children);
     if (anchor !== null) {
-      preview.scrollTop = Math.max(0, anchor);
+      preview.scrollTop = anchor;
       return;
     }
-    // 块数对不上（扫描与解析口径漂移）→ 退化为按滚动比例联动
+    // 块映射不可用（扫描与解析口径漂移）→ 退化为按滚动比例联动
     const maxSource = textarea.scrollHeight - textarea.clientHeight;
     const maxPreview = preview.scrollHeight - preview.clientHeight;
     if (maxSource > 0 && maxPreview > 0) {
@@ -217,33 +258,23 @@ export function MarkdownEditor({
 
     const blocks = blockMapRef.current;
     const root = preview.querySelector<HTMLElement>(".markdown-body");
-    const children = root ? Array.from(root.children) : [];
     const previewRect = preview.getBoundingClientRect();
-    const lineHeight = readLineHeight(textarea);
-    let anchorLine: number | null = null;
-    if (children.length === blocks.length && children.length > 0) {
-      for (let i = 0; i < children.length; i++) {
-        const child = children[i] as HTMLElement;
-        const relativeTop =
-          child.getBoundingClientRect().top - previewRect.top + preview.scrollTop;
-        const relativeBottom = relativeTop + child.offsetHeight;
-        if (preview.scrollTop < relativeBottom) {
-          const block = blocks[i] as SourceBlock;
-          const span = Math.max(1, block.end - block.start + 1);
-          const progress = Math.min(
-            1,
-            Math.max(0, (preview.scrollTop - relativeTop) / Math.max(1, child.offsetHeight)),
-          );
-          anchorLine = block.start + progress * span;
-          break;
-        }
-      }
-      if (anchorLine !== null) {
-        textarea.scrollTop = anchorLine * lineHeight;
-        return;
-      }
+    const children = root
+      ? Array.from(root.children).map((element) => {
+          const node = element as HTMLElement;
+          return {
+            height: node.offsetHeight,
+            relativeTop:
+              node.getBoundingClientRect().top - previewRect.top + preview.scrollTop,
+          };
+        })
+      : [];
+    const anchorLine = computeSourceAnchorLine(preview.scrollTop, blocks, children);
+    if (anchorLine !== null) {
+      textarea.scrollTop = anchorLine * readLineHeight(textarea);
+      return;
     }
-    // 块数对不上 → 退化为按滚动比例联动
+    // 块映射不可用 → 退化为按滚动比例联动
     const maxSource = textarea.scrollHeight - textarea.clientHeight;
     const maxPreview = preview.scrollHeight - preview.clientHeight;
     if (maxPreview > 0 && maxSource > 0) {
