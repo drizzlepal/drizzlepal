@@ -175,7 +175,7 @@ export function ContentDetailDialog({
 
   return (
     <Dialog open={Boolean(content)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[54.6rem]">
+      <DialogContent className="sm:max-w-[109.2rem]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="size-5 shrink-0 text-primary" />
