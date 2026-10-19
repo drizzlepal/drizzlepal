@@ -539,7 +539,8 @@ public class ContentController extends AbstractInfrastructureController {
         LogUtils.interfaceLog("接口调用 GET /api/admin/contents/attachments");
         return ResponseEntity.ok(contentService.listAttachments(currentUserId()).stream()
                 .map(r -> new AttachmentResponse(r.getId(), r.getContentId(), r.getFileName(), r.getMimeType(),
-                        r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(), r.getArchivedAt(), r.getPurgeAt()))
+                        r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(), r.getArchivedAt(), r.getPurgeAt(),
+                        r.getCreatedAt()))
                 .toList());
     }
 

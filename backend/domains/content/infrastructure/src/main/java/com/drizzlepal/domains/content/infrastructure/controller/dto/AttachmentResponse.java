@@ -27,13 +27,21 @@ public class AttachmentResponse implements InfrastructureResponse {
 
     private final LocalDateTime purgeAt;
 
+    private final LocalDateTime createdAt;
+
     public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url) {
-        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, false, null, null);
+        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, false, null, null, null);
     }
 
     public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt) {
+        this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, null);
+    }
+
+    public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
+            String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt,
+            LocalDateTime createdAt) {
         this.id = id;
         this.contentId = contentId;
         this.fileName = fileName;
@@ -44,6 +52,7 @@ public class AttachmentResponse implements InfrastructureResponse {
         this.archived = archived;
         this.archivedAt = archivedAt;
         this.purgeAt = purgeAt;
+        this.createdAt = createdAt;
     }
 
     public String getId() {
@@ -84,6 +93,10 @@ public class AttachmentResponse implements InfrastructureResponse {
 
     public LocalDateTime getPurgeAt() {
         return purgeAt;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
 }
