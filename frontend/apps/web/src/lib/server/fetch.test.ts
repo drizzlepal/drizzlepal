@@ -16,6 +16,13 @@ vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(() => ({
+    get: vi.fn(() => undefined),
+    getAll: vi.fn(() => []),
+  })),
+}));
+
 vi.mock("@/lib/server/session", () => ({
   getAccessToken: getAccessTokenMock,
 }));
