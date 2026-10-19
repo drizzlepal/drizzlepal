@@ -22,6 +22,7 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
 import { RichTextEditor } from "@workspace/ui/components/rich-text-editor";
 import { SourceEditor } from "@workspace/ui/components/source-editor";
+import { ImageUploadDialog } from "@workspace/ui/components/image-upload";
 import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import {
@@ -36,6 +37,8 @@ import {
 } from "@workspace/domains-content/domain";
 import type { Content } from "@workspace/domains-content/domain";
 import type { ContentFormState } from "@workspace/domains-content/application";
+import { toast } from "@workspace/ui/lib/sonner";
+import { uploadContentAttachment } from "@/lib/content-api";
 
 interface ContentFormDialogProps {
   open: boolean;
@@ -86,6 +89,19 @@ export function ContentFormDialog({
   tagTree,
 }: ContentFormDialogProps) {
   const [step, setStep] = React.useState<Step>("type");
+  const [imageUploadOpen, setImageUploadOpen] = React.useState(false);
+  /** 把图片上传到当前内容的 MinIO 附件，返回站内相对路径（渲染时由后端 302 到预签名直链，永不过期）。 */
+  const handleImageUpload = React.useCallback(
+    async (file: File): Promise<string> => {
+      if (!editing?.id) {
+        toast.error("请先保存内容，再插入图片");
+        throw new Error("内容尚未保存，无法上传图片");
+      }
+      const attachment = await uploadContentAttachment(editing.id, file);
+      return `/api/contents/${editing.id}/attachments/${attachment.id}/raw`;
+    },
+    [editing?.id],
+  );
 
   React.useEffect(() => {
     if (open) setStep("type");
@@ -125,7 +141,8 @@ export function ContentFormDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className="flex h-[82vh] w-[82vw] flex-col sm:max-w-none"
         closeOnOverlayClick={false}
@@ -308,6 +325,7 @@ export function ContentFormDialog({
                       onChange={(body) => update("body", body)}
                       className="h-full min-h-80"
                       placeholder={"# 标题\n\n正文内容…"}
+                      onImageUpload={handleImageUpload}
                     />
                   ) : form.bodyFormat === "HTML" ? (
                     <RichTextEditor
@@ -374,5 +392,6 @@ export function ContentFormDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    </>
   );
 }
