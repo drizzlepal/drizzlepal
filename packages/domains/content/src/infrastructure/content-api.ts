@@ -11,6 +11,8 @@ import type {
   ContentTagTreeNode,
 } from "../domain";
 import type {
+  AttachmentPageResponse,
+  AttachmentQuery,
   ContentPageResponse,
   ContentPayload,
   ContentQuery,
@@ -119,8 +121,18 @@ export function createContentApi(request: ApiRequest) {
         method: "DELETE",
       }),
 
-    fetchAllContentAttachments: () =>
-      request<ContentAttachment[]>(`/api/admin/contents/attachments`),
+    fetchAllContentAttachments: (query?: AttachmentQuery) =>
+      request<AttachmentPageResponse>(
+        `/api/admin/contents/attachments${toQueryString({
+          page: query?.page ?? 1,
+          size: query?.size ?? 20,
+          ...(query?.keyword ? { keyword: query.keyword } : {}),
+          ...(query?.kind ? { kind: query.kind } : {}),
+          ...(query?.archived != null ? { archived: String(query.archived) } : {}),
+          ...(query?.sortBy ? { sortBy: query.sortBy } : {}),
+          ...(query?.asc != null ? { asc: String(query.asc) } : {}),
+        })}`,
+      ),
 
     purgeArchivedContentAttachments: () =>
       request<{ count?: number }>(`/api/admin/contents/attachments/purge`, {
@@ -153,4 +165,6 @@ export type {
   ContentRevision,
   ContentTagTreeNode,
   ContentReindexResult,
+  AttachmentPageResponse,
+  AttachmentQuery,
 };
