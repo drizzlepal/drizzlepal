@@ -1,4 +1,0 @@
-# workflow 域专属（按需添加：节点重试/超时等执行参数）
-logging:
-  level:
-    com.drizzlepal.domains.workflow: INFO

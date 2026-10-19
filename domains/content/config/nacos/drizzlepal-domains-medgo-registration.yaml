@@ -1,4 +1,0 @@
-# medgo-registration 子域专属（按需添加可动态调整的参数）
-logging:
-  level:
-    com.drizzlepal.domains.medgo.registration: INFO
