@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.risk.infrastructure.bootstrap;
+package com.drizzlepal.domains.risk.bootstrap;
 
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.SpringApplication;
