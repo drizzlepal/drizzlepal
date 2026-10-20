@@ -19,7 +19,24 @@
 				"path": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11"
 			}
 		],
+		"java.autobuild.enabled": true,
+		"java.completion.enabled": true,
+		"java.jdt.ls.java.home": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11",
+		"maven.terminal.customEnv": [
+			{
+				"environmentVariable": "JAVA_HOME",
+				"value": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11"
+			},
+		],
+		"eslint.enable": false,
+		"java.debug.settings.onBuildFailureProceed": false,
+		"java.debug.settings.debugSupportOnDecompiledSource": "on",
+		"java.debug.settings.forceBuildBeforeLaunch": true,
+		"maven.view": "hierarchical",
+		"commentTranslate.hover.enabled": true,
+		"java.import.maven.offline.enabled": true,
 		"java.configuration.maven.globalSettings": "/home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
+		"java.configuration.maven.userSettings": "/home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
 		"java.compile.nullAnalysis.mode": "automatic",
 		"java.configuration.updateBuildConfiguration": "automatic",
 		"editor.formatOnSave": true,
@@ -38,8 +55,6 @@
 		"maven.terminal.useJavaHome": false,
 		"maven.executable.options": " -s /home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
 		"java.debug.settings.hotCodeReplace": "auto",
-		"java.debug.settings.onBuildFailureProceed": true,
-		"maven.view": "hierarchical",
 		"git.ignoreLimitWarning": true,
 		"shfmt.executablePath": "/home/songyu/data/organization/drizzlepal/infrastructure/vscode-plugin/shfmt_v3.13.0_linux_amd64",
 		"liveServer.settings.multiRootWorkspaceName": "backend",
