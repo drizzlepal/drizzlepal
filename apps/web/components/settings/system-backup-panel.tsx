@@ -111,6 +111,7 @@ export function SystemBackupPanel() {
     perform: () => Promise<{
       tableCount: number;
       statementCount: number;
+      objectCount: number;
       durationMs: number;
     }>,
   ) => {
@@ -126,7 +127,7 @@ export function SystemBackupPanel() {
     try {
       const result = await perform();
       toast.success("备份导入完成", {
-        description: `${result.tableCount} 张表 · ${result.statementCount} 条语句 · 用时 ${result.durationMs} ms`,
+        description: `${result.tableCount} 张表 · ${result.statementCount} 条语句 · ${result.objectCount} 个对象 · 用时 ${result.durationMs} ms`,
       });
       await load();
     } catch (error) {
@@ -240,6 +241,7 @@ export function SystemBackupPanel() {
               <TableHead>大小</TableHead>
               <TableHead>表数</TableHead>
               <TableHead>行数</TableHead>
+              <TableHead>对象数</TableHead>
               <TableHead>创建时间</TableHead>
               <TableHead className="text-right" fixedRight>
                 操作
@@ -250,7 +252,7 @@ export function SystemBackupPanel() {
             <DataTableState
               loading={loading}
               isEmpty={records.length === 0}
-              colSpan={6}
+              colSpan={7}
               emptyTitle="暂无备份"
               emptyDescription="点击「立即备份」创建第一份系统数据备份，或从本地导入已有的 zip 备份文件。"
               emptyIcon={<FileArchive className="text-muted-foreground" />}
@@ -270,6 +272,7 @@ export function SystemBackupPanel() {
                     <TableCell>{formatFileSize(record.fileSize)}</TableCell>
                     <TableCell>{record.tableCount}</TableCell>
                     <TableCell>{record.rowCount}</TableCell>
+                    <TableCell>{record.objectCount}</TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatCreatedAt(record.createdAt)}
                     </TableCell>
