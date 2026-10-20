@@ -239,8 +239,10 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
         assertEquals(loginResult.getSessionId(), authenticationInfo.getSessionId());
         assertEquals(Set.of("super.admin"), authenticationInfo.getRoleIds());
         assertEquals(Set.of("super.admin.permission"), authenticationInfo.getPermissionIds());
-        // 150 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域、system-backups 与前端菜单资源）
-        assertEquals(158, authenticationInfo.getResourceIds().size());
+        // 159 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域、audit 日志、
+        // system-backups、前端菜单资源与内容检索重建 api.admin.content.reindex）
+        assertEquals(159, authenticationInfo.getResourceIds().size());
+        assertTrue(authenticationInfo.getResourceIds().contains("api.admin.content.reindex"));
     }
 
 }
