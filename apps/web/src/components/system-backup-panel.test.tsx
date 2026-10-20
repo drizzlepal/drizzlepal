@@ -42,6 +42,8 @@ const RECORD = {
   fileSize: 1536,
   tableCount: 12,
   rowCount: 3456,
+  objectCount: 7,
+  objectBytes: 8192,
   createdAt: "2026-10-16T00:15:00",
 };
 
@@ -68,6 +70,7 @@ describe("SystemBackupPanel", () => {
     expect(screen.getByText("1.5 KB")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
     expect(screen.getByText("3456")).toBeInTheDocument();
+    expect(screen.getByText("7")).toBeInTheDocument();
     expect(backupApi.fetchSystemBackups).toHaveBeenCalled();
   });
 
