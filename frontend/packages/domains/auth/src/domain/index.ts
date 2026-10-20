@@ -229,6 +229,10 @@ export interface SystemBackupRecord {
   fileSize: number;
   tableCount: number;
   rowCount: number;
+  /** 备份包含的对象存储条目数 */
+  objectCount: number;
+  /** 对象内容总字节数 */
+  objectBytes: number;
   createdAt: string;
 }
 
@@ -242,5 +246,7 @@ export interface SystemBackupDownloadInfo {
 export interface SystemBackupImportResult {
   tableCount: number;
   statementCount: number;
+  /** 恢复的对象存储条目数 */
+  objectCount: number;
   durationMs: number;
 }
