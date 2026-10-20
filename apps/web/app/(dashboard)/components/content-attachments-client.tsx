@@ -419,7 +419,7 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
         <DialogContent>
           <DialogHeader>
             <DialogTitle>内容详情：{viewingContent?.title}</DialogTitle>
-            <DialogDescription>
+            <DialogDescription asChild>
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span className="font-medium">内容 ID：</span>
