@@ -130,7 +130,8 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
         LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/import operatorId={} fileName={}",
             operatorId, fileName);
         var result = systemBackupService.importFromUpload(file.getInputStream(), fileName, operatorId);
-        return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.durationMs());
+        return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
+            result.durationMs());
     }
 
     /**
@@ -148,7 +149,8 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
         LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/{id}/import operatorId={} id={}",
             operatorId, id);
         var result = systemBackupService.importFromStored(id, operatorId);
-        return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.durationMs());
+        return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
+            result.durationMs());
     }
 
     /**
@@ -180,6 +182,8 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
             result.fileSize(),
             result.tableCount(),
             result.rowCount(),
+            result.objectCount(),
+            result.objectBytes(),
             result.createdAt()
         );
     }

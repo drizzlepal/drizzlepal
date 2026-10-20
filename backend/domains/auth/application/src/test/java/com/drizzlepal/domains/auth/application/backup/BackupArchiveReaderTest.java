@@ -93,6 +93,56 @@ class BackupArchiveReaderTest {
     }
 
     @Test
+    void shouldReadObjectsPairedWithManifest() {
+        String manifestJson = "{\"version\":2,\"createdAt\":\"2026-01-02T03:04:05\",\"tables\":[],"
+            + "\"totalTables\":0,\"totalRows\":0,"
+            + "\"objects\":[{\"bucket\":\"drizzlepal-content\",\"objectKey\":\"content/c1/a.png\","
+            + "\"contentType\":\"image/png\",\"size\":4}],\"totalObjects\":1,\"objectBytes\":4}";
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
+            zip.putNextEntry(new ZipEntry("manifest.json"));
+            zip.write(manifestJson.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+            zip.putNextEntry(new ZipEntry("objects/drizzlepal-content/content/c1/a.png"));
+            zip.write(new byte[] { 1, 2, 3, 4 });
+            zip.closeEntry();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        BackupArchive archive = BackupArchiveReader.read(out.toByteArray());
+        TestIo.input("entries", "manifest.json,objects/drizzlepal-content/content/c1/a.png");
+        TestIo.output("objects", archive.objects().stream()
+            .map(o -> o.bucket() + ":" + o.objectKey() + ":" + o.size()).toList());
+        assertEquals(1, archive.objects().size());
+        BackupObjectFile objectFile = archive.objects().get(0);
+        assertEquals("drizzlepal-content", objectFile.bucket());
+        assertEquals("content/c1/a.png", objectFile.objectKey());
+        assertEquals("image/png", objectFile.contentType());
+        assertEquals(4, objectFile.size());
+    }
+
+    @Test
+    void shouldRejectObjectCountMismatch() {
+        String manifestJson = "{\"version\":2,\"createdAt\":\"x\",\"tables\":[],\"totalTables\":0,\"totalRows\":0,"
+            + "\"objects\":[],\"totalObjects\":0,\"objectBytes\":0}";
+        // 清单（v2）没有对象条目，但压缩包携带 objects/ 条目 → 数量不一致拒绝
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
+            zip.putNextEntry(new ZipEntry("manifest.json"));
+            zip.write(manifestJson.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+            zip.putNextEntry(new ZipEntry("objects/content-bucket/a.png"));
+            zip.write(new byte[] { 1 });
+            zip.closeEntry();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        TestIo.input("entries", "manifest.json,objects/content-bucket/a.png（清单对象为空）");
+        TestIo.output("exception", BackupArchiveInvalidException.class.getSimpleName());
+        assertThrows(BackupArchiveInvalidException.class, () -> BackupArchiveReader.read(out.toByteArray()));
+    }
+
+    @Test
     void shouldValidateEntryNameDirectly() {
         TestIo.input("entryName", "sql/auth/users.sql");
         BackupArchiveReader.validateEntryName("sql/auth/users.sql");

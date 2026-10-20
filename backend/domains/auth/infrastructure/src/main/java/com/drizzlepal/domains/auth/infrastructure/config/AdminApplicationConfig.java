@@ -30,6 +30,7 @@ import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
+import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
 import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
@@ -109,9 +110,10 @@ public class AdminApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public SystemBackupService systemBackupService(SystemBackupRepository systemBackupRepository,
-            BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort, DomainLogger domainLogger) {
+            BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort,
+            BackupObjectStoragePort backupObjectStoragePort, DomainLogger domainLogger) {
         return new SystemBackupServiceImpl(systemBackupRepository, backupDatabasePort, backupStoragePort,
-                domainLogger);
+                backupObjectStoragePort, domainLogger);
     }
 
 }

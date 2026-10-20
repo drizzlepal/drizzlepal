@@ -13,16 +13,20 @@ import com.drizzlepal.domains.auth.application.backup.BackupArchive;
 import com.drizzlepal.domains.auth.application.backup.BackupArchiveReader;
 import com.drizzlepal.domains.auth.application.backup.BackupArchiveWriter;
 import com.drizzlepal.domains.auth.application.backup.BackupManifest;
+import com.drizzlepal.domains.auth.application.backup.BackupObjectFile;
 import com.drizzlepal.domains.auth.application.backup.TableSqlFile;
 import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidException;
+import com.drizzlepal.domains.auth.application.exception.BackupExportFailedException;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.auth.application.service.result.SystemBackupDownloadResult;
 import com.drizzlepal.domains.auth.application.service.result.SystemBackupImportResult;
 import com.drizzlepal.domains.auth.application.service.result.SystemBackupResult;
 import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackup;
+import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntry;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentity;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadata;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
+import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
 import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
 import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepository;
 import com.drizzlepal.domains.auth.domain.service.SqlScriptGenerator;
@@ -46,6 +50,8 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
 
     private final BackupStoragePort backupStoragePort;
 
+    private final BackupObjectStoragePort backupObjectStoragePort;
+
     private final DomainLogger domainLogger;
 
     /**
@@ -57,15 +63,18 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
      *        备份数据库端口
      * @param backupStoragePort
      *        备份对象存储端口
+     * @param backupObjectStoragePort
+     *        备份业务对象存储端口
      * @param domainLogger
      *        领域日志
      */
     public SystemBackupServiceImpl(SystemBackupRepository systemBackupRepository,
             BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort,
-            DomainLogger domainLogger) {
+            BackupObjectStoragePort backupObjectStoragePort, DomainLogger domainLogger) {
         this.systemBackupRepository = systemBackupRepository;
         this.backupDatabasePort = backupDatabasePort;
         this.backupStoragePort = backupStoragePort;
+        this.backupObjectStoragePort = backupObjectStoragePort;
         this.domainLogger = domainLogger;
     }
 
@@ -84,17 +93,32 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
             manifestTables.add(new BackupManifest.TableEntry(table.schema(), table.table(), readRows));
             totalRows += readRows;
         }
+        List<BackupObjectEntry> objectEntries = backupObjectStoragePort.listObjects();
+        List<BackupManifest.ObjectEntry> manifestObjects = new ArrayList<>(objectEntries.size());
+        List<BackupObjectFile> objectFiles = new ArrayList<>(objectEntries.size());
+        long objectBytes = 0;
+        for (BackupObjectEntry entry : objectEntries) {
+            byte[] content = backupObjectStoragePort.getObject(entry.bucket(), entry.objectKey());
+            if (content.length != entry.size()) {
+                throw new BackupExportFailedException("备份对象实际大小与枚举不一致 objectKey=" + entry.objectKey());
+            }
+            manifestObjects.add(new BackupManifest.ObjectEntry(entry.bucket(), entry.objectKey(), entry.contentType(),
+                    entry.size()));
+            objectFiles.add(new BackupObjectFile(entry.bucket(), entry.objectKey(), entry.contentType(), content));
+            objectBytes += entry.size();
+        }
         BackupManifest manifest = new BackupManifest(BackupManifest.CURRENT_VERSION, LocalDateTime.now().toString(),
-                manifestTables, manifestTables.size(), totalRows);
-        byte[] zipBytes = BackupArchiveWriter.write(manifest, sqlFiles);
+                manifestTables, manifestTables.size(), totalRows, manifestObjects, manifestObjects.size(), objectBytes);
+        byte[] zipBytes = BackupArchiveWriter.write(manifest, sqlFiles, objectFiles);
         String id = UUID.randomUUID().toString();
         String objectKey = OBJECT_KEY_PREFIX + id + ".zip";
         backupStoragePort.putObject(objectKey, new ByteArrayInputStream(zipBytes), zipBytes.length, ZIP_CONTENT_TYPE);
         String fileName = "backup-" + FILE_NAME_TIME_FORMATTER.format(LocalDateTime.now()) + ".zip";
         SystemBackup saved = systemBackupRepository
-                .save(new SystemBackup(id, objectKey, fileName, zipBytes.length, sqlFiles.size(), totalRows));
-        domainLogger.operation("导出系统备份 operatorId={} id={} tableCount={} rowCount={}", operatorId, id,
-                sqlFiles.size(), totalRows);
+                .save(new SystemBackup(id, objectKey, fileName, zipBytes.length, sqlFiles.size(), totalRows,
+                        manifestObjects.size(), objectBytes));
+        domainLogger.operation("导出系统备份 operatorId={} id={} tableCount={} rowCount={} objectCount={} objectBytes={}",
+                operatorId, id, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes);
         return toResult(saved);
     }
 
@@ -146,11 +170,17 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
         long startedAt = System.currentTimeMillis();
         BackupArchive archive = BackupArchiveReader.read(zipBytes);
         backupDatabasePort.executeScript(archive.scripts());
+        long objectCount = 0;
+        for (BackupObjectFile objectFile : archive.objects()) {
+            backupObjectStoragePort.putObject(objectFile.bucket(), objectFile.objectKey(), objectFile.content(),
+                    objectFile.contentType());
+            objectCount++;
+        }
         long statementCount = archive.scripts().stream().mapToLong(file -> file.statements().size()).sum();
         long durationMs = System.currentTimeMillis() - startedAt;
-        domainLogger.operation("导入系统备份完成 operatorId={} tableCount={} statementCount={} durationMs={}",
-                operatorId, archive.scripts().size(), statementCount, durationMs);
-        return new SystemBackupImportResult(archive.scripts().size(), statementCount, durationMs);
+        domainLogger.operation("导入系统备份完成 operatorId={} tableCount={} statementCount={} objectCount={} durationMs={}",
+                operatorId, archive.scripts().size(), statementCount, objectCount, durationMs);
+        return new SystemBackupImportResult(archive.scripts().size(), statementCount, (int) objectCount, durationMs);
     }
 
     private SystemBackup requireActive(String id) {
@@ -159,7 +189,8 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
 
     private SystemBackupResult toResult(SystemBackup backup) {
         return new SystemBackupResult(backup.getId(), backup.getFileName(), backup.getFileSize(),
-                backup.getTableCount(), backup.getRowCount(), backup.getCreatedAt());
+                backup.getTableCount(), backup.getRowCount(), backup.getObjectCount(), backup.getObjectBytes(),
+                backup.getCreatedAt());
     }
 
 }

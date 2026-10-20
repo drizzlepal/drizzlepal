@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -33,11 +34,14 @@ import com.drizzlepal.domains.auth.application.backup.BackupManifest;
 import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidException;
 import com.drizzlepal.domains.auth.application.service.SystemBackupService;
 import com.drizzlepal.domains.auth.application.service.result.SystemBackupResult;
+import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntry;
+import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
 import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
 
 /**
  * 系统数据备份集成测试：真实 PG（Testcontainers）上验证导出 zip 结构、外键拓扑顺序、
- * 导入纯 upsert 语义（不删除多余数据）与备份记录的列表/下载/删除；对象存储端口用内存 Map 替身。
+ * 导入纯 upsert 语义（不删除多余数据）与备份记录的列表/下载/删除；对象存储与备份
+ * 存储端口均用内存 Map 替身。
  */
 class SystemBackupIntegrationTest extends AbstractIntegrationTest {
 
@@ -49,6 +53,8 @@ class SystemBackupIntegrationTest extends AbstractIntegrationTest {
 
     private static final String AUDIT_TABLE = "audit_log";
 
+    private static final String OBJECT_BUCKET = "drizzlepal-content";
+
     @Autowired
     private SystemBackupService systemBackupService;
 
@@ -58,11 +64,18 @@ class SystemBackupIntegrationTest extends AbstractIntegrationTest {
     @MockBean
     private BackupStoragePort backupStoragePort;
 
+    @MockBean
+    private BackupObjectStoragePort backupObjectStoragePort;
+
     private final Map<String, byte[]> storedObjects = new HashMap<>();
+
+    private final Map<String, Map<String, byte[]>> objectStore = new HashMap<>();
 
     @BeforeEach
     void setUpDemoTables() {
         storedObjects.clear();
+        objectStore.clear();
+        objectStore.put(OBJECT_BUCKET, new HashMap<>());
         doAnswer(invocation -> {
             storedObjects.put(invocation.getArgument(0), readAll(invocation.getArgument(1)));
             return null;
@@ -75,6 +88,18 @@ class SystemBackupIntegrationTest extends AbstractIntegrationTest {
             storedObjects.remove(invocation.getArgument(0));
             return null;
         }).when(backupStoragePort).deleteObject(any());
+
+        when(backupObjectStoragePort.listObjects()).thenAnswer(invocation -> objectStore.entrySet().stream()
+            .flatMap(bucket -> bucket.getValue().entrySet().stream()
+                .map(object -> new BackupObjectEntry(bucket.getKey(), object.getKey(), null,
+                    (long) object.getValue().length)))
+            .toList());
+        when(backupObjectStoragePort.getObject(any(), any()))
+            .thenAnswer(invocation -> objectStore.get(invocation.<String>getArgument(0))
+                .get((String) invocation.getArgument(1)));
+        doAnswer(invocation -> objectStore.computeIfAbsent(invocation.getArgument(0), bucket -> new HashMap<>())
+            .put(invocation.getArgument(1), invocation.getArgument(2))).when(backupObjectStoragePort)
+            .putObject(any(), any(), any(), any());
 
         jdbcTemplate.execute("DROP SCHEMA IF EXISTS backup_demo CASCADE");
         jdbcTemplate.execute("CREATE SCHEMA backup_demo");
@@ -89,19 +114,26 @@ class SystemBackupIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldExportZipWithTopologicalOrderAndImportPureUpsert() {
+        objectStore.get(OBJECT_BUCKET).put("content/c1/a.png", new byte[] { 1, 2, 3, 4 });
         SystemBackupResult exported = systemBackupService.exportBackup(OPERATOR);
         TestIo.input("exportedId", exported.id());
         TestIo.output("tableCount", exported.tableCount());
         TestIo.output("rowCount", exported.rowCount());
         assertTrue(exported.tableCount() >= 3);
         assertTrue(exported.rowCount() >= 4);
+        assertEquals(1, exported.objectCount(), "备份应统计对象存储对象数");
+        assertEquals(4, exported.objectBytes());
         assertTrue(exported.fileName().matches("backup-\\d{8}-\\d{6}\\.zip"));
 
         byte[] zipBytes = storedObjects.get("system-backups/" + exported.id() + ".zip");
         assertNotNull(zipBytes, "导出的 zip 应上传到对象存储");
         BackupArchive archive = BackupArchiveReader.read(zipBytes);
         TestIo.output("manifestTables", archive.manifest().tables().size());
+        TestIo.output("archiveObjects", archive.objects().stream()
+            .map(o -> o.bucket() + ":" + o.objectKey()).toList());
         assertEquals(BackupManifest.CURRENT_VERSION, archive.manifest().version());
+        assertEquals(1, archive.objects().size());
+        assertArrayEquals(new byte[] { 1, 2, 3, 4 }, archive.objects().get(0).content());
         List<String> scriptNames = archive.scripts().stream().map(s -> s.name()).toList();
         TestIo.output("backupDemoScripts", scriptNames.stream().filter(n -> n.contains("backup_demo")).toList());
         int parentIndex = scriptNames.indexOf("sql/backup_demo/parent_item.sql");
@@ -118,8 +150,13 @@ class SystemBackupIntegrationTest extends AbstractIntegrationTest {
         var imported = systemBackupService.importFromStored(exported.id(), OPERATOR);
         TestIo.output("importedTableCount", imported.tableCount());
         TestIo.output("importedStatementCount", imported.statementCount());
+        TestIo.output("importedObjectCount", imported.objectCount());
         assertTrue(imported.tableCount() >= 3);
         assertTrue(imported.statementCount() > 0);
+        assertEquals(1, imported.objectCount(), "导入应回放对象存储对象");
+        assertArrayEquals(new byte[] { 1, 2, 3, 4 }, objectStore.get(OBJECT_BUCKET).get("content/c1/a.png"),
+            "导入回放应把对象内容写回对象存储");
+        objectStore.get(OBJECT_BUCKET).remove("content/c1/a.png");
 
         String restoredName = jdbcTemplate.queryForObject(
             "SELECT name FROM backup_demo.parent_item WHERE id = 'p1'", String.class);

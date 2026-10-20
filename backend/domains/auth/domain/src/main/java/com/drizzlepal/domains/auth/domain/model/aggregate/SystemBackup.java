@@ -3,8 +3,9 @@ package com.drizzlepal.domains.auth.domain.model.aggregate;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 /**
- * 系统备份聚合根：记录一次数据库导出的备份文件元信息（对象存储键、文件名、大小、
- * 备份表数量与总行数），审计字段由基类承载，操作人由基础设施仓储落库时注入。
+ * 系统备份聚合根：记录一次全库导出的备份文件元信息（对象存储键、文件名、大小、
+ * 备份表数量、总行数、包含的对象存储对象数量与字节量），审计字段由基类承载，
+ * 操作人由基础设施仓储落库时注入。
  */
 public class SystemBackup extends AbstractAuditableAggregate {
 
@@ -19,6 +20,10 @@ public class SystemBackup extends AbstractAuditableAggregate {
     private final int tableCount;
 
     private final long rowCount;
+
+    private final int objectCount;
+
+    private final long objectBytes;
 
     /**
      * 构造系统备份聚合根。
@@ -35,8 +40,13 @@ public class SystemBackup extends AbstractAuditableAggregate {
      *        备份表数量
      * @param rowCount
      *        备份行总数
+     * @param objectCount
+     *        备份包含的对象存储对象数量
+     * @param objectBytes
+     *        备份包含的对象存储字节总数
      */
-    public SystemBackup(String id, String objectKey, String fileName, long fileSize, int tableCount, long rowCount) {
+    public SystemBackup(String id, String objectKey, String fileName, long fileSize, int tableCount, long rowCount,
+            int objectCount, long objectBytes) {
         requireText(id, "备份ID不能为空");
         requireText(objectKey, "对象存储键不能为空");
         requireText(fileName, "备份文件名不能为空");
@@ -49,12 +59,20 @@ public class SystemBackup extends AbstractAuditableAggregate {
         if (rowCount < 0) {
             throw new IllegalArgumentException("备份行总数不能为负数");
         }
+        if (objectCount < 0) {
+            throw new IllegalArgumentException("备份对象数量不能为负数");
+        }
+        if (objectBytes < 0) {
+            throw new IllegalArgumentException("备份对象字节总量不能为负数");
+        }
         this.id = id;
         this.objectKey = objectKey;
         this.fileName = fileName;
         this.fileSize = fileSize;
         this.tableCount = tableCount;
         this.rowCount = rowCount;
+        this.objectCount = objectCount;
+        this.objectBytes = objectBytes;
     }
 
     public String getId() {
@@ -79,6 +97,14 @@ public class SystemBackup extends AbstractAuditableAggregate {
 
     public long getRowCount() {
         return rowCount;
+    }
+
+    public int getObjectCount() {
+        return objectCount;
+    }
+
+    public long getObjectBytes() {
+        return objectBytes;
     }
 
     private static void requireText(String value, String message) {

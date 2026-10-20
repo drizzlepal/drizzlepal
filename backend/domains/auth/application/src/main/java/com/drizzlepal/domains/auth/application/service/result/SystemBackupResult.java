@@ -15,8 +15,12 @@ import java.time.LocalDateTime;
  *        备份表数量
  * @param rowCount
  *        备份行总数
+ * @param objectCount
+ *        备份包含的对象存储对象数量
+ * @param objectBytes
+ *        备份包含的对象存储字节总数
  * @param createdAt
  *        创建时间
  */
 public record SystemBackupResult(String id, String fileName, long fileSize, int tableCount, long rowCount,
-        LocalDateTime createdAt) { }
+        int objectCount, long objectBytes, LocalDateTime createdAt) { }

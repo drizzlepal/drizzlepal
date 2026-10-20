@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
  * @param fileSize 文件字节数
  * @param tableCount 表数量
  * @param rowCount 总行数
+ * @param objectCount 对象存储对象数量
+ * @param objectBytes 对象存储字节总量
  * @param createdAt 创建时间
  */
 public record SystemBackupDto(
@@ -18,6 +20,8 @@ public record SystemBackupDto(
     Long fileSize,
     Integer tableCount,
     Long rowCount,
+    Integer objectCount,
+    Long objectBytes,
     LocalDateTime createdAt
 ) {
 }

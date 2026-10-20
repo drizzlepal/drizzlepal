@@ -17,6 +17,10 @@ public class SystemBackupDO extends BaseAuditDO {
 
     private long rowCount;
 
+    private int objectCount;
+
+    private long objectBytes;
+
     public String getObjectKey() {
         return objectKey;
     }
@@ -55,6 +59,22 @@ public class SystemBackupDO extends BaseAuditDO {
 
     public void setRowCount(long rowCount) {
         this.rowCount = rowCount;
+    }
+
+    public int getObjectCount() {
+        return objectCount;
+    }
+
+    public void setObjectCount(int objectCount) {
+        this.objectCount = objectCount;
+    }
+
+    public long getObjectBytes() {
+        return objectBytes;
+    }
+
+    public void setObjectBytes(long objectBytes) {
+        this.objectBytes = objectBytes;
     }
 
 }

@@ -91,7 +91,7 @@ public class SystemBackupRepositoryImpl extends BaseMybatisPlusRepository<System
     private SystemBackup toDomain(SystemBackupDO dataObject) {
         SystemBackup backup = new SystemBackup(dataObject.getId(), dataObject.getObjectKey(),
                 dataObject.getFileName(), dataObject.getFileSize(), dataObject.getTableCount(),
-                dataObject.getRowCount());
+                dataObject.getRowCount(), dataObject.getObjectCount(), dataObject.getObjectBytes());
         backup.setCreatedBy(dataObject.getCreatedBy());
         backup.setUpdatedBy(dataObject.getUpdatedBy());
         backup.setCreatedAt(dataObject.getCreatedAt());
@@ -110,6 +110,8 @@ public class SystemBackupRepositoryImpl extends BaseMybatisPlusRepository<System
         dataObject.setFileSize(backup.getFileSize());
         dataObject.setTableCount(backup.getTableCount());
         dataObject.setRowCount(backup.getRowCount());
+        dataObject.setObjectCount(backup.getObjectCount());
+        dataObject.setObjectBytes(backup.getObjectBytes());
         dataObject.setDeleted(backup.isDeleted());
         dataObject.setCreatedBy(backup.getCreatedBy());
         dataObject.setUpdatedBy(backup.getUpdatedBy());

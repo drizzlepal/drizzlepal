@@ -5,28 +5,30 @@ import java.util.List;
 import com.drizzlepal.domains.auth.domain.port.ScriptFile;
 
 /**
- * 备份归档（解析后的 zip）：清单 + 按 zip 条目顺序排列的 SQL 脚本文件。
+ * 备份归档（清单 + 按条目顺序的脚本列表 + 对象文件列表，均从 zip 内解析）。
  *
  * @param manifest
  *        备份清单
  * @param scripts
- *        SQL 脚本文件列表（父表在前的拓扑顺序）
+ *        脚本文件（按 zip 条目顺序）
+ * @param objects
+ *        对象存储文件（按 zip 条目顺序；旧格式清单无对象区段时为空列表）
  */
-public record BackupArchive(BackupManifest manifest, List<ScriptFile> scripts) {
+public record BackupArchive(BackupManifest manifest, List<ScriptFile> scripts, List<BackupObjectFile> objects) {
 
     /**
-     * 构造备份归档并复制脚本列表。
+     * 构造备份归档并归一化列表。
      *
      * @param manifest
      *        备份清单
      * @param scripts
-     *        SQL 脚本文件列表
+     *        脚本文件
+     * @param objects
+     *        对象存储文件
      */
     public BackupArchive {
-        if (manifest == null) {
-            throw new IllegalArgumentException("备份清单不能为空");
-        }
         scripts = scripts == null ? List.of() : List.copyOf(scripts);
+        objects = objects == null ? List.of() : List.copyOf(objects);
     }
 
 }

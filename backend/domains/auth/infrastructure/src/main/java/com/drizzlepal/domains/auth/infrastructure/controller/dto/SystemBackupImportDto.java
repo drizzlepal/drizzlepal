@@ -5,7 +5,8 @@ package com.drizzlepal.domains.auth.infrastructure.controller.dto;
  *
  * @param tableCount 涉及表数量
  * @param statementCount 执行语句数量
+ * @param objectCount 回放对象存储对象数量
  * @param durationMs 执行耗时毫秒
  */
-public record SystemBackupImportDto(int tableCount, long statementCount, long durationMs) {
+public record SystemBackupImportDto(int tableCount, long statementCount, int objectCount, long durationMs) {
 }

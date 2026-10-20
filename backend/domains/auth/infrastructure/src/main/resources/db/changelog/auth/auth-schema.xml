@@ -362,4 +362,16 @@
             );
         </sql>
     </changeSet>
+
+    <!-- auth-0005：系统备份扩展对象存储统计（备份包内含 MinIO 业务对象） -->
+    <changeSet id="auth-0005-system-backup-object-stats" author="codex">
+        <addColumn tableName="system_backup">
+            <column name="object_count" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="object_bytes" type="bigint" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
