@@ -5,6 +5,8 @@ services:
   web:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/web:${FRONTEND_IMAGE_TAG:-latest}
     container_name: drizzlepal-frontend-web
+    mem_limit: 384m
+    cpus: 0.5
     network_mode: host
     environment:
       PORT: ${FRONTEND_WEB_PORT}

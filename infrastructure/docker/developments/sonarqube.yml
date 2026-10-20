@@ -7,6 +7,8 @@ services:
   sonarpg:
     image: postgres:17
     container_name: dev-sonarpg
+    mem_limit: 512m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     # host 网络下 postgres 默认监听 5432；显式改到 15460 以契合 developments 端口段，
@@ -28,6 +30,8 @@ services:
   sonarqube:
     image: sonarqube:lts
     container_name: dev-sonarqube
+    mem_limit: 1536m
+    cpus: 1.0
     env_file: [./.env]
     network_mode: host
     depends_on:

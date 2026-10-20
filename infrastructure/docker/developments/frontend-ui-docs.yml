@@ -5,6 +5,8 @@ services:
   ui-docs:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/ui-docs:${FRONTEND_IMAGE_TAG:-latest}
     container_name: drizzlepal-frontend-ui-docs
+    mem_limit: 256m
+    cpus: 0.25
     network_mode: host
     environment:
       PORT: ${FRONTEND_DOCS_PORT}

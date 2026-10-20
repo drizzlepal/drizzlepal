@@ -5,6 +5,8 @@ services:
   med-go:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/med-go:${FRONTEND_IMAGE_TAG:-latest}
     container_name: drizzlepal-frontend-med-go
+    mem_limit: 384m
+    cpus: 0.5
     network_mode: host
     environment:
       TZ: ${TZ}

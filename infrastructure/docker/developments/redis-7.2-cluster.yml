@@ -4,6 +4,8 @@ services:
   redis72-node1:
     image: redis:7.2
     container_name: dev-redis72-node1
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -38,6 +40,8 @@ services:
   redis72-node2:
     image: redis:7.2
     container_name: dev-redis72-node2
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -72,6 +76,8 @@ services:
   redis72-node3:
     image: redis:7.2
     container_name: dev-redis72-node3
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -106,6 +112,8 @@ services:
   redis72-node4:
     image: redis:7.2
     container_name: dev-redis72-node4
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -140,6 +148,8 @@ services:
   redis72-node5:
     image: redis:7.2
     container_name: dev-redis72-node5
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -174,6 +184,8 @@ services:
   redis72-node6:
     image: redis:7.2
     container_name: dev-redis72-node6
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:

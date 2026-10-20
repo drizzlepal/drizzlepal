@@ -4,11 +4,16 @@ services:
   nacos-standalone:
     image: nacos/nacos-server:v3.1.0
     container_name: dev-nacos-without-auth
+    mem_limit: 768m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     environment:
       TZ: ${TZ}
       MODE: standalone
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
       NACOS_APPLICATION_PORT: ${NACOS_WITHOUT_AUTH_PORT}
       NACOS_CONSOLE_PORT: ${NACOS_WITHOUT_AUTH_CONSOLE_PORT}
       NACOS_AUTH_ENABLE: "false"

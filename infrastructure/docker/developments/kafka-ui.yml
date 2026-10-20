@@ -3,6 +3,8 @@ services:
   kafka-ui:
     image: ghcr.io/kafbat/kafka-ui:latest
     container_name: dev-kafka-ui
+    mem_limit: 512m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     environment:

@@ -4,6 +4,8 @@ services:
   gitea:
     image: gitea/gitea:1.22
     container_name: dev-gitea
+    mem_limit: 512m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     environment:

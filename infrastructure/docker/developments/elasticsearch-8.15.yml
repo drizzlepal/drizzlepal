@@ -4,6 +4,8 @@ x-es-common: &es-common
   image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
   env_file: [./.env]
   network_mode: host
+  mem_limit: 896m
+  cpus: 0.5
   environment:
     - TZ=${TZ}
   ulimits:

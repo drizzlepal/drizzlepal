@@ -19,6 +19,8 @@ services:
   mysql-mgr-node1:
     <<: *mysql-common
     container_name: dev-mysql-mgr-node1
+    mem_limit: 768m
+    cpus: 0.5
     environment:
       NODE_INDEX: "1"
       MYSQL_PORT: ${MYSQL_MGR_NODE1_PORT}
@@ -34,6 +36,8 @@ services:
   mysql-mgr-node2:
     <<: *mysql-common
     container_name: dev-mysql-mgr-node2
+    mem_limit: 768m
+    cpus: 0.5
     environment:
       NODE_INDEX: "2"
       MYSQL_PORT: ${MYSQL_MGR_NODE2_PORT}
@@ -49,6 +53,8 @@ services:
   mysql-mgr-node3:
     <<: *mysql-common
     container_name: dev-mysql-mgr-node3
+    mem_limit: 768m
+    cpus: 0.5
     environment:
       NODE_INDEX: "3"
       MYSQL_PORT: ${MYSQL_MGR_NODE3_PORT}
@@ -64,6 +70,8 @@ services:
   proxysql:
     image: proxysql/proxysql:2.7.3
     container_name: dev-mysql-proxysql
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:

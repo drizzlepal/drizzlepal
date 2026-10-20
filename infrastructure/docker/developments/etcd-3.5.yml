@@ -4,6 +4,8 @@ services:
   etcd-node1:
     image: quay.io/coreos/etcd:v3.5.11
     container_name: dev-etcd-node1
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -26,6 +28,8 @@ services:
   etcd-node2:
     image: quay.io/coreos/etcd:v3.5.11
     container_name: dev-etcd-node2
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -48,6 +52,8 @@ services:
   etcd-node3:
     image: quay.io/coreos/etcd:v3.5.11
     container_name: dev-etcd-node3
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:

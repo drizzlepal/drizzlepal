@@ -3,6 +3,8 @@ services:
   redis-insight:
     image: redislabs/redisinsight:2.54
     container_name: dev-redis-insight
+    mem_limit: 512m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     user: "0:0"

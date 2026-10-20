@@ -4,6 +4,8 @@ services:
   redis72-standalone:
     image: redis:7.2
     container_name: dev-redis72-standalone
+    mem_limit: 256m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:

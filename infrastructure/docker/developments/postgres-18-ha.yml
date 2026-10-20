@@ -4,6 +4,8 @@ x-pg-common: &pg-common
   image: postgres:18.1
   env_file: [./.env]
   network_mode: host
+  mem_limit: 1024m
+  cpus: 1.0
   environment:
     TZ: ${TZ}
     POSTGRES_USER: ${POSTGRES18_HA_USER}
@@ -60,6 +62,8 @@ services:
   pg18-ha-haproxy:
     image: haproxy:2.9
     container_name: dev-pg18-ha-haproxy
+    mem_limit: 128m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     environment:
@@ -71,6 +75,8 @@ services:
   pg18-ha-keepalived:
     image: osixia/keepalived:2.0.20
     container_name: dev-pg18-ha-keepalived
+    mem_limit: 64m
+    cpus: 0.25
     env_file: [./.env]
     network_mode: host
     cap_add:

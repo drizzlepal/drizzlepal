@@ -12,6 +12,8 @@ services:
   schedule:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/schedule:${BACKEND_IMAGE_TAG:-latest}
     container_name: drizzlepal-backend-schedule
+    mem_limit: 1024m
+    cpus: 1.0
     network_mode: host
     env_file: [../../../backend/.env]
     environment:

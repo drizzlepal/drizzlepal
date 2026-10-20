@@ -4,6 +4,8 @@ services:
   nexus3:
     image: sonatype/nexus3:3.70.0
     container_name: dev-nexus3
+    mem_limit: 1536m
+    cpus: 1.0
     env_file: [./.env]
     network_mode: host
     environment:

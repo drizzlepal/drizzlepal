@@ -14,6 +14,8 @@ services:
   bootstrap:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/bootstrap:${BACKEND_IMAGE_TAG:-latest}
     container_name: drizzlepal-backend-bootstrap
+    mem_limit: 2048m
+    cpus: 1.5
     network_mode: host
     env_file: [../../../backend/.env]
     environment:

@@ -12,6 +12,8 @@ services:
   gateway:
     image: localhost:${NEXUS3_DOCKER_PORT}/drizzlepal/gateway:${BACKEND_IMAGE_TAG:-latest}
     container_name: drizzlepal-backend-gateway
+    mem_limit: 768m
+    cpus: 0.5
     network_mode: host
     env_file: [../../../backend/.env]
     environment:

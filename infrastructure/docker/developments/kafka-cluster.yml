@@ -3,6 +3,8 @@ services:
   kafka-node1:
     image: apache/kafka:3.8.0
     container_name: dev-kafka-node1
+    mem_limit: 768m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     environment:
@@ -25,6 +27,8 @@ services:
   kafka-node2:
     image: apache/kafka:3.8.0
     container_name: dev-kafka-node2
+    mem_limit: 768m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     environment:
@@ -46,6 +50,8 @@ services:
   kafka-node3:
     image: apache/kafka:3.8.0
     container_name: dev-kafka-node3
+    mem_limit: 768m
+    cpus: 0.5
     env_file: [./.env]
     network_mode: host
     environment:

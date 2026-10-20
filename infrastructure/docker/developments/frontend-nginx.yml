@@ -6,6 +6,8 @@ services:
   nginx:
     image: nginx:stable-alpine
     container_name: drizzlepal-frontend-nginx
+    mem_limit: 128m
+    cpus: 0.25
     network_mode: host
     volumes:
       - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
