@@ -329,6 +329,14 @@ class ContentServiceImplTest {
         public void deleteById(String id) {
             store.remove(id);
         }
+
+        @Override
+        public List<ContentAttachment> findPurgeDue(LocalDateTime before) {
+            return store.values().stream()
+                    .filter(it -> Boolean.TRUE.equals(it.getArchived()) && it.getPurgeAt() != null
+                            && !it.getPurgeAt().isAfter(before))
+                    .toList();
+        }
     }
 
     private static class InMemoryContentShareRepository implements ContentShareRepository {
@@ -388,6 +396,16 @@ class ContentServiceImplTest {
                             || (it.getSummary() != null && it.getSummary().contains(keyword)))
                     .toList();
             return new PageResult<>(records, records.size(), page, size);
+        }
+
+        @Override
+        public List<Content> findByTitleLike(String keyword) {
+            if (keyword == null || keyword.isBlank()) {
+                return List.of();
+            }
+            return contentRepository.all().stream()
+                    .filter(it -> it.getTitle().toLowerCase().contains(keyword.toLowerCase()))
+                    .toList();
         }
     }
 
