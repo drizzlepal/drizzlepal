@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,12 +15,21 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.repository.UserRepositoryImpl;
 import com.drizzlepal.commons.test.TestIo;
 
 class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
+
+    /**
+     * 本类测试要求 users 表为空（分页总数按夹具精确断言），但集成测试共享 JVM 级静态容器，
+     * 直接清空会把 Liquibase 种子的 super.admin.user 一并抹掉，导致后续运行的
+     * AuthApplicationServiceIntegrationTest 登录用例「用户不存在」。快照种子用户并在
+     * 每个用例结束后恢复，保证类内语义不变、类间互不污染。
+     */
+    private static UserDO seededAdmin;
 
     @Autowired
     private UserQueryImpl userQuery;
@@ -38,7 +48,18 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        if (seededAdmin == null) {
+            seededAdmin = userMapper.selectById("super.admin.user");
+        }
         userMapper.delete(null);
+    }
+
+    @AfterEach
+    void restoreSeededAdmin() {
+        userMapper.delete(null);
+        if (seededAdmin != null) {
+            userMapper.insert(seededAdmin);
+        }
     }
 
     private User createUser(String id, String username) {

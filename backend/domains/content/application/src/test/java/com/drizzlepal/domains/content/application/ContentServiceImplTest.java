@@ -331,10 +331,70 @@ class ContentServiceImplTest {
         }
 
         @Override
+        public PageResult<ContentAttachment> findPage(int page, int size, String keyword, String kind, Boolean archived,
+                List<String> contentIds, String sortBy, boolean asc) {
+            List<ContentAttachment> records = store.values().stream()
+                    .filter(it -> keyword == null || keyword.isBlank() || it.getFileName().toLowerCase()
+                            .contains(keyword.toLowerCase())
+                            || (contentIds != null && contentIds.contains(it.getContentId())))
+                    .filter(it -> kind == null || it.getKind().name().equals(kind))
+                    .filter(it -> archived == null || Boolean.valueOf(archived).equals(Boolean.TRUE.equals(it.getArchived())))
+                    .sorted((a, b) -> {
+                        if ("sizeBytes".equals(sortBy)) {
+                            return asc ? Long.compare(a.getSizeBytes(), b.getSizeBytes())
+                                    : Long.compare(b.getSizeBytes(), a.getSizeBytes());
+                        }
+                        return asc ? a.getCreatedAt().compareTo(b.getCreatedAt())
+                                : b.getCreatedAt().compareTo(a.getCreatedAt());
+                    })
+                    .toList();
+            int total = records.size();
+            int from = Math.min(Math.max((page - 1) * size, 0), total);
+            int to = Math.min(Math.max(from + size, from), total);
+            return new PageResult<>(records.subList(from, to), total, page, size);
+        }
+
+        @Override
+        public void archiveById(String id, LocalDateTime archivedAt, LocalDateTime purgeAt) {
+            ContentAttachment origin = store.get(id);
+            if (origin == null) {
+                return;
+            }
+            store.put(id, new ContentAttachment(origin.getId(), origin.getContentId(), origin.getObjectKey(),
+                    origin.getFileName(), origin.getMimeType(), origin.getSizeBytes(), origin.getKind(),
+                    origin.getWidth(), origin.getHeight(), origin.getExtractedText(), origin.getCreatedAt(),
+                    Boolean.TRUE, archivedAt, purgeAt));
+        }
+
+        @Override
+        public void restoreById(String id) {
+            ContentAttachment origin = store.get(id);
+            if (origin == null) {
+                return;
+            }
+            store.put(id, new ContentAttachment(origin.getId(), origin.getContentId(), origin.getObjectKey(),
+                    origin.getFileName(), origin.getMimeType(), origin.getSizeBytes(), origin.getKind(),
+                    origin.getWidth(), origin.getHeight(), origin.getExtractedText(), origin.getCreatedAt(),
+                    Boolean.FALSE, null, null));
+        }
+
+        @Override
+        public List<ContentAttachment> findAll() {
+            return List.copyOf(store.values());
+        }
+
+        @Override
         public List<ContentAttachment> findPurgeDue(LocalDateTime before) {
             return store.values().stream()
                     .filter(it -> Boolean.TRUE.equals(it.getArchived()) && it.getPurgeAt() != null
                             && !it.getPurgeAt().isAfter(before))
+                    .toList();
+        }
+
+        @Override
+        public List<ContentAttachment> findArchived() {
+            return store.values().stream()
+                    .filter(it -> Boolean.TRUE.equals(it.getArchived()))
                     .toList();
         }
     }
