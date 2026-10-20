@@ -1,0 +1,159 @@
+package com.drizzlepal.domains.agentic.application.admin;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.agentic.application.admin.command.CreateProviderCommand;
+import com.drizzlepal.domains.agentic.application.admin.command.UpdateProviderCommand;
+import com.drizzlepal.domains.agentic.application.admin.result.ProviderResult;
+import com.drizzlepal.domains.agentic.application.authorization.AgenticAuthorizationPort;
+import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateException;
+import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundException;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
+import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** {@link ProviderAdminServiceImpl} 应用服务单元测试（仓储/授权/日志全部 Mockito 替身）。 */
+class ProviderAdminServiceImplTest {
+
+    private static final String OPERATOR = "admin";
+
+    private final ProviderRepository repository = mock(ProviderRepository.class);
+    private final AgenticAuthorizationPort authorization = mock(AgenticAuthorizationPort.class);
+    private final DomainLogger logger = mock(DomainLogger.class);
+
+    private final ProviderAdminServiceImpl service =
+            new ProviderAdminServiceImpl(repository, authorization, logger);
+
+    private CreateProviderCommand createCommand() {
+        return new CreateProviderCommand("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
+    }
+
+    @Test
+    void create_shouldSaveAndReturnResult() {
+        when(repository.existsByNameAndIdNot("OpenAI", null)).thenReturn(false);
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ProviderResult result = service.create(createCommand(), OPERATOR);
+
+        TestIo.input("commandName", createCommand().getName());
+        TestIo.output("resultName", result.getName());
+        assertEquals("OpenAI", result.getName());
+        assertNotNull(result.getId());
+        assertTrue(result.getEnabled());
+        verify(authorization).ensureResourceGranted(OPERATOR, "api.agentic.providers.create");
+        verify(repository).save(any());
+    }
+
+    @Test
+    void create_duplicateName_shouldThrow() {
+        when(repository.existsByNameAndIdNot("OpenAI", null)).thenReturn(true);
+
+        TestIo.input("commandName", "OpenAI");
+        TestIo.output("exception", ProviderNameDuplicateException.class.getSimpleName());
+        assertThrows(ProviderNameDuplicateException.class, () -> service.create(createCommand(), OPERATOR));
+    }
+
+    @Test
+    void update_shouldApplyChanges() {
+        UUID uuid = UUID.randomUUID();
+        ProviderId id = new ProviderId(uuid);
+        Provider existing = new Provider(id, "OpenAI", "https://old.url", "sk-old", "gpt-3.5", true);
+        when(repository.findById(id)).thenReturn(Optional.of(existing));
+        when(repository.existsByNameAndIdNot("OpenAI", id)).thenReturn(false);
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        UpdateProviderCommand cmd = new UpdateProviderCommand(uuid.toString(), "OpenAI", "https://new.url",
+                "sk-new", "gpt-4o");
+
+        ProviderResult result = service.update(cmd, OPERATOR);
+
+        TestIo.output("resultBaseUrl", result.getBaseUrl());
+        TestIo.output("resultDefaultModel", result.getDefaultModel());
+        assertEquals("https://new.url", result.getBaseUrl());
+        assertEquals("gpt-4o", result.getDefaultModel());
+        verify(repository).save(any());
+    }
+
+    @Test
+    void update_notFound_shouldThrow() {
+        UUID uuid = UUID.randomUUID();
+        ProviderId id = new ProviderId(uuid);
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        UpdateProviderCommand cmd = new UpdateProviderCommand(uuid.toString(), "OpenAI", "https://x", "k", "m");
+
+        TestIo.output("exception", ProviderNotFoundException.class.getSimpleName());
+        assertThrows(ProviderNotFoundException.class, () -> service.update(cmd, OPERATOR));
+    }
+
+    @Test
+    void findById_shouldReturnProvider() {
+        UUID uuid = UUID.randomUUID();
+        ProviderId id = new ProviderId(uuid);
+        Provider existing = new Provider(id, "OpenAI", "https://api.openai.com", "sk-enc", "gpt-4", true);
+        when(repository.findById(id)).thenReturn(Optional.of(existing));
+
+        ProviderResult result = service.findById(uuid.toString(), OPERATOR);
+
+        assertEquals("OpenAI", result.getName());
+    }
+
+    @Test
+    void findById_notFound_shouldThrow() {
+        UUID uuid = UUID.randomUUID();
+        ProviderId id = new ProviderId(uuid);
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        TestIo.output("exception", ProviderNotFoundException.class.getSimpleName());
+        assertThrows(ProviderNotFoundException.class, () -> service.findById(uuid.toString(), OPERATOR));
+    }
+
+    @Test
+    void findAll_shouldReturnAllProviders() {
+        Provider p1 = new Provider(ProviderId.newId(), "OpenAI", "https://openai.com", "k1", "gpt-4", true);
+        Provider p2 = new Provider(ProviderId.newId(), "Azure", "https://azure.com", "k2", "gpt-4", false);
+        when(repository.findAll()).thenReturn(List.of(p1, p2));
+
+        List<ProviderResult> results = service.findAll(OPERATOR);
+
+        TestIo.output("resultSize", results.size());
+        assertEquals(2, results.size());
+    }
+
+    @Test
+    void deleteById_shouldRemove() {
+        UUID uuid = UUID.randomUUID();
+        ProviderId id = new ProviderId(uuid);
+        when(repository.findById(id)).thenReturn(
+                Optional.of(new Provider(id, "OpenAI", "https://x", "k", "m", true)));
+
+        service.deleteById(uuid.toString(), OPERATOR);
+
+        verify(repository).deleteById(id);
+    }
+
+    @Test
+    void deleteById_notFound_shouldThrow() {
+        UUID uuid = UUID.randomUUID();
+        ProviderId id = new ProviderId(uuid);
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        TestIo.output("exception", ProviderNotFoundException.class.getSimpleName());
+        assertThrows(ProviderNotFoundException.class, () -> service.deleteById(uuid.toString(), OPERATOR));
+    }
+}

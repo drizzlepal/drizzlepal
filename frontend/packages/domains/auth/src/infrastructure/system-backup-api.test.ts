@@ -37,6 +37,7 @@ describe("createSystemBackupApi", () => {
     const request = vi.fn(async () => ({
       tableCount: 3,
       statementCount: 12,
+      objectCount: 5,
       durationMs: 42,
     }));
     const api = createSystemBackupApi(request as ApiRequest);
@@ -52,6 +53,7 @@ describe("createSystemBackupApi", () => {
     expect(result).toEqual({
       tableCount: 3,
       statementCount: 12,
+      objectCount: 5,
       durationMs: 42,
     });
   });
