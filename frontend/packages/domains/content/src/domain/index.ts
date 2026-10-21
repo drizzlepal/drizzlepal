@@ -51,6 +51,8 @@ export interface ContentHighlight {
 export interface Content {
   id: string;
   ownerId?: string;
+  /** 作者展示名（后端公开口径/详情返回，登录用户名为准）。 */
+  authorName?: string;
   createdBy?: string;
   updatedBy?: string;
   type: ContentType;

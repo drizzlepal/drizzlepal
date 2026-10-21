@@ -6,7 +6,7 @@ import { HomeArticleFeed } from "@/app/components/home-article-feed";
 const PAGE_SIZE = 10;
 
 export default async function HomePage() {
-  const result = await fetchContentPage({ page: 1, size: PAGE_SIZE });
+  const result = await fetchContentPage({ page: 1, size: PAGE_SIZE, scope: "public" });
 
   const initialArticles = result.records
     .filter(isPublished)
