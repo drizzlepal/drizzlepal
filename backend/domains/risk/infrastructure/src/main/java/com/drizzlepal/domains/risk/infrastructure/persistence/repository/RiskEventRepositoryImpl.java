@@ -19,7 +19,6 @@ import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskEve
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskEventMapper;
 import com.drizzlepal.domains.risk.infrastructure.persistence.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 /**
  * 风险事件仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 降序。

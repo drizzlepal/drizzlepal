@@ -9,6 +9,7 @@ public class RiskRuleId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /** 构造风控规则 ID。 */
     public RiskRuleId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("风控规则 ID 不能为空");

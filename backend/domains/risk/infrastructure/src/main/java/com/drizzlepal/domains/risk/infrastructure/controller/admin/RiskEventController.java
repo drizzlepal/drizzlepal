@@ -1,8 +1,6 @@
 package com.drizzlepal.domains.risk.infrastructure.controller.admin;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +33,7 @@ public class RiskEventController extends AbstractInfrastructureController {
         this.eventQueryService = eventQueryService;
     }
 
+    /** 分页查询风险事件。 */
     @Operation(summary = "分页查询风险事件")
     @GetMapping
     public ResponseEntity<RiskEventPageResponse> pageEvents(@RequestParam(defaultValue = "1") int page,
@@ -52,8 +51,8 @@ public class RiskEventController extends AbstractInfrastructureController {
                 page, size, scene, decision);
         RiskEventQuery query = new RiskEventQuery(page, size, timeFrom,
                         timeTo, scene, riskLevel, decision, userId, identifier, traceId, keyword);
-        com.drizzlepal.domains.common.domain.structure.PageResult<com.drizzlepal.domains.risk.domain.model.RiskEvent> result =
-                eventQueryService.pageEvents(query);
+        com.drizzlepal.domains.common.domain.structure.PageResult<com.drizzlepal.domains.risk.domain.model.RiskEvent>
+                result = eventQueryService.pageEvents(query);
         return ResponseEntity.ok(new RiskEventPageResponse(result.getRecords().stream()
                 .map(this::toResponse).toList(), result.getTotal(), result.getPage(),
                 result.getSize()));

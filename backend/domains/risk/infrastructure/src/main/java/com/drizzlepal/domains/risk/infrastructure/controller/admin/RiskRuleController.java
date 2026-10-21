@@ -1,15 +1,11 @@
 package com.drizzlepal.domains.risk.infrastructure.controller.admin;
 
-import java.time.LocalDateTime;
-
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,11 +16,8 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.risk.application.admin.RiskAdminService;
-import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskJudgeResponse;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskRulePageResponse;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskRuleResponse;
-import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskCaptchaGenerateResponse;
-import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskCaptchaVerifyRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,6 +40,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
         this.tokenContextProvider = tokenContextProvider;
     }
 
+    /** 分页查询风控规则。 */
     @Operation(summary = "分页查询风控规则")
     @GetMapping
     public ResponseEntity<RiskRulePageResponse> pageRules(@RequestParam(defaultValue = "1") int page,
@@ -63,6 +57,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
                 .map(this::toResponse).toList(), result.getTotal(), result.getPage(), result.getSize()));
     }
 
+    /** 新建风控规则。 */
     @Operation(summary = "新建风控规则")
     @AuditLog(module = "risk-rule", action = "create", targetType = "rule")
     @PostMapping
@@ -105,6 +100,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
         return ResponseEntity.ok().build();
     }
 
+    /** 查询风控规则详情。 */
     @Operation(summary = "查询风控规则详情")
     @GetMapping("/{id}")
     public ResponseEntity<RiskRuleResponse> ruleDetail(@PathVariable String id) {

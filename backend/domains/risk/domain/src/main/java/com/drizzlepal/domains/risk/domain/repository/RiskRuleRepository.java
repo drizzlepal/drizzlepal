@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.risk.domain.repository;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;

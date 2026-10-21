@@ -47,6 +47,9 @@ public class AttachmentResponse implements InfrastructureResponse {
         this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, createdAt, null);
     }
 
+    /**
+     * 完整构造：11 参基础信息之外再补关联内容标题（附件管理列表展示用）。
+     */
     public AttachmentResponse(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt,
             LocalDateTime createdAt, String contentTitle) {

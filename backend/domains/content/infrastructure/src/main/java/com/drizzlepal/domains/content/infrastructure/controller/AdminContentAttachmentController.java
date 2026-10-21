@@ -1,13 +1,8 @@
 package com.drizzlepal.domains.content.infrastructure.controller;
 
-import java.net.URI;
 import java.util.Map;
-
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,7 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.api.annotation.AuditLog;
-import com.drizzlepal.domains.auth.api.AuthConstants;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundException;
@@ -27,8 +21,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-/** 管理端内容附件 HTTP 控制器：独立于个人内容控制器，路径为 /api/admin/contents/attachments，** */
-/** 供前端浏览器直接通过 9005 访问（不走网关）。 */
+/** 管理端内容附件 HTTP 控制器：独立于个人内容控制器，路径为 /api/admin/contents/attachments，供前端浏览器直接通过 9005 访问（不走网关）。 */
 @Tag(name = "管理端内容附件")
 @RequestMapping("/api/admin/contents")
 @RestController

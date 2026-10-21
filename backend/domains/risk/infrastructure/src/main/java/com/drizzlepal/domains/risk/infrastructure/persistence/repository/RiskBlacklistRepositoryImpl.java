@@ -1,10 +1,8 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Repository;
 
@@ -18,7 +16,6 @@ import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskBla
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskBlacklistMapper;
 import com.drizzlepal.domains.risk.infrastructure.persistence.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
 
 /**
  * 黑名单仓储实现：MyBatis-Plus 直查，查询结果按 created_at 降序。

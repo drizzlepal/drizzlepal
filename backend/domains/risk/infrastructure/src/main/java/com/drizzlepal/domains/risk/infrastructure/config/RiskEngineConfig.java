@@ -1,6 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,7 +14,6 @@ import com.drizzlepal.domains.risk.domain.service.RiskEngineImpl;
 import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 风控域引擎装配：从仓储加载规则/黑白名单，构造 RiskEngine 单例。

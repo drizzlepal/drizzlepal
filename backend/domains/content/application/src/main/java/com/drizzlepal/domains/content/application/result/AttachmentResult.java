@@ -65,6 +65,9 @@ public class AttachmentResult extends AbstractApplicationResult {
         this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, createdAt, null);
     }
 
+    /**
+     * 完整构造：10 参基础信息之外补记录创建时间与关联内容标题（含内容标题的委托入口）。
+     */
     public AttachmentResult(String id, String contentId, String fileName, String mimeType, long sizeBytes, String kind,
             String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt, LocalDateTime createdAt,
             String contentTitle) {

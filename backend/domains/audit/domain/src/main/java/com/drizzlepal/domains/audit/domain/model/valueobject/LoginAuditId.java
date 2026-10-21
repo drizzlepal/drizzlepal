@@ -9,6 +9,7 @@ public class LoginAuditId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /** 构造登录审计 ID。 */
     public LoginAuditId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("认证审计记录 ID 不能为空");

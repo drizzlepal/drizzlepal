@@ -9,6 +9,7 @@ public class RuntimeLogId extends AbstractDomainValueObject {
 
     private final Long value;
 
+    /** 构造运行日志记录 ID。 */
     public RuntimeLogId(Long value) {
         if (value == null) {
             throw new IllegalArgumentException("运行日志记录 ID 不能为空");

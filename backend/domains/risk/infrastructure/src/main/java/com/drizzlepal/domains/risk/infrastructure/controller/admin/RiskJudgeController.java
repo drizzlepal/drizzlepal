@@ -31,6 +31,7 @@ public class RiskJudgeController extends AbstractInfrastructureController {
         this.riskJudgeService = riskJudgeService;
     }
 
+    /** 执行风险判定。 */
     @Operation(summary = "风险判定")
     @GetMapping("/judge")
     public ResponseEntity<RiskJudgeResponse> judge(@RequestParam String scene,

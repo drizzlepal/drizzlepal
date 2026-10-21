@@ -9,6 +9,7 @@ public class OperationAuditId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /** 构造操作审计 ID。 */
     public OperationAuditId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("操作审计记录 ID 不能为空");

@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/risk/captcha")
 public class RiskCaptchaController extends AbstractInfrastructureController {
 
+    /** 生成图形验证码。 */
     @Operation(summary = "生成图形验证码")
     @GetMapping("/image")
     public ResponseEntity<RiskCaptchaGenerateResponse> generateCaptcha(
@@ -37,6 +38,7 @@ public class RiskCaptchaController extends AbstractInfrastructureController {
         return ResponseEntity.ok(response);
     }
 
+    /** 校验图形验证码。 */
     @Operation(summary = "校验图形验证码")
     @AuditLog(module = "risk-captcha", action = "verify", targetType = "captcha")
     @PostMapping("/verify")

@@ -1,9 +1,7 @@
 package com.drizzlepal.domains.risk.domain.service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import com.drizzlepal.domains.risk.domain.model.RiskBlacklist;
 import com.drizzlepal.domains.risk.domain.model.RiskRule;
@@ -12,7 +10,6 @@ import com.drizzlepal.domains.risk.domain.valueobject.RiskDecision;
 import com.drizzlepal.domains.risk.domain.valueobject.RiskDecisionResult;
 import com.drizzlepal.domains.risk.domain.valueobject.RiskLevel;
 import com.drizzlepal.domains.risk.domain.valueobject.RuleCondition;
-import com.drizzlepal.domains.risk.domain.valueobject.RuleAction;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -30,6 +27,7 @@ public class RiskEngineImpl implements RiskEngine {
     private final List<RiskBlacklist> blacklists;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /** 构造风险判定引擎：装配规则集与黑白名单数据。 */
     public RiskEngineImpl(List<RiskRule> rules, List<RiskWhitelist> whitelists,
             List<RiskBlacklist> blacklists) {
         this.rules = rules;

@@ -9,6 +9,7 @@ public class RiskBlacklistId extends AbstractDomainValueObject {
 
     private final String value;
 
+    /** 构造黑名单 ID。 */
     public RiskBlacklistId(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("黑名单 ID 不能为空");

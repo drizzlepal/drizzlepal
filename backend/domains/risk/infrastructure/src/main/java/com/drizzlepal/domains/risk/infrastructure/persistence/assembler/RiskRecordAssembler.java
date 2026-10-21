@@ -1,6 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.assembler;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
