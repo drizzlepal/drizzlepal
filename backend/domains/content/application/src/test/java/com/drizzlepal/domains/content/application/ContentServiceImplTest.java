@@ -34,6 +34,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
@@ -98,7 +99,7 @@ class ContentServiceImplTest {
 
         service = new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
                 contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, mock(TextExtractionPort.class),
-                mock(ContentAuthorizationPort.class), mock(DomainLogger.class));
+                mock(ContentAuthorizationPort.class), mock(ContentAuthorPort.class), mock(DomainLogger.class));
     }
 
     @Test

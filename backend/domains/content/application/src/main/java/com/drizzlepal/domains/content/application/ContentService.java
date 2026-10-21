@@ -28,6 +28,40 @@ public interface ContentService extends ApplicationService {
             String ownerId);
 
     /**
+     * 全站公开内容分页：登录与匿名口径一致，仅返回 PUBLISHED + PUBLIC 的内容（供博客首页信息流使用）。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
+     * @return 公开内容分页结果
+     */
+    PageResult<ContentResult> publicPage(int page, int size, String keyword, String type, List<String> tagIds);
+
+    /**
+     * 全站公开内容检索：与 publicPage 同口径，优先走全文索引（带标签过滤时回退数据库连表）。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
+     * @return 公开内容检索结果
+     */
+    PageResult<ContentResult> publicSearch(int page, int size, String keyword, String type, List<String> tagIds);
+
+    /**
      * 全量重建内容全文索引（管理端运维操作），返回成功索引的内容数。
      *
      * @param operatorId

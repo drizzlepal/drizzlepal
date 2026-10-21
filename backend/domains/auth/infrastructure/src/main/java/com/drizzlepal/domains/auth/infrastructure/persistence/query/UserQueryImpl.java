@@ -53,4 +53,19 @@ public class UserQueryImpl implements UserQuery {
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
+    @Override
+    public List<User> findByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        QueryWrapper<UserDO> wrapper = new QueryWrapper<UserDO>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        wrapper.in("id", ids);
+        List<User> records = new ArrayList<>();
+        for (UserDO userDO : userMapper.selectList(wrapper)) {
+            records.add(UserAssembler.toDomain(userDO, List.of()));
+        }
+        return records;
+    }
+
 }

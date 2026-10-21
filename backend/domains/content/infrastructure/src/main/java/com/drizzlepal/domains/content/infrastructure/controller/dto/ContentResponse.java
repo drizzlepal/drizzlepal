@@ -10,6 +10,7 @@ public class ContentResponse implements InfrastructureResponse {
 
     private final String id;
     private final String ownerId;
+    private final String authorName;
     private final String type;
     private final String title;
     private final String summary;
@@ -33,6 +34,8 @@ public class ContentResponse implements InfrastructureResponse {
      *        内容 ID
      * @param ownerId
      *        属主 ID
+     * @param authorName
+     *        作者展示名（可为 null）
      * @param type
      *        内容类型
      * @param title
@@ -64,12 +67,13 @@ public class ContentResponse implements InfrastructureResponse {
      * @param updatedAt
      *        更新时间
      */
-    public ContentResponse(String id, String ownerId, String type, String title, String summary, String bodyFormat,
-            String body, String status, String visibility, String coverObjectKey, List<ContentTagResponse> tags,
-            List<AttachmentResponse> attachments, ContentHighlightResponse highlight, String createdBy,
-            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public ContentResponse(String id, String ownerId, String authorName, String type, String title, String summary,
+            String bodyFormat, String body, String status, String visibility, String coverObjectKey,
+            List<ContentTagResponse> tags, List<AttachmentResponse> attachments, ContentHighlightResponse highlight,
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.ownerId = ownerId;
+        this.authorName = authorName;
         this.type = type;
         this.title = title;
         this.summary = summary;
@@ -103,6 +107,15 @@ public class ContentResponse implements InfrastructureResponse {
      */
     public String getOwnerId() {
         return ownerId;
+    }
+
+    /**
+     * 获取作者展示名。
+     *
+     * @return 作者展示名（可能为 null）
+     */
+    public String getAuthorName() {
+        return authorName;
     }
 
     /**

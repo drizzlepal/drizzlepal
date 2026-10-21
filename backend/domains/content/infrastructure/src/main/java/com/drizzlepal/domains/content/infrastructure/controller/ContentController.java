@@ -134,6 +134,8 @@ public class ContentController extends AbstractInfrastructureController {
      *        标签 ID 列表
      * @param search
      *        是否使用全文检索
+     * @param scope
+     *        数据范围（public 表示全站公开口径 PUBLISHED+PUBLIC，缺省为个人内容）
      * @return 内容分页结果
      */
     @Operation(summary = "分页/模糊查询个人内容")
@@ -141,12 +143,20 @@ public class ContentController extends AbstractInfrastructureController {
     public ResponseEntity<ContentPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String type, @RequestParam(required = false) List<String> tagIds,
-            @RequestParam(defaultValue = "false") boolean search) {
-        LogUtils.interfaceLog("接口调用 GET /api/contents page page={} size={} keyword={} type={} tagIds={} search={}",
-                page, size, keyword, type, tagIds, search);
-        PageResult<ContentResult> result = search
-                ? contentService.search(page, size, keyword, type, tagIds, currentReaderId())
-                : contentService.page(page, size, keyword, type, tagIds, currentReaderId());
+            @RequestParam(defaultValue = "false") boolean search,
+            @RequestParam(required = false) String scope) {
+        LogUtils.interfaceLog(
+                "接口调用 GET /api/contents page page={} size={} keyword={} type={} tagIds={} search={} scope={}",
+                page, size, keyword, type, tagIds, search, scope);
+        boolean publicScope = "public".equalsIgnoreCase(scope);
+        PageResult<ContentResult> result;
+        if (publicScope) {
+            result = search ? contentService.publicSearch(page, size, keyword, type, tagIds)
+                    : contentService.publicPage(page, size, keyword, type, tagIds);
+        } else {
+            result = search ? contentService.search(page, size, keyword, type, tagIds, currentReaderId())
+                    : contentService.page(page, size, keyword, type, tagIds, currentReaderId());
+        }
         return ResponseEntity
                 .ok(new ContentPageResponse(result.getRecords().stream().map(this::toContentResponse).toList(),
                         result.getTotal(), result.getPage(), result.getSize()));
@@ -509,8 +519,8 @@ public class ContentController extends AbstractInfrastructureController {
                 ? null
                 : new ContentHighlightResponse(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
                         result.getHighlight().getBody(), result.getHighlight().getAttachmentText());
-        return new ContentResponse(result.getId(), result.getOwnerId(), result.getType(), result.getTitle(),
-                result.getSummary(), result.getBodyFormat(), result.getBody(), result.getStatus(),
+        return new ContentResponse(result.getId(), result.getOwnerId(), result.getAuthorName(), result.getType(),
+                result.getTitle(), result.getSummary(), result.getBodyFormat(), result.getBody(), result.getStatus(),
                 result.getVisibility(), result.getCoverObjectKey(), tags, attachments, highlight, result.getCreatedBy(),
                 result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }

@@ -8,9 +8,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.api.command.ApiGetUsersByIdsCommand;
 import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
+import com.drizzlepal.domains.auth.api.result.ApiUserBriefResult;
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
 
 /**
@@ -42,6 +44,11 @@ public class TestRiskInfrastructureApplication {
             @Override
             public ApiAuthenticationInfoResult getAuthenticationInfo(ApiGetAuthenticationInfoCommand command) {
                 return null;
+            }
+
+            @Override
+            public List<ApiUserBriefResult> getUserBriefs(ApiGetUsersByIdsCommand command) {
+                return List.of();
             }
         };
     }

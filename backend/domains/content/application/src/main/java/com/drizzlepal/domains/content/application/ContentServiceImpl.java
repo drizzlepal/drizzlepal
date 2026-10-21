@@ -41,6 +41,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
@@ -71,6 +72,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     private final ContentIndexPort contentIndexPort;
     private final TextExtractionPort textExtractionPort;
     private final ContentAuthorizationPort authorizationPort;
+    private final ContentAuthorPort contentAuthorPort;
     private final DomainLogger domainLogger;
 
     /**
@@ -96,6 +98,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
      *        文本提取端口
      * @param authorizationPort
      *        授权端口（匿名公开只读权限判定）
+     * @param contentAuthorPort
+     *        内容作者展示名端口（公开口径内容标注作者）
      * @param domainLogger
      *        领域日志
      */
@@ -103,7 +107,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             ContentAttachmentRepository attachmentRepository, ContentShareRepository shareRepository,
             ContentQuery contentQuery, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
             ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort,
-            ContentAuthorizationPort authorizationPort, DomainLogger domainLogger) {
+            ContentAuthorizationPort authorizationPort, ContentAuthorPort contentAuthorPort,
+            DomainLogger domainLogger) {
         this.contentRepository = contentRepository;
         this.revisionRepository = revisionRepository;
         this.attachmentRepository = attachmentRepository;
@@ -114,6 +119,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         this.contentIndexPort = contentIndexPort;
         this.textExtractionPort = textExtractionPort;
         this.authorizationPort = authorizationPort;
+        this.contentAuthorPort = contentAuthorPort;
         this.domainLogger = domainLogger;
     }
 
@@ -157,9 +163,15 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     public ContentResult findById(String id, String ownerId) {
         if (AuthConstants.ANONYMOUS_USER_ID.equals(ownerId)) {
             ensureAnonymousReadGranted(ownerId);
-            return detailResult(requirePublicContent(id));
+            return detailWithAuthor(requirePublicContent(id));
         }
-        return detailResult(requireOwnedContent(id, ownerId));
+        Content content = contentRepository.findById(new ContentId(id)).orElse(null);
+        if (content != null && content.getStatus() == ContentStatus.PUBLISHED
+                && content.getVisibility() == Visibility.PUBLIC) {
+            // 公开内容（PUBLISHED + PUBLIC）对登录用户开放只读，属主之外也可访问
+            return detailWithAuthor(content);
+        }
+        return detailWithAuthor(requireOwnedContent(id, ownerId));
     }
 
     @Override
@@ -171,6 +183,55 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         }
         PageResult<Content> result = contentQuery.findPage(page, size, keyword, type, tagIds, ownerId);
         return contentDetailPage(result);
+    }
+
+    /**
+     * 全站公开内容分页（PUBLISHED + PUBLIC），登录与匿名口径一致，供博客首页信息流使用。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
+     * @return 公开内容分页结果（含作者展示名）
+     */
+    @Override
+    public PageResult<ContentResult> publicPage(int page, int size, String keyword, String type, List<String> tagIds) {
+        return enrichWithAuthor(contentDetailPage(contentQuery.findPublicPage(page, size, keyword, type, tagIds)));
+    }
+
+    /**
+     * 全站公开内容检索（与 {@link #publicPage} 同口径），优先全文索引，带标签时回退数据库连表。
+     *
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
+     * @return 公开内容检索结果（含作者展示名）
+     */
+    @Override
+    public PageResult<ContentResult> publicSearch(int page, int size, String keyword, String type,
+            List<String> tagIds) {
+        if (tagIds != null && !tagIds.isEmpty()) {
+            return publicPage(page, size, keyword, type, tagIds);
+        }
+        try {
+            return enrichWithAuthor(searchFromIndex(page, size, keyword, type, null, true));
+        } catch (RuntimeException e) {
+            domainLogger.warn("公开全文检索失败，降级为公开分页 keyword={} error={}", keyword, e.getMessage());
+            return publicPage(page, size, keyword, type, tagIds);
+        }
     }
 
     @Override
@@ -453,7 +514,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         Content content = contentRepository.findById(new ContentId(share.getContentId()))
                 .filter(c -> c.getStatus() == ContentStatus.PUBLISHED)
                 .orElseThrow(() -> new ContentShareNotFoundException(token));
-        return detailResult(content);
+        return detailWithAuthor(content);
     }
 
     @Override
@@ -554,6 +615,37 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
                 result.getRecords().stream().flatMap(c -> c.getTagIds().stream()).toList());
         List<ContentResult> records = result.getRecords().stream().map(c -> toResult(c, tagIndex, List.of())).toList();
         return new PageResult<>(records, result.getTotal(), result.getPage(), result.getSize());
+    }
+
+    /**
+     * 为内容结果分页批量补充作者展示名。
+     *
+     * @param result
+     *        内容结果分页
+     * @return 携带作者展示名的分页
+     */
+    private PageResult<ContentResult> enrichWithAuthor(PageResult<ContentResult> result) {
+        List<String> ownerIds = result.getRecords().stream().map(ContentResult::getOwnerId).distinct().toList();
+        if (ownerIds.isEmpty()) {
+            return result;
+        }
+        Map<String, String> names = contentAuthorPort.displayNames(ownerIds);
+        List<ContentResult> records = result.getRecords().stream()
+                .map(r -> r.withAuthor(names.get(r.getOwnerId())))
+                .toList();
+        return new PageResult<>(records, result.getTotal(), result.getPage(), result.getSize());
+    }
+
+    /**
+     * 取内容详情并携带作者展示名。
+     *
+     * @param content
+     *        内容聚合
+     * @return 携带作者展示名的详情
+     */
+    private ContentResult detailWithAuthor(Content content) {
+        String authorName = contentAuthorPort.displayNames(List.of(content.getOwnerId())).get(content.getOwnerId());
+        return detailResult(content).withAuthor(authorName);
     }
 
     private ContentResult applyTransition(String id, String ownerId, java.util.function.Consumer<Content> transition,

@@ -19,6 +19,7 @@ import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.authorization.DataAccessScope;
 import com.drizzlepal.domains.auth.application.authorization.ResourceAccessResult;
+import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
@@ -33,11 +34,14 @@ class AuthApiServiceImplTest {
     @Mock
     private AuthorizationService authorizationService;
 
+    @Mock
+    private UserQuery userQuery;
+
     private AuthApiServiceImpl impl;
 
     @BeforeEach
     void setUp() {
-        impl = new AuthApiServiceImpl(authApplicationService, authorizationService);
+        impl = new AuthApiServiceImpl(authApplicationService, authorizationService, userQuery);
     }
 
     @Test
