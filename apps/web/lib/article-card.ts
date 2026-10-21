@@ -8,6 +8,8 @@ export interface ArticleCard {
   slug: string;
   title: string;
   summary: string;
+  /** 作者展示名（公开口径内容标注，缺失时不展示）。 */
+  author?: string;
   /** Pre-formatted date string (yyyy年M月d日) — keeps SSR markup stable. */
   date: string;
   tags: string[];
@@ -70,6 +72,9 @@ export function toArticleCard(content: Content): ArticleCard {
     tags: content.tags?.map((t) => t.name) ?? [],
     readingMinutes: Math.ceil((content.body?.length ?? 0) / 200),
   };
+  if (content.authorName) {
+    card.author = content.authorName;
+  }
   if (content.highlight) {
     card.highlight = {
       ...(content.highlight.title ? { title: content.highlight.title } : {}),

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CalendarDays, Clock } from "lucide-react";
+import { CalendarDays, Clock, User } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
 import { fetchContentById } from "@/lib/content-api";
@@ -65,6 +65,12 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
             <Badge variant="secondary">
               {CONTENT_STATUS_LABELS[content.status as ContentStatus] ?? content.status}
             </Badge>
+            {content.authorName ? (
+              <span className="inline-flex items-center gap-1.5">
+                <User className="size-3.5" />
+                {content.authorName}
+              </span>
+            ) : null}
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-3.5" />
               {content.updatedAt ? formatDate(content.updatedAt) : formatDate(content.createdAt)}

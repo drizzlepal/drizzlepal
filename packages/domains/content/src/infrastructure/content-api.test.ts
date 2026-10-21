@@ -16,6 +16,15 @@ describe("createContentApi", () => {
     );
   });
 
+  it("passes public scope for site-wide published lists", async () => {
+    const request = vi.fn(async () => ({ records: [], total: 0, page: 1, size: 20 }));
+    const api = createContentApi(request as ApiRequest);
+
+    await api.fetchContentPage({ page: 1, size: 10, scope: "public" });
+
+    expect(request).toHaveBeenCalledWith("/api/contents?page=1&size=10&scope=public");
+  });
+
   it("posts payloads and passes anonymous token for shared content", async () => {
     const request = vi.fn(async () => ({}));
     const api = createContentApi(request as ApiRequest);

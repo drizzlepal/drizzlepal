@@ -32,6 +32,7 @@ export function createContentApi(request: ApiRequest) {
           ...(query?.type ? { type: query.type } : {}),
           ...(query?.tagIds?.length ? { tagIds: query.tagIds.join(",") } : {}),
           ...(query?.search ? { search: "true" } : {}),
+          ...(query?.scope ? { scope: query.scope } : {}),
         })}`,
       ),
 

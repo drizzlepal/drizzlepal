@@ -8,7 +8,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, stagger } from "animejs";
-import { ArrowRight, CalendarDays, Clock, Loader2, Search, SearchX, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Loader2, Search, SearchX, User, X } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import type { ArticleCard } from "@/lib/article-card";
 import { parseHighlight, toArticleCard, isPublished } from "@/lib/article-card";
@@ -38,6 +38,12 @@ function FeedCard({ post }: { post: ArticleCard }) {
       className="group -mx-3 flex flex-col gap-2.5 rounded-2xl border border-transparent px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/15 hover:bg-muted/60 hover:shadow-sm"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+        {post.author && (
+          <span className="inline-flex items-center gap-1.5">
+            <User className="size-3.5" />
+            {post.author}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1.5">
           <CalendarDays className="size-3.5" />
           {post.date}
@@ -143,7 +149,7 @@ export function HomeArticleFeed({
     const seq = ++searchSeqRef.current;
     setSearching(true);
     try {
-      const page = await fetchContentPage({ page: 1, size: 50, keyword: kw, search: true });
+      const page = await fetchContentPage({ page: 1, size: 50, keyword: kw, search: true, scope: "public" });
       if (searchSeqRef.current !== seq) {
         return;
       }
@@ -191,7 +197,7 @@ export function HomeArticleFeed({
     setLoading(true);
     setError(null);
     try {
-      const result = await fetchContentPage({ page: nextPage, size });
+      const result = await fetchContentPage({ page: nextPage, size, scope: "public" });
       setArticles((prev) => [
         ...prev,
         ...result.records.filter(isPublished).map(toArticleCard),

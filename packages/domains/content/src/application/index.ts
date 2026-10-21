@@ -38,6 +38,8 @@ export interface ContentQuery {
   type?: ContentType;
   tagIds?: string[];
   search?: boolean;
+  /** 数据范围：public = 全站公开口径（PUBLISHED+PUBLIC，登录/匿名一致），缺省为个人内容。 */
+  scope?: "public";
 }
 
 /** 附件管理页：附件分页查询响应（后端返回 PageResult<AttachmentResponse>）。 */
