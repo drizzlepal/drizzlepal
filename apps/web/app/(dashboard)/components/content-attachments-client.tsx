@@ -198,7 +198,7 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
       {/* 搜索与筛选栏 */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex-[1] min-w-[240px]">
@@ -304,104 +304,7 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
         )}
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-[260px]">附件文件名</TableHead>
-            <TableHead>关联内容标题</TableHead>
-            <TableHead className="w-[140px]">内容 ID</TableHead>
-            <TableHead className="w-[100px]">类型</TableHead>
-            <TableHead className="w-[100px]">大小</TableHead>
-            <TableHead className="w-[160px]">上传时间</TableHead>
-            <TableHead className="w-[100px]">状态</TableHead>
-            <TableHead className="w-[140px]">操作</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sortedRows.map((attachment) => {
-            const isArchived = Boolean(attachment.archived);
-            return (
-              <TableRow key={attachment.id}>
-                <TableCell>
-                  {attachment.fileName}
-                </TableCell>
-                <TableCell className="max-w-[200px] truncate">
-                  {attachment.contentTitle ? (
-                    <Button
-                      variant="link"
-                      size="sm"
-                      onClick={() => handleViewContent(attachment.contentId)}
-                      className="text-primary underline-offset-4 hover:underline font-medium truncate max-w-[180px] block"
-                    >
-                      {attachment.contentTitle}
-                    </Button>
-                  ) : (
-                    <span className="text-muted-foreground text-sm">无标题内容</span>
-                  )}
-                </TableCell>
-                <TableCell className="text-xs text-muted-foreground truncate">
-                  {attachment.contentId}
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground">
-                  {kindLabel[attachment.kind as keyof typeof kindLabel] ?? attachment.kind}
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground">
-                  {formatBytes(attachment.sizeBytes)}
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground">
-                  {formatDateTime(new Date(attachment.createdAt))}
-                </TableCell>
-                <TableCell>
-                  {isArchived ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
-                      <Archive className="size-3" /> 已归档
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs text-green-800">
-                      正常
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell>
-                  <div className="flex gap-1">
-                    {!isArchived && (
-                      <TableRowAction
-                        icon={<Archive />}
-                        label="归档"
-                        tooltip="归档附件（30 天后彻底删除）"
-                        onClick={() => handleArchive(attachment)}
-                      />
-                    )}
-                    {isArchived && (
-                      <TableRowAction
-                        icon={<ArchiveRestore />}
-                        label="恢复"
-                        tooltip="恢复归档附件"
-                        onClick={() => handleRestore(attachment)}
-                      />
-                    )}
-                    <TableRowAction
-                      icon={<Trash2 />}
-                      label={isArchived ? "彻底删除" : "归档删除"}
-                      tooltip={isArchived ? "立即彻底删除附件" : "归档附件（30 天后彻底删除）"}
-                      onClick={() => (isArchived ? handlePurge(attachment) : handleArchive(attachment))}
-                      className="text-destructive"
-                    />
-                  </div>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-          {sortedRows.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={8} className="text-center text-muted-foreground py-4">
-                {activeTab === "archived" ? "暂无归档附件" : "暂无附件"}
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-
+      {/* 分页固定在表格上方 */}
       <Pagination
         className="shrink-0"
         total={total}
@@ -413,6 +316,107 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
           setPage(1);
         }}
       />
+
+      {/* 附件表格（可滚动区域） */}
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[260px]">附件文件名</TableHead>
+              <TableHead>关联内容标题</TableHead>
+              <TableHead className="w-[140px]">内容 ID</TableHead>
+              <TableHead className="w-[100px]">类型</TableHead>
+              <TableHead className="w-[100px]">大小</TableHead>
+              <TableHead className="w-[160px]">上传时间</TableHead>
+              <TableHead className="w-[100px]">状态</TableHead>
+              <TableHead className="w-[140px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sortedRows.map((attachment) => {
+              const isArchived = Boolean(attachment.archived);
+              return (
+                <TableRow key={attachment.id}>
+                  <TableCell>
+                    {attachment.fileName}
+                  </TableCell>
+                  <TableCell className="max-w-[200px] truncate">
+                    {attachment.contentTitle ? (
+                      <Button
+                        variant="link"
+                        size="sm"
+                        onClick={() => handleViewContent(attachment.contentId)}
+                        className="text-primary underline-offset-4 hover:underline font-medium truncate max-w-[180px] block"
+                      >
+                        {attachment.contentTitle}
+                      </Button>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">无标题内容</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground truncate">
+                    {attachment.contentId}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {kindLabel[attachment.kind as keyof typeof kindLabel] ?? attachment.kind}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {formatBytes(attachment.sizeBytes)}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {formatDateTime(new Date(attachment.createdAt))}
+                  </TableCell>
+                  <TableCell>
+                    {isArchived ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
+                        <Archive className="size-3" /> 已归档
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs text-green-800">
+                        正常
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      {!isArchived && (
+                        <TableRowAction
+                          icon={<Archive />}
+                          label="归档"
+                          tooltip="归档附件（30 天后彻底删除）"
+                          onClick={() => handleArchive(attachment)}
+                        />
+                      )}
+                      {isArchived && (
+                        <TableRowAction
+                          icon={<ArchiveRestore />}
+                          label="恢复"
+                          tooltip="恢复归档附件"
+                          onClick={() => handleRestore(attachment)}
+                        />
+                      )}
+                      <TableRowAction
+                        icon={<Trash2 />}
+                        label={isArchived ? "彻底删除" : "归档删除"}
+                        tooltip={isArchived ? "立即彻底删除附件" : "归档附件（30 天后彻底删除）"}
+                        onClick={() => (isArchived ? handlePurge(attachment) : handleArchive(attachment))}
+                        className="text-destructive"
+                      />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+            {sortedRows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={8} className="text-center text-muted-foreground py-4">
+                  {activeTab === "archived" ? "暂无归档附件" : "暂无附件"}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       {/* 内容详情弹窗 */}
       <Dialog open={viewingContent !== null} onOpenChange={handleCloseView}>

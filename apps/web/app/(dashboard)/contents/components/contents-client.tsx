@@ -482,7 +482,7 @@ export function ContentsClient({
       <ConfirmDialog />
 
       <Dialog open={attachmentsOpen} onOpenChange={setAttachmentsOpen}>
-        <DialogContent className="flex h-[85vh] w-[85vw] flex-col sm:max-w-none">
+        <DialogContent className="flex h-[85vh] w-[85vw] flex-col sm:max-w-none overflow-y-auto">
           <DialogHeader>
             <DialogTitle>附件管理</DialogTitle>
             <DialogDescription>
