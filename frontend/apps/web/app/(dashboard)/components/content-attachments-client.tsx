@@ -420,7 +420,7 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
 
       {/* 内容详情弹窗 */}
       <Dialog open={viewingContent !== null} onOpenChange={handleCloseView}>
-        <DialogContent className="w-[50vw] max-w-[50vw]">
+        <DialogContent className="w-[50vw] max-w-[50vw]!important">
           <DialogHeader>
             <DialogTitle>内容详情：{viewingContent?.title}</DialogTitle>
             <DialogDescription asChild>
