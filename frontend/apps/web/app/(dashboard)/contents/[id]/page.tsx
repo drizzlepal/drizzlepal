@@ -57,33 +57,34 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
     <div className="min-h-full bg-background text-foreground">
       <div className="mx-auto w-full max-w-3xl px-6 py-12">
         <article className="flex flex-col gap-6">
-          <header className="flex flex-col gap-4">
-            <div className="sticky top-0 z-20 bg-background/95 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-              <Badge variant="outline">
-                {CONTENT_TYPE_LABELS[content.type as ContentType] ?? content.type}
-              </Badge>
-              <Badge variant="secondary">
-                {CONTENT_STATUS_LABELS[content.status as ContentStatus] ?? content.status}
-              </Badge>
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="size-3.5" />
-                {content.updatedAt ? formatDate(content.updatedAt) : formatDate(content.createdAt)}
+          {/* 文章元信息：粘性布局在文章容器级别，滚动正文时固定在顶部，不参与正文滚动 */}
+          <div className="sticky top-0 z-20 bg-background/95 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+            <Badge variant="outline">
+              {CONTENT_TYPE_LABELS[content.type as ContentType] ?? content.type}
+            </Badge>
+            <Badge variant="secondary">
+              {CONTENT_STATUS_LABELS[content.status as ContentStatus] ?? content.status}
+            </Badge>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-3.5" />
+              {content.updatedAt ? formatDate(content.updatedAt) : formatDate(content.createdAt)}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="size-3.5" />
+              {readingMinutes(content)} 分钟阅读
+            </span>
+            {content.tags && content.tags.length > 0 ? (
+              <span className="flex flex-wrap gap-1.5">
+                {content.tags.map((tag) => (
+                  <Badge key={tag.id} variant="outline">
+                    {tag.name}
+                  </Badge>
+                ))}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="size-3.5" />
-                {readingMinutes(content)} 分钟阅读
-              </span>
-              {content.tags && content.tags.length > 0 ? (
-                <span className="flex flex-wrap gap-1.5">
-                  {content.tags.map((tag) => (
-                    <Badge key={tag.id} variant="outline">
-                      {tag.name}
-                    </Badge>
-                  ))}
-                </span>
-              ) : null}
-            </div>
+            ) : null}
+          </div>
 
+          <header className="flex flex-col gap-4">
             <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
               {content.title}
             </h1>
