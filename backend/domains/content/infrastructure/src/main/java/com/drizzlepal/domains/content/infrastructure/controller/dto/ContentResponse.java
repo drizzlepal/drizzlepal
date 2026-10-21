@@ -19,6 +19,8 @@ public class ContentResponse implements InfrastructureResponse {
     private final String status;
     private final String visibility;
     private final String coverObjectKey;
+    /** 阅读热度。 */
+    private final Integer heatScore;
     private final List<ContentTagResponse> tags;
     private final List<AttachmentResponse> attachments;
     private final ContentHighlightResponse highlight;
@@ -52,6 +54,8 @@ public class ContentResponse implements InfrastructureResponse {
      *        可见性
      * @param coverObjectKey
      *        封面对象键
+     * @param heatScore
+     *        阅读热度
      * @param tags
      *        标签列表
      * @param attachments
@@ -69,8 +73,9 @@ public class ContentResponse implements InfrastructureResponse {
      */
     public ContentResponse(String id, String ownerId, String authorName, String type, String title, String summary,
             String bodyFormat, String body, String status, String visibility, String coverObjectKey,
-            List<ContentTagResponse> tags, List<AttachmentResponse> attachments, ContentHighlightResponse highlight,
-            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+            Integer heatScore, List<ContentTagResponse> tags, List<AttachmentResponse> attachments,
+            ContentHighlightResponse highlight, String createdBy, String updatedBy, LocalDateTime createdAt,
+            LocalDateTime updatedAt) {
         this.id = id;
         this.ownerId = ownerId;
         this.authorName = authorName;
@@ -82,6 +87,7 @@ public class ContentResponse implements InfrastructureResponse {
         this.status = status;
         this.visibility = visibility;
         this.coverObjectKey = coverObjectKey;
+        this.heatScore = heatScore;
         this.tags = tags;
         this.attachments = attachments;
         this.highlight = highlight;
@@ -188,6 +194,10 @@ public class ContentResponse implements InfrastructureResponse {
      */
     public String getCoverObjectKey() {
         return coverObjectKey;
+    }
+
+    public Integer getHeatScore() {
+        return heatScore;
     }
 
     /**

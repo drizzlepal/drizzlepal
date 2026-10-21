@@ -138,7 +138,8 @@ public class ContentQueryImpl implements ContentQuery {
             }
             wrapper.in("id", contentIds);
         }
-        wrapper.orderByDesc("updated_at");
+        // 公开口径按热度优先，同热度则按更新时间倒序
+        wrapper.orderByDesc("heat_score", "updated_at");
         mpPage = contentMapper.selectPage(mpPage, wrapper);
         List<Content> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
                 contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();

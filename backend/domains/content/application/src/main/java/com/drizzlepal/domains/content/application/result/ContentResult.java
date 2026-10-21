@@ -19,6 +19,8 @@ public class ContentResult extends AbstractApplicationResult {
     private final String status;
     private final String visibility;
     private final String coverObjectKey;
+    /** 阅读热度（GET /api/contents/{id} 命中时自增）。 */
+    private final Integer heatScore;
     private final List<TagInfo> tags;
     private final List<AttachmentResult> attachments;
     private final ContentHighlightResult highlight;
@@ -51,6 +53,8 @@ public class ContentResult extends AbstractApplicationResult {
      *        可见性
      * @param coverObjectKey
      *        封面对象键
+     * @param heatScore
+     *        阅读热度
      * @param tags
      *        标签列表
      * @param attachments
@@ -69,9 +73,9 @@ public class ContentResult extends AbstractApplicationResult {
      *        作者展示名（可为 null）
      */
     public ContentResult(String id, String ownerId, String type, String title, String summary, String bodyFormat,
-            String body, String status, String visibility, String coverObjectKey, List<TagInfo> tags,
-            List<AttachmentResult> attachments, ContentHighlightResult highlight, String createdBy, String updatedBy,
-            LocalDateTime createdAt, LocalDateTime updatedAt, String authorName) {
+            String body, String status, String visibility, String coverObjectKey, Integer heatScore,
+            List<TagInfo> tags, List<AttachmentResult> attachments, ContentHighlightResult highlight,
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, String authorName) {
         this.id = id;
         this.ownerId = ownerId;
         this.type = type;
@@ -82,6 +86,7 @@ public class ContentResult extends AbstractApplicationResult {
         this.status = status;
         this.visibility = visibility;
         this.coverObjectKey = coverObjectKey;
+        this.heatScore = heatScore;
         this.tags = tags;
         this.attachments = attachments;
         this.highlight = highlight;
@@ -115,6 +120,8 @@ public class ContentResult extends AbstractApplicationResult {
      *        可见性
      * @param coverObjectKey
      *        封面对象键
+     * @param heatScore
+     *        阅读热度
      * @param tags
      *        标签列表
      * @param attachments
@@ -129,14 +136,14 @@ public class ContentResult extends AbstractApplicationResult {
      *        创建时间
      * @param updatedAt
      *        更新时间
-     * @deprecated 保留旧构造签名（作者展示名缺省），新代码请使用 18 参构造。
+     * @deprecated 保留旧构造签名（作者展示名缺省），新代码请使用 19 参构造。
      */
     @Deprecated
     public ContentResult(String id, String ownerId, String type, String title, String summary, String bodyFormat,
-            String body, String status, String visibility, String coverObjectKey, List<TagInfo> tags,
-            List<AttachmentResult> attachments, ContentHighlightResult highlight, String createdBy, String updatedBy,
-            LocalDateTime createdAt, LocalDateTime updatedAt) {
-        this(id, ownerId, type, title, summary, bodyFormat, body, status, visibility, coverObjectKey, tags,
+            String body, String status, String visibility, String coverObjectKey, Integer heatScore,
+            List<TagInfo> tags, List<AttachmentResult> attachments, ContentHighlightResult highlight, String createdBy,
+            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this(id, ownerId, type, title, summary, bodyFormat, body, status, visibility, coverObjectKey, heatScore, tags,
                 attachments, highlight, createdBy, updatedBy, createdAt, updatedAt, null);
     }
 
@@ -149,7 +156,8 @@ public class ContentResult extends AbstractApplicationResult {
      */
     public ContentResult withAuthor(String authorName) {
         return new ContentResult(id, ownerId, type, title, summary, bodyFormat, body, status, visibility,
-                coverObjectKey, tags, attachments, highlight, createdBy, updatedBy, createdAt, updatedAt, authorName);
+                coverObjectKey, heatScore, tags, attachments, highlight, createdBy, updatedBy, createdAt, updatedAt,
+                authorName);
     }
 
     public String getId() {
@@ -190,6 +198,10 @@ public class ContentResult extends AbstractApplicationResult {
 
     public String getCoverObjectKey() {
         return coverObjectKey;
+    }
+
+    public Integer getHeatScore() {
+        return heatScore;
     }
 
     public List<TagInfo> getTags() {

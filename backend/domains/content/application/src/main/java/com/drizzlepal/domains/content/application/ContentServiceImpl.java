@@ -416,9 +416,17 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
                 .collect(Collectors.toMap(c -> c.getId().getValue(), Content::getTitle, (a, b) -> a));
         List<AttachmentResult> results = attachments.stream().map(a -> {
             String contentTitle = titleMap.get(a.getContentId());
+            // 对象存储预签名失败不应拖垮附件列表：降级为空链接
+            String url;
+            try {
+                url = objectStoragePort.presignedGetUrl(a.getObjectKey());
+            } catch (Exception e) {
+                domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}",
+                        a.getId(), a.getObjectKey(), e.getMessage());
+                url = null;
+            }
             return new AttachmentResult(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(),
-                    a.getSizeBytes(), a.getKind().name(),
-                    objectStoragePort.presignedGetUrl(a.getObjectKey()), a.getArchived(), a.getArchivedAt(),
+                    a.getSizeBytes(), a.getKind().name(), url, a.getArchived(), a.getArchivedAt(),
                     a.getPurgeAt(), a.getCreatedAt(), contentTitle);
         }).toList();
         return new PageResult<>(results, attachmentPage.getTotal(), attachmentPage.getPage(),
@@ -644,6 +652,9 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
      * @return 携带作者展示名的详情
      */
     private ContentResult detailWithAuthor(Content content) {
+        // 阅览自增热度：公开内容详情页每次命中均计入热度，供公开列表按热度排序。
+        content.incrementHeatScore();
+        contentRepository.save(content);
         String authorName = contentAuthorPort.displayNames(List.of(content.getOwnerId())).get(content.getOwnerId());
         return detailResult(content).withAuthor(authorName);
     }
@@ -710,9 +721,9 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         List<TagInfo> tags = content.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
         return new ContentResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
                 content.getTitle(), content.getSummary(), content.getBodyFormat(), content.getBody(),
-                content.getStatus().name(), content.getVisibility().name(), content.getCoverObjectKey(), tags,
-                attachments, highlight, content.getCreatedBy(), content.getUpdatedBy(), content.getCreatedAt(),
-                content.getUpdatedAt());
+                content.getStatus().name(), content.getVisibility().name(), content.getCoverObjectKey(),
+                content.getHeatScore(), tags, attachments, highlight, content.getCreatedBy(),
+                content.getUpdatedBy(), content.getCreatedAt(), content.getUpdatedAt());
     }
 
     private ContentHighlightResult toHighlightResult(ContentSearchHighlight highlight) {
@@ -724,9 +735,17 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     }
 
     private AttachmentResult toAttachmentResult(ContentAttachment attachment) {
+        // 对象存储预签名失败不应拖垮内容详情：降级为空链接，前端可据此隐藏下载入口
+        String url;
+        try {
+            url = objectStoragePort.presignedGetUrl(attachment.getObjectKey());
+        } catch (Exception e) {
+            domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}",
+                    attachment.getId(), attachment.getObjectKey(), e.getMessage());
+            url = null;
+        }
         return new AttachmentResult(attachment.getId(), attachment.getContentId(), attachment.getFileName(),
-                attachment.getMimeType(), attachment.getSizeBytes(), attachment.getKind().name(),
-                objectStoragePort.presignedGetUrl(attachment.getObjectKey()),
+                attachment.getMimeType(), attachment.getSizeBytes(), attachment.getKind().name(), url,
                 attachment.getArchived(), attachment.getArchivedAt(), attachment.getPurgeAt(),
                 attachment.getCreatedAt());
     }

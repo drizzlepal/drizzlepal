@@ -1,12 +1,17 @@
 import { BlogShell } from "@/components/blog-shell";
 import { fetchContentPage } from "@/lib/content-api";
-import { isPublished, toArticleCard } from "@/lib/article-card";
+import { isPublished, toArticleCard, toTagPills } from "@/lib/article-card";
 import { HomeArticleFeed } from "@/app/components/home-article-feed";
 
 const PAGE_SIZE = 10;
 
 export default async function HomePage() {
-  const result = await fetchContentPage({ page: 1, size: PAGE_SIZE, scope: "public" });
+  const [result, tagSource] = await Promise.all([
+    fetchContentPage({ page: 1, size: PAGE_SIZE, scope: "public" }),
+    // 匿名可达的公开口径全量一页：首页侧边栏标签从内容自带 tags 聚合计数。
+    fetchContentPage({ page: 1, size: 100, scope: "public" }).catch(() => null),
+  ]);
+  const pills = toTagPills(tagSource?.records ?? []);
 
   const initialArticles = result.records
     .filter(isPublished)
@@ -15,7 +20,7 @@ export default async function HomePage() {
   return (
     <BlogShell>
       <div className="min-h-full bg-background text-foreground">
-        <div className="mx-auto w-full max-w-3xl px-6 pb-24">
+        <div className="mx-auto w-full max-w-7xl px-6 pb-24">
           <section className="flex flex-col gap-5 border-b border-border/70 py-16">
             <div className="flex flex-col gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
               <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
@@ -40,11 +45,12 @@ export default async function HomePage() {
               initialPage={result.page}
               size={result.size}
               total={result.total}
+              pills={pills}
             />
           )}
 
           <footer className="border-t border-border/70 py-8">
-            <div className="mx-auto w-full max-w-3xl px-6 text-xs text-muted-foreground">
+            <div className="w-full text-xs text-muted-foreground">
               © {new Date().getFullYear()} DrizzlePal
             </div>
           </footer>

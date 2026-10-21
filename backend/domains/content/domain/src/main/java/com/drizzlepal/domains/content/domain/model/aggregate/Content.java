@@ -33,6 +33,9 @@ public class Content extends AbstractAuditableAggregate {
 
     private String coverObjectKey;
 
+    /** 阅读热度（GET /api/contents/{id} 命中时自增，供公开列表按热度排序）。 */
+    private Integer heatScore;
+
     private List<String> tagIds;
 
     public Content(ContentId id, String ownerId, ContentType type, String title, String summary, String bodyFormat,
@@ -78,6 +81,7 @@ public class Content extends AbstractAuditableAggregate {
         this.status = status == null ? ContentStatus.DRAFT : status;
         this.visibility = visibility == null ? Visibility.PRIVATE : visibility;
         this.coverObjectKey = coverObjectKey;
+        this.heatScore = 0;
         this.tagIds = normalizeTagIds(tagIds);
     }
 
@@ -195,6 +199,18 @@ public class Content extends AbstractAuditableAggregate {
 
     public void setCoverObjectKey(String coverObjectKey) {
         this.coverObjectKey = coverObjectKey;
+    }
+
+    public Integer getHeatScore() {
+        return heatScore;
+    }
+
+    public void setHeatScore(Integer heatScore) {
+        this.heatScore = heatScore;
+    }
+
+    public void incrementHeatScore() {
+        this.heatScore = (this.heatScore == null ? 0 : this.heatScore) + 1;
     }
 
     public List<String> getTagIds() {

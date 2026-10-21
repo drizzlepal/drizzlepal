@@ -5,14 +5,16 @@
 // 节奏是严格手势驱动：每批加载后哨兵必须先离开视口（用户滚回去），
 // 再滑到底才解锁下一批——停在底部不会连发取完。
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, stagger } from "animejs";
-import { ArrowRight, CalendarDays, Clock, Loader2, Search, SearchX, User, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Flame, Loader2, RotateCcw, Search, SearchX, User, X } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
-import type { ArticleCard } from "@/lib/article-card";
+import { cn } from "@workspace/ui/lib/utils";
+import type { ArticleCard, TagPill } from "@/lib/article-card";
 import { parseHighlight, toArticleCard, isPublished } from "@/lib/article-card";
 import { fetchContentPage } from "@/lib/content-api";
+import { HomeTagCloud } from "@/app/components/home-tag-cloud";
 
 interface HomeArticleFeedProps {
   initialArticles: ArticleCard[];
@@ -20,10 +22,12 @@ interface HomeArticleFeedProps {
   initialPage: number;
   size: number;
   total: number;
+  /** 标签云 pills（RSC 从公开口径聚合，含真实计数），供侧边栏筛选。 */
+  pills: TagPill[];
 }
 
-/** 文章卡片公共形态：信息流与检索结果共用同一 markup 与 hover 反馈。 */
-function FeedCard({ post }: { post: ArticleCard }) {
+/** 文章卡片公共形态：信息流（含头条 featured 变体）与检索结果共用同一 markup。 */
+function FeedCard({ post, featured = false }: { post: ArticleCard; featured?: boolean }) {
   const hi = post.highlight;
   const hasHighlightTitle = Boolean(hi?.title);
   const hasHighlightSummary = Boolean(hi?.summary);
@@ -31,13 +35,24 @@ function FeedCard({ post }: { post: ArticleCard }) {
   const bodySnippet = !hasHighlightTitle && !hasHighlightSummary && hi?.body ? hi.body : null;
   return (
     <Link
-      href={`/contents/${post.slug}`}
+      href={`/article/${post.slug}`}
       target="_blank"
       rel="noopener noreferrer"
       data-feed-item
-      className="group -mx-3 flex flex-col gap-2.5 rounded-2xl border border-transparent px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/15 hover:bg-muted/60 hover:shadow-sm"
+      className={cn(
+        "group -mx-3 flex flex-col gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
+        featured
+          ? "border-primary/25 bg-muted/40 gap-3 px-4 py-6 hover:border-primary/40"
+          : "border-transparent hover:border-primary/15 hover:bg-muted/60",
+      )}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+        {featured && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-primary">
+            <Flame className="size-3" />
+            精选
+          </span>
+        )}
         {post.author && (
           <span className="inline-flex items-center gap-1.5">
             <User className="size-3.5" />
@@ -52,6 +67,12 @@ function FeedCard({ post }: { post: ArticleCard }) {
           <Clock className="size-3.5" />
           {post.readingMinutes} 分钟阅读
         </span>
+        {post.heatScore != null && post.heatScore > 0 && (
+          <span className="inline-flex items-center gap-1.5">
+            <Flame className="size-3.5 text-primary" />
+            {post.heatScore} 次阅读
+          </span>
+        )}
         <span className="flex flex-wrap gap-1.5">
           {post.tags.map((tag) => (
             <Badge key={tag} variant="secondary">
@@ -61,10 +82,22 @@ function FeedCard({ post }: { post: ArticleCard }) {
         </span>
       </div>
 
-      <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary">
+      <h2
+        className={cn(
+          "font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary",
+          featured ? "text-2xl" : "text-xl",
+        )}
+      >
         {hi?.title ? <HitText text={hi.title} bold /> : post.title}
       </h2>
-      <p className="text-sm leading-6 text-muted-foreground">
+      <p
+        className={cn(
+          "text-muted-foreground",
+          featured
+            ? "text-[0.9375rem] leading-7 line-clamp-3"
+            : "text-sm leading-6 line-clamp-2",
+        )}
+      >
         {hi?.summary ? <HitText text={hi.summary} /> : post.summary}
       </p>
       {bodySnippet && (
@@ -104,6 +137,7 @@ export function HomeArticleFeed({
   initialPage,
   size,
   total,
+  pills,
 }: HomeArticleFeedProps) {
   const initialTotalPages = Math.ceil(total / size);
   const [articles, setArticles] = useState(initialArticles);
@@ -112,6 +146,7 @@ export function HomeArticleFeed({
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [feedTotal, setFeedTotal] = useState(total);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const feedRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -126,7 +161,74 @@ export function HomeArticleFeed({
   const [searchError, setSearchError] = useState<string | null>(null);
   const searchSeqRef = useRef(0);
   const lastSearchRef = useRef("");
+  /** 最近一次成功发起检索的纯关键字（展示用；lastSearchRef 含 tag 维度做去重）。*/
+  const lastKwRef = useRef("");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // 侧边栏标签云多选筛选：直接存 tag id（无类别级联，树形语义已不需要）。
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+  const pillMap = useMemo(() => new Map(pills.map((pill) => [pill.id, pill])), [pills]);
+  // 过滤条件全部经 ref 读取，检索回调保持稳定引用（不因选签变化重建）。
+  const tagIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    tagIdsRef.current = selectedTagIds;
+  });
+  // 过滤/检索共用的哨兵准星与请求序号：与检索互为序号作废，防止两路响应先后回包赛跑。
+  const filterSeqRef = useRef(0);
+  const armedRef = useRef(true);
+  const firstRunRef = useRef(true);
+  const [filtering, setFiltering] = useState(false);
+
+  // 按当前标签（可空）重拉第 1 页替换默认信息流；清选时直接复位为 SSR 初始数据。
+  const refetchDefault = useCallback(
+    async (ids: string[]) => {
+      if (ids.length === 0) {
+        filterSeqRef.current += 1;
+        searchSeqRef.current += 1;
+        setResults(null);
+        setFeedTotal(total);
+        setArticles(initialArticles);
+        settledRef.current = initialArticles.length;
+        armedRef.current = true;
+        setNextPage(initialPage < initialTotalPages ? initialPage + 1 : null);
+        setFiltering(false);
+        return;
+      }
+      const seq = ++filterSeqRef.current;
+      searchSeqRef.current += 1;
+      setFiltering(true);
+      setError(null);
+      try {
+        const result = await fetchContentPage({
+          page: 1,
+          size,
+          scope: "public",
+          tagIds: ids,
+        });
+        if (filterSeqRef.current !== seq) {
+          return;
+        }
+        const next = result.records.filter(isPublished).map(toArticleCard);
+        settledRef.current = 0; // 整批重新做入场动画
+        armedRef.current = true;
+        setArticles(next);
+        setFeedTotal(result.total);
+        setResults(null);
+        const totalPagesOf = Math.ceil(result.total / result.size);
+        setNextPage(result.page + 1 <= totalPagesOf ? result.page + 1 : null);
+      } catch {
+        if (filterSeqRef.current !== seq) {
+          return;
+        }
+        setError("按标签筛选失败，请稍后重试。");
+      } finally {
+        if (filterSeqRef.current === seq) {
+          setFiltering(false);
+        }
+      }
+    },
+    [initialArticles, initialPage, initialTotalPages, size, total],
+  );
 
   const runSearch = useCallback(async (raw: string) => {
     const kw = raw.trim();
@@ -134,22 +236,36 @@ export function HomeArticleFeed({
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    // 作废在途的按标签拉取，两路响应互不污染
+    filterSeqRef.current += 1;
+    const searchKey = `${kw}|${tagIdsRef.current.join(",")}`;
     if (!kw) {
       lastSearchRef.current = "";
+      lastKwRef.current = "";
       searchSeqRef.current += 1;
       setResults(null);
       setSearchError(null);
       setSearching(false);
+      // 清空检索：按当前选签回到对应默认流（无选签时直接复位 SSR 初始数据，不发请求）。
+      void refetchDefault([...tagIdsRef.current]);
       return;
     }
-    if (kw === lastSearchRef.current) {
+    if (searchKey === lastSearchRef.current) {
       return;
     }
-    lastSearchRef.current = kw;
+    lastSearchRef.current = searchKey;
+    lastKwRef.current = kw;
     const seq = ++searchSeqRef.current;
     setSearching(true);
     try {
-      const page = await fetchContentPage({ page: 1, size: 50, keyword: kw, search: true, scope: "public" });
+      const page = await fetchContentPage({
+        page: 1,
+        size: 50,
+        keyword: kw,
+        search: true,
+        scope: "public",
+        ...(tagIdsRef.current.length ? { tagIds: tagIdsRef.current } : {}),
+      });
       if (searchSeqRef.current !== seq) {
         return;
       }
@@ -167,7 +283,7 @@ export function HomeArticleFeed({
         setSearching(false);
       }
     }
-  }, []);
+  }, [refetchDefault]);
 
   // 输入 400ms 去抖后自动检索；置空立即复位默认信息流。
   useEffect(() => {
@@ -185,9 +301,29 @@ export function HomeArticleFeed({
       }
     };
   }, [query, runSearch]);
-  // 哨兵「准星」：true = 哨兵再次进入视口时允许加载下一批。
-  // 加载一批后立即熄灭，哨兵离开视口（用户滚回去）才重新点亮。
-  const armedRef = useRef(true);
+
+  // 标签云切换（唯一入口）：由 selectedTagIds 变化联动检索/默认流。
+  const handleTagToggle = useCallback((tagId: string) => {
+    setSelectedTagIds((prev) =>
+      prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId],
+    );
+  }, []);
+  const handleTagClear = useCallback(() => setSelectedTagIds([]), []);
+
+  // 跳过 mount（SSR 初始数据已就位），其后每次选签变化重拉对应视图。
+  useEffect(() => {
+    if (firstRunRef.current) {
+      firstRunRef.current = false;
+      return;
+    }
+    if (query.trim()) {
+      void runSearch(query);
+    } else {
+      void refetchDefault(selectedTagIds);
+    }
+    // 主动依赖：选签即触发（query/refetch 变化不重复触发）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTagIds]);
 
   const loadMore = useCallback(async () => {
     if (nextPage === null || loading) {
@@ -197,7 +333,12 @@ export function HomeArticleFeed({
     setLoading(true);
     setError(null);
     try {
-      const result = await fetchContentPage({ page: nextPage, size, scope: "public" });
+      const result = await fetchContentPage({
+        page: nextPage,
+        size,
+        scope: "public",
+        ...(tagIdsRef.current.length ? { tagIds: tagIdsRef.current } : {}),
+      });
       setArticles((prev) => [
         ...prev,
         ...result.records.filter(isPublished).map(toArticleCard),
@@ -280,12 +421,74 @@ export function HomeArticleFeed({
     });
   }, [results]);
 
+  const hasTagsColumn = pills.length > 0;
+  // 头条 = 默认流第一条（单列大卡）；其余保持单列信息流。
+  const [featuredPost, ...restPosts] = articles;
+
   return (
-    <section ref={feedRef} className="flex flex-col gap-1 py-12">
-      <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-        <ArrowRight className="size-4" />
-        {results !== null ? "检索结果" : `最新文章 · 共 ${total} 篇`}
+    <div
+      className={
+        hasTagsColumn
+          ? "grid grid-cols-1 items-start gap-x-8 gap-y-10 py-12 lg:grid-cols-12"
+          : "grid grid-cols-1 items-start py-12"
+      }
+    >
+      <section
+        ref={feedRef}
+        className={cn("flex flex-col gap-1", hasTagsColumn && "order-2 lg:order-none lg:col-span-8")}
+      >
+      {/* 筛选状态条：当前视图 + 激活标签 chips（可点移除）+ 计数 + 重置 */}
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border/60 bg-muted/40 px-4 py-3 backdrop-blur-sm">
+        <span className="flex items-center gap-2 text-sm text-muted-foreground">
+          {results === null && selectedTagIds.length > 0 ? (
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-2 rounded-full bg-primary" />
+            </span>
+          ) : (
+            <ArrowRight className="size-4" />
+          )}
+          {results !== null ? "检索结果" : selectedTagIds.length > 0 ? "标签筛选" : "最新文章"}
+        </span>
+        {selectedTagIds.length > 0 && (
+          <span className="flex flex-wrap gap-1.5">
+            {selectedTagIds.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={`移除标签 ${pillMap.get(id)?.name ?? id}`}
+                onClick={() => handleTagToggle(id)}
+                className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs text-primary transition-colors hover:bg-primary/20"
+              >
+                {pillMap.get(id)?.name ?? id}
+                <X className="size-3" />
+              </button>
+            ))}
+          </span>
+        )}
+        <span className="text-sm text-muted-foreground">
+          {results !== null ? `共 ${resultTotal} 篇命中` : `共 ${feedTotal} 篇`}
+        </span>
+        {(filtering || searching) && (
+          <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+        )}
+        {selectedTagIds.length > 0 && (
+          <button
+            type="button"
+            onClick={handleTagClear}
+            className="ml-auto inline-flex items-center gap-1 rounded-full border border-border/60 px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <RotateCcw className="size-3" />
+            重置
+          </button>
+        )}
       </div>
+
+      {error && nextPage !== null && (
+        <p className="mb-2 text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
 
       <form
         onSubmit={(event) => {
@@ -335,12 +538,12 @@ export function HomeArticleFeed({
           ) : results.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-16 text-center text-sm text-muted-foreground">
               <SearchX className="size-8 text-muted-foreground/60" />
-              <p>没有找到与「{lastSearchRef.current}」相关的已发布文章</p>
+              <p>没有找到与「{lastKwRef.current}」相关的已发布文章</p>
             </div>
           ) : (
             <>
               <p className="mb-4 text-sm text-muted-foreground">
-                「{lastSearchRef.current}」· 共 {resultTotal} 篇命中
+                「{lastKwRef.current}」· 共 {resultTotal} 篇命中
               </p>
               <div data-search-list className="flex flex-col gap-1">
                 {results.map((post) => (
@@ -352,7 +555,8 @@ export function HomeArticleFeed({
         </div>
       ) : (
         <div data-feed-list className="flex flex-col gap-1">
-          {articles.map((post) => (
+          {featuredPost && <FeedCard post={featuredPost} featured />}
+          {restPosts.map((post) => (
             <FeedCard key={post.slug} post={post} />
           ))}
 
@@ -374,12 +578,28 @@ export function HomeArticleFeed({
 
           {nextPage === null && (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              已显示全部 {Math.max(articles.length, total)} 篇文章
+              已显示全部 {Math.max(articles.length, feedTotal)} 篇文章
               {error && <p className="mt-2 text-destructive">{error}</p>}
             </div>
           )}
         </div>
       )}
-    </section>
+
+      </section>
+
+      {hasTagsColumn && (
+        <aside
+          aria-label="首页侧边栏"
+          className={cn(hasTagsColumn && "order-1 lg:order-none lg:col-span-4 lg:sticky lg:top-6")}
+        >
+          <HomeTagCloud
+            pills={pills}
+            activeTagIds={selectedTagIds}
+            onToggle={handleTagToggle}
+            onClear={handleTagClear}
+          />
+        </aside>
+      )}
+    </div>
   );
 }

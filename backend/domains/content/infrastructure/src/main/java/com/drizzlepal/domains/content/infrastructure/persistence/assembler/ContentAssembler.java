@@ -30,6 +30,7 @@ public class ContentAssembler implements InfrastructureAssembler {
                 ContentType.valueOf(dataObject.getType()), dataObject.getTitle(), dataObject.getSummary(),
                 dataObject.getBodyFormat(), dataObject.getBody(), ContentStatus.valueOf(dataObject.getStatus()),
                 Visibility.valueOf(dataObject.getVisibility()), dataObject.getCoverObjectKey());
+        content.setHeatScore(dataObject.getHeatScore());
         content.setCreatedAt(dataObject.getCreatedAt());
         content.setUpdatedAt(dataObject.getUpdatedAt());
         content.setCreatedBy(dataObject.getCreatedBy());
@@ -76,6 +77,7 @@ public class ContentAssembler implements InfrastructureAssembler {
         dataObject.setStatus(content.getStatus().name());
         dataObject.setVisibility(content.getVisibility().name());
         dataObject.setCoverObjectKey(content.getCoverObjectKey());
+        dataObject.setHeatScore(content.getHeatScore());
         return dataObject;
     }
 

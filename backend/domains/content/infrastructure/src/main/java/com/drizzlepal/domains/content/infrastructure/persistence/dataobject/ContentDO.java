@@ -24,6 +24,9 @@ public class ContentDO extends BaseAuditDO {
 
     private String coverObjectKey;
 
+    /** 阅读热度（GET /api/contents/{id} 命中时自增，供公开列表按热度排序）。 */
+    private Integer heatScore;
+
     public String getOwnerId() {
         return ownerId;
     }
@@ -96,4 +99,11 @@ public class ContentDO extends BaseAuditDO {
         this.coverObjectKey = coverObjectKey;
     }
 
+    public Integer getHeatScore() {
+        return heatScore;
+    }
+
+    public void setHeatScore(Integer heatScore) {
+        this.heatScore = heatScore;
+    }
 }
