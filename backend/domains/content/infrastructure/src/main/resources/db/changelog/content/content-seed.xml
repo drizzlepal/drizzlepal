@@ -1903,7 +1903,7 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
             DO $$
             BEGIN
                 IF to_regclass('public.tag') IS NOT NULL THEN
-                    UPDATE tag t
+                    UPDATE public.tag t
                     SET usage_count = (SELECT count(*) FROM content_tag ct WHERE ct.tag_id = t.id),
                         updated_at = CURRENT_TIMESTAMP
                     WHERE t.id IN ('tag-doc-architecture', 'tag-doc-engineering', 'tag-doc-cache', 'tag-doc-database', 'tag-doc-distributed', 'tag-doc-network-security', 'tag-doc-review', 'tag-doc-interview', 'tag-tool-backend', 'tag-tool-frontend', 'tag-tool-devops');

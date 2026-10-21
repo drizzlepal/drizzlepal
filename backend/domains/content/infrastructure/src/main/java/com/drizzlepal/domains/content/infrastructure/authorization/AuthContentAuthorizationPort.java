@@ -30,9 +30,13 @@ public class AuthContentAuthorizationPort extends AbstractApplicationPort implem
 
     @Override
     public boolean isResourceGranted(String userId, String resourceId) {
-        ApiResourceAccessResult result = authApiService
-                .resolveResourceAccess(new ApiResolveResourceAccessCommand(userId, resourceId));
-        return result != null && result.isGranted();
+        try {
+            ApiResourceAccessResult result = authApiService
+                    .resolveResourceAccess(new ApiResolveResourceAccessCommand(userId, resourceId));
+            return result != null && result.isGranted();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
 }

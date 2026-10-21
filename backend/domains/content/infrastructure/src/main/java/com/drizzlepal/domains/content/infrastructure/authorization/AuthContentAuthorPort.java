@@ -29,8 +29,12 @@ public class AuthContentAuthorPort implements ContentAuthorPort {
         if (userIds == null || userIds.isEmpty()) {
             return Map.of();
         }
-        return authApiService.getUserBriefs(new ApiGetUsersByIdsCommand(List.copyOf(userIds))).stream()
-                .collect(Collectors.toMap(ApiUserBriefResult::getId, ApiUserBriefResult::getUsername, (a, b) -> a));
+        try {
+            return authApiService.getUserBriefs(new ApiGetUsersByIdsCommand(List.copyOf(userIds))).stream()
+                    .collect(Collectors.toMap(ApiUserBriefResult::getId, ApiUserBriefResult::getUsername, (a, b) -> a));
+        } catch (Exception e) {
+            return Map.of();
+        }
     }
 
 }

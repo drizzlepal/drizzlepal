@@ -27,15 +27,23 @@ public class ContentTagQueryPortImpl implements TagQueryPort {
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        return tagApiService.getTagMetadataByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
-                tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
+        try {
+            return tagApiService.getTagMetadataByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
+                    tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 
     @Override
     public List<TagCategoryNode> findTagTree() {
-        return tagApiService
-                .getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(CONTENT_TAG_CATEGORY_IDS)).stream()
-                .map(this::toTagCategoryNode).toList();
+        try {
+            return tagApiService
+                    .getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(CONTENT_TAG_CATEGORY_IDS)).stream()
+                    .map(this::toTagCategoryNode).toList();
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 
     private TagCategoryNode toTagCategoryNode(ApiTagCategoryTagTreeNodeResult node) {
