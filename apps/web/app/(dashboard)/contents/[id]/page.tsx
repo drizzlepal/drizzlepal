@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
+import { CalendarDays, Clock } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
 import { fetchContentById } from "@/lib/content-api";
+import { ContentReturnLink } from "./ContentReturnLink";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_TYPE_LABELS,
@@ -82,12 +82,7 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
                 ))}
               </span>
             ) : null}
-            <Link
-              href="/contents"
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
-            >
-              <ArrowLeft className="size-3" /> 返回内容列表
-            </Link>
+            <ContentReturnLink />
           </div>
 
           <header className="flex flex-col gap-4">
