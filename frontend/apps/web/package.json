@@ -18,6 +18,7 @@
     "e2e:headed": "playwright test --headed"
   },
   "dependencies": {
+    "@fingerprintjs/fingerprintjs": "3.4.2",
     "@flowgram.ai/free-auto-layout-plugin": "^1.0.15",
     "@flowgram.ai/free-layout-editor": "1.0.15",
     "@flowgram.ai/free-snap-plugin": "1.0.15",
