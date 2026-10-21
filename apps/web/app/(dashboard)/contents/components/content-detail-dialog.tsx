@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Archive, ArchiveRestore, FileText, History, Link2, Loader2, Send, Trash2, Undo2, Upload } from "lucide-react";
+import { Archive, ArchiveRestore, ExternalLink, FileText, History, Link2, Loader2, Send, Trash2, Undo2, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "@workspace/ui/lib/sonner";
 import { Tag } from "@workspace/business-ui/components/tag";
@@ -403,6 +403,14 @@ export function ContentDetailDialog({
             >
               <History className="size-4" />
               版本历史
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => content && window.open(`/contents/${content.id}`, '_blank')}
+              title="在新标签页打开内容详情页"
+            >
+              <ExternalLink className="size-4" />
+              打开详情页
             </Button>
           </div>
           <Button variant="outline" onClick={onClose}>
