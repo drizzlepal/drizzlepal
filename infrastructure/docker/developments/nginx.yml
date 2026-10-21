@@ -15,4 +15,4 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./data/nginx/logs:/var/log/nginx
       - ./data/nginx/cache:/var/cache/nginx
-    restart: no
+    restart: always
