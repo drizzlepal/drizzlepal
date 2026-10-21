@@ -420,7 +420,7 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
 
       {/* 内容详情弹窗 */}
       <Dialog open={viewingContent !== null} onOpenChange={handleCloseView}>
-        <DialogContent>
+        <DialogContent className="w-[50vw]">
           <DialogHeader>
             <DialogTitle>内容详情：{viewingContent?.title}</DialogTitle>
             <DialogDescription asChild>
@@ -460,7 +460,7 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
             <Button variant="outline" onClick={handleCloseView}>
               关闭
             </Button>
-            <Button onClick={() => router.push(`/contents/${viewingContent?.id}`)}>
+            <Button onClick={() => viewingContent?.id && window.open(`/contents/${viewingContent.id}`, '_blank')}>
               打开详情页 <Link2 className="ml-1 size-4" />
             </Button>
           </DialogFooter>
