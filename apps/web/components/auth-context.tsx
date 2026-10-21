@@ -2,17 +2,8 @@
 
 import * as React from "react";
 import type { AuthUser } from "@workspace/domains-auth/domain";
-import { fetchAllRoles, fetchUsers } from "@/lib/admin-api";
-import { useAppearance } from "@/components/appearance-provider";
-import type { AppearanceSetting } from "@/lib/appearance";
 import { fetchSessionAuthInfo } from "@/lib/session-auth-info";
-import {
-  AUTH_USER_KEY,
-  getOrCreateDeviceId,
-  login as apiLogin,
-  logout as apiLogout,
-  logoutAllSessions as apiLogoutAllSessions,
-} from "@/lib/auth-api";
+import { getDeviceFingerprint } from "@/lib/fingerprint";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -24,63 +15,20 @@ interface AuthContextValue {
 
 const AuthContext = React.createContext<AuthContextValue | undefined>(undefined);
 
-function persistUser(user: AuthUser | null) {
-  if (typeof window === "undefined") return;
-  if (!user) {
-    sessionStorage.removeItem(AUTH_USER_KEY);
-    return;
-  }
-  sessionStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
-}
-
-async function hydrateUserAccessFromAdmin(user: AuthUser): Promise<AuthUser> {
-  try {
-    const [usersPage, roles] = await Promise.all([
-      fetchUsers({ page: 1, size: 100, keyword: user.username }),
-      fetchAllRoles(),
-    ]);
-
-    const matchedUser =
-      usersPage.records.find((item) => item.id === user.userId) ??
-      usersPage.records.find((item) => item.username === user.username);
-
-    if (!matchedUser) return user;
-
-    const permissionIds = Array.from(
-      new Set(
-        (matchedUser.roleIds ?? []).flatMap(
-          (roleId) => roles.find((role) => role.id === roleId)?.permissionIds ?? [],
-        ),
-      ),
-    );
-
-    return {
-      ...user,
-      roleIds: matchedUser.roleIds ?? [],
-      permissionIds,
-    };
-  } catch {
-    return user;
-  }
-}
-
-async function hydrateUserAccess(user: AuthUser): Promise<AuthUser> {
-  try {
-    const info = await fetchSessionAuthInfo();
-    if (info) {
-      return {
-        ...user,
-        userId: info.userId,
-        username: info.username,
-        roleIds: info.roleIds ?? [],
-        permissionIds: info.permissionIds ?? [],
-        resourceIds: info.resourceIds ?? [],
-      };
-    }
-  } catch {
-    // 忽略：info 接口不可用时回落到 admin 接口
-  }
-  return hydrateUserAccessFromAdmin(user);
+function mapSessionAuthInfoToUser(info: {
+  userId: string;
+  username: string;
+  roleIds?: string[];
+  permissionIds?: string[];
+  resourceIds?: string[];
+}): AuthUser {
+  return {
+    userId: info.userId,
+    username: info.username,
+    roleIds: info.roleIds,
+    permissionIds: info.permissionIds,
+    resourceIds: info.resourceIds,
+  };
 }
 
 export function hasAuthCenterAccess(user: AuthUser | null) {
@@ -88,87 +36,83 @@ export function hasAuthCenterAccess(user: AuthUser | null) {
   return Boolean((user.permissionIds?.length ?? 0) > 0 || (user.roleIds?.length ?? 0) > 0);
 }
 
-function readStoredUser(): AuthUser | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = sessionStorage.getItem(AUTH_USER_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as AuthUser;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [hydrated, setHydrated] = React.useState(false);
-  const { applyAppearance } = useAppearance();
 
   /**
-   * 登录/恢复会话后主动拉取生效外观并应用。
-   * 登录接口虽会写入外观 cookie，但 SPA 跳转不会重跑 SSR 读 cookie，
-   * 不主动拉取的话登录后要手动刷新才能看到已保存的外观。
+   * 从服务端会话（/api/session/info）恢复用户信息。
+   * 该端点由服务端从 httpOnly Cookie 读取 access token 并调用后端 /api/auth/info，
+   * 因此客户端无需持有 token，也不依赖 sessionStorage。
    */
-  const refreshAppearance = React.useCallback(async () => {
+  const refreshUser = React.useCallback(async () => {
     try {
-      const res = await fetch("/api/session/appearance");
-      if (!res.ok) return;
-      const json = (await res.json()) as { data?: AppearanceSetting | null };
-      applyAppearance(json.data ?? null);
+      const info = await fetchSessionAuthInfo();
+      if (info) {
+        setUser(mapSessionAuthInfoToUser(info));
+      } else {
+        setUser(null);
+      }
     } catch {
-      // 忽略：外观缺失时回落到 SSR cookie / 默认值
+      setUser(null);
     }
-  }, [applyAppearance]);
+  }, []);
 
   React.useEffect(() => {
-    const storedUser = readStoredUser();
-    if (storedUser) {
-      setUser(storedUser);
-      if (!storedUser.roleIds && !storedUser.permissionIds) {
-        hydrateUserAccess(storedUser).then((nextUser) => {
-          setUser(nextUser);
-          persistUser(nextUser);
-        });
-      }
-      void refreshAppearance();
-    }
-    setHydrated(true);
-  }, [refreshAppearance]);
+    void refreshUser().finally(() => setHydrated(true));
+  }, [refreshUser]);
 
+  /**
+   * 登录：在客户端生成浏览器指纹，随登录请求一并发给服务端。
+   * 服务端将指纹作为设备标识写入 httpOnly Cookie，并透传给后端做设备级审计。
+   */
   const login = React.useCallback(async (identifier: string, password: string) => {
-    const session = await apiLogin({
-      identifier,
-      password,
-      deviceType: "WEB",
-      deviceId: getOrCreateDeviceId(),
-    });
-    const baseUser: AuthUser = { userId: session.userId, username: identifier };
-    const nextUser = await hydrateUserAccess(baseUser);
+    const deviceFingerprint = await getDeviceFingerprint();
 
-    persistUser(nextUser);
+    const res = await fetch("/api/session/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, password, deviceFingerprint }),
+    });
+
+    if (!res.ok) {
+      const json = await res.json().catch(() => null);
+      throw new Error((json as { message?: string })?.message || "用户名或密码错误");
+    }
+
+    const data = await res.json();
+    const nextUser: AuthUser = {
+      userId: data.userId,
+      username: data.username,
+    };
     setUser(nextUser);
-    void refreshAppearance();
+
+    // 登录成功后再次同步服务端会话信息，填充角色/权限/资源码
+    void fetchSessionAuthInfo().then((info) => {
+      if (info) {
+        setUser(mapSessionAuthInfoToUser(info));
+      }
+    });
+
     return nextUser;
-  }, [refreshAppearance]);
+  }, []);
 
   const logout = React.useCallback(async () => {
     try {
-      await apiLogout();
+      await fetch("/api/session/logout", { method: "POST" });
     } catch {
       // ignore backend logout failures - local session is cleared regardless
     } finally {
-      persistUser(null);
       setUser(null);
     }
   }, []);
 
   const logoutAllSessions = React.useCallback(async () => {
     try {
-      await apiLogoutAllSessions();
+      await fetch("/api/session/logout-all", { method: "POST" });
     } catch {
       // ignore backend failures - local session is cleared regardless
     } finally {
-      persistUser(null);
       setUser(null);
     }
   }, []);

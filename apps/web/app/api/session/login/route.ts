@@ -19,16 +19,19 @@ export async function POST(request: NextRequest) {
     password?: string;
     deviceType?: string;
     deviceId?: string;
+    deviceFingerprint?: string;
   } | null;
   const identifier = body?.identifier ?? "";
   const password = body?.password ?? "";
+  // 优先使用前端传来的浏览器指纹作为设备标识，回退到 deviceId，最后才随机生成
+  const deviceFingerprint = body?.deviceFingerprint ?? body?.deviceId ?? crypto.randomUUID();
 
   try {
     const token = await backendSessionApi.login({
       identifier,
       password,
       deviceType: body?.deviceType,
-      deviceId: body?.deviceId,
+      deviceId: deviceFingerprint,
     });
 
     const response = NextResponse.json({
@@ -46,9 +49,15 @@ export async function POST(request: NextRequest) {
         maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
       });
     }
-    // 浏览器指纹持久化为 Cookie，供后续 serverFetch 带上 X-Device-Id 头透传至后端日志链路。
-    const deviceId = body?.deviceId || crypto.randomUUID();
-    response.cookies.set("drizzlepal_device_id", String(deviceId), {
+    // 浏览器指纹持久化为 Cookie，供后续 serverFetch 带上 X-Device-Fingerprint 头透传至后端日志链路；
+    // 同时兼容旧版 drizzlepal_device_id。
+    response.cookies.set("drizzlepal_device_fingerprint", String(deviceFingerprint), {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+    response.cookies.set("drizzlepal_device_id", String(deviceFingerprint), {
       path: "/",
       httpOnly: true,
       sameSite: "lax",

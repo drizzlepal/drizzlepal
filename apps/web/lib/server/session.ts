@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 
 export const ACCESS_TOKEN_COOKIE = "drizzlepal_access_token";
 export const REFRESH_TOKEN_COOKIE = "drizzlepal_refresh_token";
+export const DEVICE_FINGERPRINT_COOKIE = "drizzlepal_device_fingerprint";
 
 const ACCESS_TOKEN_MAX_AGE = 60 * 60 * 12;
 const REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 30;
@@ -35,6 +36,11 @@ export async function getAccessToken(): Promise<string | null> {
 export async function getRefreshToken(): Promise<string | null> {
   const store = await cookies();
   return store.get(REFRESH_TOKEN_COOKIE)?.value ?? null;
+}
+
+export async function getDeviceFingerprint(): Promise<string | null> {
+  const store = await cookies();
+  return store.get(DEVICE_FINGERPRINT_COOKIE)?.value ?? null;
 }
 
 export const accessTokenCookieOptions = {
