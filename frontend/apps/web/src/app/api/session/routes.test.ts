@@ -29,23 +29,30 @@ describe("session routes", () => {
       sessionId: "s1",
       accessToken: "access-1",
       refreshToken: "refresh-1",
+      accessTokenExpiresAt: Date.now() + 3600_000,
+      refreshTokenExpiresAt: Date.now() + 86_400_000,
     });
 
     const request = new NextRequest("http://localhost/api/session/login", {
       method: "POST",
-      body: JSON.stringify({ identifier: "admin", password: "123456" }),
+      body: JSON.stringify({
+        identifier: "admin",
+        password: "123456",
+        deviceFingerprint: "fp-1",
+      }),
       headers: { "Content-Type": "application/json" },
     });
 
     const response = await loginPost(request);
 
-    expect(serverFetchMock).toHaveBeenCalledWith("/api/auth/login", {
+    // 第 1 次调用：登录请求，浏览器指纹作为 deviceId，token 为空且允许匿名
+    expect(serverFetchMock).toHaveBeenNthCalledWith(1, "/api/auth/login", {
       method: "POST",
       body: JSON.stringify({
         identifier: "admin",
         password: "123456",
         deviceType: "WEB",
-        deviceId: undefined,
+        deviceId: "fp-1",
       }),
       token: null,
       allowUnauthorized: true,
