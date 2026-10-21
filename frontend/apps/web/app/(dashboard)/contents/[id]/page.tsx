@@ -82,6 +82,12 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
                 ))}
               </span>
             ) : null}
+            <Link
+              href="/contents"
+              className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+            >
+              <ArrowLeft className="size-3" /> 返回内容列表
+            </Link>
           </div>
 
           <header className="flex flex-col gap-4">
@@ -107,16 +113,6 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
             )}
           </div>
         </article>
-
-        <div className="mt-14">
-          <Link
-            href="/contents"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" />
-            返回内容列表
-          </Link>
-        </div>
       </div>
     </div>
   );
