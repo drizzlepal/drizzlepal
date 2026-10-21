@@ -32,6 +32,8 @@ function FeedCard({ post }: { post: ArticleCard }) {
   return (
     <Link
       href={`/contents/${post.slug}`}
+      target="_blank"
+      rel="noopener noreferrer"
       data-feed-item
       className="group -mx-3 flex flex-col gap-2.5 rounded-2xl border border-transparent px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/15 hover:bg-muted/60 hover:shadow-sm"
     >
