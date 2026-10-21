@@ -1,0 +1,160 @@
+import { notFound } from "next/navigation";
+import { CalendarDays, Clock, Flame, User } from "lucide-react";
+import { Badge } from "@workspace/ui/components/badge";
+import Link from "next/link";
+import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
+import { fetchContentById } from "@/lib/content-api";
+import {
+  CONTENT_STATUS_LABELS,
+  CONTENT_TYPE_LABELS,
+  type Content,
+  type ContentStatus,
+  type ContentType,
+} from "@workspace/domains-content/domain";
+import { getAppearanceSettingFromCookie } from "@/lib/server/appearance-session";
+import { resolveAppearanceServerMode } from "@/lib/appearance";
+
+export const dynamic = "force-dynamic";
+
+interface ContentDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+function readingMinutes(content: Content): number {
+  const length = content.body?.length ?? 0;
+  return Math.max(1, Math.ceil(length / 200));
+}
+
+function formatDate(value: string): string {
+  return new Date(value).toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+export async function generateMetadata({ params }: ContentDetailPageProps) {
+  const { id } = await params;
+  try {
+    const content = await fetchContentById(id);
+    return { title: `${content.title} · 内容中心 · Drizzlepal`, description: content.summary };
+  } catch {
+    return { title: "内容详情 · Drizzlepal" };
+  }
+}
+
+export default async function ContentDetailPage({ params }: ContentDetailPageProps) {
+  const { id } = await params;
+
+  const [content, appearance] = await Promise.all([
+    fetchContentById(id),
+    getAppearanceSettingFromCookie(),
+  ]);
+  if (!content) {
+    notFound();
+  }
+
+  const serverTheme = appearance ? resolveAppearanceServerMode(appearance) : undefined;
+  const bodyFormat = (content.bodyFormat ?? "MARKDOWN").toUpperCase();
+
+  return (
+    <div className="min-h-full bg-background text-foreground">
+      <div className="mx-auto w-full max-w-3xl px-6 py-12">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors mb-6"
+        >
+          ← 返回首页
+        </Link>
+        <article className="flex flex-col gap-6">
+          <div className="sticky top-0 z-20 bg-background/95 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground py-3 border-b border-border/70 pb-3">
+            <Badge variant="outline">
+              {CONTENT_TYPE_LABELS[content.type as ContentType] ?? content.type}
+            </Badge>
+            <Badge variant="secondary">
+              {CONTENT_STATUS_LABELS[content.status as ContentStatus] ?? content.status}
+            </Badge>
+            {content.heatScore != null && content.heatScore > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-primary">
+                <Flame className="size-3" />
+                {content.heatScore} 次阅读
+              </span>
+            )}
+            {content.authorName ? (
+              <span className="inline-flex items-center gap-1.5">
+                <User className="size-3.5" />
+                {content.authorName}
+              </span>
+            ) : null}
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-3.5" />
+              {content.updatedAt ? formatDate(content.updatedAt) : formatDate(content.createdAt)}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="size-3.5" />
+              {readingMinutes(content)} 分钟阅读
+            </span>
+            {content.tags && content.tags.length > 0 ? (
+              <span className="flex flex-wrap gap-1.5">
+                {content.tags.map((tag) => (
+                  <Badge key={tag.id} variant="outline">
+                    {tag.name}
+                  </Badge>
+                ))}
+              </span>
+            ) : null}
+          </div>
+
+          <header className="flex flex-col gap-4">
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{content.title}</h1>
+            {content.summary ? (
+              <p className="text-base leading-7 text-muted-foreground">{content.summary}</p>
+            ) : null}
+          </header>
+
+          {content.attachments && content.attachments.length > 0 && (
+            <div className="border-t border-border/70 pt-6 pb-4">
+              <h3 className="text-sm font-semibold text-muted-foreground mb-3">附件</h3>
+              <ul className="space-y-2">
+                {content.attachments.map((attachment) => (
+                  <li key={attachment.id} className="flex items-center gap-3 text-sm">
+                    <span className="text-muted-foreground">{attachment.fileName}</span>
+                    <span className="text-[0.6875rem] text-muted-foreground">
+                      ({Math.round(attachment.sizeBytes / 1024)} KB)
+                    </span>
+                    {attachment.url ? (
+                      <a
+                        href={attachment.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-auto text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                      >
+                        下载
+                      </a>
+                    ) : (
+                      <span className="ml-auto text-xs text-muted-foreground/60">下载链接不可用</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="border-t border-border/70 pt-8">
+            {content.body ? (
+              bodyFormat === "MARKDOWN" ? (
+                <MarkdownPreview value={content.body} theme={serverTheme} />
+              ) : (
+                <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
+                  {content.body}
+                </pre>
+              )
+            ) : (
+              <p className="text-sm text-muted-foreground">本文没有正文内容。</p>
+            )}
+          </div>
+        </article>
+      </div>
+    </div>
+  );
+}

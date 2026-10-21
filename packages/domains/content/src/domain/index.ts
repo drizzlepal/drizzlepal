@@ -64,6 +64,8 @@ export interface Content {
   status: ContentStatus;
   visibility: ContentVisibility;
   coverObjectKey: string;
+  /** 阅读热度（GET 详情页自增）。 */
+  heatScore?: number;
   tags?: ContentTag[];
   attachments?: ContentAttachment[];
   highlight?: ContentHighlight;

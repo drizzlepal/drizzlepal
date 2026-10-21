@@ -130,7 +130,16 @@ export function MarkdownPreview({
         el.classList.add("plain");
       }
     });
-  }, [html]);
+    // 没有显式传 theme 时（用户未保存主题设置），以客户端 html 上的 dark class 为准，
+    // 即兜底到系统偏好（layout.tsx 的 inline script 已按 prefers-color-scheme 设置 html class）。
+    if (theme === undefined) {
+      root.className = cn(
+        "markdown-body",
+        document.documentElement.classList.contains("dark") ? "dark" : "",
+        className,
+      );
+    }
+  }, [html, className, theme]);
 
   return (
     <>
@@ -143,6 +152,7 @@ export function MarkdownPreview({
           className,
         )}
         dangerouslySetInnerHTML={{ __html: html }}
+        suppressHydrationWarning
       />
     </>
   );

@@ -14,6 +14,8 @@ export interface ArticleCard {
   date: string;
   tags: string[];
   readingMinutes: number;
+  /** 阅读热度（后端 heat_score，GET 详情页自增）。 */
+  heatScore?: number;
   /** ES 命中高亮（原始串，含 <em> 标记）；普通信息流为空。 */
   highlight?: {
     title?: string;
@@ -71,6 +73,7 @@ export function toArticleCard(content: Content): ArticleCard {
     date: formatDate(content.createdAt),
     tags: content.tags?.map((t) => t.name) ?? [],
     readingMinutes: Math.ceil((content.body?.length ?? 0) / 200),
+    heatScore: content.heatScore,
   };
   if (content.authorName) {
     card.author = content.authorName;
@@ -87,4 +90,34 @@ export function toArticleCard(content: Content): ArticleCard {
 
 export function isPublished(content: Content): boolean {
   return content.status === "PUBLISHED";
+}
+
+/**
+ * 首页标签云 pill：从公开内容列表聚合 + 真实使用计数。
+ * 标签树接口（/api/contents/tags/tree）要登录态，首页匿名场景改从公开口径
+ * 内容自带 tags 聚合——只有出现在 ≥1 篇已发布公开内容上的标签才可筛（正在
+ * 使用中的标签本来就随内容公开暴露，不新增信息面）。排序：计数降序 → 名称。
+ */
+export interface TagPill {
+  id: string;
+  name: string;
+  color?: string | null;
+  count: number;
+}
+
+export function toTagPills(contents: Content[]): TagPill[] {
+  const pills = new Map<string, TagPill>();
+  for (const content of contents) {
+    for (const tag of content.tags ?? []) {
+      const existing = pills.get(tag.id);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        pills.set(tag.id, { id: tag.id, name: tag.name, color: tag.color, count: 1 });
+      }
+    }
+  }
+  return [...pills.values()].sort(
+    (a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-Hans-CN"),
+  );
 }
