@@ -490,12 +490,12 @@ export function ContentsClient({
             </DialogDescription>
           </DialogHeader>
           <ContentAttachmentsClient />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAttachmentsOpen(false)}>
+              关闭
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setAttachmentsOpen(false)}>
-            关闭
-          </Button>
-        </DialogFooter>
       </Dialog>
     </div>
   );
