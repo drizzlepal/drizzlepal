@@ -415,7 +415,7 @@ export function ContentsClient({
           <ContentsTable
             records={initialRecords}
             loading={isPending}
-            onView={(content) => window.open(`/contents/${content.id}`, '_blank')}
+            onView={setViewing}
             onEdit={openEdit}
             onDelete={(content) => {
               handleDelete(content).catch(() => undefined);
