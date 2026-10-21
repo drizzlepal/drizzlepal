@@ -84,7 +84,7 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
             ) : null}
             <Link
               href="/contents"
-              className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
             >
               <ArrowLeft className="size-3" /> 返回内容列表
             </Link>
