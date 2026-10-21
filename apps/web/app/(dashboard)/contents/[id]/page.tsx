@@ -58,7 +58,7 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
       <div className="mx-auto w-full max-w-3xl px-6 py-12">
         <article className="flex flex-col gap-6">
           <header className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+            <div className="sticky top-0 z-20 bg-background/95 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
               <Badge variant="outline">
                 {CONTENT_TYPE_LABELS[content.type as ContentType] ?? content.type}
               </Badge>
