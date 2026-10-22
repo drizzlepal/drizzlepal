@@ -12,7 +12,7 @@ cd "$ROOT"
 # 子树定义: <prefix> <remote> <远程分支>
 SUB_TREES=( "backend:gitea-backend:main" "infrastructure:gitea-infra:main" "frontend:gitea-frontend:main" )
 MONO_REMOTE="origin"
-MONO_REMOTE_BRANCH="master"   # 本地上游分支
+MONO_REMOTE_BRANCH="main"     # 本地上游分支（与远端同名）
 GITEA_BRANCH="main"           # Gitea 默认分支
 
 FORCE=""
