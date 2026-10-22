@@ -443,9 +443,19 @@ docs/reviews/2026-10-22-message-comment-P2-formal-review-re1.md
 评审：P2 re-review#7 pass（F-01 闭环）"
 ```
 
-**commit hash**：`b0d6f50a`（待提交后回填 —— 见下方复核）
+**commit hash**：`280b7fe5`
 
 提交后 `git status --short` 复核：**clean（空输出）** ✅
+
+提交内容（3 文件，+475/−9）：
+
+| 文件 | 变更 |
+|---|---|
+| `frontend/packages/ui/src/components/comment-thread.tsx` | −9（本次修复主体） |
+| `.opencode/skills/frontend/SKILL.md` | +8（dev 沉淀的清理惯例 + CI 盲区） |
+| `docs/reviews/2026-10-22-message-comment-P2-formal-review-re1.md` | +467（本报告） |
+
+**未 push** —— push 由主会话执行。
 
 ---
 

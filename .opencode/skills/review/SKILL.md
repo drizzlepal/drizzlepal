@@ -20,6 +20,7 @@
 | G. 类型契约不一致 | ID 类型 string/number 混用、可选字段未收窄 | major / minor |
 | H. 命名与一致性 | 与兄弟域/模块命名、结构不一致，但功能正确 | minor |
 | I. 工具误报 | `git diff --check` 等工具在 CRLF 文件上的假阳性 | info（不计异议） |
+| J. 删除面不精准 | 删死代码时误删活符号，或删后遗留新的未使用 import/prop | major / minor |
 
 ---
 
@@ -39,6 +40,13 @@
 若为本轮改动引入则为 blocker。
 
 **归属判定方法**：`git show HEAD:<file> | grep -n <符号>`，能命中即证明既有。
+
+**闭环记录（2026-10-22，re-review#7）**：主会话裁定「虽非本轮引入，但已暴露真实 lint 红且目标要发版，修掉」。
+dev 修法：**直接删除三个声明**（9 行删除、零新增行）—— 因三者均为「声明后从未被读的局部变量」且表达式纯计算无副作用。
+`packages/ui` 的清理惯例是**直接删除**，不加 `_` 前缀、不套 `void`（实测 `grep -rn "_props\|^  const _" packages/ui/src` 零命中，
+与 web app 侧 `content-attachments-client.tsx:72` 的 `_props` 惯例**不同**，勿混用）。
+结果：`pnpm --filter @workspace/ui lint` 由失败转 **exit 0**；web lint 保持 0 errors/103 warnings；web test 保持 15 files/103 tests。
+详见 `docs/reviews/2026-10-22-message-comment-P2-formal-review-re1.md`，配套实证方法见 **F-07 / F-08**。
 
 ---
 
@@ -110,6 +118,44 @@
 `settings/pmd-ruleset.xml`，仅在 backend 根目录执行时可解析），**不计入本轮异议**。
 
 **通用纪律**：凡怀疑是环境问题的失败，必须用一个「确信未被本轮改动影响」的对象做对照复现。
+
+---
+
+### F-07 · 删除死代码的「替代关系实证法」（不能只看 lint 转绿）
+
+**场景**：dev 用「删除未使用符号」修 lint 告警（如本轮 `comment-thread.tsx` 删 `isOwnComment`/`handlePageChange`/`hasMore`）。
+lint 由红转绿**只是必要条件，不是充分条件** —— 必须实证「被删符号的语义是否真的另有承担者」。
+
+**三个必查锚点**：
+
+| # | 检查点 | 实证方法 |
+|---|---|---|
+| 1 | 下游是否已有等价判定 | 找到替代者（如子组件 `CommentItem` 的 `isOwn = comment.authorId === currentUserId`），对比**取值来源与比对字段**是否真正等价，而非仅名字像。注意父级版本可能是「数组查找后再比对」、子级是「直接对持有对象比对」——二者语义可等价但不可想当然 |
+| 2 | 实际消费者用的表达式是否**逐字未变** | `git show HEAD:<file> \| grep -n <表达式>` 对比删除前后。本轮 `disabled={loading \|\| page * size >= total}` 在 HEAD 422 行、工作区 413 行**逐字一致** → 证明被删的 `hasMore` 从未参与判定，删它零行为影响 |
+| 3 | 被删符号若含**副作用调用**（回调通知、状态写入），须追到父级实现确认该副作用另有承担者 | 本轮 `handlePageChange` 含 `onPageChange?.(nextPage)` 通知；追到 `apps/web/components/comment-list.tsx:94` 发现父级 `onPageChange` 与 `onLoadComments` **最终都落到同一个 `loadComments`**，且页码状态由父级从响应回写（54 行 `setPage(result.page)`），不依赖该回调 |
+
+**连带死角排查（删后必做）**：
+- import 组：逐个核对删除后是否还有读取点
+- prop 组：重点查**被删符号曾经的依赖**（如 `onPageChange`），确认它仍被别处读取（本轮 409 行渲染门控）
+- 「刻意保留」的活符号须指出其引用行号（本轮 `loadMore`→414、`handleLike`→349），反证删除面精准、未误删
+
+**语义差异的处理原则**：若替代品与被删品的判定条件在边界情形下不等价（本轮 `comments.length < total` vs `page * size >= total`），
+**只要被删品零读取点、且实际消费者表达式逐字未变，就不构成行为回归** —— 这正是「删除死代码」的定义。
+但在报告中应**如实写出差异**，不要把 dev 的「纯等价」说法照抄成「完全等价」。
+
+---
+
+### F-08 · 跨仓同名符号陷阱（grep 唯一性核查的坑）
+
+做「删除前确认唯一命中」的 `grep -rn` 时，必须区分**同名独立声明**与**真实引用**。
+
+**本轮实例**：`handlePageChange` 在 `frontend/apps/web/components/comment-list.tsx:94` 有命中 ——
+但那是**父组件自己的本地函数**（命名巧合），传给 `CommentThread` 作 `onPageChange` prop，
+与 ui 包内被删的那个毫无引用关系。若只看 grep 有命中就判定「有外部消费者、不能删」，会误判。
+
+**判别方法**：看命中处是**定义**（`const x =`、`function x`）还是**调用/引用**（`x(`、`{x}`、`x.y`）；
+定义处命中且不在被删文件内 → 是独立符号，不影响删除。
+**收尾验证**：`--filter <app> typecheck` + `test` 双绿可交叉印证未破坏跨包契约。
 
 ---
 
