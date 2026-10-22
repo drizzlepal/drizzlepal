@@ -216,9 +216,6 @@ export function CommentThread({
   const [submitting, setSubmitting] = React.useState(false);
   const confirm = useConfirm();
 
-  const isOwnComment = (commentId: string) =>
-    comments.some((c) => c.id === commentId && c.authorId === currentUserId);
-
   const handleCreate = React.useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
@@ -299,12 +296,6 @@ export function CommentThread({
     onLikeToggle?.(commentId);
   };
 
-  const handlePageChange = (nextPage: number) => {
-    onPageChange?.(nextPage);
-    onLoadComments?.({ targetType, targetId, page: nextPage, size });
-  };
-
-  const hasMore = comments.length < total;
   const loadMore = () => {
     onLoadComments?.({ targetType, targetId, page: page + 1, size });
   };

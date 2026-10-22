@@ -33,3 +33,11 @@
 ## Lint 基线
 
 `--filter web lint` 当前基线：**0 errors / 103 warnings**（大量既有的 `no-unused-vars`、react-hooks 警告，与改动无关）。判断自己改动是否引入问题时看 errors 计数与"是否落在自己改的文件里"，不要试图把 warnings 清零。
+
+**CI 门禁覆盖盲区（重要）**：`Jenkinsfile.ci` 的 apps 列表是 `['web', 'ui-docs', 'med-go']`，Lint 阶段只跑 `pnpm --filter ${APP} lint`，**从来不会跑到 `pnpm --filter @workspace/ui lint`**。而 `@workspace/ui` 的 lint 脚本带 **`--max-warnings 0`**（web 的不带），所以 `packages/ui` 里的**每一个 warning 都会让它直接失败并 exit 1**，而 CI 完全看不见。
+→ 后果：改 `packages/ui/src/**` 后必须**单独跑** `mise exec -- pnpm --filter @workspace/ui lint`，不能用「web lint 0 errors」代替。Typecheck 阶段同理，CI 只对 `APP == 'web'` 补跑 `@workspace/ui typecheck`。
+
+## packages/ui 的清理惯例
+
+- 未使用符号一律**直接删除声明**，不加 `_` 前缀、不套 `void`（`packages/ui/src` 下无 `_` 前缀先例，与 web app 侧的 `_props` 不同）。
+- 删函数/变量前先用 `grep -rn "<name>" frontend/packages/ui/src` 确认只有声明处一处命中，避免误删被别处（或文档 app）引用的符号。
