@@ -14,10 +14,8 @@ public class MessageApplicationConfig extends AbstractInfrastructureConfig {
     @Bean
     public MessageService messageService(
             com.drizzlepal.domains.message.domain.port.MessageRepository messageRepository,
-            com.drizzlepal.domains.message.domain.port.CommentRepository commentRepository,
-            com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler,
-            com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler) {
-        return new MessageServiceImpl(messageRepository, commentRepository, messageAssembler, commentAssembler);
+            com.drizzlepal.domains.message.domain.port.CommentRepository commentRepository) {
+        return new MessageServiceImpl(messageRepository, commentRepository);
     }
 
 }

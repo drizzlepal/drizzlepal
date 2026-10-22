@@ -49,7 +49,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.drizzlepal.domains.message.bootstrap.MessageApplication</mainClass>
+                            <mainClass>com.drizzlepal.domains.message.bootstrap.MessageBootstrap</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

@@ -1,14 +1,14 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.assembler;
 
-import org.springframework.stereotype.Component;
-
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.message.domain.Comment;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentDO;
 
 /** 评论 DO 与领域模型之间的装配器。 */
-@Component
-public class CommentDOAssembler implements InfrastructureAssembler {
+public final class CommentDOAssembler implements InfrastructureAssembler {
+
+    private CommentDOAssembler() {
+    }
 
     /**
      * 将评论领域模型转换为数据对象。
@@ -17,7 +17,7 @@ public class CommentDOAssembler implements InfrastructureAssembler {
      *        评论领域模型
      * @return 评论数据对象
      */
-    public CommentDO toDataObject(Comment comment) {
+    public static CommentDO toDataObject(Comment comment) {
         CommentDO dataObject = new CommentDO();
         dataObject.setId(comment.getId());
         dataObject.setTargetType(comment.getTargetType());
@@ -37,7 +37,7 @@ public class CommentDOAssembler implements InfrastructureAssembler {
      *        评论数据对象
      * @return 评论领域模型
      */
-    public Comment toDomain(CommentDO dataObject) {
+    public static Comment toDomain(CommentDO dataObject) {
         if (dataObject == null) {
             return null;
         }

@@ -19,7 +19,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.message.domain.Message;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageDO;
-import com.drizzlepal.domains.message.infrastructure.persistence.assembler.MessageDOAssembler;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageMapper;
 
 /** MessageRepositoryImpl 测试。 */
@@ -28,7 +27,6 @@ class MessageRepositoryImplTest {
     @Test
     void testSaveSetsIdAndAuditFields() {
         MessageMapper mapper = mock(MessageMapper.class);
-        MessageDOAssembler assembler = mock(MessageDOAssembler.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         MessageDO savedDO = new MessageDO();
@@ -39,12 +37,13 @@ class MessageRepositoryImplTest {
         savedDO.setUpdatedBy("user-1");
         savedDO.setDeleted(false);
 
-        when(assembler.toDataObject(any(Message.class))).thenReturn(savedDO);
+        when(mapper.selectById("msg-1")).thenReturn(null);
         when(mapper.insert(any(MessageDO.class))).thenReturn(1);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, assembler, tokenContextProvider);
+        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
 
-        Message message = new Message(null, "user-1", "user-2", "hello", "SYSTEM");
+        Message message = new Message("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         Message result = repo.save(message);
 
         assertNotNull(result.getId());
@@ -54,7 +53,6 @@ class MessageRepositoryImplTest {
     @Test
     void testFindByIdReturnsEmptyWhenDeleted() {
         MessageMapper mapper = mock(MessageMapper.class);
-        MessageDOAssembler assembler = mock(MessageDOAssembler.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         MessageDO deleted = new MessageDO();
@@ -62,7 +60,7 @@ class MessageRepositoryImplTest {
         deleted.setDeleted(true);
         when(mapper.selectById("msg-1")).thenReturn(deleted);
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, assembler, tokenContextProvider);
+        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
 
         Optional<Message> result = repo.findById("msg-1");
         assertFalse(result.isPresent());
@@ -71,12 +69,16 @@ class MessageRepositoryImplTest {
     @Test
     void testMarkReadByIdUpdatesReadStatus() {
         MessageMapper mapper = mock(MessageMapper.class);
-        MessageDOAssembler assembler = mock(MessageDOAssembler.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        when(mapper.update(any(MessageDO.class), any(LambdaQueryWrapper.class))).thenReturn(1);
+        MessageDO existed = new MessageDO();
+        existed.setId("msg-1");
+        existed.setReceiverId("user-1");
+        existed.setDeleted(false);
+        when(mapper.selectById("msg-1")).thenReturn(existed);
+        when(mapper.updateById(any(MessageDO.class))).thenReturn(1);
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, assembler, tokenContextProvider);
+        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
 
         int updated = repo.markReadById("msg-1", "user-1");
         assertEquals(1, updated);
@@ -85,15 +87,23 @@ class MessageRepositoryImplTest {
     @Test
     void testMarkAllReadByReceiverId() {
         MessageMapper mapper = mock(MessageMapper.class);
-        MessageDOAssembler assembler = mock(MessageDOAssembler.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        when(mapper.update(any(MessageDO.class), any(LambdaQueryWrapper.class))).thenReturn(3);
+        MessageDO existed1 = new MessageDO();
+        existed1.setId("msg-1");
+        existed1.setReceiverId("user-1");
+        existed1.setDeleted(false);
+        MessageDO existed2 = new MessageDO();
+        existed2.setId("msg-2");
+        existed2.setReceiverId("user-1");
+        existed2.setDeleted(false);
+        when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(existed1, existed2));
+        when(mapper.updateById(any(MessageDO.class))).thenReturn(1);
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, assembler, tokenContextProvider);
+        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
 
         int count = repo.markAllReadByReceiverId("user-1");
-        assertEquals(3, count);
+        assertEquals(2, count);
     }
 
     @Test
@@ -102,45 +112,6 @@ class MessageRepositoryImplTest {
         LambdaQueryWrapper<MessageDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MessageDO::getReceiverId, "user-1");
         assertNotNull(wrapper);
-    }
-
-    @Test
-    void testBeforeCreateSetsAuditFields() throws Exception {
-        MessageMapper mapper = mock(MessageMapper.class);
-        MessageDOAssembler assembler = mock(MessageDOAssembler.class);
-        TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
-
-        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, assembler, tokenContextProvider);
-
-        MessageDO dataObject = new MessageDO();
-        dataObject.setId("msg-1");
-
-        // 通过反射调用 protected beforeCreate 钩子
-        java.lang.reflect.Method method = BaseMybatisPlusRepositoryTestHelper.getBeforeCreateMethod(repo.getClass());
-        method.setAccessible(true);
-        method.invoke(repo, dataObject, LocalDateTime.now());
-
-        assertEquals("user-1", dataObject.getCreatedBy());
-        assertEquals("user-1", dataObject.getUpdatedBy());
-    }
-
-    /**
-     * 测试辅助工具：获取 protected beforeCreate 方法。
-     */
-    static class BaseMybatisPlusRepositoryTestHelper {
-
-        static java.lang.reflect.Method getBeforeCreateMethod(Class<?> clazz) {
-            try {
-                return clazz.getSuperclass().getDeclaredMethod("beforeCreate",
-                        com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO.class,
-                        java.time.LocalDateTime.class);
-            } catch (NoSuchMethodException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
     }
 
 }

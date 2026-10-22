@@ -5,19 +5,19 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
 /** 站内消息聚合根。 */
 public class Message extends AbstractAuditableAggregate {
 
-    private final String id;
+    private final String id; // 消息主键
 
-    private String receiverId;
+    private String receiverId; // 接收方用户 ID
 
-    private String senderId;
+    private String senderId; // 发送方用户 ID
 
-    private String content;
+    private String content; // 消息内容
 
-    private String type;
+    private String type; // 消息类型
 
-    private Boolean readStatus;
+    private Boolean readStatus; // 是否已读
 
-    private String relatedId;
+    private String relatedId; // 关联业务主键 ID
 
     /**
      * 构造消息聚合根。

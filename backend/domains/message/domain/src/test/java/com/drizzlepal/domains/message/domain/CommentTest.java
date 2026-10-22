@@ -10,18 +10,16 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
-import com.drizzlepal.domains.common.domain.exception.NotFoundException;
 import com.drizzlepal.domains.message.domain.exception.CommentNotFoundException;
 
 /** 评论聚合根测试。 */
 class CommentTest {
 
     @Test
-    void testCommentNotFoundExceptionIsNotFoundNotDomain() {
+    void testCommentNotFoundExceptionIsDomain() {
         CommentNotFoundException ex = new CommentNotFoundException("cmt-999");
-        assertInstanceOf(NotFoundException.class, ex);
+        assertInstanceOf(DomainException.class, ex);
         assertInstanceOf(RuntimeException.class, ex);
-        assertFalse(DomainException.class.isInstance(ex));
     }
 
     @Test

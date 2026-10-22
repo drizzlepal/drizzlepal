@@ -1,14 +1,14 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.assembler;
 
-import org.springframework.stereotype.Component;
-
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.message.domain.Message;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageDO;
 
 /** 消息 DO 与领域模型之间的装配器。 */
-@Component
-public class MessageDOAssembler implements InfrastructureAssembler {
+public final class MessageDOAssembler implements InfrastructureAssembler {
+
+    private MessageDOAssembler() {
+    }
 
     /**
      * 将消息领域模型转换为数据对象。
@@ -17,7 +17,7 @@ public class MessageDOAssembler implements InfrastructureAssembler {
      *        消息领域模型
      * @return 消息数据对象
      */
-    public MessageDO toDataObject(Message message) {
+    public static MessageDO toDataObject(Message message) {
         MessageDO dataObject = new MessageDO();
         dataObject.setId(message.getId());
         dataObject.setReceiverId(message.getReceiverId());
@@ -36,7 +36,7 @@ public class MessageDOAssembler implements InfrastructureAssembler {
      *        消息数据对象
      * @return 消息领域模型
      */
-    public Message toDomain(MessageDO dataObject) {
+    public static Message toDomain(MessageDO dataObject) {
         if (dataObject == null) {
             return null;
         }

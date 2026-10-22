@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
@@ -41,48 +40,34 @@ class MessageServiceImplTest {
     void testListMessages() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Message message = new Message("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         message.setReadStatus(false);
         when(messageRepository.findByReceiverId(eq("user-1"), eq(false), eq(null), eq(0), eq(20)))
                 .thenReturn(List.of(message));
         when(messageRepository.countByReceiverId(eq("user-1"), eq(false), eq(null))).thenReturn(1L);
-        when(messageAssembler.toDto(message)).thenReturn(new MessageDTO("msg-1", "user-1", "user-2", "hello", "SYSTEM",
-                false, null, message.getCreatedAt()));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         PageResult<MessageDTO> result = service.listMessages(new MessagePageQuery(1, 20, false, null), "user-1");
 
         assertEquals(1, result.getRecords().size());
         assertEquals(1L, result.getTotal());
         assertEquals("msg-1", result.getRecords().get(0).getId());
-        assertFalse(result.getRecords().get(0).getReadStatus());
+        assertEquals(false, result.getRecords().get(0).getReadStatus());
     }
 
     @Test
     void testMarkReadSuccess() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Message message = new Message("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         message.setReadStatus(false);
         when(messageRepository.findById("msg-1")).thenReturn(Optional.of(message));
         when(messageRepository.markReadById("msg-1", "user-1")).thenReturn(1);
-        when(messageAssembler.toDto(message)).thenReturn(new MessageDTO("msg-1", "user-1", "user-2", "hello", "SYSTEM",
-                true, null, message.getCreatedAt()));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         MessageDTO dto = service.markRead("msg-1", "user-1");
         assertEquals(true, dto.getReadStatus());
@@ -92,15 +77,10 @@ class MessageServiceImplTest {
     void testMarkReadNotFound() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         when(messageRepository.findById("msg-999")).thenReturn(Optional.empty());
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         assertThrows(MessageNotFoundException.class, () -> service.markRead("msg-999", "user-1"));
     }
@@ -109,16 +89,11 @@ class MessageServiceImplTest {
     void testMarkReadAccessDenied() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Message message = new Message("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         when(messageRepository.findById("msg-1")).thenReturn(Optional.of(message));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         assertThrows(AccessDeniedException.class, () -> service.markRead("msg-1", "user-2"));
     }
@@ -127,15 +102,10 @@ class MessageServiceImplTest {
     void testMarkAllRead() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         when(messageRepository.markAllReadByReceiverId("user-1")).thenReturn(5);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         ReadAllResult result = service.markAllRead(new MessageReadAllCmd(null), "user-1");
         assertEquals(true, result.isSuccess());
@@ -146,20 +116,12 @@ class MessageServiceImplTest {
     void testCreateCommentTopLevel() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", null, "great post");
         Comment comment = new Comment("cmt-1", "POST", "target-1", "user-1", null, "great post");
         when(commentRepository.save(any(Comment.class))).thenReturn(comment);
-        when(commentAssembler.toDto(eq(comment), any(List.class)))
-                .thenReturn(new CommentDTO("cmt-1", "POST", "target-1", "user-1", "user-1", null, "great post", 0,
-                        "NORMAL", comment.getCreatedAt(), List.of()));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         CommentDTO dto = service.createComment(cmd, "user-1");
         assertEquals("great post", dto.getContent());
@@ -171,17 +133,12 @@ class MessageServiceImplTest {
     void testCreateCommentInvalidNested() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Comment parent = new Comment("parent-1", "POST", "target-1", "user-1", "top-1", "already nested");
         CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", "parent-1", "deep reply");
         when(commentRepository.findById("parent-1")).thenReturn(Optional.of(parent));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         assertThrows(InvalidNestedReplyException.class, () -> service.createComment(cmd, "user-2"));
     }
@@ -190,16 +147,11 @@ class MessageServiceImplTest {
     void testCreateCommentParentNotFound() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", "missing-parent", "reply");
         when(commentRepository.findById("missing-parent")).thenReturn(Optional.empty());
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         assertThrows(CommentNotFoundException.class, () -> service.createComment(cmd, "user-2"));
     }
@@ -208,16 +160,11 @@ class MessageServiceImplTest {
     void testDeleteCommentSuccess() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Comment comment = new Comment("cmt-1", "POST", "target-1", "user-1", null, "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         service.deleteComment("cmt-1", "user-1");
     }
@@ -226,16 +173,11 @@ class MessageServiceImplTest {
     void testDeleteCommentAccessDenied() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Comment comment = new Comment("cmt-1", "POST", "target-1", "user-1", null, "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         assertThrows(AccessDeniedException.class, () -> service.deleteComment("cmt-1", "user-2"));
     }
@@ -244,15 +186,10 @@ class MessageServiceImplTest {
     void testDeleteCommentNotFound() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         when(commentRepository.findById("cmt-999")).thenReturn(Optional.empty());
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         assertThrows(CommentNotFoundException.class, () -> service.deleteComment("cmt-999", "user-1"));
     }
@@ -261,10 +198,6 @@ class MessageServiceImplTest {
     void testListCommentsWithChildren() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Comment top = new Comment("top-1", "POST", "target-1", "user-1", null, "top comment");
         Comment child = new Comment("child-1", "POST", "target-1", "user-2", "top-1", "reply");
@@ -272,15 +205,8 @@ class MessageServiceImplTest {
                 .thenReturn(List.of(top));
         when(commentRepository.countTopLevelByTarget(eq("POST"), eq("target-1"))).thenReturn(1L);
         when(commentRepository.findChildrenByParentId(eq("top-1"))).thenReturn(List.of(child));
-        when(commentAssembler.toDto(eq(top), any(List.class)))
-                .thenReturn(new CommentDTO("top-1", "POST", "target-1", "user-1", "user-1", null, "top comment", 0,
-                        "NORMAL", top.getCreatedAt(), List.of()));
-        when(commentAssembler.toDto(eq(child), any(List.class)))
-                .thenReturn(new CommentDTO("child-1", "POST", "target-1", "user-2", "user-2", "top-1", "reply", 0,
-                        "NORMAL", child.getCreatedAt(), List.of()));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         PageResult<CommentDTO> result = service.listComments(new CommentPageQuery("POST", "target-1", 1, 20));
         assertEquals(1, result.getRecords().size());
@@ -293,10 +219,6 @@ class MessageServiceImplTest {
         // total 应为顶层评论数，不包含子回复
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
         Comment top = new Comment("top-1", "POST", "target-1", "user-1", null, "top comment");
         when(commentRepository.findTopLevelByTarget(eq("POST"), eq("target-1"), eq(0), eq(20)))
@@ -304,12 +226,8 @@ class MessageServiceImplTest {
         // 数据库中有 1 条顶层 + 3 条子回复，total 应为 1（顶层数），而非 4
         when(commentRepository.countTopLevelByTarget(eq("POST"), eq("target-1"))).thenReturn(1L);
         when(commentRepository.findChildrenByParentId(eq("top-1"))).thenReturn(List.of());
-        when(commentAssembler.toDto(eq(top), any(List.class)))
-                .thenReturn(new CommentDTO("top-1", "POST", "target-1", "user-1", "user-1", null, "top comment", 0,
-                        "NORMAL", top.getCreatedAt(), List.of()));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         PageResult<CommentDTO> result = service.listComments(new CommentPageQuery("POST", "target-1", 1, 20));
         assertEquals(1, result.getRecords().size());
@@ -320,13 +238,8 @@ class MessageServiceImplTest {
     void testFindCommentsByIdsEmpty() {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
 
         assertEquals(0, service.findCommentsByIds(List.of()).size());
         assertEquals(0, service.findCommentsByIds(null).size());
@@ -337,13 +250,8 @@ class MessageServiceImplTest {
         // 验证构造时不依赖 TokenContextProvider（由仓储层注入）
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
-        com.drizzlepal.domains.message.application.assembler.MessageAssembler messageAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.MessageAssembler.class);
-        com.drizzlepal.domains.message.application.assembler.CommentAssembler commentAssembler = mock(
-                com.drizzlepal.domains.message.application.assembler.CommentAssembler.class);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository, messageAssembler,
-                commentAssembler);
+        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
         assertNotNull(service);
     }
 

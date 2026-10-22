@@ -1,20 +1,17 @@
 package com.drizzlepal.domains.message.infrastructure.controller.message.dto;
 
+import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
-import jakarta.validation.constraints.NotBlank;
 
 /** 发表评论/回复请求 DTO。 */
 public class CommentCreateRequest {
 
-    @NotBlank(message = "目标资源类型不能为空")
     private String targetType;
 
-    @NotBlank(message = "目标资源 ID 不能为空")
     private String targetId;
 
     private String parentId;
 
-    @NotBlank(message = "评论内容不能为空")
     private String content;
 
     public CommentCreateRequest() {
@@ -59,8 +56,32 @@ public class CommentCreateRequest {
         this.content = content;
     }
 
+    /**
+     * 转换为应用层命令，并在转换前校验必填字段。
+     *
+     * @return 发表评论命令
+     * @throws AccessDeniedException 当必填字段缺失时抛出
+     */
     public CommentCreateCmd toCommand() {
+        validate();
         return new CommentCreateCmd(targetType, targetId, parentId, content);
+    }
+
+    /**
+     * 校验必填字段。
+     *
+     * @throws AccessDeniedException 当 targetType、targetId 或 content 缺失时抛出
+     */
+    public void validate() {
+        if (targetType == null || targetType.isBlank()) {
+            throw new AccessDeniedException("目标资源类型不能为空");
+        }
+        if (targetId == null || targetId.isBlank()) {
+            throw new AccessDeniedException("目标资源 ID 不能为空");
+        }
+        if (content == null || content.isBlank()) {
+            throw new AccessDeniedException("评论内容不能为空");
+        }
     }
 
 }

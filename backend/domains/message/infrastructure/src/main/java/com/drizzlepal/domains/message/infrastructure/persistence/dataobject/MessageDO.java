@@ -7,17 +7,17 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("message.messages")
 public class MessageDO extends BaseAuditDO {
 
-    private String receiverId;
+    private String receiverId; // 接收方用户 ID
 
-    private String senderId;
+    private String senderId; // 发送方用户 ID
 
-    private String content;
+    private String content; // 消息内容
 
-    private String type;
+    private String type; // 消息类型
 
-    private Boolean readStatus;
+    private Boolean readStatus; // 是否已读
 
-    private String relatedId;
+    private String relatedId; // 关联业务主键 ID
 
     public String getReceiverId() {
         return receiverId;

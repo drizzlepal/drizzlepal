@@ -47,7 +47,6 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
     public Comment save(Comment comment) {
         CommentDO dataObject = commentDOAssembler.toDataObject(comment);
         saveOrUpdate(dataObject);
-        comment.setId(dataObject.getId());
         comment.setCreatedAt(dataObject.getCreatedAt());
         comment.setUpdatedAt(dataObject.getUpdatedAt());
         comment.setCreatedBy(dataObject.getCreatedBy());
@@ -58,7 +57,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
 
     @Override
     public Optional<Comment> findById(String id) {
-        return findActiveById(id).map(dataObject -> commentDOAssembler.toDomain(dataObject));
+        return findActiveById(id).map(dataObject -> CommentDOAssembler.toDomain(dataObject));
     }
 
     @Override
@@ -70,7 +69,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
         wrapper.orderByDesc(CommentDO::getCreatedAt);
         wrapper.last("LIMIT " + limit + " OFFSET " + offset);
         return mapper.selectList(wrapper).stream()
-                .map(commentDOAssembler::toDomain).toList();
+                .map(CommentDOAssembler::toDomain).toList();
     }
 
     @Override
@@ -92,7 +91,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
         wrapper.orderByDesc(CommentDO::getCreatedAt);
         wrapper.last("LIMIT " + limit + " OFFSET " + offset);
         return mapper.selectList(wrapper).stream()
-                .map(commentDOAssembler::toDomain).toList();
+                .map(CommentDOAssembler::toDomain).toList();
     }
 
     @Override
@@ -112,7 +111,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
         wrapper.eq(CommentDO::getDeleted, Boolean.FALSE);
         wrapper.orderByAsc(CommentDO::getCreatedAt);
         return mapper.selectList(wrapper).stream()
-                .map(commentDOAssembler::toDomain).toList();
+                .map(CommentDOAssembler::toDomain).toList();
     }
 
     @Override

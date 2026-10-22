@@ -10,11 +10,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 
@@ -140,12 +136,13 @@ class MessageControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
         CommentDTO dto = new CommentDTO("cmt-1", "POST", "target-1", "user-1", "user-1", null, "great", 0, "NORMAL",
                 LocalDateTime.now(), List.of());
+        CommentCreateRequest request = new CommentCreateRequest("POST", "target-1", null, "great");
         CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", null, "great");
-        when(messageService.createComment(eq(cmd), eq("user-1"))).thenReturn(dto);
+        when(messageService.createComment(any(CommentCreateCmd.class), eq("user-1"))).thenReturn(dto);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);
 
-        ResponseEntity<CommentDTO> response = controller.createComment(cmd);
+        ResponseEntity<CommentDTO> response = controller.createComment(request);
 
         assertEquals(201, response.getStatusCode().value());
         assertEquals("great", response.getBody().getContent());
@@ -179,21 +176,15 @@ class MessageControllerTest {
 
     @Test
     void testCommentCreateRequestValidation() {
-        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-
         // 所有必填字段为空
         CommentCreateRequest request = new CommentCreateRequest("", "", null, "");
-        Set<ConstraintViolation<CommentCreateRequest>> violations = validator.validate(request);
-        assertEquals(3, violations.size());
+        assertThrows(AccessDeniedException.class, request::validate);
     }
 
     @Test
     void testCommentCreateRequestValid() {
-        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-
         CommentCreateRequest request = new CommentCreateRequest("POST", "target-1", null, "great post");
-        Set<ConstraintViolation<CommentCreateRequest>> violations = validator.validate(request);
-        assertEquals(0, violations.size());
+        request.validate(); // 不应抛出
     }
 
 }

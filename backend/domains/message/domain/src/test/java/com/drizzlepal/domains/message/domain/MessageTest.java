@@ -10,18 +10,16 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
-import com.drizzlepal.domains.common.domain.exception.NotFoundException;
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundException;
 
 /** 站内消息聚合根测试。 */
 class MessageTest {
 
     @Test
-    void testMessageNotFoundExceptionIsNotFoundNotDomain() {
+    void testMessageNotFoundExceptionIsDomain() {
         MessageNotFoundException ex = new MessageNotFoundException("msg-999");
-        assertInstanceOf(NotFoundException.class, ex);
+        assertInstanceOf(DomainException.class, ex);
         assertInstanceOf(RuntimeException.class, ex);
-        assertFalse(DomainException.class.isInstance(ex));
     }
 
     @Test

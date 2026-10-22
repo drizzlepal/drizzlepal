@@ -7,19 +7,19 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("message.comments")
 public class CommentDO extends BaseAuditDO {
 
-    private String targetType;
+    private String targetType; // 目标资源类型
 
-    private String targetId;
+    private String targetId; // 目标资源主键 ID
 
-    private String authorId;
+    private String authorId; // 评论作者用户 ID
 
-    private String parentId;
+    private String parentId; // 父评论 ID，顶层评论为 null
 
-    private String content;
+    private String content; // 评论内容
 
-    private Integer likeCount;
+    private Integer likeCount; // 点赞数
 
-    private String status;
+    private String status; // 评论状态
 
     public String getTargetType() {
         return targetType;

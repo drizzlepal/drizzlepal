@@ -47,7 +47,6 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
     public Message save(Message message) {
         MessageDO dataObject = messageDOAssembler.toDataObject(message);
         saveOrUpdate(dataObject);
-        message.setId(dataObject.getId());
         message.setCreatedAt(dataObject.getCreatedAt());
         message.setUpdatedAt(dataObject.getUpdatedAt());
         message.setCreatedBy(dataObject.getCreatedBy());
@@ -58,7 +57,7 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
 
     @Override
     public Optional<Message> findById(String id) {
-        return findActiveById(id).map(dataObject -> messageDOAssembler.toDomain(dataObject));
+        return findActiveById(id).map(dataObject -> MessageDOAssembler.toDomain(dataObject));
     }
 
     @Override
@@ -76,7 +75,7 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
         wrapper.orderByDesc(MessageDO::getCreatedAt);
         wrapper.last("LIMIT " + limit + " OFFSET " + offset);
         return mapper.selectList(wrapper).stream()
-                .map(messageDOAssembler::toDomain).toList();
+                .map(MessageDOAssembler::toDomain).toList();
     }
 
     @Override
@@ -95,29 +94,68 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
 
     @Override
     public int markReadById(String messageId, String receiverId) {
-        MessageDO dataObject = new MessageDO();
-        dataObject.setId(messageId);
-        dataObject.setReadStatus(Boolean.TRUE);
-        dataObject.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
-        dataObject.setUpdatedAt(LocalDateTime.now());
-        LambdaQueryWrapper<MessageDO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(MessageDO::getId, messageId);
-        wrapper.eq(MessageDO::getReceiverId, receiverId);
-        wrapper.eq(MessageDO::getDeleted, Boolean.FALSE);
-        return mapper.update(dataObject, wrapper);
+        MessageDO existed = mapper.selectById(messageId);
+        if (existed == null || Boolean.TRUE.equals(existed.getDeleted()) || !receiverId.equals(existed.getReceiverId())) {
+            return 0;
+        }
+        MessageDO current = new MessageDO();
+        current.setId(existed.getId());
+        current.setReceiverId(existed.getReceiverId());
+        current.setSenderId(existed.getSenderId());
+        current.setContent(existed.getContent());
+        current.setType(existed.getType());
+        current.setReadStatus(Boolean.TRUE);
+        current.setRelatedId(existed.getRelatedId());
+        current.setDeleted(existed.getDeleted());
+        current.setCreatedBy(existed.getCreatedBy());
+        current.setCreatedAt(existed.getCreatedAt());
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        current.setUpdatedBy(operatorId);
+        current.setUpdatedAt(LocalDateTime.now());
+        current.setDeletedBy(existed.getDeletedBy());
+        current.setDeletedAt(existed.getDeletedAt());
+        LocalDateTime now = LocalDateTime.now();
+        beforeUpdate(existed, current, now);
+        Integer rows = mapper.updateById(current);
+        return rows != null ? rows : 0;
     }
 
     @Override
     public int markAllReadByReceiverId(String receiverId) {
-        MessageDO dataObject = new MessageDO();
-        dataObject.setReadStatus(Boolean.TRUE);
-        dataObject.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
-        dataObject.setUpdatedAt(LocalDateTime.now());
         LambdaQueryWrapper<MessageDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MessageDO::getReceiverId, receiverId);
         wrapper.eq(MessageDO::getReadStatus, Boolean.FALSE);
         wrapper.eq(MessageDO::getDeleted, Boolean.FALSE);
-        return mapper.update(dataObject, wrapper);
+        List<MessageDO> list = mapper.selectList(wrapper);
+        if (list.isEmpty()) {
+            return 0;
+        }
+        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        LocalDateTime now = LocalDateTime.now();
+        int count = 0;
+        for (MessageDO existed : list) {
+            MessageDO current = new MessageDO();
+            current.setId(existed.getId());
+            current.setReceiverId(existed.getReceiverId());
+            current.setSenderId(existed.getSenderId());
+            current.setContent(existed.getContent());
+            current.setType(existed.getType());
+            current.setReadStatus(Boolean.TRUE);
+            current.setRelatedId(existed.getRelatedId());
+            current.setDeleted(existed.getDeleted());
+            current.setCreatedBy(existed.getCreatedBy());
+            current.setCreatedAt(existed.getCreatedAt());
+            current.setUpdatedBy(operatorId);
+            current.setUpdatedAt(now);
+            current.setDeletedBy(existed.getDeletedBy());
+            current.setDeletedAt(existed.getDeletedAt());
+            beforeUpdate(existed, current, now);
+            Integer rows = mapper.updateById(current);
+            if (rows != null && rows > 0) {
+                count++;
+            }
+        }
+        return count;
     }
 
     @Override
