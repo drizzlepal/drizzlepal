@@ -82,7 +82,7 @@ describe("CommentList", () => {
       targetId: "t1",
       content: "新评论",
     });
-    expect(textarea).toHaveValue("");
+    await waitFor(() => expect(textarea).toHaveValue(""));
   });
 
   it("删除自己发的评论后调用 deleteComment", async () => {
@@ -96,6 +96,9 @@ describe("CommentList", () => {
     renderList();
 
     const user = userEvent.setup();
+    await waitFor(() =>
+      expect(screen.getByText("这篇文章写得很好")).toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByRole("button", { name: /删除/ }));
     const confirmBtn = await screen.findByRole("button", { name: "确认" });
     await user.click(confirmBtn);

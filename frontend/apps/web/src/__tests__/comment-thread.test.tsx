@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { CommentThread, type CommentDTO, type CommentCreateInput } from "@workspace/ui/components/comment-thread";
@@ -82,7 +82,7 @@ describe("CommentThread", () => {
       content: "新评论",
     } as CommentCreateInput);
     expect(onCommentChange).toHaveBeenCalled();
-    expect(textarea).toHaveValue("");
+    await waitFor(() => expect(textarea).toHaveValue(""));
   });
 
   it("replies to a top-level comment with parentId", async () => {

@@ -139,7 +139,7 @@ export function MessageList({
       </div>
 
       <div className="flex gap-1 border-b border-border pb-1">
-        {["all", "unread", "read"] as const}.map((value) => {
+        {(["all", "unread", "read"] as const).map((value) => {
           const label =
             value === "all"
               ? "全部"

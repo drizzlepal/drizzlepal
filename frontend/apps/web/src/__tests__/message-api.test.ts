@@ -67,7 +67,6 @@ describe("fetchMessages", () => {
 
     expect(mockedServerFetch).toHaveBeenCalledWith(
       "/api/message/messages?page=1&size=20",
-      undefined,
     );
     expect(result).toEqual(messagePageResult);
   });
@@ -79,7 +78,6 @@ describe("fetchMessages", () => {
 
     expect(mockedServerFetch).toHaveBeenCalledWith(
       "/api/message/messages?page=2&size=10&readStatus=false&relatedId=7",
-      undefined,
     );
   });
 
@@ -90,7 +88,6 @@ describe("fetchMessages", () => {
 
     expect(mockedServerFetch).toHaveBeenCalledWith(
       "/api/message/messages?page=1&size=20",
-      undefined,
     );
   });
 });
@@ -149,7 +146,6 @@ describe("fetchComments", () => {
 
     expect(mockedServerFetch).toHaveBeenCalledWith(
       "/api/message/comments?targetType=POST&targetId=7001&page=1&size=20",
-      undefined,
     );
     expect(result).toEqual(commentPageResult);
   });

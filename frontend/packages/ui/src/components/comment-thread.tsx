@@ -275,23 +275,22 @@ export function CommentThread({
     [replyContent, targetType, targetId, onCreateComment, onCommentChange],
   );
 
-  const handleDelete = (commentId: string) => {
-    confirm.confirm({
+  const handleDelete = async (commentId: string) => {
+    const confirmed = await confirm.confirm({
       title: "确认删除",
       description: "确定要删除这条评论吗？此操作无法撤销。",
       confirmVariant: "destructive",
-      onConfirm: async () => {
-        try {
-          setSubmitting(true);
-          await onDeleteComment?.(commentId);
-          toast("删除成功");
-        } catch {
-          toast("删除失败，请稍后再试");
-        } finally {
-          setSubmitting(false);
-        }
-      },
     });
+    if (!confirmed) return;
+    try {
+      setSubmitting(true);
+      await onDeleteComment?.(commentId);
+      toast("删除成功");
+    } catch {
+      toast("删除失败，请稍后再试");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleLike = (commentId: string) => {
@@ -428,7 +427,7 @@ export function CommentThread({
         </div>
       )}
 
-      {confirm.open && confirm.ConfirmDialog}
+      {confirm.open && <confirm.ConfirmDialog />}
     </section>
   );
 }

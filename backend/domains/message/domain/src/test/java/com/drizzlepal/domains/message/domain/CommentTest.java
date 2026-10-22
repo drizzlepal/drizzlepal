@@ -21,8 +21,7 @@ class CommentTest {
         CommentNotFoundException ex = new CommentNotFoundException("cmt-999");
         assertInstanceOf(NotFoundException.class, ex);
         assertInstanceOf(RuntimeException.class, ex);
-        // 不应是 DomainException，避免被 GlobalExceptionHandler 映射为 400
-        assertFalse(ex instanceof DomainException);
+        assertFalse(DomainException.class.isInstance(ex));
     }
 
     @Test
