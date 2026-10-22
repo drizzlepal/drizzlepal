@@ -1,0 +1,131 @@
+package com.drizzlepal.domains.message.domain;
+
+import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+
+/** 评论聚合根，支持嵌套回复（最多两层：顶层评论 + 一级回复）。 */
+public class Comment extends AbstractAuditableAggregate {
+
+    private final String id;
+
+    private String targetType;
+
+    private String targetId;
+
+    private String authorId;
+
+    private String parentId;
+
+    private String content;
+
+    private Integer likeCount;
+
+    private String status;
+
+    /**
+     * 构造评论聚合根。
+     *
+     * @param id
+     *        评论主键
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param authorId
+     *        评论作者用户 ID
+     * @param parentId
+     *        父评论 ID，顶层评论为 null
+     * @param content
+     *        评论内容
+     */
+    public Comment(String id, String targetType, String targetId, String authorId, String parentId, String content) {
+        this.id = id;
+        this.targetType = targetType;
+        this.targetId = targetId;
+        this.authorId = authorId;
+        this.parentId = parentId;
+        this.content = content;
+        this.likeCount = Integer.valueOf(0);
+        this.status = "NORMAL";
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getTargetType() {
+        return targetType;
+    }
+
+    public void setTargetType(String targetType) {
+        this.targetType = targetType;
+    }
+
+    public String getTargetId() {
+        return targetId;
+    }
+
+    public void setTargetId(String targetId) {
+        this.targetId = targetId;
+    }
+
+    public String getAuthorId() {
+        return authorId;
+    }
+
+    public void setAuthorId(String authorId) {
+        this.authorId = authorId;
+    }
+
+    public String getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(String parentId) {
+        this.parentId = parentId;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public Integer getLikeCount() {
+        return likeCount;
+    }
+
+    public void setLikeCount(Integer likeCount) {
+        this.likeCount = likeCount;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    /**
+     * 判断是否为顶层评论。
+     *
+     * @return 父评论 ID 为 null 返回 {@code true}
+     */
+    public boolean isTopLevel() {
+        return parentId == null;
+    }
+
+    /**
+     * 判断指定的父评论是否已是一级回复（即已有 parentId），若是则不允许再作为回复目标。
+     *
+     * @param parent
+     *        父评论聚合根
+     * @return 若父评论本身已有 parentId（已是一级回复）返回 {@code true}
+     */
+    public boolean isParentAlreadyNested(Comment parent) {
+        return parent != null && !parent.isTopLevel();
+    }
+
+}

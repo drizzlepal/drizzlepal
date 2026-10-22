@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drizzlepal.domains.message</groupId>
+        <artifactId>drizzlepal-domains-message</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <groupId>com.drizzlepal.domains.message</groupId>
+    <artifactId>drizzlepal-domains-message-infrastructure</artifactId>
+    <name>Drizzlepal Domains Message Infrastructure</name>
+    <description>drizzlepal 消息与评论基础设施</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.message</groupId>
+            <artifactId>drizzlepal-domains-message-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.message</groupId>
+            <artifactId>drizzlepal-domains-message-application</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 共享领域基础设施：web/rpc/security/mybatis-plus/liquibase/postgresql/dubbo 等依赖随其透传 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 测试 -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

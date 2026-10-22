@@ -1,0 +1,70 @@
+package com.drizzlepal.domains.message.infrastructure.persistence.dataobject;
+
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
+
+/** 站内消息数据对象，映射 message.messages 表。 */
+@TableName("message.messages")
+public class MessageDO extends BaseAuditDO {
+
+    private String receiverId;
+
+    private String senderId;
+
+    private String content;
+
+    private String type;
+
+    private Boolean readStatus;
+
+    private String relatedId;
+
+    public String getReceiverId() {
+        return receiverId;
+    }
+
+    public void setReceiverId(String receiverId) {
+        this.receiverId = receiverId;
+    }
+
+    public String getSenderId() {
+        return senderId;
+    }
+
+    public void setSenderId(String senderId) {
+        this.senderId = senderId;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Boolean getReadStatus() {
+        return readStatus;
+    }
+
+    public void setReadStatus(Boolean readStatus) {
+        this.readStatus = readStatus;
+    }
+
+    public String getRelatedId() {
+        return relatedId;
+    }
+
+    public void setRelatedId(String relatedId) {
+        this.relatedId = relatedId;
+    }
+
+}

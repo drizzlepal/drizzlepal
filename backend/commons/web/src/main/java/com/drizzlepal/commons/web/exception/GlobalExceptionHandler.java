@@ -9,6 +9,7 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.common.application.exception.ApplicationException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
+import com.drizzlepal.domains.common.domain.exception.NotFoundException;
 import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleDomainException(DomainException ex) {
         LogUtils.warn("领域异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, "DOMAIN", ex.getErrorCode(), ex.getMessage());
+    }
+
+    /**
+     * 处理资源不存在异常，映射为 HTTP 404。
+     */
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFoundException(NotFoundException ex) {
+        LogUtils.warn("资源不存在 code={} message={}", ex.getErrorCode(), ex.getMessage());
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getErrorCode(), ex.getMessage());
     }
 
     @ExceptionHandler(ApplicationException.class)
