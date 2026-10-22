@@ -197,6 +197,8 @@ curl -s http://127.0.0.1:19200/_cluster/health
 
 # Kafka
 for p in 29092 29094 29096; do timeout 2 bash -c "exec 3<>/dev/tcp/127.0.0.1/$p" && echo ok; done
+
+# Sonar —— dev-sonarqube（sonarqube:lts，host 网络）：compose 无 healthcheck，status 显示 Health: n/a、无端口映射；就绪验证 curl http://127.0.0.1:18090
 ```
 
 Redis 集群起完还要**额外一步建集群**（容器 up ≠ 集群 ready）：

@@ -26,7 +26,7 @@ push_subtree() {
   local prefix="$1" remote="$2" branch="$3"
   local tmp="tmp-subtree-${prefix}"
   echo ">>> 子树 [$prefix] → $remote ($branch)"
-  git subtree split -q --prefix="$prefix" -b "$tmp"
+  git subtree split -q --prefix="$prefix" "$MONO_REMOTE_BRANCH" -b "$tmp"
   if git push $FORCE "$remote" "$tmp:$branch"; then
     echo "    ✓ $prefix 已推送"
   else
