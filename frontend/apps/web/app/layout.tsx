@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "@workspace/ui/globals.css";
@@ -108,7 +109,9 @@ export default async function RootLayout({
           minHeight: "100vh",
         }}
       >
-        <script
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function () {
   try {
