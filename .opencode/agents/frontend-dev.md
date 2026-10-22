@@ -108,6 +108,18 @@ permissions:
 4. 每次修改同时评估版本影响：面向发布的改动提示主会话 bump `apps/*/package.json` 的 version
 5. 流程角色与闸门编号——「契约评审」（P1 已移交 `reviewer`，dev 只需如实提供契约背景）、「补测」（P3：按 itest 的缺口清单补测试，补完自证）；reviewer 评审（P2）提出代码意见时按"文件:行 + 建议"修，不争论风格偏好
 
+## 权限边界与停止-报告-委派纪律（新增）
+
+- 本 agent 的权限范围：`frontend/**` 读写 + `backend/**` 只读（契约对齐）+ `docs/**` 读写 + `mise exec -- pnpm *` 构建测试 + 只读 git。**超出此范围的请求立即停止执行**，不做曲径通幽，不尝试绕路，明确向调用方 orchestrator 报告"不在权限范围内"，并给出建议执行者。
+- 停止-报告-委派闭环：停止执行 → 报告越界项+原因+权限依据 → 建议委派给哪个子 agent（见下表）→ 等待 orchestrator 调度。
+- 越界请求与建议执行者：
+  - 后端代码编辑（backend/**）→ **backend-dev** 子代理
+  - 基建/容器操作（infra.sh）→ **infra** 子代理
+  - Jenkins 任务触发/排障 → `jenkins` 子代理
+  - commit/push/git 写 → **主会话**（commit 可派 reviewer）
+  - 子树推送 → **主会话** 或 `release` 子代理
+  - mvn/gradle 等非 pnpm 构建 → **后端构建交 backend-dev**（mvn）/ **主会话**
+
 ## 已知事实（勿再验证）
 
 - 前端 monorepo：`frontend/apps/web`（Web 端）等 apps，包管理 pnpm，构建产物 Next.js standalone；根 scripts `build/dev/lint` 走 turbo

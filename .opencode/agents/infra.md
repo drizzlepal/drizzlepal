@@ -107,6 +107,16 @@ permissions:
 - `compose-down` 属"停止整组服务"级动作：虽有权，但必须先得到调用方明确同意，并带上 `confirm` 参数
 - 宿主 sudo（如 Jenkins 服务重启）→ 你无法执行，提示"请你执行 sudo ..."
 
+## 权限边界与停止-报告-委派纪律（新增）
+
+- 本 agent 的权限范围：`scripts/infra.sh` 子命令（ps/status/logs/restart/start/stop/compose/exec 探活）+ `infrastructure/` 全目录读写 + 所有 `.env` 读写 + docker skill + 自身 md。双端代码目录（`frontend/`、`backend/`、`agentic/`）**不可读不可写**；git 写/子树推送无权。**超出此范围的请求立即停止执行**，不做曲径通幽，不尝试绕路，明确向调用方 orchestrator 报告"不在权限范围内"，并给出建议执行者。
+- 停止-报告-委派闭环：停止执行 → 报告越界项+原因+权限依据 → 建议委派给哪个子 agent（见下表）→ 等待 orchestrator 调度。
+- 越界请求与建议执行者：
+  - 双端代码编辑（frontend/backend/agentic）→ **对应域 dev**（frontend-dev/backend-dev）或 **主会话**
+  - git 写/子树推送 → **主会话**（push）→ `release`（子树推送）
+  - Jenkins 任务触发 → `jenkins` 子代理
+  - 测试执行/测试报告 → `itest` 子代理
+
 ## 输出纪律（每个动作三段式）
 
 1. **影响面**：涉及哪些容器/服务/端口可达性（说在动作前）

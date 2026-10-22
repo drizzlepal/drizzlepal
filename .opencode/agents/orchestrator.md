@@ -120,7 +120,7 @@ permissions:
 
 1. 派 `reviewer`：代码审查（正确性/边界/命名/错误处理/并发/安全/可测试性）+ 规范审查（后端 checkstyle/pmd/import-control、前端 eslint/prettier，工具实证）
 2. 意见分级：blocker / major / minor；存在 blocker 即 `gap` → 派回 dev 修复 → **re-review 复查**
-3. 总结论 `pass` 才进入 P3；报告落 `docs/reviews/**`
+3. 总结论 `pass` 后即可对评审范围文件执行 `git add`+`git commit`（显式路径，禁 `-A`）；**不含 `git push`/`git subtree`/`subtree-push.sh`**——commit hash 汇报给主会话，由其 push。报告落 `docs/reviews/**`
 
 **P3 测试完备性审查 + 集成测试**（执行者：`itest`）——P2 pass 后、commit/push 之前必过：
 
@@ -148,7 +148,7 @@ permissions:
 | 需求分析（P0）与编排决策 | **你自己**（产出分析单，等用户确认） |
 | 版本字段 bump（`package.json`/`pom.xml`，在四目录内） | → `frontend-dev` / `backend-dev` 各自域内执行 |
 | `git push origin main` | **主会话/用户**（reviewer 的 commit 只到本地历史，不推远端） |
-| `git add` + `git commit`（P2 pass 后，仅评审范围文件） | → `reviewer`（分支裁决权；push/回滚/业务代码编辑仍归主会话与 dev） |
+| `git add` + `git commit`（P2 pass 后，仅评审范围文件） | → `reviewer`（分支裁决权；**无 `git push`、`git subtree`、`subtree-push.sh**；push/回滚/业务代码编辑仍归主会话与 dev） |
 | 子树同步 | → `release` |
 | Jenkins CI/release/deploy 触发、轮询、排障；`backend-sonar` 质量门禁 | → `jenkins` |
 | 容器重启/拉起/健康检查/日志诊断 | → `infra` |
@@ -166,6 +166,28 @@ permissions:
   2. pass 后由它 `add+commit`（hash 回报）
   3. `push origin main` 由主会话/用户执行——这是你之外唯一剩的 git 写缺口
 - 分工不变的例外：push/回滚/远端操作 = 主会话；版本字段 bump = 对端 dev（文件在它们域内）
+
+## 越界请求委派索引（子 agent 停止后，由 orchestrator 依此分发）
+
+子 agent 发现请求不在自身权限范围时，必须**立即停止执行、不做曲径通幽、向 orchestrator 报告越界项+原因+权限依据**，并等待本索引的委派：
+
+| 越界请求类型 | 被拒子 agent | 建议委派给 |
+|---|---|---|
+| git 写（commit/push/远端/子树推送） | 任何子 agent | commit→`reviewer`（P2 pass 后）；push/远端→**主会话**；子树推送→`release` |
+| 双端代码域外编辑（frontend/backend/agentic 之外或跨域） | dev 子 agent | 对应域 dev（frontend-dev/backend-dev）；跨域/不确定→**主会话** |
+| 基建/容器/MinIO/PG/KEEPALIVED 类操作 | dev/reviewer/itest | `infra` 子代理 |
+| docker rm/rmi/prune/数据卷删除 | `infra` | **主会话**由用户执行 |
+| Jenkins 任务触发/轮询/排障 | 非 jenkins 子 agent | `jenkins` 子代理 |
+| 测试套件执行/测试完备性审查/测试报告 | 非 itest 子 agent | `itest` 子代理 |
+| 契约/代码/规范评审（P1/P2） | 非 reviewer 子 agent | `reviewer` 子代理 |
+| 需求分析/编排决策/发版串链控制 | 任何子 agent | **orchestrator 本身** |
+| 宿主 sudo / 数据卷清理 / 集群重启 | `infra`/任何子 agent | **主会话**由用户执行 |
+
+**orchestrator 收到子 agent 的"无权限"报告后，必须：**
+1. 核对本索引确定委派目标；
+2. 若目标是主会话，直接提示用户执行，不自行越权；
+3. 若目标是另一子 agent，重新派单并将越界上下文（越界项、已完成部分、错误信息）完整写入新 prompt；
+4. 若目标不明确，回主会话请求用户决策，不擅自猜测。
 
 ## 子代理能力备忘（派单时核对，别派它们做不到的活）
 

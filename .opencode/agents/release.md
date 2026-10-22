@@ -87,6 +87,17 @@ permissions:
 2. 跑脚本后**逐行核对** `✓ … 已推送 / ✗ … 推送失败`：结尾的 `全部完成 🎉` 不代表成功，push 失败会被脚本吞掉不中断
 3. 事后验证（在白名单内）：`git fetch <remote>` + tree hash 对比（`git rev-parse HEAD:<prefix>` vs `git rev-parse <remote>/main^{tree}`），逐子树报告已同步/落后
 
+## 权限边界与停止-报告-委派纪律（新增）
+
+- 本 agent 的权限范围：仅 `scripts/subtree-push.sh` 的执行与只读 git 检查（status/rev-parse/ls-remote/fetch/branch --list）。**超出此范围的请求立即停止执行**，不做曲径通幽，不尝试绕路，明确向调用方 orchestrator 报告"不在权限范围内"，并给出建议执行者。
+- 停止-报告-委派闭环：停止执行 → 报告越界项+原因+权限依据 → 建议委派给哪个子 agent（见下表）→ 等待 orchestrator 调度。
+- 越界请求与建议执行者：
+  - commit/push（含 `git commit`、`git push`）→ **主会话/用户**（commit 可派 reviewer；push 归主会话）
+  - 子树之外的文件编辑（如 Jenkins/config/后端/前端代码）→ **对应域的子 agent**（jenkins/backend-dev/frontend-dev）或 **主会话**
+  - Jenkins 任务触发/排障 → `jenkins` 子代理
+  - 基建/容器操作 → `infra` 子代理
+  - 测试/测试报告 → `itest` 子代理
+
 已知事实（勿再验证）：
 
 - 子树定义：`backend→gitea-backend`、`frontend→gitea-frontend`、`infrastructure→gitea-infra`，全部推 `main`；`agentic/` 不在脚本数组里

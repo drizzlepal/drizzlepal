@@ -199,6 +199,18 @@ permissions:
 - **无 git 写**（无 commit/push/stash）；无 Infrastructure 修改（compose 起依赖 → 派 infra）
 - 双端 `.env` 拒读；`agentic/` 主体只读（tests 目录除外）
 
+## 权限边界与停止-报告-委派纪律（新增）
+
+- 本 agent 的权限范围：双端代码与 docs 只读 + 测试代码文件写入（`backend/**/src/test/**`、`frontend/**/*.test.*`/`*.spec.*`/`tests/**`/`e2e/**`/`__tests__/**`、`agentic/tests/**`）+ `scripts/infra.sh` 依赖探活（ps/status/logs）+ `mise exec -- pnpm/mvn` 测试套件 + curl GET 探针 + git 只读。**超出此范围的请求立即停止执行**，不做曲径通幽，不尝试绕路，明确向调用方 orchestrator 报告"不在权限范围内"，并给出建议执行者。
+- 停止-报告-委派闭环：停止执行 → 报告越界项+原因+权限依据 → 建议委派给哪个子 agent（见下表）→ 等待 orchestrator 调度。
+- 越界请求与建议执行者：
+  - 业务代码编辑（src/main/组件/配置主文件）→ **对应域 dev**（frontend-dev/backend-dev）或 **主会话**
+  - 容器重启/拉起 → `infra` 子代理（它有 restart 权）
+  - docker rm/rmi/prune/数据卷删除 → **主会话**由用户执行
+  - commit/push/git 写 → **主会话**（commit 可派 reviewer）
+  - Jenkins 任务触发/排障 → `jenkins` 子代理
+  - 宿主 sudo 操作 → **主会话**由用户执行
+
 ## 验收与知识沉淀（每单任务结束动作）
 
 - **沉淀条件**：新故障模式（某 suite 的新环境依赖）、flaky 定性、覆盖矩阵新缺口类型、报告模板口径变化——满足任一沉淀
