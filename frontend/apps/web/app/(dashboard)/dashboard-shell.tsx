@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bell,
   Boxes,
   KeyRound,
   ScrollText,
@@ -48,9 +49,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   // 匿名公开只读路径：内容详情页（/contents/<id> 单段）不设登录门禁，
   // 可见性由 auth 域「匿名访客」RBAC 控制。
   const isContentDetail = /^\/contents\/[^/]+$/.test(pathname);
-  const visibleNavItems = AUTH_NAV_ITEMS.filter((item) =>
-    hasResourceAccess(user, AUTH_MENU_RESOURCES[item.key] ?? ""),
-  );
+  const PERSONAL_NAV_ITEMS: NavItem[] = [
+    { key: "messages", label: "消息中心", icon: Bell, href: "/messages" },
+  ];
+
+  const visibleNavItems = [
+    ...AUTH_NAV_ITEMS.filter((item) =>
+      hasResourceAccess(user, AUTH_MENU_RESOURCES[item.key] ?? ""),
+    ),
+    ...PERSONAL_NAV_ITEMS,
+  ];
 
   React.useEffect(() => {
     if (hydrated && !canAccessAuth && !isContentDetail) {

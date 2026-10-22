@@ -65,16 +65,15 @@ export function CommentList({
     loadComments({ targetType, targetId, page: 1, size });
   }, [targetType, targetId, size, loadComments]);
 
+  // 返回后端创建的 CommentDTO 以满足 CommentThread.onCreateComment 的契约；
+  // 成功/失败提示统一交给 CommentThread（拿到非空返回值才提示“发表成功”，抛错时提示“发表失败，请稍后再试”），
+  // 与原先文案一致，此处不再重复 toast，避免双弹。
   const handleCreate = React.useCallback(
-    async (cmd: CommentCreateCmd) => {
-      try {
-        await createComment(cmd);
-        toast("发表成功");
-        // 刷新第 1 页，拿到后端填充的 id/authorId/authorName/createdAt 等字段
-        await loadComments({ targetType, targetId, page: 1, size });
-      } catch {
-        toast("发表失败，请稍后再试");
-      }
+    async (cmd: CommentCreateCmd): Promise<CommentDTO> => {
+      const created = await createComment(cmd);
+      // 刷新第 1 页，拿到后端填充的 id/authorId/authorName/createdAt 等字段
+      await loadComments({ targetType, targetId, page: 1, size });
+      return created;
     },
     [targetType, targetId, size, loadComments],
   );

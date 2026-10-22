@@ -53,7 +53,7 @@ describe("MessageList", () => {
     renderMessages(messages);
 
     expect(screen.getByText("新消息 A")).toBeInTheDocument();
-    expect(screen.getByText("未读")).toBeInTheDocument();
+    expect(screen.getAllByText("未读")).toHaveLength(2);
     expect(screen.getByRole("button", { name: /标已读/ })).toBeInTheDocument();
     expect(screen.getByText("站内消息")).toBeInTheDocument();
     expect(screen.getByText(/未读 1 条/)).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("MessageList", () => {
 
     await expect(mockedMarkAllMessagesRead).toHaveBeenCalled();
     await waitForElement(() => {
-      expect(screen.getAllByText("已读")).toHaveLength(2);
+      expect(screen.getAllByText("已读")).toHaveLength(3);
     });
   });
 

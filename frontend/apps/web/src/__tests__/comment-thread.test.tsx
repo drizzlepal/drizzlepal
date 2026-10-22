@@ -37,8 +37,8 @@ function renderThread(comments: CommentDTO[], handlers: any = {}) {
   );
 }
 
-function submitButtonOf(form: HTMLElement | null): HTMLButtonElement | null {
-  return form?.querySelector("button[type=submit]");
+function submitButtonOf(form: HTMLElement | null): HTMLButtonElement | undefined {
+  return form?.querySelector<HTMLButtonElement>("button[type=submit]") ?? undefined;
 }
 
 describe("CommentThread", () => {
@@ -104,7 +104,10 @@ describe("CommentThread", () => {
 
     const user = userEvent.setup();
     // 先点评论项里的“回复”（此时回复表单尚未渲染，唯一匹配）
-    fireEvent.click(screen.getAllByRole("button", { name: /回复/ })[0]);
+    const [replyButton] = screen.getAllByRole("button", { name: /回复/ });
+    // 收窄 noUncheckedIndexedAccess 带来的 undefined；按钮缺失时先失败在这里，不弱化后续 onCreateComment 断言
+    expect(replyButton).toBeDefined();
+    fireEvent.click(replyButton!);
     const replyTextarea = await screen.findByPlaceholderText("写下回复...");
     await user.type(replyTextarea, "谢谢");
     const replyForm = replyTextarea.closest("form");

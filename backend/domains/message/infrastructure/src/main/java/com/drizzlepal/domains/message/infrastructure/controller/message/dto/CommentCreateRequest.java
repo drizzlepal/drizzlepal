@@ -17,6 +17,18 @@ public class CommentCreateRequest {
     public CommentCreateRequest() {
     }
 
+    /**
+     * 以全参构造发表评论请求。
+     *
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param parentId
+     *        父评论 ID，可为空
+     * @param content
+     *        评论内容
+     */
     public CommentCreateRequest(String targetType, String targetId, String parentId, String content) {
         this.targetType = targetType;
         this.targetId = targetId;

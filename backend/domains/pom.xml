@@ -27,6 +27,7 @@
         <module>audit</module>
         <module>risk</module>
         <module>resume</module>
+        <module>message</module>
     </modules>
     <name>DrizzlePal Domains</name>
     <description>drizzlePal 领域代码</description>

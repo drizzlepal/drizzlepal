@@ -9,7 +9,7 @@
         <version>${revision}</version>
     </parent>
 
-    <groupId>com.drizzlepal.domains.message</groupId>
+    <groupId>com.drizzlepal.domains</groupId>
     <artifactId>drizzlepal-domains-message</artifactId>
     <packaging>pom</packaging>
     <modules>

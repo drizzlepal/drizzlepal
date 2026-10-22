@@ -28,7 +28,6 @@ import com.drizzlepal.domains.message.application.service.MessageService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 
 /** 消息与评论 HTTP 控制器，前缀 {@code /api/message}。 */
 @Tag(name = "消息与评论")

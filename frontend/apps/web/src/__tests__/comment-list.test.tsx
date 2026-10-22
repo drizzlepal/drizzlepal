@@ -13,6 +13,7 @@ vi.mock("@/lib/message-api", () => ({
 vi.mock("@workspace/ui/lib/sonner", () => ({ toast: vi.fn() }));
 
 import { fetchComments, createComment, deleteComment } from "@/lib/message-api";
+import { toast as mockedToast } from "@workspace/ui/lib/sonner";
 import { CommentList } from "@/components/comment-list";
 
 const mockedFetchComments = fetchComments as ReturnType<typeof vi.fn>;
@@ -48,8 +49,8 @@ function renderList(targetType = "POST", targetId = "t1") {
   return render(<CommentList targetType={targetType} targetId={targetId} />);
 }
 
-function submitButtonOf(form: HTMLElement | null): HTMLButtonElement | null {
-  return form?.querySelector("button[type=submit]");
+function submitButtonOf(form: HTMLElement | null): HTMLButtonElement | undefined {
+  return form?.querySelector<HTMLButtonElement>("button[type=submit]") ?? undefined;
 }
 
 describe("CommentList", () => {
@@ -83,6 +84,36 @@ describe("CommentList", () => {
       content: "新评论",
     });
     await waitFor(() => expect(textarea).toHaveValue(""));
+  });
+
+  it("发表成功后由 CommentThread 统一提示，且不会重复弹 toast", async () => {
+    mockedCreateComment.mockResolvedValue(baseComment());
+    renderList();
+
+    const user = userEvent.setup();
+    const textarea = screen.getByPlaceholderText("写下你的评论...");
+    await user.type(textarea, "新评论");
+    const form = textarea.closest("form");
+    fireEvent.click(submitButtonOf(form)!);
+
+    // comment-list 本身不再 toast；提示由 CommentThread 收到非空 CommentDTO 后统一发出（恰好 1 次）
+    await waitFor(() => expect(mockedToast).toHaveBeenCalledWith("发表成功"));
+    expect(mockedToast).toHaveBeenCalledTimes(1);
+  });
+
+  it("发表失败时由 CommentThread 提示失败", async () => {
+    mockedCreateComment.mockRejectedValue(new Error("boom"));
+    renderList();
+
+    const user = userEvent.setup();
+    const textarea = screen.getByPlaceholderText("写下你的评论...");
+    await user.type(textarea, "新评论");
+    const form = textarea.closest("form");
+    fireEvent.click(submitButtonOf(form)!);
+
+    await waitFor(() =>
+      expect(mockedToast).toHaveBeenCalledWith("发表失败，请稍后再试"),
+    );
   });
 
   it("删除自己发的评论后调用 deleteComment", async () => {

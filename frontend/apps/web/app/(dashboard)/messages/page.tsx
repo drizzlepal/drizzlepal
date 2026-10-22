@@ -1,0 +1,34 @@
+import { fetchMessages } from "@/lib/message-api";
+import { parsePositiveInt } from "@workspace/commons/utils/parse";
+import { MessageList } from "@/components/message-list";
+
+export const dynamic = "force-dynamic";
+
+interface MessagesSearchParams {
+  page?: string;
+  size?: string;
+}
+
+/** 消息中心页面（RSC）。挂载时加载第 1 页站内消息，集成 MessageList 客户端组件。 */
+export default async function MessagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<MessagesSearchParams>;
+}) {
+  const params = await searchParams;
+  const page = parsePositiveInt(params.page) ?? 1;
+  const size = parsePositiveInt(params.size) ?? 20;
+
+  const result = await fetchMessages({ page, size });
+
+  return (
+    <div className="p-6">
+      <MessageList
+        initialMessages={result.records}
+        initialTotal={result.total}
+        initialPage={result.page}
+        initialSize={result.size}
+      />
+    </div>
+  );
+}

@@ -95,6 +95,8 @@ const CommentItem = React.memo(
   }) => {
     const isOwn = comment.authorId === currentUserId;
     const isTopLevel = depth === 0;
+    // children 为可选字段，取出到局部常量以便 TS 在渲染分支里收窄（最多 2 层嵌套，一级回复无 children）。
+    const childComments = comment.children;
 
     return (
       <div
@@ -171,9 +173,9 @@ const CommentItem = React.memo(
             )}
             {isOwn && <span className="ml-auto text-[0.75rem] text-muted-foreground">{formatTime(comment.createdAt)}</span>}
           </div>
-          {comment.children?.length > 0 && (
+          {childComments !== undefined && childComments.length > 0 && (
             <div className="mt-3 space-y-2">
-              {comment.children.map((child) => (
+              {childComments.map((child) => (
                 <CommentItem
                   key={child.id}
                   comment={child}

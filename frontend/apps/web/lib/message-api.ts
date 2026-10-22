@@ -81,7 +81,9 @@ export async function fetchMessages(query: MessagePageQuery) {
     `/api/message/messages${toQueryString({
       page: query.page,
       size: query.size,
-      ...(query.readStatus !== undefined ? { readStatus: query.readStatus } : {}),
+      ...(query.readStatus !== undefined
+        ? { readStatus: String(query.readStatus) }
+        : {}),
       ...(query.relatedId !== undefined ? { relatedId: query.relatedId } : {}),
     })}`,
   );

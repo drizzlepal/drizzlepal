@@ -95,7 +95,8 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
     @Override
     public int markReadById(String messageId, String receiverId) {
         MessageDO existed = mapper.selectById(messageId);
-        if (existed == null || Boolean.TRUE.equals(existed.getDeleted()) || !receiverId.equals(existed.getReceiverId())) {
+        boolean notOwner = existed != null && !receiverId.equals(existed.getReceiverId());
+        if (existed == null || Boolean.TRUE.equals(existed.getDeleted()) || notOwner) {
             return 0;
         }
         MessageDO current = new MessageDO();

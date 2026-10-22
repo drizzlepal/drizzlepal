@@ -18,6 +18,7 @@ export default defineConfig({
       '@workspace/domains-schedule': path.resolve(__dirname, '../../packages/domains/schedule/src'),
       '@workspace/domains-content': path.resolve(__dirname, '../../packages/domains/content/src'),
       '@workspace/domains-resume': path.resolve(__dirname, '../../packages/domains/resume/src'),
+      '@workspace/ui': path.resolve(__dirname, '../../packages/ui/src'),
     },
   },
   resolve: {
@@ -30,6 +31,7 @@ export default defineConfig({
       '@workspace/domains-schedule': path.resolve(__dirname, '../../packages/domains/schedule/src'),
       '@workspace/domains-content': path.resolve(__dirname, '../../packages/domains/content/src'),
       '@workspace/domains-resume': path.resolve(__dirname, '../../packages/domains/resume/src'),
+      '@workspace/ui': path.resolve(__dirname, '../../packages/ui/src'),
     },
   },
 })
