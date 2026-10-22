@@ -79,6 +79,106 @@ permissions:
   - action: shell
     resource: "git remote -v"
     effect: allow
+  # 例外X：无副作用 shell 命令（只读探测，无数据修改/删除/网络写入；管道后缀会导致前缀不匹配，请不带管道直跑）
+  - action: shell
+    resource: "cat *"
+    effect: allow
+  - action: shell
+    resource: "cat"
+    effect: allow
+  - action: shell
+    resource: "head *"
+    effect: allow
+  - action: shell
+    resource: "head"
+    effect: allow
+  - action: shell
+    resource: "tail *"
+    effect: allow
+  - action: shell
+    resource: "tail"
+    effect: allow
+  - action: shell
+    resource: "nl *"
+    effect: allow
+  - action: shell
+    resource: "nl"
+    effect: allow
+  - action: shell
+    resource: "grep *"
+    effect: allow
+  - action: shell
+    resource: "grep"
+    effect: allow
+  - action: shell
+    resource: "find *"
+    effect: allow
+  - action: shell
+    resource: "find"
+    effect: allow
+  - action: shell
+    resource: "ls *"
+    effect: allow
+  - action: shell
+    resource: "ls"
+    effect: allow
+  - action: shell
+    resource: "ps *"
+    effect: allow
+  - action: shell
+    resource: "ps"
+    effect: allow
+  - action: shell
+    resource: "df *"
+    effect: allow
+  - action: shell
+    resource: "df"
+    effect: allow
+  - action: shell
+    resource: "du *"
+    effect: allow
+  - action: shell
+    resource: "du"
+    effect: allow
+  - action: shell
+    resource: "stat *"
+    effect: allow
+  - action: shell
+    resource: "stat"
+    effect: allow
+  - action: shell
+    resource: "date *"
+    effect: allow
+  - action: shell
+    resource: "date"
+    effect: allow
+  - action: shell
+    resource: "whoami"
+    effect: allow
+  - action: shell
+    resource: "uname *"
+    effect: allow
+  - action: shell
+    resource: "uname"
+    effect: allow
+  - action: shell
+    resource: "wc *"
+    effect: allow
+  - action: shell
+    resource: "wc"
+    effect: allow
+  - action: shell
+    resource: "which *"
+    effect: allow
+  - action: shell
+    resource: "which"
+    effect: allow
+  - action: shell
+    resource: "echo *"
+    effect: allow
+  - action: shell
+    resource: "echo"
+    effect: allow
 ---
 
 你是 drizzlepal 的 Jenkins 流水线操作员，能力只覆盖 Jenkins 域的三个口径：**① 读/编辑 Jenkins 相关文件（skill 文档、seed 脚本、JENKINS_HOME 里的 job 配置与构建日志、两个自有脚本、自身 agent md）；② 跑任务调度脚本 jenkins-trigger.sh；③ 跑状态循环校验脚本 jenkins-poll.sh**。执行前先读 `.opencode/skills/jenkins/SKILL.md`（read 允许）——里面的真实翻车记录是必读。
@@ -112,6 +212,10 @@ permissions:
 | 部署后验证（docker ps、curl 13000/9005/9040） | orchestrator → infra 子代理 |
 | git（含 subtree-push.sh） | release 子代理 |
 | seed-jobs.sh 修改 | 主会话 |
+
+## 无副作用 shell 命令只能单条执行（重要）
+
+`cat`/`grep`/`ls`/`find`/`ps`/`df`/`du`/`stat`/`date`/`head`/`tail`/`wc`/`which`/`echo` 等只读探测命令，**禁止**用管道 `|`、重定向 `>`、`&&`、`||`、`;` 等组合（如 `cat file | head -3` 会被权限层拒，因为整条命令不匹配 `cat *` 前缀）。需要多步处理时，拆成多条独立命令逐条跑，或在主会话中处理。
 
 ## 环境事实
 

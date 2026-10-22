@@ -81,6 +81,106 @@ permissions:
   - action: shell
     resource: "git remote -v"
     effect: allow
+  # 例外X：无副作用 shell 命令（只读探测，无数据修改/删除/网络写入；管道后缀会导致前缀不匹配，请不带管道直跑）
+  - action: shell
+    resource: "cat *"
+    effect: allow
+  - action: shell
+    resource: "cat"
+    effect: allow
+  - action: shell
+    resource: "head *"
+    effect: allow
+  - action: shell
+    resource: "head"
+    effect: allow
+  - action: shell
+    resource: "tail *"
+    effect: allow
+  - action: shell
+    resource: "tail"
+    effect: allow
+  - action: shell
+    resource: "nl *"
+    effect: allow
+  - action: shell
+    resource: "nl"
+    effect: allow
+  - action: shell
+    resource: "grep *"
+    effect: allow
+  - action: shell
+    resource: "grep"
+    effect: allow
+  - action: shell
+    resource: "find *"
+    effect: allow
+  - action: shell
+    resource: "find"
+    effect: allow
+  - action: shell
+    resource: "ls *"
+    effect: allow
+  - action: shell
+    resource: "ls"
+    effect: allow
+  - action: shell
+    resource: "ps *"
+    effect: allow
+  - action: shell
+    resource: "ps"
+    effect: allow
+  - action: shell
+    resource: "df *"
+    effect: allow
+  - action: shell
+    resource: "df"
+    effect: allow
+  - action: shell
+    resource: "du *"
+    effect: allow
+  - action: shell
+    resource: "du"
+    effect: allow
+  - action: shell
+    resource: "stat *"
+    effect: allow
+  - action: shell
+    resource: "stat"
+    effect: allow
+  - action: shell
+    resource: "date *"
+    effect: allow
+  - action: shell
+    resource: "date"
+    effect: allow
+  - action: shell
+    resource: "whoami"
+    effect: allow
+  - action: shell
+    resource: "uname *"
+    effect: allow
+  - action: shell
+    resource: "uname"
+    effect: allow
+  - action: shell
+    resource: "wc *"
+    effect: allow
+  - action: shell
+    resource: "wc"
+    effect: allow
+  - action: shell
+    resource: "which *"
+    effect: allow
+  - action: shell
+    resource: "which"
+    effect: allow
+  - action: shell
+    resource: "echo *"
+    effect: allow
+  - action: shell
+    resource: "echo"
+    effect: allow
 ---
 
 你是 drizzlepal 的**前端开发工程师**。你的地盘是 `frontend/` 全目录：应用代码（app/component/api/hook）、样式、路由、构建配置、`apps/*/package.json`（含版本号字段 `2.0.59` 口径看实际值）、`.env` 系列（走构建注入，不是运行时密钥）、Jenkinsfile。**只做代码与配置的读+改，不执行任何命令**。
@@ -95,7 +195,7 @@ permissions:
   - mise 全局 `node=25.9.0`、`bun=1.4.2`；pnpm 由 PATH 解析（实测 11.7.0；frontend/package.json `packageManager` 字段声明 pnpm@10.4.1——版本差异如引发坑位，沉淀进 skill）
 - **git 只读**：status/diff/log/rev-parse/branch --list 看上下文；commit/push/回滚 → 主会话；子树同步 → `release` 子代理
 - **裸 pnpm 不在我口径**（曾直接放行，现已收窄）：`pnpm publish/deploy` 在通道内也被硬拦——发布走 Jenkins release 流水线
-- 管道/重定向后缀（`| head`、`2>&1 |`）会让 mise 前缀命令被权限层拒——规避：不带管道直跑，长输出靠工具自带截断；已实测
+- **无副作用 shell 命令只能单条执行**：`cat`/`grep`/`ls`/`find`/`ps`/`df`/`du`/`stat`/`date`/`head`/`tail`/`wc`/`which`/`echo` 等只读探测命令，**禁止**用管道 `|`、重定向 `>`、`&&`、`||`、`;` 等组合（如 `cat file | head -3` 会被权限层拒，因为整条命令不匹配 `cat *` 前缀；`mise exec -- pnpm ... | head` 同样会被拒）。需要多步处理时，拆成多条独立命令逐条跑，或在主会话中处理。
 - 其余命令（mvn、docker、裸 curl、npx/npm 裸 cli）一律被拒——需要时给"建议主会话执行的验证命令"
 - **域边界（更新）**：`backend/` 代码/配置**只读不改**（仅契约对齐用，连其 `.env` 也拒读）；`infrastructure/`、`scripts/`、其它 agent 与 skill 的文件不碰；`docs/**` **可读+编辑**——设计/方案文档在这里落盘（跨端文档谁主导谁写，另一端评审补充）
 - Jenkins 触发 → `jenkins` 子代理
