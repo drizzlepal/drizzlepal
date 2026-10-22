@@ -63,7 +63,7 @@ class CommentTest {
         Comment nestedReply = new Comment("nested-001", "POST", "target-001", "user-2", "top-001", "nested");
 
         assertFalse(topLevel.isTopLevel() == false);
-        assertTrue(nestedReply.isParentAlreadyNested(topLevel));
+        assertFalse(nestedReply.isParentAlreadyNested(topLevel));
     }
 
     private void assertNullParent(Comment comment) {
