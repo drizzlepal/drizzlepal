@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -48,10 +48,8 @@ public class ScheduleController extends AbstractInfrastructureController {
     /**
      * 构造个人日程控制器。
      *
-     * @param scheduleService
-     *        日程应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param scheduleService      日程应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ScheduleController(ScheduleService scheduleService, TokenContextProvider tokenContextProvider) {
         this.scheduleService = scheduleService;
@@ -85,12 +83,9 @@ public class ScheduleController extends AbstractInfrastructureController {
     /**
      * 按时间范围查询个人日程。
      *
-     * @param startTime
-     *        起始时间
-     * @param endTime
-     *        结束时间
-     * @param tagIds
-     *        标签标识列表
+     * @param startTime 起始时间
+     * @param endTime   结束时间
+     * @param tagIds    标签标识列表
      * @return 日程响应列表
      */
     @Operation(summary = "按时间范围查询个人日程")
@@ -108,8 +103,7 @@ public class ScheduleController extends AbstractInfrastructureController {
     /**
      * 删除个人日程。
      *
-     * @param id
-     *        日程标识
+     * @param id 日程标识
      * @return 无内容响应
      */
     @Operation(summary = "删除个人日程")

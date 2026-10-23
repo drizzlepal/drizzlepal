@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -41,10 +41,8 @@ public class ProjectController extends AbstractInfrastructureController {
     /**
      * 构造 ProjectController。
      *
-     * @param projectService
-     *        项目经历应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param projectService       项目经历应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ProjectController(ProjectService projectService, TokenContextProvider tokenContextProvider) {
         this.projectService = projectService;
@@ -60,15 +58,13 @@ public class ProjectController extends AbstractInfrastructureController {
     @GetMapping
     public ResponseEntity<List<ProjectResponse>> list() {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/projects list");
-        return ResponseEntity
-                .ok(projectService.list(currentUserId()).stream().map(this::toProjectResponse).toList());
+        return ResponseEntity.ok(projectService.list(currentUserId()).stream().map(this::toProjectResponse).toList());
     }
 
     /**
      * 创建个人项目经历。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的项目经历
      */
     @Operation(summary = "创建个人项目经历")
@@ -85,10 +81,8 @@ public class ProjectController extends AbstractInfrastructureController {
     /**
      * 更新个人项目经历。
      *
-     * @param id
-     *        项目经历 ID
-     * @param request
-     *        更新请求
+     * @param id      项目经历 ID
+     * @param request 更新请求
      * @return 更新后的项目经历
      */
     @Operation(summary = "更新个人项目经历")
@@ -105,8 +99,7 @@ public class ProjectController extends AbstractInfrastructureController {
     /**
      * 删除个人项目经历。
      *
-     * @param id
-     *        项目经历 ID
+     * @param id 项目经历 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人项目经历")

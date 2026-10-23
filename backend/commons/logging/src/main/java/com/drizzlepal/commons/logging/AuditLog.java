@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.audit.api.annotation;
+package com.drizzlepal.commons.logging;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

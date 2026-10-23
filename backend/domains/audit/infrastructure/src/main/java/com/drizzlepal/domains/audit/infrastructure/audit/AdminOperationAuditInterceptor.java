@@ -11,10 +11,10 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.audit.application.ingest.AuditIngestService;
 import com.drizzlepal.domains.audit.application.ingest.OperationAuditEvent;
 import com.drizzlepal.domains.audit.infrastructure.audit.support.AuditParamsDigest;
@@ -32,10 +32,8 @@ public class AdminOperationAuditInterceptor implements HandlerInterceptor {
     /**
      * 构造兜底拦截器。
      *
-     * @param ingestService
-     *        审计采集应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param ingestService        审计采集应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public AdminOperationAuditInterceptor(AuditIngestService ingestService, TokenContextProvider tokenContextProvider) {
         this.ingestService = ingestService;

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -34,8 +34,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
 
     private final TokenContextProvider tokenContextProvider;
 
-    public RiskRuleController(RiskAdminService riskAdminService,
-            TokenContextProvider tokenContextProvider) {
+    public RiskRuleController(RiskAdminService riskAdminService, TokenContextProvider tokenContextProvider) {
         this.riskAdminService = riskAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -44,41 +43,35 @@ public class RiskRuleController extends AbstractInfrastructureController {
     @Operation(summary = "分页查询风控规则")
     @GetMapping
     public ResponseEntity<RiskRulePageResponse> pageRules(@RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) String code,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String scene,
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String code,
+            @RequestParam(required = false) String name, @RequestParam(required = false) String scene,
             @RequestParam(required = false) String status) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules page={} size={} scene={} status={}",
-                page, size, scene, status);
-        PageResult<com.drizzlepal.domains.risk.domain.model.RiskRule> result = riskAdminService
-                .page(code, name, scene, status, page, size);
-        return ResponseEntity.ok(new RiskRulePageResponse(result.getRecords().stream()
-                .map(this::toResponse).toList(), result.getTotal(), result.getPage(), result.getSize()));
+        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules page={} size={} scene={} status={}", page, size, scene,
+                status);
+        PageResult<com.drizzlepal.domains.risk.domain.model.RiskRule> result = riskAdminService.page(code, name, scene,
+                status, page, size);
+        return ResponseEntity.ok(new RiskRulePageResponse(result.getRecords().stream().map(this::toResponse).toList(),
+                result.getTotal(), result.getPage(), result.getSize()));
     }
 
     /** 新建风控规则。 */
     @Operation(summary = "新建风控规则")
     @AuditLog(module = "risk-rule", action = "create", targetType = "rule")
     @PostMapping
-    public ResponseEntity<RiskRuleResponse> createRule(
-            @RequestParam String code, @RequestParam String name,
-            @RequestParam String scene, @RequestParam int priority,
-            @RequestParam String conditionsJson, @RequestParam String action,
-            @RequestParam(required = false) String message,
+    public ResponseEntity<RiskRuleResponse> createRule(@RequestParam String code, @RequestParam String name,
+            @RequestParam String scene, @RequestParam int priority, @RequestParam String conditionsJson,
+            @RequestParam String action, @RequestParam(required = false) String message,
             @RequestParam String operatorId) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/rules code={} scene={} priority={}",
-                code, scene, priority);
-        com.drizzlepal.domains.risk.domain.model.RiskRule rule = riskAdminService.create(code,
-                name, scene, priority, conditionsJson, action, message, operatorId);
+        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/rules code={} scene={} priority={}", code, scene, priority);
+        com.drizzlepal.domains.risk.domain.model.RiskRule rule = riskAdminService.create(code, name, scene, priority,
+                conditionsJson, action, message, operatorId);
         return ResponseEntity.ok(toResponse(rule));
     }
 
     @Operation(summary = "启用风控规则")
     @AuditLog(module = "risk-rule", action = "enable", targetType = "rule")
     @PutMapping("/{id}/enable")
-    public ResponseEntity<Void> enableRule(@PathVariable String id,
-            @RequestParam String operatorId) {
+    public ResponseEntity<Void> enableRule(@PathVariable String id, @RequestParam String operatorId) {
         riskAdminService.enable(id, operatorId);
         return ResponseEntity.ok().build();
     }
@@ -86,8 +79,7 @@ public class RiskRuleController extends AbstractInfrastructureController {
     @Operation(summary = "停用风控规则")
     @AuditLog(module = "risk-rule", action = "disable", targetType = "rule")
     @PutMapping("/{id}/disable")
-    public ResponseEntity<Void> disableRule(@PathVariable String id,
-            @RequestParam String operatorId) {
+    public ResponseEntity<Void> disableRule(@PathVariable String id, @RequestParam String operatorId) {
         riskAdminService.disable(id, operatorId);
         return ResponseEntity.ok().build();
     }
@@ -110,9 +102,8 @@ public class RiskRuleController extends AbstractInfrastructureController {
     }
 
     private RiskRuleResponse toResponse(com.drizzlepal.domains.risk.domain.model.RiskRule rule) {
-        return new RiskRuleResponse(rule.id(), rule.code(), rule.name(), rule.scene(),
-                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(),
-                rule.status(), rule.createdAt(), rule.updatedAt(), rule.createdBy(),
-                rule.updatedBy());
+        return new RiskRuleResponse(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
+                rule.conditionsJson(), rule.action(), rule.message(), rule.status(), rule.createdAt(), rule.updatedAt(),
+                rule.createdBy(), rule.updatedBy());
     }
 }

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -44,10 +44,8 @@ public class ToolController extends AbstractInfrastructureController {
     /**
      * 构造工具控制器。
      *
-     * @param toolService
-     *        工具应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param toolService          工具应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ToolController(ToolService toolService, TokenContextProvider tokenContextProvider) {
         this.toolService = toolService;
@@ -57,26 +55,20 @@ public class ToolController extends AbstractInfrastructureController {
     /**
      * 分页搜索启用工具。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页数量
-     * @param keyword
-     *        搜索关键字（名称/编码/描述）
-     * @param category
-     *        分类过滤
-     * @param tagIds
-     *        标签过滤
+     * @param page     页码
+     * @param size     每页数量
+     * @param keyword  搜索关键字（名称/编码/描述）
+     * @param category 分类过滤
+     * @param tagIds   标签过滤
      * @return 工具分页响应
      */
     @Operation(summary = "分页搜索工具")
     @GetMapping
     public ResponseEntity<ToolPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "24") int size, @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) List<String> tagIds) {
-        LogUtils.interfaceLog("接口调用 GET /api/tools page page={} size={} keyword={} category={} tagIds={}", page,
-                size, keyword, category, tagIds);
+            @RequestParam(required = false) String category, @RequestParam(required = false) List<String> tagIds) {
+        LogUtils.interfaceLog("接口调用 GET /api/tools page page={} size={} keyword={} category={} tagIds={}", page, size,
+                keyword, category, tagIds);
         PageResult<ToolResult> result = toolService.page(new Pageable(page, size), keyword, category, tagIds,
                 currentUserId());
         return ResponseEntity.ok(new ToolPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
@@ -113,8 +105,8 @@ public class ToolController extends AbstractInfrastructureController {
     }
 
     private ToolTagTreeResponse toTagTreeResponse(TagCategoryNode node) {
-        List<ToolTagResponse> tags = node.getTags().stream().map(tag -> new ToolTagResponse(tag.getId(),
-                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
+        List<ToolTagResponse> tags = node.getTags().stream().map(tag -> new ToolTagResponse(tag.getId(), tag.getName(),
+                tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ToolTagTreeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagTreeResponse).toList(), tags);
     }

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -53,8 +53,7 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
     /**
      * 创建标签类别。
      *
-     * @param request
-     *        创建标签类别请求
+     * @param request 创建标签类别请求
      * @return 创建后的标签类别响应
      */
     @Operation(summary = "创建标签类别")
@@ -70,10 +69,8 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
     /**
      * 更新标签类别。
      *
-     * @param id
-     *        标签类别ID
-     * @param request
-     *        更新标签类别请求
+     * @param id      标签类别ID
+     * @param request 更新标签类别请求
      * @return 更新后的标签类别响应
      */
     @Operation(summary = "更新标签类别")
@@ -110,12 +107,9 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
     /**
      * 分页查询标签类别。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 标签类别分页响应
      */
     @Operation(summary = "分页查询标签类别")
@@ -134,8 +128,7 @@ public class TagCategoryAdminController extends AbstractInfrastructureController
     /**
      * 删除标签类别。
      *
-     * @param id
-     *        标签类别ID
+     * @param id 标签类别ID
      * @return 无内容响应
      */
     @Operation(summary = "删除标签类别")

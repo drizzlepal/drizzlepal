@@ -1,6 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 import java.util.List;
@@ -27,6 +26,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserCreat
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserPageResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserUpdateRequest;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
@@ -51,8 +51,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     /**
      * 创建用户。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的用户
      */
     @Operation(summary = "创建用户")
@@ -68,10 +67,8 @@ public class UserAdminController extends AbstractInfrastructureController {
     /**
      * 更新用户。
      *
-     * @param id
-     *        用户编码
-     * @param request
-     *        更新请求
+     * @param id      用户编码
+     * @param request 更新请求
      * @return 更新后的用户
      */
     @Operation(summary = "更新用户")
@@ -88,8 +85,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     /**
      * 查询用户详情。
      *
-     * @param id
-     *        用户编码
+     * @param id 用户编码
      * @return 用户详情
      */
     @Operation(summary = "查询用户详情")
@@ -103,12 +99,9 @@ public class UserAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询用户。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 用户分页结果
      */
     @Operation(summary = "分页查询用户")
@@ -125,8 +118,7 @@ public class UserAdminController extends AbstractInfrastructureController {
     /**
      * 删除用户。
      *
-     * @param id
-     *        用户编码
+     * @param id 用户编码
      * @return 无内容响应
      */
     @Operation(summary = "删除用户")

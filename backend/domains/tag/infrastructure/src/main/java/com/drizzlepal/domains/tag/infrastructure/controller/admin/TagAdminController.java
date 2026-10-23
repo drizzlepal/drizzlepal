@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -50,28 +50,28 @@ public class TagAdminController extends AbstractInfrastructureController {
     /**
      * 创建标签。
      *
-     * @param request
-     *        创建标签请求
+     * @param request 创建标签请求
      * @return 创建后的标签响应
      */
     @Operation(summary = "创建标签")
     @AuditLog(module = "tag", action = "create", targetType = "tag")
     @PostMapping
     public ResponseEntity<TagResponse> create(@Valid @RequestBody TagCreateRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} slug={} categoryIds={}",
-                request.getName(), request.getSlug(), request.getCategoryIds());
-        return ResponseEntity.ok(toResponse(tagAdminService.create(new CreateTagCommand(request.getName(),
-                request.getSlug(), request.getCategoryIds(), request.getColor(), request.getDescription(),
-                request.getAliases()), currentUserId())));
+        LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} slug={} categoryIds={}", request.getName(),
+                request.getSlug(), request.getCategoryIds());
+        return ResponseEntity
+                .ok(toResponse(
+                        tagAdminService.create(
+                                new CreateTagCommand(request.getName(), request.getSlug(), request.getCategoryIds(),
+                                        request.getColor(), request.getDescription(), request.getAliases()),
+                                currentUserId())));
     }
 
     /**
      * 更新标签。
      *
-     * @param id
-     *        标签ID
-     * @param request
-     *        更新标签请求
+     * @param id      标签ID
+     * @param request 更新标签请求
      * @return 更新后的标签响应
      */
     @Operation(summary = "更新标签")
@@ -79,9 +79,12 @@ public class TagAdminController extends AbstractInfrastructureController {
     @PutMapping("/{id}")
     public ResponseEntity<TagResponse> update(@PathVariable String id, @Valid @RequestBody TagUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tags/{id} update id={}", id);
-        return ResponseEntity.ok(toResponse(tagAdminService.update(new UpdateTagCommand(id, request.getName(),
-                request.getSlug(), request.getCategoryIds(), request.getColor(), request.getDescription(),
-                request.getAliases()), currentUserId())));
+        return ResponseEntity
+                .ok(toResponse(
+                        tagAdminService.update(
+                                new UpdateTagCommand(id, request.getName(), request.getSlug(), request.getCategoryIds(),
+                                        request.getColor(), request.getDescription(), request.getAliases()),
+                                currentUserId())));
     }
 
     @Operation(summary = "查询标签详情")
@@ -94,14 +97,10 @@ public class TagAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询标签。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
-     * @param categoryId
-     *        所属类别ID
+     * @param page       当前页码
+     * @param size       每页大小
+     * @param keyword    名称关键字
+     * @param categoryId 所属类别ID
      * @return 标签分页响应
      */
     @Operation(summary = "分页查询标签")
@@ -120,8 +119,7 @@ public class TagAdminController extends AbstractInfrastructureController {
     /**
      * 删除标签。
      *
-     * @param id
-     *        标签ID
+     * @param id 标签ID
      * @return 无内容响应
      */
     @Operation(summary = "删除标签")
@@ -136,8 +134,7 @@ public class TagAdminController extends AbstractInfrastructureController {
     /**
      * 合并标签。
      *
-     * @param request
-     *        合并请求
+     * @param request 合并请求
      * @return 合并后的标签响应
      */
     @Operation(summary = "合并标签")
@@ -146,9 +143,8 @@ public class TagAdminController extends AbstractInfrastructureController {
     public ResponseEntity<TagResponse> merge(@Valid @RequestBody TagMergeRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tags/merge sourceId={} targetId={}", request.getSourceId(),
                 request.getTargetId());
-        return ResponseEntity.ok(toResponse(
-                tagAdminService.merge(new MergeTagCommand(request.getSourceId(), request.getTargetId()),
-                        currentUserId())));
+        return ResponseEntity.ok(toResponse(tagAdminService
+                .merge(new MergeTagCommand(request.getSourceId(), request.getTargetId()), currentUserId())));
     }
 
     private String currentUserId() {

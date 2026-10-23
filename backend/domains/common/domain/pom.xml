@@ -14,13 +14,4 @@
     <name>Drizzlepal Domains Common Domain</name>
     <description>drizzlepal 通用领域抽象</description>
 
-    <dependencies>
-        <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
-            <version>${revision}</version>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
-
 </project>

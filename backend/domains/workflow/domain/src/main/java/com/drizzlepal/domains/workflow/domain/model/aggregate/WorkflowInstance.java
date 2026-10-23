@@ -16,6 +16,7 @@ import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowNodeExecution;
+import com.drizzlepal.domains.workflow.domain.service.WorkflowGraphValidator;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowContext;
 import com.drizzlepal.domains.workflow.domain.exception.WorkflowInstanceException;
@@ -109,8 +110,7 @@ public class WorkflowInstance implements Serializable {
     /**
      * 标记实例已创建，设置创建时间与操作人。
      *
-     * @param operatorId
-     *        操作人标识
+     * @param operatorId 操作人标识
      */
     public void markCreated(String operatorId) {
         this.createdAt = LocalDateTime.now();
@@ -122,8 +122,7 @@ public class WorkflowInstance implements Serializable {
     /**
      * 标记实例已更新，刷新更新时间与操作人。
      *
-     * @param operatorId
-     *        操作人标识
+     * @param operatorId 操作人标识
      */
     public void markUpdated(String operatorId) {
         this.updatedAt = LocalDateTime.now();
@@ -133,8 +132,7 @@ public class WorkflowInstance implements Serializable {
     /**
      * 标记实例已删除（软删除预留）。
      *
-     * @param operatorId
-     *        操作人标识
+     * @param operatorId 操作人标识
      */
     public void markDeleted(String operatorId) {
         // 软删除标记，如果需要的话
@@ -226,9 +224,8 @@ public class WorkflowInstance implements Serializable {
     /**
      * 检查图中是否存在环（通过 SCC 检测）。 委托给 WorkflowGraphValidator。
      */
-    public boolean hasCycles() {
-        return com.drizzlepal.domains.workflow.domain.validator.WorkflowGraphValidator
-                .computeMaxNestingDepth(graph) > 0;
+    public boolean hasCycles(WorkflowGraphValidator validator) {
+        return validator.computeMaxNestingDepth(graph) > 0;
     }
 
     /**
@@ -248,8 +245,7 @@ public class WorkflowInstance implements Serializable {
         }
         String nodeKey = extractNodeKey(key);
         String scopePath = extractScope(key);
-        List<String> prevKeys = scopePath == null
-                ? getPrevNodeKeys(nodeKey)
+        List<String> prevKeys = scopePath == null ? getPrevNodeKeys(nodeKey)
                 : getPrevNodeKeysInScope(scopePath, nodeKey);
         if (prevKeys.isEmpty() && scopePath != null) {
             // 作用域节点无上游（入口节点），只要 PENDING 就可执行
@@ -585,8 +581,7 @@ public class WorkflowInstance implements Serializable {
     /**
      * 获取节点的全部流出边（含可选条件表达式），由执行器依据上下文求值决定是否走该边。
      *
-     * @param nodeKey
-     *        节点标识
+     * @param nodeKey 节点标识
      * @return 流出边列表
      */
     public List<com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec> getOutgoingEdges(String nodeKey) {

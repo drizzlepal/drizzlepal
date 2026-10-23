@@ -6,6 +6,7 @@ import com.drizzlepal.domains.workflow.domain.exception.WorkflowGraphException;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowDefinitionId;
+import com.drizzlepal.domains.workflow.domain.service.WorkflowGraphValidator;
 
 /** 流程定义聚合。 */
 public class WorkflowDefinition extends AbstractAuditableAggregate {
@@ -25,18 +26,12 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
     /**
      * 构造流程定义聚合。
      *
-     * @param id
-     *        流程定义标识
-     * @param code
-     *        流程编码
-     * @param name
-     *        流程名称
-     * @param description
-     *        流程描述
-     * @param status
-     *        流程状态，默认 DRAFT
-     * @param graph
-     *        流程图
+     * @param id          流程定义标识
+     * @param code        流程编码
+     * @param name        流程名称
+     * @param description 流程描述
+     * @param status      流程状态，默认 DRAFT
+     * @param graph       流程图
      */
     public WorkflowDefinition(WorkflowDefinitionId id, String code, String name, String description,
             WorkflowDefinitionStatus status, WorkflowGraph graph) {
@@ -95,7 +90,7 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
     /**
      * 发布：图必须可用（非空且通过静态分析校验），状态置为已发布。 仅 DRAFT/DISABLED 可迁移到 ENABLED；已发布视为幂等。
      */
-    public void publish() {
+    public void publish(WorkflowGraphValidator validator) {
         if (status == WorkflowDefinitionStatus.ENABLED) {
             return;
         }
@@ -104,7 +99,7 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
             throw new WorkflowGraphException("图不能为空");
         }
         // 发布前静态分析：SCC 检测、环合法性、展开量估算
-        com.drizzlepal.domains.workflow.domain.validator.WorkflowGraphValidator.validateOrThrow(graph);
+        validator.validateOrThrow(graph);
         long expanded = graph.estimateExpandedNodeCount();
         if (expanded > WorkflowGraph.MAX_EXPANDED_NODE_COUNT) {
             throw new WorkflowGraphException(

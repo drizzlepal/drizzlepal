@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -42,10 +42,8 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
     /**
      * 构造科室管理控制器。
      *
-     * @param staffingAdminService
-     *        科室与医生管理服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param staffingAdminService 科室与医生管理服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public DepartmentAdminController(StaffingAdminService staffingAdminService,
             TokenContextProvider tokenContextProvider) {
@@ -56,10 +54,8 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
     /**
      * 分页查询科室。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
+     * @param page 页码
+     * @param size 每页大小
      * @return 科室分页响应
      */
     @Operation(summary = "分页查询科室")
@@ -76,8 +72,7 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
     /**
      * 创建科室。
      *
-     * @param request
-     *        创建科室请求
+     * @param request 创建科室请求
      * @return 科室响应
      */
     @Operation(summary = "创建科室")
@@ -86,18 +81,16 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
     public ResponseEntity<DepartmentResponse> create(@Valid @RequestBody DepartmentCreateRequest request) {
         requireOperator();
         LogUtils.interfaceLog("接口调用 POST /api/admin/medgo/departments create name={}", request.getName());
-        return ResponseEntity.ok(toResponse(staffingAdminService
-                .createDepartment(new CreateDepartmentCommand(request.getName(), request.getAlias(),
-                        request.getDescription(), request.getSort()))));
+        return ResponseEntity
+                .ok(toResponse(staffingAdminService.createDepartment(new CreateDepartmentCommand(request.getName(),
+                        request.getAlias(), request.getDescription(), request.getSort()))));
     }
 
     /**
      * 更新科室。
      *
-     * @param id
-     *        科室标识
-     * @param request
-     *        更新科室请求
+     * @param id      科室标识
+     * @param request 更新科室请求
      * @return 科室响应
      */
     @Operation(summary = "更新科室")
@@ -107,16 +100,14 @@ public class DepartmentAdminController extends AbstractInfrastructureController 
             @Valid @RequestBody DepartmentUpdateRequest request) {
         requireOperator();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/medgo/departments/{id} update id={}", id);
-        return ResponseEntity.ok(toResponse(staffingAdminService
-                .updateDepartment(new UpdateDepartmentCommand(id, request.getName(), request.getAlias(),
-                        request.getDescription(), request.getSort()))));
+        return ResponseEntity.ok(toResponse(staffingAdminService.updateDepartment(new UpdateDepartmentCommand(id,
+                request.getName(), request.getAlias(), request.getDescription(), request.getSort()))));
     }
 
     /**
      * 删除科室（软删除）。
      *
-     * @param id
-     *        科室标识
+     * @param id 科室标识
      * @return 空响应
      */
     @Operation(summary = "删除科室")

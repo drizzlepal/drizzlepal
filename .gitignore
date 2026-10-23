@@ -23,7 +23,6 @@ target/
 *.tmp
 *.temp
 .idea/
-.vscode/
 *.swp
 *.swo
 *~

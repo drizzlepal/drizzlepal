@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -43,8 +43,7 @@ public class RegistrationController extends AbstractInfrastructureController {
     /**
      * 构造挂号控制器。
      *
-     * @param registrationService
-     *        挂号服务
+     * @param registrationService 挂号服务
      */
     public RegistrationController(RegistrationService registrationService) {
         this.registrationService = registrationService;
@@ -53,10 +52,8 @@ public class RegistrationController extends AbstractInfrastructureController {
     /**
      * 创建挂号单（校验号源并原子占号）。
      *
-     * @param sessionId
-     *        用户会话标识（X-Session-Id 请求头）
-     * @param request
-     *        创建挂号单请求
+     * @param sessionId 用户会话标识（X-Session-Id 请求头）
+     * @param request   创建挂号单请求
      * @return 挂号单响应
      */
     @Operation(summary = "创建挂号单")
@@ -103,16 +100,11 @@ public class RegistrationController extends AbstractInfrastructureController {
     /**
      * 分页查询用户挂号单。
      *
-     * @param sessionId
-     *        用户会话标识
-     * @param status
-     *        状态筛选（可为空）
-     * @param dateFrom
-     *        起始出诊日期（可为空）
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
+     * @param sessionId 用户会话标识
+     * @param status    状态筛选（可为空）
+     * @param dateFrom  起始出诊日期（可为空）
+     * @param page      页码
+     * @param size      每页大小
      * @return 挂号单分页响应
      */
     @Operation(summary = "分页查询用户挂号单")

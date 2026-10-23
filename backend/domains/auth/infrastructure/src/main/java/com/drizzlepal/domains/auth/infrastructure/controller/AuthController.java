@@ -2,7 +2,6 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 
 import java.util.List;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 import com.drizzlepal.commons.security.AccessToken;
@@ -19,6 +18,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthInfoRespons
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthTokenResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.LoginRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.RefreshTokenRequest;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -50,10 +50,8 @@ public class AuthController extends AbstractInfrastructureController {
     /**
      * 用户登录。
      *
-     * @param request
-     *        登录请求
-     * @param servletRequest
-     *        Servlet 请求
+     * @param request        登录请求
+     * @param servletRequest Servlet 请求
      * @return 认证令牌响应
      */
     @Operation(summary = "用户登录")
@@ -72,8 +70,7 @@ public class AuthController extends AbstractInfrastructureController {
     /**
      * 获取当前用户认证信息。
      *
-     * @param servletRequest
-     *        Servlet 请求
+     * @param servletRequest Servlet 请求
      * @return 用户认证信息响应
      */
     @Operation(summary = "获取当前用户认证信息", description = "从 Authorization header（Bearer token）解析会话并返回角色/权限/资源编码")
@@ -92,8 +89,7 @@ public class AuthController extends AbstractInfrastructureController {
     /**
      * 刷新访问令牌。
      *
-     * @param request
-     *        刷新令牌请求
+     * @param request 刷新令牌请求
      * @return 认证令牌响应
      */
     @Operation(summary = "刷新访问令牌")
@@ -109,8 +105,7 @@ public class AuthController extends AbstractInfrastructureController {
     /**
      * 登出。
      *
-     * @param servletRequest
-     *        Servlet 请求
+     * @param servletRequest Servlet 请求
      * @return 无内容响应
      */
     @Operation(summary = "登出", description = "从 Authorization header（Bearer token）中解析 session 并吊销")
@@ -128,8 +123,7 @@ public class AuthController extends AbstractInfrastructureController {
     /**
      * 全员登出。
      *
-     * @param servletRequest
-     *        Servlet 请求
+     * @param servletRequest Servlet 请求
      * @return 无内容响应
      */
     @Operation(summary = "全员登出", description = "吊销该用户所有 session")

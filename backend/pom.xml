@@ -13,6 +13,7 @@
         <module>bootstrap</module>
         <module>domains</module>
         <module>gateway</module>
+        <module>res-config</module>
     </modules>
     <name>Drizzlepal Parent</name>
     <description>drizzlepal 父级工程用于子模块版本控制和通用配置，比如依赖版本、构建插件版本等</description>
@@ -210,6 +211,11 @@
                 <version>1.20.4</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>1.5.1</version>
             </dependency>
             <dependency>
                 <groupId>co.elastic.clients</groupId>
@@ -529,6 +535,10 @@
             </plugins>
         </pluginManagement>
         <plugins>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
@@ -40,12 +40,9 @@ public class SettingValueController extends AbstractInfrastructureController {
     /**
      * 构造 设置值控制器。
      *
-     * @param settingValueService
-     *        设置值服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param objectMapper
-     *        JSON 对象映射器
+     * @param settingValueService  设置值服务
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param objectMapper         JSON 对象映射器
      */
     public SettingValueController(SettingValueService settingValueService, TokenContextProvider tokenContextProvider,
             ObjectMapper objectMapper) {
@@ -57,8 +54,7 @@ public class SettingValueController extends AbstractInfrastructureController {
     /**
      * 获取当前用户个人设置值。
      *
-     * @param key
-     *        设置项键
+     * @param key 设置项键
      * @return 设置值
      */
     @Operation(summary = "获取当前用户个人设置值")
@@ -73,10 +69,8 @@ public class SettingValueController extends AbstractInfrastructureController {
     /**
      * 更新当前用户个人设置值。
      *
-     * @param key
-     *        设置项键
-     * @param request
-     *        设置值请求
+     * @param key     设置项键
+     * @param request 设置值请求
      * @return 更新后的设置值
      */
     @Operation(summary = "更新当前用户个人设置值")
@@ -94,8 +88,7 @@ public class SettingValueController extends AbstractInfrastructureController {
     /**
      * 获取生效设置值（系统 + 用户合并）。
      *
-     * @param key
-     *        设置项键
+     * @param key 设置项键
      * @return 生效设置值
      */
     @Operation(summary = "获取生效设置值（系统 + 用户合并）")

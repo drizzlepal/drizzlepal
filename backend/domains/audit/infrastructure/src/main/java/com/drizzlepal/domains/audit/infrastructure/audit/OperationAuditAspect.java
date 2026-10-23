@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
 import com.drizzlepal.domains.audit.application.ingest.AuditIngestService;
 import com.drizzlepal.domains.audit.application.ingest.OperationAuditEvent;
 import com.drizzlepal.domains.audit.infrastructure.audit.support.AuditParamsDigest;
@@ -36,10 +36,8 @@ public class OperationAuditAspect {
     /**
      * 构造操作审计切面。
      *
-     * @param ingestService
-     *        审计采集应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param ingestService        审计采集应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public OperationAuditAspect(AuditIngestService ingestService, TokenContextProvider tokenContextProvider) {
         this.ingestService = ingestService;
@@ -49,13 +47,10 @@ public class OperationAuditAspect {
     /**
      * 环绕通知：执行目标方法并采集审计事件。
      *
-     * @param joinPoint
-     *        切点
-     * @param auditLog
-     *        审计注解
+     * @param joinPoint 切点
+     * @param auditLog  审计注解
      * @return 目标方法返回值
-     * @throws Throwable
-     *         目标方法异常（透传不打断业务，审计失败仅记录丢弃）
+     * @throws Throwable 目标方法异常（透传不打断业务，审计失败仅记录丢弃）
      */
     @Around("@annotation(com.drizzlepal.domains.audit.api.annotation.AuditLog)")
     public Object aroundAnnotated(ProceedingJoinPoint joinPoint) throws Throwable {
@@ -79,18 +74,16 @@ public class OperationAuditAspect {
             AuditLog annotation = signature.getMethod().getAnnotation(AuditLog.class);
             GatewayRequestContext gateway = GatewayRequestContext.current();
             AccessToken token = tokenContextProvider.get().orElse(null);
-            String module = StringUtils.hasText(annotation.module())
-                    ? annotation.module()
+            String module = StringUtils.hasText(annotation.module()) ? annotation.module()
                     : moduleOf(signature.getDeclaringType().getSimpleName());
-            String action = StringUtils.hasText(annotation.action())
-                    ? annotation.action()
+            String action = StringUtils.hasText(annotation.action()) ? annotation.action()
                     : signature.getMethod().getName();
-            ingestService.enqueueOperation(new OperationAuditEvent(null, gateway == null ? null : gateway.getTraceId(),
-                    LocalDateTime.now(), token == null ? null : token.getUserId(),
-                    token == null ? null : token.getUsername(), module, action, "INVOKE",
-                    signature.getDeclaringType().getName(), annotation.targetType(), null,
-                    AuditParamsDigest.digest(joinPoint.getArgs()), result, errorCode, null, null,
-                    gateway == null ? null : gateway.getDeviceId(), costMs));
+            ingestService.enqueueOperation(
+                    new OperationAuditEvent(null, gateway == null ? null : gateway.getTraceId(), LocalDateTime.now(),
+                            token == null ? null : token.getUserId(), token == null ? null : token.getUsername(),
+                            module, action, "INVOKE", signature.getDeclaringType().getName(), annotation.targetType(),
+                            null, AuditParamsDigest.digest(joinPoint.getArgs()), result, errorCode, null, null,
+                            gateway == null ? null : gateway.getDeviceId(), costMs));
         } catch (RuntimeException exception) {
             LogUtils.warn("采集操作审计事件失败 result={} reason={}", result, exception.getMessage());
         }

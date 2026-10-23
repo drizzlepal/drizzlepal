@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -42,10 +42,8 @@ public class KnowledgeController extends AbstractInfrastructureController {
     /**
      * 构造 KnowledgeController。
      *
-     * @param knowledgeService
-     *        知识条目应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param knowledgeService     知识条目应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public KnowledgeController(KnowledgeService knowledgeService, TokenContextProvider tokenContextProvider) {
         this.knowledgeService = knowledgeService;
@@ -55,10 +53,8 @@ public class KnowledgeController extends AbstractInfrastructureController {
     /**
      * 查询个人知识条目列表。
      *
-     * @param keyword
-     *        关键字（匹配标题）
-     * @param skillId
-     *        关联技能 ID
+     * @param keyword 关键字（匹配标题）
+     * @param skillId 关联技能 ID
      * @return 知识条目列表
      */
     @Operation(summary = "查询个人知识条目列表")
@@ -66,16 +62,14 @@ public class KnowledgeController extends AbstractInfrastructureController {
     public ResponseEntity<List<KnowledgeResponse>> list(@RequestParam(required = false) String keyword,
             @RequestParam(required = false) String skillId) {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/knowledge list keyword={} skillId={}", keyword, skillId);
-        return ResponseEntity
-                .ok(knowledgeService.list(keyword, skillId, currentUserId()).stream().map(this::toKnowledgeResponse)
-                        .toList());
+        return ResponseEntity.ok(knowledgeService.list(keyword, skillId, currentUserId()).stream()
+                .map(this::toKnowledgeResponse).toList());
     }
 
     /**
      * 创建个人知识条目。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的知识条目
      */
     @Operation(summary = "创建个人知识条目")
@@ -91,10 +85,8 @@ public class KnowledgeController extends AbstractInfrastructureController {
     /**
      * 更新个人知识条目。
      *
-     * @param id
-     *        知识条目 ID
-     * @param request
-     *        更新请求
+     * @param id      知识条目 ID
+     * @param request 更新请求
      * @return 更新后的知识条目
      */
     @Operation(summary = "更新个人知识条目")
@@ -102,8 +94,7 @@ public class KnowledgeController extends AbstractInfrastructureController {
     @PutMapping("/{id}")
     public ResponseEntity<KnowledgeResponse> update(@PathVariable String id,
             @Valid @RequestBody KnowledgeRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/resumes/knowledge/{id} update id={} title={}", id,
-                request.getTitle());
+        LogUtils.interfaceLog("接口调用 PUT /api/resumes/knowledge/{id} update id={} title={}", id, request.getTitle());
         UpdateKnowledgeCommand command = new UpdateKnowledgeCommand(id, request.getTitle(), request.getSummary(),
                 request.getBody(), request.getBodyFormat(), request.getSkillIds());
         return ResponseEntity.ok(toKnowledgeResponse(knowledgeService.update(command, currentUserId())));
@@ -112,8 +103,7 @@ public class KnowledgeController extends AbstractInfrastructureController {
     /**
      * 删除个人知识条目（含技能关联清理）。
      *
-     * @param id
-     *        知识条目 ID
+     * @param id 知识条目 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人知识条目")

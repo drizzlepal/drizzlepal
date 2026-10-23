@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -36,8 +36,7 @@ public class RiskListController extends AbstractInfrastructureController {
     private final TokenContextProvider tokenContextProvider;
 
     /** 构造黑白名单列表控制器。 */
-    public RiskListController(RiskBlacklistRepository blacklistRepository,
-            RiskWhitelistRepository whitelistRepository,
+    public RiskListController(RiskBlacklistRepository blacklistRepository, RiskWhitelistRepository whitelistRepository,
             TokenContextProvider tokenContextProvider) {
         this.blacklistRepository = blacklistRepository;
         this.whitelistRepository = whitelistRepository;
@@ -48,19 +47,17 @@ public class RiskListController extends AbstractInfrastructureController {
     @Operation(summary = "新增黑名单")
     @AuditLog(module = "risk-blacklist", action = "create", targetType = "blacklist")
     @PostMapping("/blacklist")
-    public ResponseEntity<Void> addBlacklist(@RequestParam String type,
-            @RequestParam String value, @RequestParam String reason,
+    public ResponseEntity<Void> addBlacklist(@RequestParam String type, @RequestParam String value,
+            @RequestParam String reason,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime expiredAt) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/lists/blacklist type={} value={}",
-                type, value);
+        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/lists/blacklist type={} value={}", type, value);
         if (blacklistRepository.exists(type, value)) {
             throw new IllegalArgumentException("黑名单已存在: " + type + ":" + value);
         }
         String operatorId = tokenContextProvider.getUserId().orElse("system");
-        com.drizzlepal.domains.risk.domain.model.RiskBlacklist blacklist =
-                new com.drizzlepal.domains.risk.domain.model.RiskBlacklist(
-                        java.util.UUID.randomUUID().toString().replace("-", ""), type, value,
-                        reason, expiredAt, LocalDateTime.now(), operatorId, false);
+        com.drizzlepal.domains.risk.domain.model.RiskBlacklist blacklist = new com.drizzlepal.domains.risk.domain.model.RiskBlacklist(
+                java.util.UUID.randomUUID().toString().replace("-", ""), type, value, reason, expiredAt,
+                LocalDateTime.now(), operatorId, false);
         blacklistRepository.save(blacklist);
         return ResponseEntity.ok().build();
     }
@@ -77,19 +74,17 @@ public class RiskListController extends AbstractInfrastructureController {
     @Operation(summary = "新增白名单")
     @AuditLog(module = "risk-whitelist", action = "create", targetType = "whitelist")
     @PostMapping("/whitelist")
-    public ResponseEntity<Void> addWhitelist(@RequestParam String type,
-            @RequestParam String value, @RequestParam String reason,
+    public ResponseEntity<Void> addWhitelist(@RequestParam String type, @RequestParam String value,
+            @RequestParam String reason,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime expiredAt) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/lists/whitelist type={} value={}",
-                type, value);
+        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/lists/whitelist type={} value={}", type, value);
         if (whitelistRepository.exists(type, value)) {
             throw new IllegalArgumentException("白名单已存在: " + type + ":" + value);
         }
         String operatorId = tokenContextProvider.getUserId().orElse("system");
-        com.drizzlepal.domains.risk.domain.model.RiskWhitelist whitelist =
-                new com.drizzlepal.domains.risk.domain.model.RiskWhitelist(
-                        java.util.UUID.randomUUID().toString().replace("-", ""), type, value,
-                        reason, expiredAt, LocalDateTime.now(), operatorId, false);
+        com.drizzlepal.domains.risk.domain.model.RiskWhitelist whitelist = new com.drizzlepal.domains.risk.domain.model.RiskWhitelist(
+                java.util.UUID.randomUUID().toString().replace("-", ""), type, value, reason, expiredAt,
+                LocalDateTime.now(), operatorId, false);
         whitelistRepository.save(whitelist);
         return ResponseEntity.ok().build();
     }

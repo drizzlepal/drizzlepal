@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -46,10 +46,8 @@ public class ToolAdminController extends AbstractInfrastructureController {
     /**
      * 构造工具管理控制器。
      *
-     * @param toolAdminService
-     *        工具管理服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param toolAdminService     工具管理服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ToolAdminController(ToolAdminService toolAdminService, TokenContextProvider tokenContextProvider) {
         this.toolAdminService = toolAdminService;
@@ -73,8 +71,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
     @Operation(summary = "更新工具")
     @AuditLog(module = "tool", action = "update", targetType = "tool")
     @PutMapping("/{id}")
-    public ResponseEntity<ToolResponse> update(@PathVariable String id,
-            @Valid @RequestBody ToolUpdateRequest request) {
+    public ResponseEntity<ToolResponse> update(@PathVariable String id, @Valid @RequestBody ToolUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tools/{id} update id={}", id);
         UpdateToolCommand command = new UpdateToolCommand(id, request.getName(), request.getDescription(),
                 request.getCategory(), request.getIcon(), request.getEnabled(), request.getSortOrder(),
@@ -92,14 +89,10 @@ public class ToolAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询工具（含停用）。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页数量
-     * @param keyword
-     *        搜索关键字
-     * @param category
-     *        分类过滤
+     * @param page     页码
+     * @param size     每页数量
+     * @param keyword  搜索关键字
+     * @param category 分类过滤
      * @return 工具分页响应
      */
     @Operation(summary = "分页查询工具")
@@ -118,8 +111,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
     /**
      * 删除工具。
      *
-     * @param id
-     *        工具标识
+     * @param id 工具标识
      * @return 无内容响应
      */
     @Operation(summary = "删除工具")
@@ -132,8 +124,7 @@ public class ToolAdminController extends AbstractInfrastructureController {
     }
 
     private String currentOperatorId() {
-        return tokenContextProvider.getUserId()
-                .orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private ToolResponse toResponse(ToolResult result) {

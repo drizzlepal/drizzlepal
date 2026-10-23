@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.structure.PageResult;
@@ -52,10 +52,8 @@ public class ResumeController extends AbstractInfrastructureController {
     /**
      * 构造 ResumeController。
      *
-     * @param resumeService
-     *        简历应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param resumeService        简历应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ResumeController(ResumeService resumeService, TokenContextProvider tokenContextProvider) {
         this.resumeService = resumeService;
@@ -65,14 +63,10 @@ public class ResumeController extends AbstractInfrastructureController {
     /**
      * 分页查询个人简历。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        关键字（匹配名称/目标岗位）
-     * @param status
-     *        简历状态
+     * @param page    页码
+     * @param size    每页大小
+     * @param keyword 关键字（匹配名称/目标岗位）
+     * @param status  简历状态
      * @return 简历分页结果
      */
     @Operation(summary = "分页查询个人简历")
@@ -80,20 +74,19 @@ public class ResumeController extends AbstractInfrastructureController {
     public ResponseEntity<ResumePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String status) {
-        LogUtils.interfaceLog("接口调用 GET /api/resumes page page={} size={} keyword={} status={}", page, size,
-                keyword, status);
+        LogUtils.interfaceLog("接口调用 GET /api/resumes page page={} size={} keyword={} status={}", page, size, keyword,
+                status);
         PageResult<ResumeResult> result = resumeService.page(new ResumeQuery(page, size, keyword, status),
                 currentUserId());
-        return ResponseEntity.ok(new ResumePageResponse(
-                result.getRecords().stream().map(this::toResumeResponse).toList(), result.getTotal(),
-                result.getPage(), result.getSize()));
+        return ResponseEntity
+                .ok(new ResumePageResponse(result.getRecords().stream().map(this::toResumeResponse).toList(),
+                        result.getTotal(), result.getPage(), result.getSize()));
     }
 
     /**
      * 创建个人简历。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的简历
      */
     @Operation(summary = "创建个人简历")
@@ -109,8 +102,7 @@ public class ResumeController extends AbstractInfrastructureController {
     /**
      * 查询个人简历详情。
      *
-     * @param id
-     *        简历 ID
+     * @param id 简历 ID
      * @return 简历详情
      */
     @Operation(summary = "查询个人简历详情")
@@ -123,10 +115,8 @@ public class ResumeController extends AbstractInfrastructureController {
     /**
      * 更新个人简历（含状态变更）。
      *
-     * @param id
-     *        简历 ID
-     * @param request
-     *        更新请求
+     * @param id      简历 ID
+     * @param request 更新请求
      * @return 更新后的简历
      */
     @Operation(summary = "更新个人简历")
@@ -143,8 +133,7 @@ public class ResumeController extends AbstractInfrastructureController {
     /**
      * 删除个人简历（含技能/项目关联清理）。
      *
-     * @param id
-     *        简历 ID
+     * @param id 简历 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人简历")
@@ -159,10 +148,8 @@ public class ResumeController extends AbstractInfrastructureController {
     /**
      * 整体替换简历技能列表。
      *
-     * @param id
-     *        简历 ID
-     * @param request
-     *        技能标识列表
+     * @param id      简历 ID
+     * @param request 技能标识列表
      * @return 空响应
      */
     @Operation(summary = "替换简历技能")
@@ -179,10 +166,8 @@ public class ResumeController extends AbstractInfrastructureController {
     /**
      * 整体替换简历项目经历列表。
      *
-     * @param id
-     *        简历 ID
-     * @param request
-     *        项目经历标识列表
+     * @param id      简历 ID
+     * @param request 项目经历标识列表
      * @return 空响应
      */
     @Operation(summary = "替换简历项目经历")

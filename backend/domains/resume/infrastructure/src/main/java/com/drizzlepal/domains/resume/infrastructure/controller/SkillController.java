@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -47,12 +47,9 @@ public class SkillController extends AbstractInfrastructureController {
     /**
      * 构造 SkillController。
      *
-     * @param skillService
-     *        技能应用服务
-     * @param knowledgeService
-     *        知识条目应用服务（查询技能关联知识）
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param skillService         技能应用服务
+     * @param knowledgeService     知识条目应用服务（查询技能关联知识）
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public SkillController(SkillService skillService, KnowledgeService knowledgeService,
             TokenContextProvider tokenContextProvider) {
@@ -64,10 +61,8 @@ public class SkillController extends AbstractInfrastructureController {
     /**
      * 查询个人技能列表。
      *
-     * @param keyword
-     *        关键字（匹配技能名称）
-     * @param category
-     *        技能类别
+     * @param keyword  关键字（匹配技能名称）
+     * @param category 技能类别
      * @return 技能列表
      */
     @Operation(summary = "查询个人技能列表")
@@ -76,15 +71,13 @@ public class SkillController extends AbstractInfrastructureController {
             @RequestParam(required = false) String category) {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/skills list keyword={} category={}", keyword, category);
         return ResponseEntity
-                .ok(skillService.list(keyword, category, currentUserId()).stream().map(this::toSkillResponse)
-                        .toList());
+                .ok(skillService.list(keyword, category, currentUserId()).stream().map(this::toSkillResponse).toList());
     }
 
     /**
      * 创建个人技能。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的技能
      */
     @Operation(summary = "创建个人技能")
@@ -100,10 +93,8 @@ public class SkillController extends AbstractInfrastructureController {
     /**
      * 更新个人技能。
      *
-     * @param id
-     *        技能 ID
-     * @param request
-     *        更新请求
+     * @param id      技能 ID
+     * @param request 更新请求
      * @return 更新后的技能
      */
     @Operation(summary = "更新个人技能")
@@ -119,8 +110,7 @@ public class SkillController extends AbstractInfrastructureController {
     /**
      * 删除个人技能（含简历引用与知识关联清理）。
      *
-     * @param id
-     *        技能 ID
+     * @param id 技能 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人技能")
@@ -135,8 +125,7 @@ public class SkillController extends AbstractInfrastructureController {
     /**
      * 查询技能关联的知识条目列表。
      *
-     * @param id
-     *        技能 ID
+     * @param id 技能 ID
      * @return 知识条目列表
      */
     @Operation(summary = "查询技能关联知识条目")

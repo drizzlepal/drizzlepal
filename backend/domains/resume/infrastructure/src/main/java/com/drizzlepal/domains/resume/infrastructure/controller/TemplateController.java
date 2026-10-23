@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.audit.api.annotation.AuditLog;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
@@ -41,10 +41,8 @@ public class TemplateController extends AbstractInfrastructureController {
     /**
      * 构造 TemplateController。
      *
-     * @param templateService
-     *        模板应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param templateService      模板应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public TemplateController(TemplateService templateService, TokenContextProvider tokenContextProvider) {
         this.templateService = templateService;
@@ -60,15 +58,13 @@ public class TemplateController extends AbstractInfrastructureController {
     @GetMapping
     public ResponseEntity<List<TemplateResponse>> list() {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/templates list");
-        return ResponseEntity
-                .ok(templateService.list(currentUserId()).stream().map(this::toTemplateResponse).toList());
+        return ResponseEntity.ok(templateService.list(currentUserId()).stream().map(this::toTemplateResponse).toList());
     }
 
     /**
      * 创建自定义简历模板。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的模板
      */
     @Operation(summary = "创建自定义简历模板")
@@ -84,10 +80,8 @@ public class TemplateController extends AbstractInfrastructureController {
     /**
      * 更新自定义简历模板（内置模板不可修改）。
      *
-     * @param id
-     *        模板 ID
-     * @param request
-     *        更新请求
+     * @param id      模板 ID
+     * @param request 更新请求
      * @return 更新后的模板
      */
     @Operation(summary = "更新自定义简历模板")
@@ -104,8 +98,7 @@ public class TemplateController extends AbstractInfrastructureController {
     /**
      * 删除自定义简历模板（内置模板不可删除）。
      *
-     * @param id
-     *        模板 ID
+     * @param id 模板 ID
      * @return 空响应
      */
     @Operation(summary = "删除自定义简历模板")

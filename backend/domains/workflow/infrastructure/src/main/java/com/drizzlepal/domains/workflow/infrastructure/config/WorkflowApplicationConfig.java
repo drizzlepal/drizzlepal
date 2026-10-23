@@ -9,6 +9,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructur
 import com.drizzlepal.domains.workflow.application.WorkflowDefinitionAdminService;
 import com.drizzlepal.domains.workflow.application.WorkflowDefinitionAdminServiceImpl;
 import com.drizzlepal.domains.workflow.domain.repository.WorkflowDefinitionRepository;
+import com.drizzlepal.domains.workflow.domain.service.WorkflowGraphValidator;
 import com.drizzlepal.domains.workflow.infrastructure.config.properties.WorkflowProperties;
 
 /** 工作流应用配置。 */
@@ -17,9 +18,15 @@ import com.drizzlepal.domains.workflow.infrastructure.config.properties.Workflow
 public class WorkflowApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
+    public WorkflowGraphValidator workflowGraphValidator() {
+        return new WorkflowGraphValidator();
+    }
+
+    @Bean
     public WorkflowDefinitionAdminService workflowDefinitionAdminService(
-            WorkflowDefinitionRepository workflowDefinitionRepository, DomainLogger domainLogger) {
-        return new WorkflowDefinitionAdminServiceImpl(workflowDefinitionRepository, domainLogger);
+            WorkflowDefinitionRepository workflowDefinitionRepository, DomainLogger domainLogger,
+            WorkflowGraphValidator validator) {
+        return new WorkflowDefinitionAdminServiceImpl(workflowDefinitionRepository, domainLogger, validator);
     }
 
 }

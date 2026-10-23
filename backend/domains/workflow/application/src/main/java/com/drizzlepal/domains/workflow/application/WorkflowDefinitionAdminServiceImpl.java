@@ -15,20 +15,23 @@ import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowDefinition
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowDefinitionId;
 import com.drizzlepal.domains.workflow.domain.repository.WorkflowDefinitionRepository;
+import com.drizzlepal.domains.workflow.domain.service.WorkflowGraphValidator;
 
 /** 流程定义管理实现。 */
 public class WorkflowDefinitionAdminServiceImpl extends AbstractApplicationService
-        implements
-            WorkflowDefinitionAdminService {
+        implements WorkflowDefinitionAdminService {
 
     private final WorkflowDefinitionRepository workflowDefinitionRepository;
+
+    private final WorkflowGraphValidator validator;
 
     private final DomainLogger domainLogger;
 
     public WorkflowDefinitionAdminServiceImpl(WorkflowDefinitionRepository workflowDefinitionRepository,
-            DomainLogger domainLogger) {
+            DomainLogger domainLogger, WorkflowGraphValidator validator) {
         this.workflowDefinitionRepository = workflowDefinitionRepository;
         this.domainLogger = domainLogger;
+        this.validator = validator;
     }
 
     @Override
@@ -86,7 +89,7 @@ public class WorkflowDefinitionAdminServiceImpl extends AbstractApplicationServi
     public WorkflowDefinitionResult publish(String id, String operatorId) {
         WorkflowDefinition definition = workflowDefinitionRepository.findById(new WorkflowDefinitionId(id))
                 .orElseThrow(() -> new WorkflowDefinitionNotFoundException(id));
-        definition.publish();
+        definition.publish(validator);
         definition.setUpdatedBy(operatorId);
         definition = workflowDefinitionRepository.save(definition);
         domainLogger.operation("发布流程定义 id={} code={}", definition.getId().getValue(), definition.getCode());
