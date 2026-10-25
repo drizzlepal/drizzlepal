@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.common.domain.structure;
+package com.drizzlepal.domains.common.domain.repository;
 
 public class Pageable {
 

@@ -91,6 +91,27 @@
 			}
 		},
 		{
+			"label": "test drizzlepal domains mvn",
+			"type": "shell",
+			"command": "/home/songyu/data/mise/installs/maven/3.9.11/apache-maven-3.9.11/bin/mvn",
+			"args": [
+				"-e",
+				"-s",
+				"${workspaceFolder}/backend/settings/settings.xml",
+				"-f",
+				"${workspaceFolder}/backend/domains/pom.xml",
+				"'-Dmaven.test.skip=false'",
+				"-Dtest=ArchitectureTest",
+				"clean",
+				"test"
+			],
+			"options": {
+				"env": {
+					"JAVA_HOME": "/home/songyu/data/mise/installs/java/liberica-17.0.16+12"
+				}
+			}
+		},
+		{
 			"label": "test drizzlepal domains",
 			"type": "shell",
 			"command": "/home/songyu/data/mise/installs/mvnd/1.0.6/maven-mvnd-1.0.6-linux-amd64/bin/mvnd",

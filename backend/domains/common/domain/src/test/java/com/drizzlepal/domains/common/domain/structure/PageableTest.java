@@ -3,6 +3,7 @@ package com.drizzlepal.domains.common.domain.structure;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

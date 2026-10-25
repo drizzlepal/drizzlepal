@@ -8,4 +8,4 @@ package com.drizzlepal.domains.common.domain.repository;
  * @param <ID>
  *        标识类型
  */
-public abstract class AbstractDomainRepository<T, ID> implements DomainRepository<T, ID> { }
+public abstract class AbstractDomainRepository<T, ID> { }

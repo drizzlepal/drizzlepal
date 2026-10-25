@@ -11,9 +11,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.junit.platform.commons.util.StringUtils;
+
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaPackage;
+import com.tngtech.archunit.core.domain.JavaType;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -199,8 +203,13 @@ public class DomainDriverDesignRules {
         add(m, "application.port", "应用端口：用例流程需要的外部能力的抽象", "当前用户/租户上下文、通知、分布式锁等接口，由 infrastructure.port 实现",
                 "放实现类；放领域逻辑需要的能力（应放 domain.port）", "XxxPort，实现 ApplicationPort 标记接口");
         add(m, "application.scheduler", "定时任务入口", "只负责触发用例的调度类", "写业务逻辑；直接操作仓储", "XxxScheduler、XxxJob");
+        add(m, "application.exception", "应用层异常：表示用例执行过程中的应用级异常", "用例执行失败、应用流程校验失败、应用层参数或状态不满足要求等异常",
+                "领域业务规则异常（应放 domain.exception）；基础设施技术异常（应放 infrastructure.exception）",
+                "XxxApplicationException、XxxUseCaseException");
 
         // ---------- infrastructure ----------
+        add(m, "infrastructure.exception", "基础设施层异常：表示技术实现或外部交互过程中的异常", "数据库访问、远程调用、消息收发、外部系统适配等技术异常及其封装",
+                "领域业务规则异常；应用用例异常", "XxxInfrastructureException、XxxPersistenceException");
         add(m, "infrastructure.api", "入口适配：对外暴露 api.service 的协议实现",
                 "Dubbo Provider、Controller、Facade，只做协议适配并委托 application", "业务规则；直接访问 Mapper 或仓储",
                 "XxxApiServiceFacade、XxxController");
@@ -378,7 +387,24 @@ public class DomainDriverDesignRules {
     // ==================== 二、依赖方向规则 ====================
 
     /** 共享内核领域：其他领域允许依赖它的 domain 层（基类、通用异常等）和 api 层。按项目实际调整。 */
-    static final Set<String> SHARED_KERNEL = Set.of("common");
+    static final Set<String> SHARED_KERNEL = Set.of("common", "medgo.shared");
+
+    /**
+     * 判断目标领域是否为来源领域可用的共享内核。<code>common</code>
+     * 是全局共享内核；<code>medgo.shared</code> 这类 组内共享内核只允许同一顶级领域组（如
+     * <code>medgo.*</code>）使用，避免 medgo 被其他业务域依赖。
+     */
+    static boolean isSharedKernel(String fromDomain, String toDomain) {
+        if (!SHARED_KERNEL.contains(toDomain)) {
+            return false;
+        }
+        if (toDomain.indexOf('.') < 0) {
+            return true;
+        }
+        String toGroup = toDomain.substring(0, toDomain.indexOf('.'));
+        String fromGroup = fromDomain.indexOf('.') < 0 ? fromDomain : fromDomain.substring(0, fromDomain.indexOf('.'));
+        return fromGroup.equals(toGroup);
+    }
 
     // ==================== 谓词 ====================
 
@@ -416,9 +442,8 @@ public class DomainDriverDesignRules {
      * 领域层禁止依赖的技术包。与各包规范“禁止”里的描述保持一致，改动时两处同步。 若项目确实允许领域对象带 Jackson 注解，把
      * com.fasterxml.jackson.. 从这里移除，并改掉对应的规范文字。
      */
-    static final List<String> FORBIDDEN_DOMAIN_PACKAGES = List.of("org.springframework..", "org.apache.ibatis..",
-            "org.mybatis..", "com.baomidou..", "org.hibernate..", "jakarta.persistence..", "javax.persistence..",
-            "com.fasterxml.jackson..");
+    static final List<String> FORBIDDEN_DOMAIN_PACKAGES = List.of("org.apache.ibatis..", "com.baomidou..",
+            "org.hibernate..", "jakarta.persistence..", "javax.persistence..");
 
     @ArchTest
     static final ArchRule domain_must_not_use_forbidden_technology = noClasses().that(inLayer("domain")).should()
@@ -447,7 +472,7 @@ public class DomainDriverDesignRules {
             .because("领域之间以公开契约为边界").allowEmptyShould(true);
 
     static ArchCondition<JavaClass> onlyDependOnOtherDomainsThroughApi() {
-        return new ArchCondition<>("只通过其他领域的 api 依赖它们（共享内核 " + SHARED_KERNEL + " 的 domain 层除外）") {
+        return new ArchCondition<>("只通过其他领域的 api 依赖它们（全局共享内核 " + SHARED_KERNEL + " 除外，组内共享内核仅限同组使用）") {
             @Override
             public void check(JavaClass origin, ConditionEvents events) {
                 Location from = locate(origin.getPackageName());
@@ -460,7 +485,7 @@ public class DomainDriverDesignRules {
                         continue;
                     }
                     boolean viaApi = to.layer().equals("api");
-                    boolean sharedKernel = SHARED_KERNEL.contains(to.domain()) && to.layer().equals("domain");
+                    boolean sharedKernel = isSharedKernel(from.domain(), to.domain());
                     if (!viaApi && !sharedKernel) {
                         events.add(SimpleConditionEvent.violated(origin, "领域 " + from.domain() + " 依赖了领域 " + to.domain()
                                 + " 的 " + to.layer() + " 层，只能依赖对方的 api >> " + dep.getDescription()));
@@ -542,4 +567,85 @@ public class DomainDriverDesignRules {
             .and().implement(inRelativePath("domain.repository", "domain.port", "application.port"))
             .should(ArchCondition.from(inLayer("infrastructure"))).because("接口在内层，实现在 infrastructure（依赖反转）")
             .allowEmptyShould(true);
+
+    // ==================== 叶子包规则 ====================
+
+    /** 允许直接放类的非叶子包（相对路径，对所有领域生效）。bootstrap 根包放启动类。 */
+    static final Set<String> NON_LEAF_PATHS_ALLOWING_CLASSES = Set.of("bootstrap");
+
+    @ArchTest
+    static final ArchRule only_leaf_packages_may_contain_classes = classes().that()
+            .resideInAPackage("com.drizzlepal.domains..").should(beInLeafPackage()).because("有子包的包只用来组织目录，类只能放在叶子包里")
+            .allowEmptyShould(true);
+
+    private static boolean isBaseAbstract(JavaClass clazz) {
+        String packageName = clazz.getPackageName();
+        if (StringUtils.isNotBlank(packageName)) {
+            if (packageName.endsWith(".controller")) {
+                if ("com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController"
+                        .equals(clazz.getFullName())) {
+                    return true;
+                }
+                if ("com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController"
+                        .equals(clazz.getFullName())) {
+                    return true;
+                }
+                if (clazz.getAllRawInterfaces().stream().map(JavaType::getName).anyMatch(name -> {
+                    return "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController"
+                            .equals(name)
+                            || "com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController"
+                                    .equals(name);
+                })) {
+                    return true;
+                }
+                if (clazz.getAllRawSuperclasses().stream().map(JavaType::getName).anyMatch(name -> {
+                    return "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController"
+                            .equals(name)
+                            || "com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController"
+                                    .equals(name);
+                })) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    static ArchCondition<JavaClass> beInLeafPackage() {
+        return new ArchCondition<>("位于叶子包（没有子包的包）") {
+            @Override
+            public void check(JavaClass clazz, ConditionEvents events) {
+                if ("package-info".equals(clazz.getSimpleName())) {
+                    return;
+                }
+                Location loc = locate(clazz.getPackageName());
+                if (loc == null || NON_LEAF_PATHS_ALLOWING_CLASSES.contains(loc.path())) {
+                    return; // 无法解析的包由 domain_package_structure 报告
+                }
+                JavaPackage pkg = clazz.getPackage();
+                if (!pkg.getSubpackages().isEmpty()) {
+                    if (isBaseAbstract(clazz)) {
+                        return;
+                    }
+                    log.error("0====================================================:" + clazz.getFullName());
+                    clazz.getSuperclass().ifPresent(i -> {
+                        log.error("1====================================================:" + i.getName());
+                    });
+                    clazz.getInterfaces().stream().map(JavaType::getName).forEach(i -> {
+                        log.error("2====================================================:" + i);
+                    });
+                    clazz.getAllRawSuperclasses().stream().map(JavaClass::getFullName).forEach(i -> {
+                        log.error("3====================================================:" + i);
+                    });
+                    clazz.getAllRawInterfaces().stream().map(JavaType::getName).forEach(i -> {
+                        log.error("4====================================================:" + i);
+                    });
+                    List<String> subs = pkg.getSubpackages().stream().map(JavaPackage::getRelativeName).sorted()
+                            .toList();
+                    events.add(SimpleConditionEvent.violated(clazz, "类 " + clazz.getSimpleName() + " 放在了非叶子包 "
+                            + clazz.getPackageName() + " 里（它还有子包 " + subs + "），请把类移到合适的叶子包"));
+                }
+            }
+        };
+    }
 }

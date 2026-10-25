@@ -5,6 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.application.service.TreeBuilder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -23,8 +24,8 @@ class TreeBuilderTest {
         assertEquals("leaf", tree.get(0).children().get(0).children().get(0).id());
     }
 
-    private record Node(String id, String parentId) { }
+    private record Node(String id, String parentId) {}
 
-    private record TreeNode(String id, List<TreeNode> children) { }
+    private record TreeNode(String id, List<TreeNode> children) {}
 
 }
