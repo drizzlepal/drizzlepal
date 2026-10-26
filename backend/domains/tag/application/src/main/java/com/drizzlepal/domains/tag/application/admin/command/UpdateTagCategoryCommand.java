@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.tag.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
-public class UpdateTagCategoryCommand extends AbstractApplicationCommand {
+public class UpdateTagCategoryCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -17,16 +17,11 @@ public class UpdateTagCategoryCommand extends AbstractApplicationCommand {
     /**
      * 构造更新标签类别命令。
      *
-     * @param id
-     *        类别ID
-     * @param name
-     *        类别名称
-     * @param parentId
-     *        父类别ID
-     * @param sort
-     *        排序
-     * @param description
-     *        描述
+     * @param id          类别ID
+     * @param name        类别名称
+     * @param parentId    父类别ID
+     * @param sort        排序
+     * @param description 描述
      */
     public UpdateTagCategoryCommand(String id, String name, String parentId, int sort, String description) {
         this.id = id;

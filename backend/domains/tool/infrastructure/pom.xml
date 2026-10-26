@@ -16,18 +16,13 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.tool</groupId>
-            <artifactId>drizzlepal-domains-tool-api</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.tool</groupId>
             <artifactId>drizzlepal-domains-tool-application</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 消费标签领域 Dubbo 服务所需接口 -->

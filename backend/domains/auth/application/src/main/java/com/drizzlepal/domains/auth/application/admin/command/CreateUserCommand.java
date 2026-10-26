@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 import java.util.Set;
 
-public class CreateUserCommand extends AbstractApplicationCommand {
+public class CreateUserCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -21,18 +21,12 @@ public class CreateUserCommand extends AbstractApplicationCommand {
     /**
      * 构造创建用户命令。
      *
-     * @param id
-     *        用户ID
-     * @param username
-     *        用户名
-     * @param password
-     *        密码
-     * @param email
-     *        邮箱
-     * @param mobile
-     *        手机号
-     * @param roleIds
-     *        角色ID集合
+     * @param id       用户ID
+     * @param username 用户名
+     * @param password 密码
+     * @param email    邮箱
+     * @param mobile   手机号
+     * @param roleIds  角色ID集合
      */
     public CreateUserCommand(String id, String username, String password, String email, String mobile,
             Set<String> roleIds) {

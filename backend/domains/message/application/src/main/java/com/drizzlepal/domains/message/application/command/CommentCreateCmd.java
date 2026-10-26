@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.message.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 发表评论/回复命令。 */
-public class CommentCreateCmd extends AbstractApplicationCommand {
+public class CommentCreateCmd implements ApplicationCommand {
 
     private final String targetType;
 
@@ -16,14 +16,10 @@ public class CommentCreateCmd extends AbstractApplicationCommand {
     /**
      * 构造发表评论/回复命令。
      *
-     * @param targetType
-     *        目标资源类型
-     * @param targetId
-     *        目标资源主键 ID
-     * @param parentId
-     *        父评论 ID，顶层评论为 null
-     * @param content
-     *        评论内容
+     * @param targetType 目标资源类型
+     * @param targetId   目标资源主键 ID
+     * @param parentId   父评论 ID，顶层评论为 null
+     * @param content    评论内容
      */
     public CommentCreateCmd(String targetType, String targetId, String parentId, String content) {
         this.targetType = targetType;

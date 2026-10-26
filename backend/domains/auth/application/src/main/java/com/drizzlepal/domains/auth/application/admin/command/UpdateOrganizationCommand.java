@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 import java.util.List;
 
-public class UpdateOrganizationCommand extends AbstractApplicationCommand {
+public class UpdateOrganizationCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -21,18 +21,12 @@ public class UpdateOrganizationCommand extends AbstractApplicationCommand {
     /**
      * 构造更新组织命令。
      *
-     * @param id
-     *        组织ID
-     * @param name
-     *        组织名称
-     * @param parentId
-     *        父组织ID
-     * @param sort
-     *        排序值
-     * @param description
-     *        描述
-     * @param tagIds
-     *        标签ID列表
+     * @param id          组织ID
+     * @param name        组织名称
+     * @param parentId    父组织ID
+     * @param sort        排序值
+     * @param description 描述
+     * @param tagIds      标签ID列表
      */
     public UpdateOrganizationCommand(String id, String name, String parentId, Integer sort, String description,
             List<String> tagIds) {

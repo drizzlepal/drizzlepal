@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.auth.api.command;
 
-import com.drizzlepal.domains.common.api.command.AbstractApiCommand;
+import com.drizzlepal.domains.common.api.command.ApiCommand;
 
-public class ApiGetAuthenticationInfoCommand extends AbstractApiCommand {
+public class ApiGetAuthenticationInfoCommand implements ApiCommand {
 
     private static final long serialVersionUID = 1L;
 

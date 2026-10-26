@@ -1,12 +1,10 @@
 package com.drizzlepal.domains.agentic.application.admin.result;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 /** 提供商结果。 */
-public class ProviderResult extends AbstractApplicationResult {
+public class ProviderResult {
 
     private final UUID id;
     private final String name;
@@ -21,27 +19,18 @@ public class ProviderResult extends AbstractApplicationResult {
     /**
      * 构造提供商查询结果。
      *
-     * @param id
-     *        提供商ID
-     * @param name
-     *        提供商名称
-     * @param baseUrl
-     *        Base URL
-     * @param defaultModel
-     *        默认模型
-     * @param enabled
-     *        是否启用
-     * @param createdAt
-     *        创建时间
-     * @param updatedAt
-     *        更新时间
-     * @param createdBy
-     *        创建人
-     * @param updatedBy
-     *        更新人
+     * @param id           提供商ID
+     * @param name         提供商名称
+     * @param baseUrl      Base URL
+     * @param defaultModel 默认模型
+     * @param enabled      是否启用
+     * @param createdAt    创建时间
+     * @param updatedAt    更新时间
+     * @param createdBy    创建人
+     * @param updatedBy    更新人
      */
-    public ProviderResult(UUID id, String name, String baseUrl, String defaultModel, Boolean enabled,
-                          String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt) {
+    public ProviderResult(UUID id, String name, String baseUrl, String defaultModel, Boolean enabled, String createdBy,
+            LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt) {
         this.id = id;
         this.name = name;
         this.baseUrl = baseUrl;

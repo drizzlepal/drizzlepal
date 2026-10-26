@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
-public class CreateResourceCommand extends AbstractApplicationCommand {
+public class CreateResourceCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -15,14 +15,10 @@ public class CreateResourceCommand extends AbstractApplicationCommand {
     /**
      * 构造创建资源命令。
      *
-     * @param id
-     *        资源ID
-     * @param type
-     *        资源类型
-     * @param name
-     *        资源名称
-     * @param tagId
-     *        关联标签ID
+     * @param id    资源ID
+     * @param type  资源类型
+     * @param name  资源名称
+     * @param tagId 关联标签ID
      */
     public CreateResourceCommand(String id, String type, String name, String tagId) {
         this.id = id;

@@ -1,9 +1,7 @@
 package com.drizzlepal.domains.content.application.result;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 /** 内容摘要结果（供跨域装配，不含正文与附件）。 */
-public class ContentBriefResult extends AbstractApplicationResult {
+public class ContentBriefResult {
 
     private final String id;
     private final String title;
@@ -13,14 +11,10 @@ public class ContentBriefResult extends AbstractApplicationResult {
     /**
      * 构造内容摘要结果。
      *
-     * @param id
-     *        内容ID
-     * @param title
-     *        标题
-     * @param type
-     *        内容类型
-     * @param status
-     *        内容状态
+     * @param id     内容ID
+     * @param title  标题
+     * @param type   内容类型
+     * @param status 内容状态
      */
     public ContentBriefResult(String id, String title, String type, String status) {
         this.id = id;

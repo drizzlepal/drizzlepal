@@ -1,10 +1,8 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 import java.time.LocalDateTime;
 
-public class ResourceResult extends AbstractApplicationResult {
+public class ResourceResult {
 
     private final String id;
 
@@ -27,24 +25,15 @@ public class ResourceResult extends AbstractApplicationResult {
     /**
      * 构造资源查询结果。
      *
-     * @param id
-     *        资源ID
-     * @param type
-     *        资源类型
-     * @param name
-     *        资源名称
-     * @param createdAt
-     *        创建时间
-     * @param updatedAt
-     *        更新时间
-     * @param createdBy
-     *        创建人
-     * @param updatedBy
-     *        更新人
-     * @param builtIn
-     *        是否内建
-     * @param tagId
-     *        关联标签ID
+     * @param id        资源ID
+     * @param type      资源类型
+     * @param name      资源名称
+     * @param createdAt 创建时间
+     * @param updatedAt 更新时间
+     * @param createdBy 创建人
+     * @param updatedBy 更新人
+     * @param builtIn   是否内建
+     * @param tagId     关联标签ID
      */
     public ResourceResult(String id, String type, String name, LocalDateTime createdAt, LocalDateTime updatedAt,
             String createdBy, String updatedBy, boolean builtIn, String tagId) {

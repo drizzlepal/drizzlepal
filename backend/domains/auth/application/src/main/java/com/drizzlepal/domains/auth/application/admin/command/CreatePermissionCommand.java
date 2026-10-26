@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 import java.util.Set;
 
-public class CreatePermissionCommand extends AbstractApplicationCommand {
+public class CreatePermissionCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -15,12 +15,9 @@ public class CreatePermissionCommand extends AbstractApplicationCommand {
     /**
      * 构造创建权限命令。
      *
-     * @param id
-     *        权限ID
-     * @param name
-     *        权限名称
-     * @param resourceIds
-     *        资源ID集合
+     * @param id          权限ID
+     * @param name        权限名称
+     * @param resourceIds 资源ID集合
      */
     public CreatePermissionCommand(String id, String name, Set<String> resourceIds) {
         this.id = id;

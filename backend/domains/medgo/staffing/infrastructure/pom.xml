@@ -16,8 +16,8 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.medgo</groupId>
-            <artifactId>drizzlepal-domains-medgo-staffing-api</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
@@ -25,32 +25,11 @@
             <artifactId>drizzlepal-domains-medgo-staffing-application</artifactId>
             <version>${revision}</version>
         </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.medgo</groupId>
-            <artifactId>drizzlepal-domains-medgo-staffing-domain</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
-            <version>${revision}</version>
-        </dependency>
         <!-- 操作审计注解 -->
         <dependency>
             <groupId>com.drizzlepal.domains.audit</groupId>
             <artifactId>drizzlepal-domains-audit-api</artifactId>
             <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
-            <version>${revision}</version>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 

@@ -3,8 +3,6 @@ package com.drizzlepal.domains.auth.application.authorization;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 /**
  * 归一化数据范围过滤器：多角色策略合成后的 selfOnly + 各黑名单集合。
  *
@@ -13,7 +11,7 @@ import com.drizzlepal.domains.common.application.result.AbstractApplicationResul
  * 白名单已由合成阶段收敛为空集（ALL 策略清空维度限制），本过滤器只表达「黑名单 + selfOnly」。
  * </p>
  */
-public class DataScopeFilter extends AbstractApplicationResult {
+public class DataScopeFilter {
 
     private final boolean selfOnly;
 
@@ -30,18 +28,12 @@ public class DataScopeFilter extends AbstractApplicationResult {
     /**
      * 构造数据范围过滤器。
      *
-     * @param selfOnly
-     *        是否仅限自有数据
-     * @param categoryBlacklist
-     *        类别黑名单
-     * @param tagBlacklist
-     *        标签黑名单
-     * @param organizationBlacklist
-     *        组织黑名单
-     * @param ownerBlacklist
-     *        所有者黑名单
-     * @param resourceTypeBlacklist
-     *        资源类型黑名单
+     * @param selfOnly              是否仅限自有数据
+     * @param categoryBlacklist     类别黑名单
+     * @param tagBlacklist          标签黑名单
+     * @param organizationBlacklist 组织黑名单
+     * @param ownerBlacklist        所有者黑名单
+     * @param resourceTypeBlacklist 资源类型黑名单
      */
     public DataScopeFilter(boolean selfOnly, Set<String> categoryBlacklist, Set<String> tagBlacklist,
             Set<String> organizationBlacklist, Set<String> ownerBlacklist, Set<String> resourceTypeBlacklist) {

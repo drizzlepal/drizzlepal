@@ -15,6 +15,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-bootstrap</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>com.drizzlepal.domains.agentic</groupId>
             <artifactId>drizzlepal-domains-agentic-infrastructure</artifactId>
             <version>${revision}</version>
@@ -49,7 +54,8 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.drizzlepal.domains.agentic.bootstrap.DrizzlepalDomainsAgenticBootstrap</mainClass>
+                            <mainClass>
+                                com.drizzlepal.domains.agentic.bootstrap.DrizzlepalDomainsAgenticBootstrap</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

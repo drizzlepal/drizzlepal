@@ -4,9 +4,9 @@ import java.util.List;
 
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
-public class CreateContentCommand extends AbstractApplicationCommand {
+public class CreateContentCommand implements ApplicationCommand {
 
     private final ContentType type;
 
@@ -27,22 +27,14 @@ public class CreateContentCommand extends AbstractApplicationCommand {
     /**
      * 构造创建内容命令。
      *
-     * @param type
-     *        内容类型
-     * @param title
-     *        标题
-     * @param summary
-     *        摘要
-     * @param bodyFormat
-     *        正文格式
-     * @param body
-     *        正文
-     * @param visibility
-     *        可见性
-     * @param coverObjectKey
-     *        封面对象键
-     * @param tagIds
-     *        标签ID列表
+     * @param type           内容类型
+     * @param title          标题
+     * @param summary        摘要
+     * @param bodyFormat     正文格式
+     * @param body           正文
+     * @param visibility     可见性
+     * @param coverObjectKey 封面对象键
+     * @param tagIds         标签ID列表
      */
     public CreateContentCommand(ContentType type, String title, String summary, String bodyFormat, String body,
             Visibility visibility, String coverObjectKey, List<String> tagIds) {

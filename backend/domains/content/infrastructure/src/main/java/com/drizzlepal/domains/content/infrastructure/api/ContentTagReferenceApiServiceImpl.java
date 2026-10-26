@@ -3,7 +3,6 @@ package com.drizzlepal.domains.content.infrastructure.api;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
 import com.drizzlepal.domains.content.api.service.ContentTagReferenceApiService;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentTagMapper;
 
@@ -12,8 +11,7 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentT
  */
 @Component
 @DubboService
-public class ContentTagReferenceApiServiceImpl extends AbstractApiService
-        implements ContentTagReferenceApiService {
+public class ContentTagReferenceApiServiceImpl implements ContentTagReferenceApiService {
 
     private final ContentTagMapper contentTagMapper;
 

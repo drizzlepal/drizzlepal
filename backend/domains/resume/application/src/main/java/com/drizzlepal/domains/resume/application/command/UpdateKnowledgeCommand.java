@@ -2,10 +2,10 @@ package com.drizzlepal.domains.resume.application.command;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 更新知识条目命令。 */
-public class UpdateKnowledgeCommand extends AbstractApplicationCommand {
+public class UpdateKnowledgeCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -22,18 +22,12 @@ public class UpdateKnowledgeCommand extends AbstractApplicationCommand {
     /**
      * 构造更新知识条目命令。
      *
-     * @param id
-     *        知识条目 ID
-     * @param title
-     *        标题
-     * @param summary
-     *        摘要
-     * @param body
-     *        正文
-     * @param bodyFormat
-     *        正文格式
-     * @param skillIds
-     *        关联技能标识列表
+     * @param id         知识条目 ID
+     * @param title      标题
+     * @param summary    摘要
+     * @param body       正文
+     * @param bodyFormat 正文格式
+     * @param skillIds   关联技能标识列表
      */
     public UpdateKnowledgeCommand(String id, String title, String summary, String body, String bodyFormat,
             List<String> skillIds) {

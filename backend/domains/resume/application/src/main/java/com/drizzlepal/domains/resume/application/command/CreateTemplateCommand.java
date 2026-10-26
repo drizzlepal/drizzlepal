@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 创建自定义简历模板命令。 */
-public class CreateTemplateCommand extends AbstractApplicationCommand {
+public class CreateTemplateCommand implements ApplicationCommand {
 
     private final String name;
 
@@ -14,12 +14,9 @@ public class CreateTemplateCommand extends AbstractApplicationCommand {
     /**
      * 构造创建模板命令。
      *
-     * @param name
-     *        模板名称
-     * @param description
-     *        模板描述
-     * @param layout
-     *        布局 JSON 字符串
+     * @param name        模板名称
+     * @param description 模板描述
+     * @param layout      布局 JSON 字符串
      */
     public CreateTemplateCommand(String name, String description, String layout) {
         this.name = name;

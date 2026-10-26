@@ -1,8 +1,6 @@
 package com.drizzlepal.domains.auth.application.authorization;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
-public class ResourceAccessResult extends AbstractApplicationResult {
+public class ResourceAccessResult {
 
     private final boolean granted;
 

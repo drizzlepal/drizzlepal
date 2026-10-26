@@ -3,8 +3,7 @@ package com.drizzlepal.domains.common.domain.exception;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.common.application.exception.ApplicationException;
-import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
+import com.drizzlepal.domains.common.domain.exception.InfrastructureException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -24,7 +23,7 @@ class LayeredExceptionTest {
 
     }
 
-    private static final class TestApplicationException extends ApplicationException {
+    private static final class TestApplicationException extends DomainException {
 
         private TestApplicationException(String message) {
             super(message);
@@ -52,7 +51,7 @@ class LayeredExceptionTest {
 
     @Test
     void derivesErrorCodeFromApplicationExceptionSubclass() {
-        ApplicationException ex = new TestApplicationException("实体不存在");
+        DomainException ex = new TestApplicationException("实体不存在");
         TestIo.input("message", "实体不存在");
         TestIo.output("errorCode", ex.getErrorCode());
         assertEquals("TestApplication", ex.getErrorCode());
@@ -80,7 +79,7 @@ class LayeredExceptionTest {
     @Test
     void subclassesAreRuntimeExceptions() {
         DomainException domainEx = new TestDomainException("msg");
-        ApplicationException appEx = new TestApplicationException("msg");
+        DomainException appEx = new TestApplicationException("msg");
         InfrastructureException infraEx = new TestInfrastructureException("msg");
         TestIo.input("exceptions", "domain/application/infrastructure");
         TestIo.output("domainIsRuntime", domainEx instanceof RuntimeException);

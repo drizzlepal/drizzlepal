@@ -16,13 +16,18 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-application</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>com.drizzlepal.domains.resume</groupId>
             <artifactId>drizzlepal-domains-resume-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <groupId>com.drizzlepal.domains.resume</groupId>
+            <artifactId>drizzlepal-domains-resume-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

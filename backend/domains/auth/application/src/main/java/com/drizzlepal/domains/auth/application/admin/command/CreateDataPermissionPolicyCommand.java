@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 import java.util.List;
 
-public class CreateDataPermissionPolicyCommand extends AbstractApplicationCommand {
+public class CreateDataPermissionPolicyCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -19,16 +19,11 @@ public class CreateDataPermissionPolicyCommand extends AbstractApplicationComman
     /**
      * 构造创建数据权限策略命令。
      *
-     * @param id
-     *        策略ID
-     * @param roleId
-     *        角色ID
-     * @param resourceId
-     *        资源ID
-     * @param scopeType
-     *        数据范围类型
-     * @param scopeValues
-     *        数据范围值列表
+     * @param id          策略ID
+     * @param roleId      角色ID
+     * @param resourceId  资源ID
+     * @param scopeType   数据范围类型
+     * @param scopeValues 数据范围值列表
      */
     public CreateDataPermissionPolicyCommand(String id, String roleId, String resourceId, String scopeType,
             List<String> scopeValues) {

@@ -2,11 +2,11 @@
 
 ## 三工程定位
 
-| 工程 | 技术栈 | 核心职责 | 端口范围 |
-|------|--------|----------|----------|
-| **infrastructure** | Docker Compose | 中间件服务编排 | 10000-39999 |
-| **backend** | Java 17 + Spring Boot 3.5 | 业务逻辑 + API | 9000-9999 |
-| **frontend** | Next.js 16 + React 19 + Taro 4 | 用户界面 + 小程序 | 3000 |
+| 工程               | 技术栈                         | 核心职责          | 端口范围    |
+| ------------------ | ------------------------------ | ----------------- | ----------- |
+| **infrastructure** | Docker Compose                 | 中间件服务编排    | 10000-39999 |
+| **backend**        | Java 17 + Spring Boot 3.5      | 业务逻辑 + API    | 9000-9999   |
+| **frontend**       | Next.js 16 + React 19 + Taro 4 | 用户界面 + 小程序 | 3000        |
 
 ---
 
@@ -46,7 +46,7 @@ tools/nacos-config-init → （规划中）配置初始化工具
 **medgo 子域形态（唯一形态）**：medgo-staffing（9070）/ medgo-shift（9080）/ medgo-registration（9090）
 各自独立 bootstrap + 独立 Nacos 注册 + 独立 schema（`medgo_staffing`/`medgo_shift`/`medgo_registration`）。
 跨子域 port 定义在**消费方 domain**，提供方只暴露 api 门面
-（`@Component @DubboService extends AbstractApiService`）；消费端 `XxxDubboReferenceConfig`
+（`@Component @DubboService `）；消费端 `XxxDubboReferenceConfig`
 （`@Profile("microservice")` + ReferenceBean）。旧聚合 bootstrap（9050）及其 `medgo` schema 已移除/废弃。
 **注意**：子域 bootstrap pom 必须自带 `spring-cloud-starter-alibaba-nacos-discovery`
 （聚合时代曾因缺失导致 HTTP 实例不注册、网关 `lb://` 503）。
@@ -55,18 +55,18 @@ tools/nacos-config-init → （规划中）配置初始化工具
 
 ## Backend 端口分配（每域 +0/+1/+2/+3 = HTTP/Dubbo/Metadata/QOS）
 
-| 服务 | HTTP | Dubbo | Metadata | QOS |
-|------|------|-------|----------|-----|
-| Gateway | 9000（本地 .env 9005） | - | - | - |
-| Auth | 9010 | 9011 | 9012 | 9013 |
-| Tag | 9020 | 9021 | 9022 | 9023 |
-| Schedule | 9030 | 9031 | 9032 | 9033 |
-| Content | 9040 | 9041 | 9042 | 9043 |
-| workflow | 9060 | 9061 | 9062 | 9063 |
-| medgo-staffing | 9070 | 9071 | 9072 | 9073 |
-| medgo-shift | 9080 | 9081 | 9082 | 9083 |
-| medgo-registration | 9090 | 9091 | 9092 | 9093 |
-| agentic | 9110 | 9111 | 9112 | 9113 |
+| 服务               | HTTP                   | Dubbo | Metadata | QOS  |
+| ------------------ | ---------------------- | ----- | -------- | ---- |
+| Gateway            | 9000（本地 .env 9005） | -     | -        | -    |
+| Auth               | 9010                   | 9011  | 9012     | 9013 |
+| Tag                | 9020                   | 9021  | 9022     | 9023 |
+| Schedule           | 9030                   | 9031  | 9032     | 9033 |
+| Content            | 9040                   | 9041  | 9042     | 9043 |
+| workflow           | 9060                   | 9061  | 9062     | 9063 |
+| medgo-staffing     | 9070                   | 9071  | 9072     | 9073 |
+| medgo-shift        | 9080                   | 9081  | 9082     | 9083 |
+| medgo-registration | 9090                   | 9091  | 9092     | 9093 |
+| agentic            | 9110                   | 9111  | 9112     | 9113 |
 
 > agentic 域（`domains/agentic`，provider 主键 varchar(64) 对齐 BaseDO，软删除布尔列）
 > 已同时纳入单体 bootstrap（见下），schema `agentic`，权限资源
@@ -91,8 +91,9 @@ schema `auth_shift`，服务名 `drizzlepal-auth-shift`，compose `backend-auth-
 job 三件套 `*-auth-shift`）。
 
 **配方**：
+
 1. bootstrap pom 只依赖各域 `infrastructure`（共享依赖随 domains/common 透传）
-   + `nacos-discovery` + `nacos-config`（组合服务也是完整微服务：注册+配置中心都要接）
+   - `nacos-discovery` + `nacos-config`（组合服务也是完整微服务：注册+配置中心都要接）
 2. 主类 `@SpringBootApplication(scanBasePackages = "com.drizzlepal")` + `@EnableDubbo` 同域扫描
    （fat jar classpath 上只有参与组合的域，扫描全包即只装配它们）
 3. 单数据源 + 汇总 changelog（新建 master `<include>` 两域各自的 master，classpath 相对路径，
@@ -100,13 +101,14 @@ job 三件套 `*-auth-shift`）。
 4. profile `microservice`：对**组合外**域的 Dubbo 消费照常走注册中心（示例中 auth→tag、
    shift→staffing 远程调用），组合内不相干域之间零调用
 5. **Nacos 配置中心**：resources 加 `application-microservice.yml`（`optional:nacos:
-   ${spring.application.name}.yaml` + `common.yaml`，refresh-enabled）；可调参数放
+${spring.application.name}.yaml` + `common.yaml`，refresh-enabled）；可调参数放
    `backend/config/nacos/drizzlepal-auth-shift.yaml`，经 `nacos-import.sh` 发布
    （DataId 命名 = 服务名.yaml）
 6. 文档零配置：两域 `SpringDocConfig` 的 GroupedOpenApi 自动出 2 个分组（`/docs/auth-shift/v3/api-docs/{auth,medgo-shift}`）
 7. 交付件照既定模式：Dockerfile.<名> + compose + ci/release/deploy 三件套
 
 **约束/坑**：
+
 - 同名 Bean 跨域静默覆盖（`allow-bean-definition-overriding`）——customizer 一律按分组挂
 - 组合服务与被组合域的独立服务**互斥**（API 路径冲突，同 bootstrap/gateway 关系）；
   网关如需路由组合形态，按 medgo 子域相同方式补精确 Path 路由
@@ -148,7 +150,7 @@ job 三件套 `*-auth-shift`）。
 - **策略自动切换**：`drizzlepal.cache.type` 显式优先；未配置时 microservice profile →
   TWO_LEVEL，单体 → LOCAL；Redis 不可用兜底回退 LOCAL（工厂分派 `CacheManagerFactory`）
 - **per-cache-name specs**：`drizzlepal.cache.specs.<name>.{capacity,expireAfterWrite,
-  expireAfterAccess,evictionPolicy}` 按缓存名独立；`default-spec` 兜底；L1 TTL 用
+expireAfterAccess,evictionPolicy}` 按缓存名独立；`default-spec` 兜底；L1 TTL 用
   `l1ExpireAfterWrite`
 - **接口**：`get(key,type)`（不刷新）/ `get(key,type,loader)`（miss 自动刷新，锁内
   double-check 防击穿）/ `refresh`（强制刷新，loader 由使用方函数式接口提供）
@@ -163,14 +165,14 @@ job 三件套 `*-auth-shift`）。
 
 ## Nacos 速查（鉴权集群 3.1）
 
-| 项 | 值 |
-|----|----|
-| 集群节点 | dev-nacos-node1/2/3：18948 / 18951 / 18954（console 18842-18844） |
-| 存储 | MySQL MGR：nacos 库 @ 127.0.0.1:16033（ProxySQL 读写口） |
-| 鉴权 | 开启；管理员 nacos / DevNacos@123456（backend/.env NACOS_PASSWORD） |
-| 命名空间/group | drizzlepal / drizzlepal（Dubbo 独立 `-dubbo` 后缀 group） |
-| 免鉴权单机 | 18840（nacos-without-auth，备用） |
-| 配置初始化 | `bash backend/scripts/nacos-import.sh`（幂等 upsert，v3 登录端点） |
+| 项             | 值                                                                  |
+| -------------- | ------------------------------------------------------------------- |
+| 集群节点       | dev-nacos-node1/2/3：18948 / 18951 / 18954（console 18842-18844）   |
+| 存储           | MySQL MGR：nacos 库 @ 127.0.0.1:16033（ProxySQL 读写口）            |
+| 鉴权           | 开启；管理员 nacos / DevNacos@123456（backend/.env NACOS_PASSWORD） |
+| 命名空间/group | drizzlepal / drizzlepal（Dubbo 独立 `-dubbo` 后缀 group）           |
+| 免鉴权单机     | 18840（nacos-without-auth，备用）                                   |
+| 配置初始化     | `bash backend/scripts/nacos-import.sh`（幂等 upsert，v3 登录端点）  |
 
 **踩坑**：Nacos 3.1 的 v1 登录端点在集群鉴权下 500，须用 `/nacos/v3/auth/user/login`；
 管理员须先经 `/nacos/v3/auth/user/admin` 初始化；MySQL nacos 库须先导入官方
@@ -244,16 +246,16 @@ packages/
 
 ## Infrastructure 服务速查
 
-| 服务 | 端口 | 用途 |
-|------|------|------|
-| etcd 3.5 | 12379-12381 | Patroni DCS（PG 集群必需先启动） |
-| PostgreSQL 18 HA (Patroni×3 + HAProxy) | 15450 读写 / 15432-15434 节点直连 | 主数据库（每域独立 schema） |
-| MySQL 8.0 MGR + ProxySQL | 16033 读写 | Nacos 集群存储 |
-| Redis 7.2 Cluster | 17379-17384 | 缓存/会话 |
-| Nacos 3.1 集群 | 18948/18951/18954 | 注册/配置中心（鉴权） |
-| Elasticsearch 8.15 | 19200-19202 | 内容搜索 |
-| MinIO | 19000-19005 | 对象存储 |
-| Nexus3 / Jenkins / Gitea / SonarQube | 18081 / 18082 / 13000 / 19900 | DevOps |
+| 服务                                   | 端口                              | 用途                             |
+| -------------------------------------- | --------------------------------- | -------------------------------- |
+| etcd 3.5                               | 12379-12381                       | Patroni DCS（PG 集群必需先启动） |
+| PostgreSQL 18 HA (Patroni×3 + HAProxy) | 15450 读写 / 15432-15434 节点直连 | 主数据库（每域独立 schema）      |
+| MySQL 8.0 MGR + ProxySQL               | 16033 读写                        | Nacos 集群存储                   |
+| Redis 7.2 Cluster                      | 17379-17384                       | 缓存/会话                        |
+| Nacos 3.1 集群                         | 18948/18951/18954                 | 注册/配置中心（鉴权）            |
+| Elasticsearch 8.15                     | 19200-19202                       | 内容搜索                         |
+| MinIO                                  | 19000-19005                       | 对象存储                         |
+| Nexus3 / Jenkins / Gitea / SonarQube   | 18081 / 18082 / 13000 / 19900     | DevOps                           |
 
 **PG 栈启动顺序**：etcd → patroni 三节点（自动选主）→ haproxy。
 **踩坑**：重建的挂载目录须 `chown 999:999`（容器内 postgres uid）；etcd 数据卷残留
@@ -270,6 +272,7 @@ packages/
 持有旧拓扑，须重启应用（或等自适应刷新）才能恢复。
 
 **宿主重启后的恢复顺序与两个坑（2026-09-30 实测）**：
+
 1. 后端/前端容器全是 `restart: no`（前端已从 `unless-stopped` 改为 `no`）→ Docker 守护进程
    重启后**全部不自动恢复**，须手工拉起
 2. ES 6 节点会以 **exit 78** 反复起不来：宿主 `vm.max_map_count` 重启后回落 65530，
@@ -309,11 +312,11 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 
 ## 接口文档（OpenAPI/Swagger UI）速查
 
-| 形态 | Swagger UI | OpenAPI JSON |
-|------|-----------|--------------|
-| 单体 bootstrap | `/swagger-ui.html`（分组下拉） | `/v3/api-docs`（聚合）或 `/v3/api-docs/{group}` |
-| 单体分组直达 | `/drizzlepal/apidoc/{group}/swagger`（302 预选 `urls.primaryName`） | `/drizzlepal/apidoc/{group}/json`（forward） |
-| 微服务 | `/docs/<域>/swagger-ui.html`（经网关直通） | `/docs/<域>/v3/api-docs`（基础路径，分组 JSON 为 `.../{group}`） |
+| 形态           | Swagger UI                                                          | OpenAPI JSON                                                     |
+| -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 单体 bootstrap | `/swagger-ui.html`（分组下拉）                                      | `/v3/api-docs`（聚合）或 `/v3/api-docs/{group}`                  |
+| 单体分组直达   | `/drizzlepal/apidoc/{group}/swagger`（302 预选 `urls.primaryName`） | `/drizzlepal/apidoc/{group}/json`（forward）                     |
+| 微服务         | `/docs/<域>/swagger-ui.html`（经网关直通）                          | `/docs/<域>/v3/api-docs`（基础路径，分组 JSON 为 `.../{group}`） |
 
 - 分组由各域 `SpringDocConfig`（继承 `AbstractDomainSpringDocConfig`）的 `GroupedOpenApi`
   Bean 自动合并：auth/tag/schedule/content/workflow/medgo-staffing/medgo-shift/medgo-registration
@@ -340,6 +343,7 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
 后端 `SettingValueDO.value` 为 String，schemaless，无需后端改动。
 
 **上传图标 = 内容管理附件文件（不是 data URL）**：
+
 - `POST /api/session/appearance/upload`（multipart `key` + `file`，≤300KB，仅图片类型）
   → `lib/server/branding-assets.ts`：
   1. `ensureAssetsContentId()`：读系统级 `ui.appearance` 的 `branding.assetsContentId`；
@@ -353,6 +357,7 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
   **绝不能存进外观记录**；只存 `att:` 短引用（~40 字符）
 
 **消费链路（三处都必须解析 att:）**：
+
 1. `GET /api/session/appearance`：对客户端返回前把 `att:` 换成直链（`resolveBrandingIcons`，
    30 分钟内存缓存）；cookie 仍写**未解析的引用**
 2. SSR `generateMetadata()`：**登录态直接读后端有效值**（`fetchEffectiveAppearanceSetting`，
@@ -362,16 +367,17 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
    直链做行内预览与即时展示，输入框显示直链而底层值保持引用
 
 **坑**：
+
 1. 完整外观记录含 base64 data URL 会超 4KB 单 cookie 上限，浏览器**静默丢弃** Set-Cookie
    （curl 能看到、浏览器不存）；`att:` 引用很短，cookie 不会再爆
 2. 登录/外观读取时回写 cookie；SSR 先用默认值渲染，hydration 后客户端 effect 纠正
 3. 单体模式下 content 域用 `POSTGRES_DEFAULT_JDBC_URL`（表落在 `public` schema，
    不是 `content` schema）——排障时注意查错 schema
 
-
 ---
 
 **启动前后端之前必须先检查基础设施状态**（用户明确要求，固定动作）：
+
 1. **不改任何 `restart:` 策略**——前后端一律保持 `restart: no` 现状，
    基础设施与应用的生命周期由人显式控制，不靠自动重启兜底
 2. 拉起应用前逐项确认基础设施健康（不要盲等）：
@@ -405,14 +411,14 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
     →（仅 web）`pnpm --filter web test -- --run`（Vitest 单测）→ `pnpm --filter <app> build`
     →（仅 web）**E2E 阶段（非阻塞）**
   - **E2E 阶段是唯一在后端依赖上跑的一步**：`catchError(buildResult:'SUCCESS',
-    stageResult:'FAILURE')` 包裹；先 `curl` 探测单体 9005 / 网关 9000，探测不到直接
+stageResult:'FAILURE')` 包裹；先 `curl` 探测单体 9005 / 网关 9000，探测不到直接
     `echo ... 跳过`（stage 不标失败）；探测到则 `playwright install chromium` + 跑
     `apps/web/e2e`。因此**后端不在线/浏览器缺失/用例失败都不会让 CI 红**，只在面板上留痕
   - `frontend-release-<app>`（`Jenkinsfile.release`）：版本取 `frontend/apps/<app>/package.json`
     的 `version`（`RELEASE_VERSION` 仅断言）→ 先打并推 git tag `<app>-v<ver>` → Node
     `output: standalone` 镜像 `drizzlepal/<app>:{<ver>,sha-<7>,latest}` → Trivy → 推 Nexus
   - `deploy-frontend-<app>`（`Jenkinsfile.deploy`）：`docker compose -f frontend-<app>.yml
-    up -d --no-deps --force-recreate`，健康检查=容器 `State.Running=true`
+up -d --no-deps --force-recreate`，健康检查=容器 `State.Running=true`
 - **seed 脚本直跑会 Permission denied**（`data/jenkins/jobs/` 属主为 jenkins）；
   新增 job 走 Jenkins REST：取同类现有 job 的 `config.xml`，sed 替换
   `<description>` 与 `<defaultValue>`（SERVICE），`POST createItem?name=<新名>`
@@ -492,7 +498,7 @@ token 15 分钟过期，`POST /api/auth/refresh` 续期。
   「测试账号」提示，`auth.spec.ts` 对应用例失败——让 Playwright 自起 test server
   （先停掉手动 dev server）即全绿
 - dev 凭据 `admin / Admin@123456`；选择器优先可访问性 API（`getByRole/getByLabel/
-  getByPlaceholder`），不依赖 `data-testid`
+getByPlaceholder`），不依赖 `data-testid`
 - 现有规格 `auth.spec.ts`（登录/登出）+ `agentic-providers.spec.ts`（providers 全 CRUD、
   表单禁用校验、搜索过滤），断言链路为 **RSC + server actions → 单体后端**
 - **CI 中已接入（非阻塞）**：`frontend-ci-web` 的 `E2E (Playwright, non-blocking)` 阶段会
@@ -534,5 +540,5 @@ cd frontend && pnpm install && pnpm --filter web dev
 
 ---
 
-*速查记忆 - 2026-10-10 更新（agentic 域并入单体 + 前端领域层/页面约定 + 单体 TokenContext 越权修复 + Playwright E2E）*
-*此前 - 2026-09-29 更新（medgo 子域化收尾 + 接口文档体系 + Jenkins 按服务流水线）*
+_速查记忆 - 2026-10-10 更新（agentic 域并入单体 + 前端领域层/页面约定 + 单体 TokenContext 越权修复 + Playwright E2E）_
+_此前 - 2026-09-29 更新（medgo 子域化收尾 + 接口文档体系 + Jenkins 按服务流水线）_

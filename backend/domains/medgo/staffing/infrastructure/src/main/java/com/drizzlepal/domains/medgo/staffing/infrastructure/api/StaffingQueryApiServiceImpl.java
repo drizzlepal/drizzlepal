@@ -4,7 +4,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
+
 import com.drizzlepal.domains.medgo.staffing.api.result.ApiStaffingDoctorInfoResult;
 import com.drizzlepal.domains.medgo.staffing.api.service.StaffingApiService;
 import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
@@ -16,7 +16,7 @@ import com.drizzlepal.domains.medgo.staffing.domain.exception.DoctorNotFoundExce
  */
 @Component
 @DubboService
-public class StaffingQueryApiServiceImpl extends AbstractApiService implements StaffingApiService {
+public class StaffingQueryApiServiceImpl  implements StaffingApiService {
 
     private final StaffingQueryService staffingQueryService;
 

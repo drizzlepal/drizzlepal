@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.workflow.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.api.command.ApiCommand;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 
 /** 更新流程定义命令。 */
-public class UpdateWorkflowDefinitionCommand extends AbstractApplicationCommand {
+public class UpdateWorkflowDefinitionCommand implements ApiCommand {
 
     private final String id;
 
@@ -19,16 +19,11 @@ public class UpdateWorkflowDefinitionCommand extends AbstractApplicationCommand 
     /**
      * 构造更新流程定义命令。
      *
-     * @param id
-     *        流程定义ID
-     * @param code
-     *        流程编码
-     * @param name
-     *        流程名称
-     * @param description
-     *        描述
-     * @param graph
-     *        流程图
+     * @param id          流程定义ID
+     * @param code        流程编码
+     * @param name        流程名称
+     * @param description 描述
+     * @param graph       流程图
      */
     public UpdateWorkflowDefinitionCommand(String id, String code, String name, String description,
             WorkflowGraph graph) {

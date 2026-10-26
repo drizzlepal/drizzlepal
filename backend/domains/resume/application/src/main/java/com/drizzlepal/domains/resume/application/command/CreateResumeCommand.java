@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 创建简历命令。 */
-public class CreateResumeCommand extends AbstractApplicationCommand {
+public class CreateResumeCommand implements ApplicationCommand {
 
     private final String name;
 
@@ -16,14 +16,10 @@ public class CreateResumeCommand extends AbstractApplicationCommand {
     /**
      * 构造创建简历命令。
      *
-     * @param name
-     *        简历名称
-     * @param targetPosition
-     *        目标岗位
-     * @param templateId
-     *        模板标识
-     * @param profile
-     *        个人档案 JSON 字符串
+     * @param name           简历名称
+     * @param targetPosition 目标岗位
+     * @param templateId     模板标识
+     * @param profile        个人档案 JSON 字符串
      */
     public CreateResumeCommand(String name, String targetPosition, String templateId, String profile) {
         this.name = name;

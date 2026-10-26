@@ -93,7 +93,7 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        
+
         <!-- workflow 域（master changelog 已 include 其 changelog，缺依赖会导致 Liquibase 找不到文件） -->
         <dependency>
             <groupId>com.drizzlepal.domains.workflow</groupId>

@@ -9,7 +9,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermiss
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationTagMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingTagMapper;
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
+
 
 /**
  * auth 域标签引用门面实现：统计/重映射 resources.tag_id、organization_tag、setting_tag
@@ -17,7 +17,7 @@ import com.drizzlepal.domains.common.api.service.AbstractApiService;
  */
 @Component
 @DubboService
-public class AuthTagReferenceApiServiceImpl extends AbstractApiService
+public class AuthTagReferenceApiServiceImpl 
         implements AuthTagReferenceApiService {
 
     private final ResourceMapper resourceMapper;

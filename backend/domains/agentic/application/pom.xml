@@ -12,16 +12,23 @@
     <groupId>com.drizzlepal.domains.agentic</groupId>
     <artifactId>drizzlepal-domains-agentic-application</artifactId>
     <packaging>jar</packaging>
+    <name>Drizzlepal Domains Agentic Application</name>
+    <description>drizzlepal 智能体域应用服务</description>
 
     <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-application</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.agentic</groupId>
             <artifactId>drizzlepal-domains-agentic-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <groupId>com.drizzlepal.domains.agentic</groupId>
+            <artifactId>drizzlepal-domains-agentic-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 测试 -->

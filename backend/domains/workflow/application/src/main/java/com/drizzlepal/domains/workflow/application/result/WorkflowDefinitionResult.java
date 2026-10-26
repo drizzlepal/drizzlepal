@@ -2,12 +2,11 @@ package com.drizzlepal.domains.workflow.application.result;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 
 /** 流程定义结果。 */
-public class WorkflowDefinitionResult extends AbstractApplicationResult {
+public class WorkflowDefinitionResult {
 
     private final String id;
 
@@ -28,22 +27,14 @@ public class WorkflowDefinitionResult extends AbstractApplicationResult {
     /**
      * 构造流程定义结果。
      *
-     * @param id
-     *        流程定义ID
-     * @param code
-     *        流程编码
-     * @param name
-     *        流程名称
-     * @param description
-     *        描述
-     * @param status
-     *        流程状态
-     * @param graph
-     *        流程图
-     * @param createdAt
-     *        创建时间
-     * @param updatedAt
-     *        更新时间
+     * @param id          流程定义ID
+     * @param code        流程编码
+     * @param name        流程名称
+     * @param description 描述
+     * @param status      流程状态
+     * @param graph       流程图
+     * @param createdAt   创建时间
+     * @param updatedAt   更新时间
      */
     public WorkflowDefinitionResult(String id, String code, String name, String description,
             WorkflowDefinitionStatus status, WorkflowGraph graph, LocalDateTime createdAt, LocalDateTime updatedAt) {

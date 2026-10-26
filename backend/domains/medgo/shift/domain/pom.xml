@@ -16,20 +16,14 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.medgo</groupId>
-            <artifactId>drizzlepal-domains-medgo-shared</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
             <artifactId>drizzlepal-domains-common-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
+            <groupId>com.drizzlepal.domains.medgo</groupId>
+            <artifactId>drizzlepal-domains-medgo-shared</artifactId>
             <version>${revision}</version>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 

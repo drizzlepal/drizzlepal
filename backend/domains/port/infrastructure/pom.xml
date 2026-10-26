@@ -17,13 +17,13 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.port</groupId>
-            <artifactId>drizzlepal-domains-port-application</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
+            <groupId>com.drizzlepal.domains.port</groupId>
+            <artifactId>drizzlepal-domains-port-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

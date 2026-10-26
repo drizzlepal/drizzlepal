@@ -1,11 +1,9 @@
 package com.drizzlepal.domains.auth.application.admin.result;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 import java.time.LocalDateTime;
 import java.util.Set;
 
-public class PermissionResult extends AbstractApplicationResult {
+public class PermissionResult {
 
     private final String id;
 
@@ -26,22 +24,14 @@ public class PermissionResult extends AbstractApplicationResult {
     /**
      * 构造权限查询结果。
      *
-     * @param id
-     *        权限ID
-     * @param name
-     *        权限名称
-     * @param resourceIds
-     *        资源ID集合
-     * @param createdAt
-     *        创建时间
-     * @param updatedAt
-     *        更新时间
-     * @param createdBy
-     *        创建人
-     * @param updatedBy
-     *        更新人
-     * @param builtIn
-     *        是否内建
+     * @param id          权限ID
+     * @param name        权限名称
+     * @param resourceIds 资源ID集合
+     * @param createdAt   创建时间
+     * @param updatedAt   更新时间
+     * @param createdBy   创建人
+     * @param updatedBy   更新人
+     * @param builtIn     是否内建
      */
     public PermissionResult(String id, String name, Set<String> resourceIds, LocalDateTime createdAt,
             LocalDateTime updatedAt, String createdBy, String updatedBy, boolean builtIn) {

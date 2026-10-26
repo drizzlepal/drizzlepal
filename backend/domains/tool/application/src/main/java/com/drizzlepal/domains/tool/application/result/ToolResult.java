@@ -2,11 +2,10 @@ package com.drizzlepal.domains.tool.application.result;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfo;
 
 /** 工具结果（供控制器/API 装配跨域标签）。 */
-public class ToolResult extends AbstractApplicationResult {
+public class ToolResult {
 
     private final String id;
 
@@ -31,26 +30,16 @@ public class ToolResult extends AbstractApplicationResult {
     /**
      * 构造工具结果。
      *
-     * @param id
-     *        工具标识
-     * @param code
-     *        工具编码
-     * @param name
-     *        工具名
-     * @param description
-     *        描述
-     * @param category
-     *        类别
-     * @param icon
-     *        图标引用
-     * @param enabled
-     *        是否启用
-     * @param sortOrder
-     *        排序值
-     * @param builtIn
-     *        是否系统内置
-     * @param tags
-     *        标签列表
+     * @param id          工具标识
+     * @param code        工具编码
+     * @param name        工具名
+     * @param description 描述
+     * @param category    类别
+     * @param icon        图标引用
+     * @param enabled     是否启用
+     * @param sortOrder   排序值
+     * @param builtIn     是否系统内置
+     * @param tags        标签列表
      */
     public ToolResult(String id, String code, String name, String description, String category, String icon,
             boolean enabled, int sortOrder, boolean builtIn, List<TagInfo> tags) {

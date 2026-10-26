@@ -4,7 +4,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
+
 import com.drizzlepal.domains.medgo.shift.api.result.ApiShiftBookingInfoResult;
 import com.drizzlepal.domains.medgo.shift.api.service.ShiftApiService;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftClosedException;
@@ -23,7 +23,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoct
  */
 @Component
 @DubboService
-public class ShiftBookingApiServiceImpl extends AbstractApiService implements ShiftApiService {
+public class ShiftBookingApiServiceImpl  implements ShiftApiService {
 
     private final DoctorShiftRepository doctorShiftRepository;
 

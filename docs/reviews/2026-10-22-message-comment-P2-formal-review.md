@@ -39,8 +39,8 @@
 
 **口径更正（与派单 brief 的差异，已实测确认）**：
 
-| brief 描述 | 实际路径 | 依据 |
-|---|---|---|
+| brief 描述                                                       | 实际路径                                                | 依据                                                                                                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `frontend/apps/web/components/dashboard-shell.tsx`（或实际路径） | `frontend/apps/web/app/(dashboard)/dashboard-shell.tsx` | `git status` 实测；`components/` 下无此文件，见 `grep -rn "PERSONAL_NAV_ITEMS" frontend/apps/web/` 仅命中 `app/(dashboard)/dashboard-shell.tsx:52` |
 
 其余 20 项与 brief 一致。
@@ -50,6 +50,7 @@
 **pom 组（7 项）**：6 个 message pom 的 `parent.groupId` 由 `com.drizzlepal.domains.message` 修正为 `com.drizzlepal.domains`；`backend/domains/pom.xml` 新增 `<module>message</module>`。
 
 **java 组（4 项）**：
+
 - `MessageRepositoryImpl.java:98` — 抽出 `notOwner` 局部变量（原行 122 字符 > 120）
 - `CommentCreateRequest.java:20` — 全参构造器补 Javadoc
 - `MessageController.java:31` — 移除未使用导入 `jakarta.validation.Valid`
@@ -67,11 +68,11 @@
 
 ### 2.1 后端
 
-| 检查项 | 命令 | 结果 |
-|---|---|---|
-| 质量门禁（含 Checkstyle） | `mvn -s settings/settings.xml -f pom.xml -Pchecks -pl domains/message/{api,application,domain,infrastructure,bootstrap} clean compile` | **BUILD SUCCESS**，5/5 模块 SUCCESS，每模块 `You have 0 Checkstyle violations` |
-| 单元测试（显式子模块口径） | `-pl domains/message/domain,domains/message/application clean test` | **45 绿**：domain 7 + application 15 + infrastructure 23 |
-| 全量根 reactor | `-Pchecks -Dmaven.test.skip=true clean compile` | **BUILD SUCCESS**（后台跑完） |
+| 检查项                     | 命令                                                                                                                                   | 结果                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 质量门禁（含 Checkstyle）  | `mvn -s settings/settings.xml -f pom.xml -Pchecks -pl domains/message/{api,application,domain,infrastructure,bootstrap} clean compile` | **BUILD SUCCESS**，5/5 模块 SUCCESS，每模块 `You have 0 Checkstyle violations` |
+| 单元测试（显式子模块口径） | `-pl domains/message/domain,domains/message/application clean test`                                                                    | **45 绿**：domain 7 + application 15 + infrastructure 23                       |
+| 全量根 reactor             | `-Pchecks -Dmaven.test.skip=true clean compile`                                                                                        | **BUILD SUCCESS**（后台跑完）                                                  |
 
 **测试口径核实（P 门闸重点）**：dev 声称「用显式列子模块口径，非聚合假绿」。实测 `-pl` 显式列出 5 个模块，且 `domain`/`application`/`infrastructure` 各自 `clean test` 均真实执行 surefire 并输出 `Tests run` 计数（7 / 15 / 23），**未依赖聚合 reactor 的空跑假绿**。可信。
 
@@ -80,14 +81,14 @@
 
 ### 2.2 前端
 
-| 检查项 | 命令 | 结果 |
-|---|---|---|
-| typecheck（web） | `pnpm --filter web typecheck` | **0 errors**（原 7） |
-| typecheck（ui） | `pnpm --filter @workspace/ui typecheck` | **0 errors** |
-| lint（web） | `pnpm --filter web lint` | **0 errors / 103 warnings**（与 dev 声称基线一致） |
-| test | `pnpm --filter web test --run` | **15 files / 103 tests passed**（原 101 + 新增 2） |
-| build | `pnpm --filter web build` | `✓ Compiled successfully in 1009ms` + `Finished TypeScript in 23.7s` + `✓ Generating static pages (31/31)`，路由表含 `ƒ /messages` |
-| **lint（ui，严格口径）** | `pnpm --filter @workspace/ui lint` | **FAILED** — 3 warnings 触发 `--max-warnings 0` → exit 1 |
+| 检查项                   | 命令                                    | 结果                                                                                                                               |
+| ------------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| typecheck（web）         | `pnpm --filter web typecheck`           | **0 errors**（原 7）                                                                                                               |
+| typecheck（ui）          | `pnpm --filter @workspace/ui typecheck` | **0 errors**                                                                                                                       |
+| lint（web）              | `pnpm --filter web lint`                | **0 errors / 103 warnings**（与 dev 声称基线一致）                                                                                 |
+| test                     | `pnpm --filter web test --run`          | **15 files / 103 tests passed**（原 101 + 新增 2）                                                                                 |
+| build                    | `pnpm --filter web build`               | `✓ Compiled successfully in 1009ms` + `Finished TypeScript in 23.7s` + `✓ Generating static pages (31/31)`，路由表含 `ƒ /messages` |
+| **lint（ui，严格口径）** | `pnpm --filter @workspace/ui lint`      | **FAILED** — 3 warnings 触发 `--max-warnings 0` → exit 1                                                                           |
 
 ---
 
@@ -108,15 +109,15 @@
 
 ### 3.3 类继承（第 3 节）
 
-| 类 | 父类 | 结论 |
-|---|---|---|
-| `Message` / `Comment` | `AbstractAuditableAggregate` | ✅（红线 3） |
-| `MessageDO` / `CommentDO` | `BaseAuditDO` | ✅ |
-| `MessageRepositoryImpl` | `BaseMybatisPlusRepository<MessageMapper, MessageDO>` | ✅（红线 4） |
-| `CommentRepositoryImpl` | `BaseMybatisPlusRepository<CommentMapper, CommentDO>` | ✅ |
-| `MessageController` | `AbstractInfrastructureController` | ✅（红线 5） |
-| `MessageApiServiceImpl` | `AbstractApiService` | ✅（红线 8） |
-| `MessageServiceImpl` | `AbstractApplicationService` | ✅ |
+| 类                        | 父类                                                  | 结论         |
+| ------------------------- | ----------------------------------------------------- | ------------ |
+| `Message` / `Comment`     | `AbstractAuditableAggregate`                          | ✅（红线 3） |
+| `MessageDO` / `CommentDO` | `BaseAuditDO`                                         | ✅           |
+| `MessageRepositoryImpl`   | `BaseMybatisPlusRepository<MessageMapper, MessageDO>` | ✅（红线 4） |
+| `CommentRepositoryImpl`   | `BaseMybatisPlusRepository<CommentMapper, CommentDO>` | ✅           |
+| `MessageController`       | `AbstractInfrastructureController`                    | ✅（红线 5） |
+| `MessageApiServiceImpl`   | `AbstractApiService`                                  | ✅（红线 8） |
+| `MessageServiceImpl`      | `AbstractApplicationService`                          | ✅           |
 
 ### 3.4 接口继承（第 4 节）
 
@@ -135,18 +136,18 @@
 
 ### 3.7 红线 10 条
 
-| # | 红线 | 结论 | 依据 |
-|---|---|---|---|
-| 1 | 写操作走仓储钩子，禁 mapper.xml 绕审计 | ✅ | 全域无 `mapper.xml`（`infrastructure/src/main/resources` 仅 `application.yml` + `db`；`grep -rn "mapper" application.yml` 无命中）。写操作全部经 `saveOrUpdate`/`softDeleteById`/`mapper.updateById` + `beforeCreate`/`beforeUpdate` |
-| 2 | DO 审计字段齐全，操作人取 `tokenContextProvider.getUserId().orElse(null)` | ✅ | `MessageRepositoryImpl:113/134/166/178/186`、`:134/:149`（`markAllReadByReceiverId`）均 `tokenContextProvider.getUserId().orElse(null)`；`beforeCreate` 写 createdBy+updatedBy，`beforeUpdate` 保留 existed 的 createdBy/deletedBy/deletedAt 并写 updatedBy，`deleteById` 前置 `markDeleted` |
-| 3 | 聚合根继承 `AbstractAuditableAggregate` | ✅ | `Message.java:7`、`Comment.java` |
-| 4 | Repository 继承 `BaseMybatisPlusRepository`，构造 `super(mapper)` | ✅ | `MessageRepositoryImpl:21/40` |
-| 5 | Controller 继承 `AbstractInfrastructureController`，无业务逻辑 | ✅ | `MessageController:36`，仅 `currentUserId()` + DTO→Command 转换 |
-| 6 | 异常按层继承正确基类 | ✅ | 3 个领域异常（domain/exception/）继承 `DomainException`；**application/infrastructure 层无任何自定义异常子类**（`grep` 无命中）→ 不存在跨层误继承 |
-| 7 | 分页用 `PageResult` | ✅ | `MessageService.java:27,58` 返回 `PageResult<MessageDTO>` / `PageResult<CommentDTO>`；Controller 返回 `ResponseEntity<PageResult<...>>` |
-| 8 | Dubbo 命令/结果 `Serializable`；实现类 `@Component` + `@DubboService` 继承 `AbstractApiService` | ✅ | `MessageApiServiceImpl.java` 实测 `@Component` `@DubboService` `extends AbstractApiService implements MessageApiService` |
-| 9 | Assembler `final` + 私有构造 + 静态方法 + 标记接口 | ✅ | `MessageDOAssembler.java:11-15` |
-| 10 | 配置类继承 `AbstractInfrastructureConfig`；`@MapperScan` 仅在本域 MybatisPlusConfig | ✅ | `MybatisPlusConfig.java:9-11`、`MessageApplicationConfig.java:11-12` 两个 `@Configuration` 均 `extends AbstractInfrastructureConfig`；`@MapperScan` 仅出现在 `MybatisPlusConfig` |
+| #   | 红线                                                                                            | 结论 | 依据                                                                                                                                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 写操作走仓储钩子，禁 mapper.xml 绕审计                                                          | ✅   | 全域无 `mapper.xml`（`infrastructure/src/main/resources` 仅 `application.yml` + `db`；`grep -rn "mapper" application.yml` 无命中）。写操作全部经 `saveOrUpdate`/`softDeleteById`/`mapper.updateById` + `beforeCreate`/`beforeUpdate`                                                         |
+| 2   | DO 审计字段齐全，操作人取 `tokenContextProvider.getUserId().orElse(null)`                       | ✅   | `MessageRepositoryImpl:113/134/166/178/186`、`:134/:149`（`markAllReadByReceiverId`）均 `tokenContextProvider.getUserId().orElse(null)`；`beforeCreate` 写 createdBy+updatedBy，`beforeUpdate` 保留 existed 的 createdBy/deletedBy/deletedAt 并写 updatedBy，`deleteById` 前置 `markDeleted` |
+| 3   | 聚合根继承 `AbstractAuditableAggregate`                                                         | ✅   | `Message.java:7`、`Comment.java`                                                                                                                                                                                                                                                             |
+| 4   | Repository 继承 `BaseMybatisPlusRepository`，构造 `super(mapper)`                               | ✅   | `MessageRepositoryImpl:21/40`                                                                                                                                                                                                                                                                |
+| 5   | Controller 继承 `AbstractInfrastructureController`，无业务逻辑                                  | ✅   | `MessageController:36`，仅 `currentUserId()` + DTO→Command 转换                                                                                                                                                                                                                              |
+| 6   | 异常按层继承正确基类                                                                            | ✅   | 3 个领域异常（domain/exception/）继承 `DomainException`；**application/infrastructure 层无任何自定义异常子类**（`grep` 无命中）→ 不存在跨层误继承                                                                                                                                            |
+| 7   | 分页用 `PageResult`                                                                             | ✅   | `MessageService.java:27,58` 返回 `PageResult<MessageDTO>` / `PageResult<CommentDTO>`；Controller 返回 `ResponseEntity<PageResult<...>>`                                                                                                                                                      |
+| 8   | Dubbo 命令/结果 `Serializable`；实现类 `@Component` + `@DubboService` 继承 `AbstractApiService` | ✅   | `MessageApiServiceImpl.java` 实测 `@Component` `@DubboService` ` implements MessageApiService`                                                                                                                                                                                               |
+| 9   | Assembler `final` + 私有构造 + 静态方法 + 标记接口                                              | ✅   | `MessageDOAssembler.java:11-15`                                                                                                                                                                                                                                                              |
+| 10  | 配置类继承 `AbstractInfrastructureConfig`；`@MapperScan` 仅在本域 MybatisPlusConfig             | ✅   | `MybatisPlusConfig.java:9-11`、`MessageApplicationConfig.java:11-12` 两个 `@Configuration` 均 `extends AbstractInfrastructureConfig`；`@MapperScan` 仅出现在 `MybatisPlusConfig`                                                                                                             |
 
 **后端规范结论：7 节 + 10 条红线全部合规，无 blocker / major。**
 
@@ -161,14 +162,14 @@
 
 ### 3.9 pom 交叉巡检（专项）
 
-| 检查点 | 结果 |
-|---|---|
-| parent 三要素完整 | ✅ 6 个 message pom 与 `domains/pom.xml` 均含 `groupId`/`artifactId`/`version` |
-| 版本走 `${revision}` | ✅ 全部 `<version>${revision}</version>`，**无硬编码版本**（符合 AGENTS.md「never hardcode versions in module POMs」） |
-| 与兄弟域对齐 | ✅ `domains/message/pom.xml` parent = `com.drizzlepal:drizzlepal-domains`，`groupId` = `com.drizzlepal.domains`，与 `audit`/`resume` 完全一致 |
-| 子模块组 | ✅ `api`/`bootstrap` 等子 pom 的 `groupId` = `com.drizzlepal.domains.message`，与 `audit/api`（`com.drizzlepal.domains.audit`）同构 |
-| 末尾换行 | ✅ `git diff -- backend/` 中 `No newline at end of file` 计数为 **0**，7 个 pom 均已补换行 |
-| 尾随空白 | ⚠️ `git diff --check` 报 `backend/domains/pom.xml:30: trailing whitespace` |
+| 检查点               | 结果                                                                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| parent 三要素完整    | ✅ 6 个 message pom 与 `domains/pom.xml` 均含 `groupId`/`artifactId`/`version`                                                                |
+| 版本走 `${revision}` | ✅ 全部 `<version>${revision}</version>`，**无硬编码版本**（符合 AGENTS.md「never hardcode versions in module POMs」）                        |
+| 与兄弟域对齐         | ✅ `domains/message/pom.xml` parent = `com.drizzlepal:drizzlepal-domains`，`groupId` = `com.drizzlepal.domains`，与 `audit`/`resume` 完全一致 |
+| 子模块组             | ✅ `api`/`bootstrap` 等子 pom 的 `groupId` = `com.drizzlepal.domains.message`，与 `audit/api`（`com.drizzlepal.domains.audit`）同构           |
+| 末尾换行             | ✅ `git diff -- backend/` 中 `No newline at end of file` 计数为 **0**，7 个 pom 均已补换行                                                    |
+| 尾随空白             | ⚠️ `git diff --check` 报 `backend/domains/pom.xml:30: trailing whitespace`                                                                    |
 
 **尾随空白判定：误报，不计异议。** 依据：`git diff -- backend/domains/pom.xml \| cat -A` 显示新增行为 `+        <module>message</module>^M$`，行尾 `^M` 为 **CRLF 行结束符**；`grep -c $'\r' backend/domains/pom.xml` 得 **71/72 行**含 CR，即该文件全文件统一 CRLF，新增行与既有行一致。git 在 LF 视角下把 CR 误判为尾随空白。**保持原文件行结束风格正确，无需修改。**
 
@@ -188,15 +189,15 @@
 
 **改动前后对照**（`git show d6c00b4c -- frontend/apps/web/components/comment-list.tsx` 为改动前原文）：
 
-| 维度 | 改动前（旧 `handleCreate`） | 改动后（新 `handleCreate` + `CommentThread.handleCreate`） | 等价性 |
-|---|---|---|---|
-| 成功文案 | `toast("发表成功")`（comment-list 内） | `toast("发表成功")`（`comment-thread.tsx:237`） | ✅ **一字不差** |
-| 失败文案 | `toast("发表失败，请稍后再试")` | `toast("发表失败，请稍后再试")`（`comment-thread.tsx:240`） | ✅ **一字不差** |
-| 成功 toast 次数 | 1 | 1（`created` 非空才 toast，见 `:235` 守卫） | ✅ |
-| 失败 toast 次数 | 1 | 1（catch 分支） | ✅ |
-| 双弹风险 | 无 | 无（comment-list 已移除自身 toast，`:68-70` 注释明示） | ✅ |
-| `loadComments` 刷新时机 | `await createComment` 后刷新第 1 页 | 同样在 `await createComment` 后、返回前刷新第 1 页（`:75`） | ✅ **完全一致** |
-| 清空输入框 | CommentThread `setContent("")` | 同（`:234`） | ✅ |
+| 维度                    | 改动前（旧 `handleCreate`）            | 改动后（新 `handleCreate` + `CommentThread.handleCreate`）  | 等价性          |
+| ----------------------- | -------------------------------------- | ----------------------------------------------------------- | --------------- |
+| 成功文案                | `toast("发表成功")`（comment-list 内） | `toast("发表成功")`（`comment-thread.tsx:237`）             | ✅ **一字不差** |
+| 失败文案                | `toast("发表失败，请稍后再试")`        | `toast("发表失败，请稍后再试")`（`comment-thread.tsx:240`） | ✅ **一字不差** |
+| 成功 toast 次数         | 1                                      | 1（`created` 非空才 toast，见 `:235` 守卫）                 | ✅              |
+| 失败 toast 次数         | 1                                      | 1（catch 分支）                                             | ✅              |
+| 双弹风险                | 无                                     | 无（comment-list 已移除自身 toast，`:68-70` 注释明示）      | ✅              |
+| `loadComments` 刷新时机 | `await createComment` 后刷新第 1 页    | 同样在 `await createComment` 后、返回前刷新第 1 页（`:75`） | ✅ **完全一致** |
+| 清空输入框              | CommentThread `setContent("")`         | 同（`:234`）                                                | ✅              |
 
 **路径核实**：`CommentList` 把 `handleCreate` 作为 `onCreateComment` 传入 `CommentThread`（`comment-list.tsx:110`）；`CommentThread` 顶层表单 `onSubmit={handleCreate}`（`:323`），内部 `await onCreateComment?.({...})`（`:229`），拿到非空 `created` 后 `setContent("")` → `onCommentChange?.(created)` → `toast("发表成功")`（`:234-238`）。**闭环成立**。
 
@@ -223,7 +224,7 @@
 const PERSONAL_NAV_ITEMS: NavItem[] = [
   { key: "messages", label: "消息中心", icon: Bell, href: "/messages" },
 ];
-const visibleNavItems = [ ...AUTH_NAV_ITEMS.filter(权限), ...PERSONAL_NAV_ITEMS ];
+const visibleNavItems = [...AUTH_NAV_ITEMS.filter(权限), ...PERSONAL_NAV_ITEMS];
 ```
 
 - ✅ **类型合规**：`NavItem` 实测要求 `{ key, label, icon: React.ComponentType<{size?: number}>, href? }`，`Bell` 为 lucide 图标且接受 `size`，满足
@@ -239,11 +240,13 @@ const visibleNavItems = [ ...AUTH_NAV_ITEMS.filter(权限), ...PERSONAL_NAV_ITEM
 ### F-01 · major · `@workspace/ui` lint 门禁失败（3 个未使用变量）
 
 **文件:行**
+
 - `frontend/packages/ui/src/components/comment-thread.tsx:219` — `'isOwnComment' is assigned a value but never used`
 - `frontend/packages/ui/src/components/comment-thread.tsx:302` — `'handlePageChange' is assigned a value but never used`
 - `frontend/packages/ui/src/components/comment-thread.tsx:307` — `'hasMore' is assigned a value but never used`
 
 **依据（实测输出）**
+
 ```
 $ mise exec -- pnpm --filter @workspace/ui lint
 /home/songyu/data/organization/drizzlepal/frontend/packages/ui/src/components/comment-thread.tsx
@@ -253,12 +256,14 @@ $ mise exec -- pnpm --filter @workspace/ui lint
 ✖ 3 problems (0 errors, 3 warnings)
 ESLint found too many warnings (maximum: 0).
 ```
+
 ```
 $ mise exec -- pnpm lint     # 根 turbo lint
  Tasks:    14 successful, 15 total
 Failed:    @workspace/ui#lint
  ERROR  run failed: command  exited (1)
 ```
+
 - `frontend/packages/ui/package.json:8` → `"lint": "eslint . --max-warnings 0"`
 - `frontend/package.json:8` → `"lint": "turbo lint"`（故根 lint 会级联执行上述严格口径）
 - `frontend/Jenkinsfile.ci:26-29` → CI `Lint` 阶段 `sh "pnpm --filter ${env.APP} lint"`；`apps`（15 个）含 `@workspace/ui`
@@ -268,10 +273,12 @@ Failed:    @workspace/ui#lint
 **定位**：这是**入库前就存在、被此前轮次遗漏**的门禁红线（`@workspace/ui` 的 `--max-warnings 0` 严格口径此前未被执行/未被 CI 覆盖到 web 之外的 app）。派单 brief 中「前端 lint 0 errors/103 warnings 基线」仅统计了 `--filter web`，未覆盖 `@workspace/ui`。
 
 **判定：major（不阻断本轮提交）**，理由：
+
 1. 非本次改动引入，属历史遗留，不应阻塞本轮 21 个文件的入库；
 2. 但它使 `frontend-ci-*` 的 `@workspace/ui` job 变红，是真实门禁风险。
 
 **建议修法（派回 frontend-dev，可作为独立修复单）**：
+
 - `isOwnComment`（`:219-220`）：确认是死代码则删除；若原本意图是给「非本人评论不显示删除按钮」做二次兜底，则应实际使用（当前删除按钮已由 `CommentItem` 内 `isOwn` 判断，故该变量冗余 → 删）。
 - `handlePageChange`（`:302-305`）：未被 `onPageChange` 调用路径使用 → 删除，或接入分页按钮（当前分页走 `loadMore`，`onPageChange` 传入但 `CommentList` 的 `handlePageChange` 只调 `loadComments`，`CommentThread` 内部 `handlePageChange` 未被引用）。
 - `hasMore`（`:307`）：计算了 `comments.length < total` 却未用于「查看更多」按钮的 `disabled`（`:422` 用的是 `page * size >= total`）→ 删除，或改用 `hasMore` 作为 disabled 条件（语义更直接）。
@@ -283,17 +290,20 @@ Failed:    @workspace/ui#lint
 **文件:行** — `frontend/apps/web/app/(dashboard)/dashboard-shell.tsx:63-71`
 
 **依据**：
+
 ```ts
 React.useEffect(() => {
   if (hydrated && !canAccessAuth && !isContentDetail) router.replace("/");
 }, [canAccessAuth, hydrated, isContentDetail, router]);
 if (!hydrated || (!canAccessAuth && !isContentDetail)) return null;
 ```
+
 `canAccessAuth = hasAuthCenterAccess(user)`（`auth-context.tsx:34-37`，要求 `permissionIds.length > 0 || roleIds.length > 0`）。
 
 **影响**：仅有有效会话但未被授予任何 admin 权限的普通登录用户访问 `/messages` 会被重定向到 `/`，消息中心实际只对「认证中心管理员」开放 —— 与 `PERSONAL_NAV_ITEMS`（个人级、免 RBAC）的命名与定位不一致。
 
 **建议修法**：两条路径择一（建议由主会话/产品裁定，不在本轮强改）：
+
 - (a) 若消息中心确为全员功能：把 `/messages` 纳入免门禁白名单（仿 `isContentDetail` 的正则判定模式），使其仅需 `hydrated && user`；
 - (b) 若仅管理员可用：把 `PERSONAL_NAV_ITEMS` 改名为 `ADMIN_EXTRA_NAV_ITEMS` 之类，消除命名误导。
 
@@ -333,13 +343,13 @@ if (!hydrated || (!canAccessAuth && !isContentDetail)) return null;
 
 逐项核对「是否把测试改松」：
 
-| # | 改动 | 判定 |
-|---|---|---|
-| 14 | `message-list.test.tsx` 未读 `getByText("未读")` → `getAllByText("未读")).toHaveLength(2)`；已读 2 → 3 | ✅ **收紧**。原 `getByText` 在多匹配时会抛错，属脆断言；改为计数断言后锁定了精确渲染数量（1 条消息 → 1 个行内 Badge + 1 个 Tab Badge = 2）。实测 103 tests 全绿 |
-| 19 | `comment-list.test.tsx` 新增 2 个测试（「成功恰好 toast 一次」含 `toHaveBeenCalledTimes(1)`、「失败由 CommentThread 提示」） | ✅ **新增且有效**。`toHaveBeenCalledTimes(1)` 直接锁定「无双弹」，是对主会话裁定的有效回归保护 |
-| 19 | `submitButtonOf` 返回类型 `\| null` → `\| undefined`，泛型显式化 | ✅ 纯类型收窄，断言强度不变 |
-| 20 | `comment-thread.test.tsx` 类型收窄 + `expect(replyButton).toBeDefined()` 前置断言 | ✅ **加强**。前置断言让「按钮缺失」在断言处即失败，而非退化为 `undefined` 静默跳过 |
-| — | 后端测试改动 | ✅ **本轮后端 diff 无任何测试文件改动**（`git diff --stat -- backend/` 仅 pom + 4 个 main java） |
+| #   | 改动                                                                                                                         | 判定                                                                                                                                                            |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 14  | `message-list.test.tsx` 未读 `getByText("未读")` → `getAllByText("未读")).toHaveLength(2)`；已读 2 → 3                       | ✅ **收紧**。原 `getByText` 在多匹配时会抛错，属脆断言；改为计数断言后锁定了精确渲染数量（1 条消息 → 1 个行内 Badge + 1 个 Tab Badge = 2）。实测 103 tests 全绿 |
+| 19  | `comment-list.test.tsx` 新增 2 个测试（「成功恰好 toast 一次」含 `toHaveBeenCalledTimes(1)`、「失败由 CommentThread 提示」） | ✅ **新增且有效**。`toHaveBeenCalledTimes(1)` 直接锁定「无双弹」，是对主会话裁定的有效回归保护                                                                  |
+| 19  | `submitButtonOf` 返回类型 `\| null` → `\| undefined`，泛型显式化                                                             | ✅ 纯类型收窄，断言强度不变                                                                                                                                     |
+| 20  | `comment-thread.test.tsx` 类型收窄 + `expect(replyButton).toBeDefined()` 前置断言                                            | ✅ **加强**。前置断言让「按钮缺失」在断言处即失败，而非退化为 `undefined` 静默跳过                                                                              |
+| —   | 后端测试改动                                                                                                                 | ✅ **本轮后端 diff 无任何测试文件改动**（`git diff --stat -- backend/` 仅 pom + 4 个 main java）                                                                |
 
 **结论：未发现任何测试放水；两处计数变更与两处类型收窄均为收紧或加强。**
 
@@ -357,5 +367,6 @@ if (!hydrated || (!canAccessAuth && !isContentDetail)) return null;
 4. **遗留**：1 条 major（F-01 `@workspace/ui` lint `--max-warnings 0` 失败）经 `git show HEAD:` 实证为**既有问题、非本轮引入**，按「不因历史遗留阻塞本轮入库」原则降级处理，单列修复建议派回 frontend-dev；4 条 minor/info 均为一致性提示，不阻断。
 
 **commit 后仍需跟进（交 orchestrator 派单）**：
+
 - **F-01（major）**：`@workspace/ui` 3 个未使用变量导致 `frontend-ci-@workspace/ui`（或含 ui 的级联 job）变红 → 派 **frontend-dev** 独立修复单。
 - 建议在 CI 的 app 列表中确认 `@workspace/ui` 是否有独立 job；若无，根部 `pnpm lint` 仍会因 turbo 级联而失败，需一并确认。

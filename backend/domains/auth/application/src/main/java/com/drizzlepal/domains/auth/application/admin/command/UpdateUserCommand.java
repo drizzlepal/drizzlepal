@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 import java.util.Set;
 
-public class UpdateUserCommand extends AbstractApplicationCommand {
+public class UpdateUserCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -17,14 +17,10 @@ public class UpdateUserCommand extends AbstractApplicationCommand {
     /**
      * 构造更新用户命令。
      *
-     * @param id
-     *        用户ID
-     * @param email
-     *        邮箱
-     * @param mobile
-     *        手机号
-     * @param roleIds
-     *        角色ID集合
+     * @param id      用户ID
+     * @param email   邮箱
+     * @param mobile  手机号
+     * @param roleIds 角色ID集合
      */
     public UpdateUserCommand(String id, String email, String mobile, Set<String> roleIds) {
         this.id = id;

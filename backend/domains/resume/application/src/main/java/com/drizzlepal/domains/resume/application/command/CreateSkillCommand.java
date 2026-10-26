@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 创建技能命令。 */
-public class CreateSkillCommand extends AbstractApplicationCommand {
+public class CreateSkillCommand implements ApplicationCommand {
 
     private final String name;
 
@@ -18,16 +18,11 @@ public class CreateSkillCommand extends AbstractApplicationCommand {
     /**
      * 构造创建技能命令。
      *
-     * @param name
-     *        技能名称
-     * @param category
-     *        技能类别
-     * @param proficiency
-     *        熟练度（1~5）
-     * @param years
-     *        使用年限
-     * @param description
-     *        描述
+     * @param name        技能名称
+     * @param category    技能类别
+     * @param proficiency 熟练度（1~5）
+     * @param years       使用年限
+     * @param description 描述
      */
     public CreateSkillCommand(String name, String category, int proficiency, Integer years, String description) {
         this.name = name;

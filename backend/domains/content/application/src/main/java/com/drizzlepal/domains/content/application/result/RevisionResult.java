@@ -1,10 +1,9 @@
 package com.drizzlepal.domains.content.application.result;
 
 import java.time.LocalDateTime;
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 
 /** 内容修订版本结果。 */
-public class RevisionResult extends AbstractApplicationResult {
+public class RevisionResult {
 
     private final int revNo;
     private final String title;
@@ -17,20 +16,13 @@ public class RevisionResult extends AbstractApplicationResult {
     /**
      * 构造内容修订版本结果。
      *
-     * @param revNo
-     *        版本号
-     * @param title
-     *        标题
-     * @param summary
-     *        摘要
-     * @param body
-     *        正文
-     * @param changeNote
-     *        变更说明
-     * @param updatedBy
-     *        更新人
-     * @param createdAt
-     *        创建时间
+     * @param revNo      版本号
+     * @param title      标题
+     * @param summary    摘要
+     * @param body       正文
+     * @param changeNote 变更说明
+     * @param updatedBy  更新人
+     * @param createdAt  创建时间
      */
     public RevisionResult(int revNo, String title, String summary, String body, String changeNote, String updatedBy,
             LocalDateTime createdAt) {

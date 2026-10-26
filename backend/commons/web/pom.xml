@@ -27,7 +27,7 @@
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <artifactId>drizzlepal-domains-common-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

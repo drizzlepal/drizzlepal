@@ -2,12 +2,12 @@ package com.drizzlepal.domains.tag.api.command;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.api.command.AbstractApiCommand;
+import com.drizzlepal.domains.common.api.command.ApiCommand;
 
 /**
  * 获取类别+标签树命令：categoryIds 为空返回全量树，否则只保留指定类别及其祖先链下的节点。
  */
-public class ApiGetTagCategoryTagTreeCommand extends AbstractApiCommand {
+public class ApiGetTagCategoryTagTreeCommand implements ApiCommand {
 
     private static final long serialVersionUID = 1L;
 

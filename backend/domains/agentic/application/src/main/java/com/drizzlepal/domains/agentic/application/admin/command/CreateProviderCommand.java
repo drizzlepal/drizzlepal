@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.agentic.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 创建提供商命令。 */
-public class CreateProviderCommand extends AbstractApplicationCommand {
+public class CreateProviderCommand implements ApplicationCommand {
 
     private final String name;
     private final String baseUrl;
@@ -13,14 +13,10 @@ public class CreateProviderCommand extends AbstractApplicationCommand {
     /**
      * 构造创建提供商命令。
      *
-     * @param name
-     *        提供商名称
-     * @param baseUrl
-     *        Base URL
-     * @param apiKey
-     *        API Key
-     * @param defaultModel
-     *        默认模型
+     * @param name         提供商名称
+     * @param baseUrl      Base URL
+     * @param apiKey       API Key
+     * @param defaultModel 默认模型
      */
     public CreateProviderCommand(String name, String baseUrl, String apiKey, String defaultModel) {
         this.name = name;

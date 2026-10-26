@@ -1,10 +1,9 @@
 package com.drizzlepal.domains.tag.application.admin.result;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class TagCategoryTreeNode extends AbstractApplicationResult {
+public class TagCategoryTreeNode {
 
     private final String id;
     private final String name;
@@ -21,28 +20,17 @@ public class TagCategoryTreeNode extends AbstractApplicationResult {
     /**
      * 构造标签类别树节点。
      *
-     * @param id
-     *        类别ID
-     * @param name
-     *        类别名称
-     * @param parentId
-     *        父类别ID
-     * @param sort
-     *        排序
-     * @param description
-     *        描述
-     * @param createdBy
-     *        创建人
-     * @param updatedBy
-     *        更新人
-     * @param createdAt
-     *        创建时间
-     * @param updatedAt
-     *        更新时间
-     * @param builtIn
-     *        是否系统内置
-     * @param children
-     *        子节点列表
+     * @param id          类别ID
+     * @param name        类别名称
+     * @param parentId    父类别ID
+     * @param sort        排序
+     * @param description 描述
+     * @param createdBy   创建人
+     * @param updatedBy   更新人
+     * @param createdAt   创建时间
+     * @param updatedAt   更新时间
+     * @param builtIn     是否系统内置
+     * @param children    子节点列表
      */
     public TagCategoryTreeNode(String id, String name, String parentId, int sort, String description, String createdBy,
             String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn,

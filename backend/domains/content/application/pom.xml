@@ -16,13 +16,18 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-application</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>com.drizzlepal.domains.content</groupId>
             <artifactId>drizzlepal-domains-content-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <groupId>com.drizzlepal.domains.content</groupId>
+            <artifactId>drizzlepal-domains-content-api</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 匿名用户固定 ID 等 auth 跨域常量 -->

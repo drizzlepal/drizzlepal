@@ -10,22 +10,20 @@ import com.drizzlepal.domains.audit.api.command.ApiLoginAuditCommand;
 import com.drizzlepal.domains.audit.api.service.AuditLogApiService;
 import com.drizzlepal.domains.audit.application.ingest.AuditIngestService;
 import com.drizzlepal.domains.audit.application.ingest.LoginAuditEvent;
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
 
 /**
  * audit 域跨域审计门面实现：认证事件转应用入参后进入有界缓冲，由域内调度器批量落库。
  */
 @Component
 @DubboService
-public class AuditLogApiServiceImpl extends AbstractApiService implements AuditLogApiService {
+public class AuditLogApiServiceImpl implements AuditLogApiService {
 
     private final AuditIngestService ingestService;
 
     /**
      * 构造跨域审计门面实现。
      *
-     * @param ingestService
-     *        审计采集应用服务
+     * @param ingestService 审计采集应用服务
      */
     public AuditLogApiServiceImpl(AuditIngestService ingestService) {
         this.ingestService = ingestService;

@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 更新技能命令。 */
-public class UpdateSkillCommand extends AbstractApplicationCommand {
+public class UpdateSkillCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -20,18 +20,12 @@ public class UpdateSkillCommand extends AbstractApplicationCommand {
     /**
      * 构造更新技能命令。
      *
-     * @param id
-     *        技能 ID
-     * @param name
-     *        技能名称
-     * @param category
-     *        技能类别
-     * @param proficiency
-     *        熟练度（1~5）
-     * @param years
-     *        使用年限
-     * @param description
-     *        描述
+     * @param id          技能 ID
+     * @param name        技能名称
+     * @param category    技能类别
+     * @param proficiency 熟练度（1~5）
+     * @param years       使用年限
+     * @param description 描述
      */
     public UpdateSkillCommand(String id, String name, String category, int proficiency, Integer years,
             String description) {

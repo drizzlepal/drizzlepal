@@ -2,10 +2,8 @@ package com.drizzlepal.domains.content.application.result;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 /** 内容附件结果（含对象存储预签名访问链接）。 */
-public class AttachmentResult extends AbstractApplicationResult {
+public class AttachmentResult {
 
     private final String id;
 
@@ -34,26 +32,16 @@ public class AttachmentResult extends AbstractApplicationResult {
     /**
      * 构造内容附件结果。
      *
-     * @param id
-     *        附件ID
-     * @param contentId
-     *        内容ID
-     * @param fileName
-     *        文件名
-     * @param mimeType
-     *        MIME类型
-     * @param sizeBytes
-     *        文件大小（字节）
-     * @param kind
-     *        附件种类
-     * @param url
-     *        预签名访问链接
-     * @param archived
-     *        是否已归档
-     * @param archivedAt
-     *        归档时间
-     * @param purgeAt
-     *        彻底删除时限
+     * @param id         附件ID
+     * @param contentId  内容ID
+     * @param fileName   文件名
+     * @param mimeType   MIME类型
+     * @param sizeBytes  文件大小（字节）
+     * @param kind       附件种类
+     * @param url        预签名访问链接
+     * @param archived   是否已归档
+     * @param archivedAt 归档时间
+     * @param purgeAt    彻底删除时限
      */
     public AttachmentResult(String id, String contentId, String fileName, String mimeType, long sizeBytes, String kind,
             String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt) {

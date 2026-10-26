@@ -16,13 +16,13 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.resume</groupId>
-            <artifactId>drizzlepal-domains-resume-application</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
+            <groupId>com.drizzlepal.domains.resume</groupId>
+            <artifactId>drizzlepal-domains-resume-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 操作审计注解 -->

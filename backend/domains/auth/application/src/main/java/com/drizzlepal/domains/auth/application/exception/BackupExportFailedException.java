@@ -8,8 +8,7 @@ public class BackupExportFailedException extends ApplicationException {
     /**
      * 构造备份导出失败异常。
      *
-     * @param message
-     *        错误描述
+     * @param message 错误描述
      */
     public BackupExportFailedException(String message) {
         super(message);
@@ -18,10 +17,8 @@ public class BackupExportFailedException extends ApplicationException {
     /**
      * 构造备份导出失败异常（携带底层异常）。
      *
-     * @param message
-     *        错误描述
-     * @param cause
-     *        底层异常
+     * @param message 错误描述
+     * @param cause   底层异常
      */
     public BackupExportFailedException(String message, Throwable cause) {
         super(message, cause);

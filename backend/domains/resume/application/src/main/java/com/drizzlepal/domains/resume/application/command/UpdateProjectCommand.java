@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 更新项目经历命令。 */
-public class UpdateProjectCommand extends AbstractApplicationCommand {
+public class UpdateProjectCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -26,24 +26,15 @@ public class UpdateProjectCommand extends AbstractApplicationCommand {
     /**
      * 构造更新项目经历命令。
      *
-     * @param id
-     *        项目经历 ID
-     * @param name
-     *        项目名称
-     * @param organization
-     *        所属组织
-     * @param role
-     *        担任角色
-     * @param startDate
-     *        开始时间（yyyy-MM）
-     * @param endDate
-     *        结束时间（yyyy-MM，可空表示至今）
-     * @param techStack
-     *        技术栈
-     * @param highlights
-     *        亮点
-     * @param description
-     *        描述
+     * @param id           项目经历 ID
+     * @param name         项目名称
+     * @param organization 所属组织
+     * @param role         担任角色
+     * @param startDate    开始时间（yyyy-MM）
+     * @param endDate      结束时间（yyyy-MM，可空表示至今）
+     * @param techStack    技术栈
+     * @param highlights   亮点
+     * @param description  描述
      */
     public UpdateProjectCommand(String id, String name, String organization, String role, String startDate,
             String endDate, String techStack, String highlights, String description) {

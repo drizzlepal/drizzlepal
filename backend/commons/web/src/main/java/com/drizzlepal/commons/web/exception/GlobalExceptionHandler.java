@@ -10,7 +10,8 @@ import com.drizzlepal.domains.common.application.exception.ApplicationException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.drizzlepal.domains.common.domain.exception.NotFoundException;
-import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
+import com.drizzlepal.domains.common.domain.exception.InfrastructureException;
+
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -94,8 +95,7 @@ public class GlobalExceptionHandler {
      * 这里向下解包并把真实错误信息回传。
      * </p>
      *
-     * @param ex
-     *        解析异常
+     * @param ex 解析异常
      * @return 统一错误响应
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -182,8 +182,8 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String type, String code, String message) {
         // traceId 由 TraceIdFilter 绑定到当前线程 MDC（请求头 X-Trace-Id 透传或自动生成），
         // 既回写响应头，也带入响应体供前端 toast 展示（增强报障闭环）。
-        ErrorResponse body = new ErrorResponse(code, type,
-                message == null ? status.getReasonPhrase() : message, TraceId.get());
+        ErrorResponse body = new ErrorResponse(code, type, message == null ? status.getReasonPhrase() : message,
+                TraceId.get());
         if (Objects.nonNull(status)) {
             return ResponseEntity.status(status).body(body);
         } else {

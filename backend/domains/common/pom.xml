@@ -15,6 +15,9 @@
     <modules>
         <module>domain</module>
         <module>infrastructure</module>
+        <module>api</module>
+        <module>application</module>
+        <module>bootstrap</module>
     </modules>
     <name>Drizzlepal Domains Common</name>
     <description>drizzlepal 通用领域抽象</description>

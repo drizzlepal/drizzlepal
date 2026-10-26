@@ -16,19 +16,13 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.auth</groupId>
-            <artifactId>drizzlepal-domains-auth-application</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.auth</groupId>
-            <artifactId>drizzlepal-domains-auth-api</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <!-- 共享领域基础设施：web/rpc/security/mybatis-plus/liquibase/postgresql/dubbo 等依赖随其透传 -->
-        <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
             <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 标签领域 API（跨域 Dubbo RPC） -->

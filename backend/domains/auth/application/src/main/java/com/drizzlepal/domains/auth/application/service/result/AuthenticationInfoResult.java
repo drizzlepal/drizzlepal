@@ -1,10 +1,8 @@
 package com.drizzlepal.domains.auth.application.service.result;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 import java.util.Set;
 
-public class AuthenticationInfoResult extends AbstractApplicationResult {
+public class AuthenticationInfoResult {
 
     private final String userId;
 
@@ -21,18 +19,12 @@ public class AuthenticationInfoResult extends AbstractApplicationResult {
     /**
      * 构造认证信息结果。
      *
-     * @param userId
-     *        用户ID
-     * @param username
-     *        用户名
-     * @param sessionId
-     *        会话ID
-     * @param roleIds
-     *        角色ID集合
-     * @param permissionIds
-     *        权限ID集合
-     * @param resourceIds
-     *        资源ID集合
+     * @param userId        用户ID
+     * @param username      用户名
+     * @param sessionId     会话ID
+     * @param roleIds       角色ID集合
+     * @param permissionIds 权限ID集合
+     * @param resourceIds   资源ID集合
      */
     public AuthenticationInfoResult(String userId, String username, String sessionId, Set<String> roleIds,
             Set<String> permissionIds, Set<String> resourceIds) {

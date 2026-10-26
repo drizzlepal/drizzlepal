@@ -3,11 +3,11 @@ package com.drizzlepal.domains.schedule.application.command;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 
-public class CreateScheduleCommand extends AbstractApplicationCommand {
+public class CreateScheduleCommand implements ApplicationCommand {
 
     private final String title;
     private final String description;
@@ -22,24 +22,15 @@ public class CreateScheduleCommand extends AbstractApplicationCommand {
     /**
      * 构造创建日程命令。
      *
-     * @param title
-     *        标题
-     * @param description
-     *        描述
-     * @param startTime
-     *        开始时间
-     * @param endTime
-     *        结束时间
-     * @param allDay
-     *        是否全天
-     * @param location
-     *        地点
-     * @param priority
-     *        优先级
-     * @param status
-     *        状态
-     * @param tagIds
-     *        标签ID列表
+     * @param title       标题
+     * @param description 描述
+     * @param startTime   开始时间
+     * @param endTime     结束时间
+     * @param allDay      是否全天
+     * @param location    地点
+     * @param priority    优先级
+     * @param status      状态
+     * @param tagIds      标签ID列表
      */
     public CreateScheduleCommand(String title, String description, LocalDateTime startTime, LocalDateTime endTime,
             boolean allDay, String location, SchedulePriority priority, ScheduleStatus status, List<String> tagIds) {

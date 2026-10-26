@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 import java.util.List;
 
-public class UpdateDataPermissionPolicyCommand extends AbstractApplicationCommand {
+public class UpdateDataPermissionPolicyCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -19,16 +19,11 @@ public class UpdateDataPermissionPolicyCommand extends AbstractApplicationComman
     /**
      * 构造更新数据权限策略命令。
      *
-     * @param id
-     *        策略ID
-     * @param roleId
-     *        角色ID
-     * @param resourceId
-     *        资源ID
-     * @param scopeType
-     *        数据范围类型
-     * @param scopeValues
-     *        数据范围值列表
+     * @param id          策略ID
+     * @param roleId      角色ID
+     * @param resourceId  资源ID
+     * @param scopeType   数据范围类型
+     * @param scopeValues 数据范围值列表
      */
     public UpdateDataPermissionPolicyCommand(String id, String roleId, String resourceId, String scopeType,
             List<String> scopeValues) {

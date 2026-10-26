@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 import java.util.Set;
 
-public class CreateRoleCommand extends AbstractApplicationCommand {
+public class CreateRoleCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -15,12 +15,9 @@ public class CreateRoleCommand extends AbstractApplicationCommand {
     /**
      * 构造创建角色命令。
      *
-     * @param id
-     *        角色ID
-     * @param name
-     *        角色名称
-     * @param permissionIds
-     *        权限ID集合
+     * @param id            角色ID
+     * @param name          角色名称
+     * @param permissionIds 权限ID集合
      */
     public CreateRoleCommand(String id, String name, Set<String> permissionIds) {
         this.id = id;

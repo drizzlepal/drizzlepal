@@ -16,7 +16,7 @@ import com.drizzlepal.domains.agentic.api.command.ApiDecryptSecretCommand;
 import com.drizzlepal.domains.agentic.api.command.ApiEncryptSecretCommand;
 import com.drizzlepal.domains.agentic.api.result.ApiCryptoResult;
 import com.drizzlepal.domains.agentic.api.service.AgenticCryptoApiService;
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
+
 
 /**
  * agentic 域跨域加解密门面实现：AES/GCM（128 位 IV 前置随密文存储，Base64 编码）， 密钥取
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.common.api.service.AbstractApiService;
  */
 @Component
 @DubboService
-public class AgenticCryptoApiServiceImpl extends AbstractApiService implements AgenticCryptoApiService {
+public class AgenticCryptoApiServiceImpl  implements AgenticCryptoApiService {
 
     private static final int GCM_IV_LENGTH = 12;
 

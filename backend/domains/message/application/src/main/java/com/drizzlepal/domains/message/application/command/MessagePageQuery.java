@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.message.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 查询我的消息分页命令。 */
-public class MessagePageQuery extends AbstractApplicationCommand {
+public class MessagePageQuery implements ApplicationCommand {
 
     private final int page;
 
@@ -16,14 +16,10 @@ public class MessagePageQuery extends AbstractApplicationCommand {
     /**
      * 构造消息分页查询命令。
      *
-     * @param page
-     *        页码，从 1 开始
-     * @param size
-     *        每页大小
-     * @param readStatus
-     *        按已读状态过滤，不传则查全部
-     * @param relatedId
-     *        按关联业务 ID 过滤，不传则不过滤
+     * @param page       页码，从 1 开始
+     * @param size       每页大小
+     * @param readStatus 按已读状态过滤，不传则查全部
+     * @param relatedId  按关联业务 ID 过滤，不传则不过滤
      */
     public MessagePageQuery(int page, int size, Boolean readStatus, String relatedId) {
         this.page = page;

@@ -4,15 +4,12 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import com.drizzlepal.domains.common.application.result.AbstractApplicationResult;
-
 /**
- * 标签数据范围结果：判定语义与 auth 域统一口径（黑名单优先于白名单，类别与标签两级 AND，
- * 类别级取「任一类别命中」），由 {@code AuthTagAuthorizationPort} 在 infrastructure 层
- * 委托 {@code ApiResourceAccessDecision} 收口执行；本类保留等价本地判定供应用层测试/无
- * auth 依赖场景使用。
+ * 标签数据范围结果：判定语义与 auth 域统一口径（黑名单优先于白名单，类别与标签两级 AND， 类别级取「任一类别命中」），由
+ * {@code AuthTagAuthorizationPort} 在 infrastructure 层 委托
+ * {@code ApiResourceAccessDecision} 收口执行；本类保留等价本地判定供应用层测试/无 auth 依赖场景使用。
  */
-public class TagDataScopeResult extends AbstractApplicationResult {
+public class TagDataScopeResult {
 
     private final String operatorId;
 
@@ -29,18 +26,12 @@ public class TagDataScopeResult extends AbstractApplicationResult {
     /**
      * 构造标签数据范围结果。
      *
-     * @param operatorId
-     *        操作人ID
-     * @param selfOnly
-     *        是否仅限自有数据
-     * @param categoryWhitelist
-     *        类别白名单
-     * @param categoryBlacklist
-     *        类别黑名单
-     * @param tagWhitelist
-     *        标签白名单
-     * @param tagBlacklist
-     *        标签黑名单
+     * @param operatorId        操作人ID
+     * @param selfOnly          是否仅限自有数据
+     * @param categoryWhitelist 类别白名单
+     * @param categoryBlacklist 类别黑名单
+     * @param tagWhitelist      标签白名单
+     * @param tagBlacklist      标签黑名单
      */
     public TagDataScopeResult(String operatorId, boolean selfOnly, Set<String> categoryWhitelist,
             Set<String> categoryBlacklist, Set<String> tagWhitelist, Set<String> tagBlacklist) {
@@ -55,8 +46,7 @@ public class TagDataScopeResult extends AbstractApplicationResult {
     /**
      * 构造不限制数据范围的结果（全部放行）。
      *
-     * @param operatorId
-     *        操作人ID
+     * @param operatorId 操作人ID
      * @return 不受限的数据范围结果
      */
     public static TagDataScopeResult all(String operatorId) {
@@ -66,12 +56,9 @@ public class TagDataScopeResult extends AbstractApplicationResult {
     /**
      * 判断是否允许访问指定标签（标签可属于多个类别，类别级判定取「任一类别命中」语义）。
      *
-     * @param tagId
-     *        标签ID
-     * @param categoryIds
-     *        标签所属类别ID集合
-     * @param createdBy
-     *        标签创建人
+     * @param tagId       标签ID
+     * @param categoryIds 标签所属类别ID集合
+     * @param createdBy   标签创建人
      * @return 允许访问返回 {@code true}
      */
     public boolean allowsTag(String tagId, Collection<String> categoryIds, String createdBy) {
@@ -97,10 +84,8 @@ public class TagDataScopeResult extends AbstractApplicationResult {
     /**
      * 判断是否允许访问指定标签类别。
      *
-     * @param categoryId
-     *        类别ID
-     * @param createdBy
-     *        类别创建人
+     * @param categoryId 类别ID
+     * @param createdBy  类别创建人
      * @return 允许访问返回 {@code true}
      */
     public boolean allowsTagCategory(String categoryId, String createdBy) {

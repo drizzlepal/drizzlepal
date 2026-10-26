@@ -5,15 +5,15 @@ import java.util.Map;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.workflow.api.service.WorkflowApiService;
 import com.drizzlepal.domains.workflow.application.WorkflowDefinitionAdminService;
 import com.drizzlepal.domains.workflow.application.command.CreateWorkflowDefinitionCommand;
 import com.drizzlepal.domains.workflow.application.command.RunWorkflowDefinitionCommand;
 import com.drizzlepal.domains.workflow.application.command.UpdateWorkflowDefinitionCommand;
 import com.drizzlepal.domains.workflow.application.result.WorkflowDefinitionResult;
+import com.drizzlepal.domains.workflow.application.service.WorkflowApiService;
+
 import com.drizzlepal.domains.workflow.application.service.WorkflowExecutionService;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
@@ -21,7 +21,7 @@ import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
 /** 工作流 Dubbo 实现。 */
 @Component
 @DubboService
-public class WorkflowApiServiceImpl extends AbstractApiService implements WorkflowApiService {
+public class WorkflowApiServiceImpl implements WorkflowApiService {
 
     private final WorkflowDefinitionAdminService workflowDefinitionAdminService;
 

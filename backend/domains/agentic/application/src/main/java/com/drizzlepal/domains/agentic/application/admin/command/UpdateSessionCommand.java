@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.agentic.application.admin.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 更新会话命令。 */
-public class UpdateSessionCommand extends AbstractApplicationCommand {
+public class UpdateSessionCommand implements ApplicationCommand {
 
     private final String id;
     private final String title;

@@ -1,11 +1,11 @@
 package com.drizzlepal.domains.auth.api.command;
 
-import com.drizzlepal.domains.common.api.command.AbstractApiCommand;
+import com.drizzlepal.domains.common.api.command.ApiCommand;
 
 import java.util.List;
 
 /** 按 ID 批量获取用户简要信息的 API 命令。 */
-public class ApiGetUsersByIdsCommand extends AbstractApiCommand {
+public class ApiGetUsersByIdsCommand implements ApiCommand {
 
     private static final long serialVersionUID = 1L;
 
@@ -14,8 +14,7 @@ public class ApiGetUsersByIdsCommand extends AbstractApiCommand {
     /**
      * 构造按 ID 批量获取用户简要信息命令。
      *
-     * @param userIds
-     *        用户 ID 列表
+     * @param userIds 用户 ID 列表
      */
     public ApiGetUsersByIdsCommand(List<String> userIds) {
         this.userIds = userIds;

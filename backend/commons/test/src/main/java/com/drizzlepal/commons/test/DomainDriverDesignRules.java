@@ -36,8 +36,8 @@ import lombok.extern.slf4j.Slf4j;
  * <pre>
  * 依赖方向（只允许向内依赖）：
  * bootstrap ──► infrastructure ──► application ──► domain
- *                    │                  │
- *                    └──────► api ◄─────┘
+ *                                       │
+ *                             api ◄─────┘
  * </pre>
  *
  * <h2>一、包结构规则（代码放在哪里）</h2>

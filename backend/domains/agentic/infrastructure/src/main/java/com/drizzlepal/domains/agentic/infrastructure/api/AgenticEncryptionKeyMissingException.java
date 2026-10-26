@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.agentic.infrastructure.api;
 
-import com.drizzlepal.domains.common.infrastructure.exception.InfrastructureException;
+import com.drizzlepal.domains.common.domain.exception.InfrastructureException;
 
 /** 加解密统一密钥未配置异常（{@code drizzlepal.agentic.encryption.key} 为空）。 */
 public class AgenticEncryptionKeyMissingException extends InfrastructureException {

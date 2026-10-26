@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.workflow.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.api.command.ApiCommand;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 
 /** 创建流程定义命令。 */
-public class CreateWorkflowDefinitionCommand extends AbstractApplicationCommand {
+public class CreateWorkflowDefinitionCommand implements ApiCommand {
 
     private final String code;
 
@@ -17,14 +17,10 @@ public class CreateWorkflowDefinitionCommand extends AbstractApplicationCommand 
     /**
      * 构造创建流程定义命令。
      *
-     * @param code
-     *        流程编码
-     * @param name
-     *        流程名称
-     * @param description
-     *        描述
-     * @param graph
-     *        流程图
+     * @param code        流程编码
+     * @param name        流程名称
+     * @param description 描述
+     * @param graph       流程图
      */
     public CreateWorkflowDefinitionCommand(String code, String name, String description, WorkflowGraph graph) {
         this.code = code;

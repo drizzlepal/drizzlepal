@@ -14,10 +14,11 @@
     <name>Drizzlepal Domains Tool Api</name>
     <description>drizzlepal 工具对外接口</description>
 
+
     <dependencies>
         <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <artifactId>drizzlepal-domains-common-api</artifactId>
             <version>${revision}</version>
         </dependency>
     </dependencies>

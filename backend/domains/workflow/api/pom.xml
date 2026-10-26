@@ -16,13 +16,8 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.workflow</groupId>
-            <artifactId>drizzlepal-domains-workflow-application</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
             <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <artifactId>drizzlepal-domains-common-api</artifactId>
             <version>${revision}</version>
         </dependency>
     </dependencies>

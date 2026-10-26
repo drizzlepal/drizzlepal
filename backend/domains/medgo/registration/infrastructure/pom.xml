@@ -16,13 +16,13 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.drizzlepal.domains.medgo</groupId>
-            <artifactId>drizzlepal-domains-medgo-registration-application</artifactId>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.medgo</groupId>
-            <artifactId>drizzlepal-domains-medgo-registration-domain</artifactId>
+            <artifactId>drizzlepal-domains-medgo-registration-application</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
@@ -33,16 +33,6 @@
         <dependency>
             <groupId>com.drizzlepal.domains.medgo</groupId>
             <artifactId>drizzlepal-domains-medgo-shared</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-infrastructure</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- 操作审计注解 -->

@@ -11,19 +11,23 @@
 
     <groupId>com.drizzlepal.domains.audit</groupId>
     <artifactId>drizzlepal-domains-audit-application</artifactId>
-    <packaging>jar</packaging>
     <name>Drizzlepal Domains Audit Application</name>
     <description>drizzlepal 审计域应用服务（批量入库 / 查询统计 / 保留期清理）</description>
 
     <dependencies>
+        <dependency>
+            <groupId>com.drizzlepal.domains.common</groupId>
+            <artifactId>drizzlepal-domains-common-application</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.audit</groupId>
             <artifactId>drizzlepal-domains-audit-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>com.drizzlepal.domains.common</groupId>
-            <artifactId>drizzlepal-domains-common-domain</artifactId>
+            <groupId>com.drizzlepal.domains.audit</groupId>
+            <artifactId>drizzlepal-domains-audit-api</artifactId>
             <version>${revision}</version>
         </dependency>
     </dependencies>

@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.resume.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
 
 /** 更新简历命令。 */
-public class UpdateResumeCommand extends AbstractApplicationCommand {
+public class UpdateResumeCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -21,18 +21,12 @@ public class UpdateResumeCommand extends AbstractApplicationCommand {
     /**
      * 构造更新简历命令。
      *
-     * @param id
-     *        简历 ID
-     * @param name
-     *        简历名称
-     * @param targetPosition
-     *        目标岗位
-     * @param templateId
-     *        模板标识
-     * @param profile
-     *        个人档案 JSON 字符串
-     * @param status
-     *        简历状态，可空表示不变更
+     * @param id             简历 ID
+     * @param name           简历名称
+     * @param targetPosition 目标岗位
+     * @param templateId     模板标识
+     * @param profile        个人档案 JSON 字符串
+     * @param status         简历状态，可空表示不变更
      */
     public UpdateResumeCommand(String id, String name, String targetPosition, String templateId, String profile,
             ResumeStatus status) {

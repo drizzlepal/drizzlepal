@@ -5,7 +5,7 @@ import java.util.List;
 import org.apache.dubbo.config.annotation.DubboService;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.api.service.AbstractApiService;
+
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.schedule.api.command.ApiCreateScheduleCommand;
 import com.drizzlepal.domains.schedule.api.command.ApiGetScheduleByIdCommand;
@@ -20,7 +20,7 @@ import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 
 @DubboService
-public class ScheduleApiServiceFacade extends AbstractApiService implements ScheduleApiService {
+public class ScheduleApiServiceFacade  implements ScheduleApiService {
 
     private final ScheduleAdminService scheduleAdminService;
 

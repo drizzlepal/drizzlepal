@@ -26,7 +26,7 @@
 
 | 层             | 检查项                                                          | 结果              | 说明                                                                                                   |
 | -------------- | --------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| api            | 仅暴露 Dubbo 门面接口，无业务逻辑/无 SQL/无事务注解/无 @Service | pass              | `MessageApiService` 仅 `extends ApiService`，接口为空                                                  |
+| api            | 仅暴露 Dubbo 门面接口，无业务逻辑/无 SQL/无事务注解/无 @Service | pass              | `MessageApiService` 仅 `extends Api`，接口为空                                                         |
 | api            | 接口不应为空（应至少暴露 Dubbo 方法签名）                       | minor             | `MessageApiService` 接口体为空，无任何方法定义                                                         |
 | application    | 事务编排、DO↔DTO 转换、权限校验                                 | pass              | `MessageServiceImpl` 做编排与转换，`@Transactional` 用于事务                                           |
 | application    | 不含 SQL、不直接操作数据库连接                                  | pass              | 未见 SQL、未直接操作 JDBC                                                                              |
@@ -66,17 +66,17 @@
 
 ## 4. 接口继承审查
 
-| 接口/类                                      | 文件:行                                            | 期望                                                                       | 实际                                               | 结果      |
-| -------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------- | --------- |
-| Repository 端口（领域层）`CommentRepository` | `domain/port/CommentRepository.java:10`            | `extends DomainRepository`                                                 | 符合                                               | pass      |
-| Repository 端口（领域层）`MessageRepository` | `domain/port/MessageRepository.java:10`            | `extends DomainRepository`                                                 | 符合                                               | pass      |
-| 服务接口 `MessageService`                    | `service/MessageService.java:16`                   | `extends ApplicationService`                                               | 符合                                               | pass      |
-| API 服务接口 `MessageApiService`             | `api/service/MessageApiService.java:6`             | `extends ApiService`                                                       | 符合                                               | pass      |
-| Mapper `MessageMapper`                       | `persistence/mapper/MessageMapper.java:7`          | `extends InfrastructureMapper<MessageDO>`                                  | 符合                                               | pass      |
-| Mapper `CommentMapper`                       | `persistence/mapper/CommentMapper.java:7`          | `extends InfrastructureMapper<CommentDO>`                                  | 符合                                               | pass      |
-| Assembler `MessageDOAssembler`               | `persistence/assembler/MessageDOAssembler.java:11` | `implements InfrastructureAssembler`                                       | 符合，但不满足 final/私有构造/静态方法（见红线#9） | **major** |
-| Assembler `CommentDOAssembler`               | `persistence/assembler/CommentDOAssembler.java:11` | `implements InfrastructureAssembler`                                       | 同上                                               | **major** |
-| API 命令/结果                                | N/A                                                | `*Command extends AbstractApiCommand`, `*Result extends AbstractApiResult` | N/A（API 接口为空，无命令/结果 POJO）              | minor     |
+| 接口/类                                      | 文件:行                                            | 期望                                                                  | 实际                                               | 结果      |
+| -------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- | --------- |
+| Repository 端口（领域层）`CommentRepository` | `domain/port/CommentRepository.java:10`            | `extends DomainRepository`                                            | 符合                                               | pass      |
+| Repository 端口（领域层）`MessageRepository` | `domain/port/MessageRepository.java:10`            | `extends DomainRepository`                                            | 符合                                               | pass      |
+| 服务接口 `MessageService`                    | `service/MessageService.java:16`                   | `extends ApplicationService`                                          | 符合                                               | pass      |
+| API 服务接口 `MessageApiService`             | `api/service/MessageApiService.java:6`             | `extends Api`                                                         | 符合                                               | pass      |
+| Mapper `MessageMapper`                       | `persistence/mapper/MessageMapper.java:7`          | `extends InfrastructureMapper<MessageDO>`                             | 符合                                               | pass      |
+| Mapper `CommentMapper`                       | `persistence/mapper/CommentMapper.java:7`          | `extends InfrastructureMapper<CommentDO>`                             | 符合                                               | pass      |
+| Assembler `MessageDOAssembler`               | `persistence/assembler/MessageDOAssembler.java:11` | `implements InfrastructureAssembler`                                  | 符合，但不满足 final/私有构造/静态方法（见红线#9） | **major** |
+| Assembler `CommentDOAssembler`               | `persistence/assembler/CommentDOAssembler.java:11` | `implements InfrastructureAssembler`                                  | 同上                                               | **major** |
+| API 命令/结果                                | N/A                                                | `*Command implements ApiCommand`, `*Result extends AbstractApiResult` | N/A（API 接口为空，无命令/结果 POJO）              | minor     |
 
 ## 5. 命名审查
 

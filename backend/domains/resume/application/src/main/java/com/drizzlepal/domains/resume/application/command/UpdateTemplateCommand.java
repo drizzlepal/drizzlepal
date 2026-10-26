@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.application.command;
 
-import com.drizzlepal.domains.common.application.command.AbstractApplicationCommand;
+import com.drizzlepal.domains.common.application.command.ApplicationCommand;
 
 /** 更新自定义简历模板命令。 */
-public class UpdateTemplateCommand extends AbstractApplicationCommand {
+public class UpdateTemplateCommand implements ApplicationCommand {
 
     private final String id;
 
@@ -16,14 +16,10 @@ public class UpdateTemplateCommand extends AbstractApplicationCommand {
     /**
      * 构造更新模板命令。
      *
-     * @param id
-     *        模板 ID
-     * @param name
-     *        模板名称
-     * @param description
-     *        模板描述
-     * @param layout
-     *        布局 JSON 字符串
+     * @param id          模板 ID
+     * @param name        模板名称
+     * @param description 模板描述
+     * @param layout      布局 JSON 字符串
      */
     public UpdateTemplateCommand(String id, String name, String description, String layout) {
         this.id = id;

@@ -8,8 +8,7 @@ public class BackupArchiveInvalidException extends ApplicationException {
     /**
      * 构造备份归档非法异常。
      *
-     * @param message
-     *        错误描述
+     * @param message 错误描述
      */
     public BackupArchiveInvalidException(String message) {
         super(message);

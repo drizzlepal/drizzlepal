@@ -17,6 +17,7 @@
         <module>domain</module>
         <module>application</module>
         <module>infrastructure</module>
+        <module>api</module>
     </modules>
     <name>Drizzlepal Domains Port</name>
     <description>drizzlepal 端口管理</description>

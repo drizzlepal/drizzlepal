@@ -47,17 +47,17 @@ backend/
 
 ## 服务端口（9000-9999，每域一段 +0/+1/+2/+3 = HTTP/Dubbo/Metadata/QOS）
 
-| 服务 | HTTP | Dubbo | Metadata | QOS |
-|------|------|-------|----------|-----|
-| Gateway | 9000 | - | - | - |
-| auth | 9010 | 9011 | 9012 | 9013 |
-| tag | 9020 | 9021 | 9022 | 9023 |
-| schedule | 9030 | 9031 | 9032 | 9033 |
-| content | 9040 | 9041 | 9042 | 9043 |
-| workflow | 9060 | 9061 | 9062 | 9063 |
-| medgo-staffing | 9070 | 9071 | 9072 | 9073 |
-| medgo-shift | 9080 | 9081 | 9082 | 9083 |
-| medgo-registration | 9090 | 9091 | 9092 | 9093 |
+| 服务               | HTTP | Dubbo | Metadata | QOS  |
+| ------------------ | ---- | ----- | -------- | ---- |
+| Gateway            | 9000 | -     | -        | -    |
+| auth               | 9010 | 9011  | 9012     | 9013 |
+| tag                | 9020 | 9021  | 9022     | 9023 |
+| schedule           | 9030 | 9031  | 9032     | 9033 |
+| content            | 9040 | 9041  | 9042     | 9043 |
+| workflow           | 9060 | 9061  | 9062     | 9063 |
+| medgo-staffing     | 9070 | 9071  | 9072     | 9073 |
+| medgo-shift        | 9080 | 9081  | 9082     | 9083 |
+| medgo-registration | 9090 | 9091  | 9092     | 9093 |
 
 数据库：PostgreSQL 每域独立 schema（`auth`/`tag`/.../`medgo`），Liquibase changelog 按域存放于本域 infrastructure 的 `db/changelog/<domain>/`。
 
@@ -94,10 +94,10 @@ Checkstyle 要点：120 列（imports/注释除外）、4 空格缩进、方法 
 
 ### 接口文档地址（两种形态不同，端口同为 `${GATEWAY_SERVER_PORT:9005}`）
 
-| 形态 | Swagger UI | OpenAPI JSON |
-|---|---|---|
-| 单体 `bootstrap` | `/swagger-ui.html`（分组下拉）或 `/drizzlepal/apidoc/<分组>/swagger`（302 直达并预选该分组） | `/v3/api-docs`（聚合）或 `/v3/api-docs/{group}`，也兼容 `/drizzlepal/apidoc/<分组>/json` |
-| 微服务 `backend-<svc>.yml` | `/docs/<域>/swagger-ui.html`（经网关直通） | `/docs/<域>/v3/api-docs`（经网关直通，无跨服务聚合） |
+| 形态                       | Swagger UI                                                                                   | OpenAPI JSON                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 单体 `bootstrap`           | `/swagger-ui.html`（分组下拉）或 `/drizzlepal/apidoc/<分组>/swagger`（302 直达并预选该分组） | `/v3/api-docs`（聚合）或 `/v3/api-docs/{group}`，也兼容 `/drizzlepal/apidoc/<分组>/json` |
+| 微服务 `backend-<svc>.yml` | `/docs/<域>/swagger-ui.html`（经网关直通）                                                   | `/docs/<域>/v3/api-docs`（经网关直通，无跨服务聚合）                                     |
 
 - 单体的分组由各域 `SpringDocConfig` 的 `GroupedOpenApi` 自动合并：`auth` / `tag` / `schedule` / `content` / `workflow` / `medgo-staffing` / `medgo-shift` / `medgo-registration`（medgo 三子域独立分组，**没有** `medgo` 聚合组）；访问不存在的分组（如 `/v3/api-docs/medgo`）会 500（`OpenApiResourceNotFoundException` 落入全局兜底）
 - 单体的分组直达路由由 `MonolithDocsRouteController` 提供，命名空间 `/drizzlepal/apidoc` 与 springdoc 原生路由完全隔离：`/swagger` 302 到统一 Swagger UI 并用 `urls.primaryName` 预选分组，`/json` 转发到 springdoc 分组端点，未知分组 404；微服务各进程原生挂载 `/docs/<域>`，不含该控制器
@@ -122,5 +122,5 @@ backend/scripts/nacos-import.sh        # 默认 127.0.0.1:18840，支持 NACOS_S
 
 - 所有测试必须埋点 `TestIo.input/output`（`commons/test` 自动注册扩展），报告用 `scripts/test-report.sh`
 - `@ConditionalOnMissingBean` 不得直接标在被 `@ComponentScan` 扫描的 `@Component` 上，一律 `@Configuration + @Bean`（或 AutoConfiguration + imports）
-- 跨域 Dubbo 消费：消费方 domain 定义 port 接口 + infrastructure `XxxPortImpl`（`@Resource ApiService`）；provider 端 `XxxApiServiceImpl`（`@Component @DubboService extends AbstractApiService`）
+- 跨域 Dubbo 消费：消费方 domain 定义 port 接口 + infrastructure `XxxPortImpl`（`@Resource ApiService`）；provider 端 `XxxApiServiceImpl`（`@Component @DubboService `）
 - 审计操作人取 `TokenContextProvider.getUserId()`，统一在仓储钩子落库，禁止 mapper.xml 绕过
