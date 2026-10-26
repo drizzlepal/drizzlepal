@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
 

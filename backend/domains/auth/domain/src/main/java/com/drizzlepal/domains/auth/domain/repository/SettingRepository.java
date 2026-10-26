@@ -9,7 +9,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.SettingId;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 
 /** 设置项仓储接口。 */
-public interface SettingRepository extends DomainRepository<Setting, String> {
+public interface SettingRepository extends DomainRepository {
 
     /** 保存设置项。 */
     Setting save(Setting setting);

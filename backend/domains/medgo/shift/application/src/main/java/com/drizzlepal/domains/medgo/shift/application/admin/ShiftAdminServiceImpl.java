@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
 import com.drizzlepal.domains.medgo.shift.application.command.GenerateShiftCommand;
 import com.drizzlepal.domains.medgo.shift.application.command.UpdateShiftCommand;
@@ -33,14 +33,10 @@ public class ShiftAdminServiceImpl extends AbstractApplicationService implements
     /**
      * 构造号源排班管理服务实现。
      *
-     * @param doctorShiftRepository
-     *        号源排班仓储
-     * @param shiftQueryService
-     *        号源排班查询服务
-     * @param staffingQueryPort
-     *        科室与医生查询端口
-     * @param domainLogger
-     *        领域日志
+     * @param doctorShiftRepository 号源排班仓储
+     * @param shiftQueryService     号源排班查询服务
+     * @param staffingQueryPort     科室与医生查询端口
+     * @param domainLogger          领域日志
      */
     public ShiftAdminServiceImpl(DoctorShiftRepository doctorShiftRepository, ShiftQueryService shiftQueryService,
             StaffingQueryPort staffingQueryPort, DomainLogger domainLogger) {

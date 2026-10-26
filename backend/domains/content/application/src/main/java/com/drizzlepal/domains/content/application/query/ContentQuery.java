@@ -2,10 +2,10 @@ package com.drizzlepal.domains.content.application.query;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.common.application.query.ApplicationQuery;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 public interface ContentQuery extends ApplicationQuery {
 
@@ -18,8 +18,7 @@ public interface ContentQuery extends ApplicationQuery {
     /**
      * 按标题模糊匹配查询内容（附件管理页关键字筛选内容标题使用）。
      *
-     * @param keyword
-     *        关键字（标题模糊匹配，大小写不敏感；可为 null）
+     * @param keyword 关键字（标题模糊匹配，大小写不敏感；可为 null）
      * @return 标题命中的内容列表
      */
     List<Content> findByTitleLike(String keyword);
@@ -27,16 +26,11 @@ public interface ContentQuery extends ApplicationQuery {
     /**
      * 公开分页查询：不按归属过滤，仅返回已发布且公开可见的内容（匿名访客阅读语义）。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        关键字（标题/摘要模糊匹配）
-     * @param type
-     *        内容类型
-     * @param tagIds
-     *        标签 ID 列表
+     * @param page    页码
+     * @param size    每页大小
+     * @param keyword 关键字（标题/摘要模糊匹配）
+     * @param type    内容类型
+     * @param tagIds  标签 ID 列表
      * @return 公开内容分页结果
      */
     PageResult<Content> findPublicPage(int page, int size, String keyword, String type, List<String> tagIds);

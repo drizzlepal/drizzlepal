@@ -6,8 +6,8 @@ import com.drizzlepal.domains.agentic.application.admin.command.CreateProviderCo
 import com.drizzlepal.domains.agentic.application.admin.command.UpdateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.result.ProviderResult;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 import java.util.List;
 

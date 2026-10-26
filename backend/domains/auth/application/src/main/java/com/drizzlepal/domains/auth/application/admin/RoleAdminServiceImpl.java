@@ -14,8 +14,8 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
@@ -39,16 +39,11 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
     /**
      * 构造角色管理服务。
      *
-     * @param roleRepository
-     *        角色仓储
-     * @param roleQuery
-     *        角色查询
-     * @param authorizationService
-     *        授权服务
-     * @param permissionCachePort
-     *        权限缓存失效端口
-     * @param domainLogger
-     *        领域日志
+     * @param roleRepository       角色仓储
+     * @param roleQuery            角色查询
+     * @param authorizationService 授权服务
+     * @param permissionCachePort  权限缓存失效端口
+     * @param domainLogger         领域日志
      */
     public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,

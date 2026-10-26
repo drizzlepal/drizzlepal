@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.resume.application.command.CreateResumeCommand;
 import com.drizzlepal.domains.resume.application.command.UpdateResumeCommand;
 import com.drizzlepal.domains.resume.application.query.ResumeQuery;
@@ -57,8 +57,8 @@ class ResumeServiceImplTest {
 
     @Test
     void create_shouldCreateDraftResume() {
-        ResumeResult result = service.create(new CreateResumeCommand("后端简历", "Java 工程师", "tpl-classic",
-                "{\"fullName\":\"张三\"}"), "user-1");
+        ResumeResult result = service
+                .create(new CreateResumeCommand("后端简历", "Java 工程师", "tpl-classic", "{\"fullName\":\"张三\"}"), "user-1");
 
         TestIo.input("name", "后端简历");
         TestIo.output("status", result.getStatus());
@@ -84,9 +84,8 @@ class ResumeServiceImplTest {
     void update_shouldChangeStatusNameAndProfile() {
         ResumeResult created = service.create(new CreateResumeCommand("旧名称", "Java 工程师", null, null), "user-1");
 
-        ResumeResult updated = service.update(
-                new UpdateResumeCommand(created.getId(), "新名称", "产品经理", null, "{\"summary\":\"简介\"}",
-                        ResumeStatus.COMPLETED), "user-1");
+        ResumeResult updated = service.update(new UpdateResumeCommand(created.getId(), "新名称", "产品经理", null,
+                "{\"summary\":\"简介\"}", ResumeStatus.COMPLETED), "user-1");
 
         TestIo.input("resumeId", created.getId());
         TestIo.output("status", updated.getStatus());
@@ -100,8 +99,8 @@ class ResumeServiceImplTest {
     void page_shouldFilterByKeywordAndStatus() {
         service.create(new CreateResumeCommand("Java 简历", "Java 工程师", null, null), "user-1");
         ResumeResult second = service.create(new CreateResumeCommand("产品简历", "产品经理", null, null), "user-1");
-        service.update(new UpdateResumeCommand(second.getId(), "产品简历", "产品经理", null, null,
-                ResumeStatus.COMPLETED), "user-1");
+        service.update(new UpdateResumeCommand(second.getId(), "产品简历", "产品经理", null, null, ResumeStatus.COMPLETED),
+                "user-1");
 
         PageResult<ResumeResult> byKeyword = service.page(new ResumeQuery(1, 10, "Java", null), "user-1");
         PageResult<ResumeResult> byStatus = service.page(new ResumeQuery(1, 10, null, "COMPLETED"), "user-1");
@@ -119,12 +118,11 @@ class ResumeServiceImplTest {
     void findById_shouldAssembleSkillsProjectsAndTemplateName() {
         ResumeResult created = service.create(new CreateResumeCommand("完整简历", "Java 工程师", "tpl-classic", null),
                 "user-1");
-        skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, "多年经验",
-                List.of("kn-1")));
-        projectRepository.save(new ProjectExperience(new ProjectExperienceId("project-1"), "user-1", "交易中台",
-                "某公司", "后端", "2023-01", "2024-06", "Spring", "性能提升30%", "核心服务重构"));
-        templateRepository.save(new ResumeTemplate(new ResumeTemplateId("tpl-classic"), null, "经典简历", "单栏排版",
-                "{}", true));
+        skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1")));
+        projectRepository.save(new ProjectExperience(new ProjectExperienceId("project-1"), "user-1", "交易中台", "某公司",
+                "后端", "2023-01", "2024-06", "Spring", "性能提升30%", "核心服务重构"));
+        templateRepository
+                .save(new ResumeTemplate(new ResumeTemplateId("tpl-classic"), null, "经典简历", "单栏排版", "{}", true));
         service.replaceSkills(created.getId(), List.of("skill-1"), "user-1");
         service.replaceProjects(created.getId(), List.of("project-1"), "user-1");
 

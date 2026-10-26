@@ -16,8 +16,8 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
@@ -44,18 +44,12 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
     /**
      * 构造用户管理服务。
      *
-     * @param userRepository
-     *        用户仓储
-     * @param userQuery
-     *        用户查询
-     * @param passwordEncoder
-     *        密码编码器
-     * @param authorizationService
-     *        授权服务
-     * @param permissionCachePort
-     *        权限缓存失效端口
-     * @param domainLogger
-     *        领域日志
+     * @param userRepository       用户仓储
+     * @param userQuery            用户查询
+     * @param passwordEncoder      密码编码器
+     * @param authorizationService 授权服务
+     * @param permissionCachePort  权限缓存失效端口
+     * @param domainLogger         领域日志
      */
     public UserAdminServiceImpl(UserRepository userRepository, UserQuery userQuery, PasswordEncoder passwordEncoder,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
@@ -121,8 +115,8 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
             userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
         }
         List<UserResult> records = userPage.getRecords().stream()
-                .filter(user -> !filter.getOwnerBlacklist().contains(user.getId().getValue()))
-                .map(this::toResult).toList();
+                .filter(user -> !filter.getOwnerBlacklist().contains(user.getId().getValue())).map(this::toResult)
+                .toList();
         return new PageResult<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
     }
 

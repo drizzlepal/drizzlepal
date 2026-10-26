@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
 import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentAttachmentAssembler;
@@ -16,11 +16,8 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentA
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class ContentAttachmentRepositoryImpl
-        extends
-            BaseMybatisPlusRepository<ContentAttachmentMapper, ContentAttachmentDO>
-        implements
-            ContentAttachmentRepository {
+public class ContentAttachmentRepositoryImpl extends
+        BaseMybatisPlusRepository<ContentAttachmentMapper, ContentAttachmentDO> implements ContentAttachmentRepository {
 
     private final ContentAttachmentMapper contentAttachmentMapper;
 
@@ -29,10 +26,8 @@ public class ContentAttachmentRepositoryImpl
     /**
      * 构造 ContentAttachmentRepositoryImpl。
      *
-     * @param contentAttachmentMapper
-     *        内容附件 Mapper
-     * @param contentAttachmentAssembler
-     *        内容附件装配器
+     * @param contentAttachmentMapper    内容附件 Mapper
+     * @param contentAttachmentAssembler 内容附件装配器
      */
     public ContentAttachmentRepositoryImpl(ContentAttachmentMapper contentAttachmentMapper,
             ContentAttachmentAssembler contentAttachmentAssembler) {
@@ -117,8 +112,8 @@ public class ContentAttachmentRepositoryImpl
     @Override
     public PageResult<ContentAttachment> findPage(int page, int size, String keyword, String kind, Boolean archived,
             List<String> contentIds, String sortBy, boolean asc) {
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<ContentAttachmentDO> mpPage =
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<ContentAttachmentDO> mpPage = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(
+                page, size);
         QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
             wrapper.and(w -> w.like("file_name", keyword));

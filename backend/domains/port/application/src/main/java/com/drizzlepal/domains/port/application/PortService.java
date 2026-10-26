@@ -3,8 +3,8 @@ package com.drizzlepal.domains.port.application;
 import java.util.List;
 import java.util.Map;
 
-import com.drizzlepal.domains.common.domain.structure.Pageable;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.port.domain.model.Port;
 
 /**

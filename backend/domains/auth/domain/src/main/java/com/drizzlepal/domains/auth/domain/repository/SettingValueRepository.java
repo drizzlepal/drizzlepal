@@ -8,7 +8,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.SettingScopeType;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 
 /** 设置值仓储接口。 */
-public interface SettingValueRepository extends DomainRepository<SettingValue, String> {
+public interface SettingValueRepository extends DomainRepository {
 
     /** 保存设置值。 */
     SettingValue save(SettingValue settingValue);

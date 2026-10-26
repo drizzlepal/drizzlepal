@@ -19,8 +19,8 @@ import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionPageResponse;
@@ -51,8 +51,7 @@ public class PermissionAdminController extends AbstractInfrastructureController 
     /**
      * 创建权限。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的权限
      */
     @Operation(summary = "创建权限")
@@ -68,10 +67,8 @@ public class PermissionAdminController extends AbstractInfrastructureController 
     /**
      * 更新权限。
      *
-     * @param id
-     *        权限编码
-     * @param request
-     *        更新请求
+     * @param id      权限编码
+     * @param request 更新请求
      * @return 更新后的权限
      */
     @Operation(summary = "更新权限")
@@ -87,8 +84,7 @@ public class PermissionAdminController extends AbstractInfrastructureController 
     /**
      * 查询权限详情。
      *
-     * @param id
-     *        权限编码
+     * @param id 权限编码
      * @return 权限详情
      */
     @Operation(summary = "查询权限详情")
@@ -115,12 +111,9 @@ public class PermissionAdminController extends AbstractInfrastructureController 
     /**
      * 分页查询权限。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 权限分页结果
      */
     @Operation(summary = "分页查询权限")
@@ -139,8 +132,7 @@ public class PermissionAdminController extends AbstractInfrastructureController 
     /**
      * 删除权限。
      *
-     * @param id
-     *        权限编码
+     * @param id 权限编码
      * @return 无内容响应
      */
     @Operation(summary = "删除权限")

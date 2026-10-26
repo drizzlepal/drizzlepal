@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.message.domain.Comment;
 
 /** 评论领域仓储端口。 */
-public interface CommentRepository extends DomainRepository<Comment, String> {
+public interface CommentRepository extends DomainRepository {
 
     Comment save(Comment comment);
 

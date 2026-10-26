@@ -4,13 +4,13 @@ import com.drizzlepal.domains.agentic.domain.model.aggregate.Session;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionStatus;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import java.util.List;
 import java.util.Optional;
 
 /** 会话仓储端口。 */
-public interface SessionRepository extends DomainRepository<Session, SessionId> {
+public interface SessionRepository extends DomainRepository {
 
     Session save(Session session);
 

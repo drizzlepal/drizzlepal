@@ -3,8 +3,8 @@ package com.drizzlepal.domains.workflow.domain.repository;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowDefinition;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowDefinitionId;

@@ -2,8 +2,8 @@ package com.drizzlepal.domains.workflow.infrastructure.persistence.repository;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.exception.RepositoryException;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
@@ -24,11 +24,8 @@ import java.util.stream.Collectors;
  * 工作流实例仓储实现。
  */
 @Repository
-public class WorkflowInstanceRepositoryImpl
-        extends
-            BaseMybatisPlusRepository<WorkflowInstanceMapper, WorkflowInstanceDO>
-        implements
-            WorkflowInstanceRepository {
+public class WorkflowInstanceRepositoryImpl extends
+        BaseMybatisPlusRepository<WorkflowInstanceMapper, WorkflowInstanceDO> implements WorkflowInstanceRepository {
 
     private final TokenContextProvider tokenContextProvider;
 

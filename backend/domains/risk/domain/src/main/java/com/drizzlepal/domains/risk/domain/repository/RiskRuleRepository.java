@@ -3,7 +3,7 @@ package com.drizzlepal.domains.risk.domain.repository;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.RiskRule;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleId;
 import com.drizzlepal.domains.risk.domain.query.RiskRuleQuery;
@@ -11,7 +11,7 @@ import com.drizzlepal.domains.risk.domain.query.RiskRuleQuery;
 /**
  * 风控规则仓储。
  */
-public interface RiskRuleRepository extends DomainRepository<RiskRule, RiskRuleId> {
+public interface RiskRuleRepository extends DomainRepository {
 
     void save(RiskRule rule);
 

@@ -9,8 +9,8 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceComma
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
@@ -39,18 +39,12 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
     /**
      * 构造资源管理服务。
      *
-     * @param resourceRepository
-     *        资源仓储
-     * @param resourceQuery
-     *        资源查询
-     * @param authorizationService
-     *        授权服务
-     * @param permissionCachePort
-     *        权限缓存失效端口
-     * @param domainLogger
-     *        领域日志
-     * @param tagQueryPort
-     *        标签查询端口
+     * @param resourceRepository   资源仓储
+     * @param resourceQuery        资源查询
+     * @param authorizationService 授权服务
+     * @param permissionCachePort  权限缓存失效端口
+     * @param domainLogger         领域日志
+     * @param tagQueryPort         标签查询端口
      */
     public ResourceAdminServiceImpl(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,

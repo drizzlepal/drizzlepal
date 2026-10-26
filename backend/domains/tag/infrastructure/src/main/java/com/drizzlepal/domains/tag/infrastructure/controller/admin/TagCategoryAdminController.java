@@ -23,8 +23,8 @@ import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCom
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryCreateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryPageResponse;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryResponse;

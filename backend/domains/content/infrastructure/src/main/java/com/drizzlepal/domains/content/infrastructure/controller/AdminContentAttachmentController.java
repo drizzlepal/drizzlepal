@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundException;
 import com.drizzlepal.domains.content.application.result.AttachmentResult;

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.OrganizationAssembler;

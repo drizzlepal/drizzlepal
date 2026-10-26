@@ -15,7 +15,7 @@ import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepository;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskWhitelistDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskWhitelistMapper;
 import com.drizzlepal.domains.risk.infrastructure.persistence.assembler.RiskRecordAssembler;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
  * 白名单仓储实现：MyBatis-Plus 直查，查询结果按 created_at 降序。
@@ -63,10 +63,8 @@ public class RiskWhitelistRepositoryImpl implements RiskWhitelistRepository {
             wrapper.and(new Consumer<LambdaQueryWrapper<RiskWhitelistDO>>() {
                 @Override
                 public void accept(LambdaQueryWrapper<RiskWhitelistDO> w) {
-                    w.like(RiskWhitelistDO::getType, query.keyword())
-                            .or()
-                            .like(RiskWhitelistDO::getValue, query.keyword())
-                            .or()
+                    w.like(RiskWhitelistDO::getType, query.keyword()).or()
+                            .like(RiskWhitelistDO::getValue, query.keyword()).or()
                             .like(RiskWhitelistDO::getReason, query.keyword());
                 }
             });

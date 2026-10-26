@@ -22,7 +22,7 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.api.AuthConstants;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.risk.domain.repository;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.RiskBlacklist;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistId;
 import com.drizzlepal.domains.risk.domain.query.RiskBlacklistQuery;
@@ -11,7 +11,7 @@ import com.drizzlepal.domains.risk.domain.query.RiskBlacklistQuery;
 /**
  * 黑名单仓储。
  */
-public interface RiskBlacklistRepository extends DomainRepository<RiskBlacklist, RiskBlacklistId> {
+public interface RiskBlacklistRepository extends DomainRepository {
 
     void save(RiskBlacklist blacklist);
 

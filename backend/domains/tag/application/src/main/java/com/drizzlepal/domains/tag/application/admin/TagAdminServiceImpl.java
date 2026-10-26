@@ -7,9 +7,9 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.MergeTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
@@ -66,20 +66,13 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
     /**
      * 构造标签管理服务。
      *
-     * @param tagRepository
-     *        标签仓储
-     * @param tagCategoryRepository
-     *        标签类别仓储
-     * @param tagQuery
-     *        标签查询
-     * @param tagCachePort
-     *        标签缓存失效端口
-     * @param domainLogger
-     *        领域日志
-     * @param tagAuthorizationPort
-     *        标签授权端口
-     * @param tagReferencePort
-     *        标签跨域引用端口
+     * @param tagRepository         标签仓储
+     * @param tagCategoryRepository 标签类别仓储
+     * @param tagQuery              标签查询
+     * @param tagCachePort          标签缓存失效端口
+     * @param domainLogger          领域日志
+     * @param tagAuthorizationPort  标签授权端口
+     * @param tagReferencePort      标签跨域引用端口
      */
     public TagAdminServiceImpl(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
             TagQuery tagQuery, TagCachePort tagCachePort, DomainLogger domainLogger,
@@ -111,8 +104,8 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         tag.setCreatedBy(operatorId);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.operation("创建标签 tagId={} name={} slug={} categoryIds={} aliasCount={}",
-                tag.getId().getValue(), tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
+        domainLogger.operation("创建标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
+                tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
         return toResult(tag);
     }
 
@@ -140,8 +133,8 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         tag.replaceAliases(aliases);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.operation("更新标签 tagId={} name={} slug={} categoryIds={} aliasCount={}",
-                tag.getId().getValue(), tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
+        domainLogger.operation("更新标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
+                tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
         return toResult(tag);
     }
 
@@ -149,9 +142,8 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
     public TagResult findById(String id, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
         Tag tag = tagQuery.findById(new TagId(id));
-        tagAuthorizationPort.ensureTagInScope(
-                operatorId, tag.getId().getValue(), toCategoryIdValues(tag.getCategoryIds()),
-                tag.getCreatedBy(), RESOURCE_DETAIL);
+        tagAuthorizationPort.ensureTagInScope(operatorId, tag.getId().getValue(),
+                toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy(), RESOURCE_DETAIL);
         return toResult(tag);
     }
 
@@ -162,15 +154,13 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
             return List.of();
         }
         TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_ALL);
-        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream()
-                .filter(tag -> scope.allowsTag(tag.getId().getValue(), toCategoryIdValues(tag.getCategoryIds()),
-                        tag.getCreatedBy()))
+        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream().filter(tag -> scope
+                .allowsTag(tag.getId().getValue(), toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy()))
                 .map(this::toResult).toList();
     }
 
     /**
-     * 跨域标签元数据读取：按 id 批量返回标签名称/颜色/类别等展示信息，
-     * 不做操作者授权与数据范围过滤——调用方已在自己的聚合层判定读权
+     * 跨域标签元数据读取：按 id 批量返回标签名称/颜色/类别等展示信息， 不做操作者授权与数据范围过滤——调用方已在自己的聚合层判定读权
      * （例如内容域匿名公开列表按 api.content.public.read 授权）。
      */
     @Override
@@ -219,12 +209,10 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         Tag target = tagRepository.findById(targetId)
                 .orElseThrow(() -> new TagNotFoundException(command.getTargetId()));
         source.assertMergeableInto(target);
-        tagAuthorizationPort.ensureTagInScope(
-                operatorId, sourceId.getValue(), toCategoryIdValues(source.getCategoryIds()),
-                source.getCreatedBy(), RESOURCE_UPDATE);
-        tagAuthorizationPort.ensureTagInScope(
-                operatorId, targetId.getValue(), toCategoryIdValues(target.getCategoryIds()),
-                target.getCreatedBy(), RESOURCE_UPDATE);
+        tagAuthorizationPort.ensureTagInScope(operatorId, sourceId.getValue(),
+                toCategoryIdValues(source.getCategoryIds()), source.getCreatedBy(), RESOURCE_UPDATE);
+        tagAuthorizationPort.ensureTagInScope(operatorId, targetId.getValue(),
+                toCategoryIdValues(target.getCategoryIds()), target.getCreatedBy(), RESOURCE_UPDATE);
         ensureNameUniqueAfterMerge(target, source);
         long remapped = tagReferencePort.remap(sourceId.getValue(), targetId.getValue());
         target.absorb(source);
@@ -293,8 +281,7 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
             throw new TagCategoryNotProvidedException();
         }
         Set<TagCategoryId> resolved = categoryIds.stream().filter(value -> value != null && !value.isBlank())
-                .map(TagCategoryId::new)
-                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+                .map(TagCategoryId::new).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
         if (resolved.isEmpty()) {
             throw new TagCategoryNotProvidedException();
         }

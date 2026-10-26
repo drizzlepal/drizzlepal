@@ -6,7 +6,7 @@ import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Department;
 import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentId;
 
-public interface DepartmentRepository extends DomainRepository<Department, DepartmentId> {
+public interface DepartmentRepository extends DomainRepository {
 
     Department save(Department department);
 

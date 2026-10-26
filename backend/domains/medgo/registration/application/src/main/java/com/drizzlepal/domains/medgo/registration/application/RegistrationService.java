@@ -2,7 +2,7 @@ package com.drizzlepal.domains.medgo.registration.application;
 
 import java.time.LocalDate;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.command.CreateRegistrationCommand;
 import com.drizzlepal.domains.medgo.registration.application.result.RegistrationResult;
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
@@ -23,7 +23,7 @@ public interface RegistrationService {
     RegistrationResult findById(String orderId, String sessionId);
 
     /** 分页查询用户挂号单。 */
-    PageResult<RegistrationResult> listBySession(String sessionId,
-            java.util.Set<RegistrationStatus> statuses, LocalDate dateFrom, int page, int size);
+    PageResult<RegistrationResult> listBySession(String sessionId, java.util.Set<RegistrationStatus> statuses,
+            LocalDate dateFrom, int page, int size);
 
 }

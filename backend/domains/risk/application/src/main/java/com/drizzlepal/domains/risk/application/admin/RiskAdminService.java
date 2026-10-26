@@ -2,7 +2,7 @@ package com.drizzlepal.domains.risk.application.admin;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.RiskRule;
 
 /**
@@ -10,11 +10,11 @@ import com.drizzlepal.domains.risk.domain.model.RiskRule;
  */
 public interface RiskAdminService {
 
-    RiskRule create(String code, String name, String scene, int priority,
-            String conditionsJson, String action, String message, String operatorId);
+    RiskRule create(String code, String name, String scene, int priority, String conditionsJson, String action,
+            String message, String operatorId);
 
-    RiskRule update(String id, String name, String scene, int priority,
-            String conditionsJson, String action, String message, String operatorId);
+    RiskRule update(String id, String name, String scene, int priority, String conditionsJson, String action,
+            String message, String operatorId);
 
     void enable(String id, String operatorId);
 
@@ -22,8 +22,7 @@ public interface RiskAdminService {
 
     void delete(String id);
 
-    PageResult<RiskRule> page(String code, String name, String scene, String status,
-            int page, int size);
+    PageResult<RiskRule> page(String code, String name, String scene, String status, int page, int size);
 
     RiskRule detail(String id);
 

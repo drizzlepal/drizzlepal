@@ -17,8 +17,8 @@ import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.application.port.TagReferencePort;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
@@ -93,8 +93,8 @@ class TagAdminServiceImplTest {
 
     @Test
     void create_shouldCreateTag() {
-        var result = service.create(
-                (new CreateTagCommand("Java", null, List.of("c1"), "#fff000", "language", null)), OPERATOR_ID);
+        var result = service.create((new CreateTagCommand("Java", null, List.of("c1"), "#fff000", "language", null)),
+                OPERATOR_ID);
 
         TestIo.input("name", "Java");
         TestIo.output("tagId", result.getId());
@@ -106,8 +106,8 @@ class TagAdminServiceImplTest {
     void create_shouldSupportMultipleCategories() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null));
 
-        var result = service.create(
-                (new CreateTagCommand("Java", null, List.of("c1", "c2"), "#fff000", null, null)), OPERATOR_ID);
+        var result = service.create((new CreateTagCommand("Java", null, List.of("c1", "c2"), "#fff000", null, null)),
+                OPERATOR_ID);
 
         TestIo.input("categoryIds", "c1,c2");
         TestIo.output("categoryIds", String.join(",", result.getCategoryIds()));
@@ -120,8 +120,8 @@ class TagAdminServiceImplTest {
     void update_shouldModifyTag() {
         tagRepository.save(tag("t1", "Old", "c1"));
 
-        var result = service.update(
-                (new UpdateTagCommand("t1", "New", null, List.of("c1"), "#111", "updated", null)), OPERATOR_ID);
+        var result = service.update((new UpdateTagCommand("t1", "New", null, List.of("c1"), "#111", "updated", null)),
+                OPERATOR_ID);
 
         TestIo.input("tagId", "t1");
         TestIo.output("name", result.getName());
@@ -154,8 +154,8 @@ class TagAdminServiceImplTest {
     void create_shouldRejectEmptyCategories() {
         TestIo.input("categoryIds", "[]");
         TestIo.output("exception", TagCategoryNotProvidedException.class.getSimpleName());
-        assertThrows(TagCategoryNotProvidedException.class, () -> service
-                .create((new CreateTagCommand("Java", null, List.of(), "#fff", null, null)), OPERATOR_ID));
+        assertThrows(TagCategoryNotProvidedException.class,
+                () -> service.create((new CreateTagCommand("Java", null, List.of(), "#fff", null, null)), OPERATOR_ID));
     }
 
     @Test
@@ -206,8 +206,8 @@ class TagAdminServiceImplTest {
     void update_shouldAllowKeepingOwnName() {
         tagRepository.save(tag("t1", "Java", "c1"));
 
-        var result = service.update(
-                (new UpdateTagCommand("t1", "Java", null, List.of("c1"), "#111", null, null)), OPERATOR_ID);
+        var result = service.update((new UpdateTagCommand("t1", "Java", null, List.of("c1"), "#111", null, null)),
+                OPERATOR_ID);
 
         TestIo.input("tagId", "t1");
         TestIo.input("name", "Java");
@@ -324,8 +324,8 @@ class TagAdminServiceImplTest {
         Tag other = tag("t1", "Other", "c1");
         other.setCreatedBy("user-2");
         tagRepository.save(other);
-        doThrow(new AccessDeniedException("仅允许操作授权范围内的标签数据")).when(tagAuthorizationPort)
-                .ensureTagInScope(any(), any(), any(), any(), any());
+        doThrow(new AccessDeniedException("仅允许操作授权范围内的标签数据")).when(tagAuthorizationPort).ensureTagInScope(any(), any(),
+                any(), any(), any());
 
         TestIo.input("tagId", "t1");
         TestIo.output("exception", AccessDeniedException.class.getSimpleName());
@@ -372,9 +372,10 @@ class TagAdminServiceImplTest {
 
     @Test
     void create_shouldRejectBlankAndDuplicateAliases() {
-        var duplicate = assertThrows(TagAliasDuplicateException.class, () -> service.create(
-                new CreateTagCommand("Java", null, List.of("c1"), "#fff000", null, List.of("java", "java")),
-                OPERATOR_ID));
+        var duplicate = assertThrows(TagAliasDuplicateException.class,
+                () -> service.create(
+                        new CreateTagCommand("Java", null, List.of("c1"), "#fff000", null, List.of("java", "java")),
+                        OPERATOR_ID));
 
         TestIo.input("aliases", List.of("java", "java"));
         TestIo.output("exception", TagAliasDuplicateException.class.getSimpleName());
@@ -387,8 +388,10 @@ class TagAdminServiceImplTest {
         kotlin.addAlias("kotlin");
         tagRepository.save(kotlin);
 
-        var exception = assertThrows(TagAliasDuplicateException.class, () -> service.create(
-                new CreateTagCommand("Java", null, List.of("c1"), "#fff000", null, List.of("kotlin")), OPERATOR_ID));
+        var exception = assertThrows(TagAliasDuplicateException.class,
+                () -> service.create(
+                        new CreateTagCommand("Java", null, List.of("c1"), "#fff000", null, List.of("kotlin")),
+                        OPERATOR_ID));
 
         TestIo.input("existingTagName", "Kotlin");
         TestIo.input("attemptedAlias", "kotlin");
@@ -526,8 +529,7 @@ class TagAdminServiceImplTest {
         }
 
         public boolean existsByNameAndIdNot(String name, TagId id) {
-            return store.stream()
-                    .anyMatch(it -> it.getName().equals(name) && (id == null || !id.equals(it.getId())));
+            return store.stream().anyMatch(it -> it.getName().equals(name) && (id == null || !id.equals(it.getId())));
         }
 
         public boolean existsBySlugAndIdNot(String slug, TagId id) {
@@ -545,8 +547,8 @@ class TagAdminServiceImplTest {
         }
 
         public boolean existsByAliasAndIdNot(String alias, TagId id) {
-            return store.stream().anyMatch(
-                    it -> it.getAliases().contains(alias) && (id == null || !id.equals(it.getId())));
+            return store.stream()
+                    .anyMatch(it -> it.getAliases().contains(alias) && (id == null || !id.equals(it.getId())));
         }
 
         public Optional<Tag> findByAlias(String alias) {
@@ -554,12 +556,12 @@ class TagAdminServiceImplTest {
         }
 
         public Set<String> findAliasesByTagId(TagId id) {
-            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(Tag::getAliases)
-                    .orElse(Set.of());
+            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(Tag::getAliases).orElse(Set.of());
         }
 
         public void updateUsageCount(TagId id, int usageCount) {
-            store.stream().filter(it -> it.getId().equals(id)).findFirst().ifPresent(it -> it.setUsageCount(usageCount));
+            store.stream().filter(it -> it.getId().equals(id)).findFirst()
+                    .ifPresent(it -> it.setUsageCount(usageCount));
         }
 
         public void deleteById(TagId id) {

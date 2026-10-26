@@ -8,7 +8,7 @@ import java.util.Optional;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 
-public interface PermissionRepository extends DomainRepository<Permission, PermissionId> {
+public interface PermissionRepository extends DomainRepository {
 
     Permission save(Permission permission);
 

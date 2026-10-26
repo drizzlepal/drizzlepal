@@ -3,8 +3,8 @@ package com.drizzlepal.domains.workflow.api.service;
 import java.util.Map;
 
 import com.drizzlepal.domains.common.api.service.ApiService;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.workflow.application.command.CreateWorkflowDefinitionCommand;
 import com.drizzlepal.domains.workflow.application.command.UpdateWorkflowDefinitionCommand;
 import com.drizzlepal.domains.workflow.application.result.WorkflowDefinitionResult;

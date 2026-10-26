@@ -23,7 +23,7 @@ import com.drizzlepal.domains.audit.domain.query.RuntimeLogQuery;
 import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
  * 审计日志查询应用服务实现：入口统一走动作级功能权限校验，查询直连各领域仓储。
@@ -55,14 +55,10 @@ public class AuditLogAdminServiceImpl implements AuditLogAdminService {
     /**
      * 构造审计查询服务。
      *
-     * @param operationRepository
-     *        操作审计仓储
-     * @param loginRepository
-     *        认证审计仓储
-     * @param runtimeRepository
-     *        运行日志仓储
-     * @param authorizationPort
-     *        授权端口
+     * @param operationRepository 操作审计仓储
+     * @param loginRepository     认证审计仓储
+     * @param runtimeRepository   运行日志仓储
+     * @param authorizationPort   授权端口
      */
     public AuditLogAdminServiceImpl(OperationAuditRecordRepository operationRepository,
             LoginAuditRecordRepository loginRepository, RuntimeLogRecordRepository runtimeRepository,

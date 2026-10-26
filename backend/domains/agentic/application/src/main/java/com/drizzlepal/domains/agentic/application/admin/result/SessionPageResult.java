@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.agentic.application.admin.result;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import java.util.List;
 import lombok.Data;
 

@@ -6,8 +6,8 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.api.service.AbstractApiService;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.workflow.api.service.WorkflowApiService;
 import com.drizzlepal.domains.workflow.application.WorkflowDefinitionAdminService;
 import com.drizzlepal.domains.workflow.application.command.CreateWorkflowDefinitionCommand;

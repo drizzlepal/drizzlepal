@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.workflow.domain.port;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowInstance;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus;
 

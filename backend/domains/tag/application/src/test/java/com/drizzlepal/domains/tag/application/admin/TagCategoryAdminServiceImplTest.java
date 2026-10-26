@@ -15,8 +15,8 @@ import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCom
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
@@ -112,8 +112,8 @@ class TagCategoryAdminServiceImplTest {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("root"), "系统内置", null, 1, null));
         tagCategoryRepository
                 .save(new TagCategory(new TagCategoryId("cat-perm"), "系统权限", new TagCategoryId("root"), 2, null));
-        tagCategoryRepository.save(
-                new TagCategory(new TagCategoryId("cat-content"), "内容相关", new TagCategoryId("root"), 3, null));
+        tagCategoryRepository
+                .save(new TagCategory(new TagCategoryId("cat-content"), "内容相关", new TagCategoryId("root"), 3, null));
         tagRepository.save(tag("t-api", "接口", "cat-perm"));
         tagRepository.save(tag("t-article", "文章", "cat-content"));
 
@@ -332,6 +332,7 @@ class TagCategoryAdminServiceImplTest {
 
     private static class InMemoryTagCategoryRepository implements TagCategoryRepository {
         private final List<TagCategory> store = new ArrayList<>();
+
         public TagCategory save(TagCategory category) {
             store.removeIf(it -> it.getId().equals(category.getId()));
             store.add(category);
@@ -377,8 +378,7 @@ class TagCategoryAdminServiceImplTest {
         }
 
         public boolean existsByNameAndIdNot(String name, TagId id) {
-            return store.stream()
-                    .anyMatch(it -> it.getName().equals(name) && (id == null || !id.equals(it.getId())));
+            return store.stream().anyMatch(it -> it.getName().equals(name) && (id == null || !id.equals(it.getId())));
         }
 
         public boolean existsBySlugAndIdNot(String slug, TagId id) {
@@ -396,8 +396,8 @@ class TagCategoryAdminServiceImplTest {
         }
 
         public boolean existsByAliasAndIdNot(String alias, TagId id) {
-            return store.stream().anyMatch(
-                    it -> it.getAliases().contains(alias) && (id == null || !id.equals(it.getId())));
+            return store.stream()
+                    .anyMatch(it -> it.getAliases().contains(alias) && (id == null || !id.equals(it.getId())));
         }
 
         public Optional<Tag> findByAlias(String alias) {
@@ -405,12 +405,12 @@ class TagCategoryAdminServiceImplTest {
         }
 
         public Set<String> findAliasesByTagId(TagId id) {
-            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(Tag::getAliases)
-                    .orElse(Set.of());
+            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(Tag::getAliases).orElse(Set.of());
         }
 
         public void updateUsageCount(TagId id, int usageCount) {
-            store.stream().filter(it -> it.getId().equals(id)).findFirst().ifPresent(it -> it.setUsageCount(usageCount));
+            store.stream().filter(it -> it.getId().equals(id)).findFirst()
+                    .ifPresent(it -> it.setUsageCount(usageCount));
         }
 
         public void deleteById(TagId id) {

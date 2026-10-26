@@ -22,12 +22,11 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationService
-        implements
-            DataPermissionPolicyAdminService {
+        implements DataPermissionPolicyAdminService {
 
     private final DataPermissionPolicyRepository dataPermissionPolicyRepository;
 
@@ -42,16 +41,11 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
     /**
      * 构造数据权限策略管理服务。
      *
-     * @param dataPermissionPolicyRepository
-     *        数据权限策略仓储
-     * @param dataPermissionPolicyQuery
-     *        数据权限策略查询
-     * @param authorizationService
-     *        授权服务
-     * @param permissionCachePort
-     *        权限缓存失效端口
-     * @param domainLogger
-     *        领域日志
+     * @param dataPermissionPolicyRepository 数据权限策略仓储
+     * @param dataPermissionPolicyQuery      数据权限策略查询
+     * @param authorizationService           授权服务
+     * @param permissionCachePort            权限缓存失效端口
+     * @param domainLogger                   领域日志
      */
     public DataPermissionPolicyAdminServiceImpl(DataPermissionPolicyRepository dataPermissionPolicyRepository,
             DataPermissionPolicyQuery dataPermissionPolicyQuery, AuthorizationService authorizationService,
@@ -166,8 +160,7 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
     }
 
     private static void validateScopeValues(DataScopeType scopeType, List<String> scopeValues) {
-        List<String> normalized = scopeValues == null
-                ? List.of()
+        List<String> normalized = scopeValues == null ? List.of()
                 : scopeValues.stream().filter(value -> value != null && !value.isBlank()).toList();
         if (scopeType.requiresScopeValues() && normalized.isEmpty()) {
             throw new InvalidDataScopeException("策略类型 " + scopeType.name() + " 必须配置非空的 scopeValues");

@@ -8,8 +8,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
@@ -31,16 +31,11 @@ public class ScheduleAdminServiceImpl extends AbstractApplicationService impleme
     /**
      * 构造日程管理服务。
      *
-     * @param scheduleRepository
-     *        日程仓储
-     * @param scheduleQuery
-     *        日程查询
-     * @param domainLogger
-     *        领域日志
-     * @param tagQueryPort
-     *        标签查询端口
-     * @param scheduleAuthorizationPort
-     *        日程授权端口
+     * @param scheduleRepository        日程仓储
+     * @param scheduleQuery             日程查询
+     * @param domainLogger              领域日志
+     * @param tagQueryPort              标签查询端口
+     * @param scheduleAuthorizationPort 日程授权端口
      */
     public ScheduleAdminServiceImpl(ScheduleRepository scheduleRepository, ScheduleQuery scheduleQuery,
             DomainLogger domainLogger, TagQueryPort tagQueryPort, ScheduleAuthorizationPort scheduleAuthorizationPort) {

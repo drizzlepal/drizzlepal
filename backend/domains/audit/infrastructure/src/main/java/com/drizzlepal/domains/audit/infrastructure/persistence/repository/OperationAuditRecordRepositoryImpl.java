@@ -19,7 +19,7 @@ import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordReposi
 import com.drizzlepal.domains.audit.infrastructure.persistence.assembler.AuditRecordAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogMapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
  * 操作审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
@@ -34,8 +34,7 @@ public class OperationAuditRecordRepositoryImpl implements OperationAuditRecordR
     /**
      * 构造仓储实现。
      *
-     * @param mapper
-     *        操作日志 Mapper
+     * @param mapper 操作日志 Mapper
      */
     public OperationAuditRecordRepositoryImpl(OperationLogMapper mapper) {
         this.mapper = mapper;

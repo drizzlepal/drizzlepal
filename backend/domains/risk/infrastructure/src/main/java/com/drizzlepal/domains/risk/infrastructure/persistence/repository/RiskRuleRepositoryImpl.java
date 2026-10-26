@@ -15,7 +15,7 @@ import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskRuleDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskRuleMapper;
 import com.drizzlepal.domains.risk.infrastructure.persistence.assembler.RiskRecordAssembler;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
  * 风控规则仓储实现：MyBatis-Plus 直查，查询结果按 priority 升序、created_at 降序。
@@ -68,9 +68,7 @@ public class RiskRuleRepositoryImpl implements RiskRuleRepository {
             wrapper.and(new Consumer<LambdaQueryWrapper<RiskRuleDO>>() {
                 @Override
                 public void accept(LambdaQueryWrapper<RiskRuleDO> w) {
-                    w.like(RiskRuleDO::getCode, query.keyword())
-                            .or()
-                            .like(RiskRuleDO::getName, query.keyword());
+                    w.like(RiskRuleDO::getCode, query.keyword()).or().like(RiskRuleDO::getName, query.keyword());
                 }
             });
         }

@@ -30,7 +30,7 @@ import com.drizzlepal.domains.audit.infrastructure.controller.dto.OperationLogRe
 import com.drizzlepal.domains.audit.infrastructure.controller.dto.RuntimeLogPageResponse;
 import com.drizzlepal.domains.audit.infrastructure.controller.dto.RuntimeLogResponse;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,10 +53,8 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
     /**
      * 构造审计日志管理控制器。
      *
-     * @param auditLogAdminService
-     *        审计日志查询服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param auditLogAdminService 审计日志查询服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public AuditLogAdminController(AuditLogAdminService auditLogAdminService,
             TokenContextProvider tokenContextProvider) {
@@ -67,26 +65,16 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询操作日志。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页数量
-     * @param timeFrom
-     *        起始时间（含）
-     * @param timeTo
-     *        截止时间（含）
-     * @param userId
-     *        操作人编码
-     * @param module
-     *        模块编码
-     * @param action
-     *        动作编码
-     * @param result
-     *        结果（SUCCESS/FAIL）
-     * @param traceId
-     *        链路追踪标识
-     * @param keyword
-     *        关键字（路径/操作人/模块/动作模糊匹配）
+     * @param page     页码
+     * @param size     每页数量
+     * @param timeFrom 起始时间（含）
+     * @param timeTo   截止时间（含）
+     * @param userId   操作人编码
+     * @param module   模块编码
+     * @param action   动作编码
+     * @param result   结果（SUCCESS/FAIL）
+     * @param traceId  链路追踪标识
+     * @param keyword  关键字（路径/操作人/模块/动作模糊匹配）
      * @return 操作日志分页响应
      */
     @Operation(summary = "分页查询操作日志")
@@ -111,8 +99,7 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
     /**
      * 查询操作日志详情。
      *
-     * @param id
-     *        记录编码
+     * @param id 记录编码
      * @return 操作日志详情
      */
     @Operation(summary = "查询操作日志详情")
@@ -126,24 +113,15 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询登录日志。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页数量
-     * @param timeFrom
-     *        起始时间（含）
-     * @param timeTo
-     *        截止时间（含）
-     * @param eventType
-     *        事件类型
-     * @param identifier
-     *        登录标识模糊匹配
-     * @param terminal
-     *        终端类型
-     * @param traceId
-     *        链路追踪标识
-     * @param keyword
-     *        关键字（标识/用户名/失败原因模糊匹配）
+     * @param page       页码
+     * @param size       每页数量
+     * @param timeFrom   起始时间（含）
+     * @param timeTo     截止时间（含）
+     * @param eventType  事件类型
+     * @param identifier 登录标识模糊匹配
+     * @param terminal   终端类型
+     * @param traceId    链路追踪标识
+     * @param keyword    关键字（标识/用户名/失败原因模糊匹配）
      * @return 登录日志分页响应
      */
     @Operation(summary = "分页查询登录日志")
@@ -166,24 +144,15 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询运行日志。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页数量
-     * @param timeFrom
-     *        起始时间（含）
-     * @param timeTo
-     *        截止时间（含）
-     * @param level
-     *        日志级别（WARN/ERROR）
-     * @param service
-     *        服务标识
-     * @param traceId
-     *        链路追踪标识
-     * @param loggerKeyword
-     *        Logger 名模糊匹配
-     * @param messageKeyword
-     *        消息/异常关键字模糊匹配
+     * @param page           页码
+     * @param size           每页数量
+     * @param timeFrom       起始时间（含）
+     * @param timeTo         截止时间（含）
+     * @param level          日志级别（WARN/ERROR）
+     * @param service        服务标识
+     * @param traceId        链路追踪标识
+     * @param loggerKeyword  Logger 名模糊匹配
+     * @param messageKeyword 消息/异常关键字模糊匹配
      * @return 运行日志分页响应
      */
     @Operation(summary = "分页查询运行日志")
@@ -206,8 +175,7 @@ public class AuditLogAdminController extends AbstractInfrastructureController {
     /**
      * 按 traceId 聚合链路视图（24 小时窗口内三类事件混排）。
      *
-     * @param traceId
-     *        链路追踪标识
+     * @param traceId 链路追踪标识
      * @return 链路视图响应
      */
     @Operation(summary = "traceId 链路聚合视图")

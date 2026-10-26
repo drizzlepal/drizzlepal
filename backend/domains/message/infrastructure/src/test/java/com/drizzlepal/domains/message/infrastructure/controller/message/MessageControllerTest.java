@@ -16,7 +16,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
 import com.drizzlepal.domains.message.application.command.CommentPageQuery;
 import com.drizzlepal.domains.message.application.command.MessagePageQuery;
@@ -54,7 +54,8 @@ class MessageControllerTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        MessageDTO dto = new MessageDTO("msg-1", "user-1", "user-2", "hello", "SYSTEM", true, null, LocalDateTime.now());
+        MessageDTO dto = new MessageDTO("msg-1", "user-1", "user-2", "hello", "SYSTEM", true, null,
+                LocalDateTime.now());
         when(messageService.markRead(eq("msg-1"), eq("user-1"))).thenReturn(dto);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);

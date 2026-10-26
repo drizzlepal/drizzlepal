@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
 import com.drizzlepal.domains.medgo.staffing.application.command.CreateDepartmentCommand;
 import com.drizzlepal.domains.medgo.staffing.application.command.CreateDoctorCommand;
@@ -37,14 +37,10 @@ public class StaffingAdminServiceImpl extends AbstractApplicationService impleme
     /**
      * 构造科室与医生管理服务实现。
      *
-     * @param departmentRepository
-     *        科室仓储
-     * @param doctorRepository
-     *        医生仓储
-     * @param staffingQueryService
-     *        科室与医生查询服务
-     * @param domainLogger
-     *        领域日志
+     * @param departmentRepository 科室仓储
+     * @param doctorRepository     医生仓储
+     * @param staffingQueryService 科室与医生查询服务
+     * @param domainLogger         领域日志
      */
     public StaffingAdminServiceImpl(DepartmentRepository departmentRepository, DoctorRepository doctorRepository,
             StaffingQueryService staffingQueryService, DomainLogger domainLogger) {
@@ -147,8 +143,7 @@ public class StaffingAdminServiceImpl extends AbstractApplicationService impleme
     }
 
     private String requireDeptName(String deptId) {
-        return departmentRepository.findById(new DepartmentId(deptId))
-                .map(Department::getName)
+        return departmentRepository.findById(new DepartmentId(deptId)).map(Department::getName)
                 .orElseThrow(() -> new DepartmentNotFoundException(deptId));
     }
 
@@ -158,12 +153,11 @@ public class StaffingAdminServiceImpl extends AbstractApplicationService impleme
     }
 
     private DoctorResult toResult(Doctor doctor) {
-        String deptName = departmentRepository.findById(new DepartmentId(doctor.getDeptId()))
-                .map(Department::getName).orElse(null);
+        String deptName = departmentRepository.findById(new DepartmentId(doctor.getDeptId())).map(Department::getName)
+                .orElse(null);
         return new DoctorResult(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
-                doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(),
-                doctor.getAvatar(), doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(),
-                doctor.getStudioId());
+                doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(), doctor.getAvatar(),
+                doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(), doctor.getStudioId());
     }
 
 }

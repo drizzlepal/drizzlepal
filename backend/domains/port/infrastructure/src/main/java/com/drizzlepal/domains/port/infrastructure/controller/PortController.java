@@ -15,7 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.port.application.PortService;
 import com.drizzlepal.domains.port.domain.model.Port;
 
@@ -54,7 +55,7 @@ public class PortController {
      */
     @Operation(summary = "分页查询端口")
     @GetMapping
-    public ResponseEntity<com.drizzlepal.domains.common.domain.structure.PageResult<Port>> pagePorts(
+    public ResponseEntity<PageResult<Port>> pagePorts(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "20") int size,
             @Parameter(description = "关键词") @RequestParam(required = false) String keyword,

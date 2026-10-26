@@ -15,8 +15,8 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
@@ -52,8 +52,8 @@ class UserAdminServiceImplTest {
         userQuery = mock(UserQuery.class);
         passwordEncoder = mock(PasswordEncoder.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService, mock(PermissionCachePort.class),
-                mock(DomainLogger.class));
+        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService,
+                mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
     @Test

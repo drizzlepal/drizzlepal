@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.risk.application.admin;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.RiskEvent;
 import com.drizzlepal.domains.risk.domain.query.RiskEventQuery;
 import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;

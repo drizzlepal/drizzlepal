@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
 import com.drizzlepal.domains.medgo.staffing.application.result.DepartmentResult;
 import com.drizzlepal.domains.medgo.staffing.application.result.DoctorResult;
@@ -40,14 +40,10 @@ public class StaffingQueryImpl implements StaffingQueryService {
     /**
      * 构造科室与医生查询实现。
      *
-     * @param departmentMapper
-     *        科室 Mapper
-     * @param doctorMapper
-     *        医生 Mapper
-     * @param departmentAssembler
-     *        科室装配器
-     * @param doctorAssembler
-     *        医生装配器
+     * @param departmentMapper    科室 Mapper
+     * @param doctorMapper        医生 Mapper
+     * @param departmentAssembler 科室装配器
+     * @param doctorAssembler     医生装配器
      */
     public StaffingQueryImpl(DepartmentMapper departmentMapper, DoctorMapper doctorMapper,
             DepartmentAssembler departmentAssembler, DoctorAssembler doctorAssembler) {
@@ -65,8 +61,7 @@ public class StaffingQueryImpl implements StaffingQueryService {
         wrapper.orderByAsc("sort");
         wrapper.orderByAsc("created_at");
         Page<DepartmentDO> result = departmentMapper.selectPage(mpPage, wrapper);
-        List<DepartmentResult> records = result.getRecords().stream()
-                .map(departmentAssembler::toResult).toList();
+        List<DepartmentResult> records = result.getRecords().stream().map(departmentAssembler::toResult).toList();
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
@@ -106,16 +101,17 @@ public class StaffingQueryImpl implements StaffingQueryService {
     private List<DoctorResult> toResults(List<DoctorDO> records) {
         List<String> deptIds = records.stream().map(DoctorDO::getDeptId).filter(Objects::nonNull).distinct().toList();
         Map<String, String> deptIndex = deptIndex(deptIds);
-        return records.stream().map(dataObject -> doctorAssembler.toResult(dataObject,
-                deptIndex.get(dataObject.getDeptId()))).toList();
+        return records.stream()
+                .map(dataObject -> doctorAssembler.toResult(dataObject, deptIndex.get(dataObject.getDeptId())))
+                .toList();
     }
 
     private Map<String, String> deptIndex(List<String> deptIds) {
         if (deptIds.isEmpty()) {
             return Map.of();
         }
-        return departmentMapper.selectBatchIds(deptIds).stream().collect(Collectors.toMap(DepartmentDO::getId,
-                DepartmentDO::getName, (left, right) -> left));
+        return departmentMapper.selectBatchIds(deptIds).stream()
+                .collect(Collectors.toMap(DepartmentDO::getId, DepartmentDO::getName, (left, right) -> left));
     }
 
     private DoctorDO findActiveDoctor(String doctorId) {

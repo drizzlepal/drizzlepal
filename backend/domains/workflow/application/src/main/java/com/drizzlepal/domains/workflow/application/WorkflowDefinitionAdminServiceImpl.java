@@ -4,8 +4,8 @@ import java.util.UUID;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.workflow.application.command.CreateWorkflowDefinitionCommand;
 import com.drizzlepal.domains.workflow.application.command.UpdateWorkflowDefinitionCommand;
 import com.drizzlepal.domains.workflow.application.result.WorkflowDefinitionResult;

@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.resume.application.command.CreateResumeCommand;
 import com.drizzlepal.domains.resume.application.command.UpdateResumeCommand;
 import com.drizzlepal.domains.resume.application.query.ResumeQuery;
@@ -51,16 +51,11 @@ public class ResumeServiceImpl extends AbstractApplicationService implements Res
     /**
      * 构造简历应用服务。
      *
-     * @param resumeRepository
-     *        简历仓储
-     * @param skillRepository
-     *        技能仓储
-     * @param projectRepository
-     *        项目经历仓储
-     * @param templateRepository
-     *        模板仓储
-     * @param domainLogger
-     *        领域日志
+     * @param resumeRepository   简历仓储
+     * @param skillRepository    技能仓储
+     * @param projectRepository  项目经历仓储
+     * @param templateRepository 模板仓储
+     * @param domainLogger       领域日志
      */
     public ResumeServiceImpl(ResumeRepository resumeRepository, SkillRepository skillRepository,
             ProjectExperienceRepository projectRepository, ResumeTemplateRepository templateRepository,
@@ -75,8 +70,7 @@ public class ResumeServiceImpl extends AbstractApplicationService implements Res
     @Override
     public ResumeResult create(CreateResumeCommand command, String ownerId) {
         Resume resume = new Resume(new ResumeId(UUID.randomUUID().toString()), ownerId, command.getName(),
-                command.getTargetPosition(), null, command.getTemplateId(), command.getProfile(),
-                List.of(), List.of());
+                command.getTargetPosition(), null, command.getTemplateId(), command.getProfile(), List.of(), List.of());
         resume = resumeRepository.save(resume);
         domainLogger.operation("创建简历 resumeId={} ownerId={} name={}", resume.getId().getValue(), ownerId,
                 resume.getName());
@@ -141,8 +135,7 @@ public class ResumeServiceImpl extends AbstractApplicationService implements Res
     }
 
     private Resume requireOwnedResume(String id, String ownerId) {
-        Resume resume = resumeRepository.findById(new ResumeId(id))
-                .orElseThrow(() -> new ResumeNotFoundException(id));
+        Resume resume = resumeRepository.findById(new ResumeId(id)).orElseThrow(() -> new ResumeNotFoundException(id));
         if (!resume.getOwnerId().equals(ownerId)) {
             throw new ResumeNotBelongToUserException(id);
         }
@@ -193,10 +186,9 @@ public class ResumeServiceImpl extends AbstractApplicationService implements Res
         Map<String, ProjectExperience> projectIndex = toProjectIndex(allProjectIds);
         Map<String, String> templateIndex = toTemplateNameIndex(resumes);
         return resumes.stream()
-                .map(resume -> toResult(resume,
-                        skillIdIndex.getOrDefault(resume.getId().getValue(), List.of()),
-                        projectIdIndex.getOrDefault(resume.getId().getValue(), List.of()),
-                        skillIndex, knowledgeIndex, projectIndex, templateIndex))
+                .map(resume -> toResult(resume, skillIdIndex.getOrDefault(resume.getId().getValue(), List.of()),
+                        projectIdIndex.getOrDefault(resume.getId().getValue(), List.of()), skillIndex, knowledgeIndex,
+                        projectIndex, templateIndex))
                 .toList();
     }
 
@@ -209,9 +201,7 @@ public class ResumeServiceImpl extends AbstractApplicationService implements Res
                 .toList();
         List<ProjectResult> projects = projectIds.stream().map(projectIndex::get).filter(Objects::nonNull)
                 .map(ResultMapper::toProjectResult).toList();
-        String templateName = resume.getTemplateId() == null
-                ? null
-                : templateIndex.get(resume.getTemplateId());
+        String templateName = resume.getTemplateId() == null ? null : templateIndex.get(resume.getTemplateId());
         return new ResumeResult(resume.getId().getValue(), resume.getName(), resume.getTargetPosition(),
                 resume.getStatus().name(), resume.getTemplateId(), templateName, resume.getProfileJson(), skills,
                 projects, resume.getCreatedAt());
@@ -240,8 +230,8 @@ public class ResumeServiceImpl extends AbstractApplicationService implements Res
             return Map.of();
         }
         List<ResumeTemplateId> ids = templateIds.stream().map(ResumeTemplateId::new).toList();
-        return templateRepository.findByIds(ids).stream().collect(Collectors.toMap(
-                template -> template.getId().getValue(), ResumeTemplate::getName, (first, second) -> first));
+        return templateRepository.findByIds(ids).stream().collect(Collectors
+                .toMap(template -> template.getId().getValue(), ResumeTemplate::getName, (first, second) -> first));
     }
 
 }

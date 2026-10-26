@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.workflow.application.command;
 
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 /**
  * 工作流实例分页查询命令。

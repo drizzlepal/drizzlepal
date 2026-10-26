@@ -4,7 +4,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.workflow.application.command.ApproveWorkflowNodeCommand;
 import com.drizzlepal.domains.workflow.application.command.CancelWorkflowInstanceCommand;
 import com.drizzlepal.domains.workflow.application.command.RunWorkflowDefinitionCommand;
@@ -43,12 +43,9 @@ public class WorkflowExecutionServiceImpl implements WorkflowExecutionService {
     /**
      * 构造工作流执行应用服务实现。
      *
-     * @param workflowDefinitionRepository
-     *        流程定义仓储
-     * @param workflowInstanceRepository
-     *        工作流实例仓储
-     * @param workflowExecutor
-     *        工作流执行器
+     * @param workflowDefinitionRepository 流程定义仓储
+     * @param workflowInstanceRepository   工作流实例仓储
+     * @param workflowExecutor             工作流执行器
      */
     public WorkflowExecutionServiceImpl(WorkflowDefinitionRepository workflowDefinitionRepository,
             WorkflowInstanceRepository workflowInstanceRepository, WorkflowExecutor workflowExecutor) {

@@ -9,10 +9,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
-import com.drizzlepal.domains.common.domain.structure.TreeBuilder;
+import com.drizzlepal.domains.common.application.service.TreeBuilder;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
@@ -66,25 +66,17 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
     /**
      * 构造标签类别管理服务。
      *
-     * @param tagCategoryRepository
-     *        标签类别仓储
-     * @param tagRepository
-     *        标签仓储
-     * @param tagCategoryDomainService
-     *        标签类别领域服务
-     * @param tagCategoryQuery
-     *        标签类别查询
-     * @param tagCachePort
-     *        标签缓存失效端口
-     * @param domainLogger
-     *        领域日志
-     * @param tagAuthorizationPort
-     *        标签授权端口
+     * @param tagCategoryRepository    标签类别仓储
+     * @param tagRepository            标签仓储
+     * @param tagCategoryDomainService 标签类别领域服务
+     * @param tagCategoryQuery         标签类别查询
+     * @param tagCachePort             标签缓存失效端口
+     * @param domainLogger             领域日志
+     * @param tagAuthorizationPort     标签授权端口
      */
     public TagCategoryAdminServiceImpl(TagCategoryRepository tagCategoryRepository, TagRepository tagRepository,
             TagCategoryDomainService tagCategoryDomainService, TagCategoryQuery tagCategoryQuery,
-            TagCachePort tagCachePort, DomainLogger domainLogger,
-            TagAuthorizationPort tagAuthorizationPort) {
+            TagCachePort tagCachePort, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagRepository = tagRepository;
         this.tagCategoryDomainService = tagCategoryDomainService;
@@ -200,10 +192,8 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
     /**
      * 计算过滤后需保留的类别 ID 集合：选中类别 + 各自祖先链（保证 TreeBuilder 仍能从根挂接）。
      *
-     * @param allCategories
-     *        全部类别
-     * @param categoryIds
-     *        选中的类别 ID 集合；为空返回 null 表示不过滤
+     * @param allCategories 全部类别
+     * @param categoryIds   选中的类别 ID 集合；为空返回 null 表示不过滤
      * @return 保留集合，不过滤时为 null
      */
     private Set<String> resolveKeptCategoryIds(List<TagCategory> allCategories, List<String> categoryIds) {

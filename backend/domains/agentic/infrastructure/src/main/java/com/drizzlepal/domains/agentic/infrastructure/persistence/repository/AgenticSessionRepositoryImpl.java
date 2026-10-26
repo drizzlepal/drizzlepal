@@ -7,7 +7,7 @@ import com.drizzlepal.domains.agentic.domain.repository.SessionRepository;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.assembler.SessionAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.AgenticSessionMapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -22,8 +22,7 @@ import java.util.stream.Collectors;
 
 /** 会话仓储实现。 */
 @Repository
-public class AgenticSessionRepositoryImpl
-        extends BaseMybatisPlusRepository<AgenticSessionMapper, SessionDO>
+public class AgenticSessionRepositoryImpl extends BaseMybatisPlusRepository<AgenticSessionMapper, SessionDO>
         implements SessionRepository {
 
     public AgenticSessionRepositoryImpl(AgenticSessionMapper mapper) {
@@ -43,75 +42,55 @@ public class AgenticSessionRepositoryImpl
 
     @Override
     public Optional<Session> findById(SessionId sessionId) {
-        return Optional.ofNullable(mapper.selectById(sessionId.getValue().toString()))
-                .map(SessionAssembler::toDomain);
+        return Optional.ofNullable(mapper.selectById(sessionId.getValue().toString())).map(SessionAssembler::toDomain);
     }
 
     @Override
     public List<Session> findByUserId(String userId) {
-        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getUserId, userId)
-                .eq(SessionDO::getDeleted, false)
-                .orderByDesc(SessionDO::getCreatedAt);
-        return mapper.selectList(wrapper).stream()
-                .map(SessionAssembler::toDomain)
-                .collect(Collectors.toList());
+        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>().eq(SessionDO::getUserId, userId)
+                .eq(SessionDO::getDeleted, false).orderByDesc(SessionDO::getCreatedAt);
+        return mapper.selectList(wrapper).stream().map(SessionAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
     public List<Session> findActiveByUserId(String userId, int limit) {
-        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getUserId, userId)
-                .eq(SessionDO::getDeleted, false)
-                .eq(SessionDO::getStatus, "ACTIVE")
-                .orderByDesc(SessionDO::getCreatedAt)
-                .last("LIMIT " + limit);
-        return mapper.selectList(wrapper).stream()
-                .map(SessionAssembler::toDomain)
-                .collect(Collectors.toList());
+        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>().eq(SessionDO::getUserId, userId)
+                .eq(SessionDO::getDeleted, false).eq(SessionDO::getStatus, "ACTIVE")
+                .orderByDesc(SessionDO::getCreatedAt).last("LIMIT " + limit);
+        return mapper.selectList(wrapper).stream().map(SessionAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
     public PageResult<Session> findPageByUserId(String userId, int page, int size, SessionStatus status) {
-        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getUserId, userId)
-                .eq(SessionDO::getDeleted, false)
-                .orderByDesc(SessionDO::getCreatedAt);
+        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>().eq(SessionDO::getUserId, userId)
+                .eq(SessionDO::getDeleted, false).orderByDesc(SessionDO::getCreatedAt);
 
         if (status != null) {
             wrapper.eq(SessionDO::getStatus, status.name());
         }
 
-        IPage<SessionDO> pageResult = mapper.selectPage(
-                new Page<>(1, 1000), // 先查足够多再内存分页，实际项目可优化
-                wrapper
-        );
+        IPage<SessionDO> pageResult = mapper.selectPage(new Page<>(1, 1000), // 先查足够多再内存分页，实际项目可优化
+                wrapper);
 
-        List<Session> records = pageResult.getRecords().stream()
-                .map(SessionAssembler::toDomain)
+        List<Session> records = pageResult.getRecords().stream().map(SessionAssembler::toDomain)
                 .collect(Collectors.toList());
 
-        return new com.drizzlepal.domains.common.domain.structure.PageResult<>(
-                records, pageResult.getTotal(), 1, (int) pageResult.getSize());
+        return new com.drizzlepal.domains.common.domain.repository.PageResult<>(records, pageResult.getTotal(), 1,
+                (int) pageResult.getSize());
     }
 
     @Override
     public List<Session> findByProviderId(String providerId) {
         LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getProviderId, providerId)
-                .eq(SessionDO::getDeleted, false)
+                .eq(SessionDO::getProviderId, providerId).eq(SessionDO::getDeleted, false)
                 .orderByDesc(SessionDO::getCreatedAt);
-        return mapper.selectList(wrapper).stream()
-                .map(SessionAssembler::toDomain)
-                .collect(Collectors.toList());
+        return mapper.selectList(wrapper).stream().map(SessionAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
     public long countActiveByUserId(String userId) {
-        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getUserId, userId)
-                .eq(SessionDO::getDeleted, false)
-                .eq(SessionDO::getStatus, "ACTIVE");
+        LambdaQueryWrapper<SessionDO> wrapper = new LambdaQueryWrapper<SessionDO>().eq(SessionDO::getUserId, userId)
+                .eq(SessionDO::getDeleted, false).eq(SessionDO::getStatus, "ACTIVE");
         return mapper.selectCount(wrapper);
     }
 

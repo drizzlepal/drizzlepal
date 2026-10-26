@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.exception.ContentNotFoundException;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
@@ -114,8 +114,7 @@ public class ContentQueryImpl implements ContentQuery {
     }
 
     @Override
-    public PageResult<Content> findPublicPage(int page, int size, String keyword, String type,
-            List<String> tagIds) {
+    public PageResult<Content> findPublicPage(int page, int size, String keyword, String type, List<String> tagIds) {
         Page<ContentDO> mpPage = new Page<>(page, size);
         QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -128,8 +127,8 @@ public class ContentQueryImpl implements ContentQuery {
         if (keyword != null && !keyword.isBlank()) {
             // PG ILIKE：大小写不敏感；全文检索覆盖标题/摘要/正文
             String kw = "%" + keyword + "%";
-            wrapper.and(w -> w.apply("title ILIKE {0}", kw).or().apply("summary ILIKE {0}", kw)
-                    .or().apply("body ILIKE {0}", kw));
+            wrapper.and(w -> w.apply("title ILIKE {0}", kw).or().apply("summary ILIKE {0}", kw).or()
+                    .apply("body ILIKE {0}", kw));
         }
         if (tagIds != null && !tagIds.isEmpty()) {
             List<String> contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);

@@ -40,28 +40,23 @@ public class RiskEventController extends AbstractInfrastructureController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeFrom,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeTo,
-            @RequestParam(required = false) String scene,
-            @RequestParam(required = false) String riskLevel,
-            @RequestParam(required = false) String decision,
-            @RequestParam(required = false) String userId,
-            @RequestParam(required = false) String identifier,
-            @RequestParam(required = false) String traceId,
+            @RequestParam(required = false) String scene, @RequestParam(required = false) String riskLevel,
+            @RequestParam(required = false) String decision, @RequestParam(required = false) String userId,
+            @RequestParam(required = false) String identifier, @RequestParam(required = false) String traceId,
             @RequestParam(required = false) String keyword) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/events page={} size={} scene={} decision={}",
-                page, size, scene, decision);
-        RiskEventQuery query = new RiskEventQuery(page, size, timeFrom,
-                        timeTo, scene, riskLevel, decision, userId, identifier, traceId, keyword);
-        com.drizzlepal.domains.common.domain.structure.PageResult<com.drizzlepal.domains.risk.domain.model.RiskEvent>
-                result = eventQueryService.pageEvents(query);
-        return ResponseEntity.ok(new RiskEventPageResponse(result.getRecords().stream()
-                .map(this::toResponse).toList(), result.getTotal(), result.getPage(),
-                result.getSize()));
+        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/events page={} size={} scene={} decision={}", page, size, scene,
+                decision);
+        RiskEventQuery query = new RiskEventQuery(page, size, timeFrom, timeTo, scene, riskLevel, decision, userId,
+                identifier, traceId, keyword);
+        com.drizzlepal.domains.common.domain.repository.PageResult<com.drizzlepal.domains.risk.domain.model.RiskEvent> result = eventQueryService
+                .pageEvents(query);
+        return ResponseEntity.ok(new RiskEventPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
+                result.getTotal(), result.getPage(), result.getSize()));
     }
 
     private RiskEventResponse toResponse(com.drizzlepal.domains.risk.domain.model.RiskEvent event) {
-        return new RiskEventResponse(event.id(), event.scene(), event.traceId(), event.userId(),
-                event.identifier(), event.ip(), event.deviceId(), event.riskScore(),
-                event.riskLevel(), event.decision(), event.hitRuleCodesJson(), event.message(),
-                event.occurredAt(), event.createdAt());
+        return new RiskEventResponse(event.id(), event.scene(), event.traceId(), event.userId(), event.identifier(),
+                event.ip(), event.deviceId(), event.riskScore(), event.riskLevel(), event.decision(),
+                event.hitRuleCodesJson(), event.message(), event.occurredAt(), event.createdAt());
     }
 }

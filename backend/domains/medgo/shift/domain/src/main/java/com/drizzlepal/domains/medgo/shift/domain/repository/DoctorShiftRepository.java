@@ -9,7 +9,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
 import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShift;
 import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftId;
 
-public interface DoctorShiftRepository extends DomainRepository<DoctorShift, DoctorShiftId> {
+public interface DoctorShiftRepository extends DomainRepository {
 
     DoctorShift save(DoctorShift shift);
 

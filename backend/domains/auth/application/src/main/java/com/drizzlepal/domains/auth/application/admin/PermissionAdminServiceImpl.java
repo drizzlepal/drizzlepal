@@ -11,8 +11,8 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCom
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
@@ -38,16 +38,11 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
     /**
      * 构造权限管理服务。
      *
-     * @param permissionRepository
-     *        权限仓储
-     * @param permissionQuery
-     *        权限查询
-     * @param authorizationService
-     *        授权服务
-     * @param permissionCachePort
-     *        权限缓存失效端口
-     * @param domainLogger
-     *        领域日志
+     * @param permissionRepository 权限仓储
+     * @param permissionQuery      权限查询
+     * @param authorizationService 授权服务
+     * @param permissionCachePort  权限缓存失效端口
+     * @param domainLogger         领域日志
      */
     public PermissionAdminServiceImpl(PermissionRepository permissionRepository, PermissionQuery permissionQuery,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,

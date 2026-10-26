@@ -9,26 +9,24 @@ import com.drizzlepal.domains.audit.domain.model.OperationAuditRecord;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditId;
 import com.drizzlepal.domains.audit.domain.query.OperationLogQuery;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
  * 操作审计记录仓储。
  */
-public interface OperationAuditRecordRepository extends DomainRepository<OperationAuditRecord, OperationAuditId> {
+public interface OperationAuditRecordRepository extends DomainRepository {
 
     /**
      * 批量落库（幂等：按 id 覆盖）。
      *
-     * @param records
-     *        待落库记录
+     * @param records 待落库记录
      */
     void saveAll(List<OperationAuditRecord> records);
 
     /**
      * 按编码查详情。
      *
-     * @param id
-     *        记录编码
+     * @param id 记录编码
      * @return 记录（不存在返回空）
      */
     Optional<OperationAuditRecord> findById(OperationAuditId id);
@@ -36,8 +34,7 @@ public interface OperationAuditRecordRepository extends DomainRepository<Operati
     /**
      * 分页查询（occurred_at 倒序）。
      *
-     * @param query
-     *        查询条件
+     * @param query 查询条件
      * @return 分页结果
      */
     PageResult<OperationAuditRecord> page(OperationLogQuery query);
@@ -45,12 +42,9 @@ public interface OperationAuditRecordRepository extends DomainRepository<Operati
     /**
      * 按链路标识查询时间范围内的事件（occurred_at 正序）。
      *
-     * @param traceId
-     *        链路追踪标识
-     * @param from
-     *        起始时间（含）
-     * @param to
-     *        结束时间（含）
+     * @param traceId 链路追踪标识
+     * @param from    起始时间（含）
+     * @param to      结束时间（含）
      * @return 事件列表
      */
     List<OperationAuditRecord> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to);
@@ -58,8 +52,7 @@ public interface OperationAuditRecordRepository extends DomainRepository<Operati
     /**
      * 统计起始时间以来各结果（SUCCESS/FAIL）的数量。
      *
-     * @param since
-     *        起始时间（含）
+     * @param since 起始时间（含）
      * @return result → count
      */
     Map<String, Long> countByResultSince(LocalDateTime since);
@@ -67,8 +60,7 @@ public interface OperationAuditRecordRepository extends DomainRepository<Operati
     /**
      * 清理阈值之前的历史日志（物理删除）。
      *
-     * @param threshold
-     *        阈值时间（不含）
+     * @param threshold 阈值时间（不含）
      * @return 删除行数
      */
     long deleteOccurredBefore(LocalDateTime threshold);

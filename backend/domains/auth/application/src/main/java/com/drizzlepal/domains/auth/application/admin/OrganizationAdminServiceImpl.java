@@ -7,15 +7,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.drizzlepal.domains.common.domain.structure.TreeBuilder;
+import com.drizzlepal.domains.common.application.service.TreeBuilder;
 import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
@@ -45,18 +45,12 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
     /**
      * 构造组织管理服务。
      *
-     * @param organizationRepository
-     *        组织仓储
-     * @param organizationQuery
-     *        组织查询
-     * @param authorizationService
-     *        授权服务
-     * @param domainLogger
-     *        领域日志
-     * @param tagQueryPort
-     *        标签查询端口
-     * @param organizationTagValidator
-     *        组织标签校验器
+     * @param organizationRepository   组织仓储
+     * @param organizationQuery        组织查询
+     * @param authorizationService     授权服务
+     * @param domainLogger             领域日志
+     * @param tagQueryPort             标签查询端口
+     * @param organizationTagValidator 组织标签校验器
      */
     public OrganizationAdminServiceImpl(OrganizationRepository organizationRepository,
             OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger,

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
@@ -35,14 +35,10 @@ public class TagQueryImpl implements TagQuery {
     /**
      * 构造标签查询实现。
      *
-     * @param tagMapper
-     *        标签 Mapper
-     * @param tagAssembler
-     *        标签装配器
-     * @param tagCategoryRelMapper
-     *        标签类别关联 Mapper
-     * @param tagAliasMapper
-     *        标签别名 Mapper
+     * @param tagMapper            标签 Mapper
+     * @param tagAssembler         标签装配器
+     * @param tagCategoryRelMapper 标签类别关联 Mapper
+     * @param tagAliasMapper       标签别名 Mapper
      */
     public TagQueryImpl(TagMapper tagMapper, TagAssembler tagAssembler, TagCategoryRelMapper tagCategoryRelMapper,
             TagAliasMapper tagAliasMapper) {

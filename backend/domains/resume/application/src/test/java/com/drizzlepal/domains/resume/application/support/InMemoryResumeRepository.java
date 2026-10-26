@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
 import com.drizzlepal.domains.resume.domain.repository.ResumeRepository;
@@ -47,8 +47,7 @@ public class InMemoryResumeRepository implements ResumeRepository {
 
     @Override
     public PageResult<Resume> findPage(String ownerId, String keyword, String status, int page, int size) {
-        List<Resume> matched = resumes.values().stream()
-                .filter(resume -> resume.getOwnerId().equals(ownerId))
+        List<Resume> matched = resumes.values().stream().filter(resume -> resume.getOwnerId().equals(ownerId))
                 .filter(resume -> keyword == null || keyword.isBlank() || resume.getName().contains(keyword)
                         || (resume.getTargetPosition() != null && resume.getTargetPosition().contains(keyword)))
                 .filter(resume -> status == null || status.isBlank() || resume.getStatus().name().equals(status))

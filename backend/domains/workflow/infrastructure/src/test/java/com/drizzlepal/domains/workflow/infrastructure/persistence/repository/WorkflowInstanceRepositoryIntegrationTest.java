@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowNodeSpec;

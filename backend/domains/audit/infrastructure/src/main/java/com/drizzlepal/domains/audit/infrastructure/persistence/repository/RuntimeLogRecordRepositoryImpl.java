@@ -14,7 +14,7 @@ import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository
 import com.drizzlepal.domains.audit.infrastructure.persistence.assembler.AuditRecordAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.RuntimeLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLogMapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import org.springframework.stereotype.Repository;
 
@@ -31,8 +31,7 @@ public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepositor
     /**
      * 构造仓储实现。
      *
-     * @param mapper
-     *        运行日志 Mapper
+     * @param mapper 运行日志 Mapper
      */
     public RuntimeLogRecordRepositoryImpl(RuntimeLogMapper mapper) {
         this.mapper = mapper;

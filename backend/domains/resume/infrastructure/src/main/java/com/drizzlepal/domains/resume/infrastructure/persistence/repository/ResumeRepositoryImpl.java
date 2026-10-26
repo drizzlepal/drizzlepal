@@ -13,7 +13,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
@@ -29,8 +29,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeSki
 /** 简历仓储实现：主档 CRUD、属主分页与技能/项目关联表读写。 */
 @Repository
 public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper, ResumeDO>
-        implements
-            ResumeRepository {
+        implements ResumeRepository {
 
     private final ResumeAssembler resumeAssembler;
 
@@ -43,16 +42,11 @@ public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper
     /**
      * 构造简历仓储实现。
      *
-     * @param resumeMapper
-     *        简历 Mapper
-     * @param resumeAssembler
-     *        简历装配器
-     * @param skillRelMapper
-     *        简历-技能关联 Mapper
-     * @param projectRelMapper
-     *        简历-项目经历关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param resumeMapper         简历 Mapper
+     * @param resumeAssembler      简历装配器
+     * @param skillRelMapper       简历-技能关联 Mapper
+     * @param projectRelMapper     简历-项目经历关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ResumeRepositoryImpl(ResumeMapper resumeMapper, ResumeAssembler resumeAssembler,
             ResumeSkillRelMapper skillRelMapper, ResumeProjectRelMapper projectRelMapper,
@@ -77,10 +71,9 @@ public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper
 
     @Override
     public Optional<Resume> findById(ResumeId id) {
-        return findActiveById(id.getValue())
-                .map(dataObject -> resumeAssembler.toDomain(dataObject,
-                        skillRelMapper.selectSkillIdsByResumeId(dataObject.getId()),
-                        projectRelMapper.selectProjectIdsByResumeId(dataObject.getId())));
+        return findActiveById(id.getValue()).map(dataObject -> resumeAssembler.toDomain(dataObject,
+                skillRelMapper.selectSkillIdsByResumeId(dataObject.getId()),
+                projectRelMapper.selectProjectIdsByResumeId(dataObject.getId())));
     }
 
     @Override

@@ -9,8 +9,8 @@ import com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissio
 import com.drizzlepal.domains.auth.application.admin.command.UpdateDataPermissionPolicyCommand;
 import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyImpactResult;
 import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 public interface DataPermissionPolicyAdminService extends ApplicationService {
 
@@ -27,10 +27,8 @@ public interface DataPermissionPolicyAdminService extends ApplicationService {
     /**
      * 批量导入数据权限策略。
      *
-     * @param command
-     *        批量导入命令
-     * @param operatorId
-     *        操作人ID
+     * @param command    批量导入命令
+     * @param operatorId 操作人ID
      * @return 导入结果列表
      */
     List<DataPermissionPolicyResult> importPolicies(ImportDataPermissionPoliciesCommand command, String operatorId);
@@ -38,12 +36,9 @@ public interface DataPermissionPolicyAdminService extends ApplicationService {
     /**
      * 查询策略影响面：按 scopeType + scopeValue 反查引用该值的策略列表。
      *
-     * @param scopeType
-     *        策略类型
-     * @param scopeValue
-     *        作用域值
-     * @param operatorId
-     *        操作人ID
+     * @param scopeType  策略类型
+     * @param scopeValue 作用域值
+     * @param operatorId 操作人ID
      * @return 影响面结果
      */
     DataPermissionPolicyImpactResult previewImpact(String scopeType, String scopeValue, String operatorId);

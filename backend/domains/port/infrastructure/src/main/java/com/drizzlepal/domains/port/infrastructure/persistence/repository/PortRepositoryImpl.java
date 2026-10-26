@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 import com.drizzlepal.domains.port.domain.model.Port;
 import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
@@ -32,12 +32,9 @@ public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, Po
     /**
      * 构造端口仓储实现。
      *
-     * @param mapper
-     *        端口 Mapper
-     * @param assembler
-     *        端口装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               端口 Mapper
+     * @param assembler            端口装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public PortRepositoryImpl(PortMapper mapper, PortAssembler assembler, TokenContextProvider tokenContextProvider) {
         super(mapper);

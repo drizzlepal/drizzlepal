@@ -2,7 +2,7 @@ package com.drizzlepal.domains.medgo.shift.application.admin;
 
 import java.time.LocalDate;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.shift.application.command.GenerateShiftCommand;
 import com.drizzlepal.domains.medgo.shift.application.command.UpdateShiftCommand;
 import com.drizzlepal.domains.medgo.shift.application.result.ShiftResult;

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
 import com.drizzlepal.domains.medgo.staffing.application.result.DoctorResult;
@@ -29,8 +29,7 @@ public class DoctorController extends AbstractInfrastructureController {
     /**
      * 构造医生查询控制器。
      *
-     * @param staffingQueryService
-     *        科室与医生查询服务
+     * @param staffingQueryService 科室与医生查询服务
      */
     public DoctorController(StaffingQueryService staffingQueryService) {
         this.staffingQueryService = staffingQueryService;
@@ -39,16 +38,11 @@ public class DoctorController extends AbstractInfrastructureController {
     /**
      * 分页查询医生列表。
      *
-     * @param deptId
-     *        科室标识（可为空）
-     * @param keyword
-     *        姓名/职称关键字（可为空）
-     * @param title
-     *        职称筛选（可为空）
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
+     * @param deptId  科室标识（可为空）
+     * @param keyword 姓名/职称关键字（可为空）
+     * @param title   职称筛选（可为空）
+     * @param page    页码
+     * @param size    每页大小
      * @return 医生分页响应
      */
     @Operation(summary = "分页查询医生列表")

@@ -8,7 +8,7 @@ import java.util.Optional;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 
-public interface OrganizationRepository extends DomainRepository<Organization, OrganizationId> {
+public interface OrganizationRepository extends DomainRepository {
 
     Organization save(Organization organization);
 

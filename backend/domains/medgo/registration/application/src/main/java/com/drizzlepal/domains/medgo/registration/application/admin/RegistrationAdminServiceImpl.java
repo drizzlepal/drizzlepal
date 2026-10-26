@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.RegistrationQueryService;
 import com.drizzlepal.domains.medgo.registration.application.result.RegistrationResult;
 import com.drizzlepal.domains.medgo.registration.domain.exception.RegistrationOrderNotFoundException;
@@ -31,14 +31,10 @@ public class RegistrationAdminServiceImpl extends AbstractApplicationService imp
     /**
      * 构造挂号管理服务实现。
      *
-     * @param registrationOrderRepository
-     *        挂号单仓储
-     * @param registrationQueryService
-     *        挂号单查询服务
-     * @param shiftBookingPort
-     *        号源预约端口
-     * @param domainLogger
-     *        领域日志
+     * @param registrationOrderRepository 挂号单仓储
+     * @param registrationQueryService    挂号单查询服务
+     * @param shiftBookingPort            号源预约端口
+     * @param domainLogger                领域日志
      */
     public RegistrationAdminServiceImpl(RegistrationOrderRepository registrationOrderRepository,
             RegistrationQueryService registrationQueryService, ShiftBookingPort shiftBookingPort,

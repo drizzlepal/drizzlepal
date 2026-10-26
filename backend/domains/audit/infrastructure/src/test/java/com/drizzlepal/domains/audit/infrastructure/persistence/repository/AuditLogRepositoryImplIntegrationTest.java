@@ -26,7 +26,7 @@ import com.drizzlepal.domains.audit.infrastructure.AbstractAuditIntegrationTest;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogMapper;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogMapper;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLogMapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -122,9 +122,8 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         TestIo.input("runtime.levels", "ERROR,WARN");
         auditIngestService.enqueueRuntime(new RuntimeLogEvent(NOW, "ERROR", TRACE_ID, "audit-test", "com.example.Demo",
                 "main", "boom", "RuntimeException: boom", null));
-        auditIngestService.enqueueRuntime(
-                new RuntimeLogEvent(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2", "main", "careful", null,
-                        null));
+        auditIngestService.enqueueRuntime(new RuntimeLogEvent(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2",
+                "main", "careful", null, null));
         auditIngestService.flushPending();
         PageResult<RuntimeLogRecord> errorPage = runtimeRepository
                 .page(new RuntimeLogQuery(1, 20, null, null, "ERROR", null, null, null, null));

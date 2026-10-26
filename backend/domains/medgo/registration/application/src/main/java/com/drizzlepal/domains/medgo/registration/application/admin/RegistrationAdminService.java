@@ -2,15 +2,15 @@ package com.drizzlepal.domains.medgo.registration.application.admin;
 
 import java.time.LocalDate;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.result.RegistrationResult;
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
 
 /** 挂号管理服务（后台管理端）。 */
 public interface RegistrationAdminService {
 
-    PageResult<RegistrationResult> page(String keyword, RegistrationStatus status, String deptId,
-            LocalDate dateFrom, int page, int size);
+    PageResult<RegistrationResult> page(String keyword, RegistrationStatus status, String deptId, LocalDate dateFrom,
+            int page, int size);
 
     RegistrationResult complete(String orderId);
 

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.tool.application.query.ToolQuery;
 import com.drizzlepal.domains.tool.domain.exception.ToolNotFoundException;
 import com.drizzlepal.domains.tool.domain.model.aggregate.Tool;
@@ -27,12 +27,9 @@ public class ToolQueryImpl implements ToolQuery {
     /**
      * 构造工具查询实现。
      *
-     * @param toolMapper
-     *        工具 Mapper
-     * @param toolTagMapper
-     *        工具标签关联 Mapper
-     * @param toolAssembler
-     *        工具装配器
+     * @param toolMapper    工具 Mapper
+     * @param toolTagMapper 工具标签关联 Mapper
+     * @param toolAssembler 工具装配器
      */
     public ToolQueryImpl(ToolMapper toolMapper, ToolTagMapper toolTagMapper, ToolAssembler toolAssembler) {
         this.toolMapper = toolMapper;
@@ -65,8 +62,8 @@ public class ToolQueryImpl implements ToolQuery {
             wrapper.eq("category", category);
         }
         if (keyword != null && !keyword.isBlank()) {
-            wrapper.and(inner -> inner.like("name", keyword).or().like("code", keyword).or()
-                    .like("description", keyword));
+            wrapper.and(
+                    inner -> inner.like("name", keyword).or().like("code", keyword).or().like("description", keyword));
         }
         if (tagIds != null && !tagIds.isEmpty()) {
             List<String> toolIds = toolTagMapper.selectToolIdsByTagIds(tagIds);

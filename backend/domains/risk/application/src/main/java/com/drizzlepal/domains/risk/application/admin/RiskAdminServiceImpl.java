@@ -12,7 +12,7 @@ import com.drizzlepal.domains.risk.application.exception.RiskRuleNotFoundExcepti
 import com.drizzlepal.domains.risk.domain.model.RiskRule;
 import com.drizzlepal.domains.risk.domain.query.RiskRuleQuery;
 import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
  * 风控规则管理服务实现。
@@ -26,51 +26,47 @@ public class RiskAdminServiceImpl implements RiskAdminService {
     }
 
     @Override
-    public RiskRule create(String code, String name, String scene, int priority,
-            String conditionsJson, String action, String message, String operatorId) {
+    public RiskRule create(String code, String name, String scene, int priority, String conditionsJson, String action,
+            String message, String operatorId) {
         if (ruleRepository.findByCode(code).isPresent()) {
             throw new RiskRuleDuplicateException("规则编码已存在: " + code);
         }
         String id = UUID.randomUUID().toString().replace("-", "");
         LocalDateTime now = LocalDateTime.now();
-        RiskRule rule = new RiskRule(id, code, name, scene, priority, conditionsJson,
-                action, message, "ACTIVE", now, now, operatorId, operatorId, false);
+        RiskRule rule = new RiskRule(id, code, name, scene, priority, conditionsJson, action, message, "ACTIVE", now,
+                now, operatorId, operatorId, false);
         ruleRepository.save(rule);
         return rule;
     }
 
     @Override
-    public RiskRule update(String id, String name, String scene, int priority,
-            String conditionsJson, String action, String message, String operatorId) {
-        RiskRule rule = ruleRepository.findById(id)
-                .orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
+    public RiskRule update(String id, String name, String scene, int priority, String conditionsJson, String action,
+            String message, String operatorId) {
+        RiskRule rule = ruleRepository.findById(id).orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRule updated = new RiskRule(rule.id(), rule.code(), name, scene, priority,
-                conditionsJson, action, message, rule.status(), rule.createdAt(), now,
-                rule.createdBy(), operatorId, rule.deleted());
+        RiskRule updated = new RiskRule(rule.id(), rule.code(), name, scene, priority, conditionsJson, action, message,
+                rule.status(), rule.createdAt(), now, rule.createdBy(), operatorId, rule.deleted());
         ruleRepository.update(updated);
         return updated;
     }
 
     @Override
     public void enable(String id, String operatorId) {
-        RiskRule rule = ruleRepository.findById(id)
-                .orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
+        RiskRule rule = ruleRepository.findById(id).orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRule updated = new RiskRule(rule.id(), rule.code(), rule.name(), rule.scene(),
-                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(),
-                "ACTIVE", rule.createdAt(), now, rule.createdBy(), operatorId, rule.deleted());
+        RiskRule updated = new RiskRule(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
+                rule.conditionsJson(), rule.action(), rule.message(), "ACTIVE", rule.createdAt(), now, rule.createdBy(),
+                operatorId, rule.deleted());
         ruleRepository.update(updated);
     }
 
     @Override
     public void disable(String id, String operatorId) {
-        RiskRule rule = ruleRepository.findById(id)
-                .orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
+        RiskRule rule = ruleRepository.findById(id).orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRule updated = new RiskRule(rule.id(), rule.code(), rule.name(), rule.scene(),
-                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(),
-                "INACTIVE", rule.createdAt(), now, rule.createdBy(), operatorId, rule.deleted());
+        RiskRule updated = new RiskRule(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
+                rule.conditionsJson(), rule.action(), rule.message(), "INACTIVE", rule.createdAt(), now,
+                rule.createdBy(), operatorId, rule.deleted());
         ruleRepository.update(updated);
     }
 
@@ -83,24 +79,20 @@ public class RiskAdminServiceImpl implements RiskAdminService {
     }
 
     @Override
-    public PageResult<RiskRule> page(String code, String name, String scene, String status,
-            int page, int size) {
+    public PageResult<RiskRule> page(String code, String name, String scene, String status, int page, int size) {
         RiskRuleQuery query = new RiskRuleQuery(page, size, code, name, scene, status, null);
         return ruleRepository.page(query);
     }
 
     @Override
     public RiskRule detail(String id) {
-        return ruleRepository.findById(id)
-                .orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
+        return ruleRepository.findById(id).orElseThrow(() -> new RiskRuleNotFoundException("规则不存在: " + id));
     }
 
     @Override
     public List<RiskRule> listEnabledByScene(String scene) {
-        return ruleRepository.page(new RiskRuleQuery(1, 1000, null, null, scene, "ACTIVE", null))
-                .getRecords().stream()
-                .sorted(Comparator.comparingInt(RiskRule::priority))
-                .collect(Collectors.toCollection(ArrayList::new));
+        return ruleRepository.page(new RiskRuleQuery(1, 1000, null, null, scene, "ACTIVE", null)).getRecords().stream()
+                .sorted(Comparator.comparingInt(RiskRule::priority)).collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Override

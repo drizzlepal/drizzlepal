@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.result.AttachmentResult;
 import com.drizzlepal.domains.content.application.result.ContentResult;
@@ -139,15 +139,14 @@ class ContentControllerTest {
     }
 
     private ContentResult contentResult(String id, String title) {
-        return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null,
-                0, List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(), null, "user-1",
-                "user-1",
-                LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
+        return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
+                List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(), null, "user-1",
+                "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }
 
     private ContentResult contentResultWithHighlight(String id, String title, String highlightTitle) {
-        return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null,
-                0, List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(),
+        return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
+                List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(),
                 new com.drizzlepal.domains.content.application.result.ContentHighlightResult(highlightTitle, null, null,
                         null),
                 "user-1", "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));

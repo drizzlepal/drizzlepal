@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.workflow.application.command.ApproveWorkflowNodeCommand;
 import com.drizzlepal.domains.workflow.application.command.CancelWorkflowInstanceCommand;
 import com.drizzlepal.domains.workflow.application.command.RunWorkflowDefinitionCommand;

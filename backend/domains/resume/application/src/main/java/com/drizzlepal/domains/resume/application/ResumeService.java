@@ -3,7 +3,7 @@ package com.drizzlepal.domains.resume.application;
 import java.util.List;
 
 import com.drizzlepal.domains.common.application.service.ApplicationService;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.resume.application.command.CreateResumeCommand;
 import com.drizzlepal.domains.resume.application.command.UpdateResumeCommand;
 import com.drizzlepal.domains.resume.application.query.ResumeQuery;

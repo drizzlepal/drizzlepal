@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.risk.application.admin;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.RiskEvent;
 import com.drizzlepal.domains.risk.domain.query.RiskEventQuery;
 
@@ -12,8 +12,7 @@ public interface RiskEventQueryService {
     /**
      * 分页查询风险事件。
      *
-     * @param query
-     *        查询条件
+     * @param query 查询条件
      * @return 分页结果
      */
     PageResult<RiskEvent> pageEvents(RiskEventQuery query);

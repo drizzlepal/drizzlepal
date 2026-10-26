@@ -7,8 +7,8 @@ import java.util.Map;
 
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.MergeTagCommand;
@@ -16,8 +16,8 @@ import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 
 /**
- * 标签管理服务缓存装饰器：单标签详情/批量查询走缓存（miss 委托真实服务并逐条回填），
- * 其余方法直通委托。失效由 {@link TagCachePortImpl} 在写路径触发。
+ * 标签管理服务缓存装饰器：单标签详情/批量查询走缓存（miss 委托真实服务并逐条回填）， 其余方法直通委托。失效由
+ * {@link TagCachePortImpl} 在写路径触发。
  */
 public class CachingTagAdminService implements TagAdminService {
 
@@ -28,10 +28,8 @@ public class CachingTagAdminService implements TagAdminService {
     /**
      * 构造标签管理服务缓存装饰器。
      *
-     * @param delegate
-     *        真实标签管理服务
-     * @param cacheManager
-     *        缓存管理器
+     * @param delegate     真实标签管理服务
+     * @param cacheManager 缓存管理器
      */
     public CachingTagAdminService(TagAdminService delegate, CacheManager cacheManager) {
         this.delegate = delegate;

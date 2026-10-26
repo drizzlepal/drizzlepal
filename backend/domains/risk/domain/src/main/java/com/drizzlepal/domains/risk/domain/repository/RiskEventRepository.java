@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.RiskEvent;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventId;
 import com.drizzlepal.domains.risk.domain.query.RiskEventQuery;
@@ -14,7 +14,7 @@ import com.drizzlepal.domains.risk.domain.query.RiskEventQuery;
 /**
  * 风险事件仓储。
  */
-public interface RiskEventRepository extends DomainRepository<RiskEvent, RiskEventId> {
+public interface RiskEventRepository extends DomainRepository {
 
     void save(RiskEvent event);
 

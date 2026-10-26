@@ -9,8 +9,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowDefinition;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
@@ -23,10 +23,8 @@ import com.drizzlepal.domains.workflow.infrastructure.persistence.mapper.Workflo
 /** 流程定义仓储实现。 */
 @Repository
 public class WorkflowDefinitionRepositoryImpl
-        extends
-            BaseMybatisPlusRepository<WorkflowDefinitionMapper, WorkflowDefinitionDO>
-        implements
-            WorkflowDefinitionRepository {
+        extends BaseMybatisPlusRepository<WorkflowDefinitionMapper, WorkflowDefinitionDO>
+        implements WorkflowDefinitionRepository {
 
     private final WorkflowAssembler assembler;
 
@@ -35,12 +33,9 @@ public class WorkflowDefinitionRepositoryImpl
     /**
      * 构造流程定义仓储实现。
      *
-     * @param mapper
-     *        流程定义 Mapper
-     * @param assembler
-     *        工作流装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               流程定义 Mapper
+     * @param assembler            工作流装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public WorkflowDefinitionRepositoryImpl(WorkflowDefinitionMapper mapper, WorkflowAssembler assembler,
             TokenContextProvider tokenContextProvider) {

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
 import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotFoundException;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
@@ -29,12 +29,9 @@ public class ScheduleQueryImpl implements ScheduleQuery {
     /**
      * 构造日程查询实现。
      *
-     * @param scheduleMapper
-     *        日程 Mapper
-     * @param scheduleTagMapper
-     *        日程标签关联 Mapper
-     * @param scheduleAssembler
-     *        日程装配器
+     * @param scheduleMapper    日程 Mapper
+     * @param scheduleTagMapper 日程标签关联 Mapper
+     * @param scheduleAssembler 日程装配器
      */
     public ScheduleQueryImpl(ScheduleMapper scheduleMapper, ScheduleTagMapper scheduleTagMapper,
             ScheduleAssembler scheduleAssembler) {
@@ -49,8 +46,7 @@ public class ScheduleQueryImpl implements ScheduleQuery {
         wrapper.eq("id", id.getValue());
         wrapper.eq("deleted", Boolean.FALSE);
         ScheduleDO dataObject = scheduleMapper.selectOne(wrapper);
-        Schedule schedule = dataObject == null
-                ? null
+        Schedule schedule = dataObject == null ? null
                 : scheduleAssembler.toDomain(dataObject,
                         scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()));
         if (schedule == null) {

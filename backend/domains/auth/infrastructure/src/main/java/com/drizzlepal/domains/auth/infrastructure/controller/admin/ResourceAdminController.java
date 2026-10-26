@@ -19,8 +19,8 @@ import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourcePageResponse;
@@ -51,8 +51,7 @@ public class ResourceAdminController extends AbstractInfrastructureController {
     /**
      * 创建资源。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的资源
      */
     @Operation(summary = "创建资源")
@@ -69,10 +68,8 @@ public class ResourceAdminController extends AbstractInfrastructureController {
     /**
      * 更新资源。
      *
-     * @param id
-     *        资源编码
-     * @param request
-     *        更新请求
+     * @param id      资源编码
+     * @param request 更新请求
      * @return 更新后的资源
      */
     @Operation(summary = "更新资源")
@@ -89,8 +86,7 @@ public class ResourceAdminController extends AbstractInfrastructureController {
     /**
      * 查询资源详情。
      *
-     * @param id
-     *        资源编码
+     * @param id 资源编码
      * @return 资源详情
      */
     @Operation(summary = "查询资源详情")
@@ -117,12 +113,9 @@ public class ResourceAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询资源。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 资源分页结果
      */
     @Operation(summary = "分页查询资源")
@@ -141,8 +134,7 @@ public class ResourceAdminController extends AbstractInfrastructureController {
     /**
      * 删除资源。
      *
-     * @param id
-     *        资源编码
+     * @param id 资源编码
      * @return 无内容响应
      */
     @Operation(summary = "删除资源")

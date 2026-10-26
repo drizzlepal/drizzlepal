@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
 import com.drizzlepal.domains.message.application.command.CommentPageQuery;
 import com.drizzlepal.domains.message.application.command.MessagePageQuery;
@@ -38,10 +38,8 @@ public class MessageServiceImpl extends AbstractApplicationService implements Me
     /**
      * 构造消息与评论应用服务实现。
      *
-     * @param messageRepository
-     *        站内消息仓储
-     * @param commentRepository
-     *        评论仓储
+     * @param messageRepository 站内消息仓储
+     * @param commentRepository 评论仓储
      */
     public MessageServiceImpl(MessageRepository messageRepository, CommentRepository commentRepository) {
         this.messageRepository = messageRepository;
@@ -51,8 +49,8 @@ public class MessageServiceImpl extends AbstractApplicationService implements Me
     @Override
     public PageResult<MessageDTO> listMessages(MessagePageQuery query, String userId) {
         int offset = (query.getPage() - 1) * query.getSize();
-        List<Message> messages = messageRepository.findByReceiverId(userId, query.getReadStatus(),
-                query.getRelatedId(), offset, query.getSize());
+        List<Message> messages = messageRepository.findByReceiverId(userId, query.getReadStatus(), query.getRelatedId(),
+                offset, query.getSize());
         long total = messageRepository.countByReceiverId(userId, query.getReadStatus(), query.getRelatedId());
         List<MessageDTO> dtos = messages.stream().map(MessageAssembler::toDto).toList();
         return new PageResult<>(dtos, total, query.getPage(), query.getSize());
@@ -85,8 +83,7 @@ public class MessageServiceImpl extends AbstractApplicationService implements Me
                 }
             }
             processedCount = cmd.getMessageIds().stream()
-                    .mapToInt(messageId -> messageRepository.markReadById(messageId, userId))
-                    .sum();
+                    .mapToInt(messageId -> messageRepository.markReadById(messageId, userId)).sum();
         } else {
             processedCount = messageRepository.markAllReadByReceiverId(userId);
         }
@@ -104,8 +101,7 @@ public class MessageServiceImpl extends AbstractApplicationService implements Me
         Map<String, List<CommentDTO>> childrenMap = new LinkedHashMap<>();
         for (Comment topLevel : topLevelComments) {
             List<Comment> children = commentRepository.findChildrenByParentId(topLevel.getId());
-            List<CommentDTO> childDtos = children.stream()
-                    .map(child -> CommentAssembler.toDto(child, List.of()))
+            List<CommentDTO> childDtos = children.stream().map(child -> CommentAssembler.toDto(child, List.of()))
                     .toList();
             childrenMap.put(topLevel.getId(), childDtos);
         }
@@ -157,8 +153,7 @@ public class MessageServiceImpl extends AbstractApplicationService implements Me
         List<CommentDTO> dtos = new ArrayList<>();
         Map<String, List<CommentDTO>> childrenMap = new LinkedHashMap<>();
         for (String id : commentIds) {
-            Comment comment = commentRepository.findById(id)
-                    .orElseThrow(() -> new CommentNotFoundException(id));
+            Comment comment = commentRepository.findById(id).orElseThrow(() -> new CommentNotFoundException(id));
             CommentDTO dto = CommentAssembler.toDto(comment, List.of());
             if (comment.isTopLevel()) {
                 dtos.add(dto);
@@ -180,8 +175,7 @@ public class MessageServiceImpl extends AbstractApplicationService implements Me
     /**
      * 将扁平评论列表构建为两层嵌套树（顶层评论 + 一级回复）。
      *
-     * @param comments
-     *        扁平评论列表
+     * @param comments 扁平评论列表
      * @return 嵌套后的评论 DTO 列表
      */
     private List<CommentDTO> buildCommentTree(List<Comment> comments) {

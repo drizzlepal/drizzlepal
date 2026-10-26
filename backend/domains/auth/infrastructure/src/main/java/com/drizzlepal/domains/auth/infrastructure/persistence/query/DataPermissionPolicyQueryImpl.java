@@ -11,7 +11,7 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.DataPermissionPolicyAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 @Component
 public class DataPermissionPolicyQueryImpl implements DataPermissionPolicyQuery {

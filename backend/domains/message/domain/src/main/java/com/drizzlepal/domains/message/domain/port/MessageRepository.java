@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.message.domain.Message;
 
 /** 站内消息领域仓储端口。 */
-public interface MessageRepository extends DomainRepository<Message, String> {
+public interface MessageRepository extends DomainRepository {
 
     Message save(Message message);
 

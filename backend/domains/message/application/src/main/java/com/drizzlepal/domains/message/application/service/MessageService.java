@@ -3,7 +3,7 @@ package com.drizzlepal.domains.message.application.service;
 import java.util.List;
 
 import com.drizzlepal.domains.common.application.service.ApplicationService;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
 import com.drizzlepal.domains.message.application.command.CommentPageQuery;
 import com.drizzlepal.domains.message.application.command.MessagePageQuery;
@@ -18,10 +18,8 @@ public interface MessageService extends ApplicationService {
     /**
      * 分页查询我的消息。
      *
-     * @param query
-     *        分页查询命令
-     * @param userId
-     *        当前登录用户 ID
+     * @param query  分页查询命令
+     * @param userId 当前登录用户 ID
      * @return 消息分页结果
      */
     PageResult<MessageDTO> listMessages(MessagePageQuery query, String userId);
@@ -29,10 +27,8 @@ public interface MessageService extends ApplicationService {
     /**
      * 标单条消息已读。
      *
-     * @param messageId
-     *        消息 ID
-     * @param userId
-     *        当前登录用户 ID
+     * @param messageId 消息 ID
+     * @param userId    当前登录用户 ID
      * @return 更新后的消息 DTO
      */
     MessageDTO markRead(String messageId, String userId);
@@ -40,10 +36,8 @@ public interface MessageService extends ApplicationService {
     /**
      * 标记当前用户全部未读消息为已读，或按指定 ID 列表标记已读。
      *
-     * @param cmd
-     *        标记全部已读命令
-     * @param userId
-     *        当前登录用户 ID
+     * @param cmd    标记全部已读命令
+     * @param userId 当前登录用户 ID
      * @return 标记结果
      */
     ReadAllResult markAllRead(MessageReadAllCmd cmd, String userId);
@@ -51,8 +45,7 @@ public interface MessageService extends ApplicationService {
     /**
      * 按目标查询评论列表（已嵌套子评论）。
      *
-     * @param query
-     *        评论分页查询命令
+     * @param query 评论分页查询命令
      * @return 评论分页结果
      */
     PageResult<CommentDTO> listComments(CommentPageQuery query);
@@ -60,10 +53,8 @@ public interface MessageService extends ApplicationService {
     /**
      * 发表评论/回复。
      *
-     * @param cmd
-     *        发表评论命令
-     * @param authorId
-     *        当前登录用户 ID
+     * @param cmd      发表评论命令
+     * @param authorId 当前登录用户 ID
      * @return 新创建的评论 DTO
      */
     CommentDTO createComment(CommentCreateCmd cmd, String authorId);
@@ -71,18 +62,15 @@ public interface MessageService extends ApplicationService {
     /**
      * 删除自己发布的评论（软删除）。
      *
-     * @param commentId
-     *        评论 ID
-     * @param userId
-     *        当前登录用户 ID
+     * @param commentId 评论 ID
+     * @param userId    当前登录用户 ID
      */
     void deleteComment(String commentId, String userId);
 
     /**
      * 根据评论 ID 列表批量查询评论（用于构建嵌套结构）。
      *
-     * @param commentIds
-     *        评论 ID 列表
+     * @param commentIds 评论 ID 列表
      * @return 评论 DTO 列表
      */
     List<CommentDTO> findCommentsByIds(List<String> commentIds);

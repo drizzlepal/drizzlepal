@@ -2,7 +2,7 @@ package com.drizzlepal.domains.medgo.shift.application;
 
 import java.time.LocalDate;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.shift.application.result.ShiftResult;
 
 /** 号源排班查询服务（小程序端与管理端共用）。 */

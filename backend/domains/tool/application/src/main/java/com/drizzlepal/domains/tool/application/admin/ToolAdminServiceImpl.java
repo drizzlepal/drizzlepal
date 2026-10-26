@@ -10,8 +10,8 @@ import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tool.application.authorization.ToolAuthorizationPort;
 import com.drizzlepal.domains.tool.application.command.CreateToolCommand;
 import com.drizzlepal.domains.tool.application.command.UpdateToolCommand;
@@ -55,16 +55,11 @@ public class ToolAdminServiceImpl extends AbstractApplicationService implements 
     /**
      * 构造工具管理应用服务。
      *
-     * @param toolRepository
-     *        工具仓储
-     * @param toolQuery
-     *        工具读侧
-     * @param domainLogger
-     *        领域日志
-     * @param tagQueryPort
-     *        标签查询端口
-     * @param toolAuthorizationPort
-     *        工具授权端口
+     * @param toolRepository        工具仓储
+     * @param toolQuery             工具读侧
+     * @param domainLogger          领域日志
+     * @param tagQueryPort          标签查询端口
+     * @param toolAuthorizationPort 工具授权端口
      */
     public ToolAdminServiceImpl(ToolRepository toolRepository, ToolQuery toolQuery, DomainLogger domainLogger,
             TagQueryPort tagQueryPort, ToolAuthorizationPort toolAuthorizationPort) {
@@ -82,12 +77,11 @@ public class ToolAdminServiceImpl extends AbstractApplicationService implements 
         List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
         Tool tool = new Tool(new ToolId(UUID.randomUUID().toString()), command.getCode(), command.getName(),
                 command.getDescription(), parseCategory(command.getCategory()), command.getIcon(),
-                command.getEnabled() == null || command.getEnabled(), command.getSortOrder() == null ? 0
-                        : command.getSortOrder(),
-                false, command.getTagIds());
+                command.getEnabled() == null || command.getEnabled(),
+                command.getSortOrder() == null ? 0 : command.getSortOrder(), false, command.getTagIds());
         tool = toolRepository.save(tool);
-        domainLogger.operation("创建工具 toolId={} code={} name={} category={}", tool.getId().getValue(),
-                tool.getCode(), tool.getName(), tool.getCategory().name());
+        domainLogger.operation("创建工具 toolId={} code={} name={} category={}", tool.getId().getValue(), tool.getCode(),
+                tool.getName(), tool.getCategory().name());
         return toResult(tool, toTagIndex(tags));
     }
 
@@ -167,10 +161,9 @@ public class ToolAdminServiceImpl extends AbstractApplicationService implements 
         }
         List<TagInfo> tags = tagQueryPort.findByIds(tagIds);
         Set<String> found = tags.stream().map(TagInfo::getId).collect(Collectors.toSet());
-        tagIds.stream().filter(tagId -> !found.contains(tagId)).findFirst()
-                .ifPresent(tagId -> {
-                    throw new ToolTagNotFoundException(tagId);
-                });
+        tagIds.stream().filter(tagId -> !found.contains(tagId)).findFirst().ifPresent(tagId -> {
+            throw new ToolTagNotFoundException(tagId);
+        });
         return tags;
     }
 

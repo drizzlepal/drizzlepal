@@ -8,7 +8,7 @@ import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.Registra
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
 import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderId;
 
-public interface RegistrationOrderRepository extends DomainRepository<RegistrationOrder, RegistrationOrderId> {
+public interface RegistrationOrderRepository extends DomainRepository {
 
     RegistrationOrder save(RegistrationOrder order);
 

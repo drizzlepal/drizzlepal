@@ -4,7 +4,7 @@ import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 
-public interface ProviderRepository extends DomainRepository<Provider, ProviderId> {
+public interface ProviderRepository extends DomainRepository {
 
     Provider save(Provider provider);
 

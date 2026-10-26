@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.RegistrationQueryService;
 import com.drizzlepal.domains.medgo.registration.application.result.RegistrationResult;
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
@@ -25,8 +25,7 @@ public class RegistrationQueryImpl implements RegistrationQueryService {
     /**
      * 构造挂号单查询实现。
      *
-     * @param registrationOrderMapper
-     *        挂号单 Mapper
+     * @param registrationOrderMapper 挂号单 Mapper
      */
     public RegistrationQueryImpl(RegistrationOrderMapper registrationOrderMapper) {
         this.registrationOrderMapper = registrationOrderMapper;
@@ -58,8 +57,8 @@ public class RegistrationQueryImpl implements RegistrationQueryService {
         QueryWrapper<RegistrationOrderDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         if (keyword != null && !keyword.isBlank()) {
-            wrapper.and(inner -> inner.like("serial_no", keyword).or().like("patient_name", keyword)
-                    .or().like("patient_phone", keyword).or().like("doctor_name", keyword));
+            wrapper.and(inner -> inner.like("serial_no", keyword).or().like("patient_name", keyword).or()
+                    .like("patient_phone", keyword).or().like("doctor_name", keyword));
         }
         if (status != null) {
             wrapper.eq("status", status.name());

@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.medgo.staffing.application.admin;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.staffing.application.command.CreateDepartmentCommand;
 import com.drizzlepal.domains.medgo.staffing.application.command.CreateDoctorCommand;
 import com.drizzlepal.domains.medgo.staffing.application.command.UpdateDepartmentCommand;

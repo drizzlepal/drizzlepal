@@ -26,7 +26,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
 import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @WebMvcTest(DataPermissionPolicyAdminController.class)

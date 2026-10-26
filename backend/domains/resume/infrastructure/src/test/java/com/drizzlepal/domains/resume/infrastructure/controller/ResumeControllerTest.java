@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.resume.application.KnowledgeService;
 import com.drizzlepal.domains.resume.application.ResumeService;
 import com.drizzlepal.domains.resume.application.SkillService;
@@ -73,8 +73,8 @@ class ResumeControllerTest {
 
     @Test
     void page_shouldReturnPagedResumeList() throws Exception {
-        when(resumeService.page(any(), anyString())).thenReturn(
-                new PageResult<>(List.of(resumeResult("resume-1", "后端简历", ResumeStatus.DRAFT)), 1, 1, 20));
+        when(resumeService.page(any(), anyString()))
+                .thenReturn(new PageResult<>(List.of(resumeResult("resume-1", "后端简历", ResumeStatus.DRAFT)), 1, 1, 20));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/resumes").param("page", "1").param("size", "20")).andExpect(status().isOk())
@@ -86,25 +86,23 @@ class ResumeControllerTest {
     void create_shouldReturnCreatedResume() throws Exception {
         when(resumeService.create(any(CreateResumeCommand.class), anyString()))
                 .thenReturn(resumeResult("resume-1", "后端简历", ResumeStatus.DRAFT));
-        String body = objectMapper.writeValueAsString(
-                java.util.Map.of("name", "后端简历", "targetPosition", "Java 工程师", "profile", "{}"));
+        String body = objectMapper
+                .writeValueAsString(java.util.Map.of("name", "后端简历", "targetPosition", "Java 工程师", "profile", "{}"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
         mockMvc.perform(post("/api/resumes").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("resume-1"))
-                .andExpect(jsonPath("$.name").value("后端简历"))
-                .andExpect(jsonPath("$.skills").isArray());
+                .andExpect(jsonPath("$.name").value("后端简历")).andExpect(jsonPath("$.skills").isArray());
     }
 
     @Test
     void findById_shouldReturnAssembledResume() throws Exception {
-        ResumeResult result = new ResumeResult("resume-1", "后端简历", "Java 工程师", "COMPLETED", "tpl-classic",
-                "经典简历", "{}",
+        ResumeResult result = new ResumeResult("resume-1", "后端简历", "Java 工程师", "COMPLETED", "tpl-classic", "经典简历", "{}",
                 List.of(new SkillResult("skill-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1"),
                         LocalDateTime.of(2026, 1, 1, 10, 0))),
-                List.of(new ProjectResult("project-1", "交易中台", "某公司", "后端", "2023-01", "2024-06", "Spring",
-                        "性能提升30%", "核心重构", LocalDateTime.of(2026, 1, 1, 10, 0))),
+                List.of(new ProjectResult("project-1", "交易中台", "某公司", "后端", "2023-01", "2024-06", "Spring", "性能提升30%",
+                        "核心重构", LocalDateTime.of(2026, 1, 1, 10, 0))),
                 LocalDateTime.of(2026, 1, 1, 10, 0));
         when(resumeService.findById("resume-1", "user-1")).thenReturn(result);
 
@@ -137,8 +135,8 @@ class ResumeControllerTest {
 
     @Test
     void skillList_shouldPreferLiteralPathOverResumeIdVariable() throws Exception {
-        when(skillService.list(any(), any(), anyString())).thenReturn(List.of(
-                new SkillResult("skill-1", "Java", "后端", 4, 3, "多年经验", List.of(), LocalDateTime.now())));
+        when(skillService.list(any(), any(), anyString())).thenReturn(
+                List.of(new SkillResult("skill-1", "Java", "后端", 4, 3, "多年经验", List.of(), LocalDateTime.now())));
 
         TestIo.input("path", "/api/resumes/skills");
         TestIo.output("status", 200);

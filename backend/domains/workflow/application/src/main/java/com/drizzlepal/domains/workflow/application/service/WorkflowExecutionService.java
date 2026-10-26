@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.workflow.application.service;
 
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.workflow.application.command.ApproveWorkflowNodeCommand;
 import com.drizzlepal.domains.workflow.application.command.CancelWorkflowInstanceCommand;
 import com.drizzlepal.domains.workflow.application.command.RunWorkflowDefinitionCommand;
@@ -45,8 +45,7 @@ public interface WorkflowExecutionService {
      * 供进程重启或异常中断后从持久化的节点状态继续推进：幂等，非终态实例可重复调用。 实例无阻塞审批点时直接推进到终态。
      * </p>
      *
-     * @param instanceId
-     *        实例标识
+     * @param instanceId 实例标识
      * @return 恢复后的实例状态
      */
     WorkflowInstanceResult resume(String instanceId);

@@ -30,8 +30,8 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermi
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermissionPolicyUpdateRequest;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -55,8 +55,7 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
     /**
      * 创建数据权限策略。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的数据权限策略
      */
     @Operation(summary = "创建数据权限策略")
@@ -75,10 +74,8 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
     /**
      * 更新数据权限策略。
      *
-     * @param id
-     *        策略编码
-     * @param request
-     *        更新请求
+     * @param id      策略编码
+     * @param request 更新请求
      * @return 更新后的数据权限策略
      */
     @Operation(summary = "更新数据权限策略")
@@ -97,8 +94,7 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
     /**
      * 查询数据权限策略详情。
      *
-     * @param id
-     *        策略编码
+     * @param id 策略编码
      * @return 数据权限策略详情
      */
     @Operation(summary = "查询数据权限策略详情")
@@ -112,14 +108,10 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
     /**
      * 分页查询数据权限策略。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param roleId
-     *        角色编码筛选
-     * @param resourceId
-     *        资源编码筛选
+     * @param page       当前页码
+     * @param size       每页大小
+     * @param roleId     角色编码筛选
+     * @param resourceId 资源编码筛选
      * @return 数据权限策略分页结果
      */
     @Operation(summary = "分页查询数据权限策略")
@@ -141,8 +133,7 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
     /**
      * 删除数据权限策略。
      *
-     * @param id
-     *        策略编码
+     * @param id 策略编码
      * @return 无内容响应
      */
     @Operation(summary = "删除数据权限策略")
@@ -156,8 +147,7 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
     /**
      * 批量导入数据权限策略。
      *
-     * @param request
-     *        批量导入请求
+     * @param request 批量导入请求
      * @return 导入后的策略列表
      */
     @Operation(summary = "批量导入数据权限策略")
@@ -167,8 +157,8 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
         LogUtils.interfaceLog("接口调用 POST /api/admin/data-permission-policies/import import count={}",
                 request.getPolicies() == null ? 0 : request.getPolicies().size());
         List<CreateDataPermissionPolicyCommand> commands = request.getPolicies().stream()
-                .map(item -> new CreateDataPermissionPolicyCommand(item.getId(), item.getRoleId(),
-                        item.getResourceId(), item.getScopeType(), item.getScopeValues()))
+                .map(item -> new CreateDataPermissionPolicyCommand(item.getId(), item.getRoleId(), item.getResourceId(),
+                        item.getScopeType(), item.getScopeValues()))
                 .toList();
         List<DataPermissionPolicyResult> results = dataPermissionPolicyAdminService
                 .importPolicies(new ImportDataPermissionPoliciesCommand(commands), currentUserId());
@@ -178,10 +168,8 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
     /**
      * 查询数据权限策略影响面。
      *
-     * @param scopeType
-     *        策略类型
-     * @param scopeValue
-     *        作用域值
+     * @param scopeType  策略类型
+     * @param scopeValue 作用域值
      * @return 影响面预览结果
      */
     @Operation(summary = "查询数据权限策略影响面")
@@ -195,8 +183,8 @@ public class DataPermissionPolicyAdminController extends AbstractInfrastructureC
                 currentUserId());
         List<DataPermissionPolicyResponse> policies = result.policies().stream()
                 .map(DataPermissionPolicyAdminController::toResponse).toList();
-        return ResponseEntity.ok(new DataPermissionPolicyImpactResponse(result.scopeType(), result.scopeValue(),
-                policies));
+        return ResponseEntity
+                .ok(new DataPermissionPolicyImpactResponse(result.scopeType(), result.scopeValue(), policies));
     }
 
     private String currentUserId() {

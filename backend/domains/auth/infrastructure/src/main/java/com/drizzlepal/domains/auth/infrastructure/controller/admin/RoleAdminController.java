@@ -19,8 +19,8 @@ import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.result.RoleResult;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RoleCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.RolePageResponse;
@@ -50,8 +50,7 @@ public class RoleAdminController extends AbstractInfrastructureController {
     /**
      * 创建角色。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的角色
      */
     @Operation(summary = "创建角色")
@@ -66,10 +65,8 @@ public class RoleAdminController extends AbstractInfrastructureController {
     /**
      * 更新角色。
      *
-     * @param id
-     *        角色编码
-     * @param request
-     *        更新请求
+     * @param id      角色编码
+     * @param request 更新请求
      * @return 更新后的角色
      */
     @Operation(summary = "更新角色")
@@ -84,8 +81,7 @@ public class RoleAdminController extends AbstractInfrastructureController {
     /**
      * 查询角色详情。
      *
-     * @param id
-     *        角色编码
+     * @param id 角色编码
      * @return 角色详情
      */
     @Operation(summary = "查询角色详情")
@@ -112,12 +108,9 @@ public class RoleAdminController extends AbstractInfrastructureController {
     /**
      * 分页查询角色。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 角色分页结果
      */
     @Operation(summary = "分页查询角色")
@@ -134,8 +127,7 @@ public class RoleAdminController extends AbstractInfrastructureController {
     /**
      * 删除角色。
      *
-     * @param id
-     *        角色编码
+     * @param id 角色编码
      * @return 无内容响应
      */
     @Operation(summary = "删除角色")

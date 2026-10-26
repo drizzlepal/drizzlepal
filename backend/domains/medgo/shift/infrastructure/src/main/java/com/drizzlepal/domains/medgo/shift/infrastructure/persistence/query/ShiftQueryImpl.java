@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
 import com.drizzlepal.domains.medgo.shift.application.result.ShiftResult;
 import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
@@ -28,10 +28,8 @@ public class ShiftQueryImpl implements ShiftQueryService {
     /**
      * 构造号源排班查询实现。
      *
-     * @param doctorShiftMapper
-     *        号源排班 Mapper
-     * @param staffingQueryPort
-     *        科室与医生查询端口
+     * @param doctorShiftMapper 号源排班 Mapper
+     * @param staffingQueryPort 科室与医生查询端口
      */
     public ShiftQueryImpl(DoctorShiftMapper doctorShiftMapper, StaffingQueryPort staffingQueryPort) {
         this.doctorShiftMapper = doctorShiftMapper;
@@ -75,8 +73,9 @@ public class ShiftQueryImpl implements ShiftQueryService {
                         .ifPresent(name -> deptIndex.put(record.getDeptId(), name));
             }
         }
-        return records.stream().map(record -> toResult(record, doctorIndex.get(record.getDoctorId()),
-                deptIndex.get(record.getDeptId()))).toList();
+        return records.stream().map(
+                record -> toResult(record, doctorIndex.get(record.getDoctorId()), deptIndex.get(record.getDeptId())))
+                .toList();
     }
 
     private ShiftResult toResult(DoctorShiftDO record, String doctorName, String deptName) {

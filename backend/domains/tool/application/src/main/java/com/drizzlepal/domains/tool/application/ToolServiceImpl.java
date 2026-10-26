@@ -7,8 +7,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tool.application.authorization.ToolAuthorizationPort;
 import com.drizzlepal.domains.tool.application.port.ToolExecutionPort;
 import com.drizzlepal.domains.tool.application.query.ToolQuery;
@@ -37,14 +37,10 @@ public class ToolServiceImpl extends AbstractApplicationService implements ToolS
     /**
      * 构造工具用户侧应用服务。
      *
-     * @param toolQuery
-     *        工具读侧
-     * @param toolExecutionPort
-     *        工具执行端口
-     * @param tagQueryPort
-     *        标签查询端口
-     * @param toolAuthorizationPort
-     *        工具授权端口
+     * @param toolQuery             工具读侧
+     * @param toolExecutionPort     工具执行端口
+     * @param tagQueryPort          标签查询端口
+     * @param toolAuthorizationPort 工具授权端口
      */
     public ToolServiceImpl(ToolQuery toolQuery, ToolExecutionPort toolExecutionPort, TagQueryPort tagQueryPort,
             ToolAuthorizationPort toolAuthorizationPort) {

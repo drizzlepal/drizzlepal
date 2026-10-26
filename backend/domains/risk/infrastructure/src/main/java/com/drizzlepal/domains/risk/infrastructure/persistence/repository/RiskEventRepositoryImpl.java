@@ -18,7 +18,7 @@ import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskEventDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskEventMapper;
 import com.drizzlepal.domains.risk.infrastructure.persistence.assembler.RiskRecordAssembler;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
  * 风险事件仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 降序。
@@ -74,9 +74,8 @@ public class RiskEventRepositoryImpl implements RiskEventRepository {
             wrapper.and(new Consumer<LambdaQueryWrapper<RiskEventDO>>() {
                 @Override
                 public void accept(LambdaQueryWrapper<RiskEventDO> w) {
-                    w.like(RiskEventDO::getIdentifier, query.keyword())
-                            .or()
-                            .like(RiskEventDO::getMessage, query.keyword());
+                    w.like(RiskEventDO::getIdentifier, query.keyword()).or().like(RiskEventDO::getMessage,
+                            query.keyword());
                 }
             });
         }
@@ -103,8 +102,7 @@ public class RiskEventRepositoryImpl implements RiskEventRepository {
             wrapper.ge(RiskEventDO::getOccurredAt, since);
         }
         List<RiskEventDO> list = mapper.selectList(wrapper);
-        return list.stream()
-                .collect(Collectors.groupingBy(RiskEventDO::getRiskLevel, Collectors.counting()));
+        return list.stream().collect(Collectors.groupingBy(RiskEventDO::getRiskLevel, Collectors.counting()));
     }
 
     @Override
@@ -114,8 +112,7 @@ public class RiskEventRepositoryImpl implements RiskEventRepository {
             wrapper.ge(RiskEventDO::getOccurredAt, since);
         }
         List<RiskEventDO> list = mapper.selectList(wrapper);
-        return list.stream()
-                .collect(Collectors.groupingBy(RiskEventDO::getDecision, Collectors.counting()));
+        return list.stream().collect(Collectors.groupingBy(RiskEventDO::getDecision, Collectors.counting()));
     }
 
     @Override

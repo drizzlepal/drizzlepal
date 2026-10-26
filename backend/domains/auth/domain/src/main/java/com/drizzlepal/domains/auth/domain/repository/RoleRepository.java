@@ -8,7 +8,7 @@ import java.util.Optional;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 
-public interface RoleRepository extends DomainRepository<Role, RoleId> {
+public interface RoleRepository extends DomainRepository {
 
     Role save(Role role);
 

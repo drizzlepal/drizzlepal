@@ -30,8 +30,8 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
-import com.drizzlepal.domains.common.domain.structure.Pageable;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 class DataPermissionPolicyAdminServiceImplTest {
 
@@ -216,9 +216,8 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @Test
     void importPoliciesRejectsInvalidScopeValues() {
-        List<CreateDataPermissionPolicyCommand> commands = List.of(
-                new CreateDataPermissionPolicyCommand("policy-1", "role-1", "api.admin.tags.page", "TAG_ID_WHITELIST",
-                        List.of()));
+        List<CreateDataPermissionPolicyCommand> commands = List.of(new CreateDataPermissionPolicyCommand("policy-1",
+                "role-1", "api.admin.tags.page", "TAG_ID_WHITELIST", List.of()));
 
         TestIo.input("scopeType", "TAG_ID_WHITELIST");
         TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());

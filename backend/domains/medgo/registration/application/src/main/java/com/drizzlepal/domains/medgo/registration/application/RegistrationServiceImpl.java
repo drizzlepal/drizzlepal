@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.command.CreateRegistrationCommand;
 import com.drizzlepal.domains.medgo.registration.application.exception.RegistrationSessionRequiredException;
 import com.drizzlepal.domains.medgo.registration.application.result.RegistrationResult;
@@ -35,14 +35,10 @@ public class RegistrationServiceImpl extends AbstractApplicationService implemen
     /**
      * 构造挂号服务实现。
      *
-     * @param registrationOrderRepository
-     *        挂号单仓储
-     * @param registrationQueryService
-     *        挂号单查询服务
-     * @param shiftBookingPort
-     *        号源预约端口
-     * @param domainLogger
-     *        领域日志
+     * @param registrationOrderRepository 挂号单仓储
+     * @param registrationQueryService    挂号单查询服务
+     * @param shiftBookingPort            号源预约端口
+     * @param domainLogger                领域日志
      */
     public RegistrationServiceImpl(RegistrationOrderRepository registrationOrderRepository,
             RegistrationQueryService registrationQueryService, ShiftBookingPort shiftBookingPort,
@@ -61,12 +57,11 @@ public class RegistrationServiceImpl extends AbstractApplicationService implemen
         }
         ShiftBookingInfo info = shiftBookingPort.findByShiftId(command.getShiftId());
         shiftBookingPort.tryOccupy(command.getShiftId());
-        RegistrationOrder order = new RegistrationOrder(
-                new RegistrationOrderId(UUID.randomUUID().toString()), nextSerialNo(), command.getSessionId(),
-                command.getPatientName(), command.getPatientPhone(), command.getPatientIdCard(), command.getGender(),
-                info.getDeptId(), info.getDeptName(), info.getDoctorId(), info.getDoctorName(),
-                info.getDoctorTitle(), info.getShiftId(), info.getDate(), info.getPeriod(), info.getFee(),
-                command.getRemark());
+        RegistrationOrder order = new RegistrationOrder(new RegistrationOrderId(UUID.randomUUID().toString()),
+                nextSerialNo(), command.getSessionId(), command.getPatientName(), command.getPatientPhone(),
+                command.getPatientIdCard(), command.getGender(), info.getDeptId(), info.getDeptName(),
+                info.getDoctorId(), info.getDoctorName(), info.getDoctorTitle(), info.getShiftId(), info.getDate(),
+                info.getPeriod(), info.getFee(), command.getRemark());
         RegistrationOrder saved = registrationOrderRepository.save(order);
         domainLogger.operation("创建挂号单 orderId={} serialNo={} shiftId={} fee={}", saved.getId().getValue(),
                 saved.getSerialNo(), saved.getShiftId(), saved.getFee());

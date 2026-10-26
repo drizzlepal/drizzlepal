@@ -3,7 +3,7 @@ package com.drizzlepal.domains.tag.application.query;
 import java.util.List;
 
 import com.drizzlepal.domains.common.application.query.ApplicationQuery;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;

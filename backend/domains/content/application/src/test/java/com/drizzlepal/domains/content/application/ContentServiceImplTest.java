@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
@@ -129,8 +129,8 @@ class ContentServiceImplTest {
         TestIo.input("type", "MULTIMEDIA");
         TestIo.output("exception", ContentBodyNotAllowedException.class.getSimpleName());
         assertThrows(ContentBodyNotAllowedException.class,
-                () -> service.create(new CreateContentCommand(ContentType.MULTIMEDIA, "图标", "附件容器", "MARKDOWN",
-                        "不该有正文", Visibility.PRIVATE, null, List.of()), "user-1"));
+                () -> service.create(new CreateContentCommand(ContentType.MULTIMEDIA, "图标", "附件容器", "MARKDOWN", "不该有正文",
+                        Visibility.PRIVATE, null, List.of()), "user-1"));
     }
 
     @Test
@@ -335,11 +335,12 @@ class ContentServiceImplTest {
         public PageResult<ContentAttachment> findPage(int page, int size, String keyword, String kind, Boolean archived,
                 List<String> contentIds, String sortBy, boolean asc) {
             List<ContentAttachment> records = store.values().stream()
-                    .filter(it -> keyword == null || keyword.isBlank() || it.getFileName().toLowerCase()
-                            .contains(keyword.toLowerCase())
+                    .filter(it -> keyword == null || keyword.isBlank()
+                            || it.getFileName().toLowerCase().contains(keyword.toLowerCase())
                             || (contentIds != null && contentIds.contains(it.getContentId())))
                     .filter(it -> kind == null || it.getKind().name().equals(kind))
-                    .filter(it -> archived == null || Boolean.valueOf(archived).equals(Boolean.TRUE.equals(it.getArchived())))
+                    .filter(it -> archived == null
+                            || Boolean.valueOf(archived).equals(Boolean.TRUE.equals(it.getArchived())))
                     .sorted((a, b) -> {
                         if ("sizeBytes".equals(sortBy)) {
                             return asc ? Long.compare(a.getSizeBytes(), b.getSizeBytes())
@@ -347,8 +348,7 @@ class ContentServiceImplTest {
                         }
                         return asc ? a.getCreatedAt().compareTo(b.getCreatedAt())
                                 : b.getCreatedAt().compareTo(a.getCreatedAt());
-                    })
-                    .toList();
+                    }).toList();
             int total = records.size();
             int from = Math.min(Math.max((page - 1) * size, 0), total);
             int to = Math.min(Math.max(from + size, from), total);
@@ -361,10 +361,11 @@ class ContentServiceImplTest {
             if (origin == null) {
                 return;
             }
-            store.put(id, new ContentAttachment(origin.getId(), origin.getContentId(), origin.getObjectKey(),
-                    origin.getFileName(), origin.getMimeType(), origin.getSizeBytes(), origin.getKind(),
-                    origin.getWidth(), origin.getHeight(), origin.getExtractedText(), origin.getCreatedAt(),
-                    Boolean.TRUE, archivedAt, purgeAt));
+            store.put(id,
+                    new ContentAttachment(origin.getId(), origin.getContentId(), origin.getObjectKey(),
+                            origin.getFileName(), origin.getMimeType(), origin.getSizeBytes(), origin.getKind(),
+                            origin.getWidth(), origin.getHeight(), origin.getExtractedText(), origin.getCreatedAt(),
+                            Boolean.TRUE, archivedAt, purgeAt));
         }
 
         @Override
@@ -373,10 +374,11 @@ class ContentServiceImplTest {
             if (origin == null) {
                 return;
             }
-            store.put(id, new ContentAttachment(origin.getId(), origin.getContentId(), origin.getObjectKey(),
-                    origin.getFileName(), origin.getMimeType(), origin.getSizeBytes(), origin.getKind(),
-                    origin.getWidth(), origin.getHeight(), origin.getExtractedText(), origin.getCreatedAt(),
-                    Boolean.FALSE, null, null));
+            store.put(id,
+                    new ContentAttachment(origin.getId(), origin.getContentId(), origin.getObjectKey(),
+                            origin.getFileName(), origin.getMimeType(), origin.getSizeBytes(), origin.getKind(),
+                            origin.getWidth(), origin.getHeight(), origin.getExtractedText(), origin.getCreatedAt(),
+                            Boolean.FALSE, null, null));
         }
 
         @Override
@@ -386,17 +388,13 @@ class ContentServiceImplTest {
 
         @Override
         public List<ContentAttachment> findPurgeDue(LocalDateTime before) {
-            return store.values().stream()
-                    .filter(it -> Boolean.TRUE.equals(it.getArchived()) && it.getPurgeAt() != null
-                            && !it.getPurgeAt().isAfter(before))
-                    .toList();
+            return store.values().stream().filter(it -> Boolean.TRUE.equals(it.getArchived()) && it.getPurgeAt() != null
+                    && !it.getPurgeAt().isAfter(before)).toList();
         }
 
         @Override
         public List<ContentAttachment> findArchived() {
-            return store.values().stream()
-                    .filter(it -> Boolean.TRUE.equals(it.getArchived()))
-                    .toList();
+            return store.values().stream().filter(it -> Boolean.TRUE.equals(it.getArchived())).toList();
         }
     }
 
@@ -465,8 +463,7 @@ class ContentServiceImplTest {
                 return List.of();
             }
             return contentRepository.all().stream()
-                    .filter(it -> it.getTitle().toLowerCase().contains(keyword.toLowerCase()))
-                    .toList();
+                    .filter(it -> it.getTitle().toLowerCase().contains(keyword.toLowerCase())).toList();
         }
     }
 

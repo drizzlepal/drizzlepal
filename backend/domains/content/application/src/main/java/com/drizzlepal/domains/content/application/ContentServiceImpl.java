@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.auth.api.AuthConstants;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
@@ -78,30 +78,18 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 构造内容应用服务。
      *
-     * @param contentRepository
-     *        内容仓储
-     * @param revisionRepository
-     *        版本仓储
-     * @param attachmentRepository
-     *        附件仓储
-     * @param shareRepository
-     *        分享仓储
-     * @param contentQuery
-     *        内容查询
-     * @param tagQueryPort
-     *        标签查询端口
-     * @param objectStoragePort
-     *        对象存储端口
-     * @param contentIndexPort
-     *        内容索引端口
-     * @param textExtractionPort
-     *        文本提取端口
-     * @param authorizationPort
-     *        授权端口（匿名公开只读权限判定）
-     * @param contentAuthorPort
-     *        内容作者展示名端口（公开口径内容标注作者）
-     * @param domainLogger
-     *        领域日志
+     * @param contentRepository    内容仓储
+     * @param revisionRepository   版本仓储
+     * @param attachmentRepository 附件仓储
+     * @param shareRepository      分享仓储
+     * @param contentQuery         内容查询
+     * @param tagQueryPort         标签查询端口
+     * @param objectStoragePort    对象存储端口
+     * @param contentIndexPort     内容索引端口
+     * @param textExtractionPort   文本提取端口
+     * @param authorizationPort    授权端口（匿名公开只读权限判定）
+     * @param contentAuthorPort    内容作者展示名端口（公开口径内容标注作者）
+     * @param domainLogger         领域日志
      */
     public ContentServiceImpl(ContentRepository contentRepository, ContentRevisionRepository revisionRepository,
             ContentAttachmentRepository attachmentRepository, ContentShareRepository shareRepository,
@@ -188,16 +176,11 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 全站公开内容分页（PUBLISHED + PUBLIC），登录与匿名口径一致，供博客首页信息流使用。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        关键字
-     * @param type
-     *        内容类型
-     * @param tagIds
-     *        标签 ID 列表
+     * @param page    页码
+     * @param size    每页大小
+     * @param keyword 关键字
+     * @param type    内容类型
+     * @param tagIds  标签 ID 列表
      * @return 公开内容分页结果（含作者展示名）
      */
     @Override
@@ -208,16 +191,11 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 全站公开内容检索（与 {@link #publicPage} 同口径），优先全文索引，带标签时回退数据库连表。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        关键字
-     * @param type
-     *        内容类型
-     * @param tagIds
-     *        标签 ID 列表
+     * @param page    页码
+     * @param size    每页大小
+     * @param keyword 关键字
+     * @param type    内容类型
+     * @param tagIds  标签 ID 列表
      * @return 公开内容检索结果（含作者展示名）
      */
     @Override
@@ -282,8 +260,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
                     indexed++;
                 } catch (RuntimeException e) {
                     failed++;
-                    domainLogger.warn("内容索引重建失败 contentId={} error={}", content.getId().getValue(),
-                            e.getMessage());
+                    domainLogger.warn("内容索引重建失败 contentId={} error={}", content.getId().getValue(), e.getMessage());
                 }
             }
             page++;
@@ -410,8 +387,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         List<ContentAttachment> attachments = attachmentPage.getRecords();
         // 批量查关联内容标题
         List<String> attachmentContentIds = attachments.stream().map(ContentAttachment::getContentId).toList();
-        List<Content> contents = contentQuery.findByIds(
-                attachmentContentIds.stream().map(ContentId::new).toList());
+        List<Content> contents = contentQuery.findByIds(attachmentContentIds.stream().map(ContentId::new).toList());
         Map<String, String> titleMap = contents.stream()
                 .collect(Collectors.toMap(c -> c.getId().getValue(), Content::getTitle, (a, b) -> a));
         List<AttachmentResult> results = attachments.stream().map(a -> {
@@ -421,16 +397,15 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             try {
                 url = objectStoragePort.presignedGetUrl(a.getObjectKey());
             } catch (Exception e) {
-                domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}",
-                        a.getId(), a.getObjectKey(), e.getMessage());
+                domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}", a.getId(), a.getObjectKey(),
+                        e.getMessage());
                 url = null;
             }
-            return new AttachmentResult(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(),
-                    a.getSizeBytes(), a.getKind().name(), url, a.getArchived(), a.getArchivedAt(),
-                    a.getPurgeAt(), a.getCreatedAt(), contentTitle);
+            return new AttachmentResult(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(), a.getSizeBytes(),
+                    a.getKind().name(), url, a.getArchived(), a.getArchivedAt(), a.getPurgeAt(), a.getCreatedAt(),
+                    contentTitle);
         }).toList();
-        return new PageResult<>(results, attachmentPage.getTotal(), attachmentPage.getPage(),
-                attachmentPage.getSize());
+        return new PageResult<>(results, attachmentPage.getTotal(), attachmentPage.getPage(), attachmentPage.getSize());
     }
 
     @Override
@@ -549,15 +524,11 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     }
 
     /**
-     * 校验正文与类型能力匹配：不支持正文的类型不得携带正文/格式；支持正文的类型格式必须在允许集内；
-     * 正文必填的类型正文不能为空。
+     * 校验正文与类型能力匹配：不支持正文的类型不得携带正文/格式；支持正文的类型格式必须在允许集内； 正文必填的类型正文不能为空。
      *
-     * @param type
-     *        内容类型
-     * @param bodyFormat
-     *        请求的正文格式
-     * @param body
-     *        请求的正文内容
+     * @param type       内容类型
+     * @param bodyFormat 请求的正文格式
+     * @param body       请求的正文内容
      */
     private void validateBodyCapability(com.drizzlepal.domains.content.domain.model.enums.ContentType type,
             String bodyFormat, String body) {
@@ -571,8 +542,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             return;
         }
         if (hasFormat && !type.getAllowedBodyFormats().contains(bodyFormat)) {
-            throw new ContentBodyNotAllowedException(String.format(
-                    "正文格式 %s 不在 %s 类型允许集 %s 内", bodyFormat, type.name(), type.getAllowedBodyFormats()));
+            throw new ContentBodyNotAllowedException(
+                    String.format("正文格式 %s 不在 %s 类型允许集 %s 内", bodyFormat, type.name(), type.getAllowedBodyFormats()));
         }
         if (type.requiresBody() && !hasBody) {
             throw new ContentBodyNotAllowedException(String.format("%s 类型正文必填", type.name()));
@@ -591,8 +562,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 匿名公开只读统一校验：经 auth 域 RBAC 判定匿名用户是否仍持有公开只读资源权限。
      *
-     * @param ownerId
-     *        当前 ownerId（匿名用户固定 ID）
+     * @param ownerId 当前 ownerId（匿名用户固定 ID）
      */
     private void ensureAnonymousReadGranted(String ownerId) {
         authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationPort.RESOURCE_PUBLIC_READ);
@@ -601,8 +571,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 按公开可见语义读取内容（仅 PUBLISHED + PUBLIC，不按归属过滤）。
      *
-     * @param id
-     *        内容 ID
+     * @param id 内容 ID
      * @return 公开可见的内容聚合
      */
     private Content requirePublicContent(String id) {
@@ -614,8 +583,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 把内容分页查询结果映射为详情级结果（统一补标签索引）。
      *
-     * @param result
-     *        内容聚合分页
+     * @param result 内容聚合分页
      * @return 内容结果分页
      */
     private PageResult<ContentResult> contentDetailPage(PageResult<Content> result) {
@@ -628,8 +596,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 为内容结果分页批量补充作者展示名。
      *
-     * @param result
-     *        内容结果分页
+     * @param result 内容结果分页
      * @return 携带作者展示名的分页
      */
     private PageResult<ContentResult> enrichWithAuthor(PageResult<ContentResult> result) {
@@ -638,8 +605,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             return result;
         }
         Map<String, String> names = contentAuthorPort.displayNames(ownerIds);
-        List<ContentResult> records = result.getRecords().stream()
-                .map(r -> r.withAuthor(names.get(r.getOwnerId())))
+        List<ContentResult> records = result.getRecords().stream().map(r -> r.withAuthor(names.get(r.getOwnerId())))
                 .toList();
         return new PageResult<>(records, result.getTotal(), result.getPage(), result.getSize());
     }
@@ -647,8 +613,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     /**
      * 取内容详情并携带作者展示名。
      *
-     * @param content
-     *        内容聚合
+     * @param content 内容聚合
      * @return 携带作者展示名的详情
      */
     private ContentResult detailWithAuthor(Content content) {
@@ -722,8 +687,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         return new ContentResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
                 content.getTitle(), content.getSummary(), content.getBodyFormat(), content.getBody(),
                 content.getStatus().name(), content.getVisibility().name(), content.getCoverObjectKey(),
-                content.getHeatScore(), tags, attachments, highlight, content.getCreatedBy(),
-                content.getUpdatedBy(), content.getCreatedAt(), content.getUpdatedAt());
+                content.getHeatScore(), tags, attachments, highlight, content.getCreatedBy(), content.getUpdatedBy(),
+                content.getCreatedAt(), content.getUpdatedAt());
     }
 
     private ContentHighlightResult toHighlightResult(ContentSearchHighlight highlight) {
@@ -740,8 +705,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         try {
             url = objectStoragePort.presignedGetUrl(attachment.getObjectKey());
         } catch (Exception e) {
-            domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}",
-                    attachment.getId(), attachment.getObjectKey(), e.getMessage());
+            domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}", attachment.getId(),
+                    attachment.getObjectKey(), e.getMessage());
             url = null;
         }
         return new AttachmentResult(attachment.getId(), attachment.getContentId(), attachment.getFileName(),
@@ -794,8 +759,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     }
 
     private ContentIndexEntry toIndexEntry(Content content) {
-        long updatedAt = content.getUpdatedAt() == null
-                ? System.currentTimeMillis()
+        long updatedAt = content.getUpdatedAt() == null ? System.currentTimeMillis()
                 : content.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         String attachmentText = aggregateAttachmentText(content.getId().getValue());
         return new ContentIndexEntry(content.getId().getValue(), content.getOwnerId(), content.getType().name(),

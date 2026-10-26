@@ -17,7 +17,7 @@ import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository
 import com.drizzlepal.domains.audit.infrastructure.persistence.assembler.AuditRecordAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogMapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import org.springframework.stereotype.Repository;
 
@@ -34,8 +34,7 @@ public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepositor
     /**
      * 构造仓储实现。
      *
-     * @param mapper
-     *        登录日志 Mapper
+     * @param mapper 登录日志 Mapper
      */
     public LoginAuditRecordRepositoryImpl(LoginLogMapper mapper) {
         this.mapper = mapper;

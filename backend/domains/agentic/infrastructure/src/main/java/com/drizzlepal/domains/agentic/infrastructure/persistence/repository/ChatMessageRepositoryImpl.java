@@ -7,7 +7,7 @@ import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.assembler.ChatMessageAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ChatMessageDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.ChatMessageMapper;
-import com.drizzlepal.domains.common.domain.structure.PageResult;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -20,8 +20,7 @@ import java.util.stream.Collectors;
 
 /** 消息仓储实现。 */
 @Repository
-public class ChatMessageRepositoryImpl
-        extends BaseMybatisPlusRepository<ChatMessageMapper, ChatMessageDO>
+public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMessageMapper, ChatMessageDO>
         implements ChatMessageRepository {
 
     public ChatMessageRepositoryImpl(ChatMessageMapper mapper) {
@@ -49,23 +48,18 @@ public class ChatMessageRepositoryImpl
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString())
                 .orderByAsc(ChatMessageDO::getCreatedAt);
-        return mapper.selectList(wrapper).stream()
-                .map(ChatMessageAssembler::toDomain)
-                .collect(Collectors.toList());
+        return mapper.selectList(wrapper).stream().map(ChatMessageAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
     public List<ChatMessage> findRecentBySessionId(SessionId sessionId, int limit) {
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString())
-                .orderByDesc(ChatMessageDO::getCreatedAt)
-                .last("LIMIT " + limit);
+                .orderByDesc(ChatMessageDO::getCreatedAt).last("LIMIT " + limit);
         List<ChatMessageDO> records = mapper.selectList(wrapper);
         List<ChatMessageDO> reversed = new java.util.ArrayList<>(records);
         java.util.Collections.reverse(reversed);
-        return reversed.stream()
-                .map(ChatMessageAssembler::toDomain)
-                .collect(Collectors.toList());
+        return reversed.stream().map(ChatMessageAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
@@ -74,13 +68,10 @@ public class ChatMessageRepositoryImpl
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString())
                 .orderByDesc(ChatMessageDO::getCreatedAt);
 
-        com.baomidou.mybatisplus.core.metadata.IPage<ChatMessageDO> pageResult = mapper.selectPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size),
-                wrapper
-        );
+        com.baomidou.mybatisplus.core.metadata.IPage<ChatMessageDO> pageResult = mapper
+                .selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size), wrapper);
 
-        List<ChatMessage> records = pageResult.getRecords().stream()
-                .map(ChatMessageAssembler::toDomain)
+        List<ChatMessage> records = pageResult.getRecords().stream().map(ChatMessageAssembler::toDomain)
                 .collect(Collectors.toList());
 
         return new PageResult<>(records, pageResult.getTotal(), page, size);
