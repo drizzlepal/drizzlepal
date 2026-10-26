@@ -17,6 +17,7 @@ import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
+import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
@@ -24,7 +25,6 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
 import com.drizzlepal.domains.auth.domain.port.TagInfo;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
-import com.drizzlepal.domains.auth.domain.service.OrganizationTagValidator;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
 

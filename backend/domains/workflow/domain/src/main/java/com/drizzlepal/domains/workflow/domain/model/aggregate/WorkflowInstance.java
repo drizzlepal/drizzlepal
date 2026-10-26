@@ -16,7 +16,7 @@ import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowInstanceStatus
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowNodeExecutionStatus;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowTriggerSource;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowNodeExecution;
-import com.drizzlepal.domains.workflow.domain.service.WorkflowGraphValidator;
+import com.drizzlepal.domains.workflow.domain.port.WorkflowGraphValidatorPort;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowEvent;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowContext;
 import com.drizzlepal.domains.workflow.domain.exception.WorkflowInstanceException;
@@ -224,7 +224,7 @@ public class WorkflowInstance implements Serializable {
     /**
      * 检查图中是否存在环（通过 SCC 检测）。 委托给 WorkflowGraphValidator。
      */
-    public boolean hasCycles(WorkflowGraphValidator validator) {
+    public boolean hasCycles(WorkflowGraphValidatorPort validator) {
         return validator.computeMaxNestingDepth(graph) > 0;
     }
 

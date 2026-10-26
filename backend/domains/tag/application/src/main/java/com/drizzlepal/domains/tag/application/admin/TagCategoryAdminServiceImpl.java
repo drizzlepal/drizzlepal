@@ -22,6 +22,7 @@ import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
+import com.drizzlepal.domains.tag.application.service.TagCategoryDomainService;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
@@ -31,7 +32,6 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
-import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
 public class TagCategoryAdminServiceImpl extends AbstractApplicationService implements TagCategoryAdminService {
 

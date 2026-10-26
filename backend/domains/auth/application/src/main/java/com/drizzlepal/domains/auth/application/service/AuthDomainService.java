@@ -1,6 +1,4 @@
-package com.drizzlepal.domains.auth.domain.service;
-
-import com.drizzlepal.domains.common.domain.service.AbstractDomainService;
+package com.drizzlepal.domains.auth.application.service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -11,10 +9,11 @@ import com.drizzlepal.domains.auth.domain.exception.AuthenticationFailedExceptio
 import com.drizzlepal.domains.auth.domain.exception.InactiveUserException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
+import com.drizzlepal.domains.common.application.service.ApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 
-public class AuthDomainService extends AbstractDomainService {
+public class AuthDomainService implements ApplicationService {
 
     private final DomainLogger domainLogger;
 
@@ -25,18 +24,12 @@ public class AuthDomainService extends AbstractDomainService {
     /**
      * 认证用户：校验锁定状态、账号状态与密码，并维护连续失败计数与锁定。
      *
-     * @param candidate
-     *        候选用户
-     * @param plainPassword
-     *        明文密码
-     * @param passwordEncoder
-     *        密码编码器
-     * @param maxLoginAttempts
-     *        允许的最大失败次数（<=0 不锁定）
-     * @param lockoutDuration
-     *        锁定时长
-     * @param now
-     *        当前时刻
+     * @param candidate        候选用户
+     * @param plainPassword    明文密码
+     * @param passwordEncoder  密码编码器
+     * @param maxLoginAttempts 允许的最大失败次数（<=0 不锁定）
+     * @param lockoutDuration  锁定时长
+     * @param now              当前时刻
      * @return 认证成功的用户（失败计数/锁定状态已同步到聚合上，由调用方持久化）
      */
     public User authenticate(Optional<User> candidate, String plainPassword, PasswordEncoder passwordEncoder,
@@ -65,8 +58,7 @@ public class AuthDomainService extends AbstractDomainService {
     /**
      * 校验用户是否处于可用状态，不可用时抛出异常。
      *
-     * @param user
-     *        待校验用户
+     * @param user 待校验用户
      */
     public void ensureUserActive(User user) {
         if (user.getStatus() != UserStatus.ACTIVE) {

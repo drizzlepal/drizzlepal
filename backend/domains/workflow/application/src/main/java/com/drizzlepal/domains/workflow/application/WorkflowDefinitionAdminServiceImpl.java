@@ -14,8 +14,8 @@ import com.drizzlepal.domains.workflow.domain.exception.WorkflowDefinitionNotFou
 import com.drizzlepal.domains.workflow.domain.model.aggregate.WorkflowDefinition;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowDefinitionId;
+import com.drizzlepal.domains.workflow.domain.port.WorkflowGraphValidatorPort;
 import com.drizzlepal.domains.workflow.domain.repository.WorkflowDefinitionRepository;
-import com.drizzlepal.domains.workflow.domain.service.WorkflowGraphValidator;
 
 /** 流程定义管理实现。 */
 public class WorkflowDefinitionAdminServiceImpl extends AbstractApplicationService
@@ -23,12 +23,12 @@ public class WorkflowDefinitionAdminServiceImpl extends AbstractApplicationServi
 
     private final WorkflowDefinitionRepository workflowDefinitionRepository;
 
-    private final WorkflowGraphValidator validator;
+    private final WorkflowGraphValidatorPort validator;
 
     private final DomainLogger domainLogger;
 
     public WorkflowDefinitionAdminServiceImpl(WorkflowDefinitionRepository workflowDefinitionRepository,
-            DomainLogger domainLogger, WorkflowGraphValidator validator) {
+            DomainLogger domainLogger, WorkflowGraphValidatorPort validator) {
         this.workflowDefinitionRepository = workflowDefinitionRepository;
         this.domainLogger = domainLogger;
         this.validator = validator;

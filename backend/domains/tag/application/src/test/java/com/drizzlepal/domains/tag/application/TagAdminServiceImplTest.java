@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.tag.application.admin;
+package com.drizzlepal.domains.tag.application;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.tag.application.admin.TagAdminService;
+import com.drizzlepal.domains.tag.application.admin.TagAdminServiceImpl;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.MergeTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCommand;

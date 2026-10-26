@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.tag.application.admin;
+package com.drizzlepal.domains.tag.application;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminServiceImpl;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
@@ -18,6 +20,7 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
+import com.drizzlepal.domains.tag.application.service.TagCategoryDomainService;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
@@ -29,7 +32,6 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepository;
-import com.drizzlepal.domains.tag.domain.service.TagCategoryDomainService;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,8 +54,10 @@ class TagCategoryAdminServiceImplTest {
         tagRepository = new InMemoryTagRepository();
         tagAuthorizationPort = mock(TagAuthorizationPort.class);
         when(tagAuthorizationPort.resolveDataScope(any(), any())).thenReturn(TagDataScopeResult.all(OPERATOR_ID));
+
         service = new TagCategoryAdminServiceImpl(tagCategoryRepository, tagRepository,
                 new TagCategoryDomainService(tagCategoryRepository), new TagCategoryQuery() {
+
                     @Override
                     public PageResult<TagCategory> findPage(int page, int size, String keyword,
                             TagDataScopeResult scope) {
@@ -64,6 +68,7 @@ class TagCategoryAdminServiceImplTest {
                     public TagCategory findById(TagCategoryId id) {
                         return tagCategoryRepository.findById(id).orElse(null);
                     }
+
                 }, mock(TagCachePort.class), mock(DomainLogger.class), tagAuthorizationPort);
     }
 

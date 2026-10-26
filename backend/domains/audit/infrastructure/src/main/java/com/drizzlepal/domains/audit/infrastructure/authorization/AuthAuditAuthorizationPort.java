@@ -9,13 +9,12 @@ import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.application.port.AbstractApplicationPort;
 
 /**
  * 基于 Dubbo AuthApiService 的 audit 域授权端口实现。
  */
 @Component
-public class AuthAuditAuthorizationPort extends AbstractApplicationPort implements AuditAuthorizationPort {
+public class AuthAuditAuthorizationPort implements AuditAuthorizationPort {
 
     @Resource
     private AuthApiService authApiService;

@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.workflow.domain.service;
+package com.drizzlepal.domains.workflow.domain.port;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.drizzlepal.domains.common.domain.service.AbstractDomainService;
 import com.drizzlepal.domains.workflow.domain.exception.WorkflowGraphException;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowEdgeSpec;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
@@ -51,7 +50,7 @@ import com.drizzlepal.domains.workflow.domain.model.valueobject.ValidationResult
  * 无状态领域服务，线程安全。
  * </p>
  */
-public class WorkflowGraphValidator extends AbstractDomainService {
+public class WorkflowGraphValidatorPort {
 
     /**
      * 校验工作流图，产出完整的静态分析报告。

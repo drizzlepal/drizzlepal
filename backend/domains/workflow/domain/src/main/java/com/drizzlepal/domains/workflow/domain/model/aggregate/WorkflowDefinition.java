@@ -6,7 +6,7 @@ import com.drizzlepal.domains.workflow.domain.exception.WorkflowGraphException;
 import com.drizzlepal.domains.workflow.domain.model.WorkflowGraph;
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 import com.drizzlepal.domains.workflow.domain.model.valueobject.WorkflowDefinitionId;
-import com.drizzlepal.domains.workflow.domain.service.WorkflowGraphValidator;
+import com.drizzlepal.domains.workflow.domain.port.WorkflowGraphValidatorPort;
 
 /** 流程定义聚合。 */
 public class WorkflowDefinition extends AbstractAuditableAggregate {
@@ -90,7 +90,7 @@ public class WorkflowDefinition extends AbstractAuditableAggregate {
     /**
      * 发布：图必须可用（非空且通过静态分析校验），状态置为已发布。 仅 DRAFT/DISABLED 可迁移到 ENABLED；已发布视为幂等。
      */
-    public void publish(WorkflowGraphValidator validator) {
+    public void publish(WorkflowGraphValidatorPort validator) {
         if (status == WorkflowDefinitionStatus.ENABLED) {
             return;
         }

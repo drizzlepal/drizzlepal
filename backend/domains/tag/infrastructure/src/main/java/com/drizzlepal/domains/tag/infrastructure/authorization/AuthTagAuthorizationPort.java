@@ -10,12 +10,12 @@ import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.application.port.AbstractApplicationPort;
+
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 
 @Component
-public class AuthTagAuthorizationPort extends AbstractApplicationPort implements TagAuthorizationPort {
+public class AuthTagAuthorizationPort implements TagAuthorizationPort {
 
     @Resource
     private AuthApiService authApiService;
@@ -49,9 +49,9 @@ public class AuthTagAuthorizationPort extends AbstractApplicationPort implements
     public void ensureTagInScope(String operatorId, String tagId, Collection<String> categoryIds, String createdBy,
             String resourceId) {
         TagDataScopeResult scope = resolveDataScope(operatorId, resourceId);
-        boolean allowed = com.drizzlepal.domains.auth.api.result.ApiResourceAccessDecision.allowsTag(
-                scope.isSelfOnly(), operatorId, tagId, categoryIds, scope.getCategoryWhitelist(),
-                scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist(), createdBy);
+        boolean allowed = com.drizzlepal.domains.auth.api.result.ApiResourceAccessDecision.allowsTag(scope.isSelfOnly(),
+                operatorId, tagId, categoryIds, scope.getCategoryWhitelist(), scope.getCategoryBlacklist(),
+                scope.getTagWhitelist(), scope.getTagBlacklist(), createdBy);
         if (!allowed) {
             throw new AccessDeniedException("仅允许操作授权范围内的标签数据");
         }
@@ -61,8 +61,8 @@ public class AuthTagAuthorizationPort extends AbstractApplicationPort implements
     public void ensureTagCategoryInScope(String operatorId, String categoryId, String createdBy, String resourceId) {
         TagDataScopeResult scope = resolveDataScope(operatorId, resourceId);
         boolean allowed = com.drizzlepal.domains.auth.api.result.ApiResourceAccessDecision.allowsTagCategory(
-                scope.isSelfOnly(), operatorId, categoryId, scope.getCategoryWhitelist(),
-                scope.getCategoryBlacklist(), createdBy);
+                scope.isSelfOnly(), operatorId, categoryId, scope.getCategoryWhitelist(), scope.getCategoryBlacklist(),
+                createdBy);
         if (!allowed) {
             throw new AccessDeniedException("仅允许操作授权范围内的标签类别数据");
         }

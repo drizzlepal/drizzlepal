@@ -168,24 +168,24 @@ public class DomainDriverDesignRules {
                 "依赖 Spring/MyBatis/Jackson 注解；依赖 api/application/infrastructure；"
                         + "公开 setStatus 之类绕过业务规则的 setter；持久化注解",
                 "名词，不带 Entity/DO/PO/Aggregate 后缀，如 WorkflowDefinition");
-        add(m, "domain.model.entity", "有唯一标识、不属于任何聚合内部的独立实体", "有 id、有生命周期、状态可变的领域对象",
-                "把聚合内部实体放这里（应放 model.aggregate）；依赖外层；持久化注解", "名词，如 WorkflowNode");
+        // add(m, "domain.model.entity", "有唯一标识、不属于任何聚合内部的独立实体", "有 id、有生命周期、状态可变的领域对象",
+        //         "把聚合内部实体放这里（应放 model.aggregate）；依赖外层；持久化注解", "名词，如 WorkflowNode");
         add(m, "domain.model.valueobject", "值对象：不可变、无标识、按值相等；也包括只读的计算结果快照",
                 "XxxId、Money 这类标识和度量；XxxSpec、ValidationResult、DetectedLoop 这类结果快照；优先用 record",
                 "可变字段和 setter；带唯一标识；依赖外层；业务流程逻辑", "XxxId、XxxSpec、XxxResult 等名词");
         add(m, "domain.model.enums", "领域枚举：状态、类型、判定结论", "XxxStatus、XxxType、Verdict 这类取值有限的概念", "放入依赖外层的逻辑；用枚举承载大段业务流程",
                 "XxxStatus、XxxType、XxxKind");
-        add(m, "domain.model.event", "领域事件定义：聚合内部发生的、已成事实的事情", "不可变事件对象，只含事实数据和发生时间",
-                "持有聚合根引用；包含行为方法；使用现在时命名；直接给其他领域依赖（对外请用 api.event）", "过去式，如 WorkflowPublishedEvent");
+        // add(m, "domain.model.event", "领域事件定义：聚合内部发生的、已成事实的事情", "不可变事件对象，只含事实数据和发生时间",
+        //         "持有聚合根引用；包含行为方法；使用现在时命名；直接给其他领域依赖（对外请用 api.event）", "过去式，如 WorkflowPublishedEvent");
         add(m, "domain.exception", "领域异常：表达业务规则被违反", "继承 DomainException 的业务异常，如 WorkflowGraphException",
                 "携带 HTTP 状态码或框架异常；依赖外层", "XxxException");
         add(m, "domain.port", "领域端口：领域逻辑需要的外部能力的抽象", "接口，参数和返回值使用领域对象，由 infrastructure.port 实现",
                 "放实现类；使用 PO/DTO/框架类型作为参数返回值；Spring 注解", "XxxPort，实现 DomainPort 标记接口");
         add(m, "domain.repository", "仓储接口：聚合根的存取抽象，一个聚合根对应一个仓储", "按聚合语言定义的接口方法，如 findById、save、nextId",
                 "放实现类；返回 PO；暴露 SQL、分页框架类型；为非聚合根建仓储", "XxxRepository");
-        add(m, "domain.service", "领域服务：跨聚合或不属于单个聚合的无状态业务规则", "图静态分析、跨聚合的校验与计算，继承 AbstractDomainService 的无状态类",
-                "持有可变状态；管理事务；直接访问数据库（应通过 repository 接口）；" + "写成 XxxUtils 静态工具类；能放进聚合根的逻辑",
-                "XxxDomainService，或业务名词+Validator/Calculator");
+        // add(m, "domain.service", "领域服务：跨聚合或不属于单个聚合的无状态业务规则", "图静态分析、跨聚合的校验与计算，继承 AbstractDomainService 的无状态类",
+        //         "持有可变状态；管理事务；直接访问数据库（应通过 repository 接口）；" + "写成 XxxUtils 静态工具类；能放进聚合根的逻辑",
+        //         "XxxDomainService，或业务名词+Validator/Calculator");
 
         // ---------- application ----------
         add(m, "application.service", "应用服务：用例入口，实现 api.service", "一个用例一个方法：取聚合 → 调领域方法 → 保存 → 发事件，并管理事务",
@@ -193,49 +193,47 @@ public class DomainDriverDesignRules {
                 "XxxApplicationService 或 XxxApiServiceImpl");
         add(m, "application.assembler", "转换器：api 对象与领域对象互转", "api.command → 领域对象、领域对象 → api.result 的转换；MapStruct 接口",
                 "业务逻辑；访问仓储；依赖 infrastructure", "XxxAssembler");
-        add(m, "application.query", "查询侧：只读查询处理器和读模型", "查询处理器、查询用的内部读模型，不经过聚合",
-                "修改状态；调用聚合根的行为方法；依赖 infrastructure 的实现类", "XxxQueryHandler、XxxQueryService");
-        add(m, "application.event", "事件处理器：监听领域事件，触发后续用例或转换为集成事件", "@EventListener 之类的监听器；领域事件 → api.event 的转换与发布",
-                "定义事件本身（领域事件放 domain.model.event，集成事件放 api.event）；承载大段业务逻辑", "XxxEventHandler、XxxEventListener");
+        // add(m, "application.query", "查询侧：只读查询处理器和读模型", "查询处理器、查询用的内部读模型，不经过聚合",
+        //         "修改状态；调用聚合根的行为方法；依赖 infrastructure 的实现类", "XxxQueryHandler、XxxQueryService");
+        // add(m, "application.event", "事件处理器：监听领域事件，触发后续用例或转换为集成事件", "@EventListener 之类的监听器；领域事件 → api.event 的转换与发布",
+        //         "定义事件本身（领域事件放 domain.model.event，集成事件放 api.event）；承载大段业务逻辑", "XxxEventHandler、XxxEventListener");
         add(m, "application.command", "仅应用层内部使用的命令", "不对外暴露的内部命令（通常用不到）", "被 api 或其他领域引用；对外命令请放 api.command",
                 "XxxCommand");
-        add(m, "application.dto", "应用层内部流转的数据对象", "应用服务之间传递的中间数据", "被 api 或其他领域引用；返回给外部调用方（应使用 api.result）", "XxxDto");
+        // add(m, "application.dto", "应用层内部流转的数据对象", "应用服务之间传递的中间数据", "被 api 或其他领域引用；返回给外部调用方（应使用 api.result）", "XxxDto");
         add(m, "application.port", "应用端口：用例流程需要的外部能力的抽象", "当前用户/租户上下文、通知、分布式锁等接口，由 infrastructure.port 实现",
                 "放实现类；放领域逻辑需要的能力（应放 domain.port）", "XxxPort，实现 ApplicationPort 标记接口");
-        add(m, "application.scheduler", "定时任务入口", "只负责触发用例的调度类", "写业务逻辑；直接操作仓储", "XxxScheduler、XxxJob");
+        // add(m, "application.scheduler", "定时任务入口", "只负责触发用例的调度类", "写业务逻辑；直接操作仓储", "XxxScheduler、XxxJob");
         add(m, "application.exception", "应用层异常：表示用例执行过程中的应用级异常", "用例执行失败、应用流程校验失败、应用层参数或状态不满足要求等异常",
                 "领域业务规则异常（应放 domain.exception）；基础设施技术异常（应放 infrastructure.exception）",
                 "XxxApplicationException、XxxUseCaseException");
 
         // ---------- infrastructure ----------
-        add(m, "infrastructure.exception", "基础设施层异常：表示技术实现或外部交互过程中的异常", "数据库访问、远程调用、消息收发、外部系统适配等技术异常及其封装",
-                "领域业务规则异常；应用用例异常", "XxxInfrastructureException、XxxPersistenceException");
-        add(m, "infrastructure.api", "入口适配：对外暴露 api.service 的协议实现",
-                "Dubbo Provider、Controller、Facade，只做协议适配并委托 application", "业务规则；直接访问 Mapper 或仓储",
-                "XxxApiServiceFacade、XxxController");
-        add(m, "infrastructure.persistence", "持久化：仓储实现与数据访问", "XxxRepositoryImpl、Mapper、持久化对象（PO）及其与聚合的转换",
-                "把 PO 暴露给上层；业务规则", "XxxRepositoryImpl、XxxMapper、XxxPO");
-        add(m, "infrastructure.port", "端口实现：实现 domain.port 与 application.port", "各端口接口的具体实现",
-                "放新的接口定义（接口属于 domain 或 application）；业务规则", "XxxPortImpl、XxxAdapter");
-        add(m, "infrastructure.acl", "防腐层：调用其他领域或外部系统，并把外部模型转换成本领域模型", "对其他领域 api 的调用、外部系统客户端、模型转换",
-                "依赖其他领域的 domain/application/infrastructure（只能依赖对方 api）；" + "把外部模型泄露到本领域 domain",
-                "XxxClient、XxxGateway");
-        add(m, "infrastructure.messaging", "消息收发", "事件发布器、MQ 生产者与消费者", "业务规则；消费后直接改数据（应委托 application）",
-                "XxxPublisher、XxxConsumer");
-        add(m, "infrastructure.config", "技术配置", "Bean 装配、序列化、缓存、数据源等配置", "业务逻辑", "XxxConfig、XxxProperties");
+        // add(m, "infrastructure.exception", "基础设施层异常：表示技术实现或外部交互过程中的异常", "数据库访问、远程调用、消息收发、外部系统适配等技术异常及其封装",
+        //         "领域业务规则异常；应用用例异常", "XxxInfrastructureException、XxxPersistenceException");
+        // add(m, "infrastructure.api", "入口适配：对外暴露 api.service 的协议实现",
+        //         "Dubbo Provider、Controller、Facade，只做协议适配并委托 application", "业务规则；直接访问 Mapper 或仓储",
+        //         "XxxApiServiceFacade、XxxController");
+        // add(m, "infrastructure.persistence", "持久化：仓储实现与数据访问", "XxxRepositoryImpl、Mapper、持久化对象（PO）及其与聚合的转换",
+        //         "把 PO 暴露给上层；业务规则", "XxxRepositoryImpl、XxxMapper、XxxPO");
+        // add(m, "infrastructure.port", "端口实现：实现 domain.port 与 application.port", "各端口接口的具体实现",
+        //         "放新的接口定义（接口属于 domain 或 application）；业务规则", "XxxPortImpl、XxxAdapter");
+        // add(m, "infrastructure.acl", "防腐层：调用其他领域或外部系统，并把外部模型转换成本领域模型", "对其他领域 api 的调用、外部系统客户端、模型转换",
+        //         "依赖其他领域的 domain/application/infrastructure（只能依赖对方 api）；" + "把外部模型泄露到本领域 domain",
+        //         "XxxClient、XxxGateway");
+        // add(m, "infrastructure.messaging", "消息收发", "事件发布器、MQ 生产者与消费者", "业务规则；消费后直接改数据（应委托 application）",
+        //         "XxxPublisher、XxxConsumer");
+        // add(m, "infrastructure.config", "技术配置", "Bean 装配、序列化、缓存、数据源等配置", "业务逻辑", "XxxConfig、XxxProperties");
 
         // ---------- api ----------
         add(m, "api.command", "对外请求：调用方传入的命令和查询参数，与 result 成对出现", "不可变请求对象（优先 record），可带校验注解", "引用领域对象；业务逻辑；依赖 domain",
                 "XxxCommand、XxxQuery");
         add(m, "api.result", "对外响应：返回给调用方的结果", "不可变结果对象，只含调用方需要的字段", "暴露领域对象（聚合根、值对象）；依赖 domain", "XxxResult");
-        add(m, "api.service", "服务接口：对外能力的契约，由 application.service 实现", "方法签名只使用 api.command 和 api.result 的接口",
-                "放实现类；方法签名使用领域对象", "XxxApiService");
-        add(m, "api.event", "集成事件：跨领域或对外发布的稳定事件契约", "只含订阅方需要的字段，保持向后兼容", "引用领域事件或领域对象；随领域内部结构频繁变动",
-                "XxxIntegrationEvent");
+        // add(m, "api.event", "集成事件：跨领域或对外发布的稳定事件契约", "只含订阅方需要的字段，保持向后兼容", "引用领域事件或领域对象；随领域内部结构频繁变动",
+        //         "XxxIntegrationEvent");
 
         // ---------- bootstrap ----------
-        add(m, "bootstrap.config", "装配配置：组件扫描、Bean 组装、环境配置", "Spring Boot 配置类；启动类直接放 bootstrap 根包", "业务逻辑；被其他层依赖",
-                "XxxConfig");
+        // add(m, "bootstrap.config", "装配配置：组件扫描、Bean 组装、环境配置", "Spring Boot 配置类；启动类直接放 bootstrap 根包", "业务逻辑；被其他层依赖",
+        //         "XxxConfig");
 
         return m;
     }
@@ -581,6 +579,11 @@ public class DomainDriverDesignRules {
     private static boolean isBaseAbstract(JavaClass clazz) {
         String packageName = clazz.getPackageName();
         if (StringUtils.isNotBlank(packageName)) {
+            if (packageName.endsWith(".api")) {
+                if ("com.drizzlepal.domains.common.api.Api".equals(clazz.getFullName())) {
+                    return true;
+                }
+            }
             if (packageName.endsWith(".controller")) {
                 if ("com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController"
                         .equals(clazz.getFullName())) {

@@ -1,6 +1,4 @@
-package com.drizzlepal.domains.auth.domain.service;
-
-import com.drizzlepal.domains.common.domain.service.AbstractDomainService;
+package com.drizzlepal.domains.auth.application.service;
 
 import java.util.HashSet;
 import java.util.List;
@@ -8,6 +6,7 @@ import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.OrganizationTagValidationException;
 import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
+import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 组织标签类别校验服务。
@@ -16,19 +15,15 @@ import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
  * 校验规则：子组织标签的类别必须是父组织标签类别的自身或后代。
  * </p>
  */
-public class OrganizationTagValidator extends AbstractDomainService {
+public class OrganizationTagValidator implements ApplicationService {
 
     /**
      * 校验子组织标签是否合法。
      *
-     * @param parentTagCategoryIds
-     *        父组织标签的类别 ID 集合
-     * @param childTagCategoryIds
-     *        子组织标签的类别 ID 集合
-     * @param categoryTree
-     *        标签类别树（用于查找后代）
-     * @throws OrganizationTagValidationException
-     *         校验不通过时抛出
+     * @param parentTagCategoryIds 父组织标签的类别 ID 集合
+     * @param childTagCategoryIds  子组织标签的类别 ID 集合
+     * @param categoryTree         标签类别树（用于查找后代）
+     * @throws OrganizationTagValidationException 校验不通过时抛出
      */
     public void validateChildTags(Set<String> parentTagCategoryIds, Set<String> childTagCategoryIds,
             List<CategoryInfo> categoryTree) {

@@ -18,6 +18,7 @@ import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository
 import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
+import com.drizzlepal.domains.auth.application.service.AuthDomainService;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
 import com.drizzlepal.domains.auth.application.service.SettingValueServiceImpl;
 import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
@@ -27,7 +28,6 @@ import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyReposit
 import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
-import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 import com.drizzlepal.domains.auth.infrastructure.cache.CachingAuthQueryRepository;
 import com.drizzlepal.domains.auth.infrastructure.cache.CachingAuthorizationService;
 import com.drizzlepal.domains.auth.infrastructure.cache.PermissionCachePortImpl;
@@ -53,10 +53,8 @@ public class AuthApplicationConfig extends AbstractInfrastructureConfig {
     /**
      * 权限查询缓存装饰器（Primary）：替换真实仓储注入点，读路径走缓存。
      *
-     * @param authQueryRepositoryImpl
-     *        真实权限查询仓储实现
-     * @param cacheManager
-     *        缓存管理器
+     * @param authQueryRepositoryImpl 真实权限查询仓储实现
+     * @param cacheManager            缓存管理器
      * @return 缓存装饰器
      */
     @Bean
@@ -82,12 +80,9 @@ public class AuthApplicationConfig extends AbstractInfrastructureConfig {
     /**
      * 授权服务（缓存装饰器）：功能权限/数据权限读路径走缓存。
      *
-     * @param authQueryRepository
-     *        权限查询仓储（缓存装饰器）
-     * @param dataPermissionPolicyRepository
-     *        数据权限策略仓储
-     * @param cacheManager
-     *        缓存管理器
+     * @param authQueryRepository            权限查询仓储（缓存装饰器）
+     * @param dataPermissionPolicyRepository 数据权限策略仓储
+     * @param cacheManager                   缓存管理器
      * @return 授权服务
      */
     @Bean

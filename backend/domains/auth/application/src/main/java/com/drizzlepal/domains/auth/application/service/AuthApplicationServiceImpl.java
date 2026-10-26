@@ -45,7 +45,6 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
-import com.drizzlepal.domains.auth.domain.service.AuthDomainService;
 
 public class AuthApplicationServiceImpl extends AbstractApplicationService implements AuthApplicationService {
 
@@ -90,34 +89,20 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
     /**
      * 构造认证应用服务。
      *
-     * @param userRepository
-     *        用户仓储
-     * @param sessionRepository
-     *        会话仓储
-     * @param refreshTokenRepository
-     *        刷新令牌仓储
-     * @param authQueryRepository
-     *        认证查询仓储
-     * @param passwordEncoder
-     *        密码编码器
-     * @param identifierGenerator
-     *        标识生成器
-     * @param refreshTokenGenerator
-     *        刷新令牌生成器
-     * @param refreshTokenHasher
-     *        刷新令牌哈希器
-     * @param tokenCodec
-     *        令牌编解码器
-     * @param authTokenPolicy
-     *        令牌策略
-     * @param authDomainService
-     *        认证领域服务
-     * @param settingValueService
-     *        设置值服务
-     * @param domainLogger
-     *        领域日志
-     * @param loginAuditRecorder
-     *        认证审计上报端口
+     * @param userRepository         用户仓储
+     * @param sessionRepository      会话仓储
+     * @param refreshTokenRepository 刷新令牌仓储
+     * @param authQueryRepository    认证查询仓储
+     * @param passwordEncoder        密码编码器
+     * @param identifierGenerator    标识生成器
+     * @param refreshTokenGenerator  刷新令牌生成器
+     * @param refreshTokenHasher     刷新令牌哈希器
+     * @param tokenCodec             令牌编解码器
+     * @param authTokenPolicy        令牌策略
+     * @param authDomainService      认证领域服务
+     * @param settingValueService    设置值服务
+     * @param domainLogger           领域日志
+     * @param loginAuditRecorder     认证审计上报端口
      */
     public AuthApplicationServiceImpl(UserRepository userRepository, SessionRepository sessionRepository,
             RefreshTokenRepository refreshTokenRepository, AuthQueryRepository authQueryRepository,
@@ -198,8 +183,8 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         try {
             return doRefresh(command);
         } catch (InvalidRefreshTokenException | InvalidSessionException | InactiveUserException e) {
-            loginAuditRecorder.record(new AuthLoginAuditEvent(EVENT_REFRESH_REJECT, null, null, null, null, null,
-                    null, null, null, e.getMessage()));
+            loginAuditRecorder.record(new AuthLoginAuditEvent(EVENT_REFRESH_REJECT, null, null, null, null, null, null,
+                    null, null, e.getMessage()));
             throw e;
         }
     }
@@ -240,8 +225,8 @@ public class AuthApplicationServiceImpl extends AbstractApplicationService imple
         }
         sessionRepository.revokeByUserId(userId);
         domainLogger.operation("退出全部登录 userId={}", userId.getValue());
-        loginAuditRecorder.record(new AuthLoginAuditEvent(EVENT_LOGOUT_ALL, null, command.getUserId(), null, null,
-                null, null, null, null, null));
+        loginAuditRecorder.record(new AuthLoginAuditEvent(EVENT_LOGOUT_ALL, null, command.getUserId(), null, null, null,
+                null, null, null, null));
     }
 
     /** 登录成功。 */

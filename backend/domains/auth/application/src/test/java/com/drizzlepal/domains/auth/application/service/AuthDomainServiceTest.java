@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.auth.domain.service;
+package com.drizzlepal.domains.auth.application.service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
