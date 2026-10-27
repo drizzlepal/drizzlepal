@@ -7,22 +7,23 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
+import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.api.command.ApiGetUsersByIdsCommand;
 import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.api.result.ApiUserBriefResult;
-import com.drizzlepal.domains.auth.api.service.AuthApiService;
 
 /**
  * @SpringBootTest 集成测试配置：启动全部自动配置（MyBatis-Plus / Liquibase / Web / 安全），
- *                 通过 @ComponentScan 发现 risk infrastructure 下所有 bean。
- *                 跨域授权走固定放行的 AuthApiService 桩（避免依赖 Dubbo）。
+ *                 通过 @ComponentScan 发现 risk infrastructure 下所有 bean。 跨域授权走固定放行的
+ *                 AuthApiService 桩（避免依赖 Dubbo）。
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@ComponentScan(basePackages = {"com.drizzlepal.domains.risk.infrastructure", "com.drizzlepal.domains.risk.application"})
+@ComponentScan(
+        basePackages = { "com.drizzlepal.domains.risk.infrastructure", "com.drizzlepal.domains.risk.application" })
 public class TestRiskInfrastructureApplication {
 
     /**

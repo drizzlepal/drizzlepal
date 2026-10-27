@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.common.infrastructure.controller.dto;
+package com.drizzlepal.domains.common.infrastructure.controller.response;
 
 /**
  * 基础设施层 HTTP 响应体特征接口。

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 简历详情响应（含装配好的技能/项目列表与模板名称）。 */
 public class ResumeResponse implements InfrastructureResponse {

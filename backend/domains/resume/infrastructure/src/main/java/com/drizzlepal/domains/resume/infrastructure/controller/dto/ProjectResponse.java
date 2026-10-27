@@ -2,7 +2,7 @@ package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 项目经历响应。 */
 public class ProjectResponse implements InfrastructureResponse {

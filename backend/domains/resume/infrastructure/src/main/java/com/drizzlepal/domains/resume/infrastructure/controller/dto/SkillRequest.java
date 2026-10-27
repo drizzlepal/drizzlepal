@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

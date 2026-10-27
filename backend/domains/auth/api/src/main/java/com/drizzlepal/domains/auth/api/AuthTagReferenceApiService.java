@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.auth.api.service;
+package com.drizzlepal.domains.auth.api;
 
 import com.drizzlepal.domains.auth.api.result.ApiAuthTagReferenceCountResult;
 import com.drizzlepal.domains.common.api.RpcApi;

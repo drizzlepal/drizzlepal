@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import jakarta.validation.constraints.NotBlank;
 

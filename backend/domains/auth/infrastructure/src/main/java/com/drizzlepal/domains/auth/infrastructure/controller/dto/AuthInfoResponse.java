@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 @Schema(description = "用户认证信息响应")
 public class AuthInfoResponse implements InfrastructureResponse {

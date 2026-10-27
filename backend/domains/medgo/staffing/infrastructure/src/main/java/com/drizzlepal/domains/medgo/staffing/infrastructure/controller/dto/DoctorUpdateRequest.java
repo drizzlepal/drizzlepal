@@ -2,7 +2,7 @@ package com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
 
 import jakarta.validation.constraints.NotBlank;

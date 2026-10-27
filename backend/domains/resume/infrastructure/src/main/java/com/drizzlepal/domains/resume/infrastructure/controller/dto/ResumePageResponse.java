@@ -2,7 +2,7 @@ package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 简历分页响应。 */
 public class ResumePageResponse implements InfrastructureResponse {

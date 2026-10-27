@@ -21,12 +21,11 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadata;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
 import com.drizzlepal.domains.auth.domain.port.RowConsumer;
 import com.drizzlepal.domains.auth.domain.port.ScriptFile;
-import com.drizzlepal.domains.auth.domain.service.SqlScriptGenerator;
 import com.drizzlepal.domains.auth.infrastructure.exception.BackupDatabaseException;
 
 /**
- * 备份数据库端口实现：纯 JDBC 访问 information_schema 与 pg 系统目录枚举表/列/主键/外键，
- * 按 schema.table 限定名查询（不依赖 search_path）；导入在单事务内执行并尽力关闭/恢复外键触发器。
+ * 备份数据库端口实现：纯 JDBC 访问 information_schema 与 pg 系统目录枚举表/列/主键/外键， 按 schema.table
+ * 限定名查询（不依赖 search_path）；导入在单事务内执行并尽力关闭/恢复外键触发器。
  */
 @Component
 public class BackupDatabasePortImpl implements BackupDatabasePort {
@@ -37,8 +36,7 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
             + "ORDER BY table_schema, table_name";
 
     private static final String SELECT_FOREIGN_KEYS_SQL = "SELECT child_ns.nspname, child.relname, "
-            + "ref_ns.nspname, ref.relname FROM pg_constraint con "
-            + "JOIN pg_class child ON child.oid = con.conrelid "
+            + "ref_ns.nspname, ref.relname FROM pg_constraint con " + "JOIN pg_class child ON child.oid = con.conrelid "
             + "JOIN pg_namespace child_ns ON child_ns.oid = child.relnamespace "
             + "JOIN pg_class ref ON ref.oid = con.confrelid "
             + "JOIN pg_namespace ref_ns ON ref_ns.oid = ref.relnamespace WHERE con.contype = 'f'";
@@ -48,8 +46,7 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
     /**
      * 构造备份数据库端口实现。
      *
-     * @param dataSource
-     *        本域数据源
+     * @param dataSource 本域数据源
      */
     public BackupDatabasePortImpl(DataSource dataSource) {
         this.dataSource = dataSource;
@@ -73,16 +70,14 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
 
     @Override
     public TableMetadata describeTable(TableIdentity table) {
-        String regClassName = SqlScriptGenerator.quoteIdentifier(table.schema()) + "."
-                + SqlScriptGenerator.quoteIdentifier(table.table());
+        String regClassName = table.quoteIdentifier(true) + "." + table.quoteIdentifier(false);
         return new TableMetadata(table, loadColumns(table), loadPrimaryKey(regClassName),
                 loadReferencedTables(regClassName));
     }
 
     @Override
     public long readTableRows(TableIdentity table, TableMetadata metadata, RowConsumer consumer) {
-        String sql = "SELECT * FROM " + SqlScriptGenerator.quoteIdentifier(table.schema()) + "."
-                + SqlScriptGenerator.quoteIdentifier(table.table());
+        String sql = "SELECT * FROM " + table.quoteIdentifier(true) + "." + table.quoteIdentifier(false);
         int columnCount = metadata.columns().size();
         long rowCount = 0;
         try (Connection connection = dataSource.getConnection()) {
@@ -235,8 +230,8 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
                     statement.execute(file.statements().get(i));
                 } catch (SQLException e) {
                     rollbackQuietly(connection);
-                    throw new BackupImportFailedException("导入脚本执行失败 file=" + file.name() + " statementIndex="
-                            + (i + 1) + " message=" + e.getMessage(), e);
+                    throw new BackupImportFailedException("导入脚本执行失败 file=" + file.name() + " statementIndex=" + (i + 1)
+                            + " message=" + e.getMessage(), e);
                 }
             }
         }
@@ -250,4 +245,3 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
         }
     }
 }
-

@@ -2,7 +2,7 @@ package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 public class SchedulePageResponse implements InfrastructureResponse {
 

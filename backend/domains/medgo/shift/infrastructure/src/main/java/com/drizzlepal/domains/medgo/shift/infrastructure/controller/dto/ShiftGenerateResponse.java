@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.medgo.shift.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 生成排班响应。 */
 public class ShiftGenerateResponse implements InfrastructureResponse {

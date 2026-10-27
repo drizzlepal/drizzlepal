@@ -13,7 +13,7 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.api.service.AuthApiService;
+import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

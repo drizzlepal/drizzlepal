@@ -3,7 +3,7 @@ package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 知识条目响应。 */
 public class KnowledgeResponse implements InfrastructureResponse {

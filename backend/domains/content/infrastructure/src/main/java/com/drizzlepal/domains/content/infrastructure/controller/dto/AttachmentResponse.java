@@ -2,7 +2,7 @@ package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容附件响应（含归档状态与彻底删除时限）。 */
 public class AttachmentResponse implements InfrastructureResponse {

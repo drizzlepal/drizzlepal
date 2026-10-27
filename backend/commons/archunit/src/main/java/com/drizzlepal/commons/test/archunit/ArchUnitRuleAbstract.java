@@ -7,7 +7,11 @@ import java.util.Set;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaType;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class ArchUnitRuleAbstract {
 
     static final Set<String> LAYERS = new LinkedHashSet<>(
@@ -52,7 +56,34 @@ public class ArchUnitRuleAbstract {
         });
     }
 
+    static String API_INTERFACR = "com.drizzlepal.domains.common.api.RpcApi";
+
+    static Set<String> archInterfaces() {
+        return Set.of(API_INTERFACR, "com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig",
+                "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController");
+    }
+
     static boolean isArchClass(JavaClass clazz) {
+        if (clazz.isInterface() && archInterfaces().contains(clazz.getFullName())) {
+            return true;
+        }
+        if (clazz.getPackageName().endsWith(".api")
+                && clazz.getInterfaces().stream().anyMatch(i -> API_INTERFACR.equals(i.getName()))) {
+            return true;
+        }
+        log.error("0====================================================:" + clazz.getFullName());
+        clazz.getSuperclass().ifPresent(i -> {
+            log.error("1====================================================:" + i.getName());
+        });
+        clazz.getInterfaces().stream().map(JavaType::getName).forEach(i -> {
+            log.error("2====================================================:" + i);
+        });
+        clazz.getAllRawSuperclasses().stream().map(JavaClass::getFullName).forEach(i -> {
+            log.error("3====================================================:" + i);
+        });
+        clazz.getAllRawInterfaces().stream().map(JavaType::getName).forEach(i -> {
+            log.error("4====================================================:" + i);
+        });
         return false;
     }
 

@@ -2,7 +2,7 @@ package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 日程标签响应。标签可同时属于多个类别。 */
 public class ScheduleTagResponse implements InfrastructureResponse {

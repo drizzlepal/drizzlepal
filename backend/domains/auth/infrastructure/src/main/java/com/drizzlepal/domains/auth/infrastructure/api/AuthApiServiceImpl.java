@@ -5,13 +5,13 @@ import java.util.List;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.api.command.ApiGetUsersByIdsCommand;
 import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.api.result.ApiUserBriefResult;
-import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.authorization.DataAccessScope;
 import com.drizzlepal.domains.auth.application.authorization.ResourceAccessResult;

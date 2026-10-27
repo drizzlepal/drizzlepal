@@ -3,22 +3,20 @@ package com.drizzlepal.domains.auth.infrastructure.api;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.auth.api.AuthTagReferenceApiService;
 import com.drizzlepal.domains.auth.api.result.ApiAuthTagReferenceCountResult;
-import com.drizzlepal.domains.auth.api.service.AuthTagReferenceApiService;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationTagMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingTagMapper;
 
-
 /**
- * auth 域标签引用门面实现：统计/重映射 resources.tag_id、organization_tag、setting_tag
- * 与 data_permission_policy_scope_values（关联表）中的标签引用。
+ * auth 域标签引用门面实现：统计/重映射 resources.tag_id、organization_tag、setting_tag 与
+ * data_permission_policy_scope_values（关联表）中的标签引用。
  */
 @Component
 @DubboService
-public class AuthTagReferenceApiServiceImpl 
-        implements AuthTagReferenceApiService {
+public class AuthTagReferenceApiServiceImpl implements AuthTagReferenceApiService {
 
     private final ResourceMapper resourceMapper;
 
@@ -31,18 +29,13 @@ public class AuthTagReferenceApiServiceImpl
     /**
      * 构造标签引用统计服务实现。
      *
-     * @param resourceMapper
-     *        资源 Mapper
-     * @param organizationTagMapper
-     *        组织标签 Mapper
-     * @param settingTagMapper
-     *        配置标签 Mapper
-     * @param dataPermissionPolicyMapper
-     *        数据权限策略 Mapper
+     * @param resourceMapper             资源 Mapper
+     * @param organizationTagMapper      组织标签 Mapper
+     * @param settingTagMapper           配置标签 Mapper
+     * @param dataPermissionPolicyMapper 数据权限策略 Mapper
      */
-    public AuthTagReferenceApiServiceImpl(ResourceMapper resourceMapper,
-            OrganizationTagMapper organizationTagMapper, SettingTagMapper settingTagMapper,
-            DataPermissionPolicyMapper dataPermissionPolicyMapper) {
+    public AuthTagReferenceApiServiceImpl(ResourceMapper resourceMapper, OrganizationTagMapper organizationTagMapper,
+            SettingTagMapper settingTagMapper, DataPermissionPolicyMapper dataPermissionPolicyMapper) {
         this.resourceMapper = resourceMapper;
         this.organizationTagMapper = organizationTagMapper;
         this.settingTagMapper = settingTagMapper;

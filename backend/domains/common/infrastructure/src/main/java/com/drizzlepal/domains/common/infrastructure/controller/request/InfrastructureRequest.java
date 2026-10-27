@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.common.infrastructure.controller.dto;
+package com.drizzlepal.domains.common.infrastructure.controller.request;
 
 /**
  * 基础设施层 HTTP 请求体特征接口。

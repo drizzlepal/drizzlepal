@@ -5,9 +5,9 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.agentic.application.authorization.AgenticAuthorizationPort;
+import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
-import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 
 /**

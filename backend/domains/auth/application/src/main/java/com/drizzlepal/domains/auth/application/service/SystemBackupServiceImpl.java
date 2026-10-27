@@ -29,7 +29,6 @@ import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
 import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
 import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
 import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepository;
-import com.drizzlepal.domains.auth.domain.service.SqlScriptGenerator;
 import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
@@ -57,20 +56,15 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
     /**
      * 构造系统备份服务。
      *
-     * @param systemBackupRepository
-     *        系统备份仓储
-     * @param backupDatabasePort
-     *        备份数据库端口
-     * @param backupStoragePort
-     *        备份对象存储端口
-     * @param backupObjectStoragePort
-     *        备份业务对象存储端口
-     * @param domainLogger
-     *        领域日志
+     * @param systemBackupRepository  系统备份仓储
+     * @param backupDatabasePort      备份数据库端口
+     * @param backupStoragePort       备份对象存储端口
+     * @param backupObjectStoragePort 备份业务对象存储端口
+     * @param domainLogger            领域日志
      */
-    public SystemBackupServiceImpl(SystemBackupRepository systemBackupRepository,
-            BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort,
-            BackupObjectStoragePort backupObjectStoragePort, DomainLogger domainLogger) {
+    public SystemBackupServiceImpl(SystemBackupRepository systemBackupRepository, BackupDatabasePort backupDatabasePort,
+            BackupStoragePort backupStoragePort, BackupObjectStoragePort backupObjectStoragePort,
+            DomainLogger domainLogger) {
         this.systemBackupRepository = systemBackupRepository;
         this.backupDatabasePort = backupDatabasePort;
         this.backupStoragePort = backupStoragePort;
@@ -88,7 +82,7 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
             TableMetadata metadata = backupDatabasePort.describeTable(table);
             List<Object[]> rows = new ArrayList<>();
             long readRows = backupDatabasePort.readTableRows(table, metadata, rows::add);
-            String content = String.join("\n", SqlScriptGenerator.generateInserts(metadata, rows));
+            String content = String.join("\n", metadata.generateInserts(rows));
             sqlFiles.add(new TableSqlFile(table.schema(), table.table(), readRows, content));
             manifestTables.add(new BackupManifest.TableEntry(table.schema(), table.table(), readRows));
             totalRows += readRows;
@@ -114,9 +108,8 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
         String objectKey = OBJECT_KEY_PREFIX + id + ".zip";
         backupStoragePort.putObject(objectKey, new ByteArrayInputStream(zipBytes), zipBytes.length, ZIP_CONTENT_TYPE);
         String fileName = "backup-" + FILE_NAME_TIME_FORMATTER.format(LocalDateTime.now()) + ".zip";
-        SystemBackup saved = systemBackupRepository
-                .save(new SystemBackup(id, objectKey, fileName, zipBytes.length, sqlFiles.size(), totalRows,
-                        manifestObjects.size(), objectBytes));
+        SystemBackup saved = systemBackupRepository.save(new SystemBackup(id, objectKey, fileName, zipBytes.length,
+                sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes));
         domainLogger.operation("导出系统备份 operatorId={} id={} tableCount={} rowCount={} objectCount={} objectBytes={}",
                 operatorId, id, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes);
         return toResult(saved);
@@ -143,8 +136,7 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
     }
 
     @Override
-    public SystemBackupImportResult importFromUpload(InputStream zipStream, String originalName,
-            String operatorId) {
+    public SystemBackupImportResult importFromUpload(InputStream zipStream, String originalName, String operatorId) {
         if (zipStream == null) {
             throw new BackupArchiveInvalidException("上传的备份文件为空");
         }

@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 import com.drizzlepal.domains.medgo.shared.domain.model.enums.Gender;
 
 import jakarta.validation.constraints.NotBlank;

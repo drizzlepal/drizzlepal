@@ -2,7 +2,7 @@ package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
 

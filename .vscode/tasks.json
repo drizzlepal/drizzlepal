@@ -24,6 +24,28 @@
 			}
 		},
 		{
+			"label": "rebuild drizzlepal commons archunit",
+			"type": "shell",
+			"command": "/home/songyu/data/mise/installs/mvnd/1.0.6/maven-mvnd-1.0.6-linux-amd64/bin/mvnd",
+			"args": [
+				"-e",
+				"-s",
+				"${workspaceFolder}/backend/settings/settings.xml",
+				"-f",
+				"${workspaceFolder}/backend/commons/archunit/pom.xml",
+				"'-Dmaven.test.skip=true'",
+				"clean",
+				"compile",
+				"package",
+				"install"
+			],
+			"options": {
+				"env": {
+					"JAVA_HOME": "/home/songyu/data/mise/installs/java/liberica-17.0.16+12"
+				}
+			}
+		},
+		{
 			"label": "rebuild drizzlepal commons test",
 			"type": "shell",
 			"command": "/home/songyu/data/mise/installs/mvnd/1.0.6/maven-mvnd-1.0.6-linux-amd64/bin/mvnd",

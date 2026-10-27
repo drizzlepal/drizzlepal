@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容搜索高亮响应。 */
 public class ContentHighlightResponse implements InfrastructureResponse {

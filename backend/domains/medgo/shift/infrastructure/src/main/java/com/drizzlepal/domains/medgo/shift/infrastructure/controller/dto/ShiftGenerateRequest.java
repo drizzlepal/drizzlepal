@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
+import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
 
 import jakarta.validation.constraints.NotBlank;

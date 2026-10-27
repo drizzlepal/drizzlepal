@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.drizzlepal.domains.auth.api.AuthConstants;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
@@ -34,6 +33,7 @@ import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKind;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.content.domain.model.valueobject.AuthConstants;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;

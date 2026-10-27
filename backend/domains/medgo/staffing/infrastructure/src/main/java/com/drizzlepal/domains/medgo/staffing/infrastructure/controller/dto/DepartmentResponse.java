@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 科室响应。 */
 public class DepartmentResponse implements InfrastructureResponse {

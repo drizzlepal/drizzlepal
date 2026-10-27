@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 退号响应。 */
 public class RegistrationRefundResponse implements InfrastructureResponse {

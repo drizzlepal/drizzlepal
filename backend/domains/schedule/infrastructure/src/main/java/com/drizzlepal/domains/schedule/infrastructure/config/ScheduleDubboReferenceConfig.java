@@ -7,8 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
+import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Configuration

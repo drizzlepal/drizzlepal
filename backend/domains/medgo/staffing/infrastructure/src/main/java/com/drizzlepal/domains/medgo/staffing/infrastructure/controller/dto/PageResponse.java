@@ -2,7 +2,7 @@ package com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 通用分页响应。 */
 public class PageResponse<T> implements InfrastructureResponse {

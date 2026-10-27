@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.auth.api.service;
+package com.drizzlepal.domains.auth.api;
 
 import java.util.List;
 

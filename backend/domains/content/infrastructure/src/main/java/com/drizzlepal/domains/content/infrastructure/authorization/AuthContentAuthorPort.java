@@ -9,14 +9,14 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.auth.api.command.ApiGetUsersByIdsCommand;
 import com.drizzlepal.domains.auth.api.result.ApiUserBriefResult;
-import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
 
 /**
- * 基于 auth 域 AuthApiService 门面的内容作者展示名端口实现（单体形态同进程注入本地 bean；
- * 微服务形态可参照 {@link AuthContentAuthorizationPort} 补 Profile 化 Dubbo Reference）。
+ * 基于 auth 域 AuthApiService 门面的内容作者展示名端口实现（单体形态同进程注入本地 bean； 微服务形态可参照
+ * {@link AuthContentAuthorizationPort} 补 Profile 化 Dubbo Reference）。
  */
 @Component
 public class AuthContentAuthorPort implements ContentAuthorPort {

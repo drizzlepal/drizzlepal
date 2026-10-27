@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.controller.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 @Schema(description = "认证令牌响应")
 public class AuthTokenResponse implements InfrastructureResponse {

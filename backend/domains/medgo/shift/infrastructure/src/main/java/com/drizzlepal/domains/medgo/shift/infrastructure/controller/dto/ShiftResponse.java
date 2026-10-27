@@ -3,7 +3,7 @@ package com.drizzlepal.domains.medgo.shift.infrastructure.controller.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
 
 /** 号源排班响应。 */

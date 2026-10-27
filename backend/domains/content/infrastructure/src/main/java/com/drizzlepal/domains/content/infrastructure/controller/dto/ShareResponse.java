@@ -2,7 +2,7 @@ package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容分享链接响应。 */
 public class ShareResponse implements InfrastructureResponse {

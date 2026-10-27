@@ -136,6 +136,14 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "XxxRepositoryImpl、XxxQueryPortImpl");
         add(m, "infrastructure.port", "端口实现：实现 domain.port 与 application.port", "各端口接口的具体实现",
                 "放新的接口定义（接口属于 domain 或 application）；业务规则", "XxxPortImpl、XxxAdapter");
+        add(m, "infrastructure.controller", "控制器实现：承接外部请求并调用应用层用例", "负责请求接收、参数校验、请求对象转换与响应封装，不承载业务规则",
+                "放领域业务规则、直接操作领域模型执行业务逻辑、直接访问 Repository 或绕过应用层调用基础设施实现", "XxxController");
+        add(m, "infrastructure.controller.request", "控制器请求对象：承载外部请求参数",
+                "定义请求参数、格式校验与请求数据结构，由 Controller 转换为 application 层的命令或查询对象", "业务规则、领域模型、应用用例逻辑、直接访问 Repository",
+                "XxxRequest、XxxCreateRequest、XxxUpdateRequest、XxxQueryRequest");
+        add(m, "infrastructure.controller.response", "控制器响应对象：承载外部接口响应数据",
+                "定义响应数据结构，由 Controller 或应用层适配逻辑将应用层结果转换为对外响应", "业务规则、领域模型直接暴露、直接访问 Repository、依赖基础设施持久化实体",
+                "XxxResponse、XxxDetailResponse、XxxPageResponse");
         // add(m, "infrastructure.acl", "防腐层：调用其他领域或外部系统，并把外部模型转换成本领域模型", "对其他领域 api 的调用、外部系统客户端、模型转换",
         //         "依赖其他领域的 domain/application/infrastructure（只能依赖对方 api）；" + "把外部模型泄露到本领域 domain",
         //         "XxxClient、XxxGateway");
@@ -417,19 +425,6 @@ public class PackageRules extends ArchUnitRuleAbstract {
                     if (isArchClass(clazz)) {
                         return;
                     }
-                    log.error("0====================================================:" + clazz.getFullName());
-                    clazz.getSuperclass().ifPresent(i -> {
-                        log.error("1====================================================:" + i.getName());
-                    });
-                    clazz.getInterfaces().stream().map(JavaType::getName).forEach(i -> {
-                        log.error("2====================================================:" + i);
-                    });
-                    clazz.getAllRawSuperclasses().stream().map(JavaClass::getFullName).forEach(i -> {
-                        log.error("3====================================================:" + i);
-                    });
-                    clazz.getAllRawInterfaces().stream().map(JavaType::getName).forEach(i -> {
-                        log.error("4====================================================:" + i);
-                    });
                     List<String> subs = pkg.getSubpackages().stream().map(JavaPackage::getRelativeName).sorted()
                             .toList();
                     events.add(SimpleConditionEvent.violated(clazz, "类 " + clazz.getSimpleName() + " 放在了非叶子包 "

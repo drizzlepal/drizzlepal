@@ -3,7 +3,7 @@ package com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 医生响应。 */
 public class DoctorResponse implements InfrastructureResponse {
