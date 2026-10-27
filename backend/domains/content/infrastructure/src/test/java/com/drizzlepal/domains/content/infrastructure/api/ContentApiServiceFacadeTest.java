@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.content.api.command.ApiGetContentByIdCommand;
 import com.drizzlepal.domains.content.api.result.ApiContentResult;
-import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
@@ -15,6 +14,7 @@ import com.drizzlepal.domains.content.domain.model.enums.Visibility;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
+import com.drizzlepal.domains.content.domain.repository.ContentRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,14 +25,14 @@ class ContentApiServiceFacadeTest {
 
     @Test
     void getContentById_shouldDelegateAndMapResult() {
-        ContentQuery contentQuery = mock(ContentQuery.class);
+        ContentRepository contentRepository = mock(ContentRepository.class);
         TagQueryPort tagQueryPort = mock(TagQueryPort.class);
         Content content = new Content(new ContentId("content-1"), "user-1", ContentType.ARTICLE, "标题", "摘要", "MARKDOWN",
                 "正文", ContentStatus.PUBLISHED, Visibility.PUBLIC, null, List.of("tag-1"));
-        when(contentQuery.findById(any())).thenReturn(content);
+        when(contentRepository.findById(any()).get()).thenReturn(content);
         when(tagQueryPort.findByIds(List.of("tag-1")))
                 .thenReturn(List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));
-        ContentApiServiceFacade facade = new ContentApiServiceFacade(contentQuery, tagQueryPort);
+        ContentApiServiceFacade facade = new ContentApiServiceFacade(contentRepository, tagQueryPort);
 
         ApiContentResult result = facade.getContentById(new ApiGetContentByIdCommand("content-1"));
 

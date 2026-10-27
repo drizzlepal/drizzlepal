@@ -10,7 +10,6 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
-import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
@@ -42,8 +41,8 @@ class RoleAdminServiceImplTest {
     void setUp() {
         roleRepository = mock(RoleRepository.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new RoleAdminServiceImpl(roleRepository, mock(RoleQuery.class), authorizationService,
-                mock(PermissionCachePort.class), mock(DomainLogger.class));
+        service = new RoleAdminServiceImpl(roleRepository, authorizationService, mock(PermissionCachePort.class),
+                mock(DomainLogger.class));
     }
 
     @Test

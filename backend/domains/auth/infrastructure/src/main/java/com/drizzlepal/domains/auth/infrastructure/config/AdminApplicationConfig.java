@@ -23,12 +23,6 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
 import com.drizzlepal.domains.auth.application.service.SystemBackupService;
 import com.drizzlepal.domains.auth.application.service.SystemBackupServiceImpl;
-import com.drizzlepal.domains.auth.application.query.DataPermissionPolicyQuery;
-import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
-import com.drizzlepal.domains.auth.application.query.PermissionQuery;
-import com.drizzlepal.domains.auth.application.query.ResourceQuery;
-import com.drizzlepal.domains.auth.application.query.RoleQuery;
-import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
 import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
@@ -49,35 +43,33 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 public class AdminApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
-    public UserAdminService userAdminService(UserRepository userRepository, UserQuery userQuery,
-            PasswordEncoder passwordEncoder, AuthorizationService authorizationService,
-            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
-        return new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService,
-                permissionCachePort, domainLogger);
-    }
-
-    @Bean
-    public RoleAdminService roleAdminService(RoleRepository roleRepository, RoleQuery roleQuery,
+    public UserAdminService userAdminService(UserRepository userRepository, PasswordEncoder passwordEncoder,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
             DomainLogger domainLogger) {
-        return new RoleAdminServiceImpl(roleRepository, roleQuery, authorizationService, permissionCachePort,
+        return new UserAdminServiceImpl(userRepository, passwordEncoder, authorizationService, permissionCachePort,
                 domainLogger);
     }
 
     @Bean
-    public PermissionAdminService permissionAdminService(PermissionRepository permissionRepository,
-            PermissionQuery permissionQuery, AuthorizationService authorizationService,
+    public RoleAdminService roleAdminService(RoleRepository roleRepository, AuthorizationService authorizationService,
             PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
-        return new PermissionAdminServiceImpl(permissionRepository, permissionQuery, authorizationService,
-                permissionCachePort, domainLogger);
+        return new RoleAdminServiceImpl(roleRepository, authorizationService, permissionCachePort, domainLogger);
     }
 
     @Bean
-    public ResourceAdminService resourceAdminService(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
+    public PermissionAdminService permissionAdminService(PermissionRepository permissionRepository,
+            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+            DomainLogger domainLogger) {
+        return new PermissionAdminServiceImpl(permissionRepository, authorizationService, permissionCachePort,
+                domainLogger);
+    }
+
+    @Bean
+    public ResourceAdminService resourceAdminService(ResourceRepository resourceRepository,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
             DomainLogger domainLogger, TagQueryPort tagQueryPort) {
-        return new ResourceAdminServiceImpl(resourceRepository, resourceQuery, authorizationService,
-                permissionCachePort, domainLogger, tagQueryPort);
+        return new ResourceAdminServiceImpl(resourceRepository, authorizationService, permissionCachePort, domainLogger,
+                tagQueryPort);
     }
 
     @Bean
@@ -87,19 +79,18 @@ public class AdminApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
     public OrganizationAdminService organizationAdminService(OrganizationRepository organizationRepository,
-            OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger,
-            TagQueryPort tagQueryPort, OrganizationTagValidator organizationTagValidator) {
-        return new OrganizationAdminServiceImpl(organizationRepository, organizationQuery, authorizationService,
-                domainLogger, tagQueryPort, organizationTagValidator);
+            AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort,
+            OrganizationTagValidator organizationTagValidator) {
+        return new OrganizationAdminServiceImpl(organizationRepository, authorizationService, domainLogger,
+                tagQueryPort, organizationTagValidator);
     }
 
     @Bean
     public DataPermissionPolicyAdminService dataPermissionPolicyAdminService(
-            DataPermissionPolicyRepository dataPermissionPolicyRepository,
-            DataPermissionPolicyQuery dataPermissionPolicyQuery, AuthorizationService authorizationService,
+            DataPermissionPolicyRepository dataPermissionPolicyRepository, AuthorizationService authorizationService,
             PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
-        return new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, dataPermissionPolicyQuery,
-                authorizationService, permissionCachePort, domainLogger);
+        return new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, authorizationService,
+                permissionCachePort, domainLogger);
     }
 
     @Bean

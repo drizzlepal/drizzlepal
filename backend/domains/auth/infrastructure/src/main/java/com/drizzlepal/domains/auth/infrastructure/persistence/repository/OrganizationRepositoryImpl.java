@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
@@ -17,12 +18,12 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Organiz
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationTagRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationTagMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
 public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<OrganizationMapper, OrganizationDO>
-        implements
-            OrganizationRepository {
+        implements OrganizationRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -31,12 +32,9 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     /**
      * 构造 组织仓储实现。
      *
-     * @param organizationMapper
-     *        组织 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param organizationTagMapper
-     *        组织标签关系 Mapper
+     * @param organizationMapper    组织 Mapper
+     * @param tokenContextProvider  令牌上下文提供者
+     * @param organizationTagMapper 组织标签关系 Mapper
      */
     public OrganizationRepositoryImpl(OrganizationMapper organizationMapper, TokenContextProvider tokenContextProvider,
             OrganizationTagMapper organizationTagMapper) {
@@ -137,6 +135,21 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
             relation.setCreatedAt(now);
             organizationTagMapper.insert(relation);
         }
+    }
+
+    @Override
+    public PageResult<Organization> findPage(int page, int size, String keyword) {
+        Page<OrganizationDO> mpPage = new Page<>(page, size);
+        QueryWrapper<OrganizationDO> wrapper = new QueryWrapper<OrganizationDO>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.like("name", keyword);
+        }
+        wrapper.orderByAsc("sort");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<Organization> records = mpPage.getRecords().stream().map(dataObject -> OrganizationAssembler
+                .toDomain(dataObject, organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId()))).toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

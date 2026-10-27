@@ -1,17 +1,21 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.utils.CollectionUtils;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
@@ -21,10 +25,13 @@ import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagAliasMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
 public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagDO> implements TagRepository {
+
+    private static final String REL_TAG_SUBQUERY = "SELECT tag_id FROM tag_category_rel WHERE category_id IN (%s)";
 
     private final TagAssembler tagAssembler;
     private final TokenContextProvider tokenContextProvider;
@@ -34,20 +41,14 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
     /**
      * 构造标签仓储实现。
      *
-     * @param tagMapper
-     *        标签 Mapper
-     * @param tagAssembler
-     *        标签装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param tagCategoryRelMapper
-     *        标签类别关联 Mapper
-     * @param tagAliasMapper
-     *        标签别名 Mapper
+     * @param tagMapper            标签 Mapper
+     * @param tagAssembler         标签装配器
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param tagCategoryRelMapper 标签类别关联 Mapper
+     * @param tagAliasMapper       标签别名 Mapper
      */
-    public TagRepositoryImpl(TagMapper tagMapper, TagAssembler tagAssembler,
-            TokenContextProvider tokenContextProvider, TagCategoryRelMapper tagCategoryRelMapper,
-            TagAliasMapper tagAliasMapper) {
+    public TagRepositoryImpl(TagMapper tagMapper, TagAssembler tagAssembler, TokenContextProvider tokenContextProvider,
+            TagCategoryRelMapper tagCategoryRelMapper, TagAliasMapper tagAliasMapper) {
         super(tagMapper);
         this.tagAssembler = tagAssembler;
         this.tokenContextProvider = tokenContextProvider;
@@ -209,6 +210,61 @@ public class TagRepositoryImpl extends BaseMybatisPlusRepository<TagMapper, TagD
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());
+    }
+
+    private String quote(String value) {
+        return "'" + value.replace("'", "''") + "'";
+    }
+
+    private String quoteAll(Set<String> values) {
+        return values.stream().map(this::quote).collect(Collectors.joining(","));
+    }
+
+    private void applyScope(QueryWrapper<TagDO> wrapper, Boolean selfOnly, String operatorId,
+            Set<String> blackCategoryIds, Set<String> whiteCategoryIds, Set<String> blackTagIds,
+            Set<String> whiteTagIds) {
+        if (selfOnly != null && selfOnly) {
+            wrapper.eq("created_by", operatorId);
+        }
+        if (CollectionUtils.isNotEmpty(blackCategoryIds)) {
+            wrapper.notInSql("id", String.format(REL_TAG_SUBQUERY, quoteAll(blackCategoryIds)));
+        }
+        if (CollectionUtils.isNotEmpty(whiteCategoryIds)) {
+            wrapper.inSql("id", String.format(REL_TAG_SUBQUERY, quoteAll(whiteCategoryIds)));
+        }
+        if (CollectionUtils.isNotEmpty(blackTagIds)) {
+            wrapper.notIn("id", blackTagIds);
+        }
+        if (CollectionUtils.isNotEmpty(whiteTagIds)) {
+            wrapper.in("id", whiteTagIds);
+        }
+    }
+
+    @Override
+    public PageResult<Tag> findPage(int page, int size, String keyword, TagCategoryId categoryId, Boolean selfOnly,
+            String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds, Set<String> blackTagIds,
+            Set<String> whiteTagIds) {
+        Page<TagDO> mpPage = new Page<>(page, size);
+        QueryWrapper<TagDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.like("name", keyword);
+        }
+        if (categoryId != null) {
+            wrapper.inSql("id", String.format(REL_TAG_SUBQUERY, quote(categoryId.getValue())));
+        }
+        applyScope(wrapper, selfOnly, operatorId, blackCategoryIds, whiteCategoryIds, blackTagIds, whiteTagIds);
+        wrapper.orderByAsc("created_at");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<Tag> records = mpPage.getRecords().stream().map(this::toDomainWithCategories)
+                .sorted(Comparator.comparing(Tag::getName)).toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
+    }
+
+    @Override
+    public List<Tag> findByIds(List<TagId> ids) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findByIds'");
     }
 
 }

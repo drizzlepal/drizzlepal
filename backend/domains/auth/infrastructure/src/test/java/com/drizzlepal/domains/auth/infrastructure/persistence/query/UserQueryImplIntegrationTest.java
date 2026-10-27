@@ -24,15 +24,11 @@ import com.drizzlepal.commons.test.TestIo;
 class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     /**
-     * 本类测试要求 users 表为空（分页总数按夹具精确断言），但集成测试共享 JVM 级静态容器，
-     * 直接清空会把 Liquibase 种子的 super.admin.user 一并抹掉，导致后续运行的
-     * AuthApplicationServiceIntegrationTest 登录用例「用户不存在」。快照种子用户并在
-     * 每个用例结束后恢复，保证类内语义不变、类间互不污染。
+     * 本类测试要求 users 表为空（分页总数按夹具精确断言），但集成测试共享 JVM 级静态容器， 直接清空会把 Liquibase 种子的
+     * super.admin.user 一并抹掉，导致后续运行的 AuthApplicationServiceIntegrationTest
+     * 登录用例「用户不存在」。快照种子用户并在 每个用例结束后恢复，保证类内语义不变、类间互不污染。
      */
     private static UserDO seededAdmin;
-
-    @Autowired
-    private UserQueryImpl userQuery;
 
     @Autowired
     private UserRepositoryImpl userRepository;
@@ -73,7 +69,7 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
         userRepository.save(createUser("query-user-2", "bravo"));
         userRepository.save(createUser("query-user-3", "charlie"));
 
-        var page = userQuery.findPage(1, 2, null);
+        var page = userRepository.findPage(1, 2, null);
         TestIo.input("page", 1);
         TestIo.input("size", 2);
         TestIo.input("keyword", (Object) null);
@@ -93,7 +89,7 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
         userRepository.save(createUser("query-user-2", "bravo"));
         userRepository.save(createUser("query-user-3", "charlie"));
 
-        var page = userQuery.findPage(2, 2, null);
+        var page = userRepository.findPage(2, 2, null);
         TestIo.input("page", 2);
         TestIo.input("size", 2);
         TestIo.output("total", page.getTotal());
@@ -110,7 +106,7 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
         userRepository.save(createUser("query-bob", "bob"));
         userRepository.save(createUser("query-user-3", "charlie"));
 
-        var page = userQuery.findPage(1, 10, "ali");
+        var page = userRepository.findPage(1, 10, "ali");
         TestIo.input("page", 1);
         TestIo.input("size", 10);
         TestIo.input("keyword", "ali");
@@ -122,7 +118,7 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findPage_shouldReturnEmptyForNoMatch() {
-        var page = userQuery.findPage(1, 10, "nonexistent");
+        var page = userRepository.findPage(1, 10, "nonexistent");
         TestIo.input("page", 1);
         TestIo.input("size", 10);
         TestIo.input("keyword", "nonexistent");
@@ -137,7 +133,7 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
         userRepository.save(createUser("query-user-1", "alpha"));
         userRepository.save(createUser("query-user-2", "bravo"));
 
-        var page = userQuery.findPage(1, 10, "");
+        var page = userRepository.findPage(1, 10, "");
         TestIo.input("page", 1);
         TestIo.input("size", 10);
         TestIo.input("keyword", "");

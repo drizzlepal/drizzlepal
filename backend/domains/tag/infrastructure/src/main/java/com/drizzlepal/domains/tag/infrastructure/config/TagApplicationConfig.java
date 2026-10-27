@@ -10,8 +10,6 @@ import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminServiceImpl;
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.port.TagReferencePort;
-import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
-import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.application.service.TagCategoryDomainService;
 import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
@@ -44,12 +42,10 @@ public class TagApplicationConfig extends AbstractInfrastructureConfig {
      */
     @Bean
     public TagCategoryAdminService tagCategoryAdminService(TagCategoryRepository tagCategoryRepository,
-            TagRepository tagRepository, TagCategoryDomainService tagCategoryDomainService,
-            TagCategoryQuery tagCategoryQuery, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort,
-            TagCachePort tagCachePort, CacheManager cacheManager) {
+            TagRepository tagRepository, TagCategoryDomainService tagCategoryDomainService, DomainLogger domainLogger,
+            TagAuthorizationPort tagAuthorizationPort, TagCachePort tagCachePort, CacheManager cacheManager) {
         return new CachingTagCategoryAdminService(new TagCategoryAdminServiceImpl(tagCategoryRepository, tagRepository,
-                tagCategoryDomainService, tagCategoryQuery, tagCachePort, domainLogger, tagAuthorizationPort),
-                cacheManager);
+                tagCategoryDomainService, tagCachePort, domainLogger, tagAuthorizationPort), cacheManager);
     }
 
     /**
@@ -78,10 +74,10 @@ public class TagApplicationConfig extends AbstractInfrastructureConfig {
      */
     @Bean
     public TagAdminService tagAdminService(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
-            TagQuery tagQuery, TagCachePort tagCachePort, DomainLogger domainLogger,
-            TagAuthorizationPort tagAuthorizationPort, TagReferencePort tagReferencePort, CacheManager cacheManager) {
-        return new CachingTagAdminService(new TagAdminServiceImpl(tagRepository, tagCategoryRepository, tagQuery,
-                tagCachePort, domainLogger, tagAuthorizationPort, tagReferencePort), cacheManager);
+            TagCachePort tagCachePort, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort,
+            TagReferencePort tagReferencePort, CacheManager cacheManager) {
+        return new CachingTagAdminService(new TagAdminServiceImpl(tagRepository, tagCategoryRepository, tagCachePort,
+                domainLogger, tagAuthorizationPort, tagReferencePort), cacheManager);
     }
 
 }

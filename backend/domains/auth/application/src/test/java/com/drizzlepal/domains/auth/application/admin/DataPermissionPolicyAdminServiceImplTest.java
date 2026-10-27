@@ -20,7 +20,6 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateDataPermissio
 import com.drizzlepal.domains.auth.application.admin.command.UpdateDataPermissionPolicyCommand;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.auth.application.query.DataPermissionPolicyQuery;
 import com.drizzlepal.domains.auth.domain.exception.InvalidDataScopeException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
@@ -37,8 +36,6 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     private DataPermissionPolicyRepository dataPermissionPolicyRepository;
 
-    private DataPermissionPolicyQuery dataPermissionPolicyQuery;
-
     private AuthorizationService authorizationService;
 
     private DataPermissionPolicyAdminServiceImpl service;
@@ -46,10 +43,9 @@ class DataPermissionPolicyAdminServiceImplTest {
     @BeforeEach
     void setUp() {
         dataPermissionPolicyRepository = mock(DataPermissionPolicyRepository.class);
-        dataPermissionPolicyQuery = mock(DataPermissionPolicyQuery.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, dataPermissionPolicyQuery,
-                authorizationService, mock(PermissionCachePort.class), mock(DomainLogger.class));
+        service = new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, authorizationService,
+                mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
     @Test
@@ -148,7 +144,7 @@ class DataPermissionPolicyAdminServiceImplTest {
         DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId("policy-1"),
                 new RoleId("role-1"), new ResourceId("api.admin.tags.page"), DataScopeType.SELF, List.of());
         PageResult<DataPermissionPolicy> policyPage = new PageResult<>(List.of(policy), 1L, 1, 10);
-        when(dataPermissionPolicyQuery.findPage(1, 10, "role-1", "api.admin.tags.page")).thenReturn(policyPage);
+        when(dataPermissionPolicyRepository.findPage(1, 10, "role-1", "api.admin.tags.page")).thenReturn(policyPage);
 
         PageResult<?> resultPage = service.page(pageable, "role-1", "api.admin.tags.page", "admin-1");
 

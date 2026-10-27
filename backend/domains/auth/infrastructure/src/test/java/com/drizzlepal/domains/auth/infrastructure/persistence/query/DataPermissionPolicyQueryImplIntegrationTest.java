@@ -10,15 +10,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.query.DataPermissionPolicyQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.repository.DataPermissionPolicyRepositoryImpl;
 
 class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -27,10 +26,7 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
     private static final String RESOURCE_ID = "api.admin.tags.page";
 
     @Autowired
-    private DataPermissionPolicyQuery dataPermissionPolicyQuery;
-
-    @Autowired
-    private DataPermissionPolicyRepositoryImpl dataPermissionPolicyRepository;
+    private DataPermissionPolicyRepository dataPermissionPolicyRepository;
 
     @Autowired
     private DataPermissionPolicyMapper dataPermissionPolicyMapper;
@@ -59,7 +55,7 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
 
     @Test
     void findPage_shouldReturnPaginatedResults() {
-        var page = dataPermissionPolicyQuery.findPage(1, 2, null, null);
+        var page = dataPermissionPolicyRepository.findPage(1, 2, null, null);
 
         TestIo.input("page", 1);
         TestIo.input("size", 2);
@@ -71,7 +67,7 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
 
     @Test
     void findPage_shouldFilterByRoleId() {
-        var page = dataPermissionPolicyQuery.findPage(1, 100, ROLE_ID, null);
+        var page = dataPermissionPolicyRepository.findPage(1, 100, ROLE_ID, null);
 
         TestIo.input("roleId", ROLE_ID);
         TestIo.output("total", page.getTotal());
@@ -81,7 +77,7 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
 
     @Test
     void findPage_shouldFilterByResourceId() {
-        var page = dataPermissionPolicyQuery.findPage(1, 100, null, RESOURCE_ID);
+        var page = dataPermissionPolicyRepository.findPage(1, 100, null, RESOURCE_ID);
 
         TestIo.input("resourceId", RESOURCE_ID);
         TestIo.output("total", page.getTotal());
@@ -91,7 +87,7 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
 
     @Test
     void findPage_shouldReturnEmptyWhenNoMatch() {
-        var page = dataPermissionPolicyQuery.findPage(1, 10, "missing-role", null);
+        var page = dataPermissionPolicyRepository.findPage(1, 10, "missing-role", null);
 
         TestIo.input("roleId", "missing-role");
         TestIo.output("total", page.getTotal());

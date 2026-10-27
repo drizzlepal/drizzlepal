@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
@@ -20,9 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ScheduleQuery scheduleQuery;
-
-    @Autowired
     private ScheduleRepository scheduleRepository;
 
     @Test
@@ -30,7 +26,7 @@ class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10));
         scheduleRepository.save(schedule("sch-2", "user-2", "培训", 9, 10));
 
-        var page = scheduleQuery.findPage(1, 10, null, "user-1", null, null, null);
+        var page = scheduleRepository.findPage(1, 10, null, "user-1", null, null, null);
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("total", page.getTotal());
@@ -43,7 +39,7 @@ class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10, List.of("tag-1")));
         scheduleRepository.save(schedule("sch-2", "user-1", "培训", 9, 10, List.of("tag-2")));
 
-        var page = scheduleQuery.findPage(1, 10, null, "user-1", null, null, List.of("tag-1"));
+        var page = scheduleRepository.findPage(1, 10, null, "user-1", null, null, List.of("tag-1"));
 
         TestIo.input("tagId", "tag-1");
         TestIo.output("total", page.getTotal());
@@ -55,7 +51,7 @@ class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
     void findById_shouldReturnSchedule() {
         scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10));
 
-        Schedule found = scheduleQuery.findById(new ScheduleId("sch-1"));
+        Schedule found = scheduleRepository.findById(new ScheduleId("sch-1")).get();
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("title", found.getTitle());

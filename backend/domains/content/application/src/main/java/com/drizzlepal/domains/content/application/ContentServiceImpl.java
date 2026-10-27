@@ -16,7 +16,6 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
-import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.application.result.AttachmentResult;
 import com.drizzlepal.domains.content.application.result.ContentHighlightResult;
 import com.drizzlepal.domains.content.application.result.ContentResult;
@@ -66,7 +65,6 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     private final ContentRevisionRepository revisionRepository;
     private final ContentAttachmentRepository attachmentRepository;
     private final ContentShareRepository shareRepository;
-    private final ContentQuery contentQuery;
     private final TagQueryPort tagQueryPort;
     private final ObjectStoragePort objectStoragePort;
     private final ContentIndexPort contentIndexPort;
@@ -75,33 +73,15 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
     private final ContentAuthorPort contentAuthorPort;
     private final DomainLogger domainLogger;
 
-    /**
-     * 构造内容应用服务。
-     *
-     * @param contentRepository    内容仓储
-     * @param revisionRepository   版本仓储
-     * @param attachmentRepository 附件仓储
-     * @param shareRepository      分享仓储
-     * @param contentQuery         内容查询
-     * @param tagQueryPort         标签查询端口
-     * @param objectStoragePort    对象存储端口
-     * @param contentIndexPort     内容索引端口
-     * @param textExtractionPort   文本提取端口
-     * @param authorizationPort    授权端口（匿名公开只读权限判定）
-     * @param contentAuthorPort    内容作者展示名端口（公开口径内容标注作者）
-     * @param domainLogger         领域日志
-     */
     public ContentServiceImpl(ContentRepository contentRepository, ContentRevisionRepository revisionRepository,
             ContentAttachmentRepository attachmentRepository, ContentShareRepository shareRepository,
-            ContentQuery contentQuery, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
-            ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort,
-            ContentAuthorizationPort authorizationPort, ContentAuthorPort contentAuthorPort,
-            DomainLogger domainLogger) {
+            TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort, ContentIndexPort contentIndexPort,
+            TextExtractionPort textExtractionPort, ContentAuthorizationPort authorizationPort,
+            ContentAuthorPort contentAuthorPort, DomainLogger domainLogger) {
         this.contentRepository = contentRepository;
         this.revisionRepository = revisionRepository;
         this.attachmentRepository = attachmentRepository;
         this.shareRepository = shareRepository;
-        this.contentQuery = contentQuery;
         this.tagQueryPort = tagQueryPort;
         this.objectStoragePort = objectStoragePort;
         this.contentIndexPort = contentIndexPort;
@@ -167,9 +147,9 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
             String ownerId) {
         if (AuthConstants.ANONYMOUS_USER_ID.equals(ownerId)) {
             ensureAnonymousReadGranted(ownerId);
-            return contentDetailPage(contentQuery.findPublicPage(page, size, keyword, type, tagIds));
+            return contentDetailPage(contentRepository.findPublicPage(page, size, keyword, type, tagIds));
         }
-        PageResult<Content> result = contentQuery.findPage(page, size, keyword, type, tagIds, ownerId);
+        PageResult<Content> result = contentRepository.findPage(page, size, keyword, type, tagIds, ownerId);
         return contentDetailPage(result);
     }
 
@@ -185,7 +165,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
      */
     @Override
     public PageResult<ContentResult> publicPage(int page, int size, String keyword, String type, List<String> tagIds) {
-        return enrichWithAuthor(contentDetailPage(contentQuery.findPublicPage(page, size, keyword, type, tagIds)));
+        return enrichWithAuthor(contentDetailPage(contentRepository.findPublicPage(page, size, keyword, type, tagIds)));
     }
 
     /**
@@ -253,7 +233,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         // 全库逻辑分页（不按属主过滤），把所有内容重建进索引；文档仍带 status/visibility，
         // 检索端按语义过滤（属主检索不加归属过滤条件之外的字段，匿名检索加 PUBLIC 过滤）。
         do {
-            batch = contentQuery.findPage(page, size, null, null, null, null);
+            batch = contentRepository.findPage(page, size, null, null, null, null);
             for (Content content : batch.getRecords()) {
                 try {
                     contentIndexPort.index(toIndexEntry(content));
@@ -379,7 +359,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         List<String> contentIds = null;
         if (keyword != null && !keyword.isBlank()) {
             // 查出标题命中的内容 ID，与文件名关键字共同作为 OR 筛选条件
-            List<Content> titleMatched = contentQuery.findByTitleLike(keyword);
+            List<Content> titleMatched = contentRepository.findByTitleLike(keyword);
             contentIds = titleMatched.stream().map(Content::getId).map(ContentId::getValue).toList();
         }
         PageResult<ContentAttachment> attachmentPage = attachmentRepository.findPage(page, size, keyword, kind,
@@ -387,7 +367,8 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         List<ContentAttachment> attachments = attachmentPage.getRecords();
         // 批量查关联内容标题
         List<String> attachmentContentIds = attachments.stream().map(ContentAttachment::getContentId).toList();
-        List<Content> contents = contentQuery.findByIds(attachmentContentIds.stream().map(ContentId::new).toList());
+        List<Content> contents = contentRepository
+                .findByIds(attachmentContentIds.stream().map(ContentId::new).toList());
         Map<String, String> titleMap = contents.stream()
                 .collect(Collectors.toMap(c -> c.getId().getValue(), Content::getTitle, (a, b) -> a));
         List<AttachmentResult> results = attachments.stream().map(a -> {
@@ -514,7 +495,7 @@ public class ContentServiceImpl extends AbstractApplicationService implements Co
         ContentSearchOutcome outcome = contentIndexPort
                 .search(new ContentSearchCriteria(keyword, ownerId, type, page, size, publicOnly));
         List<ContentId> ids = outcome.getContentIds().stream().map(ContentId::new).toList();
-        Map<String, Content> contentMap = contentQuery.findByIds(ids).stream()
+        Map<String, Content> contentMap = contentRepository.findByIds(ids).stream()
                 .collect(Collectors.toMap(c -> c.getId().getValue(), Function.identity()));
         List<Content> ordered = outcome.getContentIds().stream().map(contentMap::get).filter(Objects::nonNull).toList();
         Map<String, TagInfo> tagIndex = loadTagIndex(ordered.stream().flatMap(c -> c.getTagIds().stream()).toList());

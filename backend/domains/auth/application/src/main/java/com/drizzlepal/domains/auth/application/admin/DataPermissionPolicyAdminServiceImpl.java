@@ -12,7 +12,6 @@ import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicy
 import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.auth.application.query.DataPermissionPolicyQuery;
 import com.drizzlepal.domains.auth.domain.exception.InvalidDataScopeException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
@@ -30,28 +29,16 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
 
     private final DataPermissionPolicyRepository dataPermissionPolicyRepository;
 
-    private final DataPermissionPolicyQuery dataPermissionPolicyQuery;
-
     private final AuthorizationService authorizationService;
 
     private final PermissionCachePort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
-    /**
-     * 构造数据权限策略管理服务。
-     *
-     * @param dataPermissionPolicyRepository 数据权限策略仓储
-     * @param dataPermissionPolicyQuery      数据权限策略查询
-     * @param authorizationService           授权服务
-     * @param permissionCachePort            权限缓存失效端口
-     * @param domainLogger                   领域日志
-     */
     public DataPermissionPolicyAdminServiceImpl(DataPermissionPolicyRepository dataPermissionPolicyRepository,
-            DataPermissionPolicyQuery dataPermissionPolicyQuery, AuthorizationService authorizationService,
-            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
+            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+            DomainLogger domainLogger) {
         this.dataPermissionPolicyRepository = dataPermissionPolicyRepository;
-        this.dataPermissionPolicyQuery = dataPermissionPolicyQuery;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
@@ -101,7 +88,7 @@ public class DataPermissionPolicyAdminServiceImpl extends AbstractApplicationSer
     public PageResult<DataPermissionPolicyResult> page(Pageable pageable, String roleId, String resourceId,
             String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.page");
-        PageResult<DataPermissionPolicy> policyPage = dataPermissionPolicyQuery.findPage(pageable.getPage(),
+        PageResult<DataPermissionPolicy> policyPage = dataPermissionPolicyRepository.findPage(pageable.getPage(),
                 pageable.getSize(), roleId, resourceId);
         List<DataPermissionPolicyResult> records = policyPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, policyPage.getTotal(), policyPage.getPage(), policyPage.getSize());

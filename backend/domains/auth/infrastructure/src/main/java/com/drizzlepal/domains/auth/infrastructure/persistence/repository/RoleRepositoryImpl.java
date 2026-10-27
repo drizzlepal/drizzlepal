@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
@@ -21,6 +22,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RolePermissionRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RoleMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
@@ -32,12 +34,9 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     /**
      * 构造 角色仓储实现。
      *
-     * @param roleMapper
-     *        角色 Mapper
-     * @param rolePermissionMapper
-     *        角色权限关系 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param roleMapper           角色 Mapper
+     * @param rolePermissionMapper 角色权限关系 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public RoleRepositoryImpl(RoleMapper roleMapper, RolePermissionMapper rolePermissionMapper,
             TokenContextProvider tokenContextProvider) {
@@ -52,8 +51,7 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
         saveOrUpdate(roleDO);
         rolePermissionMapper.deleteByRoleId(roleDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<PermissionId> permissionIds = role.getPermissionIds() == null
-                ? new LinkedHashSet<>()
+        Set<PermissionId> permissionIds = role.getPermissionIds() == null ? new LinkedHashSet<>()
                 : role.getPermissionIds();
         for (PermissionId permissionId : permissionIds) {
             RolePermissionRelationDO relationDO = new RolePermissionRelationDO();
@@ -122,6 +120,24 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());
+    }
+
+    @Override
+    public PageResult<Role> findPage(int page, int size, String keyword) {
+        Page<RoleDO> mpPage = new Page<>(page, size);
+        QueryWrapper<RoleDO> wrapper = new QueryWrapper<RoleDO>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.like("name", keyword);
+        }
+        wrapper.orderByAsc("created_at");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<Role> records = new ArrayList<>();
+        for (RoleDO roleDO : mpPage.getRecords()) {
+            List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
+            records.add(RoleAssembler.toDomain(roleDO, permissionIds));
+        }
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

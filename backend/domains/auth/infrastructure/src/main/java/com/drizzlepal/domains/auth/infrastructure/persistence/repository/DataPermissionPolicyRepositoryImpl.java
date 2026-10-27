@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
@@ -20,14 +21,13 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPer
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyScopeValueDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyScopeValueMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
 public class DataPermissionPolicyRepositoryImpl
-        extends
-            BaseMybatisPlusRepository<DataPermissionPolicyMapper, DataPermissionPolicyDO>
-        implements
-            DataPermissionPolicyRepository {
+        extends BaseMybatisPlusRepository<DataPermissionPolicyMapper, DataPermissionPolicyDO>
+        implements DataPermissionPolicyRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -36,12 +36,9 @@ public class DataPermissionPolicyRepositoryImpl
     /**
      * 构造数据权限策略仓储实现。
      *
-     * @param mapper
-     *        数据权限策略 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param scopeValueMapper
-     *        数据权限策略范围值 Mapper
+     * @param mapper               数据权限策略 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param scopeValueMapper     数据权限策略范围值 Mapper
      */
     public DataPermissionPolicyRepositoryImpl(DataPermissionPolicyMapper mapper,
             TokenContextProvider tokenContextProvider, DataPermissionPolicyScopeValueMapper scopeValueMapper) {
@@ -77,8 +74,7 @@ public class DataPermissionPolicyRepositoryImpl
     public Optional<DataPermissionPolicy> findById(DataPermissionPolicyId policyId) {
         return findActiveById(policyId.getValue()).map(dataObject -> {
             DataPermissionPolicy policy = DataPermissionPolicyAssembler.toDomain(dataObject);
-            List<DataPermissionPolicyScopeValueDO> values = scopeValueMapper
-                    .selectByPolicyId(policyId.getValue());
+            List<DataPermissionPolicyScopeValueDO> values = scopeValueMapper.selectByPolicyId(policyId.getValue());
             policy.setScopeValues(values.stream().map(DataPermissionPolicyScopeValueDO::getValue).toList());
             return policy;
         });
@@ -96,8 +92,7 @@ public class DataPermissionPolicyRepositoryImpl
         List<DataPermissionPolicyScopeValueDO> valueObjects = scopeValueMapper.selectByPolicyIds(policyIds);
         return policyObjects.stream().map(dataObject -> {
             DataPermissionPolicy policy = DataPermissionPolicyAssembler.toDomain(dataObject);
-            policy.setScopeValues(valueObjects.stream()
-                    .filter(value -> value.getPolicyId().equals(dataObject.getId()))
+            policy.setScopeValues(valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
                     .map(DataPermissionPolicyScopeValueDO::getValue).toList());
             return policy;
         }).toList();
@@ -113,8 +108,7 @@ public class DataPermissionPolicyRepositoryImpl
         List<DataPermissionPolicyScopeValueDO> valueObjects = scopeValueMapper.selectByPolicyIds(policyIds);
         return policyObjects.stream().map(dataObject -> {
             DataPermissionPolicy policy = DataPermissionPolicyAssembler.toDomain(dataObject);
-            policy.setScopeValues(valueObjects.stream()
-                    .filter(value -> value.getPolicyId().equals(dataObject.getId()))
+            policy.setScopeValues(valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
                     .map(DataPermissionPolicyScopeValueDO::getValue).toList());
             return policy;
         }).toList();
@@ -167,6 +161,24 @@ public class DataPermissionPolicyRepositoryImpl
             valueDO.setValue(scopeValue);
             scopeValueMapper.insert(valueDO);
         }
+    }
+
+    @Override
+    public PageResult<DataPermissionPolicy> findPage(int page, int size, String roleId, String resourceId) {
+        Page<DataPermissionPolicyDO> mpPage = new Page<>(page, size);
+        QueryWrapper<DataPermissionPolicyDO> wrapper = new QueryWrapper<DataPermissionPolicyDO>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (roleId != null && !roleId.isBlank()) {
+            wrapper.eq("role_id", roleId);
+        }
+        if (resourceId != null && !resourceId.isBlank()) {
+            wrapper.eq("resource_id", resourceId);
+        }
+        wrapper.orderByAsc("created_at");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<DataPermissionPolicy> records = mpPage.getRecords().stream().map(DataPermissionPolicyAssembler::toDomain)
+                .toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

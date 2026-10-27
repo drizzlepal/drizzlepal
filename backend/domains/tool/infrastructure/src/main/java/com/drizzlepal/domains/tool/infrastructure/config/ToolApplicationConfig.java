@@ -11,7 +11,6 @@ import com.drizzlepal.domains.tool.application.admin.ToolAdminService;
 import com.drizzlepal.domains.tool.application.admin.ToolAdminServiceImpl;
 import com.drizzlepal.domains.tool.application.authorization.ToolAuthorizationPort;
 import com.drizzlepal.domains.tool.application.port.ToolExecutionPort;
-import com.drizzlepal.domains.tool.application.query.ToolQuery;
 import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
 import com.drizzlepal.domains.tool.domain.repository.ToolRepository;
 
@@ -19,16 +18,15 @@ import com.drizzlepal.domains.tool.domain.repository.ToolRepository;
 public class ToolApplicationConfig extends AbstractInfrastructureConfig {
 
     @Bean
-    public ToolService toolService(ToolQuery toolQuery, ToolExecutionPort toolExecutionPort,
+    public ToolService toolService(ToolRepository toolRepository, ToolExecutionPort toolExecutionPort,
             TagQueryPort tagQueryPort, ToolAuthorizationPort toolAuthorizationPort) {
-        return new ToolServiceImpl(toolQuery, toolExecutionPort, tagQueryPort, toolAuthorizationPort);
+        return new ToolServiceImpl(toolRepository, toolExecutionPort, tagQueryPort, toolAuthorizationPort);
     }
 
     @Bean
-    public ToolAdminService toolAdminService(ToolRepository toolRepository, ToolQuery toolQuery,
-            DomainLogger domainLogger, TagQueryPort tagQueryPort, ToolAuthorizationPort toolAuthorizationPort) {
-        return new ToolAdminServiceImpl(toolRepository, toolQuery, domainLogger, tagQueryPort,
-                toolAuthorizationPort);
+    public ToolAdminService toolAdminService(ToolRepository toolRepository, DomainLogger domainLogger,
+            TagQueryPort tagQueryPort, ToolAuthorizationPort toolAuthorizationPort) {
+        return new ToolAdminServiceImpl(toolRepository, domainLogger, tagQueryPort, toolAuthorizationPort);
     }
 
 }

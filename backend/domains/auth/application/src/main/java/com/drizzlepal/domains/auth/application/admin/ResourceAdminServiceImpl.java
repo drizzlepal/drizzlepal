@@ -11,7 +11,6 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
@@ -26,8 +25,6 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
 
     private final ResourceRepository resourceRepository;
 
-    private final ResourceQuery resourceQuery;
-
     private final AuthorizationService authorizationService;
 
     private final PermissionCachePort permissionCachePort;
@@ -36,21 +33,9 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
 
     private final TagQueryPort tagQueryPort;
 
-    /**
-     * 构造资源管理服务。
-     *
-     * @param resourceRepository   资源仓储
-     * @param resourceQuery        资源查询
-     * @param authorizationService 授权服务
-     * @param permissionCachePort  权限缓存失效端口
-     * @param domainLogger         领域日志
-     * @param tagQueryPort         标签查询端口
-     */
-    public ResourceAdminServiceImpl(ResourceRepository resourceRepository, ResourceQuery resourceQuery,
-            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
-            DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+    public ResourceAdminServiceImpl(ResourceRepository resourceRepository, AuthorizationService authorizationService,
+            PermissionCachePort permissionCachePort, DomainLogger domainLogger, TagQueryPort tagQueryPort) {
         this.resourceRepository = resourceRepository;
-        this.resourceQuery = resourceQuery;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
@@ -106,7 +91,8 @@ public class ResourceAdminServiceImpl extends AbstractApplicationService impleme
     @Override
     public PageResult<ResourceResult> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.page");
-        PageResult<Resource> resourcePage = resourceQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
+        PageResult<Resource> resourcePage = resourceRepository.findPage(pageable.getPage(), pageable.getSize(),
+                keyword);
         List<ResourceResult> records = resourcePage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, resourcePage.getTotal(), resourcePage.getPage(), resourcePage.getSize());
     }

@@ -4,10 +4,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.tag.application.service.TagCategoryDomainService;
 import com.drizzlepal.domains.tag.domain.exception.InvalidTagCategoryTreeException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
@@ -84,6 +86,13 @@ class TagCategoryDomainServiceTest {
         @Override
         public void deleteById(TagCategoryId id) {
             store.remove(id);
+        }
+
+        @Override
+        public PageResult<TagCategory> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
+                Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
         }
 
     }

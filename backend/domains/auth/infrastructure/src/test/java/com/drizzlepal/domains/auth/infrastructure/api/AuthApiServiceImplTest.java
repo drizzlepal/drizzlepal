@@ -19,10 +19,10 @@ import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.authorization.DataAccessScope;
 import com.drizzlepal.domains.auth.application.authorization.ResourceAccessResult;
-import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.commons.test.TestIo;
 
 @ExtendWith(MockitoExtension.class)
@@ -35,13 +35,13 @@ class AuthApiServiceImplTest {
     private AuthorizationService authorizationService;
 
     @Mock
-    private UserQuery userQuery;
+    private UserRepository userRepository;
 
     private AuthApiServiceImpl impl;
 
     @BeforeEach
     void setUp() {
-        impl = new AuthApiServiceImpl(authApplicationService, authorizationService, userQuery);
+        impl = new AuthApiServiceImpl(authApplicationService, authorizationService, userRepository);
     }
 
     @Test

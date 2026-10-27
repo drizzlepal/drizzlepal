@@ -7,7 +7,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 import com.drizzlepal.domains.tool.domain.model.aggregate.Tool;
 import com.drizzlepal.domains.tool.domain.model.valueobject.ToolId;
@@ -30,14 +32,10 @@ public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, To
     /**
      * 构造工具仓储实现。
      *
-     * @param toolMapper
-     *        工具 Mapper
-     * @param toolAssembler
-     *        工具装配器
-     * @param toolTagMapper
-     *        工具标签关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param toolMapper           工具 Mapper
+     * @param toolAssembler        工具装配器
+     * @param toolTagMapper        工具标签关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ToolRepositoryImpl(ToolMapper toolMapper, ToolAssembler toolAssembler, ToolTagMapper toolTagMapper,
             TokenContextProvider tokenContextProvider) {
@@ -137,6 +135,36 @@ public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, To
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());
+    }
+
+    @Override
+    public PageResult<Tool> findPage(int page, int size, String keyword, String category, boolean enabledOnly,
+            List<String> tagIds) {
+        Page<ToolDO> mpPage = new Page<>(page, size);
+        QueryWrapper<ToolDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (enabledOnly) {
+            wrapper.eq("enabled", Boolean.TRUE);
+        }
+        if (category != null && !category.isBlank()) {
+            wrapper.eq("category", category);
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.and(
+                    inner -> inner.like("name", keyword).or().like("code", keyword).or().like("description", keyword));
+        }
+        if (tagIds != null && !tagIds.isEmpty()) {
+            List<String> toolIds = toolTagMapper.selectToolIdsByTagIds(tagIds);
+            if (toolIds.isEmpty()) {
+                return new PageResult<>(List.of(), 0, page, size);
+            }
+            wrapper.in("id", toolIds);
+        }
+        wrapper.orderByAsc("sort_order").orderByAsc("created_at");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<Tool> records = mpPage.getRecords().stream().map(dataObject -> toolAssembler.toDomain(dataObject,
+                toolTagMapper.selectTagIdsByToolId(dataObject.getId()))).toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

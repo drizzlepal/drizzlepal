@@ -15,7 +15,6 @@ import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tool.application.authorization.ToolAuthorizationPort;
 import com.drizzlepal.domains.tool.application.command.CreateToolCommand;
 import com.drizzlepal.domains.tool.application.command.UpdateToolCommand;
-import com.drizzlepal.domains.tool.application.query.ToolQuery;
 import com.drizzlepal.domains.tool.application.result.ToolResult;
 import com.drizzlepal.domains.tool.domain.exception.ToolCodeDuplicateException;
 import com.drizzlepal.domains.tool.domain.exception.ToolNotFoundException;
@@ -44,27 +43,15 @@ public class ToolAdminServiceImpl extends AbstractApplicationService implements 
 
     private final ToolRepository toolRepository;
 
-    private final ToolQuery toolQuery;
-
     private final DomainLogger domainLogger;
 
     private final TagQueryPort tagQueryPort;
 
     private final ToolAuthorizationPort toolAuthorizationPort;
 
-    /**
-     * 构造工具管理应用服务。
-     *
-     * @param toolRepository        工具仓储
-     * @param toolQuery             工具读侧
-     * @param domainLogger          领域日志
-     * @param tagQueryPort          标签查询端口
-     * @param toolAuthorizationPort 工具授权端口
-     */
-    public ToolAdminServiceImpl(ToolRepository toolRepository, ToolQuery toolQuery, DomainLogger domainLogger,
-            TagQueryPort tagQueryPort, ToolAuthorizationPort toolAuthorizationPort) {
+    public ToolAdminServiceImpl(ToolRepository toolRepository, DomainLogger domainLogger, TagQueryPort tagQueryPort,
+            ToolAuthorizationPort toolAuthorizationPort) {
         this.toolRepository = toolRepository;
-        this.toolQuery = toolQuery;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
         this.toolAuthorizationPort = toolAuthorizationPort;
@@ -121,7 +108,7 @@ public class ToolAdminServiceImpl extends AbstractApplicationService implements 
     public PageResult<ToolResult> page(Pageable pageable, String keyword, String category, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         String normalizedCategory = category == null || category.isBlank() ? null : category.toUpperCase();
-        PageResult<Tool> toolPage = toolQuery.findPage(pageable.getPage(), pageable.getSize(), keyword,
+        PageResult<Tool> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
                 normalizedCategory, false, null);
         Map<String, TagInfo> tagIndex = loadTagIndex(
                 toolPage.getRecords().stream().flatMap(tool -> tool.getTagIds().stream()).distinct().toList());

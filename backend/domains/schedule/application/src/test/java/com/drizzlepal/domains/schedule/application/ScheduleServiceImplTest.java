@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand;
 import com.drizzlepal.domains.schedule.application.command.UpdateScheduleCommand;
 import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotBelongToUserException;
@@ -192,6 +193,13 @@ class ScheduleServiceImplTest {
         @Override
         public void deleteById(ScheduleId id) {
             store.removeIf(it -> it.getId().equals(id));
+        }
+
+        @Override
+        public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId,
+                LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
         }
 
     }

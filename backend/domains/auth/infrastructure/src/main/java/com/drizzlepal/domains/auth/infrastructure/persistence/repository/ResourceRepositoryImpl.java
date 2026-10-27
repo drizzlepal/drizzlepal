@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
@@ -14,12 +15,12 @@ import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.ResourceAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
 public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMapper, ResourceDO>
-        implements
-            ResourceRepository {
+        implements ResourceRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -76,6 +77,20 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());
+    }
+
+    @Override
+    public PageResult<Resource> findPage(int page, int size, String keyword) {
+        Page<ResourceDO> mpPage = new Page<>(page, size);
+        QueryWrapper<ResourceDO> wrapper = new QueryWrapper<ResourceDO>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.like("name", keyword);
+        }
+        wrapper.orderByAsc("created_at");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<Resource> records = mpPage.getRecords().stream().map(ResourceAssembler::toDomain).toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

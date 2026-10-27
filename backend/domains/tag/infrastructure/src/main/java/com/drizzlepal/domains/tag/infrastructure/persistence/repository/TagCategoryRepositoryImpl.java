@@ -1,26 +1,30 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.utils.CollectionUtils;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
 import com.drizzlepal.domains.tag.infrastructure.persistence.assembler.TagCategoryAssembler;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
 public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCategoryMapper, TagCategoryDO>
-        implements
-            TagCategoryRepository {
+        implements TagCategoryRepository {
 
     private final TagCategoryAssembler tagCategoryAssembler;
     private final TokenContextProvider tokenContextProvider;
@@ -28,12 +32,9 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
     /**
      * 构造标签类别仓储实现。
      *
-     * @param tagCategoryMapper
-     *        标签类别 Mapper
-     * @param tagCategoryAssembler
-     *        标签类别装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param tagCategoryMapper    标签类别 Mapper
+     * @param tagCategoryAssembler 标签类别装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public TagCategoryRepositoryImpl(TagCategoryMapper tagCategoryMapper, TagCategoryAssembler tagCategoryAssembler,
             TokenContextProvider tokenContextProvider) {
@@ -104,4 +105,33 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
         current.setBuiltIn(existed.getBuiltIn());
     }
 
+    @Override
+    public PageResult<TagCategory> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
+            Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
+        Page<TagCategoryDO> mpPage = new Page<>(page, size);
+        QueryWrapper<TagCategoryDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.like("name", keyword);
+        }
+        applyScope(wrapper, selfOnly, operatorId, blackCategoryIds, whiteCategoryIds);
+        wrapper.orderByAsc("sort");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<TagCategory> records = mpPage.getRecords().stream().map(tagCategoryAssembler::toDomain)
+                .sorted(Comparator.comparingInt(TagCategory::getSort).thenComparing(TagCategory::getName)).toList();
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
+    }
+
+    private void applyScope(QueryWrapper<TagCategoryDO> wrapper, Boolean selfOnly, String operatorId,
+            Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
+        if (selfOnly != null && selfOnly) {
+            wrapper.eq("created_by", operatorId);
+        }
+        if (CollectionUtils.isNotEmpty(blackCategoryIds)) {
+            wrapper.notIn("id", blackCategoryIds);
+        }
+        if (CollectionUtils.isNotEmpty(whiteCategoryIds)) {
+            wrapper.in("id", whiteCategoryIds);
+        }
+    }
 }

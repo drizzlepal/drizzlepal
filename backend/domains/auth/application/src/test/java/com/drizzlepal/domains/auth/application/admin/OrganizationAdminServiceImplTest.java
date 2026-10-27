@@ -10,7 +10,6 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
-import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
@@ -41,9 +40,9 @@ class OrganizationAdminServiceImplTest {
     void setUp() {
         organizationRepository = mock(OrganizationRepository.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new OrganizationAdminServiceImpl(organizationRepository, mock(OrganizationQuery.class),
-                authorizationService, mock(DomainLogger.class),
-                mock(com.drizzlepal.domains.auth.domain.port.TagQueryPort.class), mock(OrganizationTagValidator.class));
+        service = new OrganizationAdminServiceImpl(organizationRepository, authorizationService,
+                mock(DomainLogger.class), mock(com.drizzlepal.domains.auth.domain.port.TagQueryPort.class),
+                mock(OrganizationTagValidator.class));
     }
 
     @Test

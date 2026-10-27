@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.domain.repository;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,5 +18,7 @@ public interface ResourceRepository extends DomainRepository {
     List<Resource> findAll();
 
     void deleteById(ResourceId resourceId);
+
+    PageResult<Resource> findPage(int page, int size, String keyword);
 
 }

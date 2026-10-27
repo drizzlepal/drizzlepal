@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
@@ -21,12 +22,12 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Permiss
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionResourceRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
 public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<PermissionMapper, PermissionDO>
-        implements
-            PermissionRepository {
+        implements PermissionRepository {
 
     private final PermissionResourceMapper permissionResourceMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -34,12 +35,9 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     /**
      * 构造 权限仓储实现。
      *
-     * @param permissionMapper
-     *        权限 Mapper
-     * @param permissionResourceMapper
-     *        权限资源关系 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param permissionMapper         权限 Mapper
+     * @param permissionResourceMapper 权限资源关系 Mapper
+     * @param tokenContextProvider     令牌上下文提供者
      */
     public PermissionRepositoryImpl(PermissionMapper permissionMapper,
             PermissionResourceMapper permissionResourceMapper, TokenContextProvider tokenContextProvider) {
@@ -54,8 +52,7 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
         saveOrUpdate(permissionDO);
         permissionResourceMapper.deleteByPermissionId(permissionDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<ResourceId> resourceIds = permission.getResourceIds() == null
-                ? new LinkedHashSet<>()
+        Set<ResourceId> resourceIds = permission.getResourceIds() == null ? new LinkedHashSet<>()
                 : permission.getResourceIds();
         for (ResourceId resourceId : resourceIds) {
             PermissionResourceRelationDO relationDO = new PermissionResourceRelationDO();
@@ -125,6 +122,24 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());
+    }
+
+    @Override
+    public PageResult<Permission> findPage(int page, int size, String keyword) {
+        Page<PermissionDO> mpPage = new Page<>(page, size);
+        QueryWrapper<PermissionDO> wrapper = new QueryWrapper<PermissionDO>();
+        wrapper.eq("deleted", Boolean.FALSE);
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.like("name", keyword);
+        }
+        wrapper.orderByAsc("created_at");
+        mpPage = mapper.selectPage(mpPage, wrapper);
+        List<Permission> records = new ArrayList<>();
+        for (PermissionDO permissionDO : mpPage.getRecords()) {
+            List<String> resourceIds = permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId());
+            records.add(PermissionAssembler.toDomain(permissionDO, resourceIds));
+        }
+        return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
 }

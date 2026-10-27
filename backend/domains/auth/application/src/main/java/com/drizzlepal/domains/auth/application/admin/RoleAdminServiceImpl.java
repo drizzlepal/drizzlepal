@@ -16,7 +16,6 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.application.query.RoleQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
@@ -28,28 +27,15 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
 
     private final RoleRepository roleRepository;
 
-    private final RoleQuery roleQuery;
-
     private final AuthorizationService authorizationService;
 
     private final PermissionCachePort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
-    /**
-     * 构造角色管理服务。
-     *
-     * @param roleRepository       角色仓储
-     * @param roleQuery            角色查询
-     * @param authorizationService 授权服务
-     * @param permissionCachePort  权限缓存失效端口
-     * @param domainLogger         领域日志
-     */
-    public RoleAdminServiceImpl(RoleRepository roleRepository, RoleQuery roleQuery,
-            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
-            DomainLogger domainLogger) {
+    public RoleAdminServiceImpl(RoleRepository roleRepository, AuthorizationService authorizationService,
+            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
         this.roleRepository = roleRepository;
-        this.roleQuery = roleQuery;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
@@ -103,7 +89,7 @@ public class RoleAdminServiceImpl extends AbstractApplicationService implements 
     @Override
     public PageResult<RoleResult> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.page");
-        PageResult<Role> rolePage = roleQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
+        PageResult<Role> rolePage = roleRepository.findPage(pageable.getPage(), pageable.getSize(), keyword);
         List<RoleResult> records = rolePage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, rolePage.getTotal(), rolePage.getPage(), rolePage.getSize());
     }

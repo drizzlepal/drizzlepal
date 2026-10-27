@@ -17,7 +17,6 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.schedule.application.authorization.ScheduleAuthorizationPort;
-import com.drizzlepal.domains.schedule.application.query.ScheduleQuery;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
@@ -52,33 +51,15 @@ class ScheduleAdminServiceImplTest {
                 return List.of();
             }
         };
-        service = new ScheduleAdminServiceImpl(scheduleRepository, new ScheduleQuery() {
-            @Override
-            public Schedule findById(ScheduleId id) {
-                return scheduleRepository.findById(id).orElse(null);
-            }
-
-            @Override
-            public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId,
-                    LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds) {
-                List<Schedule> filtered = scheduleRepository.store.stream()
-                        .filter(it -> keyword == null || keyword.isBlank() || it.getTitle().contains(keyword))
-                        .filter(it -> ownerId == null || ownerId.isBlank() || ownerId.equals(it.getOwnerId()))
-                        .filter(it -> endTime == null || !it.getStartTime().isAfter(endTime))
-                        .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime))
-                        .filter(it -> tagIds == null || tagIds.isEmpty()
-                                || it.getTagIds().stream().anyMatch(tagIds::contains))
-                        .toList();
-                return new PageResult<>(filtered, filtered.size(), page, size);
-            }
-        }, mock(DomainLogger.class), tagQueryPort, new ScheduleAuthorizationPort() {
-            @Override
-            public void ensureResourceGranted(String userId, String resourceId) {
-                if (!"op-granted".equals(userId)) {
-                    throw new AccessDeniedException("无权访问资源: " + resourceId);
-                }
-            }
-        });
+        service = new ScheduleAdminServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort,
+                new ScheduleAuthorizationPort() {
+                    @Override
+                    public void ensureResourceGranted(String userId, String resourceId) {
+                        if (!"op-granted".equals(userId)) {
+                            throw new AccessDeniedException("无权访问资源: " + resourceId);
+                        }
+                    }
+                });
     }
 
     @Test
@@ -184,6 +165,13 @@ class ScheduleAdminServiceImplTest {
         @Override
         public void deleteById(ScheduleId id) {
             store.removeIf(it -> it.getId().equals(id));
+        }
+
+        @Override
+        public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId,
+                LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
         }
 
     }

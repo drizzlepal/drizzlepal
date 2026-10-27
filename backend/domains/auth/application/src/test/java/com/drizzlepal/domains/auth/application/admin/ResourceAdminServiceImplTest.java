@@ -12,7 +12,6 @@ import com.drizzlepal.domains.auth.application.admin.command.CreateResourceComma
 import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.auth.application.query.ResourceQuery;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
@@ -48,7 +47,7 @@ class ResourceAdminServiceImplTest {
         resourceRepository = mock(ResourceRepository.class);
         tagQueryPort = mock(TagQueryPort.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new ResourceAdminServiceImpl(resourceRepository, mock(ResourceQuery.class), authorizationService,
+        service = new ResourceAdminServiceImpl(resourceRepository, authorizationService,
                 mock(PermissionCachePort.class), mock(DomainLogger.class), tagQueryPort);
     }
 

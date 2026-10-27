@@ -17,7 +17,6 @@ import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
 import com.drizzlepal.domains.tag.application.port.TagReferencePort;
-import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotProvidedException;
@@ -53,8 +52,6 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
 
     private final TagCategoryRepository tagCategoryRepository;
 
-    private final TagQuery tagQuery;
-
     private final TagCachePort tagCachePort;
 
     private final DomainLogger domainLogger;
@@ -75,11 +72,10 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
      * @param tagReferencePort      标签跨域引用端口
      */
     public TagAdminServiceImpl(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
-            TagQuery tagQuery, TagCachePort tagCachePort, DomainLogger domainLogger,
-            TagAuthorizationPort tagAuthorizationPort, TagReferencePort tagReferencePort) {
+            TagCachePort tagCachePort, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort,
+            TagReferencePort tagReferencePort) {
         this.tagRepository = tagRepository;
         this.tagCategoryRepository = tagCategoryRepository;
-        this.tagQuery = tagQuery;
         this.tagCachePort = tagCachePort;
         this.domainLogger = domainLogger;
         this.tagAuthorizationPort = tagAuthorizationPort;
@@ -141,10 +137,11 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
     @Override
     public TagResult findById(String id, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
-        Tag tag = tagQuery.findById(new TagId(id));
-        tagAuthorizationPort.ensureTagInScope(operatorId, tag.getId().getValue(),
-                toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy(), RESOURCE_DETAIL);
-        return toResult(tag);
+        return tagRepository.findById(new TagId(id)).map(tag -> {
+            tagAuthorizationPort.ensureTagInScope(operatorId, tag.getId().getValue(),
+                    toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy(), RESOURCE_DETAIL);
+            return toResult(tag);
+        }).get();
     }
 
     @Override
@@ -154,7 +151,7 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
             return List.of();
         }
         TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_ALL);
-        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream().filter(tag -> scope
+        return tagRepository.findByIds(ids.stream().map(TagId::new).toList()).stream().filter(tag -> scope
                 .allowsTag(tag.getId().getValue(), toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy()))
                 .map(this::toResult).toList();
     }
@@ -168,7 +165,7 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return tagQuery.findByIds(ids.stream().map(TagId::new).toList()).stream().map(this::toResult).toList();
+        return tagRepository.findByIds(ids.stream().map(TagId::new).toList()).stream().map(this::toResult).toList();
     }
 
     @Override
@@ -176,8 +173,15 @@ public class TagAdminServiceImpl extends AbstractApplicationService implements T
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
         TagCategoryId tagCategoryId = categoryId == null || categoryId.isBlank() ? null : new TagCategoryId(categoryId);
-        PageResult<Tag> tagPage = tagQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId,
-                scope);
+        PageResult<Tag> tagPage;
+        if (scope == null) {
+            tagPage = tagRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId, null, null,
+                    null, null, null, null);
+        } else {
+            tagPage = tagRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId,
+                    scope.isSelfOnly(), scope.getOperatorId(), scope.getCategoryWhitelist(),
+                    scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist());
+        }
         return new PageResult<>(tagPage.getRecords().stream().map(this::toResult).toList(), tagPage.getTotal(),
                 tagPage.getPage(), tagPage.getSize());
     }

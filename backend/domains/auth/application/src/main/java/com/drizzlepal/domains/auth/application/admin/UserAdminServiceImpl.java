@@ -18,7 +18,6 @@ import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
@@ -31,8 +30,6 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
 
     private final UserRepository userRepository;
 
-    private final UserQuery userQuery;
-
     private final PasswordEncoder passwordEncoder;
 
     private final AuthorizationService authorizationService;
@@ -41,21 +38,10 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
 
     private final DomainLogger domainLogger;
 
-    /**
-     * 构造用户管理服务。
-     *
-     * @param userRepository       用户仓储
-     * @param userQuery            用户查询
-     * @param passwordEncoder      密码编码器
-     * @param authorizationService 授权服务
-     * @param permissionCachePort  权限缓存失效端口
-     * @param domainLogger         领域日志
-     */
-    public UserAdminServiceImpl(UserRepository userRepository, UserQuery userQuery, PasswordEncoder passwordEncoder,
+    public UserAdminServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
             DomainLogger domainLogger) {
         this.userRepository = userRepository;
-        this.userQuery = userQuery;
         this.passwordEncoder = passwordEncoder;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
@@ -110,9 +96,9 @@ public class UserAdminServiceImpl extends AbstractApplicationService implements 
         DataScopeFilter filter = authorizationService.resolveDataScopeFilter(operatorId, "api.admin.users.page");
         PageResult<User> userPage;
         if (filter.isSelfOnly()) {
-            userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword, operatorId);
+            userPage = userRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, operatorId);
         } else {
-            userPage = userQuery.findPage(pageable.getPage(), pageable.getSize(), keyword);
+            userPage = userRepository.findPage(pageable.getPage(), pageable.getSize(), keyword);
         }
         List<UserResult> records = userPage.getRecords().stream()
                 .filter(user -> !filter.getOwnerBlacklist().contains(user.getId().getValue())).map(this::toResult)

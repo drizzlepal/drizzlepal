@@ -10,7 +10,6 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
 import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
-import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
@@ -40,8 +39,8 @@ class PermissionAdminServiceImplTest {
     void setUp() {
         permissionRepository = mock(PermissionRepository.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new PermissionAdminServiceImpl(permissionRepository, mock(PermissionQuery.class),
-                authorizationService, mock(PermissionCachePort.class), mock(DomainLogger.class));
+        service = new PermissionAdminServiceImpl(permissionRepository, authorizationService,
+                mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
     @Test

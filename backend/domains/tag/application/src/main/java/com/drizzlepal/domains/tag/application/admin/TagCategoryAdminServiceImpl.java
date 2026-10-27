@@ -21,7 +21,6 @@ import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
 import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 import com.drizzlepal.domains.tag.application.authorization.TagAuthorizationPort;
 import com.drizzlepal.domains.tag.application.authorization.TagDataScopeResult;
-import com.drizzlepal.domains.tag.application.query.TagCategoryQuery;
 import com.drizzlepal.domains.tag.application.service.TagCategoryDomainService;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
@@ -55,32 +54,18 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
 
     private final TagCategoryDomainService tagCategoryDomainService;
 
-    private final TagCategoryQuery tagCategoryQuery;
-
     private final TagCachePort tagCachePort;
 
     private final DomainLogger domainLogger;
 
     private final TagAuthorizationPort tagAuthorizationPort;
 
-    /**
-     * 构造标签类别管理服务。
-     *
-     * @param tagCategoryRepository    标签类别仓储
-     * @param tagRepository            标签仓储
-     * @param tagCategoryDomainService 标签类别领域服务
-     * @param tagCategoryQuery         标签类别查询
-     * @param tagCachePort             标签缓存失效端口
-     * @param domainLogger             领域日志
-     * @param tagAuthorizationPort     标签授权端口
-     */
     public TagCategoryAdminServiceImpl(TagCategoryRepository tagCategoryRepository, TagRepository tagRepository,
-            TagCategoryDomainService tagCategoryDomainService, TagCategoryQuery tagCategoryQuery,
-            TagCachePort tagCachePort, DomainLogger domainLogger, TagAuthorizationPort tagAuthorizationPort) {
+            TagCategoryDomainService tagCategoryDomainService, TagCachePort tagCachePort, DomainLogger domainLogger,
+            TagAuthorizationPort tagAuthorizationPort) {
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagRepository = tagRepository;
         this.tagCategoryDomainService = tagCategoryDomainService;
-        this.tagCategoryQuery = tagCategoryQuery;
         this.tagCachePort = tagCachePort;
         this.domainLogger = domainLogger;
         this.tagAuthorizationPort = tagAuthorizationPort;
@@ -140,10 +125,11 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
     @Override
     public TagCategoryResult findById(String id, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
-        TagCategory category = tagCategoryQuery.findById(new TagCategoryId(id));
-        tagAuthorizationPort.ensureTagCategoryInScope(operatorId, category.getId().getValue(), category.getCreatedBy(),
-                RESOURCE_DETAIL);
-        return toResult(category);
+        return tagCategoryRepository.findById(new TagCategoryId(id)).map(category -> {
+            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, category.getId().getValue(),
+                    category.getCreatedBy(), RESOURCE_DETAIL);
+            return toResult(category);
+        }).get();
     }
 
     @Override
@@ -216,8 +202,15 @@ public class TagCategoryAdminServiceImpl extends AbstractApplicationService impl
     public PageResult<TagCategoryResult> page(Pageable pageable, String keyword, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         TagDataScopeResult scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
-        PageResult<TagCategory> categoryPage = tagCategoryQuery.findPage(pageable.getPage(), pageable.getSize(),
-                keyword, scope);
+        PageResult<TagCategory> categoryPage;
+        if (scope != null) {
+            categoryPage = tagCategoryRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
+                    scope.isSelfOnly(), scope.getOperatorId(), scope.getCategoryWhitelist(),
+                    scope.getCategoryBlacklist());
+        } else {
+            categoryPage = tagCategoryRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, null, null,
+                    null, null);
+        }
         return new PageResult<>(categoryPage.getRecords().stream().map(this::toResult).toList(),
                 categoryPage.getTotal(), categoryPage.getPage(), categoryPage.getSize());
     }

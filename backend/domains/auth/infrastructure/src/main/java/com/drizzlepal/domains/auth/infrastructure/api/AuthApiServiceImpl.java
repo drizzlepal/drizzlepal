@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.api;
 
-
-
 import java.util.List;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -17,36 +15,26 @@ import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.authorization.DataAccessScope;
 import com.drizzlepal.domains.auth.application.authorization.ResourceAccessResult;
-import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
 @Component
 @DubboService
-public class AuthApiServiceImpl  implements AuthApiService {
+public class AuthApiServiceImpl implements AuthApiService {
 
     private final AuthApplicationService authApplicationService;
 
+    private final UserRepository userRepository;
+
     private final AuthorizationService authorizationService;
 
-    private final UserQuery userQuery;
-
-    /**
-     * 构造认证 API 门面实现。
-     *
-     * @param authApplicationService
-     *        认证应用服务
-     * @param authorizationService
-     *        授权服务
-     * @param userQuery
-     *        用户查询
-     */
     public AuthApiServiceImpl(AuthApplicationService authApplicationService, AuthorizationService authorizationService,
-            UserQuery userQuery) {
+            UserRepository userRepository) {
         this.authApplicationService = authApplicationService;
         this.authorizationService = authorizationService;
-        this.userQuery = userQuery;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -77,16 +65,14 @@ public class AuthApiServiceImpl  implements AuthApiService {
     /**
      * 按 ID 批量获取用户简要信息（登录名等展示字段）。
      *
-     * @param command
-     *        查询命令
+     * @param command 查询命令
      * @return 用户简要信息列表（未命中的 ID 静默跳过）
      */
     @Override
     public List<ApiUserBriefResult> getUserBriefs(ApiGetUsersByIdsCommand command) {
         List<String> userIds = command.getUserIds() == null ? List.of() : command.getUserIds();
-        return userQuery.findByIds(userIds).stream()
-                .map(user -> new ApiUserBriefResult(user.getId().getValue(), user.getUsername()))
-                .toList();
+        return userRepository.findByIds(userIds).stream()
+                .map(user -> new ApiUserBriefResult(user.getId().getValue(), user.getUsername())).toList();
     }
 
 }

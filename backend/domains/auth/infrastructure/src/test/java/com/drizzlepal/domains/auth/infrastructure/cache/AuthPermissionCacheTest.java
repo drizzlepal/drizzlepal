@@ -24,6 +24,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /** 权限读路径缓存行为测试（本地缓存管理器 + 假委托）。 */
 class AuthPermissionCacheTest {
@@ -92,6 +93,12 @@ class AuthPermissionCacheTest {
         @Override
         public void deleteById(DataPermissionPolicyId policyId) {
             throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public PageResult<DataPermissionPolicy> findPage(int page, int size, String roleId, String resourceId) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
         }
 
     }

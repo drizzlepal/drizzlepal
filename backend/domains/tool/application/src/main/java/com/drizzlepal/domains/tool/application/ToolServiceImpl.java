@@ -11,13 +11,13 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tool.application.authorization.ToolAuthorizationPort;
 import com.drizzlepal.domains.tool.application.port.ToolExecutionPort;
-import com.drizzlepal.domains.tool.application.query.ToolQuery;
 import com.drizzlepal.domains.tool.application.result.ToolResult;
 import com.drizzlepal.domains.tool.domain.exception.ToolNotFoundException;
 import com.drizzlepal.domains.tool.domain.model.aggregate.Tool;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tool.domain.repository.ToolRepository;
 
 /** 工具用户侧应用服务实现。 */
 public class ToolServiceImpl extends AbstractApplicationService implements ToolService {
@@ -26,7 +26,7 @@ public class ToolServiceImpl extends AbstractApplicationService implements ToolS
 
     private static final String RESOURCE_EXECUTE = "api.tools.execute";
 
-    private final ToolQuery toolQuery;
+    private final ToolRepository toolRepository;
 
     private final ToolExecutionPort toolExecutionPort;
 
@@ -34,17 +34,9 @@ public class ToolServiceImpl extends AbstractApplicationService implements ToolS
 
     private final ToolAuthorizationPort toolAuthorizationPort;
 
-    /**
-     * 构造工具用户侧应用服务。
-     *
-     * @param toolQuery             工具读侧
-     * @param toolExecutionPort     工具执行端口
-     * @param tagQueryPort          标签查询端口
-     * @param toolAuthorizationPort 工具授权端口
-     */
-    public ToolServiceImpl(ToolQuery toolQuery, ToolExecutionPort toolExecutionPort, TagQueryPort tagQueryPort,
-            ToolAuthorizationPort toolAuthorizationPort) {
-        this.toolQuery = toolQuery;
+    public ToolServiceImpl(ToolRepository toolRepository, ToolExecutionPort toolExecutionPort,
+            TagQueryPort tagQueryPort, ToolAuthorizationPort toolAuthorizationPort) {
+        this.toolRepository = toolRepository;
         this.toolExecutionPort = toolExecutionPort;
         this.tagQueryPort = tagQueryPort;
         this.toolAuthorizationPort = toolAuthorizationPort;
@@ -55,7 +47,7 @@ public class ToolServiceImpl extends AbstractApplicationService implements ToolS
             String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         String normalizedCategory = normalizeCategory(category);
-        PageResult<Tool> toolPage = toolQuery.findPage(pageable.getPage(), pageable.getSize(), keyword,
+        PageResult<Tool> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
                 normalizedCategory, true, tagIds);
         Map<String, TagInfo> tagIndex = loadTagIndex(
                 toolPage.getRecords().stream().flatMap(tool -> tool.getTagIds().stream()).distinct().toList());
@@ -66,7 +58,7 @@ public class ToolServiceImpl extends AbstractApplicationService implements ToolS
     @Override
     public ToolResult findByCode(String code, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
-        Tool tool = toolQuery.findPage(1, 500, code, null, true, null).getRecords().stream()
+        Tool tool = toolRepository.findPage(1, 500, code, null, true, null).getRecords().stream()
                 .filter(item -> item.getCode().equals(code)).findFirst()
                 .orElseThrow(() -> new ToolNotFoundException(code));
         return toResult(tool);

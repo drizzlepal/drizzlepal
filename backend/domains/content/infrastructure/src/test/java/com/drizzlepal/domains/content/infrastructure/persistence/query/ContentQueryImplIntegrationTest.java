@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
@@ -18,9 +17,6 @@ import com.drizzlepal.domains.content.infrastructure.AbstractIntegrationTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
-
-    @Autowired
-    private ContentQuery contentQuery;
 
     @Autowired
     private ContentRepository contentRepository;
@@ -39,7 +35,7 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
         contentRepository.save(content("content-2", "user-1", "技术笔记", ContentType.NOTE));
         contentRepository.save(content("content-3", "user-2", "别人的文章", ContentType.ARTICLE));
 
-        var page = contentQuery.findPage(1, 10, null, "ARTICLE", null, "user-1");
+        var page = contentRepository.findPage(1, 10, null, "ARTICLE", null, "user-1");
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("total", page.getTotal());
@@ -52,7 +48,7 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
         contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE, List.of("tag-1")));
         contentRepository.save(content("content-2", "user-1", "技术笔记", ContentType.NOTE, List.of("tag-2")));
 
-        var page = contentQuery.findPage(1, 10, null, null, List.of("tag-1"), "user-1");
+        var page = contentRepository.findPage(1, 10, null, null, List.of("tag-1"), "user-1");
 
         TestIo.input("tagId", "tag-1");
         TestIo.output("total", page.getTotal());
@@ -64,7 +60,7 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
     void findById_shouldReturnContent() {
         contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE));
 
-        Content found = contentQuery.findById(new ContentId("content-1"));
+        Content found = contentRepository.findById(new ContentId("content-1")).get();
 
         TestIo.input("contentId", "content-1");
         TestIo.output("title", found.getTitle());
@@ -76,7 +72,8 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
         contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE));
         contentRepository.save(content("content-2", "user-1", "技术笔记", ContentType.NOTE));
 
-        List<Content> found = contentQuery.findByIds(List.of(new ContentId("content-1"), new ContentId("content-2")));
+        List<Content> found = contentRepository
+                .findByIds(List.of(new ContentId("content-1"), new ContentId("content-2")));
 
         TestIo.output("count", found.size());
         assertEquals(2, found.size());

@@ -13,7 +13,6 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.application.query.PermissionQuery;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
@@ -27,28 +26,16 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
 
     private final PermissionRepository permissionRepository;
 
-    private final PermissionQuery permissionQuery;
-
     private final AuthorizationService authorizationService;
 
     private final PermissionCachePort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
-    /**
-     * 构造权限管理服务。
-     *
-     * @param permissionRepository 权限仓储
-     * @param permissionQuery      权限查询
-     * @param authorizationService 授权服务
-     * @param permissionCachePort  权限缓存失效端口
-     * @param domainLogger         领域日志
-     */
-    public PermissionAdminServiceImpl(PermissionRepository permissionRepository, PermissionQuery permissionQuery,
+    public PermissionAdminServiceImpl(PermissionRepository permissionRepository,
             AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
             DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;
-        this.permissionQuery = permissionQuery;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
@@ -101,7 +88,7 @@ public class PermissionAdminServiceImpl extends AbstractApplicationService imple
     @Override
     public PageResult<PermissionResult> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.page");
-        PageResult<Permission> permissionPage = permissionQuery.findPage(pageable.getPage(), pageable.getSize(),
+        PageResult<Permission> permissionPage = permissionRepository.findPage(pageable.getPage(), pageable.getSize(),
                 keyword);
         List<PermissionResult> records = permissionPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, permissionPage.getTotal(), permissionPage.getPage(), permissionPage.getSize());

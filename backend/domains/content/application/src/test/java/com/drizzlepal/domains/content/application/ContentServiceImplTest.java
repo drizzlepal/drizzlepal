@@ -19,7 +19,6 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
-import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.exception.ContentBodyNotAllowedException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedException;
 import com.drizzlepal.domains.content.domain.exception.ContentTagNotFoundException;
@@ -63,8 +62,6 @@ class ContentServiceImplTest {
 
     private InMemoryContentShareRepository shareRepository;
 
-    private InMemoryContentQuery contentQuery;
-
     private InMemoryObjectStoragePort objectStoragePort;
 
     private StubContentIndexPort contentIndexPort;
@@ -77,7 +74,6 @@ class ContentServiceImplTest {
         revisionRepository = new InMemoryContentRevisionRepository();
         attachmentRepository = new InMemoryContentAttachmentRepository();
         shareRepository = new InMemoryContentShareRepository();
-        contentQuery = new InMemoryContentQuery(contentRepository);
         objectStoragePort = new InMemoryObjectStoragePort();
         contentIndexPort = new StubContentIndexPort();
 
@@ -98,7 +94,7 @@ class ContentServiceImplTest {
         };
 
         service = new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
-                contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, mock(TextExtractionPort.class),
+                tagQueryPort, objectStoragePort, contentIndexPort, mock(TextExtractionPort.class),
                 mock(ContentAuthorizationPort.class), mock(ContentAuthorPort.class), mock(DomainLogger.class));
     }
 
@@ -277,6 +273,32 @@ class ContentServiceImplTest {
         public List<Content> all() {
             return new ArrayList<>(store.values());
         }
+
+        @Override
+        public List<Content> findByIds(List<ContentId> ids) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findByIds'");
+        }
+
+        @Override
+        public PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds,
+                String ownerId) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
+        }
+
+        @Override
+        public List<Content> findByTitleLike(String keyword) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findByTitleLike'");
+        }
+
+        @Override
+        public PageResult<Content> findPublicPage(int page, int size, String keyword, String type,
+                List<String> tagIds) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPublicPage'");
+        }
     }
 
     private static class InMemoryContentRevisionRepository implements ContentRevisionRepository {
@@ -411,59 +433,6 @@ class ContentServiceImplTest {
         @Override
         public Optional<ContentShare> findByToken(String token) {
             return Optional.ofNullable(store.get(token));
-        }
-    }
-
-    private static class InMemoryContentQuery implements ContentQuery {
-
-        private final InMemoryContentRepository contentRepository;
-
-        private InMemoryContentQuery(InMemoryContentRepository contentRepository) {
-            this.contentRepository = contentRepository;
-        }
-
-        @Override
-        public Content findById(ContentId id) {
-            return contentRepository.findById(id).orElse(null);
-        }
-
-        @Override
-        public List<Content> findByIds(List<ContentId> ids) {
-            List<String> idValues = ids.stream().map(ContentId::getValue).toList();
-            return contentRepository.all().stream().filter(it -> idValues.contains(it.getId().getValue())).toList();
-        }
-
-        @Override
-        public PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds,
-                String ownerId) {
-            List<Content> records = contentRepository.all().stream()
-                    .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId))
-                    .filter(it -> type == null || it.getType().name().equals(type))
-                    .filter(it -> keyword == null || it.getTitle().contains(keyword)
-                            || (it.getSummary() != null && it.getSummary().contains(keyword)))
-                    .toList();
-            return new PageResult<>(records, records.size(), page, size);
-        }
-
-        @Override
-        public PageResult<Content> findPublicPage(int page, int size, String keyword, String type,
-                List<String> tagIds) {
-            List<Content> records = contentRepository.all().stream()
-                    .filter(it -> it.getStatus() == ContentStatus.PUBLISHED && it.getVisibility() == Visibility.PUBLIC)
-                    .filter(it -> type == null || it.getType().name().equals(type))
-                    .filter(it -> keyword == null || it.getTitle().contains(keyword)
-                            || (it.getSummary() != null && it.getSummary().contains(keyword)))
-                    .toList();
-            return new PageResult<>(records, records.size(), page, size);
-        }
-
-        @Override
-        public List<Content> findByTitleLike(String keyword) {
-            if (keyword == null || keyword.isBlank()) {
-                return List.of();
-            }
-            return contentRepository.all().stream()
-                    .filter(it -> it.getTitle().toLowerCase().contains(keyword.toLowerCase())).toList();
         }
     }
 

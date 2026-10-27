@@ -21,7 +21,6 @@ import com.drizzlepal.domains.tag.application.port.TagReferencePort;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.tag.application.query.TagQuery;
 import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotProvidedException;
@@ -66,23 +65,8 @@ class TagAdminServiceImplTest {
         tagReferencePort = mock(TagReferencePort.class);
         when(tagReferencePort.count(any())).thenReturn(0L);
         when(tagReferencePort.remap(any(), any())).thenReturn(0L);
-        service = new TagAdminServiceImpl(tagRepository, tagCategoryRepository, new TagQuery() {
-            @Override
-            public PageResult<Tag> findPage(int page, int size, String keyword, TagCategoryId categoryId,
-                    TagDataScopeResult scope) {
-                return page(tagRepository.findAll(), page, size, keyword, categoryId, scope);
-            }
-
-            @Override
-            public Tag findById(TagId id) {
-                return tagRepository.findById(id).orElse(null);
-            }
-
-            @Override
-            public List<Tag> findByIds(List<TagId> ids) {
-                return tagRepository.findAll().stream().filter(tag -> ids.contains(tag.getId())).toList();
-            }
-        }, mock(TagCachePort.class), mock(DomainLogger.class), tagAuthorizationPort, tagReferencePort);
+        service = new TagAdminServiceImpl(tagRepository, tagCategoryRepository, mock(TagCachePort.class),
+                mock(DomainLogger.class), tagAuthorizationPort, tagReferencePort);
     }
 
     private static Tag tag(String id, String name, String... categoryIds) {
@@ -507,6 +491,13 @@ class TagAdminServiceImplTest {
         public void deleteById(TagCategoryId id) {
             store.removeIf(it -> it.getId().equals(id));
         }
+
+        @Override
+        public PageResult<TagCategory> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
+                Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
+        }
     }
 
     private static class InMemoryTagRepository implements TagRepository {
@@ -568,6 +559,20 @@ class TagAdminServiceImplTest {
 
         public void deleteById(TagId id) {
             store.removeIf(it -> it.getId().equals(id));
+        }
+
+        @Override
+        public PageResult<Tag> findPage(int page, int size, String keyword, TagCategoryId categoryId, Boolean selfOnly,
+                String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds, Set<String> blackTagIds,
+                Set<String> whiteTagIds) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
+        }
+
+        @Override
+        public List<Tag> findByIds(List<TagId> ids) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'findByIds'");
         }
     }
 

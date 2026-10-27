@@ -17,7 +17,6 @@ import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExcept
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.application.query.UserQuery;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
@@ -40,7 +39,6 @@ import static org.mockito.Mockito.*;
 class UserAdminServiceImplTest {
 
     private UserRepository userRepository;
-    private UserQuery userQuery;
     private PasswordEncoder passwordEncoder;
 
     private AuthorizationService authorizationService;
@@ -49,10 +47,9 @@ class UserAdminServiceImplTest {
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
-        userQuery = mock(UserQuery.class);
         passwordEncoder = mock(PasswordEncoder.class);
         authorizationService = mock(AuthorizationService.class);
-        service = new UserAdminServiceImpl(userRepository, userQuery, passwordEncoder, authorizationService,
+        service = new UserAdminServiceImpl(userRepository, passwordEncoder, authorizationService,
                 mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
@@ -180,7 +177,7 @@ class UserAdminServiceImplTest {
         User user = new User(new UserId("u1"), "testuser", new Password("pwd"), "t@t.com", "123", roleIds,
                 UserStatus.ACTIVE);
         PageResult<User> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
-        when(userQuery.findPage(1, 10, "test")).thenReturn(userPage);
+        when(userRepository.findPage(1, 10, "test")).thenReturn(userPage);
         when(authorizationService.resolveDataScopeFilter("admin-1", "api.admin.users.page"))
                 .thenReturn(DataScopeFilter.allowAll());
 
@@ -196,7 +193,7 @@ class UserAdminServiceImplTest {
         assertEquals(1L, resultPage.getTotal());
         assertEquals(1, resultPage.getRecords().size());
         assertEquals("u1", resultPage.getRecords().get(0).getId());
-        verify(userQuery).findPage(1, 10, "test");
+        verify(userRepository).findPage(1, 10, "test");
     }
 
     @Test

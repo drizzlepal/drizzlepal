@@ -16,7 +16,6 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.application.query.OrganizationQuery;
 import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
@@ -32,8 +31,6 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
 
     private final OrganizationRepository organizationRepository;
 
-    private final OrganizationQuery organizationQuery;
-
     private final AuthorizationService authorizationService;
 
     private final DomainLogger domainLogger;
@@ -42,21 +39,10 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
 
     private final OrganizationTagValidator organizationTagValidator;
 
-    /**
-     * 构造组织管理服务。
-     *
-     * @param organizationRepository   组织仓储
-     * @param organizationQuery        组织查询
-     * @param authorizationService     授权服务
-     * @param domainLogger             领域日志
-     * @param tagQueryPort             标签查询端口
-     * @param organizationTagValidator 组织标签校验器
-     */
     public OrganizationAdminServiceImpl(OrganizationRepository organizationRepository,
-            OrganizationQuery organizationQuery, AuthorizationService authorizationService, DomainLogger domainLogger,
-            TagQueryPort tagQueryPort, OrganizationTagValidator organizationTagValidator) {
+            AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort,
+            OrganizationTagValidator organizationTagValidator) {
         this.organizationRepository = organizationRepository;
-        this.organizationQuery = organizationQuery;
         this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
@@ -116,8 +102,8 @@ public class OrganizationAdminServiceImpl extends AbstractApplicationService imp
     @Override
     public PageResult<OrganizationResult> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.page");
-        PageResult<Organization> organizationPage = organizationQuery.findPage(pageable.getPage(), pageable.getSize(),
-                keyword);
+        PageResult<Organization> organizationPage = organizationRepository.findPage(pageable.getPage(),
+                pageable.getSize(), keyword);
         List<OrganizationResult> records = organizationPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, organizationPage.getTotal(), organizationPage.getPage(),
                 organizationPage.getSize());

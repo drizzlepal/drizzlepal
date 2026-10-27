@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.domain.repository;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,5 +25,7 @@ public interface DataPermissionPolicyRepository extends DomainRepository {
     List<DataPermissionPolicy> findByScopeTypeAndValue(String scopeType, String scopeValue);
 
     void deleteById(DataPermissionPolicyId policyId);
+
+    PageResult<DataPermissionPolicy> findPage(int page, int size, String roleId, String resourceId);
 
 }

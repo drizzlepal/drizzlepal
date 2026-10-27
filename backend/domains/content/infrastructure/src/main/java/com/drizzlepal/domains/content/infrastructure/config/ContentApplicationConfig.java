@@ -7,7 +7,6 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.ContentServiceImpl;
 import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
-import com.drizzlepal.domains.content.application.query.ContentQuery;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
@@ -25,13 +24,13 @@ public class ContentApplicationConfig extends AbstractInfrastructureConfig {
     @Bean
     public ContentService contentService(ContentRepository contentRepository,
             ContentRevisionRepository revisionRepository, ContentAttachmentRepository attachmentRepository,
-            ContentShareRepository shareRepository, ContentQuery contentQuery, TagQueryPort tagQueryPort,
-            ObjectStoragePort objectStoragePort, ContentIndexPort contentIndexPort,
-            TextExtractionPort textExtractionPort, ContentAuthorizationPort authorizationPort,
-            ContentAuthorPort contentAuthorPort, DomainLogger domainLogger) {
+            ContentShareRepository shareRepository, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
+            ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort,
+            ContentAuthorizationPort authorizationPort, ContentAuthorPort contentAuthorPort,
+            DomainLogger domainLogger) {
         return new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
-                contentQuery, tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort,
-                authorizationPort, contentAuthorPort, domainLogger);
+                tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort, authorizationPort,
+                contentAuthorPort, domainLogger);
     }
 
 }
