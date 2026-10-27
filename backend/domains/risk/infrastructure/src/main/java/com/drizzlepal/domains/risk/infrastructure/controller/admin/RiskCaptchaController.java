@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskCaptchaGenerateResponse;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskCaptchaVerifyRequest;
 
@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风控验证码")
 @RestController
 @RequestMapping("/api/risk/captcha")
-public class RiskCaptchaController extends AbstractInfrastructureController {
+public class RiskCaptchaController implements InfrastructureController {
 
     /** 生成图形验证码。 */
     @Operation(summary = "生成图形验证码")

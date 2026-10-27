@@ -29,12 +29,6 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
-            <version>${revision}</version>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 
     <build>
@@ -43,7 +37,8 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.drizzlepal.domains.medgo.shift.bootstrap.DrizzlepalDomainsMedgoShiftBootstrap</mainClass>
+                    <mainClass>
+                        com.drizzlepal.domains.medgo.shift.bootstrap.DrizzlepalDomainsMedgoShiftBootstrap</mainClass>
                 </configuration>
             </plugin>
             <plugin>
@@ -52,7 +47,8 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.drizzlepal.domains.medgo.shift.bootstrap.DrizzlepalDomainsMedgoShiftBootstrap</mainClass>
+                            <mainClass>
+                                com.drizzlepal.domains.medgo.shift.bootstrap.DrizzlepalDomainsMedgoShiftBootstrap</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

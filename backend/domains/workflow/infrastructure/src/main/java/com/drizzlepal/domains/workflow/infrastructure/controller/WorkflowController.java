@@ -20,7 +20,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.workflow.application.WorkflowDefinitionAdminService;
 import com.drizzlepal.domains.workflow.application.service.WorkflowExecutionService;
 import com.drizzlepal.domains.workflow.application.command.ApproveWorkflowNodeCommand;
@@ -43,7 +43,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "工作流")
 @RestController
 @RequestMapping("/api/workflow")
-public class WorkflowController extends AbstractInfrastructureController {
+public class WorkflowController implements InfrastructureController {
 
     private final WorkflowDefinitionAdminService workflowDefinitionAdminService;
 

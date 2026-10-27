@@ -17,7 +17,7 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.resume.application.ResumeService;
 import com.drizzlepal.domains.resume.application.command.CreateResumeCommand;
 import com.drizzlepal.domains.resume.application.command.UpdateResumeCommand;
@@ -43,7 +43,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人简历")
 @RestController
 @RequestMapping("/api/resumes")
-public class ResumeController extends AbstractInfrastructureController {
+public class ResumeController implements InfrastructureController {
 
     private final ResumeService resumeService;
 

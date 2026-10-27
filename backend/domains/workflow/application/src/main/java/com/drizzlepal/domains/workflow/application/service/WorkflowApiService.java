@@ -2,7 +2,7 @@ package com.drizzlepal.domains.workflow.application.service;
 
 import java.util.Map;
 
-import com.drizzlepal.domains.common.api.Api;
+import com.drizzlepal.domains.common.api.RpcApi;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.workflow.application.command.CreateWorkflowDefinitionCommand;
@@ -11,7 +11,7 @@ import com.drizzlepal.domains.workflow.application.result.WorkflowDefinitionResu
 import com.drizzlepal.domains.workflow.domain.model.enums.WorkflowDefinitionStatus;
 
 /** 工作流 Dubbo 门面。 */
-public interface WorkflowApiService extends Api {
+public interface WorkflowApiService extends RpcApi {
 
     WorkflowDefinitionResult createWorkflowDefinition(CreateWorkflowDefinitionCommand command, String operatorId);
 

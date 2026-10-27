@@ -1,1 +1,1 @@
-com.drizzlepal.domains.common.infrastructure.spring.CommonInfrastructureAutoConfiguration
+com.drizzlepal.domains.common.infrastructure.config.spring.CommonInfrastructureAutoConfiguration

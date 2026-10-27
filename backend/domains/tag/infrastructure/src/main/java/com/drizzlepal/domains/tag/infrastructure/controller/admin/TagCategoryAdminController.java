@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCategoryCommand;
 import com.drizzlepal.domains.tag.application.admin.command.UpdateTagCategoryCommand;
@@ -25,6 +24,7 @@ import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryCreateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryPageResponse;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCategoryResponse;
@@ -38,7 +38,7 @@ import jakarta.validation.Valid;
 @Tag(name = "标签类别管理")
 @RestController
 @RequestMapping("/api/admin/tag-categories")
-public class TagCategoryAdminController extends AbstractInfrastructureController {
+public class TagCategoryAdminController implements InfrastructureController {
 
     private final TagCategoryAdminService tagCategoryAdminService;
 

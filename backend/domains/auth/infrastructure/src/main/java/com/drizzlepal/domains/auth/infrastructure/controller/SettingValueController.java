@@ -13,7 +13,7 @@ import com.drizzlepal.domains.auth.application.service.result.SettingResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingValueDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingValueRequest;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "设置值")
 @RestController
 @RequestMapping("/api")
-public class SettingValueController extends AbstractInfrastructureController {
+public class SettingValueController implements InfrastructureController {
 
     private final SettingValueService settingValueService;
 

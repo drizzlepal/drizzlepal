@@ -10,8 +10,7 @@ public class RegistrationRefundResponse implements InfrastructureResponse {
     /**
      * 构造退号响应。
      *
-     * @param refunded
-     *        退号单数
+     * @param refunded 退号单数
      */
     public RegistrationRefundResponse(int refunded) {
         this.refunded = refunded;

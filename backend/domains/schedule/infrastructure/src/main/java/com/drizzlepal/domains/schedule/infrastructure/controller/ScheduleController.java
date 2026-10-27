@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.schedule.application.ScheduleService;
 import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand;
 import com.drizzlepal.domains.schedule.application.command.UpdateScheduleCommand;
@@ -39,7 +39,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人日程")
 @RestController
 @RequestMapping("/api/schedules")
-public class ScheduleController extends AbstractInfrastructureController {
+public class ScheduleController implements InfrastructureController {
 
     private final ScheduleService scheduleService;
 

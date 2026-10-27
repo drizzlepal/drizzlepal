@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -21,6 +19,7 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
 import com.drizzlepal.domains.auth.application.admin.result.UserResult;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.UserPageResponse;
@@ -37,7 +36,7 @@ import jakarta.validation.Valid;
 @Tag(name = "用户管理")
 @RestController
 @RequestMapping("/api/admin/users")
-public class UserAdminController extends AbstractInfrastructureController {
+public class UserAdminController implements InfrastructureController {
 
     private final UserAdminService userAdminService;
 

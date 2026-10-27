@@ -4,7 +4,7 @@ import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.common.infrastructure.spring.AbstractDomainSpringDocConfig;
+import com.drizzlepal.domains.common.infrastructure.config.spring.AbstractDomainSpringDocConfig;
 
 /** 科室与医生 OpenAPI 分组配置。 */
 @Configuration

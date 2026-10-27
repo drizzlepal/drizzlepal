@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.agentic.application.admin.SessionAdminService;
 import com.drizzlepal.domains.agentic.application.admin.result.MessageResult;
 import com.drizzlepal.domains.agentic.application.admin.result.SessionDetailResult;
 import com.drizzlepal.domains.agentic.application.admin.result.SessionResult;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
@@ -30,7 +30,7 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "会话管理")
 @RestController
 @RequestMapping("/api/agentic/sessions")
-public class SessionController extends AbstractInfrastructureController {
+public class SessionController implements InfrastructureController {
 
     private final SessionAdminService sessionAdminService;
     private final TokenContextProvider tokenContextProvider;

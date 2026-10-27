@@ -16,14 +16,14 @@ import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
 import com.drizzlepal.domains.audit.infrastructure.audit.RuntimeLogCollectorMount;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**
  * audit 域应用装配：采集缓冲/服务、管理端查询服务、保留期清理服务与运行日志挂载器。
  */
 @Configuration
 @EnableScheduling
-public class AuditApplicationConfig extends AbstractInfrastructureConfig {
+public class AuditApplicationConfig implements InfrastructureConfig {
 
     /**
      * 采集有界缓冲。
@@ -38,14 +38,10 @@ public class AuditApplicationConfig extends AbstractInfrastructureConfig {
     /**
      * 审计采集应用服务。
      *
-     * @param buffer
-     *        采集缓冲
-     * @param operationRepository
-     *        操作审计仓储
-     * @param loginRepository
-     *        认证审计仓储
-     * @param runtimeRepository
-     *        运行日志仓储
+     * @param buffer              采集缓冲
+     * @param operationRepository 操作审计仓储
+     * @param loginRepository     认证审计仓储
+     * @param runtimeRepository   运行日志仓储
      * @return 采集服务
      */
     @Bean
@@ -58,14 +54,10 @@ public class AuditApplicationConfig extends AbstractInfrastructureConfig {
     /**
      * 审计日志管理端查询服务。
      *
-     * @param operationRepository
-     *        操作审计仓储
-     * @param loginRepository
-     *        认证审计仓储
-     * @param runtimeRepository
-     *        运行日志仓储
-     * @param authorizationPort
-     *        授权端口
+     * @param operationRepository 操作审计仓储
+     * @param loginRepository     认证审计仓储
+     * @param runtimeRepository   运行日志仓储
+     * @param authorizationPort   授权端口
      * @return 管理端查询服务
      */
     @Bean
@@ -78,18 +70,12 @@ public class AuditApplicationConfig extends AbstractInfrastructureConfig {
     /**
      * 审计保留期清理服务。
      *
-     * @param operationRepository
-     *        操作审计仓储
-     * @param loginRepository
-     *        认证审计仓储
-     * @param runtimeRepository
-     *        运行日志仓储
-     * @param operationDays
-     *        操作日志保留天数
-     * @param loginDays
-     *        登录日志保留天数
-     * @param runtimeDays
-     *        运行日志保留天数
+     * @param operationRepository 操作审计仓储
+     * @param loginRepository     认证审计仓储
+     * @param runtimeRepository   运行日志仓储
+     * @param operationDays       操作日志保留天数
+     * @param loginDays           登录日志保留天数
+     * @param runtimeDays         运行日志保留天数
      * @return 清理服务
      */
     @Bean
@@ -105,10 +91,8 @@ public class AuditApplicationConfig extends AbstractInfrastructureConfig {
     /**
      * 运行日志采集挂载器（应用-缓冲桥接）。
      *
-     * @param buffer
-     *        采集缓冲
-     * @param environment
-     *        运行环境（取 spring.application.name）
+     * @param buffer      采集缓冲
+     * @param environment 运行环境（取 spring.application.name）
      * @return 挂载器
      */
     @Bean

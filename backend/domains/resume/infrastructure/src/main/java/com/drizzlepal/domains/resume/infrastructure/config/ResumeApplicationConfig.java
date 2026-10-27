@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.resume.application.KnowledgeService;
 import com.drizzlepal.domains.resume.application.KnowledgeServiceImpl;
 import com.drizzlepal.domains.resume.application.ProjectService;
@@ -23,7 +23,7 @@ import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
 
 /** 简历应用装配配置：以 {@code @Bean} 手动构造各应用服务（不用 {@code @Service}）。 */
 @Configuration
-public class ResumeApplicationConfig extends AbstractInfrastructureConfig {
+public class ResumeApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public ResumeService resumeService(ResumeRepository resumeRepository, SkillRepository skillRepository,
@@ -34,8 +34,8 @@ public class ResumeApplicationConfig extends AbstractInfrastructureConfig {
     }
 
     @Bean
-    public SkillService skillService(SkillRepository skillRepository,
-            KnowledgeEntryRepository knowledgeEntryRepository, DomainLogger domainLogger) {
+    public SkillService skillService(SkillRepository skillRepository, KnowledgeEntryRepository knowledgeEntryRepository,
+            DomainLogger domainLogger) {
         return new SkillServiceImpl(skillRepository, knowledgeEntryRepository, domainLogger);
     }
 

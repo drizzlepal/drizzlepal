@@ -19,7 +19,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
 import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
 import com.drizzlepal.domains.schedule.infrastructure.controller.dto.SchedulePageResponse;
@@ -32,7 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "日程管理")
 @RestController
 @RequestMapping("/api/admin/schedules")
-public class ScheduleAdminController extends AbstractInfrastructureController {
+public class ScheduleAdminController implements InfrastructureController {
 
     private final ScheduleAdminService scheduleAdminService;
 

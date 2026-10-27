@@ -7,13 +7,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 
 import static org.junit.jupiter.api.Assertions.*;

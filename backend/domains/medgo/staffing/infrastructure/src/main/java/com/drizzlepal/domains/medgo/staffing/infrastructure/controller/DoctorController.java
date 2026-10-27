@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
 import com.drizzlepal.domains.medgo.staffing.application.result.DoctorResult;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "医生查询（小程序）")
 @RestController
 @RequestMapping("/api/medgo/doctors")
-public class DoctorController extends AbstractInfrastructureController {
+public class DoctorController implements InfrastructureController {
 
     private final StaffingQueryService staffingQueryService;
 

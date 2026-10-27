@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
 import com.drizzlepal.domains.medgo.shift.application.result.ShiftResult;
 import com.drizzlepal.domains.medgo.shift.infrastructure.controller.dto.PageResponse;
@@ -24,7 +24,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "号源排班查询（小程序）")
 @RestController
 @RequestMapping("/api/medgo/shifts")
-public class ShiftController extends AbstractInfrastructureController {
+public class ShiftController implements InfrastructureController {
 
     private final ShiftQueryService shiftQueryService;
 

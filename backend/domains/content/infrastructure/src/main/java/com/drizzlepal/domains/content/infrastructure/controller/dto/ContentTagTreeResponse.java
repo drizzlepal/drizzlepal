@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
-
 import java.util.List;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 /** 内容标签类别树响应。 */
 public class ContentTagTreeResponse implements InfrastructureResponse {
@@ -24,20 +24,13 @@ public class ContentTagTreeResponse implements InfrastructureResponse {
     /**
      * 构造 ContentTagTreeResponse。
      *
-     * @param id
-     *        类别 ID
-     * @param name
-     *        类别名称
-     * @param parentId
-     *        父类别 ID
-     * @param sort
-     *        排序值
-     * @param description
-     *        类别描述
-     * @param children
-     *        子类别列表
-     * @param tags
-     *        类别下标签列表
+     * @param id          类别 ID
+     * @param name        类别名称
+     * @param parentId    父类别 ID
+     * @param sort        排序值
+     * @param description 类别描述
+     * @param children    子类别列表
+     * @param tags        类别下标签列表
      */
     public ContentTagTreeResponse(String id, String name, String parentId, int sort, String description,
             List<ContentTagTreeResponse> children, List<ContentTagResponse> tags) {

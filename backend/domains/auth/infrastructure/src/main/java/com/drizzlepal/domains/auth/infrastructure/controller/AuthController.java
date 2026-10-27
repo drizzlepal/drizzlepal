@@ -2,8 +2,6 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
@@ -18,6 +16,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthInfoRespons
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.AuthTokenResponse;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.LoginRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.RefreshTokenRequest;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "认证管理")
 @RestController
 @RequestMapping("/api/auth")
-public class AuthController extends AbstractInfrastructureController {
+public class AuthController implements InfrastructureController {
 
     private final AuthApplicationService authApplicationService;
 

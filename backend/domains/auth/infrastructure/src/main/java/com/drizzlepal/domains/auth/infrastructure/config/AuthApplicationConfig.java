@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,9 +13,6 @@ import com.drizzlepal.domains.auth.application.authorization.AuthorizationServic
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
-import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
-import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
-import com.drizzlepal.domains.auth.application.repository.SessionRepository;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
 import com.drizzlepal.domains.auth.application.service.AuthDomainService;
@@ -24,7 +21,10 @@ import com.drizzlepal.domains.auth.application.service.SettingValueServiceImpl;
 import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
+import com.drizzlepal.domains.auth.domain.repository.SessionRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
@@ -37,7 +37,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Configuration
-public class AuthApplicationConfig extends AbstractInfrastructureConfig {
+public class AuthApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public AuthDomainService authDomainService(DomainLogger domainLogger) {

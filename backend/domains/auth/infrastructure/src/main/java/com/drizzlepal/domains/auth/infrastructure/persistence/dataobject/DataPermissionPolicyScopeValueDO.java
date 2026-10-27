@@ -1,10 +1,9 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.AbstractPersistenceDataObject;
 
 @TableName("data_permission_policy_scope_values")
-public class DataPermissionPolicyScopeValueDO extends AbstractPersistenceDataObject {
+public class DataPermissionPolicyScopeValueDO {
 
     private String id;
 

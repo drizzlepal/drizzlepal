@@ -41,12 +41,6 @@
             <artifactId>drizzlepal-domains-audit-api</artifactId>
             <version>${revision}</version>
         </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
-            <version>${revision}</version>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 
 </project>

@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
-
 import java.util.List;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 /** 内容分页响应。 */
 public class ContentPageResponse implements InfrastructureResponse {
@@ -18,14 +18,10 @@ public class ContentPageResponse implements InfrastructureResponse {
     /**
      * 构造 ContentPageResponse。
      *
-     * @param records
-     *        当前页记录
-     * @param total
-     *        总记录数
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
+     * @param records 当前页记录
+     * @param total   总记录数
+     * @param page    当前页码
+     * @param size    每页大小
      */
     public ContentPageResponse(List<ContentResponse> records, long total, int page, int size) {
         this.records = records;

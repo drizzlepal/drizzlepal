@@ -13,10 +13,10 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.drizzlepal.domains.auth.application.model.RefreshToken;
-import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
-import com.drizzlepal.domains.auth.application.model.SessionId;
-import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
 import com.drizzlepal.domains.auth.infrastructure.config.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
@@ -37,12 +37,9 @@ public class RedisRefreshTokenRepositoryImpl implements RefreshTokenRepository {
     /**
      * 构造 Redis 刷新令牌仓储实现。
      *
-     * @param stringRedisTemplate
-     *        Redis 字符串模板
-     * @param objectMapper
-     *        JSON 对象映射器
-     * @param authProperties
-     *        认证配置
+     * @param stringRedisTemplate Redis 字符串模板
+     * @param objectMapper        JSON 对象映射器
+     * @param authProperties      认证配置
      */
     public RedisRefreshTokenRepositoryImpl(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthProperties authProperties) {

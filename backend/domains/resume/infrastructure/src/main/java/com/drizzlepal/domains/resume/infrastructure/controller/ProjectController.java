@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.resume.application.ProjectService;
 import com.drizzlepal.domains.resume.application.command.CreateProjectCommand;
 import com.drizzlepal.domains.resume.application.command.UpdateProjectCommand;
@@ -32,7 +32,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人项目经历")
 @RestController
 @RequestMapping("/api/resumes/projects")
-public class ProjectController extends AbstractInfrastructureController {
+public class ProjectController implements InfrastructureController {
 
     private final ProjectService projectService;
 

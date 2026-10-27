@@ -5,16 +5,16 @@ import java.util.Set;
 
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
-import com.drizzlepal.domains.auth.application.model.SessionId;
-import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 
 /**
- * 权限查询仓储缓存装饰器：缓存用户角色/权限/资源集合（两次读之间免 N+1 查库），
- * 未命中时委托真实仓储并回填。失效由 {@link PermissionCachePortImpl} 在写路径触发。
+ * 权限查询仓储缓存装饰器：缓存用户角色/权限/资源集合（两次读之间免 N+1 查库）， 未命中时委托真实仓储并回填。失效由
+ * {@link PermissionCachePortImpl} 在写路径触发。
  */
 public class CachingAuthQueryRepository implements AuthQueryRepository {
 
@@ -29,10 +29,8 @@ public class CachingAuthQueryRepository implements AuthQueryRepository {
     /**
      * 构造权限查询缓存装饰器。
      *
-     * @param delegate
-     *        真实权限查询仓储
-     * @param cacheManager
-     *        缓存管理器
+     * @param delegate     真实权限查询仓储
+     * @param cacheManager 缓存管理器
      */
     public CachingAuthQueryRepository(AuthQueryRepository delegate, CacheManager cacheManager) {
         this.delegate = delegate;
@@ -43,8 +41,7 @@ public class CachingAuthQueryRepository implements AuthQueryRepository {
 
     @Override
     public Set<PermissionId> findPermissionIdsByUserId(UserId userId) {
-        Set<String> cached = permissionIdsCache.get(userId.getValue(), String.class)
-                .map(this::toIdSet).orElse(null);
+        Set<String> cached = permissionIdsCache.get(userId.getValue(), String.class).map(this::toIdSet).orElse(null);
         if (cached != null) {
             return toPermissionIds(cached);
         }
@@ -55,8 +52,7 @@ public class CachingAuthQueryRepository implements AuthQueryRepository {
 
     @Override
     public Set<RoleId> findRoleIdsByUserId(UserId userId) {
-        Set<String> cached = roleIdsCache.get(userId.getValue(), String.class)
-                .map(this::toIdSet).orElse(null);
+        Set<String> cached = roleIdsCache.get(userId.getValue(), String.class).map(this::toIdSet).orElse(null);
         if (cached != null) {
             return toRoleIds(cached);
         }
@@ -67,8 +63,7 @@ public class CachingAuthQueryRepository implements AuthQueryRepository {
 
     @Override
     public Set<ResourceId> findResourceIdsByUserId(UserId userId) {
-        Set<String> cached = resourceIdsCache.get(userId.getValue(), String.class)
-                .map(this::toIdSet).orElse(null);
+        Set<String> cached = resourceIdsCache.get(userId.getValue(), String.class).map(this::toIdSet).orElse(null);
         if (cached != null) {
             return toResourceIds(cached);
         }

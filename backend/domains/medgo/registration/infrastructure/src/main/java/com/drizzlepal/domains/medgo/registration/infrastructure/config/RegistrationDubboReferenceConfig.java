@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.medgo.shift.api.service.ShiftApiService;
 
 /**
@@ -16,7 +16,7 @@ import com.drizzlepal.domains.medgo.shift.api.service.ShiftApiService;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.medgo.registration")
-public class RegistrationDubboReferenceConfig extends AbstractInfrastructureConfig {
+public class RegistrationDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("shiftApiService")
     public ReferenceBean<ShiftApiService> shiftApiService() {

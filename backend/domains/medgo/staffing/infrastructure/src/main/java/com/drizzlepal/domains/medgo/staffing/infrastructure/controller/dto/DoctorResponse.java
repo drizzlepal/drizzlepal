@@ -37,32 +37,19 @@ public class DoctorResponse implements InfrastructureResponse {
     /**
      * 构造医生响应。
      *
-     * @param id
-     *        医生标识
-     * @param deptId
-     *        科室标识
-     * @param deptName
-     *        科室名称
-     * @param name
-     *        医生姓名
-     * @param title
-     *        医生职称标识
-     * @param titleLabel
-     *        医生职称中文名
-     * @param skills
-     *        擅长技能
-     * @param intro
-     *        医生简介
-     * @param avatar
-     *        头像地址
-     * @param rating
-     *        评分
-     * @param browseCount
-     *        浏览计数
-     * @param accepting
-     *        是否接诊
-     * @param studioId
-     *        名医工作室标识
+     * @param id          医生标识
+     * @param deptId      科室标识
+     * @param deptName    科室名称
+     * @param name        医生姓名
+     * @param title       医生职称标识
+     * @param titleLabel  医生职称中文名
+     * @param skills      擅长技能
+     * @param intro       医生简介
+     * @param avatar      头像地址
+     * @param rating      评分
+     * @param browseCount 浏览计数
+     * @param accepting   是否接诊
+     * @param studioId    名医工作室标识
      */
     public DoctorResponse(String id, String deptId, String deptName, String name, String title, String titleLabel,
             List<String> skills, String intro, String avatar, BigDecimal rating, int browseCount, boolean accepting,

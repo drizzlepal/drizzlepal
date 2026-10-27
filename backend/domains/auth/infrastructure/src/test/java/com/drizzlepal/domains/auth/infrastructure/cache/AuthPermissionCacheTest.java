@@ -15,14 +15,14 @@ import com.drizzlepal.commons.cache.local.LocalCacheConfig;
 import com.drizzlepal.commons.cache.local.LocalCacheManager;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.authorization.AuthorizationServiceImpl;
-import com.drizzlepal.domains.auth.application.model.SessionId;
-import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 

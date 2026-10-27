@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.admin.RiskEventQueryService;
 import com.drizzlepal.domains.risk.domain.query.RiskEventQuery;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskEventPageResponse;
@@ -25,7 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风险事件查询")
 @RestController
 @RequestMapping("/api/admin/risk/events")
-public class RiskEventController extends AbstractInfrastructureController {
+public class RiskEventController implements InfrastructureController {
 
     private final RiskEventQueryService eventQueryService;
 

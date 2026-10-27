@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.resume.application.TemplateService;
 import com.drizzlepal.domains.resume.application.command.CreateTemplateCommand;
 import com.drizzlepal.domains.resume.application.command.UpdateTemplateCommand;
@@ -32,7 +32,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人简历模板")
 @RestController
 @RequestMapping("/api/resumes/templates")
-public class TemplateController extends AbstractInfrastructureController {
+public class TemplateController implements InfrastructureController {
 
     private final TemplateService templateService;
 

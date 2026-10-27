@@ -2,14 +2,14 @@ package com.drizzlepal.domains.tag.api.service;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.api.Api;
+import com.drizzlepal.domains.common.api.RpcApi;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
 
-public interface TagApiService extends Api {
+public interface TagApiService extends RpcApi {
 
     ApiTagDetailResult getTagById(ApiGetTagByIdCommand command);
 

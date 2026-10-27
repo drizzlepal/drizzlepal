@@ -19,7 +19,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.tool.application.admin.ToolAdminService;
 import com.drizzlepal.domains.tool.application.command.CreateToolCommand;
 import com.drizzlepal.domains.tool.application.command.UpdateToolCommand;
@@ -37,7 +37,7 @@ import jakarta.validation.Valid;
 @Tag(name = "工具管理")
 @RestController
 @RequestMapping("/api/admin/tools")
-public class ToolAdminController extends AbstractInfrastructureController {
+public class ToolAdminController implements InfrastructureController {
 
     private final ToolAdminService toolAdminService;
 

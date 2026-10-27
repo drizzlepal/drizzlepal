@@ -18,16 +18,11 @@ public class DepartmentResponse implements InfrastructureResponse {
     /**
      * 构造科室响应。
      *
-     * @param id
-     *        科室标识
-     * @param name
-     *        科室名称
-     * @param alias
-     *        科室别名
-     * @param description
-     *        科室简介
-     * @param sort
-     *        排序值
+     * @param id          科室标识
+     * @param name        科室名称
+     * @param alias       科室别名
+     * @param description 科室简介
+     * @param sort        排序值
      */
     public DepartmentResponse(String id, String name, String alias, String description, int sort) {
         this.id = id;

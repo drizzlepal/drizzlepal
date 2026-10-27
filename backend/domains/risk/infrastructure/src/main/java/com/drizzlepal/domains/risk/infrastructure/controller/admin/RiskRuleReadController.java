@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.admin.RiskAdminService;
 import com.drizzlepal.domains.risk.application.admin.RuleStats;
 
@@ -18,7 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风控规则管理")
 @RestController
 @RequestMapping("/api/admin/risk")
-public class RiskRuleReadController extends AbstractInfrastructureController {
+public class RiskRuleReadController implements InfrastructureController {
 
     private final RiskAdminService riskAdminService;
 

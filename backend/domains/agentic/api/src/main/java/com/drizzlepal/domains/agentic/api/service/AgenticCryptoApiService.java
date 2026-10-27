@@ -3,7 +3,7 @@ package com.drizzlepal.domains.agentic.api.service;
 import com.drizzlepal.domains.agentic.api.command.ApiDecryptSecretCommand;
 import com.drizzlepal.domains.agentic.api.command.ApiEncryptSecretCommand;
 import com.drizzlepal.domains.agentic.api.result.ApiCryptoResult;
-import com.drizzlepal.domains.common.api.Api;
+import com.drizzlepal.domains.common.api.RpcApi;
 
 /**
  * agentic 域跨域对称加解密门面：以域内统一密钥（{@code drizzlepal.agentic.encryption.key}）提供
@@ -13,7 +13,7 @@ import com.drizzlepal.domains.common.api.Api;
  * 加解密互逆：{@code decrypt(encrypt(x)) == x}；密文为 Base64 编码（IV 前置随密文存储）。
  * </p>
  */
-public interface AgenticCryptoApiService extends Api {
+public interface AgenticCryptoApiService extends RpcApi {
 
     /**
      * 加密明文。

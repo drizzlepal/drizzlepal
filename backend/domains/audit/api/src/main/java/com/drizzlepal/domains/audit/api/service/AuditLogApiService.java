@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.audit.api.service;
 
 import com.drizzlepal.domains.audit.api.command.ApiLoginAuditCommand;
-import com.drizzlepal.domains.common.api.Api;
+import com.drizzlepal.domains.common.api.RpcApi;
 
 /**
  * audit 域跨域审计门面：接收各业务域推送的结构化审计事件（当前为认证事件），由 audit 域异步批量落库。
@@ -11,7 +11,7 @@ import com.drizzlepal.domains.common.api.Api;
  * 域自身内核为无状态入队，落库由域内调度器批量完成。
  * </p>
  */
-public interface AuditLogApiService extends Api {
+public interface AuditLogApiService extends RpcApi {
 
     /**
      * 上报一条认证审计事件（登录成功/失败/锁定/登出/刷新拒绝）。

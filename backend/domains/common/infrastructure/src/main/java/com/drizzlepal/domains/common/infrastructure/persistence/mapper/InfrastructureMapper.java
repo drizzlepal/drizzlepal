@@ -1,7 +1,6 @@
 package com.drizzlepal.domains.common.infrastructure.persistence.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.drizzlepal.domains.common.infrastructure.component.InfrastructureComponent;
 
 /**
  * 持久化 Mapper 契约（泛型化）。
@@ -13,7 +12,6 @@ import com.drizzlepal.domains.common.infrastructure.component.InfrastructureComp
  * 能力与基础设施组件身份。
  * </p>
  *
- * @param <D>
- *        数据对象类型
+ * @param <D> 数据对象类型
  */
-public interface InfrastructureMapper<D> extends InfrastructureComponent, BaseMapper<D> { }
+public interface InfrastructureMapper<D> extends BaseMapper<D> {}

@@ -14,7 +14,7 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.admin.RiskAdminService;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskRulePageResponse;
 import com.drizzlepal.domains.risk.infrastructure.controller.dto.RiskRuleResponse;
@@ -28,7 +28,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风控规则管理")
 @RestController
 @RequestMapping("/api/admin/risk/rules")
-public class RiskRuleController extends AbstractInfrastructureController {
+public class RiskRuleController implements InfrastructureController {
 
     private final RiskAdminService riskAdminService;
 

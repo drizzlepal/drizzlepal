@@ -18,14 +18,10 @@ public class PageResponse<T> implements InfrastructureResponse {
     /**
      * 构造分页响应。
      *
-     * @param records
-     *        当前页数据
-     * @param total
-     *        总记录数
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
+     * @param records 当前页数据
+     * @param total   总记录数
+     * @param page    页码
+     * @param size    每页大小
      */
     public PageResponse(List<T> records, long total, int page, int size) {
         this.records = records;

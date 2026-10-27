@@ -3,6 +3,9 @@ package com.drizzlepal.domains.auth.application.model;
 import java.time.LocalDateTime;
 
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
 
 import org.junit.jupiter.api.Test;
 

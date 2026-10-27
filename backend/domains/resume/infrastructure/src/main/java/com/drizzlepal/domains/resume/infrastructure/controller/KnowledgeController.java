@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.resume.application.KnowledgeService;
 import com.drizzlepal.domains.resume.application.command.CreateKnowledgeCommand;
 import com.drizzlepal.domains.resume.application.command.UpdateKnowledgeCommand;
@@ -33,7 +33,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人知识条目")
 @RestController
 @RequestMapping("/api/resumes/knowledge")
-public class KnowledgeController extends AbstractInfrastructureController {
+public class KnowledgeController implements InfrastructureController {
 
     private final KnowledgeService knowledgeService;
 

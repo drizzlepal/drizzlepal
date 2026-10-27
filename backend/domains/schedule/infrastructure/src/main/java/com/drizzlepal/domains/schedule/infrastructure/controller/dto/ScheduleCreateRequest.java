@@ -3,13 +3,12 @@ package com.drizzlepal.domains.schedule.infrastructure.controller.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
 
 public class ScheduleCreateRequest implements InfrastructureRequest {
 

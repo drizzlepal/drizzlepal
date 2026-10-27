@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**
  * Agentic 域 Dubbo 消费者配置：在微服务 profile 下引入 auth-api Dubbo 接口。
@@ -16,7 +16,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructur
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.agentic")
-public class AgenticDubboReferenceConfig extends AbstractInfrastructureConfig {
+public class AgenticDubboReferenceConfig implements InfrastructureConfig {
 
     /**
      * 引入 AuthApiService Dubbo 服务。

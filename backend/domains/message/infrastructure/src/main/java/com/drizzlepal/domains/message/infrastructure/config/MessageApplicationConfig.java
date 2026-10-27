@@ -5,15 +5,14 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.message.application.service.MessageService;
 import com.drizzlepal.domains.message.application.service.impl.MessageServiceImpl;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /** 消息与评论应用层装配配置。 */
 @Configuration
-public class MessageApplicationConfig extends AbstractInfrastructureConfig {
+public class MessageApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public MessageService messageService(
-            com.drizzlepal.domains.message.domain.port.MessageRepository messageRepository,
+    public MessageService messageService(com.drizzlepal.domains.message.domain.port.MessageRepository messageRepository,
             com.drizzlepal.domains.message.domain.port.CommentRepository commentRepository) {
         return new MessageServiceImpl(messageRepository, commentRepository);
     }

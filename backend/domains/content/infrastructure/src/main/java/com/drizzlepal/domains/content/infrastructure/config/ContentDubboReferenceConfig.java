@@ -9,12 +9,12 @@ import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.content")
-public class ContentDubboReferenceConfig extends AbstractInfrastructureConfig {
+public class ContentDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("authApiService")
     public ReferenceBean<AuthApiService> authApiService() {

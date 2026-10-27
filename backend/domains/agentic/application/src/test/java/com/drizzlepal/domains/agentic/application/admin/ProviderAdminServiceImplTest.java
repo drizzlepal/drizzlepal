@@ -36,8 +36,7 @@ class ProviderAdminServiceImplTest {
     private final AgenticAuthorizationPort authorization = mock(AgenticAuthorizationPort.class);
     private final DomainLogger logger = mock(DomainLogger.class);
 
-    private final ProviderAdminServiceImpl service =
-            new ProviderAdminServiceImpl(repository, authorization, logger);
+    private final ProviderAdminServiceImpl service = new ProviderAdminServiceImpl(repository, authorization, logger);
 
     private CreateProviderCommand createCommand() {
         return new CreateProviderCommand("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
@@ -77,8 +76,8 @@ class ProviderAdminServiceImplTest {
         when(repository.existsByNameAndIdNot("OpenAI", id)).thenReturn(false);
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UpdateProviderCommand cmd = new UpdateProviderCommand(uuid.toString(), "OpenAI", "https://new.url",
-                "sk-new", "gpt-4o");
+        UpdateProviderCommand cmd = new UpdateProviderCommand(uuid.toString(), "OpenAI", "https://new.url", "sk-new",
+                "gpt-4o");
 
         ProviderResult result = service.update(cmd, OPERATOR);
 
@@ -139,8 +138,7 @@ class ProviderAdminServiceImplTest {
     void deleteById_shouldRemove() {
         UUID uuid = UUID.randomUUID();
         ProviderId id = new ProviderId(uuid);
-        when(repository.findById(id)).thenReturn(
-                Optional.of(new Provider(id, "OpenAI", "https://x", "k", "m", true)));
+        when(repository.findById(id)).thenReturn(Optional.of(new Provider(id, "OpenAI", "https://x", "k", "m", true)));
 
         service.deleteById(uuid.toString(), OPERATOR);
 

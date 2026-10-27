@@ -18,10 +18,10 @@ import com.drizzlepal.domains.tag.infrastructure.cache.CachingTagAdminService;
 import com.drizzlepal.domains.tag.infrastructure.cache.CachingTagCategoryAdminService;
 import com.drizzlepal.domains.tag.infrastructure.cache.TagCachePortImpl;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
-public class TagApplicationConfig extends AbstractInfrastructureConfig {
+public class TagApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public TagCategoryDomainService tagCategoryDomainService(TagCategoryRepository tagCategoryRepository) {

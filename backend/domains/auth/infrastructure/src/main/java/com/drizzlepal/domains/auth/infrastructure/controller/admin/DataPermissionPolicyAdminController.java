@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -32,6 +30,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.DataPermi
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,7 +39,7 @@ import jakarta.validation.Valid;
 @Tag(name = "数据权限策略管理")
 @RestController
 @RequestMapping("/api/admin/data-permission-policies")
-public class DataPermissionPolicyAdminController extends AbstractInfrastructureController {
+public class DataPermissionPolicyAdminController implements InfrastructureController {
 
     private final DataPermissionPolicyAdminService dataPermissionPolicyAdminService;
 

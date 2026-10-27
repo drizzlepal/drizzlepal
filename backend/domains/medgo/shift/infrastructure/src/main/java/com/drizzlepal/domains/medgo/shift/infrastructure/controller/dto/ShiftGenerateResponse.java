@@ -10,8 +10,7 @@ public class ShiftGenerateResponse implements InfrastructureResponse {
     /**
      * 构造生成排班响应。
      *
-     * @param created
-     *        本次实际生成数量
+     * @param created 本次实际生成数量
      */
     public ShiftGenerateResponse(int created) {
         this.created = created;

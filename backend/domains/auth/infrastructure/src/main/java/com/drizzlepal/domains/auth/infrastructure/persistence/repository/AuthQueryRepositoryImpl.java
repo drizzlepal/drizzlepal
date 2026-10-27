@@ -7,13 +7,13 @@ import java.util.Set;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.drizzlepal.domains.auth.application.model.SessionId;
-import com.drizzlepal.domains.auth.application.model.SessionStatus;
-import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionMapper;
@@ -34,14 +34,10 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
     /**
      * 构造 认证查询仓储实现。
      *
-     * @param userRoleMapper
-     *        用户角色关系 Mapper
-     * @param rolePermissionMapper
-     *        角色权限关系 Mapper
-     * @param permissionResourceMapper
-     *        权限资源关系 Mapper
-     * @param sessionMapper
-     *        会话 Mapper
+     * @param userRoleMapper           用户角色关系 Mapper
+     * @param rolePermissionMapper     角色权限关系 Mapper
+     * @param permissionResourceMapper 权限资源关系 Mapper
+     * @param sessionMapper            会话 Mapper
      */
     public AuthQueryRepositoryImpl(UserRoleMapper userRoleMapper, RolePermissionMapper rolePermissionMapper,
             PermissionResourceMapper permissionResourceMapper, SessionMapper sessionMapper) {

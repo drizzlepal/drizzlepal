@@ -24,20 +24,13 @@ public class ScheduleTagTreeResponse implements InfrastructureResponse {
     /**
      * 构造日程标签类别树响应。
      *
-     * @param id
-     *        类别标识
-     * @param name
-     *        类别名称
-     * @param parentId
-     *        父类别标识
-     * @param sort
-     *        排序值
-     * @param description
-     *        描述
-     * @param children
-     *        子类别列表
-     * @param tags
-     *        类别下标签列表
+     * @param id          类别标识
+     * @param name        类别名称
+     * @param parentId    父类别标识
+     * @param sort        排序值
+     * @param description 描述
+     * @param children    子类别列表
+     * @param tags        类别下标签列表
      */
     public ScheduleTagTreeResponse(String id, String name, String parentId, int sort, String description,
             List<ScheduleTagTreeResponse> children, List<ScheduleTagResponse> tags) {

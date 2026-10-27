@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.result.AttachmentResult;
 import com.drizzlepal.domains.content.application.result.ContentResult;
@@ -19,12 +20,11 @@ import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentTagRe
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 @Tag(name = "公开分享")
 @RestController
 @RequestMapping("/api/public/share")
-public class PublicShareController extends AbstractInfrastructureController {
+public class PublicShareController implements InfrastructureController {
 
     private final ContentService contentService;
 
@@ -44,8 +44,7 @@ public class PublicShareController extends AbstractInfrastructureController {
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentResponse> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
-        ContentHighlightResponse highlight = result.getHighlight() == null
-                ? null
+        ContentHighlightResponse highlight = result.getHighlight() == null ? null
                 : new ContentHighlightResponse(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
                         result.getHighlight().getBody(), result.getHighlight().getAttachmentText());
         return new ContentResponse(result.getId(), result.getOwnerId(), result.getAuthorName(), result.getType(),

@@ -34,12 +34,6 @@
             <artifactId>drizzlepal-commons-logging</artifactId>
             <version>${revision}</version>
         </dependency>
-        <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
-            <version>${revision}</version>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 
     <build>
@@ -54,7 +48,8 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.drizzlepal.domains.audit.bootstrap.DrizzlepalDomainsAuditBootstrap</mainClass>
+                            <mainClass>
+                                com.drizzlepal.domains.audit.bootstrap.DrizzlepalDomainsAuditBootstrap</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

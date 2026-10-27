@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
@@ -15,7 +15,7 @@ import com.drizzlepal.domains.audit.api.service.AuditLogApiService;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.auth")
-public class AuthDubboReferenceConfig extends AbstractInfrastructureConfig {
+public class AuthDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("tagApiService")
     public ReferenceBean<TagApiService> tagApiService() {

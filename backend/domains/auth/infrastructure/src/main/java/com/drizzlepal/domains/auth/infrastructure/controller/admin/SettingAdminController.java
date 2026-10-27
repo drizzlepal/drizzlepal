@@ -2,8 +2,6 @@ package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +24,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingResponse
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.UpdateSettingRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.UpdateSettingTagsRequest;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,7 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "设置项管理")
 @RestController
 @RequestMapping("/api/admin/settings")
-public class SettingAdminController extends AbstractInfrastructureController {
+public class SettingAdminController implements InfrastructureController {
 
     private final SettingAdminService settingAdminService;
 
@@ -62,8 +61,7 @@ public class SettingAdminController extends AbstractInfrastructureController {
     /**
      * 根据 ID 查询设置项。
      *
-     * @param id
-     *        设置项编码
+     * @param id 设置项编码
      * @return 设置项响应
      */
     @Operation(summary = "根据 ID 查询设置项")
@@ -78,8 +76,7 @@ public class SettingAdminController extends AbstractInfrastructureController {
     /**
      * 创建设置项。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的设置项响应
      */
     @Operation(summary = "创建设置项")
@@ -96,10 +93,8 @@ public class SettingAdminController extends AbstractInfrastructureController {
     /**
      * 更新设置项。
      *
-     * @param id
-     *        设置项编码
-     * @param request
-     *        更新请求
+     * @param id      设置项编码
+     * @param request 更新请求
      * @return 更新后的设置项响应
      */
     @Operation(summary = "更新设置项")
@@ -116,8 +111,7 @@ public class SettingAdminController extends AbstractInfrastructureController {
     /**
      * 删除设置项。
      *
-     * @param id
-     *        设置项编码
+     * @param id 设置项编码
      * @return 无内容响应
      */
     @Operation(summary = "删除设置项")
@@ -132,8 +126,7 @@ public class SettingAdminController extends AbstractInfrastructureController {
     /**
      * 获取设置项标签。
      *
-     * @param id
-     *        设置项编码
+     * @param id 设置项编码
      * @return 标签 ID 列表
      */
     @Operation(summary = "获取设置项标签")
@@ -148,10 +141,8 @@ public class SettingAdminController extends AbstractInfrastructureController {
     /**
      * 更新设置项标签。
      *
-     * @param id
-     *        设置项编码
-     * @param request
-     *        更新标签请求
+     * @param id      设置项编码
+     * @param request 更新标签请求
      * @return 无内容响应
      */
     @Operation(summary = "更新设置项标签")

@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.workflow.application.WorkflowDefinitionAdminService;
 import com.drizzlepal.domains.workflow.application.WorkflowDefinitionAdminServiceImpl;
 import com.drizzlepal.domains.workflow.domain.port.WorkflowGraphValidatorPort;
@@ -15,7 +15,7 @@ import com.drizzlepal.domains.workflow.infrastructure.config.properties.Workflow
 /** 工作流应用配置。 */
 @Configuration
 @EnableConfigurationProperties(WorkflowProperties.class)
-public class WorkflowApplicationConfig extends AbstractInfrastructureConfig {
+public class WorkflowApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public WorkflowGraphValidatorPort workflowGraphValidator() {

@@ -23,6 +23,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.api.AuthConstants;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.ContentService;
 import com.drizzlepal.domains.content.application.command.CreateContentCommand;
 import com.drizzlepal.domains.content.application.command.UpdateContentCommand;
@@ -46,13 +47,12 @@ import com.drizzlepal.domains.content.infrastructure.controller.dto.ShareRespons
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 
 /** 个人内容 HTTP 控制器。 */
 @Tag(name = "个人内容")
 @RestController
 @RequestMapping("/api/contents")
-public class ContentController extends AbstractInfrastructureController {
+public class ContentController implements InfrastructureController {
 
     private final ContentService contentService;
 

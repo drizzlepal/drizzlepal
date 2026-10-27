@@ -8,7 +8,7 @@ import com.drizzlepal.domains.auth.application.service.result.SettingResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingValueDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.SettingValueRequest;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "系统设置管理")
 @RestController
 @RequestMapping("/api/admin/system-settings")
-public class SystemSettingAdminController extends AbstractInfrastructureController {
+public class SystemSettingAdminController implements InfrastructureController {
 
     private final SettingValueService settingValueService;
 
@@ -37,14 +37,10 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
     /**
      * 构造 系统设置管理控制器。
      *
-     * @param settingValueService
-     *        设置值服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param authorizationService
-     *        授权服务
-     * @param objectMapper
-     *        JSON 对象映射器
+     * @param settingValueService  设置值服务
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param authorizationService 授权服务
+     * @param objectMapper         JSON 对象映射器
      */
     public SystemSettingAdminController(SettingValueService settingValueService,
             TokenContextProvider tokenContextProvider, AuthorizationService authorizationService,
@@ -58,8 +54,7 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
     /**
      * 获取系统级设置值。
      *
-     * @param key
-     *        设置项键
+     * @param key 设置项键
      * @return 系统级设置值
      */
     @Operation(summary = "获取系统级设置值")
@@ -75,10 +70,8 @@ public class SystemSettingAdminController extends AbstractInfrastructureControll
     /**
      * 更新系统级设置值。
      *
-     * @param key
-     *        设置项键
-     * @param request
-     *        更新请求
+     * @param key     设置项键
+     * @param request 更新请求
      * @return 更新后的系统级设置值
      */
     @Operation(summary = "更新系统级设置值")

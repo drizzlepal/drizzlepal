@@ -9,14 +9,14 @@ import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.auth.api.service.AuthTagReferenceApiService;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.content.api.service.ContentTagReferenceApiService;
 import com.drizzlepal.domains.schedule.api.service.ScheduleTagReferenceApiService;
 
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.tag")
-public class TagDubboReferenceConfig extends AbstractInfrastructureConfig {
+public class TagDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("authApiService")
     public ReferenceBean<AuthApiService> authApiService() {

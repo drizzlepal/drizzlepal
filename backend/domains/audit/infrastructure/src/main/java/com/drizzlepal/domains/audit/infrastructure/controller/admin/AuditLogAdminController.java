@@ -31,7 +31,7 @@ import com.drizzlepal.domains.audit.infrastructure.controller.dto.RuntimeLogPage
 import com.drizzlepal.domains.audit.infrastructure.controller.dto.RuntimeLogResponse;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,7 +42,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "审计日志管理")
 @RestController
 @RequestMapping("/api/admin/logs")
-public class AuditLogAdminController extends AbstractInfrastructureController {
+public class AuditLogAdminController implements InfrastructureController {
 
     private static final String TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
 

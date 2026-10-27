@@ -20,16 +20,11 @@ public class ContentTagResponse implements InfrastructureResponse {
     /**
      * 构造 ContentTagResponse。
      *
-     * @param id
-     *        标签 ID
-     * @param name
-     *        标签名称
-     * @param categoryIds
-     *        所属类别 ID 列表（可同时属于多个类别）
-     * @param color
-     *        标签颜色
-     * @param description
-     *        标签描述
+     * @param id          标签 ID
+     * @param name        标签名称
+     * @param categoryIds 所属类别 ID 列表（可同时属于多个类别）
+     * @param color       标签颜色
+     * @param description 标签描述
      */
     public ContentTagResponse(String id, String name, List<String> categoryIds, String color, String description) {
         this.id = id;

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.registration.application.RegistrationService;
 import com.drizzlepal.domains.medgo.registration.application.command.CreateRegistrationCommand;
 import com.drizzlepal.domains.medgo.registration.application.exception.RegistrationSessionRequiredException;
@@ -36,7 +36,7 @@ import jakarta.validation.Valid;
 @Tag(name = "挂号（小程序）")
 @RestController
 @RequestMapping("/api/medgo/registrations")
-public class RegistrationController extends AbstractInfrastructureController {
+public class RegistrationController implements InfrastructureController {
 
     private final RegistrationService registrationService;
 

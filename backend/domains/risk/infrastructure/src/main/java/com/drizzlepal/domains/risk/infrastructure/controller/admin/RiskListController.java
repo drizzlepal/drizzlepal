@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepository;
 import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepository;
 
@@ -27,7 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "黑白名单管理")
 @RestController
 @RequestMapping("/api/admin/risk/lists")
-public class RiskListController extends AbstractInfrastructureController {
+public class RiskListController implements InfrastructureController {
 
     private final RiskBlacklistRepository blacklistRepository;
 

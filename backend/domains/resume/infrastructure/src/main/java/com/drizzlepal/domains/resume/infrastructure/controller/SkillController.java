@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.resume.application.KnowledgeService;
 import com.drizzlepal.domains.resume.application.SkillService;
 import com.drizzlepal.domains.resume.application.command.CreateSkillCommand;
@@ -36,7 +36,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人技能")
 @RestController
 @RequestMapping("/api/resumes/skills")
-public class SkillController extends AbstractInfrastructureController {
+public class SkillController implements InfrastructureController {
 
     private final SkillService skillService;
 

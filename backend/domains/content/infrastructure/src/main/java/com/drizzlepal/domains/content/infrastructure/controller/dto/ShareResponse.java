@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
-
 import java.time.LocalDateTime;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 /** 内容分享链接响应。 */
 public class ShareResponse implements InfrastructureResponse {
@@ -15,14 +15,10 @@ public class ShareResponse implements InfrastructureResponse {
     /**
      * 构造 ShareResponse。
      *
-     * @param token
-     *        分享令牌
-     * @param contentId
-     *        内容 ID
-     * @param expiresAt
-     *        过期时间
-     * @param shareUrl
-     *        分享访问地址
+     * @param token     分享令牌
+     * @param contentId 内容 ID
+     * @param expiresAt 过期时间
+     * @param shareUrl  分享访问地址
      */
     public ShareResponse(String token, String contentId, LocalDateTime expiresAt, String shareUrl) {
         this.token = token;

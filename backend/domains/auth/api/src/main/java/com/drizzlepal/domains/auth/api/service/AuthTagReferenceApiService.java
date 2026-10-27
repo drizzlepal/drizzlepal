@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.auth.api.service;
 
 import com.drizzlepal.domains.auth.api.result.ApiAuthTagReferenceCountResult;
-import com.drizzlepal.domains.common.api.Api;
+import com.drizzlepal.domains.common.api.RpcApi;
 
 /**
  * auth 域标签引用反查/重映射门面：供标签域在删除/合并标签前查询并重定向 auth 域引用。
@@ -11,7 +11,7 @@ import com.drizzlepal.domains.common.api.Api;
  * 重复调用等价一次。
  * </p>
  */
-public interface AuthTagReferenceApiService extends Api {
+public interface AuthTagReferenceApiService extends RpcApi {
 
     /**
      * 统计 auth 域对某标签的引用总数（资源标签 + 组织标签 + 数据权限策略）。

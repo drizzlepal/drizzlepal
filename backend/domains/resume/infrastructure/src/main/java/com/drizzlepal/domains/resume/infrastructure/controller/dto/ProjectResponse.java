@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
-
 import java.time.LocalDateTime;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 /** 项目经历响应。 */
 public class ProjectResponse implements InfrastructureResponse {
@@ -30,26 +30,16 @@ public class ProjectResponse implements InfrastructureResponse {
     /**
      * 构造项目经历响应。
      *
-     * @param id
-     *        项目经历 ID
-     * @param name
-     *        项目名称
-     * @param organization
-     *        所属组织
-     * @param role
-     *        担任角色
-     * @param startDate
-     *        开始时间（yyyy-MM）
-     * @param endDate
-     *        结束时间（yyyy-MM，可空表示至今）
-     * @param techStack
-     *        技术栈
-     * @param highlights
-     *        亮点
-     * @param description
-     *        描述
-     * @param createdAt
-     *        创建时间
+     * @param id           项目经历 ID
+     * @param name         项目名称
+     * @param organization 所属组织
+     * @param role         担任角色
+     * @param startDate    开始时间（yyyy-MM）
+     * @param endDate      结束时间（yyyy-MM，可空表示至今）
+     * @param techStack    技术栈
+     * @param highlights   亮点
+     * @param description  描述
+     * @param createdAt    创建时间
      */
     public ProjectResponse(String id, String name, String organization, String role, String startDate, String endDate,
             String techStack, String highlights, String description, LocalDateTime createdAt) {

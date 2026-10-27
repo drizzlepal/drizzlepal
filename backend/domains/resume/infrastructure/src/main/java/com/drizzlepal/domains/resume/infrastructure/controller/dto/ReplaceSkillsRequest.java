@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
-
 import java.util.List;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureRequest;
 
 import jakarta.validation.constraints.NotNull;
 

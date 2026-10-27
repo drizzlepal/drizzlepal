@@ -33,9 +33,16 @@
     <description>drizzlePal 领域代码</description>
 
     <dependencies>
+        <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
             <artifactId>drizzlepal-commons-test</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-archunit</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
@@ -48,7 +55,7 @@
                 <configuration>
                     <!-- 3) 让 surefire 额外扫描这个 jar 里的测试类 -->
                     <dependenciesToScan>
-                        <dependency>com.drizzlepal.commons:drizzlepal-commons-test</dependency>
+                        <dependency>com.drizzlepal.commons:drizzlepal-commons-archunit</dependency>
                     </dependenciesToScan>
                 </configuration>
             </plugin>

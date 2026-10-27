@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.medgo.registration.application.RegistrationQueryService;
 import com.drizzlepal.domains.medgo.registration.application.RegistrationService;
 import com.drizzlepal.domains.medgo.registration.application.RegistrationServiceImpl;
@@ -15,7 +15,7 @@ import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
 
 /** 挂号应用装配配置。 */
 @Configuration
-public class RegistrationApplicationConfig extends AbstractInfrastructureConfig {
+public class RegistrationApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public RegistrationService registrationService(RegistrationOrderRepository registrationOrderRepository,
@@ -29,8 +29,8 @@ public class RegistrationApplicationConfig extends AbstractInfrastructureConfig 
     public RegistrationAdminService registrationAdminService(RegistrationOrderRepository registrationOrderRepository,
             RegistrationQueryService registrationQueryService, ShiftBookingPort shiftBookingPort,
             DomainLogger domainLogger) {
-        return new RegistrationAdminServiceImpl(registrationOrderRepository, registrationQueryService,
-                shiftBookingPort, domainLogger);
+        return new RegistrationAdminServiceImpl(registrationOrderRepository, registrationQueryService, shiftBookingPort,
+                domainLogger);
     }
 
 }

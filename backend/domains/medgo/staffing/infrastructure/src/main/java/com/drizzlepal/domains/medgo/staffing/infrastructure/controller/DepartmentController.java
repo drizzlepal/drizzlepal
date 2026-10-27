@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
 import com.drizzlepal.domains.medgo.staffing.application.result.DepartmentResult;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto.DepartmentResponse;
@@ -19,15 +19,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "科室查询（小程序）")
 @RestController
 @RequestMapping("/api/medgo/departments")
-public class DepartmentController extends AbstractInfrastructureController {
+public class DepartmentController implements InfrastructureController {
 
     private final StaffingQueryService staffingQueryService;
 
     /**
      * 构造科室查询控制器。
      *
-     * @param staffingQueryService
-     *        科室与医生查询服务
+     * @param staffingQueryService 科室与医生查询服务
      */
     public DepartmentController(StaffingQueryService staffingQueryService) {
         this.staffingQueryService = staffingQueryService;

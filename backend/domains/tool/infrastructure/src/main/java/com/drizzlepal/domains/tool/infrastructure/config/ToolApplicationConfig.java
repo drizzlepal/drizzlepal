@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.tool.application.ToolService;
 import com.drizzlepal.domains.tool.application.ToolServiceImpl;
 import com.drizzlepal.domains.tool.application.admin.ToolAdminService;
@@ -15,7 +15,7 @@ import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
 import com.drizzlepal.domains.tool.domain.repository.ToolRepository;
 
 @Configuration
-public class ToolApplicationConfig extends AbstractInfrastructureConfig {
+public class ToolApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public ToolService toolService(ToolRepository toolRepository, ToolExecutionPort toolExecutionPort,

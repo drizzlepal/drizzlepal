@@ -5,21 +5,16 @@ import java.util.Optional;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
-import com.drizzlepal.domains.common.infrastructure.component.AbstractInfrastructureComponent;
 
 /**
  * 实体仓储基类：收敛各业务域实体表的插入/更新二合一（upsert）、按主键查活跃记录与软删除的公共流程。 子类只需注入具体 Mapper 并在
  * {@code beforeCreate}/{@code beforeUpdate} 钩子中补充领域特有的审计字段 （如操作人）。软删除统一把
  * {@code deleted} 置为 {@code true} 并刷新 {@code updated_at}。
  *
- * @param <M>
- *        MyBatis-Plus Mapper 类型
- * @param <D>
- *        实体表数据对象类型（继承 {@link BaseDO}）
+ * @param <M> MyBatis-Plus Mapper 类型
+ * @param <D> 实体表数据对象类型（继承 {@link BaseDO}）
  */
-public abstract class BaseMybatisPlusRepository<M extends BaseMapper<D>, D extends BaseDO>
-        extends
-            AbstractInfrastructureComponent {
+public abstract class BaseMybatisPlusRepository<M extends BaseMapper<D>, D extends BaseDO> {
 
     /** MyBatis-Plus Mapper 实例。 */
     protected final M mapper;

@@ -9,10 +9,10 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.drizzlepal.domains.auth.application.model.RefreshToken;
-import com.drizzlepal.domains.auth.application.model.RefreshTokenId;
-import com.drizzlepal.domains.auth.application.model.SessionId;
-import com.drizzlepal.domains.auth.application.repository.RefreshTokenRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
 import com.drizzlepal.domains.auth.infrastructure.config.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RefreshTokenAssembler;
@@ -22,8 +22,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshToke
 @Repository
 @ConditionalOnAuthTokenStoreProvider(value = Provider.DB, matchIfMissing = true)
 public class RefreshTokenRepositoryImpl extends BaseMybatisPlusRepository<RefreshTokenMapper, RefreshTokenDO>
-        implements
-            RefreshTokenRepository {
+        implements RefreshTokenRepository {
 
     private final RefreshTokenMapper refreshTokenMapper;
 

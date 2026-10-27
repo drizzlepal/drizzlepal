@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -22,6 +20,7 @@ import com.drizzlepal.domains.auth.application.admin.result.OrganizationResult;
 import com.drizzlepal.domains.auth.application.admin.result.OrganizationTreeNode;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.OrganizationPageResponse;
@@ -38,7 +37,7 @@ import jakarta.validation.Valid;
 @Tag(name = "组织管理")
 @RestController
 @RequestMapping("/api/admin/organizations")
-public class OrganizationAdminController extends AbstractInfrastructureController {
+public class OrganizationAdminController implements InfrastructureController {
 
     private final OrganizationAdminService organizationAdminService;
 

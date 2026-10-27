@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -21,6 +19,7 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCom
 import com.drizzlepal.domains.auth.application.admin.result.PermissionResult;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.PermissionPageResponse;
@@ -36,7 +35,7 @@ import jakarta.validation.Valid;
 @Tag(name = "权限管理")
 @RestController
 @RequestMapping("/api/admin/permissions")
-public class PermissionAdminController extends AbstractInfrastructureController {
+public class PermissionAdminController implements InfrastructureController {
 
     private final PermissionAdminService permissionAdminService;
 

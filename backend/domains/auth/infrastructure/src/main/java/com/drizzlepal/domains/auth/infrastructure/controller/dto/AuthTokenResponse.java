@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 @Schema(description = "认证令牌响应")
 public class AuthTokenResponse implements InfrastructureResponse {
@@ -30,18 +31,12 @@ public class AuthTokenResponse implements InfrastructureResponse {
     /**
      * 构造 认证令牌响应。
      *
-     * @param userId
-     *        用户 ID
-     * @param sessionId
-     *        会话 ID
-     * @param accessToken
-     *        访问令牌
-     * @param accessTokenExpiresAt
-     *        访问令牌过期时间
-     * @param refreshToken
-     *        刷新令牌
-     * @param refreshTokenExpiresAt
-     *        刷新令牌过期时间
+     * @param userId                用户 ID
+     * @param sessionId             会话 ID
+     * @param accessToken           访问令牌
+     * @param accessTokenExpiresAt  访问令牌过期时间
+     * @param refreshToken          刷新令牌
+     * @param refreshTokenExpiresAt 刷新令牌过期时间
      */
     public AuthTokenResponse(String userId, String sessionId, String accessToken, LocalDateTime accessTokenExpiresAt,
             String refreshToken, LocalDateTime refreshTokenExpiresAt) {

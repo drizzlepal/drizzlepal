@@ -38,32 +38,19 @@ public class ShiftResponse implements InfrastructureResponse {
     /**
      * 构造号源排班响应。
      *
-     * @param id
-     *        号源排班标识
-     * @param doctorId
-     *        医生标识
-     * @param doctorName
-     *        医生姓名
-     * @param deptId
-     *        科室标识
-     * @param deptName
-     *        科室名称
-     * @param date
-     *        出诊日期
-     * @param period
-     *        出诊午别
-     * @param timeRange
-     *        时段描述
-     * @param fee
-     *        挂号费用
-     * @param totalQuota
-     *        总号源数
-     * @param bookedQuota
-     *        已约号源数
-     * @param availableQuota
-     *        可约号源数
-     * @param status
-     *        排班状态
+     * @param id             号源排班标识
+     * @param doctorId       医生标识
+     * @param doctorName     医生姓名
+     * @param deptId         科室标识
+     * @param deptName       科室名称
+     * @param date           出诊日期
+     * @param period         出诊午别
+     * @param timeRange      时段描述
+     * @param fee            挂号费用
+     * @param totalQuota     总号源数
+     * @param bookedQuota    已约号源数
+     * @param availableQuota 可约号源数
+     * @param status         排班状态
      */
     public ShiftResponse(String id, String doctorId, String doctorName, String deptId, String deptName, LocalDate date,
             SlotPeriod period, String timeRange, BigDecimal fee, int totalQuota, int bookedQuota, int availableQuota,

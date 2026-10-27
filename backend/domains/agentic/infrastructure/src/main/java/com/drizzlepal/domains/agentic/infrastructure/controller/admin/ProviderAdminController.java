@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -20,6 +18,7 @@ import com.drizzlepal.domains.agentic.application.admin.command.CreateProviderCo
 import com.drizzlepal.domains.agentic.application.admin.command.UpdateProviderCommand;
 import com.drizzlepal.domains.agentic.application.admin.result.ProviderResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.agentic.infrastructure.controller.admin.dto.ProviderCreateRequest;
 import com.drizzlepal.domains.agentic.infrastructure.controller.admin.dto.ProviderPageResponse;
 import com.drizzlepal.domains.agentic.infrastructure.controller.admin.dto.ProviderResponse;
@@ -36,7 +35,7 @@ import jakarta.validation.Valid;
 @Tag(name = "提供商管理")
 @RestController
 @RequestMapping("/api/agentic/providers")
-public class ProviderAdminController extends AbstractInfrastructureController {
+public class ProviderAdminController implements InfrastructureController {
 
     private final ProviderAdminService providerAdminService;
     private final TokenContextProvider tokenContextProvider;

@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
 import com.drizzlepal.domains.medgo.shift.application.admin.ShiftAdminService;
 import com.drizzlepal.domains.medgo.shift.application.admin.ShiftAdminServiceImpl;
@@ -13,7 +13,7 @@ import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
 
 /** 号源排班应用装配配置。 */
 @Configuration
-public class ShiftApplicationConfig extends AbstractInfrastructureConfig {
+public class ShiftApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public ShiftAdminService shiftAdminService(DoctorShiftRepository doctorShiftRepository,

@@ -16,7 +16,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.tool.application.ToolService;
 import com.drizzlepal.domains.tool.application.exception.CurrentUserNotFoundException;
 import com.drizzlepal.domains.tool.application.result.ToolResult;
@@ -35,7 +35,7 @@ import jakarta.validation.Valid;
 @Tag(name = "工具")
 @RestController
 @RequestMapping("/api/tools")
-public class ToolController extends AbstractInfrastructureController {
+public class ToolController implements InfrastructureController {
 
     private final ToolService toolService;
 

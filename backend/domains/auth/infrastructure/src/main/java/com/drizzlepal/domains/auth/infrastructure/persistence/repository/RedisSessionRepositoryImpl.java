@@ -12,11 +12,11 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.drizzlepal.domains.auth.application.model.Session;
-import com.drizzlepal.domains.auth.application.model.SessionId;
-import com.drizzlepal.domains.auth.application.model.SessionStatus;
-import com.drizzlepal.domains.auth.application.repository.SessionRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.repository.SessionRepository;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
 import com.drizzlepal.domains.auth.infrastructure.config.Provider;
 import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
@@ -37,12 +37,9 @@ public class RedisSessionRepositoryImpl implements SessionRepository {
     /**
      * 构造 Redis 会话仓储实现。
      *
-     * @param stringRedisTemplate
-     *        Redis 字符串模板
-     * @param objectMapper
-     *        JSON 对象映射器
-     * @param authProperties
-     *        认证配置
+     * @param stringRedisTemplate Redis 字符串模板
+     * @param objectMapper        JSON 对象映射器
+     * @param authProperties      认证配置
      */
     public RedisSessionRepositoryImpl(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthProperties authProperties) {

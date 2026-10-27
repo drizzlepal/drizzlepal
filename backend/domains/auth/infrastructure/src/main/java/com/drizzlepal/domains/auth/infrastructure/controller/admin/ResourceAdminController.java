@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -21,6 +19,7 @@ import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceComma
 import com.drizzlepal.domains.auth.application.admin.result.ResourceResult;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourceCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.admin.dto.ResourcePageResponse;
@@ -36,7 +35,7 @@ import jakarta.validation.Valid;
 @Tag(name = "资源管理")
 @RestController
 @RequestMapping("/api/admin/resources")
-public class ResourceAdminController extends AbstractInfrastructureController {
+public class ResourceAdminController implements InfrastructureController {
 
     private final ResourceAdminService resourceAdminService;
 

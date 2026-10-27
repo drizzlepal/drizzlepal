@@ -21,9 +21,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-import com.drizzlepal.domains.auth.application.model.Session;
-import com.drizzlepal.domains.auth.application.model.SessionId;
-import com.drizzlepal.domains.auth.application.model.SessionStatus;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
 import com.drizzlepal.commons.test.TestIo;
@@ -45,7 +45,8 @@ class RedisSessionRepositoryImplIntegrationTest {
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE,
                     classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryPortImpl.class) })
-    static class TestConfig { }
+    static class TestConfig {}
+
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
             .withUsername("test").withPassword("test");

@@ -17,7 +17,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.registration.application.admin.RegistrationAdminService;
 import com.drizzlepal.domains.medgo.registration.application.result.RegistrationResult;
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
@@ -31,7 +31,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "挂号管理")
 @RestController
 @RequestMapping("/api/admin/medgo/registrations")
-public class RegistrationAdminController extends AbstractInfrastructureController {
+public class RegistrationAdminController implements InfrastructureController {
 
     private final RegistrationAdminService registrationAdminService;
 

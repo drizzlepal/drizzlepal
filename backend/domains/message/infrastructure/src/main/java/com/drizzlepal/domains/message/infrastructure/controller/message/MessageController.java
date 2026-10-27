@@ -16,7 +16,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.message.application.command.CommentPageQuery;
 import com.drizzlepal.domains.message.infrastructure.controller.message.dto.CommentCreateRequest;
 import com.drizzlepal.domains.message.application.command.MessagePageQuery;
@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "消息与评论")
 @RestController
 @RequestMapping("/api/message")
-public class MessageController extends AbstractInfrastructureController {
+public class MessageController implements InfrastructureController {
 
     private final MessageService messageService;
 

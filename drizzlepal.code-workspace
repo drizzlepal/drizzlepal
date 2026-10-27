@@ -57,6 +57,7 @@
 		"java.debug.settings.hotCodeReplace": "auto",
 		"git.ignoreLimitWarning": true,
 		"shfmt.executablePath": "/home/songyu/data/organization/drizzlepal/infrastructure/vscode-plugin/shfmt_v3.13.0_linux_amd64",
+		"maven.executable.path": "/home/songyu/data/mise/installs/maven/3.9.11/apache-maven-3.9.11/bin/mvn",
 		"liveServer.settings.multiRootWorkspaceName": "backend",
 		"commentTranslate.targetLanguage": "zh-CN",
 		"java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable"

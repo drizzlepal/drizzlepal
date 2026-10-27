@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.agentic.infrastructure.config;
 
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,6 +10,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @MapperScan("com.drizzlepal.domains.agentic.infrastructure.persistence.mapper")
-public class AgenticMybatisPlusConfig extends AbstractInfrastructureConfig {
+public class AgenticMybatisPlusConfig implements InfrastructureConfig {
 
 }

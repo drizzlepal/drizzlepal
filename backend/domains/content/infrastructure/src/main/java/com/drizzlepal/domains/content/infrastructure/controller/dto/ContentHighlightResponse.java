@@ -16,14 +16,10 @@ public class ContentHighlightResponse implements InfrastructureResponse {
     /**
      * 构造 ContentHighlightResponse。
      *
-     * @param title
-     *        标题高亮片段
-     * @param summary
-     *        摘要高亮片段
-     * @param body
-     *        正文高亮片段
-     * @param attachmentText
-     *        附件文本高亮片段
+     * @param title          标题高亮片段
+     * @param summary        摘要高亮片段
+     * @param body           正文高亮片段
+     * @param attachmentText 附件文本高亮片段
      */
     public ContentHighlightResponse(String title, String summary, String body, String attachmentText) {
         this.title = title;

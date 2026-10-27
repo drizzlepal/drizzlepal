@@ -7,14 +7,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.auth.api.service.AuthApiService;
 import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.schedule")
-public class ScheduleDubboReferenceConfig extends AbstractInfrastructureConfig {
+public class ScheduleDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("tagApiService")
     public ReferenceBean<TagApiService> tagApiService() {

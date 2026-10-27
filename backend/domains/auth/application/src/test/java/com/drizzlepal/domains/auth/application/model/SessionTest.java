@@ -3,6 +3,9 @@ package com.drizzlepal.domains.auth.application.model;
 import java.time.LocalDateTime;
 
 import com.drizzlepal.domains.auth.domain.exception.InvalidSessionException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
 
 import org.junit.jupiter.api.Test;

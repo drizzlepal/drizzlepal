@@ -9,7 +9,8 @@ import com.drizzlepal.domains.auth.infrastructure.controller.dto.SystemBackupDto
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.SystemBackupDownloadDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.dto.SystemBackupImportDto;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
@@ -28,12 +29,14 @@ import java.util.List;
 /**
  * 系统数据备份管理接口。
  *
- * <p>所有接口先校验操作者对对应资源的授权，再执行业务。</p>
+ * <p>
+ * 所有接口先校验操作者对对应资源的授权，再执行业务。
+ * </p>
  */
 @RestController
 @RequestMapping("/api/admin/system-backups")
 @Tag(name = "系统数据备份", description = "全库业务数据导出、下载与导入")
-public class SystemBackupAdminController extends AbstractInfrastructureController {
+public class SystemBackupAdminController implements InfrastructureController {
 
     private static final String API_EXPORT = "api.admin.system-backups.export";
     private static final String API_LIST = "api.admin.system-backups.list";
@@ -51,15 +54,12 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
     /**
      * 构造系统数据备份接口。
      *
-     * @param systemBackupService 系统数据备份应用服务
+     * @param systemBackupService  系统数据备份应用服务
      * @param tokenContextProvider 操作者令牌上下文
      * @param authorizationService 授权校验服务
      */
-    public SystemBackupAdminController(
-        SystemBackupService systemBackupService,
-        TokenContextProvider tokenContextProvider,
-        AuthorizationService authorizationService
-    ) {
+    public SystemBackupAdminController(SystemBackupService systemBackupService,
+            TokenContextProvider tokenContextProvider, AuthorizationService authorizationService) {
         this.systemBackupService = systemBackupService;
         this.tokenContextProvider = tokenContextProvider;
         this.authorizationService = authorizationService;
@@ -91,9 +91,7 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
         LogUtils.interfaceLog("接口调用 GET /api/admin/system-backups list operatorId={}", operatorId);
-        return systemBackupService.listBackups(operatorId).stream()
-            .map(SystemBackupAdminController::toDto)
-            .toList();
+        return systemBackupService.listBackups(operatorId).stream().map(SystemBackupAdminController::toDto).toList();
     }
 
     /**
@@ -107,8 +105,7 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
     public SystemBackupDownloadDto downloadBackup(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
-        LogUtils.interfaceLog("接口调用 GET /api/admin/system-backups/{id}/download operatorId={} id={}",
-            operatorId, id);
+        LogUtils.interfaceLog("接口调用 GET /api/admin/system-backups/{id}/download operatorId={} id={}", operatorId, id);
         var result = systemBackupService.resolveDownload(id, operatorId);
         return new SystemBackupDownloadDto(result.url(), result.fileName());
     }
@@ -127,11 +124,11 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
         authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
         String fileName = file.getOriginalFilename() == null ? DEFAULT_FILE_NAME : file.getOriginalFilename();
-        LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/import operatorId={} fileName={}",
-            operatorId, fileName);
+        LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/import operatorId={} fileName={}", operatorId,
+                fileName);
         var result = systemBackupService.importFromUpload(file.getInputStream(), fileName, operatorId);
         return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
-            result.durationMs());
+                result.durationMs());
     }
 
     /**
@@ -146,11 +143,10 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
-        LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/{id}/import operatorId={} id={}",
-            operatorId, id);
+        LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/{id}/import operatorId={} id={}", operatorId, id);
         var result = systemBackupService.importFromStored(id, operatorId);
         return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
-            result.durationMs());
+                result.durationMs());
     }
 
     /**
@@ -171,20 +167,11 @@ public class SystemBackupAdminController extends AbstractInfrastructureControlle
     }
 
     private String currentOperatorId() {
-        return tokenContextProvider.getUserId()
-            .orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
+        return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
     private static SystemBackupDto toDto(SystemBackupResult result) {
-        return new SystemBackupDto(
-            result.id(),
-            result.fileName(),
-            result.fileSize(),
-            result.tableCount(),
-            result.rowCount(),
-            result.objectCount(),
-            result.objectBytes(),
-            result.createdAt()
-        );
+        return new SystemBackupDto(result.id(), result.fileName(), result.fileSize(), result.tableCount(),
+                result.rowCount(), result.objectCount(), result.objectBytes(), result.createdAt());
     }
 }

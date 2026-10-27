@@ -4,7 +4,7 @@ import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.common.infrastructure.spring.AbstractDomainSpringDocConfig;
+import com.drizzlepal.domains.common.infrastructure.config.spring.AbstractDomainSpringDocConfig;
 
 /**
  * Springdoc OpenAPI 分组配置：以编程式 GroupedOpenApi 按域划分， 多域整合时各域随自身模块注册分组
@@ -19,8 +19,8 @@ public class AgenticSpringDocConfig extends AbstractDomainSpringDocConfig {
 
     @Bean
     public GroupedOpenApi agenticGroupedOpenApi() {
-        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**")
-                .packagesToScan(basePackage()).addOpenApiCustomizer(domainOpenApiCustomizer()).build();
+        return GroupedOpenApi.builder().group(domainGroup()).pathsToMatch("/api/**").packagesToScan(basePackage())
+                .addOpenApiCustomizer(domainOpenApiCustomizer()).build();
     }
 
 }

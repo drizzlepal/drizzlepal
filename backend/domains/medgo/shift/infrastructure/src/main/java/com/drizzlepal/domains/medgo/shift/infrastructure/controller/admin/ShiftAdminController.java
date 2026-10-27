@@ -19,7 +19,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.shift.application.admin.ShiftAdminService;
 import com.drizzlepal.domains.medgo.shift.application.command.GenerateShiftCommand;
 import com.drizzlepal.domains.medgo.shift.application.command.UpdateShiftCommand;
@@ -37,7 +37,7 @@ import jakarta.validation.Valid;
 @Tag(name = "号源排班管理")
 @RestController
 @RequestMapping("/api/admin/medgo/shifts")
-public class ShiftAdminController extends AbstractInfrastructureController {
+public class ShiftAdminController implements InfrastructureController {
 
     private final ShiftAdminService shiftAdminService;
 

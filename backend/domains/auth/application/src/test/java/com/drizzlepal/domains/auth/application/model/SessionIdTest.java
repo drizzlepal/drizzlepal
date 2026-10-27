@@ -3,6 +3,7 @@ package com.drizzlepal.domains.auth.application.model;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
 
 import static org.junit.jupiter.api.Assertions.*;
 

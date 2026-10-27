@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.content.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
-
 import java.time.LocalDateTime;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 /** 内容修订版本响应。 */
 public class RevisionResponse implements InfrastructureResponse {
@@ -18,20 +18,13 @@ public class RevisionResponse implements InfrastructureResponse {
     /**
      * 构造 RevisionResponse。
      *
-     * @param revNo
-     *        修订版本号
-     * @param title
-     *        标题
-     * @param summary
-     *        摘要
-     * @param body
-     *        正文
-     * @param changeNote
-     *        变更说明
-     * @param updatedBy
-     *        更新人
-     * @param createdAt
-     *        创建时间
+     * @param revNo      修订版本号
+     * @param title      标题
+     * @param summary    摘要
+     * @param body       正文
+     * @param changeNote 变更说明
+     * @param updatedBy  更新人
+     * @param createdAt  创建时间
      */
     public RevisionResponse(int revNo, String title, String summary, String body, String changeNote, String updatedBy,
             LocalDateTime createdAt) {

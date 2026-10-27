@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,7 +40,7 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 @Configuration
-public class AdminApplicationConfig extends AbstractInfrastructureConfig {
+public class AdminApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public UserAdminService userAdminService(UserRepository userRepository, PasswordEncoder passwordEncoder,

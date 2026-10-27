@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
-
 import java.time.LocalDateTime;
 import java.util.List;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 /** 简历详情响应（含装配好的技能/项目列表与模板名称）。 */
 public class ResumeResponse implements InfrastructureResponse {
@@ -31,26 +31,16 @@ public class ResumeResponse implements InfrastructureResponse {
     /**
      * 构造简历响应。
      *
-     * @param id
-     *        简历 ID
-     * @param name
-     *        简历名称
-     * @param targetPosition
-     *        目标岗位
-     * @param status
-     *        状态
-     * @param templateId
-     *        模板 ID
-     * @param templateName
-     *        模板名称
-     * @param profile
-     *        个人档案 JSON 字符串
-     * @param skills
-     *        技能列表
-     * @param projects
-     *        项目经历列表
-     * @param createdAt
-     *        创建时间
+     * @param id             简历 ID
+     * @param name           简历名称
+     * @param targetPosition 目标岗位
+     * @param status         状态
+     * @param templateId     模板 ID
+     * @param templateName   模板名称
+     * @param profile        个人档案 JSON 字符串
+     * @param skills         技能列表
+     * @param projects       项目经历列表
+     * @param createdAt      创建时间
      */
     public ResumeResponse(String id, String name, String targetPosition, String status, String templateId,
             String templateName, String profile, List<SkillResponse> skills, List<ProjectResponse> projects,

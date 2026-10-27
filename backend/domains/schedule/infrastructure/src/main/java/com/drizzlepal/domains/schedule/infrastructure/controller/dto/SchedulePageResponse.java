@@ -17,14 +17,10 @@ public class SchedulePageResponse implements InfrastructureResponse {
     /**
      * 构造日程分页响应。
      *
-     * @param records
-     *        日程记录列表
-     * @param total
-     *        总记录数
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页数量
+     * @param records 日程记录列表
+     * @param total   总记录数
+     * @param page    当前页码
+     * @param size    每页数量
      */
     public SchedulePageResponse(List<ScheduleResponse> records, long total, int page, int size) {
         this.records = records;

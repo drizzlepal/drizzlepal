@@ -6,12 +6,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.application.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 
@@ -103,8 +103,7 @@ public class AuthorizationServiceImpl extends AbstractApplicationService impleme
     /**
      * 把多角色策略归一化为统一 {@link DataAccessScope}（黑名单优先，类别与标签两级 AND）。
      *
-     * @param policies
-     *        角色数据权限策略列表
+     * @param policies 角色数据权限策略列表
      * @return 归一化后的数据访问范围
      */
     private DataAccessScope normalizeScope(List<DataPermissionPolicy> policies) {

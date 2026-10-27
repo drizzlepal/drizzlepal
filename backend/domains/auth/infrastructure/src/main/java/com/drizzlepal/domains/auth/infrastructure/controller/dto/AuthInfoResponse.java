@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 @Schema(description = "用户认证信息响应")
 public class AuthInfoResponse implements InfrastructureResponse {
@@ -31,18 +32,12 @@ public class AuthInfoResponse implements InfrastructureResponse {
     /**
      * 构造 用户认证信息响应。
      *
-     * @param userId
-     *        用户 ID
-     * @param username
-     *        用户名
-     * @param sessionId
-     *        会话 ID
-     * @param roleIds
-     *        角色 ID 集合
-     * @param permissionIds
-     *        权限 ID 集合
-     * @param resourceIds
-     *        资源 ID 集合
+     * @param userId        用户 ID
+     * @param username      用户名
+     * @param sessionId     会话 ID
+     * @param roleIds       角色 ID 集合
+     * @param permissionIds 权限 ID 集合
+     * @param resourceIds   资源 ID 集合
      */
     public AuthInfoResponse(String userId, String username, String sessionId, List<String> roleIds,
             List<String> permissionIds, List<String> resourceIds) {

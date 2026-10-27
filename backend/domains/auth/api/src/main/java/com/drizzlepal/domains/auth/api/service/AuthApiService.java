@@ -2,7 +2,7 @@ package com.drizzlepal.domains.auth.api.service;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.api.Api;
+import com.drizzlepal.domains.common.api.RpcApi;
 
 import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.api.command.ApiGetUsersByIdsCommand;
@@ -11,7 +11,7 @@ import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
 import com.drizzlepal.domains.auth.api.result.ApiUserBriefResult;
 
-public interface AuthApiService extends Api {
+public interface AuthApiService extends RpcApi {
 
     ApiAuthenticationInfoResult getAuthenticationInfo(ApiGetAuthenticationInfoCommand command);
 

@@ -43,13 +43,6 @@
             <artifactId>drizzlepal-commons-cache</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 测试 -->
-        <dependency>
-            <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
-            <version>${revision}</version>
-            <scope>test</scope>
-        </dependency>
         <!-- 测试基础设施 Testcontainers -->
         <dependency>
             <groupId>org.testcontainers</groupId>

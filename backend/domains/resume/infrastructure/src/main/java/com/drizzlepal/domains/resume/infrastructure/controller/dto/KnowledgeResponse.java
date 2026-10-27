@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.resume.infrastructure.controller.dto;
 
-import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
-
 import java.time.LocalDateTime;
 import java.util.List;
+
+import com.drizzlepal.domains.common.infrastructure.controller.dto.InfrastructureResponse;
 
 /** 知识条目响应。 */
 public class KnowledgeResponse implements InfrastructureResponse {
@@ -25,20 +25,13 @@ public class KnowledgeResponse implements InfrastructureResponse {
     /**
      * 构造知识条目响应。
      *
-     * @param id
-     *        知识条目 ID
-     * @param title
-     *        标题
-     * @param summary
-     *        摘要
-     * @param body
-     *        正文
-     * @param bodyFormat
-     *        正文格式
-     * @param skillIds
-     *        关联技能 ID 列表
-     * @param createdAt
-     *        创建时间
+     * @param id         知识条目 ID
+     * @param title      标题
+     * @param summary    摘要
+     * @param body       正文
+     * @param bodyFormat 正文格式
+     * @param skillIds   关联技能 ID 列表
+     * @param createdAt  创建时间
      */
     public KnowledgeResponse(String id, String title, String summary, String body, String bodyFormat,
             List<String> skillIds, LocalDateTime createdAt) {

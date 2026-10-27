@@ -9,13 +9,13 @@ import com.drizzlepal.domains.risk.application.admin.RiskEventQueryService;
 import com.drizzlepal.domains.risk.application.admin.RiskEventQueryServiceImpl;
 import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;
 import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**
  * 风控域应用装配：风控规则管理服务等。
  */
 @Configuration
-public class RiskApplicationConfig extends AbstractInfrastructureConfig {
+public class RiskApplicationConfig implements InfrastructureConfig {
 
     /**
      * 风控规则管理服务。

@@ -16,7 +16,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.application.admin.StaffingAdminService;
 import com.drizzlepal.domains.medgo.staffing.application.command.CreateDepartmentCommand;
 import com.drizzlepal.domains.medgo.staffing.application.command.UpdateDepartmentCommand;
@@ -33,7 +33,7 @@ import jakarta.validation.Valid;
 @Tag(name = "科室管理")
 @RestController
 @RequestMapping("/api/admin/medgo/departments")
-public class DepartmentAdminController extends AbstractInfrastructureController {
+public class DepartmentAdminController implements InfrastructureController {
 
     private final StaffingAdminService staffingAdminService;
 

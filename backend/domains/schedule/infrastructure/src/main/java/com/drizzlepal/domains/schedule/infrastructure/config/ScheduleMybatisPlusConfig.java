@@ -3,10 +3,10 @@ package com.drizzlepal.domains.schedule.infrastructure.config;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.common.infrastructure.config.AbstractInfrastructureConfig;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
 @MapperScan("com.drizzlepal.domains.schedule.infrastructure.persistence.mapper")
-public class ScheduleMybatisPlusConfig extends AbstractInfrastructureConfig {
+public class ScheduleMybatisPlusConfig implements InfrastructureConfig {
 
 }

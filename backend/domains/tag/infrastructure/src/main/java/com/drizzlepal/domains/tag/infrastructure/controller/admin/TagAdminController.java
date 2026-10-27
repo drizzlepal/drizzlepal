@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.common.infrastructure.controller.AbstractInfrastructureController;
 import com.drizzlepal.domains.tag.application.admin.TagAdminService;
 import com.drizzlepal.domains.tag.application.admin.command.CreateTagCommand;
 import com.drizzlepal.domains.tag.application.admin.command.MergeTagCommand;
@@ -23,6 +22,7 @@ import com.drizzlepal.domains.tag.application.admin.result.TagResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagCreateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagMergeRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.admin.dto.TagPageResponse;
@@ -36,7 +36,7 @@ import jakarta.validation.Valid;
 @Tag(name = "标签管理")
 @RestController
 @RequestMapping("/api/admin/tags")
-public class TagAdminController extends AbstractInfrastructureController {
+public class TagAdminController implements InfrastructureController {
 
     private final TagAdminService tagAdminService;
 
