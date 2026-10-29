@@ -1,11 +1,11 @@
 package com.drizzlepal.domains.agentic.api.command;
 
-import com.drizzlepal.domains.common.api.command.ApiCommand;
+import com.drizzlepal.domains.common.api.command.RpcApiCommand;
 
 /**
  * 跨域对称解密命令：以 agentic 域统一密钥解密 {@link ApiEncryptSecretCommand} 产出的密文。
  */
-public class ApiDecryptSecretCommand implements ApiCommand {
+public class ApiDecryptSecretCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 

@@ -3,12 +3,12 @@ package com.drizzlepal.domains.medgo.shift.api.result;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 /**
  * 号源排班信息查询结果（Dubbo 门面跨服务传输，可序列化）。
  */
-public class ApiShiftBookingInfoResult extends AbstractApiResult {
+public class ApiShiftBookingInfoResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 

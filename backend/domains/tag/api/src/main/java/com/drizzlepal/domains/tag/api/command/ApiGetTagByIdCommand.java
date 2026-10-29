@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.tag.api.command;
 
-import com.drizzlepal.domains.common.api.command.ApiCommand;
+import com.drizzlepal.domains.common.api.command.RpcApiCommand;
 
-public class ApiGetTagByIdCommand implements ApiCommand {
+public class ApiGetTagByIdCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 

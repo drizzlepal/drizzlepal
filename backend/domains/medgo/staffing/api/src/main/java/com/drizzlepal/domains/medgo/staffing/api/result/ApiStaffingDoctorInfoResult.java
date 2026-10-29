@@ -1,11 +1,11 @@
 package com.drizzlepal.domains.medgo.staffing.api.result;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 /**
  * 科室医生信息查询结果（Dubbo 门面跨服务传输，可序列化）。
  */
-public class ApiStaffingDoctorInfoResult extends AbstractApiResult {
+public class ApiStaffingDoctorInfoResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -26,20 +26,13 @@ public class ApiStaffingDoctorInfoResult extends AbstractApiResult {
     /**
      * 构造科室医生信息查询结果。
      *
-     * @param id
-     *        医生标识
-     * @param deptId
-     *        科室标识
-     * @param deptName
-     *        科室名称
-     * @param name
-     *        医生姓名
-     * @param title
-     *        医生职称
-     * @param intro
-     *        医生简介
-     * @param accepting
-     *        是否接诊
+     * @param id        医生标识
+     * @param deptId    科室标识
+     * @param deptName  科室名称
+     * @param name      医生姓名
+     * @param title     医生职称
+     * @param intro     医生简介
+     * @param accepting 是否接诊
      */
     public ApiStaffingDoctorInfoResult(String id, String deptId, String deptName, String name, String title,
             String intro, boolean accepting) {

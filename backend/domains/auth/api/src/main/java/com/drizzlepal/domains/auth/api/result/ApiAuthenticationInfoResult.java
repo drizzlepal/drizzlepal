@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.api.result;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 import java.util.Set;
 
-public class ApiAuthenticationInfoResult extends AbstractApiResult {
+public class ApiAuthenticationInfoResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -23,18 +23,12 @@ public class ApiAuthenticationInfoResult extends AbstractApiResult {
     /**
      * 构造认证信息结果。
      *
-     * @param userId
-     *        用户ID
-     * @param username
-     *        用户名
-     * @param sessionId
-     *        会话ID
-     * @param roleIds
-     *        角色ID集合
-     * @param permissionIds
-     *        权限ID集合
-     * @param resourceIds
-     *        资源ID集合
+     * @param userId        用户ID
+     * @param username      用户名
+     * @param sessionId     会话ID
+     * @param roleIds       角色ID集合
+     * @param permissionIds 权限ID集合
+     * @param resourceIds   资源ID集合
      */
     public ApiAuthenticationInfoResult(String userId, String username, String sessionId, Set<String> roleIds,
             Set<String> permissionIds, Set<String> resourceIds) {

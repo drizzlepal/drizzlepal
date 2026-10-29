@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.api.result;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 import java.util.List;
 
-public class ApiResourceAccessResult extends AbstractApiResult {
+public class ApiResourceAccessResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -37,32 +37,19 @@ public class ApiResourceAccessResult extends AbstractApiResult {
     /**
      * 构造资源访问结果。
      *
-     * @param granted
-     *        是否授权
-     * @param scopeConfigured
-     *        是否配置了数据范围
-     * @param selfOnly
-     *        是否仅允许访问自有数据
-     * @param categoryWhitelist
-     *        标签类别白名单
-     * @param categoryBlacklist
-     *        标签类别黑名单
-     * @param tagWhitelist
-     *        标签白名单
-     * @param tagBlacklist
-     *        标签黑名单
-     * @param organizationWhitelist
-     *        组织白名单
-     * @param organizationBlacklist
-     *        组织黑名单
-     * @param ownerWhitelist
-     *        所有者白名单
-     * @param ownerBlacklist
-     *        所有者黑名单
-     * @param resourceTypeWhitelist
-     *        资源类型白名单
-     * @param resourceTypeBlacklist
-     *        资源类型黑名单
+     * @param granted               是否授权
+     * @param scopeConfigured       是否配置了数据范围
+     * @param selfOnly              是否仅允许访问自有数据
+     * @param categoryWhitelist     标签类别白名单
+     * @param categoryBlacklist     标签类别黑名单
+     * @param tagWhitelist          标签白名单
+     * @param tagBlacklist          标签黑名单
+     * @param organizationWhitelist 组织白名单
+     * @param organizationBlacklist 组织黑名单
+     * @param ownerWhitelist        所有者白名单
+     * @param ownerBlacklist        所有者黑名单
+     * @param resourceTypeWhitelist 资源类型白名单
+     * @param resourceTypeBlacklist 资源类型黑名单
      */
     public ApiResourceAccessResult(boolean granted, boolean scopeConfigured, boolean selfOnly,
             List<String> categoryWhitelist, List<String> categoryBlacklist, List<String> tagWhitelist,

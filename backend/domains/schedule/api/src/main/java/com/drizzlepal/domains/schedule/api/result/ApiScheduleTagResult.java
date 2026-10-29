@@ -2,10 +2,10 @@ package com.drizzlepal.domains.schedule.api.result;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 /** 日程标签结果（数据来自标签领域）。标签可同时属于多个类别。 */
-public class ApiScheduleTagResult extends AbstractApiResult {
+public class ApiScheduleTagResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -20,14 +20,10 @@ public class ApiScheduleTagResult extends AbstractApiResult {
     /**
      * 构造日程标签结果。
      *
-     * @param id
-     *        标识
-     * @param name
-     *        名称
-     * @param categoryIds
-     *        所属类别标识列表（可同时属于多个类别）
-     * @param color
-     *        颜色
+     * @param id          标识
+     * @param name        名称
+     * @param categoryIds 所属类别标识列表（可同时属于多个类别）
+     * @param color       颜色
      */
     public ApiScheduleTagResult(String id, String name, List<String> categoryIds, String color) {
         this.id = id;

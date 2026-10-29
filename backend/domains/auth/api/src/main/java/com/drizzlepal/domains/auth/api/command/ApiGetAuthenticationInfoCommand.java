@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.auth.api.command;
 
-import com.drizzlepal.domains.common.api.command.ApiCommand;
+import com.drizzlepal.domains.common.api.command.RpcApiCommand;
 
-public class ApiGetAuthenticationInfoCommand implements ApiCommand {
+public class ApiGetAuthenticationInfoCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 

@@ -3,10 +3,10 @@ package com.drizzlepal.domains.schedule.api.command;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.common.api.command.ApiCommand;
+import com.drizzlepal.domains.common.api.command.RpcApiCommand;
 
 /** 创建日程命令。 */
-public class ApiCreateScheduleCommand implements ApiCommand {
+public class ApiCreateScheduleCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 

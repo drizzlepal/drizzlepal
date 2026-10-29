@@ -1,16 +1,16 @@
 package com.drizzlepal.domains.auth.api.result;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 /**
  * auth 域标签引用计数结果：统计某标签在 auth 域被引用的次数。
  *
  * <p>
- * 覆盖三处引用：资源标签 {@code resources.tag_id}、组织标签 {@code organization_tag}、
- * 数据权限策略 {@code data_permission_policies.scope_values}（仅 TAG_ID_* 策略）。
+ * 覆盖三处引用：资源标签 {@code resources.tag_id}、组织标签 {@code organization_tag}、 数据权限策略
+ * {@code data_permission_policies.scope_values}（仅 TAG_ID_* 策略）。
  * </p>
  */
-public class ApiAuthTagReferenceCountResult extends AbstractApiResult {
+public class ApiAuthTagReferenceCountResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -23,12 +23,9 @@ public class ApiAuthTagReferenceCountResult extends AbstractApiResult {
     /**
      * 构造 auth 域标签引用计数结果。
      *
-     * @param resourceReferences
-     *        资源标签引用数
-     * @param organizationReferences
-     *        组织标签引用数
-     * @param dataPolicyReferences
-     *        数据权限策略引用数
+     * @param resourceReferences     资源标签引用数
+     * @param organizationReferences 组织标签引用数
+     * @param dataPolicyReferences   数据权限策略引用数
      */
     public ApiAuthTagReferenceCountResult(long resourceReferences, long organizationReferences,
             long dataPolicyReferences) {

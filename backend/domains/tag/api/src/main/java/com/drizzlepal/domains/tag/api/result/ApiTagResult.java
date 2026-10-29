@@ -2,10 +2,10 @@ package com.drizzlepal.domains.tag.api.result;
 
 import java.util.List;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 /** 标签结果。 */
-public class ApiTagResult extends AbstractApiResult {
+public class ApiTagResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -19,18 +19,12 @@ public class ApiTagResult extends AbstractApiResult {
     /**
      * 构造标签结果。
      *
-     * @param id
-     *        标识
-     * @param name
-     *        名称
-     * @param slug
-     *        URL 友好标识
-     * @param categoryIds
-     *        所属类别标识列表
-     * @param color
-     *        颜色
-     * @param description
-     *        描述
+     * @param id          标识
+     * @param name        名称
+     * @param slug        URL 友好标识
+     * @param categoryIds 所属类别标识列表
+     * @param color       颜色
+     * @param description 描述
      */
     public ApiTagResult(String id, String name, String slug, List<String> categoryIds, String color,
             String description) {

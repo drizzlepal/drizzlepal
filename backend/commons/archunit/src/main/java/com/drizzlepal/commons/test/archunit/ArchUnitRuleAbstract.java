@@ -56,6 +56,8 @@ public class ArchUnitRuleAbstract {
     }
 
     static String API_INTERFACR = "com.drizzlepal.domains.common.api.RpcApi";
+    static String API_COMMAND_INTERFACR = "com.drizzlepal.domains.common.api.command.RpcApiCommand";
+    static String API_RESULT_INTERFACR = "com.drizzlepal.domains.common.api.result.RpcApiResult";
     static final String INFRASTRUCTURE_CONFIG = "com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig";
     static final String INFRASTRUCTURE_CONTROLLER = "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController";
 

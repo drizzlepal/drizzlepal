@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.tag.api.result;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 import java.util.List;
 
 /** 标签类别树节点结果。 */
-public class ApiTagCategoryTreeNodeResult extends AbstractApiResult {
+public class ApiTagCategoryTreeNodeResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -18,18 +18,12 @@ public class ApiTagCategoryTreeNodeResult extends AbstractApiResult {
     /**
      * 构造标签类别树节点结果。
      *
-     * @param id
-     *        标识
-     * @param name
-     *        名称
-     * @param parentId
-     *        父节点标识
-     * @param sort
-     *        排序值
-     * @param description
-     *        描述
-     * @param children
-     *        子节点列表
+     * @param id          标识
+     * @param name        名称
+     * @param parentId    父节点标识
+     * @param sort        排序值
+     * @param description 描述
+     * @param children    子节点列表
      */
     public ApiTagCategoryTreeNodeResult(String id, String name, String parentId, int sort, String description,
             List<ApiTagCategoryTreeNodeResult> children) {

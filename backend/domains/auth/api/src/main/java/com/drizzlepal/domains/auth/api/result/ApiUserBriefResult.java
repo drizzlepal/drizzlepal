@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.auth.api.result;
 
-import com.drizzlepal.domains.common.api.result.AbstractApiResult;
+import com.drizzlepal.domains.common.api.result.RpcApiResult;
 
 /** 用户简要信息（供跨域展示场景使用）。 */
-public class ApiUserBriefResult extends AbstractApiResult {
+public class ApiUserBriefResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
@@ -14,10 +14,8 @@ public class ApiUserBriefResult extends AbstractApiResult {
     /**
      * 构造用户简要信息。
      *
-     * @param id
-     *        用户 ID
-     * @param username
-     *        用户名
+     * @param id       用户 ID
+     * @param username 用户名
      */
     public ApiUserBriefResult(String id, String username) {
         this.id = id;
