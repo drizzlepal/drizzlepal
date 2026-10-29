@@ -8,16 +8,16 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatcher;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.backup.BackupArchive;
-import com.drizzlepal.domains.auth.application.backup.BackupArchiveReader;
-import com.drizzlepal.domains.auth.application.backup.BackupArchiveWriter;
-import com.drizzlepal.domains.auth.application.backup.BackupManifest;
-import com.drizzlepal.domains.auth.application.backup.BackupObjectFile;
-import com.drizzlepal.domains.auth.application.backup.TableSqlFile;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupImportResult;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupResult;
 import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidException;
 import com.drizzlepal.domains.auth.application.exception.BackupExportFailedException;
-import com.drizzlepal.domains.auth.application.service.result.SystemBackupImportResult;
-import com.drizzlepal.domains.auth.application.service.result.SystemBackupResult;
+import com.drizzlepal.domains.auth.application.model.BackupArchive;
+import com.drizzlepal.domains.auth.application.model.BackupManifest;
+import com.drizzlepal.domains.auth.application.model.BackupObjectFile;
+import com.drizzlepal.domains.auth.application.model.TableSqlFile;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveReader;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveWriter;
 import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackup;
 import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntry;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentity;
@@ -55,9 +55,12 @@ class SystemBackupServiceImplTest {
     private final BackupDatabasePort database = mock(BackupDatabasePort.class);
     private final BackupStoragePort storage = mock(BackupStoragePort.class);
     private final BackupObjectStoragePort objects = mock(BackupObjectStoragePort.class);
+    private final BackupArchiveReader backupArchiveReader = mock(BackupArchiveReader.class);
+    private final BackupArchiveWriter backupArchiveWriter = mock(BackupArchiveWriter.class);
     private final DomainLogger logger = mock(DomainLogger.class);
 
-    private final SystemBackupServiceImpl service = new SystemBackupServiceImpl(repository, database, storage, objects, logger);
+    private final SystemBackupServiceImpl service = new SystemBackupServiceImpl(repository, database, storage, objects,
+            logger, backupArchiveReader, backupArchiveWriter);
 
     private TableIdentity parent() {
         return new TableIdentity("auth", "parent_item");
@@ -72,11 +75,10 @@ class SystemBackupServiceImplTest {
         when(database.listTables()).thenReturn(List.of(parent()));
         when(database.describeTable(parent())).thenReturn(parentMetadata());
         AtomicLong rows = new AtomicLong();
-        when(database.readTableRows(any(), any(), any(RowConsumer.class)))
-                .thenAnswer(invocation -> {
-                    invocation.getArgument(2, RowConsumer.class).accept(new Object[] { "p1", "alpha" });
-                    return rows.incrementAndGet();
-                });
+        when(database.readTableRows(any(), any(), any(RowConsumer.class))).thenAnswer(invocation -> {
+            invocation.getArgument(2, RowConsumer.class).accept(new Object[] { "p1", "alpha" });
+            return rows.incrementAndGet();
+        });
 
         BackupObjectEntry entry = new BackupObjectEntry("drizzlepal-content", "content/c1/a.png", "image/png", 4L);
         when(objects.listObjects()).thenReturn(List.of(entry));
@@ -101,8 +103,8 @@ class SystemBackupServiceImplTest {
 
         verify(storage).putObject(anyString(), any(), anyLong(), eq("application/zip"));
         // 仓储落库的聚合根需携带对象统计字段
-        verify(repository).save(argThat((SystemBackup backup) -> backup.getObjectCount() == 1
-                && backup.getObjectBytes() == 4L));
+        verify(repository)
+                .save(argThat((SystemBackup backup) -> backup.getObjectCount() == 1 && backup.getObjectBytes() == 4L));
     }
 
     @Test
@@ -148,13 +150,13 @@ class SystemBackupServiceImplTest {
     void shouldImportStoredBackupAndReplayObjects() throws Exception {
         BackupManifest manifest = new BackupManifest(BackupManifest.CURRENT_VERSION, "2026-01-01T00:00:00",
                 List.of(new BackupManifest.TableEntry("auth", "parent_item", 1L)), 1, 1L,
-                List.of(new BackupManifest.ObjectEntry("drizzlepal-content", "content/c1/a.png", "image/png", 4L)),
-                1, 4L);
+                List.of(new BackupManifest.ObjectEntry("drizzlepal-content", "content/c1/a.png", "image/png", 4L)), 1,
+                4L);
         List<TableSqlFile> sqlFiles = List.of(new TableSqlFile("auth", "parent_item", 1L,
                 "INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"));
-        List<BackupObjectFile> objectFiles = List.of(new BackupObjectFile("drizzlepal-content", "content/c1/a.png",
-                "image/png", new byte[] { 1, 2, 3, 4 }));
-        byte[] zipBytes = BackupArchiveWriter.write(manifest, sqlFiles, objectFiles);
+        List<BackupObjectFile> objectFiles = List.of(
+                new BackupObjectFile("drizzlepal-content", "content/c1/a.png", "image/png", new byte[] { 1, 2, 3, 4 }));
+        byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
 
         SystemBackup backup = new SystemBackup(BACKUP_ID, OBJECT_KEY, "backup.zip", zipBytes.length, 1, 1L, 1, 4L);
         when(repository.findById(BACKUP_ID)).thenReturn(Optional.of(backup));
@@ -173,12 +175,12 @@ class SystemBackupServiceImplTest {
 
     @Test
     void shouldImportUploadedBackupFile() throws Exception {
-        BackupManifest manifest = new BackupManifest(BackupManifest.CURRENT_VERSION, "2026-01-01T00:00:00",
-                List.of(), 0, 0L, List.of(), 0, 0L);
-        byte[] zipBytes = BackupArchiveWriter.write(manifest, List.of(), null);
+        BackupManifest manifest = new BackupManifest(BackupManifest.CURRENT_VERSION, "2026-01-01T00:00:00", List.of(),
+                0, 0L, List.of(), 0, 0L);
+        byte[] zipBytes = backupArchiveWriter.write(manifest, List.of(), null);
 
-        SystemBackupImportResult result = service.importFromUpload(
-                new java.io.ByteArrayInputStream(zipBytes), "backup.zip", OPERATOR);
+        SystemBackupImportResult result = service.importFromUpload(new java.io.ByteArrayInputStream(zipBytes),
+                "backup.zip", OPERATOR);
 
         TestIo.output("uploadedTableCount", result.tableCount());
         assertEquals(0, result.tableCount());
@@ -188,8 +190,7 @@ class SystemBackupServiceImplTest {
     @Test
     void shouldRejectEmptyUpload() {
         TestIo.output("exception", BackupArchiveInvalidException.class.getSimpleName());
-        assertThrows(BackupArchiveInvalidException.class,
-                () -> service.importFromUpload(null, "empty.zip", OPERATOR));
+        assertThrows(BackupArchiveInvalidException.class, () -> service.importFromUpload(null, "empty.zip", OPERATOR));
     }
 
     @Test

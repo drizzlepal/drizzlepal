@@ -8,22 +8,22 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.tag.api.TagApiService;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
 import com.drizzlepal.domains.tag.api.result.ApiTagResult;
-import com.drizzlepal.domains.tag.api.service.TagApiService;
-import com.drizzlepal.domains.tag.application.admin.TagAdminService;
-import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
-import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTagTreeNode;
-import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.admin.result.TagResult;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTagTreeNode;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
+import com.drizzlepal.domains.tag.application.dto.TagResult;
+import com.drizzlepal.domains.tag.application.service.TagAdminService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
 
 @Component
 @DubboService
-public class TagApiServiceImpl  implements TagApiService {
+public class TagApiServiceImpl implements TagApiService {
 
     private final TagAdminService tagAdminService;
     private final TagCategoryAdminService tagCategoryAdminService;
@@ -32,12 +32,9 @@ public class TagApiServiceImpl  implements TagApiService {
     /**
      * 构造标签 API 服务实现。
      *
-     * @param tagAdminService
-     *        标签管理服务
-     * @param tagCategoryAdminService
-     *        标签类别管理服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param tagAdminService         标签管理服务
+     * @param tagCategoryAdminService 标签类别管理服务
+     * @param tokenContextProvider    令牌上下文提供者
      */
     public TagApiServiceImpl(TagAdminService tagAdminService, TagCategoryAdminService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {

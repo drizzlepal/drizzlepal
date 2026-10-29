@@ -24,8 +24,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
-import com.drizzlepal.domains.auth.application.admin.result.DataPermissionPolicyResult;
+import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyResult;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminService;
+import com.drizzlepal.domains.auth.infrastructure.controller.DataPermissionPolicyAdminController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

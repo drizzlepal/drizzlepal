@@ -4,10 +4,10 @@ import java.util.List;
 
 import org.apache.dubbo.config.annotation.DubboService;
 
+import com.drizzlepal.domains.content.api.ContentApiService;
 import com.drizzlepal.domains.content.api.command.ApiGetContentByIdCommand;
 import com.drizzlepal.domains.content.api.result.ApiContentResult;
 import com.drizzlepal.domains.content.api.result.ApiContentTagResult;
-import com.drizzlepal.domains.content.api.service.ContentApiService;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;

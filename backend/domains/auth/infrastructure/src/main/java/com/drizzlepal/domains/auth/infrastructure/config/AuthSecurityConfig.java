@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
-import com.drizzlepal.domains.auth.infrastructure.security.BcryptPasswordEncoderAdapter;
+import com.drizzlepal.domains.auth.infrastructure.port.BcryptPasswordEncoderAdapter;
 
 @Configuration
 public class AuthSecurityConfig implements InfrastructureConfig {

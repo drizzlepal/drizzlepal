@@ -1,10 +1,9 @@
 package com.drizzlepal.domains.auth.application.service;
 
 import com.drizzlepal.domains.common.application.service.ApplicationService;
-
-import com.drizzlepal.domains.auth.application.service.result.EffectiveSettingResult;
-import com.drizzlepal.domains.auth.application.service.result.EffectiveSettingsResult;
-import com.drizzlepal.domains.auth.application.service.result.SettingResult;
+import com.drizzlepal.domains.auth.application.dto.EffectiveSettingResult;
+import com.drizzlepal.domains.auth.application.dto.EffectiveSettingsResult;
+import com.drizzlepal.domains.auth.application.dto.SettingResult;
 
 /** 设置值服务接口（用户级 + 生效设置）。 */
 public interface SettingValueService extends ApplicationService {

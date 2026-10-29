@@ -4,9 +4,9 @@ import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.risk.domain.model.RiskRule;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleId;
-import com.drizzlepal.domains.risk.domain.query.RiskRuleQuery;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQuery;
 
 /**
  * 风控规则仓储。

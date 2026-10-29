@@ -12,9 +12,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.schedule.application.ScheduleService;
-import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleService;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -48,9 +48,8 @@ class ScheduleControllerTest {
     @Test
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        when(scheduleService.create(any(), anyString())).thenReturn(
-                scheduleResult("sch-1", "评审会议",
-                        List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"))));
+        when(scheduleService.create(any(), anyString())).thenReturn(scheduleResult("sch-1", "评审会议",
+                List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"))));
         String body = objectMapper.writeValueAsString(
                 java.util.Map.of("title", "评审会议", "description", "讨论", "startTime", "2026-08-04T09:00:00", "endTime",
                         "2026-08-04T10:00:00", "allDay", false, "tagIds", List.of("tag-1")));

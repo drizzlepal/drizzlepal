@@ -5,24 +5,26 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
-import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
-import com.drizzlepal.domains.auth.application.admin.OrganizationAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
-import com.drizzlepal.domains.auth.application.admin.PermissionAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
-import com.drizzlepal.domains.auth.application.admin.ResourceAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
-import com.drizzlepal.domains.auth.application.admin.RoleAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.admin.SettingAdminService;
-import com.drizzlepal.domains.auth.application.admin.SettingAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.admin.UserAdminService;
-import com.drizzlepal.domains.auth.application.admin.UserAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveReader;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveWriter;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.service.OrganizationAdminService;
+import com.drizzlepal.domains.auth.application.service.OrganizationAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
+import com.drizzlepal.domains.auth.application.service.PermissionAdminService;
+import com.drizzlepal.domains.auth.application.service.PermissionAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.service.ResourceAdminService;
+import com.drizzlepal.domains.auth.application.service.ResourceAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.service.RoleAdminService;
+import com.drizzlepal.domains.auth.application.service.RoleAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.service.SettingAdminService;
+import com.drizzlepal.domains.auth.application.service.SettingAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.service.SystemBackupService;
 import com.drizzlepal.domains.auth.application.service.SystemBackupServiceImpl;
+import com.drizzlepal.domains.auth.application.service.UserAdminService;
+import com.drizzlepal.domains.auth.application.service.UserAdminServiceImpl;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
 import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
@@ -102,9 +104,10 @@ public class AdminApplicationConfig implements InfrastructureConfig {
     @Bean
     public SystemBackupService systemBackupService(SystemBackupRepository systemBackupRepository,
             BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort,
-            BackupObjectStoragePort backupObjectStoragePort, DomainLogger domainLogger) {
+            BackupObjectStoragePort backupObjectStoragePort, DomainLogger domainLogger,
+            BackupArchiveReader backupArchiveReader, BackupArchiveWriter backupArchiveWriter) {
         return new SystemBackupServiceImpl(systemBackupRepository, backupDatabasePort, backupStoragePort,
-                backupObjectStoragePort, domainLogger);
+                backupObjectStoragePort, domainLogger, backupArchiveReader, backupArchiveWriter);
     }
 
 }

@@ -7,6 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.auth.application.dto.ResourceAccessResult;
+import com.drizzlepal.domains.auth.application.service.AuthorizationServiceImpl;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;

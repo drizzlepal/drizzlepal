@@ -2,6 +2,8 @@ package com.drizzlepal.domains.port.domain.port;
 
 import java.util.Map;
 
+import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
+
 /**
  * 端口 SPI 接口：统一的内部/外部能力调用契约。
  *
@@ -15,13 +17,10 @@ public interface Port {
     /**
      * 执行端口能力。
      *
-     * @param input
-     *        业务输入参数，键值对形式
-     * @param config
-     *        端口配置参数，来源于持久化 configJson
+     * @param input  业务输入参数，键值对形式
+     * @param config 端口配置参数，来源于持久化 configJson
      * @return 执行结果，键值对形式（约定包含 success、data/error 等字段）
-     * @throws PortExecutionException
-     *         执行失败时抛出，包含错误码与详情
+     * @throws PortExecutionException 执行失败时抛出，包含错误码与详情
      */
     Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config) throws PortExecutionException;
 

@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.drizzlepal.domains.audit.domain.model.OperationAuditRecord;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditId;
-import com.drizzlepal.domains.audit.domain.query.OperationLogQuery;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQuery;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 

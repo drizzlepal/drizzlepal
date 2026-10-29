@@ -27,7 +27,8 @@ import static org.mockito.Mockito.mock;
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = { com.drizzlepal.domains.schedule.infrastructure.port.ScheduleTagQueryPortImpl.class }),
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                classes = { com.drizzlepal.domains.schedule.infrastructure.authorization.AuthScheduleAuthorizationPort.class }) })
+                classes = {
+                        com.drizzlepal.domains.schedule.infrastructure.port.AuthScheduleAuthorizationPort.class }) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,
@@ -52,7 +53,7 @@ public class TestScheduleInfrastructureApplication {
     }
 
     @Bean
-    public com.drizzlepal.domains.schedule.application.authorization.ScheduleAuthorizationPort scheduleAuthorizationPort() {
-        return mock(com.drizzlepal.domains.schedule.application.authorization.ScheduleAuthorizationPort.class);
+    public com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationPort scheduleAuthorizationPort() {
+        return mock(com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationPort.class);
     }
 }

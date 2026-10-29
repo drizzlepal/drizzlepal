@@ -16,7 +16,9 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.schedule.application.authorization.ScheduleAuthorizationPort;
+import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationPort;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminServiceImpl;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;

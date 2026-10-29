@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
 import com.drizzlepal.domains.auth.domain.port.TagInfo;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tag.api.TagApiService;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
-import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Component
 public class AuthTagQueryPortImpl implements TagQueryPort {

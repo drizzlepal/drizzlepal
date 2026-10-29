@@ -25,6 +25,7 @@
         <module>ai</module>
         <module>agent</module>
         <module>archunit</module>
+        <module>springtest</module>
     </modules>
     <name>Drizzlepal Commons</name>
     <description>drizzlepal 公共包</description>

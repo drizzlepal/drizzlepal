@@ -12,15 +12,14 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
 import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepository;
-import com.drizzlepal.domains.resume.infrastructure.persistence.assembler.ResumeTemplateAssembler;
+import com.drizzlepal.domains.resume.infrastructure.assembler.ResumeTemplateAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeTemplateDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeTemplateMapper;
 
 /** 简历模板仓储实现：模板 CRUD 与「内置 + 自定义」查询。 */
 @Repository
 public class ResumeTemplateRepositoryImpl extends BaseMybatisPlusRepository<ResumeTemplateMapper, ResumeTemplateDO>
-        implements
-            ResumeTemplateRepository {
+        implements ResumeTemplateRepository {
 
     private final ResumeTemplateAssembler templateAssembler;
 
@@ -29,12 +28,9 @@ public class ResumeTemplateRepositoryImpl extends BaseMybatisPlusRepository<Resu
     /**
      * 构造简历模板仓储实现。
      *
-     * @param resumeTemplateMapper
-     *        模板 Mapper
-     * @param templateAssembler
-     *        模板装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param resumeTemplateMapper 模板 Mapper
+     * @param templateAssembler    模板装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ResumeTemplateRepositoryImpl(ResumeTemplateMapper resumeTemplateMapper,
             ResumeTemplateAssembler templateAssembler, TokenContextProvider tokenContextProvider) {

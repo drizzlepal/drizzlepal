@@ -9,12 +9,12 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.risk.domain.model.RiskBlacklist;
-import com.drizzlepal.domains.risk.domain.query.RiskBlacklistQuery;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistQuery;
 import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepository;
+import com.drizzlepal.domains.risk.infrastructure.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskBlacklistDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskBlacklistMapper;
-import com.drizzlepal.domains.risk.infrastructure.persistence.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**

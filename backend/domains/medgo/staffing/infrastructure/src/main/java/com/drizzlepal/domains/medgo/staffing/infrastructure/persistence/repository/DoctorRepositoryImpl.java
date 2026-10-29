@@ -9,7 +9,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Doctor;
 import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorId;
 import com.drizzlepal.domains.medgo.staffing.domain.repository.DoctorRepository;
-import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.assembler.DoctorAssembler;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DoctorAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DoctorDO;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.DoctorMapper;
 
@@ -25,12 +25,9 @@ public class DoctorRepositoryImpl extends BaseMybatisPlusRepository<DoctorMapper
     /**
      * 构造医生仓储实现。
      *
-     * @param mapper
-     *        医生 Mapper
-     * @param assembler
-     *        医生装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               医生 Mapper
+     * @param assembler            医生装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public DoctorRepositoryImpl(DoctorMapper mapper, DoctorAssembler assembler,
             TokenContextProvider tokenContextProvider) {

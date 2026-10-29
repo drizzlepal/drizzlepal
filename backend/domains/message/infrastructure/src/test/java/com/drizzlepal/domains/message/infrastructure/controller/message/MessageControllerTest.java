@@ -17,15 +17,16 @@ import org.springframework.http.ResponseEntity;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
-import com.drizzlepal.domains.message.application.command.CommentPageQuery;
-import com.drizzlepal.domains.message.application.command.MessagePageQuery;
-import com.drizzlepal.domains.message.application.command.MessageReadAllCmd;
-import com.drizzlepal.domains.message.infrastructure.controller.message.dto.CommentCreateRequest;
-import com.drizzlepal.domains.message.application.result.CommentDTO;
-import com.drizzlepal.domains.message.application.result.MessageDTO;
-import com.drizzlepal.domains.message.application.result.ReadAllResult;
+import com.drizzlepal.domains.message.application.dto.CommentCreateCmd;
+import com.drizzlepal.domains.message.application.dto.CommentDTO;
+import com.drizzlepal.domains.message.application.dto.CommentPageQuery;
+import com.drizzlepal.domains.message.application.dto.MessageDTO;
+import com.drizzlepal.domains.message.application.dto.MessagePageQuery;
+import com.drizzlepal.domains.message.application.dto.MessageReadAllCmd;
+import com.drizzlepal.domains.message.application.dto.ReadAllResult;
 import com.drizzlepal.domains.message.application.service.MessageService;
+import com.drizzlepal.domains.message.infrastructure.controller.MessageController;
+import com.drizzlepal.domains.message.infrastructure.controller.request.CommentCreateRequest;
 
 /** MessageController 测试。 */
 class MessageControllerTest {

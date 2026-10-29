@@ -3,14 +3,13 @@ package com.drizzlepal.domains.risk.domain.service;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.drizzlepal.domains.risk.domain.model.RiskBlacklist;
-import com.drizzlepal.domains.risk.domain.model.RiskRule;
-import com.drizzlepal.domains.risk.domain.model.RiskWhitelist;
-import com.drizzlepal.domains.risk.domain.valueobject.RiskDecision;
-import com.drizzlepal.domains.risk.domain.valueobject.RiskDecisionResult;
-import com.drizzlepal.domains.risk.domain.valueobject.RiskLevel;
-import com.drizzlepal.domains.risk.domain.valueobject.RuleCondition;
-
+import com.drizzlepal.domains.risk.domain.model.enums.RiskDecision;
+import com.drizzlepal.domains.risk.domain.model.enums.RiskLevel;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskDecisionResult;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RuleCondition;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 
@@ -28,26 +27,23 @@ public class RiskEngineImpl implements RiskEngine {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /** 构造风险判定引擎：装配规则集与黑白名单数据。 */
-    public RiskEngineImpl(List<RiskRule> rules, List<RiskWhitelist> whitelists,
-            List<RiskBlacklist> blacklists) {
+    public RiskEngineImpl(List<RiskRule> rules, List<RiskWhitelist> whitelists, List<RiskBlacklist> blacklists) {
         this.rules = rules;
         this.whitelists = whitelists;
         this.blacklists = blacklists;
     }
 
     @Override
-    public RiskDecisionResult judge(String scene, String userId, String identifier, String ip,
-            String deviceId, String extraParams) {
+    public RiskDecisionResult judge(String scene, String userId, String identifier, String ip, String deviceId,
+            String extraParams) {
         // 1. 白名单优先：命中直接放行
         if (matchWhitelist(typeOf(scene), userId, identifier, ip, deviceId)) {
-            return new RiskDecisionResult(RiskDecision.PASS, RiskLevel.LOW, 0,
-                    new ArrayList<>(), "命中白名单，直接放行");
+            return new RiskDecisionResult(RiskDecision.PASS, RiskLevel.LOW, 0, new ArrayList<>(), "命中白名单，直接放行");
         }
 
         // 2. 黑名单次优先：命中直接拒绝
         if (matchBlacklist(typeOf(scene), userId, identifier, ip, deviceId)) {
-            return new RiskDecisionResult(RiskDecision.BLOCK, RiskLevel.CRITICAL, 100,
-                    new ArrayList<>(), "命中黑名单，直接拒绝");
+            return new RiskDecisionResult(RiskDecision.BLOCK, RiskLevel.CRITICAL, 100, new ArrayList<>(), "命中黑名单，直接拒绝");
         }
 
         // 3. 规则逐条匹配（按优先级升序，已在外部排序）
@@ -58,8 +54,7 @@ public class RiskEngineImpl implements RiskEngine {
             if (!scene.equals(rule.scene()) || !"ACTIVE".equals(rule.status())) {
                 continue;
             }
-            if (matchConditions(rule.conditionsJson(), userId, identifier, ip, deviceId,
-                    extraParams)) {
+            if (matchConditions(rule.conditionsJson(), userId, identifier, ip, deviceId, extraParams)) {
                 hitRuleCodes.add(rule.code());
                 int ruleScore = scoreOf(rule.action());
                 if (ruleScore > maxScore) {
@@ -77,8 +72,7 @@ public class RiskEngineImpl implements RiskEngine {
         }
 
         // 4. 未命中任何规则：默认放行
-        return new RiskDecisionResult(RiskDecision.PASS, RiskLevel.LOW, 0, new ArrayList<>(),
-                "未命中任何风控规则，默认放行");
+        return new RiskDecisionResult(RiskDecision.PASS, RiskLevel.LOW, 0, new ArrayList<>(), "未命中任何风控规则，默认放行");
     }
 
     @Override
@@ -95,8 +89,7 @@ public class RiskEngineImpl implements RiskEngine {
         return RiskLevel.LOW;
     }
 
-    private boolean matchWhitelist(String type, String userId, String identifier, String ip,
-            String deviceId) {
+    private boolean matchWhitelist(String type, String userId, String identifier, String ip, String deviceId) {
         for (RiskWhitelist wl : whitelists) {
             if (matchTarget(wl.type(), type, userId, identifier, ip, deviceId, wl.value())) {
                 return true;
@@ -105,8 +98,7 @@ public class RiskEngineImpl implements RiskEngine {
         return false;
     }
 
-    private boolean matchBlacklist(String type, String userId, String identifier, String ip,
-            String deviceId) {
+    private boolean matchBlacklist(String type, String userId, String identifier, String ip, String deviceId) {
         for (RiskBlacklist bl : blacklists) {
             if (matchTarget(bl.type(), type, userId, identifier, ip, deviceId, bl.value())) {
                 return true;
@@ -115,8 +107,8 @@ public class RiskEngineImpl implements RiskEngine {
         return false;
     }
 
-    private boolean matchTarget(String listType, String sceneType, String userId,
-            String identifier, String ip, String deviceId, String listValue) {
+    private boolean matchTarget(String listType, String sceneType, String userId, String identifier, String ip,
+            String deviceId, String listValue) {
         switch (listType) {
             case "USER":
                 return userId != null && userId.equals(listValue);
@@ -144,14 +136,15 @@ public class RiskEngineImpl implements RiskEngine {
         }
     }
 
-    private boolean matchConditions(String conditionsJson, String userId, String identifier,
-            String ip, String deviceId, String extraParams) {
+    private boolean matchConditions(String conditionsJson, String userId, String identifier, String ip, String deviceId,
+            String extraParams) {
         if (conditionsJson == null || conditionsJson.isBlank()) {
             return true;
         }
         try {
             List<RuleCondition> conditions = objectMapper.readValue(conditionsJson,
-                    new TypeReference<List<RuleCondition>>() {});
+                    new TypeReference<List<RuleCondition>>() {
+                    });
             for (RuleCondition condition : conditions) {
                 if (!matchCondition(condition, userId, identifier, ip, deviceId, extraParams)) {
                     return false;
@@ -163,10 +156,9 @@ public class RiskEngineImpl implements RiskEngine {
         }
     }
 
-    private boolean matchCondition(RuleCondition condition, String userId, String identifier,
-            String ip, String deviceId, String extraParams) {
-        String fieldValue = resolveField(condition.field(), userId, identifier, ip, deviceId,
-                extraParams);
+    private boolean matchCondition(RuleCondition condition, String userId, String identifier, String ip,
+            String deviceId, String extraParams) {
+        String fieldValue = resolveField(condition.field(), userId, identifier, ip, deviceId, extraParams);
         if (fieldValue == null) {
             return "is_null".equals(condition.op());
         }
@@ -202,14 +194,19 @@ public class RiskEngineImpl implements RiskEngine {
         }
     }
 
-    private String resolveField(String field, String userId, String identifier, String ip,
-            String deviceId, String extraParams) {
+    private String resolveField(String field, String userId, String identifier, String ip, String deviceId,
+            String extraParams) {
         switch (field) {
-            case "userId": return userId;
-            case "identifier": return identifier;
-            case "ip": return ip;
-            case "deviceId": return deviceId;
-            default: return null;
+            case "userId":
+                return userId;
+            case "identifier":
+                return identifier;
+            case "ip":
+                return ip;
+            case "deviceId":
+                return deviceId;
+            default:
+                return null;
         }
     }
 
@@ -223,10 +220,14 @@ public class RiskEngineImpl implements RiskEngine {
 
     private int scoreOf(String action) {
         switch (action) {
-            case "DENY": return 100;
-            case "CHALLENGE": return 60;
-            case "ALLOW": return 0;
-            default: return 0;
+            case "DENY":
+                return 100;
+            case "CHALLENGE":
+                return 60;
+            case "ALLOW":
+                return 0;
+            default:
+                return 0;
         }
     }
 

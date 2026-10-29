@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.risk.domain.model.RiskEvent;
-import com.drizzlepal.domains.risk.domain.query.RiskEventQuery;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEvent;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQuery;
 import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;
 import com.drizzlepal.domains.risk.infrastructure.AbstractRiskIntegrationTest;
 import com.drizzlepal.domains.common.domain.repository.PageResult;

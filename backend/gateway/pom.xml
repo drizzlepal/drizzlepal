@@ -55,18 +55,8 @@
         <!-- 测试 -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
+            <artifactId>drizzlepal-commons-springtest</artifactId>
             <version>${revision}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-test-autoconfigure</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

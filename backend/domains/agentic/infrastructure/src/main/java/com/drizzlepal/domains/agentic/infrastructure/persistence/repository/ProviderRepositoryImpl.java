@@ -3,7 +3,7 @@ package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
 import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
-import com.drizzlepal.domains.agentic.infrastructure.persistence.assembler.ProviderAssembler;
+import com.drizzlepal.domains.agentic.infrastructure.assembler.ProviderAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ProviderDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.ProviderMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
@@ -18,11 +18,8 @@ import java.util.Optional;
 
 /** 提供商仓储实现。 */
 @Repository
-public class ProviderRepositoryImpl
-        extends
-            BaseMybatisPlusRepository<ProviderMapper, ProviderDO>
-        implements
-            ProviderRepository {
+public class ProviderRepositoryImpl extends BaseMybatisPlusRepository<ProviderMapper, ProviderDO>
+        implements ProviderRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -57,15 +54,13 @@ public class ProviderRepositoryImpl
     @Override
     public List<Provider> findByEnabled(Boolean enabled) {
         LambdaQueryWrapper<ProviderDO> wrapper = new LambdaQueryWrapper<ProviderDO>()
-                .eq(ProviderDO::getEnabled, enabled)
-                .eq(ProviderDO::getDeleted, Boolean.FALSE);
+                .eq(ProviderDO::getEnabled, enabled).eq(ProviderDO::getDeleted, Boolean.FALSE);
         return mapper.selectList(wrapper).stream().map(ProviderAssembler::toDomain).toList();
     }
 
     @Override
     public boolean existsByNameAndIdNot(String name, ProviderId id) {
-        LambdaQueryWrapper<ProviderDO> wrapper = new LambdaQueryWrapper<ProviderDO>()
-                .eq(ProviderDO::getName, name)
+        LambdaQueryWrapper<ProviderDO> wrapper = new LambdaQueryWrapper<ProviderDO>().eq(ProviderDO::getName, name)
                 .eq(ProviderDO::getDeleted, Boolean.FALSE);
         if (id != null) {
             wrapper.ne(ProviderDO::getId, id.getValue().toString());

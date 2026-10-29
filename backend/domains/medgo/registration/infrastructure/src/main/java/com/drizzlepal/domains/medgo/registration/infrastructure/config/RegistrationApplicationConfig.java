@@ -5,11 +5,10 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.medgo.registration.application.RegistrationQueryService;
-import com.drizzlepal.domains.medgo.registration.application.RegistrationService;
-import com.drizzlepal.domains.medgo.registration.application.RegistrationServiceImpl;
-import com.drizzlepal.domains.medgo.registration.application.admin.RegistrationAdminService;
-import com.drizzlepal.domains.medgo.registration.application.admin.RegistrationAdminServiceImpl;
+import com.drizzlepal.domains.medgo.registration.application.service.RegistrationAdminService;
+import com.drizzlepal.domains.medgo.registration.application.service.RegistrationAdminServiceImpl;
+import com.drizzlepal.domains.medgo.registration.application.service.RegistrationService;
+import com.drizzlepal.domains.medgo.registration.application.service.RegistrationServiceImpl;
 import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepository;
 import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
 
@@ -18,19 +17,15 @@ import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
 public class RegistrationApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public RegistrationService registrationService(RegistrationOrderRepository registrationOrderRepository,
-            RegistrationQueryService registrationQueryService, ShiftBookingPort shiftBookingPort,
-            DomainLogger domainLogger) {
-        return new RegistrationServiceImpl(registrationOrderRepository, registrationQueryService, shiftBookingPort,
-                domainLogger);
+    public RegistrationService registrationService(RegistrationOrderRepository registrationQueryService,
+            ShiftBookingPort shiftBookingPort, DomainLogger domainLogger) {
+        return new RegistrationServiceImpl(registrationQueryService, shiftBookingPort, domainLogger);
     }
 
     @Bean
     public RegistrationAdminService registrationAdminService(RegistrationOrderRepository registrationOrderRepository,
-            RegistrationQueryService registrationQueryService, ShiftBookingPort shiftBookingPort,
-            DomainLogger domainLogger) {
-        return new RegistrationAdminServiceImpl(registrationOrderRepository, registrationQueryService, shiftBookingPort,
-                domainLogger);
+            ShiftBookingPort shiftBookingPort, DomainLogger domainLogger) {
+        return new RegistrationAdminServiceImpl(registrationOrderRepository, shiftBookingPort, domainLogger);
     }
 
 }

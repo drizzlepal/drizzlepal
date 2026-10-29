@@ -8,16 +8,18 @@ import org.springframework.context.annotation.Primary;
 
 import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationServiceImpl;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
 import com.drizzlepal.domains.auth.application.service.AuthDomainService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationServiceImpl;
+import com.drizzlepal.domains.auth.application.service.CachingAuthorizationService;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
 import com.drizzlepal.domains.auth.application.service.SettingValueServiceImpl;
+import com.drizzlepal.domains.auth.application.port.CacheablePort;
 import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
@@ -28,10 +30,9 @@ import com.drizzlepal.domains.auth.domain.repository.SessionRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
-import com.drizzlepal.domains.auth.infrastructure.cache.CachingAuthQueryRepository;
-import com.drizzlepal.domains.auth.infrastructure.cache.CachingAuthorizationService;
-import com.drizzlepal.domains.auth.infrastructure.cache.PermissionCachePortImpl;
 import com.drizzlepal.domains.auth.infrastructure.persistence.repository.AuthQueryRepositoryImpl;
+import com.drizzlepal.domains.auth.infrastructure.persistence.repository.CachingAuthQueryRepository;
+import com.drizzlepal.domains.auth.infrastructure.port.PermissionCachePortImpl;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -87,9 +88,9 @@ public class AuthApplicationConfig implements InfrastructureConfig {
      */
     @Bean
     public AuthorizationService authorizationService(AuthQueryRepository authQueryRepository,
-            DataPermissionPolicyRepository dataPermissionPolicyRepository, CacheManager cacheManager) {
+            DataPermissionPolicyRepository dataPermissionPolicyRepository, CacheablePort cacheablePort) {
         return new CachingAuthorizationService(
-                new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheManager);
+                new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheablePort);
     }
 
     @Bean

@@ -3,14 +3,14 @@ package com.drizzlepal.domains.agentic.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.agentic.application.admin.ProviderAdminService;
-import com.drizzlepal.domains.agentic.application.admin.ProviderAdminServiceImpl;
-import com.drizzlepal.domains.agentic.application.admin.SessionAdminService;
-import com.drizzlepal.domains.agentic.application.admin.SessionAdminServiceImpl;
 import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
 import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
 import com.drizzlepal.domains.agentic.domain.repository.SessionRepository;
-import com.drizzlepal.domains.agentic.application.authorization.AgenticAuthorizationPort;
+import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationPort;
+import com.drizzlepal.domains.agentic.application.service.ProviderAdminService;
+import com.drizzlepal.domains.agentic.application.service.ProviderAdminServiceImpl;
+import com.drizzlepal.domains.agentic.application.service.SessionAdminService;
+import com.drizzlepal.domains.agentic.application.service.SessionAdminServiceImpl;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 

@@ -13,7 +13,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
-import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.OrganizationAssembler;
+import com.drizzlepal.domains.auth.infrastructure.assembler.OrganizationAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationTagRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationMapper;

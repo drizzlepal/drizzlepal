@@ -16,12 +16,12 @@ import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
 import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
 import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
 import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
-import com.drizzlepal.domains.auth.application.authorization.DataAccessScope;
-import com.drizzlepal.domains.auth.application.authorization.ResourceAccessResult;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.application.dto.ResourceAccessResult;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.commons.test.TestIo;
 

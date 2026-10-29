@@ -12,10 +12,11 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.content.application.ContentService;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
+import com.drizzlepal.domains.content.application.dto.AttachmentResult;
 import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.content.application.result.AttachmentResult;
-import com.drizzlepal.domains.content.infrastructure.controller.dto.AttachmentResponse;
+import com.drizzlepal.domains.content.application.service.ContentService;
+import com.drizzlepal.domains.content.infrastructure.controller.response.AttachmentResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,7 +29,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "管理端内容附件")
 @RequestMapping("/api/admin/contents")
 @RestController
-public class AdminContentAttachmentController {
+public class AdminContentAttachmentController implements InfrastructureController {
 
     private final ContentService contentService;
 

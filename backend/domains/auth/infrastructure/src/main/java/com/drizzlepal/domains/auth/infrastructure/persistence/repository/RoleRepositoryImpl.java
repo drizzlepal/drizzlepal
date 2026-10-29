@@ -17,7 +17,7 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
-import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RoleAssembler;
+import com.drizzlepal.domains.auth.infrastructure.assembler.RoleAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RolePermissionRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RoleMapper;

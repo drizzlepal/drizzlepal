@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.message.domain.Message;
+import com.drizzlepal.domains.message.domain.model.aggregate.Message;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageDO;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageMapper;
 

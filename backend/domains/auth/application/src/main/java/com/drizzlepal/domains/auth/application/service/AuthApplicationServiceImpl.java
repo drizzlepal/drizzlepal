@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.application.service;
 
-import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
@@ -15,14 +13,14 @@ import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
 import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
-import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.application.service.command.LoginCommand;
-import com.drizzlepal.domains.auth.application.service.command.LogoutAllCommand;
-import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
-import com.drizzlepal.domains.auth.application.service.command.RefreshAccessTokenCommand;
-import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
-import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
-import com.drizzlepal.domains.auth.application.service.result.SettingResult;
+import com.drizzlepal.domains.auth.application.dto.AuthTokenResult;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.application.dto.LoginCommand;
+import com.drizzlepal.domains.auth.application.dto.LogoutAllCommand;
+import com.drizzlepal.domains.auth.application.dto.LogoutCommand;
+import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenCommand;
+import com.drizzlepal.domains.auth.application.dto.SettingResult;
 import com.drizzlepal.domains.auth.domain.exception.AccountLockedException;
 import com.drizzlepal.domains.auth.domain.exception.AuthenticationFailedException;
 import com.drizzlepal.domains.auth.domain.exception.InactiveUserException;
@@ -46,7 +44,7 @@ import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
 import com.drizzlepal.domains.auth.domain.repository.SessionRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
-public class AuthApplicationServiceImpl extends AbstractApplicationService implements AuthApplicationService {
+public class AuthApplicationServiceImpl implements AuthApplicationService {
 
     private static final String CODE_SESSION_TTL = "auth.security.sessionTtl";
 

@@ -8,9 +8,9 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.schedule.api.command.ApiGetScheduleByIdCommand;
-import com.drizzlepal.domains.schedule.application.ScheduleService;
-import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleService;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

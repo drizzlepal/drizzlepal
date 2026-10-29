@@ -4,13 +4,13 @@ import java.util.List;
 
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
-import com.drizzlepal.domains.message.application.command.CommentPageQuery;
-import com.drizzlepal.domains.message.application.command.MessagePageQuery;
-import com.drizzlepal.domains.message.application.command.MessageReadAllCmd;
-import com.drizzlepal.domains.message.application.result.CommentDTO;
-import com.drizzlepal.domains.message.application.result.MessageDTO;
-import com.drizzlepal.domains.message.application.result.ReadAllResult;
+import com.drizzlepal.domains.message.application.dto.CommentCreateCmd;
+import com.drizzlepal.domains.message.application.dto.CommentDTO;
+import com.drizzlepal.domains.message.application.dto.CommentPageQuery;
+import com.drizzlepal.domains.message.application.dto.MessageDTO;
+import com.drizzlepal.domains.message.application.dto.MessagePageQuery;
+import com.drizzlepal.domains.message.application.dto.MessageReadAllCmd;
+import com.drizzlepal.domains.message.application.dto.ReadAllResult;
 
 /** 消息与评论应用服务接口。 */
 public interface MessageService extends ApplicationService {

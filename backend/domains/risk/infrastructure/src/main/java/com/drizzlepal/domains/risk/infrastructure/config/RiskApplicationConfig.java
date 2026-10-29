@@ -3,10 +3,10 @@ package com.drizzlepal.domains.risk.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.risk.application.admin.RiskAdminService;
-import com.drizzlepal.domains.risk.application.admin.RiskAdminServiceImpl;
-import com.drizzlepal.domains.risk.application.admin.RiskEventQueryService;
-import com.drizzlepal.domains.risk.application.admin.RiskEventQueryServiceImpl;
+import com.drizzlepal.domains.risk.application.service.RiskAdminService;
+import com.drizzlepal.domains.risk.application.service.RiskAdminServiceImpl;
+import com.drizzlepal.domains.risk.application.service.RiskEventQueryService;
+import com.drizzlepal.domains.risk.application.service.RiskEventQueryServiceImpl;
 import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;
 import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;

@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.medgo.shift.api.service.ShiftApiService;
+import com.drizzlepal.domains.medgo.shift.api.ShiftApiService;
 
 /**
  * registration 子域跨服务 Dubbo 消费装配：仅微服务形态生效（单体形态注入同进程的 shift 门面实现）。

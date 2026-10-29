@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.content.application.ContentService;
-import com.drizzlepal.domains.content.application.result.AttachmentResult;
-import com.drizzlepal.domains.content.application.result.ContentResult;
-import com.drizzlepal.domains.content.infrastructure.controller.dto.AttachmentResponse;
-import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentHighlightResponse;
-import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentResponse;
-import com.drizzlepal.domains.content.infrastructure.controller.dto.ContentTagResponse;
+import com.drizzlepal.domains.content.application.dto.AttachmentResult;
+import com.drizzlepal.domains.content.application.dto.ContentResult;
+import com.drizzlepal.domains.content.application.service.ContentService;
+import com.drizzlepal.domains.content.infrastructure.controller.response.AttachmentResponse;
+import com.drizzlepal.domains.content.infrastructure.controller.response.ContentHighlightResponse;
+import com.drizzlepal.domains.content.infrastructure.controller.response.ContentResponse;
+import com.drizzlepal.domains.content.infrastructure.controller.response.ContentTagResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

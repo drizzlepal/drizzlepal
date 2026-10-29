@@ -12,7 +12,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
-import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.ResourceAssembler;
+import com.drizzlepal.domains.auth.infrastructure.assembler.ResourceAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;

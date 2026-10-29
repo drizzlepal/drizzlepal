@@ -10,11 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
-import com.drizzlepal.domains.medgo.staffing.application.result.DoctorResult;
+import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorResult;
+import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryService;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
-import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto.DoctorResponse;
-import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto.PageResponse;
+import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepository;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DoctorResponse;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.PageResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

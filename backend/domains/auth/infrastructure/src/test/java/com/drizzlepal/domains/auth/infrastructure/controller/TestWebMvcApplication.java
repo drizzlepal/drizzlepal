@@ -14,16 +14,16 @@ import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.application.admin.DataPermissionPolicyAdminService;
-import com.drizzlepal.domains.auth.application.admin.OrganizationAdminService;
-import com.drizzlepal.domains.auth.application.admin.PermissionAdminService;
-import com.drizzlepal.domains.auth.application.admin.ResourceAdminService;
-import com.drizzlepal.domains.auth.application.admin.RoleAdminService;
-import com.drizzlepal.domains.auth.application.admin.SettingAdminService;
-import com.drizzlepal.domains.auth.application.admin.UserAdminService;
 import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminService;
+import com.drizzlepal.domains.auth.application.service.OrganizationAdminService;
+import com.drizzlepal.domains.auth.application.service.PermissionAdminService;
+import com.drizzlepal.domains.auth.application.service.ResourceAdminService;
+import com.drizzlepal.domains.auth.application.service.RoleAdminService;
+import com.drizzlepal.domains.auth.application.service.SettingAdminService;
 import com.drizzlepal.domains.auth.application.service.SettingValueService;
 import com.drizzlepal.domains.auth.application.service.SystemBackupService;
+import com.drizzlepal.domains.auth.application.service.UserAdminService;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
@@ -105,9 +105,8 @@ public class TestWebMvcApplication {
     }
 
     @Bean
-    public com.drizzlepal.domains.auth.application.authorization.AuthorizationService authorizationService() {
-        return org.mockito.Mockito
-                .mock(com.drizzlepal.domains.auth.application.authorization.AuthorizationService.class);
+    public com.drizzlepal.domains.auth.application.service.AuthorizationService authorizationService() {
+        return org.mockito.Mockito.mock(com.drizzlepal.domains.auth.application.service.AuthorizationService.class);
     }
 
     @Bean

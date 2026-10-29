@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.staffing.application.StaffingQueryService;
-import com.drizzlepal.domains.medgo.staffing.application.result.DepartmentResult;
-import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.dto.DepartmentResponse;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DepartmentAssembler;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DepartmentResponse;
+import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,13 +23,16 @@ public class DepartmentController implements InfrastructureController {
 
     private final StaffingQueryService staffingQueryService;
 
+    private final DepartmentAssembler departmentAssembler;
+
     /**
      * 构造科室查询控制器。
      *
      * @param staffingQueryService 科室与医生查询服务
      */
-    public DepartmentController(StaffingQueryService staffingQueryService) {
+    public DepartmentController(StaffingQueryService staffingQueryService, DepartmentAssembler departmentAssembler) {
         this.staffingQueryService = staffingQueryService;
+        this.departmentAssembler = departmentAssembler;
     }
 
     /**
@@ -42,13 +45,8 @@ public class DepartmentController implements InfrastructureController {
     public ResponseEntity<List<DepartmentResponse>> listAll() {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/departments listAll");
         List<DepartmentResponse> responses = staffingQueryService.listDepartments(1, 500).getRecords().stream()
-                .map(this::toResponse).toList();
+                .map(departmentAssembler::toResponse).toList();
         return ResponseEntity.ok(responses);
-    }
-
-    private DepartmentResponse toResponse(DepartmentResult result) {
-        return new DepartmentResponse(result.getId(), result.getName(), result.getAlias(), result.getDescription(),
-                result.getSort());
     }
 
 }

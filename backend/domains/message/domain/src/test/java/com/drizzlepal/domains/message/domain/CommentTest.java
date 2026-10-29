@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.message.domain.exception.CommentNotFoundException;
+import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
 
 /** 评论聚合根测试。 */
 class CommentTest {

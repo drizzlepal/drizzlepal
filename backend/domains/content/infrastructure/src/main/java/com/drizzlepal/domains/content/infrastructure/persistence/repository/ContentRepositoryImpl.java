@@ -16,7 +16,7 @@ import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.Visibility;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.repository.ContentRepository;
-import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentAssembler;
+import com.drizzlepal.domains.content.infrastructure.assembler.ContentAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentTagRelationDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentMapper;

@@ -4,9 +4,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import com.drizzlepal.domains.audit.domain.model.RuntimeLogRecord;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogId;
-import com.drizzlepal.domains.audit.domain.query.RuntimeLogQuery;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQuery;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 

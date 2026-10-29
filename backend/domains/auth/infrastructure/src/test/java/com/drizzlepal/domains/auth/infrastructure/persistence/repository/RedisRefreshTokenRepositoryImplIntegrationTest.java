@@ -23,7 +23,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.tag.api.service.TagApiService;
+import com.drizzlepal.domains.tag.api.TagApiService;
 import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = RedisRefreshTokenRepositoryImplIntegrationTest.TestConfig.class,

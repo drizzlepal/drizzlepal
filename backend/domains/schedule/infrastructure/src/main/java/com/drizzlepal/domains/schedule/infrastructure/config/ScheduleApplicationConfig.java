@@ -5,11 +5,11 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.schedule.application.ScheduleService;
-import com.drizzlepal.domains.schedule.application.ScheduleServiceImpl;
-import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminServiceImpl;
-import com.drizzlepal.domains.schedule.application.authorization.ScheduleAuthorizationPort;
+import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationPort;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminServiceImpl;
+import com.drizzlepal.domains.schedule.application.service.ScheduleService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleServiceImpl;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 

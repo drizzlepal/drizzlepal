@@ -6,7 +6,7 @@ import java.util.Optional;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.port.domain.model.Port;
+import com.drizzlepal.domains.port.domain.model.aggregate.Port;
 import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
 import com.drizzlepal.domains.port.domain.model.enums.PortType;
 import com.drizzlepal.domains.port.domain.model.valueobject.PortId;

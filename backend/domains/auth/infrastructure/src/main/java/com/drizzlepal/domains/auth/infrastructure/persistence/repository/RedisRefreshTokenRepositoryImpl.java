@@ -17,11 +17,11 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
+import com.drizzlepal.domains.auth.infrastructure.assembler.RefreshTokenAssembler;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthProperties;
+import com.drizzlepal.domains.auth.infrastructure.config.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.domains.auth.infrastructure.config.Provider;
-import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.domains.auth.infrastructure.exception.RedisAccessException;
-import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.RefreshTokenAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 
 @Repository

@@ -1,14 +1,13 @@
 package com.drizzlepal.domains.auth.application.service;
 
 import com.drizzlepal.domains.common.application.service.ApplicationService;
-
-import com.drizzlepal.domains.auth.application.service.command.GetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.application.service.command.LoginCommand;
-import com.drizzlepal.domains.auth.application.service.command.LogoutAllCommand;
-import com.drizzlepal.domains.auth.application.service.command.LogoutCommand;
-import com.drizzlepal.domains.auth.application.service.command.RefreshAccessTokenCommand;
-import com.drizzlepal.domains.auth.application.service.result.AuthTokenResult;
-import com.drizzlepal.domains.auth.application.service.result.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.application.dto.AuthTokenResult;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.application.dto.LoginCommand;
+import com.drizzlepal.domains.auth.application.dto.LogoutAllCommand;
+import com.drizzlepal.domains.auth.application.dto.LogoutCommand;
+import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenCommand;
 
 public interface AuthApplicationService extends ApplicationService {
 

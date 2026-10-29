@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.risk.domain.model.RiskRule;
-import com.drizzlepal.domains.risk.domain.query.RiskRuleQuery;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQuery;
 import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
 import com.drizzlepal.domains.risk.infrastructure.AbstractRiskIntegrationTest;
 import com.drizzlepal.domains.common.domain.repository.PageResult;

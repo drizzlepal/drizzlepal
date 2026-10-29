@@ -4,9 +4,8 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-
+import com.drizzlepal.domains.medgo.shift.api.ShiftApiService;
 import com.drizzlepal.domains.medgo.shift.api.result.ApiShiftBookingInfoResult;
-import com.drizzlepal.domains.medgo.shift.api.service.ShiftApiService;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftClosedException;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftNotFoundException;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftQuotaExhaustedException;
@@ -23,7 +22,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoct
  */
 @Component
 @DubboService
-public class ShiftBookingApiServiceImpl  implements ShiftApiService {
+public class ShiftBookingApiServiceImpl implements ShiftApiService {
 
     private final DoctorShiftRepository doctorShiftRepository;
 
@@ -32,10 +31,8 @@ public class ShiftBookingApiServiceImpl  implements ShiftApiService {
     /**
      * 构造号源排班 Dubbo 门面实现。
      *
-     * @param doctorShiftRepository
-     *        号源排班仓储
-     * @param staffingQueryPort
-     *        科室医生查询端口
+     * @param doctorShiftRepository 号源排班仓储
+     * @param staffingQueryPort     科室医生查询端口
      */
     public ShiftBookingApiServiceImpl(DoctorShiftRepository doctorShiftRepository,
             StaffingQueryPort staffingQueryPort) {
@@ -85,7 +82,7 @@ public class ShiftBookingApiServiceImpl  implements ShiftApiService {
 
     private ApiShiftBookingInfoResult toResult(ShiftBookingInfo info) {
         return new ApiShiftBookingInfoResult(info.getShiftId(), info.getDoctorId(), info.getDoctorName(),
-                info.getDoctorTitle(), info.getDeptId(), info.getDeptName(), info.getDate(), info.getPeriod(),
+                info.getDoctorTitle(), info.getDeptId(), info.getDeptName(), info.getDate(), info.getPeriod().name(),
                 info.getTimeRange(), info.getFee(), info.getTotalQuota(), info.getBookedQuota(), info.getStatus());
     }
 

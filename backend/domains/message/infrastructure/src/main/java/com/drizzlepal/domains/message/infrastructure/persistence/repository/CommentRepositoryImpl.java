@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.message.domain.Comment;
-import com.drizzlepal.domains.message.domain.port.CommentRepository;
-import com.drizzlepal.domains.message.infrastructure.persistence.assembler.CommentDOAssembler;
+import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
+import com.drizzlepal.domains.message.domain.repository.CommentRepository;
+import com.drizzlepal.domains.message.infrastructure.assembler.CommentDOAssembler;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentDO;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.CommentMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
@@ -28,12 +28,9 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
     /**
      * 构造评论仓储实现。
      *
-     * @param commentMapper
-     *        评论 Mapper
-     * @param commentDOAssembler
-     *        评论 DO 装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param commentMapper        评论 Mapper
+     * @param commentDOAssembler   评论 DO 装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public CommentRepositoryImpl(CommentMapper commentMapper, CommentDOAssembler commentDOAssembler,
             TokenContextProvider tokenContextProvider) {
@@ -68,8 +65,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
         wrapper.eq(CommentDO::getDeleted, Boolean.FALSE);
         wrapper.orderByDesc(CommentDO::getCreatedAt);
         wrapper.last("LIMIT " + limit + " OFFSET " + offset);
-        return mapper.selectList(wrapper).stream()
-                .map(CommentDOAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(CommentDOAssembler::toDomain).toList();
     }
 
     @Override
@@ -90,8 +86,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
         wrapper.isNull(CommentDO::getParentId);
         wrapper.orderByDesc(CommentDO::getCreatedAt);
         wrapper.last("LIMIT " + limit + " OFFSET " + offset);
-        return mapper.selectList(wrapper).stream()
-                .map(CommentDOAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(CommentDOAssembler::toDomain).toList();
     }
 
     @Override
@@ -110,8 +105,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
         wrapper.eq(CommentDO::getParentId, parentId);
         wrapper.eq(CommentDO::getDeleted, Boolean.FALSE);
         wrapper.orderByAsc(CommentDO::getCreatedAt);
-        return mapper.selectList(wrapper).stream()
-                .map(CommentDOAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(CommentDOAssembler::toDomain).toList();
     }
 
     @Override

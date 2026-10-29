@@ -4,9 +4,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.content.application.ContentService;
-import com.drizzlepal.domains.content.application.ContentServiceImpl;
-import com.drizzlepal.domains.content.application.authorization.ContentAuthorizationPort;
+import com.drizzlepal.domains.content.application.port.ContentAuthorizationPort;
+import com.drizzlepal.domains.content.application.service.ContentService;
+import com.drizzlepal.domains.content.application.service.ContentServiceImpl;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;

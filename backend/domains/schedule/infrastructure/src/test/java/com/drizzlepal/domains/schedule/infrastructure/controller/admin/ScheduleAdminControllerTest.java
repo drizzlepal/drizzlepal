@@ -12,9 +12,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.schedule.application.ScheduleService;
-import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleService;
+import com.drizzlepal.domains.schedule.infrastructure.controller.ScheduleAdminController;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;

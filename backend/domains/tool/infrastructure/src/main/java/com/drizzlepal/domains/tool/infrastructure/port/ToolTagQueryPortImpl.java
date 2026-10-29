@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tag.api.TagApiService;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
-import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Component
 public class ToolTagQueryPortImpl implements TagQueryPort {
@@ -33,8 +33,7 @@ public class ToolTagQueryPortImpl implements TagQueryPort {
 
     @Override
     public List<TagCategoryNode> findTagTree() {
-        return tagApiService
-                .getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(TOOL_TAG_CATEGORY_IDS)).stream()
+        return tagApiService.getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(TOOL_TAG_CATEGORY_IDS)).stream()
                 .map(this::toTagCategoryNode).toList();
     }
 

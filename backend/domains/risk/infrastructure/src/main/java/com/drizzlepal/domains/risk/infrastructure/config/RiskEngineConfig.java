@@ -3,9 +3,9 @@ package com.drizzlepal.domains.risk.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.risk.domain.model.RiskBlacklist;
-import com.drizzlepal.domains.risk.domain.model.RiskRule;
-import com.drizzlepal.domains.risk.domain.model.RiskWhitelist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelist;
 import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepository;
 import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
 import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepository;
@@ -32,14 +32,15 @@ public class RiskEngineConfig implements InfrastructureConfig {
     @Bean
     public RiskEngine riskEngine(RiskRuleRepository ruleRepository, RiskWhitelistRepository whitelistRepository,
             RiskBlacklistRepository blacklistRepository) {
-        List<RiskRule> rules = ruleRepository.page(
-                new com.drizzlepal.domains.risk.domain.query.RiskRuleQuery(1, 10000, null, null, null, "ACTIVE", null))
+        List<RiskRule> rules = ruleRepository
+                .page(new com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQuery(1, 10000, null, null, null,
+                        "ACTIVE", null))
                 .getRecords();
-        List<RiskWhitelist> whitelists = whitelistRepository
-                .page(new com.drizzlepal.domains.risk.domain.query.RiskWhitelistQuery(1, 10000, null, null, null))
+        List<RiskWhitelist> whitelists = whitelistRepository.page(
+                new com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistQuery(1, 10000, null, null, null))
                 .getRecords();
-        List<RiskBlacklist> blacklists = blacklistRepository
-                .page(new com.drizzlepal.domains.risk.domain.query.RiskBlacklistQuery(1, 10000, null, null, null))
+        List<RiskBlacklist> blacklists = blacklistRepository.page(
+                new com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistQuery(1, 10000, null, null, null))
                 .getRecords();
         return new RiskEngineImpl(rules, whitelists, blacklists);
     }

@@ -10,8 +10,8 @@ import org.springframework.context.annotation.Profile;
 import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.auth.api.AuthTagReferenceApiService;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.content.api.service.ContentTagReferenceApiService;
-import com.drizzlepal.domains.schedule.api.service.ScheduleTagReferenceApiService;
+import com.drizzlepal.domains.content.api.ContentTagReferenceApiService;
+import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceApiService;
 
 @Configuration
 @Profile("microservice")

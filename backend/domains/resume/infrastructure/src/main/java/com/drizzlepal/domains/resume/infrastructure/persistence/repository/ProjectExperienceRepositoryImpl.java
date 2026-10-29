@@ -12,17 +12,14 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperience;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceId;
 import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceRepository;
-import com.drizzlepal.domains.resume.infrastructure.persistence.assembler.ProjectExperienceAssembler;
+import com.drizzlepal.domains.resume.infrastructure.assembler.ProjectExperienceAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ProjectExperienceDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ProjectExperienceMapper;
 
 /** 项目经历仓储实现：项目经历 CRUD 与属主查询。 */
 @Repository
-public class ProjectExperienceRepositoryImpl
-        extends
-            BaseMybatisPlusRepository<ProjectExperienceMapper, ProjectExperienceDO>
-        implements
-            ProjectExperienceRepository {
+public class ProjectExperienceRepositoryImpl extends
+        BaseMybatisPlusRepository<ProjectExperienceMapper, ProjectExperienceDO> implements ProjectExperienceRepository {
 
     private final ProjectExperienceAssembler projectAssembler;
 
@@ -31,12 +28,9 @@ public class ProjectExperienceRepositoryImpl
     /**
      * 构造项目经历仓储实现。
      *
-     * @param projectExperienceMapper
-     *        项目经历 Mapper
-     * @param projectAssembler
-     *        项目经历装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param projectExperienceMapper 项目经历 Mapper
+     * @param projectAssembler        项目经历装配器
+     * @param tokenContextProvider    令牌上下文提供者
      */
     public ProjectExperienceRepositoryImpl(ProjectExperienceMapper projectExperienceMapper,
             ProjectExperienceAssembler projectAssembler, TokenContextProvider tokenContextProvider) {

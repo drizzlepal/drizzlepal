@@ -4,7 +4,7 @@ import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessage;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageId;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
-import com.drizzlepal.domains.agentic.infrastructure.persistence.assembler.ChatMessageAssembler;
+import com.drizzlepal.domains.agentic.infrastructure.assembler.ChatMessageAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ChatMessageDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.ChatMessageMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;

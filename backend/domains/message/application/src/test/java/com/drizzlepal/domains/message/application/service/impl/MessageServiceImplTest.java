@@ -17,20 +17,21 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.message.application.command.CommentCreateCmd;
-import com.drizzlepal.domains.message.application.command.CommentPageQuery;
-import com.drizzlepal.domains.message.application.command.MessagePageQuery;
-import com.drizzlepal.domains.message.application.command.MessageReadAllCmd;
-import com.drizzlepal.domains.message.application.result.CommentDTO;
-import com.drizzlepal.domains.message.application.result.MessageDTO;
-import com.drizzlepal.domains.message.application.result.ReadAllResult;
-import com.drizzlepal.domains.message.domain.Comment;
-import com.drizzlepal.domains.message.domain.Message;
+import com.drizzlepal.domains.message.application.dto.CommentCreateCmd;
+import com.drizzlepal.domains.message.application.dto.CommentDTO;
+import com.drizzlepal.domains.message.application.dto.CommentPageQuery;
+import com.drizzlepal.domains.message.application.dto.MessageDTO;
+import com.drizzlepal.domains.message.application.dto.MessagePageQuery;
+import com.drizzlepal.domains.message.application.dto.MessageReadAllCmd;
+import com.drizzlepal.domains.message.application.dto.ReadAllResult;
+import com.drizzlepal.domains.message.application.service.MessageServiceImpl;
 import com.drizzlepal.domains.message.domain.exception.CommentNotFoundException;
 import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyException;
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundException;
-import com.drizzlepal.domains.message.domain.port.CommentRepository;
-import com.drizzlepal.domains.message.domain.port.MessageRepository;
+import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
+import com.drizzlepal.domains.message.domain.model.aggregate.Message;
+import com.drizzlepal.domains.message.domain.repository.CommentRepository;
+import com.drizzlepal.domains.message.domain.repository.MessageRepository;
 
 /** MessageServiceImpl 测试。 */
 @ExtendWith(MockitoExtension.class)

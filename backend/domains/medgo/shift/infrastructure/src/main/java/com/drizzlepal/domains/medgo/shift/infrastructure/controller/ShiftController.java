@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
-import com.drizzlepal.domains.medgo.shift.application.result.ShiftResult;
-import com.drizzlepal.domains.medgo.shift.infrastructure.controller.dto.PageResponse;
-import com.drizzlepal.domains.medgo.shift.infrastructure.controller.dto.ShiftResponse;
+import com.drizzlepal.domains.medgo.shift.application.dto.ShiftResult;
+import com.drizzlepal.domains.medgo.shift.application.service.ShiftAdminService;
+import com.drizzlepal.domains.medgo.shift.infrastructure.controller.response.PageResponse;
+import com.drizzlepal.domains.medgo.shift.infrastructure.controller.response.ShiftResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,15 +26,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/medgo/shifts")
 public class ShiftController implements InfrastructureController {
 
-    private final ShiftQueryService shiftQueryService;
+    private final ShiftAdminService shiftAdminService;
 
-    /**
-     * 构造号源排班查询控制器。
-     *
-     * @param shiftQueryService 号源排班查询服务
-     */
-    public ShiftController(ShiftQueryService shiftQueryService) {
-        this.shiftQueryService = shiftQueryService;
+    public ShiftController(ShiftAdminService shiftAdminService) {
+        this.shiftAdminService = shiftAdminService;
     }
 
     /**
@@ -55,7 +50,7 @@ public class ShiftController implements InfrastructureController {
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/shifts page page={} size={} doctorId={} deptId={} date={}", page,
                 size, doctorId, deptId, date);
-        PageResult<ShiftResult> result = shiftQueryService.page(doctorId, deptId, date, date, page, size);
+        PageResult<ShiftResult> result = shiftAdminService.page(doctorId, deptId, date, date, page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }

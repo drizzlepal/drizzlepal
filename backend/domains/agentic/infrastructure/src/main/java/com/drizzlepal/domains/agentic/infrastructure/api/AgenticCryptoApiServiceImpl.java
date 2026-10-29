@@ -12,11 +12,10 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.domains.agentic.api.AgenticCryptoApiService;
 import com.drizzlepal.domains.agentic.api.command.ApiDecryptSecretCommand;
 import com.drizzlepal.domains.agentic.api.command.ApiEncryptSecretCommand;
 import com.drizzlepal.domains.agentic.api.result.ApiCryptoResult;
-import com.drizzlepal.domains.agentic.api.service.AgenticCryptoApiService;
-
 
 /**
  * agentic 域跨域加解密门面实现：AES/GCM（128 位 IV 前置随密文存储，Base64 编码）， 密钥取
@@ -24,7 +23,7 @@ import com.drizzlepal.domains.agentic.api.service.AgenticCryptoApiService;
  */
 @Component
 @DubboService
-public class AgenticCryptoApiServiceImpl  implements AgenticCryptoApiService {
+public class AgenticCryptoApiServiceImpl implements AgenticCryptoApiService {
 
     private static final int GCM_IV_LENGTH = 12;
 
@@ -39,11 +38,9 @@ public class AgenticCryptoApiServiceImpl  implements AgenticCryptoApiService {
     /**
      * 构造跨域加解密门面实现。
      *
-     * @param encryptionKey
-     *        域统一加密密钥（{@code drizzlepal.agentic.encryption.key}）
+     * @param encryptionKey 域统一加密密钥（{@code drizzlepal.agentic.encryption.key}）
      */
-    public AgenticCryptoApiServiceImpl(
-            @Value("${drizzlepal.agentic.encryption.key:}") String encryptionKey) {
+    public AgenticCryptoApiServiceImpl(@Value("${drizzlepal.agentic.encryption.key:}") String encryptionKey) {
         this.encryptionKey = encryptionKey;
     }
 

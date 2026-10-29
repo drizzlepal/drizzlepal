@@ -5,9 +5,8 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.medgo.shift.application.ShiftQueryService;
-import com.drizzlepal.domains.medgo.shift.application.admin.ShiftAdminService;
-import com.drizzlepal.domains.medgo.shift.application.admin.ShiftAdminServiceImpl;
+import com.drizzlepal.domains.medgo.shift.application.service.ShiftAdminService;
+import com.drizzlepal.domains.medgo.shift.application.service.ShiftAdminServiceImpl;
 import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepository;
 import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
 
@@ -17,8 +16,8 @@ public class ShiftApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public ShiftAdminService shiftAdminService(DoctorShiftRepository doctorShiftRepository,
-            ShiftQueryService shiftQueryService, StaffingQueryPort staffingQueryPort, DomainLogger domainLogger) {
-        return new ShiftAdminServiceImpl(doctorShiftRepository, shiftQueryService, staffingQueryPort, domainLogger);
+            StaffingQueryPort staffingQueryPort, DomainLogger domainLogger) {
+        return new ShiftAdminServiceImpl(doctorShiftRepository, staffingQueryPort, domainLogger);
     }
 
 }

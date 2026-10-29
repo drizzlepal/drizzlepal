@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
 import com.drizzlepal.domains.content.domain.repository.ContentShareRepository;
-import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentShareAssembler;
+import com.drizzlepal.domains.content.infrastructure.assembler.ContentShareAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentShareMapper;
 
 @Repository

@@ -9,18 +9,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import com.drizzlepal.domains.auth.application.backup.BackupArchive;
-import com.drizzlepal.domains.auth.application.backup.BackupArchiveReader;
-import com.drizzlepal.domains.auth.application.backup.BackupArchiveWriter;
-import com.drizzlepal.domains.auth.application.backup.BackupManifest;
-import com.drizzlepal.domains.auth.application.backup.BackupObjectFile;
-import com.drizzlepal.domains.auth.application.backup.TableSqlFile;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupDownloadResult;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupImportResult;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupResult;
 import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidException;
 import com.drizzlepal.domains.auth.application.exception.BackupExportFailedException;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.auth.application.service.result.SystemBackupDownloadResult;
-import com.drizzlepal.domains.auth.application.service.result.SystemBackupImportResult;
-import com.drizzlepal.domains.auth.application.service.result.SystemBackupResult;
+import com.drizzlepal.domains.auth.application.model.BackupArchive;
+import com.drizzlepal.domains.auth.application.model.BackupManifest;
+import com.drizzlepal.domains.auth.application.model.BackupObjectFile;
+import com.drizzlepal.domains.auth.application.model.TableSqlFile;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveReader;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveWriter;
 import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackup;
 import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntry;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentity;
@@ -29,11 +29,11 @@ import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
 import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
 import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
 import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepository;
-import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
+
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 /** 系统备份服务实现：导出、历史列表、预签名下载、导入（纯 upsert 逆放）与删除的用例编排。 */
-public class SystemBackupServiceImpl extends AbstractApplicationService implements SystemBackupService {
+public class SystemBackupServiceImpl implements SystemBackupService {
 
     private static final String OBJECT_KEY_PREFIX = "system-backups/";
 
@@ -51,25 +51,23 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
 
     private final BackupObjectStoragePort backupObjectStoragePort;
 
+    private final BackupArchiveReader backupArchiveReader;
+
+    private final BackupArchiveWriter backupArchiveWriter;
+
     private final DomainLogger domainLogger;
 
-    /**
-     * 构造系统备份服务。
-     *
-     * @param systemBackupRepository  系统备份仓储
-     * @param backupDatabasePort      备份数据库端口
-     * @param backupStoragePort       备份对象存储端口
-     * @param backupObjectStoragePort 备份业务对象存储端口
-     * @param domainLogger            领域日志
-     */
     public SystemBackupServiceImpl(SystemBackupRepository systemBackupRepository, BackupDatabasePort backupDatabasePort,
             BackupStoragePort backupStoragePort, BackupObjectStoragePort backupObjectStoragePort,
-            DomainLogger domainLogger) {
+            DomainLogger domainLogger, BackupArchiveReader backupArchiveReader,
+            BackupArchiveWriter backupArchiveWriter) {
         this.systemBackupRepository = systemBackupRepository;
         this.backupDatabasePort = backupDatabasePort;
         this.backupStoragePort = backupStoragePort;
         this.backupObjectStoragePort = backupObjectStoragePort;
         this.domainLogger = domainLogger;
+        this.backupArchiveReader = backupArchiveReader;
+        this.backupArchiveWriter = backupArchiveWriter;
     }
 
     @Override
@@ -103,7 +101,7 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
         }
         BackupManifest manifest = new BackupManifest(BackupManifest.CURRENT_VERSION, LocalDateTime.now().toString(),
                 manifestTables, manifestTables.size(), totalRows, manifestObjects, manifestObjects.size(), objectBytes);
-        byte[] zipBytes = BackupArchiveWriter.write(manifest, sqlFiles, objectFiles);
+        byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
         String id = UUID.randomUUID().toString();
         String objectKey = OBJECT_KEY_PREFIX + id + ".zip";
         backupStoragePort.putObject(objectKey, new ByteArrayInputStream(zipBytes), zipBytes.length, ZIP_CONTENT_TYPE);
@@ -160,7 +158,7 @@ public class SystemBackupServiceImpl extends AbstractApplicationService implemen
 
     private SystemBackupImportResult doImport(byte[] zipBytes, String operatorId) {
         long startedAt = System.currentTimeMillis();
-        BackupArchive archive = BackupArchiveReader.read(zipBytes);
+        BackupArchive archive = backupArchiveReader.read(zipBytes);
         backupDatabasePort.executeScript(archive.scripts());
         long objectCount = 0;
         for (BackupObjectFile objectFile : archive.objects()) {

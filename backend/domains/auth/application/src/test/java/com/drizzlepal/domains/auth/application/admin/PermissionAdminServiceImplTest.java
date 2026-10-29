@@ -7,9 +7,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.admin.command.CreatePermissionCommand;
-import com.drizzlepal.domains.auth.application.admin.command.UpdatePermissionCommand;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.PermissionAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreatePermissionCommand;
+import com.drizzlepal.domains.auth.application.dto.UpdatePermissionCommand;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;

@@ -11,7 +11,6 @@ import java.util.Set;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaPackage;
-import com.tngtech.archunit.core.domain.JavaType;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -83,22 +82,26 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "放实现类；使用 PO/DTO/框架类型作为参数返回值；Spring 注解", "XxxPort，实现 DomainPort 标记接口");
         add(m, "domain.repository", "仓储接口：聚合根的存取抽象，一个聚合根对应一个仓储", "按聚合语言定义的接口方法，如 findById、save、nextId",
                 "放实现类；返回 PO；暴露 SQL、分页框架类型；为非聚合根建仓储", "XxxRepository");
-        // add(m, "domain.service", "领域服务：跨聚合或不属于单个聚合的无状态业务规则", "图静态分析、跨聚合的校验与计算，继承 AbstractDomainService 的无状态类",
-        //         "持有可变状态；管理事务；直接访问数据库（应通过 repository 接口）；" + "写成 XxxUtils 静态工具类；能放进聚合根的逻辑",
-        //         "XxxDomainService，或业务名词+Validator/Calculator");
+        add(m, "domain.service", "领域服务：跨聚合或不属于单个聚合的无状态业务规则", "图静态分析、跨聚合的校验与计算，继承 AbstractDomainService 的无状态类",
+                "持有可变状态；管理事务；直接访问数据库（应通过 repository 接口）；" + "写成 XxxUtils 静态工具类；能放进聚合根的逻辑",
+                "XxxDomainService，或业务名词+Validator/Calculator");
 
         // ---------- application ----------
         add(m, "application.service", "应用服务：用例入口，实现 api.service", "一个用例一个方法：取聚合 → 调领域方法 → 保存 → 发事件，并管理事务",
                 "写业务规则和状态判断（应下沉到聚合根或领域服务）；依赖 infrastructure；" + "把领域对象直接返回给调用方",
                 "XxxApplicationService 或 XxxApiServiceImpl");
+        add(m, "application.model", "应用层模型：承载应用用例内部的数据结构", "定义用例编排过程中使用的数据模型，如复杂查询结果、跨领域数据组合、外部数据解析结果及用例间传递的数据",
+                "领域业务规则和状态行为（应放在 domain）；接口请求与响应模型（应放在 api 或 controller）；数据库持久化实体；依赖 infrastructure",
+                "SystemBackup、XxxImportData、XxxQueryResult、XxxContext");
         add(m, "application.assembler", "转换器：api 对象与领域对象互转", "api.command → 领域对象、领域对象 → api.result 的转换；MapStruct 接口",
                 "业务逻辑；访问仓储；依赖 infrastructure", "XxxAssembler");
         // add(m, "application.query", "查询侧：只读查询处理器和读模型", "查询处理器、查询用的内部读模型，不经过聚合",
         //         "修改状态；调用聚合根的行为方法；依赖 infrastructure 的实现类", "XxxQueryHandler、XxxQueryService");
         // add(m, "application.event", "事件处理器：监听领域事件，触发后续用例或转换为集成事件", "@EventListener 之类的监听器；领域事件 → api.event 的转换与发布",
         //         "定义事件本身（领域事件放 domain.model.event，集成事件放 api.event）；承载大段业务逻辑", "XxxEventHandler、XxxEventListener");
-        add(m, "application.command", "仅应用层内部使用的命令", "不对外暴露的内部命令（通常用不到）", "被 api 或其他领域引用；对外命令请放 api.command",
-                "XxxCommand");
+        add(m, "application.dto", "应用层内部使用的数据对象：内部用例的入参和出参、端口的参数返回值、读模型",
+                "定时任务、事件处理器、消息消费者触发的内部用例的入参和出参；application.port 的参数和返回值；查询侧的内部读模型",
+                "被 api 或其他领域引用；返回给外部调用方（应使用 api.result）；一个类同时当入参和出参", "XxxDto，入参以动作命名，出参以结果命名");
         // add(m, "application.dto", "应用层内部流转的数据对象", "应用服务之间传递的中间数据", "被 api 或其他领域引用；返回给外部调用方（应使用 api.result）", "XxxDto");
         add(m, "application.port", "应用端口：用例流程需要的外部能力的抽象", "当前用户/租户上下文、通知、分布式锁等接口，由 infrastructure.port 实现",
                 "放实现类；放领域逻辑需要的能力（应放 domain.port）", "XxxPort，实现 ApplicationPort 标记接口");
@@ -136,6 +139,7 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "XxxRepositoryImpl、XxxQueryPortImpl");
         add(m, "infrastructure.port", "端口实现：实现 domain.port 与 application.port", "各端口接口的具体实现",
                 "放新的接口定义（接口属于 domain 或 application）；业务规则", "XxxPortImpl、XxxAdapter");
+        // infrastructure.controller
         add(m, "infrastructure.controller", "控制器实现：承接外部请求并调用应用层用例", "负责请求接收、参数校验、请求对象转换与响应封装，不承载业务规则",
                 "放领域业务规则、直接操作领域模型执行业务逻辑、直接访问 Repository 或绕过应用层调用基础设施实现", "XxxController");
         add(m, "infrastructure.controller.request", "控制器请求对象：承载外部请求参数",
@@ -149,6 +153,7 @@ public class PackageRules extends ArchUnitRuleAbstract {
         //         "XxxClient、XxxGateway");
         // add(m, "infrastructure.messaging", "消息收发", "事件发布器、MQ 生产者与消费者", "业务规则；消费后直接改数据（应委托 application）",
         //         "XxxPublisher、XxxConsumer");
+        // infrastructure.config
         add(m, "infrastructure.config", "技术配置", "Bean 装配、序列化、缓存、数据源等配置", "业务逻辑", "XxxConfig、XxxProperties");
         add(m, "infrastructure.config.logging", "日志配置类", "common logging 适配层", "业务逻辑", "XxxAdapter");
         add(m, "infrastructure.config.spring", "spring相关配置类", "spring相关配置类", "业务逻辑", "XxxConfig、XxxProperties");
@@ -161,8 +166,8 @@ public class PackageRules extends ArchUnitRuleAbstract {
         //         "XxxIntegrationEvent");
 
         // ---------- bootstrap ----------
-        // add(m, "bootstrap.config", "装配配置：组件扫描、Bean 组装、环境配置", "Spring Boot 配置类；启动类直接放 bootstrap 根包", "业务逻辑；被其他层依赖",
-        //         "XxxConfig");
+        add(m, "bootstrap", "装配配置：组件扫描、Bean 组装、环境配置", "Spring Boot 配置类；启动类直接放 bootstrap 根包", "业务逻辑；被其他层依赖",
+                "XxxBootstrap");
 
         return m;
     }

@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.port.application.PortService;
-import com.drizzlepal.domains.port.domain.model.Port;
+import com.drizzlepal.domains.port.application.service.PortService;
+import com.drizzlepal.domains.port.domain.model.aggregate.Port;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

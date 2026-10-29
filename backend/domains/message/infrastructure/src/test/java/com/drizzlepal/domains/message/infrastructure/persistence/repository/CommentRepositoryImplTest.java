@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -17,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.message.domain.Comment;
+import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentDO;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.CommentMapper;
 

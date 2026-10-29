@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.auth.api.AuthApiService;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.tag.api.service.TagApiService;
+import com.drizzlepal.domains.tag.api.TagApiService;
 
 @Configuration
 @Profile("microservice")

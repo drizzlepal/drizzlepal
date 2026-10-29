@@ -7,6 +7,7 @@ import java.util.Base64;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.auth.infrastructure.port.RandomRefreshTokenGenerator;
 
 class RandomRefreshTokenGeneratorTest {
 

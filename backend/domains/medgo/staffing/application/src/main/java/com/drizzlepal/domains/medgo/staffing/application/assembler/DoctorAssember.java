@@ -1,0 +1,13 @@
+package com.drizzlepal.domains.medgo.staffing.application.assembler;
+
+import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorResult;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Doctor;
+
+public class DoctorAssember {
+
+    public DoctorResult toResult(Doctor doctor, String deptName) {
+        return new DoctorResult(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
+                doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(), doctor.getAvatar(),
+                doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(), doctor.getStudioId());
+    }
+}

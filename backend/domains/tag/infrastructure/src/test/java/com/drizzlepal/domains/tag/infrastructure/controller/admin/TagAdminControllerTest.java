@@ -13,9 +13,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.application.admin.TagAdminService;
-import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
-import com.drizzlepal.domains.tag.application.admin.result.TagResult;
+import com.drizzlepal.domains.tag.application.dto.TagResult;
+import com.drizzlepal.domains.tag.application.service.TagAdminService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.infrastructure.controller.TagAdminController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

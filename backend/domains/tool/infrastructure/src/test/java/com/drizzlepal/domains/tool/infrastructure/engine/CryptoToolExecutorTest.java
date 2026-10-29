@@ -7,11 +7,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.tool.application.port.ToolExecutor;
 import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.infrastructure.port.AesToolExecutor;
+import com.drizzlepal.domains.tool.infrastructure.port.DesToolExecutor;
+import com.drizzlepal.domains.tool.infrastructure.port.RsaToolExecutor;
 
 /**
- * 对称/非对称加解密执行器测试：覆盖模式（CBC/GCM/ECB）、填充（PKCS5/NoPadding/PKCS1/OAEP）、
- * 自定义 IV 与密钥/IV 生成参数的往返语义。
+ * 对称/非对称加解密执行器测试：覆盖模式（CBC/GCM/ECB）、填充（PKCS5/NoPadding/PKCS1/OAEP）、 自定义 IV
+ * 与密钥/IV 生成参数的往返语义。
  */
 class CryptoToolExecutorTest {
 
@@ -53,8 +57,8 @@ class CryptoToolExecutorTest {
 
     @Test
     void aesCbcNoPadding_requiresBlockAlignedPlaintext() {
-        Map<String, Object> encrypt = params("action", "encrypt", "text", "0123456789abcdef", "key",
-                "secret-key-0123", "padding", "NoPadding");
+        Map<String, Object> encrypt = params("action", "encrypt", "text", "0123456789abcdef", "key", "secret-key-0123",
+                "padding", "NoPadding");
         TestIo.input("params", encrypt);
         String decrypted = roundtrip(aes, encrypt, "secret-key-0123");
         TestIo.output("decrypted", decrypted);
@@ -64,8 +68,8 @@ class CryptoToolExecutorTest {
     @Test
     void aesCbcCustomIv_producesDeterministicCiphertext() {
         String iv = "00112233445566778899aabbccddeeff";
-        Map<String, Object> encrypt = params("action", "encrypt", "text", "deterministic", "key",
-                "secret-key-0123", "iv", iv);
+        Map<String, Object> encrypt = params("action", "encrypt", "text", "deterministic", "key", "secret-key-0123",
+                "iv", iv);
         TestIo.input("iv", iv);
         Map<String, Object> first = aes.execute(encrypt);
         Map<String, Object> second = aes.execute(encrypt);
@@ -77,8 +81,8 @@ class CryptoToolExecutorTest {
     @Test
     void aesGcmRoundtrip_withCustomIv() {
         String iv = "00112233445566778899aabb";
-        Map<String, Object> encrypt = params("action", "encrypt", "text", "gcm-text", "key", "secret-key-0123",
-                "mode", "GCM", "iv", iv);
+        Map<String, Object> encrypt = params("action", "encrypt", "text", "gcm-text", "key", "secret-key-0123", "mode",
+                "GCM", "iv", iv);
         TestIo.input("params", encrypt);
         String decrypted = roundtrip(aes, encrypt, "secret-key-0123");
         TestIo.output("decrypted", decrypted);
@@ -87,8 +91,8 @@ class CryptoToolExecutorTest {
 
     @Test
     void aesEcbRoundtrip_hasNoIvField() {
-        Map<String, Object> encrypt = params("action", "encrypt", "text", "ecb-text", "key", "secret-key-0123",
-                "mode", "ECB");
+        Map<String, Object> encrypt = params("action", "encrypt", "text", "ecb-text", "key", "secret-key-0123", "mode",
+                "ECB");
         TestIo.input("params", encrypt);
         Map<String, Object> encrypted = aes.execute(encrypt);
         TestIo.output("encrypted", encrypted.get("result"));
@@ -109,8 +113,7 @@ class CryptoToolExecutorTest {
 
     @Test
     void invalidMode_isRejected() {
-        Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123",
-                "mode", "CFB");
+        Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123", "mode", "CFB");
         TestIo.input("mode", "CFB");
         ToolExecutionException ex = Assertions.assertThrows(ToolExecutionException.class, () -> aes.execute(encrypt));
         TestIo.output("message", ex.getMessage());
@@ -119,8 +122,7 @@ class CryptoToolExecutorTest {
 
     @Test
     void invalidIvLength_isRejected() {
-        Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123",
-                "iv", "0011");
+        Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123", "iv", "0011");
         TestIo.input("iv", "0011");
         ToolExecutionException ex = Assertions.assertThrows(ToolExecutionException.class, () -> aes.execute(encrypt));
         TestIo.output("message", ex.getMessage());
@@ -135,9 +137,9 @@ class CryptoToolExecutorTest {
         TestIo.output("publicKeyPresent", keys.containsKey("publicKey"));
         String publicKey = String.valueOf(keys.get("publicKey"));
         String privateKey = String.valueOf(keys.get("privateKey"));
-        for (String padding : new String[] {"PKCS1", "OAEP"}) {
-            Map<String, Object> encrypt = params("action", "encrypt", "text", "rsa-" + padding, "publicKey",
-                    publicKey, "padding", padding);
+        for (String padding : new String[] { "PKCS1", "OAEP" }) {
+            Map<String, Object> encrypt = params("action", "encrypt", "text", "rsa-" + padding, "publicKey", publicKey,
+                    "padding", padding);
             String ciphertext = String.valueOf(rsa.execute(encrypt).get("result"));
             Map<String, Object> decrypt = params("action", "decrypt", "text", ciphertext, "privateKey", privateKey,
                     "padding", padding);

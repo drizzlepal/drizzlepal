@@ -7,10 +7,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.agentic.application.admin.command.CreateProviderCommand;
-import com.drizzlepal.domains.agentic.application.admin.command.UpdateProviderCommand;
-import com.drizzlepal.domains.agentic.application.admin.result.ProviderResult;
-import com.drizzlepal.domains.agentic.application.authorization.AgenticAuthorizationPort;
+import com.drizzlepal.domains.agentic.application.dto.CreateProviderCommand;
+import com.drizzlepal.domains.agentic.application.dto.ProviderResult;
+import com.drizzlepal.domains.agentic.application.dto.UpdateProviderCommand;
+import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationPort;
+import com.drizzlepal.domains.agentic.application.service.ProviderAdminServiceImpl;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateException;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;

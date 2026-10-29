@@ -7,9 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.resume.application.command.CreateTemplateCommand;
-import com.drizzlepal.domains.resume.application.command.UpdateTemplateCommand;
-import com.drizzlepal.domains.resume.application.result.TemplateResult;
+import com.drizzlepal.domains.resume.application.dto.CreateTemplateCommand;
+import com.drizzlepal.domains.resume.application.dto.TemplateResult;
+import com.drizzlepal.domains.resume.application.dto.UpdateTemplateCommand;
+import com.drizzlepal.domains.resume.application.service.TemplateService;
+import com.drizzlepal.domains.resume.application.service.TemplateServiceImpl;
 import com.drizzlepal.domains.resume.application.support.InMemoryResumeTemplateRepository;
 import com.drizzlepal.domains.resume.domain.exception.BuiltinTemplateOperationException;
 import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundException;
@@ -53,8 +55,8 @@ class TemplateServiceImplTest {
 
     @Test
     void create_shouldCreateCustomTemplate() {
-        TemplateResult result = service.create(new CreateTemplateCommand("我的模板", "自定义",
-                "{\"accentColor\":\"#ff0000\"}"), "user-1");
+        TemplateResult result = service
+                .create(new CreateTemplateCommand("我的模板", "自定义", "{\"accentColor\":\"#ff0000\"}"), "user-1");
 
         TestIo.input("name", "我的模板");
         TestIo.output("builtin", result.isBuiltin());
@@ -67,8 +69,8 @@ class TemplateServiceImplTest {
     void update_shouldRejectBuiltinTemplate() {
         TestIo.input("templateId", "tpl-classic");
         TestIo.output("exception", BuiltinTemplateOperationException.class.getSimpleName());
-        assertThrows(BuiltinTemplateOperationException.class, () -> service.update(
-                new UpdateTemplateCommand("tpl-classic", "改名", null, "{}"), "user-1"));
+        assertThrows(BuiltinTemplateOperationException.class,
+                () -> service.update(new UpdateTemplateCommand("tpl-classic", "改名", null, "{}"), "user-1"));
     }
 
     @Test

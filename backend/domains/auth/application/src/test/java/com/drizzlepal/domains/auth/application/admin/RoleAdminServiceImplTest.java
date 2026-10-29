@@ -7,9 +7,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.admin.command.CreateRoleCommand;
-import com.drizzlepal.domains.auth.application.admin.command.UpdateRoleCommand;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.RoleAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreateRoleCommand;
+import com.drizzlepal.domains.auth.application.dto.UpdateRoleCommand;
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Role;

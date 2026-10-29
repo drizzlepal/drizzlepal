@@ -15,7 +15,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 import com.drizzlepal.domains.resume.domain.model.aggregate.Skill;
 import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
 import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
-import com.drizzlepal.domains.resume.infrastructure.persistence.assembler.SkillAssembler;
+import com.drizzlepal.domains.resume.infrastructure.assembler.SkillAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillKnowledgeRelDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeSkillRelMapper;
@@ -24,9 +24,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillMapp
 
 /** 技能仓储实现：技能 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
-public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, SkillDO>
-        implements
-            SkillRepository {
+public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, SkillDO> implements SkillRepository {
 
     private final SkillAssembler skillAssembler;
 
@@ -39,16 +37,11 @@ public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, 
     /**
      * 构造技能仓储实现。
      *
-     * @param skillMapper
-     *        技能 Mapper
-     * @param skillAssembler
-     *        技能装配器
-     * @param knowledgeRelMapper
-     *        技能-知识条目关联 Mapper
-     * @param resumeSkillRelMapper
-     *        简历-技能关联 Mapper（技能删除时清理引用）
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param skillMapper          技能 Mapper
+     * @param skillAssembler       技能装配器
+     * @param knowledgeRelMapper   技能-知识条目关联 Mapper
+     * @param resumeSkillRelMapper 简历-技能关联 Mapper（技能删除时清理引用）
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public SkillRepositoryImpl(SkillMapper skillMapper, SkillAssembler skillAssembler,
             SkillKnowledgeRelMapper knowledgeRelMapper, ResumeSkillRelMapper resumeSkillRelMapper,
@@ -92,10 +85,8 @@ public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, 
         }
         List<String> skillIds = dataObjects.stream().map(SkillDO::getId).toList();
         Map<String, List<String>> knowledgeIndex = knowledgeIdsBySkillIds(skillIds);
-        return dataObjects.stream()
-                .map(dataObject -> skillAssembler.toDomain(dataObject,
-                        knowledgeIndex.getOrDefault(dataObject.getId(), List.of())))
-                .toList();
+        return dataObjects.stream().map(dataObject -> skillAssembler.toDomain(dataObject,
+                knowledgeIndex.getOrDefault(dataObject.getId(), List.of()))).toList();
     }
 
     @Override
@@ -116,10 +107,8 @@ public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, 
         }
         List<String> skillIds = dataObjects.stream().map(SkillDO::getId).toList();
         Map<String, List<String>> knowledgeIndex = knowledgeIdsBySkillIds(skillIds);
-        return dataObjects.stream()
-                .map(dataObject -> skillAssembler.toDomain(dataObject,
-                        knowledgeIndex.getOrDefault(dataObject.getId(), List.of())))
-                .toList();
+        return dataObjects.stream().map(dataObject -> skillAssembler.toDomain(dataObject,
+                knowledgeIndex.getOrDefault(dataObject.getId(), List.of()))).toList();
     }
 
     @Override

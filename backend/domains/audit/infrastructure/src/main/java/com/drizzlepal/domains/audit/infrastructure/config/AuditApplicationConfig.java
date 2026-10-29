@@ -6,16 +6,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-import com.drizzlepal.domains.audit.application.admin.AuditLogAdminService;
-import com.drizzlepal.domains.audit.application.admin.AuditLogAdminServiceImpl;
-import com.drizzlepal.domains.audit.application.authorization.AuditAuthorizationPort;
-import com.drizzlepal.domains.audit.application.cleanup.AuditRetentionService;
-import com.drizzlepal.domains.audit.application.ingest.AuditIngestBuffer;
-import com.drizzlepal.domains.audit.application.ingest.AuditIngestService;
+import com.drizzlepal.domains.audit.application.dto.AuditIngestBuffer;
+import com.drizzlepal.domains.audit.application.port.AuditAuthorizationPort;
+import com.drizzlepal.domains.audit.application.service.AuditIngestService;
+import com.drizzlepal.domains.audit.application.service.AuditLogAdminService;
+import com.drizzlepal.domains.audit.application.service.AuditLogAdminServiceImpl;
+import com.drizzlepal.domains.audit.application.service.AuditRetentionService;
 import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
-import com.drizzlepal.domains.audit.infrastructure.audit.RuntimeLogCollectorMount;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**

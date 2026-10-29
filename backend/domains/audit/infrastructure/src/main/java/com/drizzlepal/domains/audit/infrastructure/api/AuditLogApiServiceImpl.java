@@ -6,10 +6,10 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.domains.audit.api.AuditLogApiService;
 import com.drizzlepal.domains.audit.api.command.ApiLoginAuditCommand;
-import com.drizzlepal.domains.audit.api.service.AuditLogApiService;
-import com.drizzlepal.domains.audit.application.ingest.AuditIngestService;
-import com.drizzlepal.domains.audit.application.ingest.LoginAuditEvent;
+import com.drizzlepal.domains.audit.application.dto.LoginAuditEvent;
+import com.drizzlepal.domains.audit.application.service.AuditIngestService;
 
 /**
  * audit 域跨域审计门面实现：认证事件转应用入参后进入有界缓冲，由域内调度器批量落库。

@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.message.domain.Message;
-import com.drizzlepal.domains.message.domain.port.MessageRepository;
-import com.drizzlepal.domains.message.infrastructure.persistence.assembler.MessageDOAssembler;
+import com.drizzlepal.domains.message.domain.model.aggregate.Message;
+import com.drizzlepal.domains.message.domain.repository.MessageRepository;
+import com.drizzlepal.domains.message.infrastructure.assembler.MessageDOAssembler;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageDO;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
@@ -28,12 +28,9 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
     /**
      * 构造站内消息仓储实现。
      *
-     * @param messageMapper
-     *        消息 Mapper
-     * @param messageDOAssembler
-     *        消息 DO 装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param messageMapper        消息 Mapper
+     * @param messageDOAssembler   消息 DO 装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public MessageRepositoryImpl(MessageMapper messageMapper, MessageDOAssembler messageDOAssembler,
             TokenContextProvider tokenContextProvider) {
@@ -74,8 +71,7 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
         }
         wrapper.orderByDesc(MessageDO::getCreatedAt);
         wrapper.last("LIMIT " + limit + " OFFSET " + offset);
-        return mapper.selectList(wrapper).stream()
-                .map(MessageDOAssembler::toDomain).toList();
+        return mapper.selectList(wrapper).stream().map(MessageDOAssembler::toDomain).toList();
     }
 
     @Override

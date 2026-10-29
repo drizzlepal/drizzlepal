@@ -17,8 +17,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.drizzlepal.domains.auth.application.admin.UserAdminService;
-import com.drizzlepal.domains.auth.application.admin.result.UserResult;
+import com.drizzlepal.domains.auth.application.dto.UserResult;
+import com.drizzlepal.domains.auth.application.service.UserAdminService;
+import com.drizzlepal.domains.auth.infrastructure.controller.UserAdminController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.commons.test.TestIo;

@@ -14,7 +14,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
-import com.drizzlepal.domains.schedule.infrastructure.persistence.assembler.ScheduleAssembler;
+import com.drizzlepal.domains.schedule.infrastructure.assembler.ScheduleAssembler;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleTagRelationDO;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleMapper;

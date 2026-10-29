@@ -7,9 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.resume.application.command.CreateSkillCommand;
-import com.drizzlepal.domains.resume.application.command.UpdateSkillCommand;
-import com.drizzlepal.domains.resume.application.result.SkillResult;
+import com.drizzlepal.domains.resume.application.dto.CreateSkillCommand;
+import com.drizzlepal.domains.resume.application.dto.SkillResult;
+import com.drizzlepal.domains.resume.application.dto.UpdateSkillCommand;
+import com.drizzlepal.domains.resume.application.service.SkillService;
+import com.drizzlepal.domains.resume.application.service.SkillServiceImpl;
 import com.drizzlepal.domains.resume.application.support.InMemoryKnowledgeEntryRepository;
 import com.drizzlepal.domains.resume.application.support.InMemorySkillRepository;
 import com.drizzlepal.domains.resume.domain.exception.KnowledgeEntryNotFoundException;
@@ -66,15 +68,15 @@ class SkillServiceImplTest {
 
         TestIo.input("ownerId", "user-2");
         TestIo.output("exception", SkillNotFoundException.class.getSimpleName());
-        assertThrows(SkillNotFoundException.class, () -> service.update(
-                new UpdateSkillCommand(created.getId(), "Java", "后端", 5, 4, null), "user-2"));
+        assertThrows(SkillNotFoundException.class,
+                () -> service.update(new UpdateSkillCommand(created.getId(), "Java", "后端", 5, 4, null), "user-2"));
     }
 
     @Test
     void replaceKnowledge_shouldPersistAndRejectMissingEntry() {
         SkillResult created = service.create(new CreateSkillCommand("Java", "后端", 4, 3, null), "user-1");
-        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优",
-                "摘要", "正文", "MARKDOWN", List.of()));
+        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
+                "MARKDOWN", List.of()));
 
         service.replaceKnowledge(created.getId(), List.of("kn-1"), "user-1");
 
@@ -93,8 +95,8 @@ class SkillServiceImplTest {
         service.create(new CreateSkillCommand("Java", "后端", 4, 3, null), "user-1");
         service.create(new CreateSkillCommand("产品设计", "产品", 3, 2, null), "user-1");
         SkillResult second = service.list(null, null, "user-1").get(1);
-        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优",
-                "摘要", "正文", "MARKDOWN", List.of("skill-1")));
+        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
+                "MARKDOWN", List.of("skill-1")));
         service.replaceKnowledge(second.getId(), List.of("kn-1"), "user-1");
 
         List<SkillResult> backend = service.list("Java", "后端", "user-1");
@@ -111,8 +113,8 @@ class SkillServiceImplTest {
     @Test
     void delete_shouldClearKnowledgeRelations() {
         SkillResult created = service.create(new CreateSkillCommand("Java", "后端", 4, 3, null), "user-1");
-        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优",
-                "摘要", "正文", "MARKDOWN", List.of()));
+        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
+                "MARKDOWN", List.of()));
         service.replaceKnowledge(created.getId(), List.of("kn-1"), "user-1");
 
         service.delete(created.getId(), "user-1");

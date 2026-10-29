@@ -46,7 +46,7 @@
         <!-- 测试基础设施（junit 等测试依赖随本模块透传） -->
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
+            <artifactId>drizzlepal-commons-springtest</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

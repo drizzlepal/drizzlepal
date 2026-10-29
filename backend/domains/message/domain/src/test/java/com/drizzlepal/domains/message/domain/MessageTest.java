@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundException;
+import com.drizzlepal.domains.message.domain.model.aggregate.Message;
 
 /** 站内消息聚合根测试。 */
 class MessageTest {

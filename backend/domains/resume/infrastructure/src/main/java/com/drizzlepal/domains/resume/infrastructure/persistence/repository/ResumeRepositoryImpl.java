@@ -18,7 +18,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
 import com.drizzlepal.domains.resume.domain.repository.ResumeRepository;
-import com.drizzlepal.domains.resume.infrastructure.persistence.assembler.ResumeAssembler;
+import com.drizzlepal.domains.resume.infrastructure.assembler.ResumeAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeProjectRelDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeSkillRelDO;

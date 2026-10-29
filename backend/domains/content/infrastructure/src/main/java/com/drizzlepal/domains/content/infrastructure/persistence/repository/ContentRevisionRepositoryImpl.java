@@ -7,15 +7,14 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
 import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
-import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentRevisionAssembler;
+import com.drizzlepal.domains.content.infrastructure.assembler.ContentRevisionAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentRevisionDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentRevisionMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
 public class ContentRevisionRepositoryImpl extends BaseMybatisPlusRepository<ContentRevisionMapper, ContentRevisionDO>
-        implements
-            ContentRevisionRepository {
+        implements ContentRevisionRepository {
 
     private final ContentRevisionMapper contentRevisionMapper;
 
@@ -24,10 +23,8 @@ public class ContentRevisionRepositoryImpl extends BaseMybatisPlusRepository<Con
     /**
      * 构造 ContentRevisionRepositoryImpl。
      *
-     * @param contentRevisionMapper
-     *        内容修订 Mapper
-     * @param contentRevisionAssembler
-     *        内容修订装配器
+     * @param contentRevisionMapper    内容修订 Mapper
+     * @param contentRevisionAssembler 内容修订装配器
      */
     public ContentRevisionRepositoryImpl(ContentRevisionMapper contentRevisionMapper,
             ContentRevisionAssembler contentRevisionAssembler) {

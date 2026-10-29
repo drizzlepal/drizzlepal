@@ -10,7 +10,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
-import com.drizzlepal.domains.content.infrastructure.persistence.assembler.ContentAttachmentAssembler;
+import com.drizzlepal.domains.content.infrastructure.assembler.ContentAttachmentAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentAttachmentDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentAttachmentMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;

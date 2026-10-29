@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tag.api.TagApiService;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
-import com.drizzlepal.domains.tag.api.service.TagApiService;
 
 @Component
 public class ScheduleTagQueryPortImpl implements TagQueryPort {
@@ -33,9 +33,8 @@ public class ScheduleTagQueryPortImpl implements TagQueryPort {
 
     @Override
     public List<TagCategoryNode> findTagTree() {
-        return tagApiService
-                .getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(SCHEDULE_TAG_CATEGORY_IDS)).stream()
-                .map(this::toTagCategoryNode).toList();
+        return tagApiService.getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(SCHEDULE_TAG_CATEGORY_IDS))
+                .stream().map(this::toTagCategoryNode).toList();
     }
 
     private TagCategoryNode toTagCategoryNode(ApiTagCategoryTagTreeNodeResult node) {

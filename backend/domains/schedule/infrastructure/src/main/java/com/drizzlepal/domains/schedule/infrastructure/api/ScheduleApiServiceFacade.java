@@ -7,20 +7,20 @@ import org.apache.dubbo.config.annotation.DubboService;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.schedule.api.ScheduleApiService;
 import com.drizzlepal.domains.schedule.api.command.ApiCreateScheduleCommand;
 import com.drizzlepal.domains.schedule.api.command.ApiGetScheduleByIdCommand;
 import com.drizzlepal.domains.schedule.api.result.ApiScheduleResult;
 import com.drizzlepal.domains.schedule.api.result.ApiScheduleTagResult;
-import com.drizzlepal.domains.schedule.api.service.ScheduleApiService;
-import com.drizzlepal.domains.schedule.application.ScheduleService;
-import com.drizzlepal.domains.schedule.application.admin.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.command.CreateScheduleCommand;
-import com.drizzlepal.domains.schedule.application.result.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.dto.CreateScheduleCommand;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleService;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 
 @DubboService
-public class ScheduleApiServiceFacade  implements ScheduleApiService {
+public class ScheduleApiServiceFacade implements ScheduleApiService {
 
     private final ScheduleAdminService scheduleAdminService;
 
@@ -31,12 +31,9 @@ public class ScheduleApiServiceFacade  implements ScheduleApiService {
     /**
      * 构造日程 API 服务门面。
      *
-     * @param scheduleAdminService
-     *        日程管理服务
-     * @param scheduleService
-     *        日程应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param scheduleAdminService 日程管理服务
+     * @param scheduleService      日程应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ScheduleApiServiceFacade(ScheduleAdminService scheduleAdminService, ScheduleService scheduleService,
             TokenContextProvider tokenContextProvider) {

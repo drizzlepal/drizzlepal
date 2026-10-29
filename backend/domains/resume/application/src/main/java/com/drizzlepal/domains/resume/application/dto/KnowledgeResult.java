@@ -1,0 +1,73 @@
+package com.drizzlepal.domains.resume.application.dto;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** 知识条目结果。 */
+public class KnowledgeResult {
+
+    private final String id;
+
+    private final String title;
+
+    private final String summary;
+
+    private final String body;
+
+    private final String bodyFormat;
+
+    private final List<String> skillIds;
+
+    private final LocalDateTime createdAt;
+
+    /**
+     * 构造知识条目结果。
+     *
+     * @param id         知识条目 ID
+     * @param title      标题
+     * @param summary    摘要
+     * @param body       正文
+     * @param bodyFormat 正文格式
+     * @param skillIds   关联技能 ID 列表
+     * @param createdAt  创建时间
+     */
+    public KnowledgeResult(String id, String title, String summary, String body, String bodyFormat,
+            List<String> skillIds, LocalDateTime createdAt) {
+        this.id = id;
+        this.title = title;
+        this.summary = summary;
+        this.body = body;
+        this.bodyFormat = bodyFormat;
+        this.skillIds = skillIds;
+        this.createdAt = createdAt;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public String getBody() {
+        return body;
+    }
+
+    public String getBodyFormat() {
+        return bodyFormat;
+    }
+
+    public List<String> getSkillIds() {
+        return skillIds;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+}

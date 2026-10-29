@@ -14,8 +14,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
 import com.drizzlepal.domains.auth.infrastructure.config.Provider;
-import com.drizzlepal.domains.auth.infrastructure.config.condition.AuthTokenStoreProviderCondition;
-import com.drizzlepal.domains.auth.infrastructure.config.condition.ConditionalOnAuthTokenStoreProvider;
 import com.drizzlepal.commons.test.TestIo;
 
 @ExtendWith(MockitoExtension.class)

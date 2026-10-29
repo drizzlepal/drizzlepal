@@ -60,7 +60,7 @@
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
-            <artifactId>drizzlepal-commons-test</artifactId>
+            <artifactId>drizzlepal-commons-springtest</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

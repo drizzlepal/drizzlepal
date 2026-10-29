@@ -7,7 +7,6 @@ import java.util.Set;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.domain.JavaType;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -57,10 +56,11 @@ public class ArchUnitRuleAbstract {
     }
 
     static String API_INTERFACR = "com.drizzlepal.domains.common.api.RpcApi";
+    static final String INFRASTRUCTURE_CONFIG = "com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig";
+    static final String INFRASTRUCTURE_CONTROLLER = "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController";
 
     static Set<String> archInterfaces() {
-        return Set.of(API_INTERFACR, "com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig",
-                "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController");
+        return Set.of(API_INTERFACR, INFRASTRUCTURE_CONFIG, INFRASTRUCTURE_CONTROLLER);
     }
 
     static boolean isArchClass(JavaClass clazz) {
@@ -71,18 +71,22 @@ public class ArchUnitRuleAbstract {
                 && clazz.getInterfaces().stream().anyMatch(i -> API_INTERFACR.equals(i.getName()))) {
             return true;
         }
-        log.error("0====================================================:" + clazz.getFullName());
+        if (clazz.getPackageName().endsWith(".infrastructure.controller")
+                && clazz.getInterfaces().stream().anyMatch(i -> INFRASTRUCTURE_CONTROLLER.equals(i.getName()))) {
+            return true;
+        }
+        log.error("0: " + clazz.getFullName() + " : " + clazz.getSimpleName());
         clazz.getSuperclass().ifPresent(i -> {
-            log.error("1====================================================:" + i.getName());
+            log.error("1: " + i.getName() + " : " + i.getName().substring(i.getName().lastIndexOf(".") + 1));
         });
-        clazz.getInterfaces().stream().map(JavaType::getName).forEach(i -> {
-            log.error("2====================================================:" + i);
+        clazz.getInterfaces().stream().forEach(i -> {
+            log.error("2: " + i.getName() + " : " + i.getName().substring(i.getName().lastIndexOf(".") + 1));
         });
-        clazz.getAllRawSuperclasses().stream().map(JavaClass::getFullName).forEach(i -> {
-            log.error("3====================================================:" + i);
+        clazz.getAllRawSuperclasses().forEach(i -> {
+            log.error("3: " + i.getName() + " : " + i.getSimpleName());
         });
-        clazz.getAllRawInterfaces().stream().map(JavaType::getName).forEach(i -> {
-            log.error("4====================================================:" + i);
+        clazz.getAllRawInterfaces().forEach(i -> {
+            log.error("4: " + i.getName() + " : " + i.getSimpleName());
         });
         return false;
     }

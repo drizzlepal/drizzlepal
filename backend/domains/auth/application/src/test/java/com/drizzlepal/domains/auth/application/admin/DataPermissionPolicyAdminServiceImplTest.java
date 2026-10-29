@@ -16,10 +16,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.admin.command.CreateDataPermissionPolicyCommand;
-import com.drizzlepal.domains.auth.application.admin.command.UpdateDataPermissionPolicyCommand;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreateDataPermissionPolicyCommand;
+import com.drizzlepal.domains.auth.application.dto.UpdateDataPermissionPolicyCommand;
 import com.drizzlepal.domains.auth.domain.exception.InvalidDataScopeException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
@@ -184,7 +185,7 @@ class DataPermissionPolicyAdminServiceImplTest {
         when(dataPermissionPolicyRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         var results = service.importPolicies(
-                new com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand(commands),
+                new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesCommand(commands),
                 "admin-1");
 
         TestIo.input("policyCount", commands.size());
@@ -204,9 +205,10 @@ class DataPermissionPolicyAdminServiceImplTest {
 
         TestIo.input("duplicateId", "policy-1");
         TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
-        assertThrows(InvalidDataScopeException.class, () -> service.importPolicies(
-                new com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand(commands),
-                "admin-1"));
+        assertThrows(InvalidDataScopeException.class,
+                () -> service.importPolicies(
+                        new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesCommand(commands),
+                        "admin-1"));
         verify(dataPermissionPolicyRepository, never()).saveAll(any());
     }
 
@@ -217,9 +219,10 @@ class DataPermissionPolicyAdminServiceImplTest {
 
         TestIo.input("scopeType", "TAG_ID_WHITELIST");
         TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
-        assertThrows(InvalidDataScopeException.class, () -> service.importPolicies(
-                new com.drizzlepal.domains.auth.application.admin.command.ImportDataPermissionPoliciesCommand(commands),
-                "admin-1"));
+        assertThrows(InvalidDataScopeException.class,
+                () -> service.importPolicies(
+                        new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesCommand(commands),
+                        "admin-1"));
         verify(dataPermissionPolicyRepository, never()).saveAll(any());
     }
 }

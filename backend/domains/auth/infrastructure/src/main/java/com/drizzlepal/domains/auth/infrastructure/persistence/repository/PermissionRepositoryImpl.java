@@ -17,7 +17,7 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
-import com.drizzlepal.domains.auth.infrastructure.persistence.assembler.PermissionAssembler;
+import com.drizzlepal.domains.auth.infrastructure.assembler.PermissionAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionResourceRelationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionMapper;

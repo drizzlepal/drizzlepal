@@ -11,11 +11,11 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
 import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
 import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
-import com.drizzlepal.domains.tag.application.admin.TagAdminService;
-import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
-import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTagTreeNode;
-import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.admin.result.TagResult;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTagTreeNode;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
+import com.drizzlepal.domains.tag.application.dto.TagResult;
+import com.drizzlepal.domains.tag.application.service.TagAdminService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -116,8 +116,7 @@ class TagApiServiceImplTest {
         when(tagCategoryAdminService.findTagTree(any(), any())).thenReturn(List.of());
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        var result = impl
-                .getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(List.of("cat-content")));
+        var result = impl.getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(List.of("cat-content")));
 
         TestIo.input("categoryIds", "cat-content");
         TestIo.output("rootCount", result.size());

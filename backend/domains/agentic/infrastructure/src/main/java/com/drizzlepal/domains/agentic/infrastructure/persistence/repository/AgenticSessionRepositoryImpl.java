@@ -4,7 +4,7 @@ import com.drizzlepal.domains.agentic.domain.model.aggregate.Session;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionStatus;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.agentic.domain.repository.SessionRepository;
-import com.drizzlepal.domains.agentic.infrastructure.persistence.assembler.SessionAssembler;
+import com.drizzlepal.domains.agentic.infrastructure.assembler.SessionAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.AgenticSessionMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;

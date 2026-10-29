@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
+import com.drizzlepal.domains.audit.api.AuditLogApiService;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
+import com.drizzlepal.domains.tag.api.TagApiService;
 
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
@@ -8,9 +10,6 @@ import org.apache.dubbo.config.spring.reference.ReferenceBeanBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-
-import com.drizzlepal.domains.tag.api.service.TagApiService;
-import com.drizzlepal.domains.audit.api.service.AuditLogApiService;
 
 @Configuration
 @Profile("microservice")

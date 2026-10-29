@@ -1,13 +1,11 @@
 package com.drizzlepal.domains.auth.application.service;
 
-import com.drizzlepal.domains.common.application.service.AbstractApplicationService;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.drizzlepal.domains.auth.application.service.result.EffectiveSettingResult;
-import com.drizzlepal.domains.auth.application.service.result.EffectiveSettingsResult;
-import com.drizzlepal.domains.auth.application.service.result.SettingResult;
+import com.drizzlepal.domains.auth.application.dto.EffectiveSettingResult;
+import com.drizzlepal.domains.auth.application.dto.EffectiveSettingsResult;
+import com.drizzlepal.domains.auth.application.dto.SettingResult;
 import com.drizzlepal.domains.auth.domain.exception.SettingNotFoundException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Setting;
 import com.drizzlepal.domains.auth.domain.model.aggregate.SettingValue;
@@ -21,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /** 设置值服务实现。 */
-public class SettingValueServiceImpl extends AbstractApplicationService implements SettingValueService {
+public class SettingValueServiceImpl implements SettingValueService {
 
     private final SettingRepository settingRepository;
 
@@ -34,14 +32,10 @@ public class SettingValueServiceImpl extends AbstractApplicationService implemen
     /**
      * 构造设置值服务。
      *
-     * @param settingRepository
-     *        设置仓储
-     * @param settingValueRepository
-     *        设置值仓储
-     * @param domainLogger
-     *        领域日志
-     * @param objectMapper
-     *        JSON对象映射器
+     * @param settingRepository      设置仓储
+     * @param settingValueRepository 设置值仓储
+     * @param domainLogger           领域日志
+     * @param objectMapper           JSON对象映射器
      */
     public SettingValueServiceImpl(SettingRepository settingRepository, SettingValueRepository settingValueRepository,
             DomainLogger domainLogger, ObjectMapper objectMapper) {

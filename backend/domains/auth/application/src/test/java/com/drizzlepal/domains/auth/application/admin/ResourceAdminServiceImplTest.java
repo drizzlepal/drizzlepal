@@ -8,10 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.admin.command.CreateResourceCommand;
-import com.drizzlepal.domains.auth.application.admin.command.UpdateResourceCommand;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.ResourceAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreateResourceCommand;
+import com.drizzlepal.domains.auth.application.dto.UpdateResourceCommand;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;

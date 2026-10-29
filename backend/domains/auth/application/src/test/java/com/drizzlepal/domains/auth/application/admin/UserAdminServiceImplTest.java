@@ -5,12 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.application.admin.command.CreateUserCommand;
-import com.drizzlepal.domains.auth.application.admin.command.UpdateUserCommand;
-import com.drizzlepal.domains.auth.application.admin.result.UserResult;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
-import com.drizzlepal.domains.auth.application.authorization.DataScopeFilter;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.UserAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreateUserCommand;
+import com.drizzlepal.domains.auth.application.dto.DataScopeFilter;
+import com.drizzlepal.domains.auth.application.dto.UpdateUserCommand;
+import com.drizzlepal.domains.auth.application.dto.UserResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;

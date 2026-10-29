@@ -4,9 +4,9 @@ import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.risk.domain.model.RiskWhitelist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelist;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistId;
-import com.drizzlepal.domains.risk.domain.query.RiskWhitelistQuery;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistQuery;
 
 /**
  * 白名单仓储。

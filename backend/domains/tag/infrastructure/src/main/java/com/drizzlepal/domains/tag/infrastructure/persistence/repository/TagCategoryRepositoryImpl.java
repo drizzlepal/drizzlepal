@@ -16,7 +16,7 @@ import com.drizzlepal.commons.utils.CollectionUtils;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
-import com.drizzlepal.domains.tag.infrastructure.persistence.assembler.TagCategoryAssembler;
+import com.drizzlepal.domains.tag.infrastructure.assembler.TagCategoryAssembler;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;

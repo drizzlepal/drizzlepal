@@ -1,0 +1,49 @@
+package com.drizzlepal.domains.audit.application.dto;
+
+/**
+ * 审计统计概览：当日（0 点至今）的关键指标。
+ */
+public class AuditStatsResult {
+
+    private long operationTotal;
+
+    private long loginSuccessCount;
+
+    private long loginFailCount;
+
+    private long runtimeErrorCount;
+
+    /** 无参构造（序列化友好）。 */
+    public AuditStatsResult() {}
+
+    /**
+     * 全参构造。
+     *
+     * @param operationTotal    当日操作日志总量（含成功与失败）
+     * @param loginSuccessCount 当日登录成功次数
+     * @param loginFailCount    当日登录失败次数（含锁定/刷新拒绝之外的失败事件）
+     * @param runtimeErrorCount 当日 ERROR 级运行日志数量
+     */
+    public AuditStatsResult(long operationTotal, long loginSuccessCount, long loginFailCount, long runtimeErrorCount) {
+        this.operationTotal = operationTotal;
+        this.loginSuccessCount = loginSuccessCount;
+        this.loginFailCount = loginFailCount;
+        this.runtimeErrorCount = runtimeErrorCount;
+    }
+
+    public long getOperationTotal() {
+        return operationTotal;
+    }
+
+    public long getLoginSuccessCount() {
+        return loginSuccessCount;
+    }
+
+    public long getLoginFailCount() {
+        return loginFailCount;
+    }
+
+    public long getRuntimeErrorCount() {
+        return runtimeErrorCount;
+    }
+}

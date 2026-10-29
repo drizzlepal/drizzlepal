@@ -1,16 +1,20 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.repository;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Component;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Department;
 import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentId;
 import com.drizzlepal.domains.medgo.staffing.domain.repository.DepartmentRepository;
-import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.assembler.DepartmentAssembler;
+import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DepartmentAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DepartmentDO;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.DepartmentMapper;
 
@@ -26,12 +30,9 @@ public class DepartmentRepositoryImpl extends BaseMybatisPlusRepository<Departme
     /**
      * 构造科室仓储实现。
      *
-     * @param mapper
-     *        科室 Mapper
-     * @param assembler
-     *        科室装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               科室 Mapper
+     * @param assembler            科室装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public DepartmentRepositoryImpl(DepartmentMapper mapper, DepartmentAssembler assembler,
             TokenContextProvider tokenContextProvider) {
@@ -80,6 +81,12 @@ public class DepartmentRepositoryImpl extends BaseMybatisPlusRepository<Departme
 
     private String operatorId() {
         return tokenContextProvider.getUserId().orElse(null);
+    }
+
+    @Override
+    public List<Department> listByIds(Set<String> deptIds) {
+        return mapper.selectList(Wrappers.query(DepartmentDO.class).in("id", deptIds).eq("deleted", Boolean.FALSE))
+                .stream().map(assembler::toDomain).toList();
     }
 
 }

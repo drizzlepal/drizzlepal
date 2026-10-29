@@ -3,7 +3,7 @@ package com.drizzlepal.domains.content.infrastructure.api;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.content.api.service.ContentTagReferenceApiService;
+import com.drizzlepal.domains.content.api.ContentTagReferenceApiService;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentTagMapper;
 
 /**

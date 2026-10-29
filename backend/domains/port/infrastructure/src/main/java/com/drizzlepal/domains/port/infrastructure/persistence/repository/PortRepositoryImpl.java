@@ -12,12 +12,12 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.port.domain.model.Port;
+import com.drizzlepal.domains.port.domain.model.aggregate.Port;
 import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
 import com.drizzlepal.domains.port.domain.model.enums.PortType;
 import com.drizzlepal.domains.port.domain.model.valueobject.PortId;
 import com.drizzlepal.domains.port.domain.repository.PortRepository;
-import com.drizzlepal.domains.port.infrastructure.persistence.assembler.PortAssembler;
+import com.drizzlepal.domains.port.infrastructure.assembler.PortAssembler;
 import com.drizzlepal.domains.port.infrastructure.persistence.dataobject.PortDO;
 import com.drizzlepal.domains.port.infrastructure.persistence.mapper.PortMapper;
 

@@ -18,7 +18,6 @@
         <module>schedule</module>
         <module>tag</module>
         <module>content</module>
-        <module>workflow</module>
         <module>medgo</module>
         <module>port</module>
         <module>combined</module>

@@ -7,10 +7,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.admin.command.CreateOrganizationCommand;
-import com.drizzlepal.domains.auth.application.admin.command.UpdateOrganizationCommand;
-import com.drizzlepal.domains.auth.application.authorization.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationService;
+import com.drizzlepal.domains.auth.application.service.OrganizationAdminServiceImpl;
 import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
+import com.drizzlepal.domains.auth.application.dto.CreateOrganizationCommand;
+import com.drizzlepal.domains.auth.application.dto.UpdateOrganizationCommand;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;

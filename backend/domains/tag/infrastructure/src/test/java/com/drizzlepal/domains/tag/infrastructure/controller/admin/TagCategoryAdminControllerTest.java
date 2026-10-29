@@ -13,10 +13,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.application.admin.TagAdminService;
-import com.drizzlepal.domains.tag.application.admin.TagCategoryAdminService;
-import com.drizzlepal.domains.tag.application.admin.result.TagCategoryResult;
-import com.drizzlepal.domains.tag.application.admin.result.TagCategoryTreeNode;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryResult;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
+import com.drizzlepal.domains.tag.application.service.TagAdminService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.infrastructure.controller.TagCategoryAdminController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.mockito.ArgumentMatchers.any;

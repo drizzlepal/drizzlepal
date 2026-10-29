@@ -15,7 +15,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntry;
 import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryId;
 import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepository;
-import com.drizzlepal.domains.resume.infrastructure.persistence.assembler.KnowledgeEntryAssembler;
+import com.drizzlepal.domains.resume.infrastructure.assembler.KnowledgeEntryAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.KnowledgeEntryDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillKnowledgeRelDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.KnowledgeEntryMapper;
@@ -24,8 +24,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillKnow
 /** 知识条目仓储实现：知识 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
 public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<KnowledgeEntryMapper, KnowledgeEntryDO>
-        implements
-            KnowledgeEntryRepository {
+        implements KnowledgeEntryRepository {
 
     private final KnowledgeEntryAssembler knowledgeAssembler;
 
@@ -36,14 +35,10 @@ public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<Know
     /**
      * 构造知识条目仓储实现。
      *
-     * @param knowledgeEntryMapper
-     *        知识条目 Mapper
-     * @param knowledgeAssembler
-     *        知识条目装配器
-     * @param knowledgeRelMapper
-     *        技能-知识条目关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param knowledgeEntryMapper 知识条目 Mapper
+     * @param knowledgeAssembler   知识条目装配器
+     * @param knowledgeRelMapper   技能-知识条目关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public KnowledgeEntryRepositoryImpl(KnowledgeEntryMapper knowledgeEntryMapper,
             KnowledgeEntryAssembler knowledgeAssembler, SkillKnowledgeRelMapper knowledgeRelMapper,
@@ -86,10 +81,8 @@ public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<Know
         }
         Map<String, List<String>> skillIndex = skillIdsByKnowledgeIds(
                 dataObjects.stream().map(KnowledgeEntryDO::getId).toList());
-        return dataObjects.stream()
-                .map(dataObject -> knowledgeAssembler.toDomain(dataObject,
-                        skillIndex.getOrDefault(dataObject.getId(), List.of())))
-                .toList();
+        return dataObjects.stream().map(dataObject -> knowledgeAssembler.toDomain(dataObject,
+                skillIndex.getOrDefault(dataObject.getId(), List.of()))).toList();
     }
 
     @Override
@@ -114,10 +107,8 @@ public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<Know
         }
         Map<String, List<String>> skillIndex = skillIdsByKnowledgeIds(
                 dataObjects.stream().map(KnowledgeEntryDO::getId).toList());
-        return dataObjects.stream()
-                .map(dataObject -> knowledgeAssembler.toDomain(dataObject,
-                        skillIndex.getOrDefault(dataObject.getId(), List.of())))
-                .toList();
+        return dataObjects.stream().map(dataObject -> knowledgeAssembler.toDomain(dataObject,
+                skillIndex.getOrDefault(dataObject.getId(), List.of()))).toList();
     }
 
     @Override
