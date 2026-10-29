@@ -55,22 +55,31 @@ public class ArchUnitRuleAbstract {
         });
     }
 
-    static String API_INTERFACR = "com.drizzlepal.domains.common.api.RpcApi";
-    static String API_COMMAND_INTERFACR = "com.drizzlepal.domains.common.api.command.RpcApiCommand";
-    static String API_RESULT_INTERFACR = "com.drizzlepal.domains.common.api.result.RpcApiResult";
+    static String API_INTERFACE = "com.drizzlepal.domains.common.api.RpcApi";
+    static String API_COMMAND_INTERFACE = "com.drizzlepal.domains.common.api.command.RpcApiCommand";
+    static String API_RESULT_INTERFACE = "com.drizzlepal.domains.common.api.result.RpcApiResult";
 
-    static String APPLICATION_SERVICE_INTERFACR = "com.drizzlepal.domains.common.application.service.ApplicationService";
-    static String APPLICATION_DTO_INTERFACR = "com.drizzlepal.domains.common.application.dto.ApplicationDto";
-    static String APPLICATION_EXCEPTION_INTERFACR = "com.drizzlepal.domains.common.application.exception.ApplicationExceptionContract";
-    static String APPLICATION_PORT_INTERFACR = "com.drizzlepal.domains.common.application.port.ApplicationPort";
-    static String APPLICATION_ASSEMBLER_INTERFACR = "com.drizzlepal.domains.common.application.assembler.ApplicationAssembler";
-    static String APPLICATION_MODEL_INTERFACR = "com.drizzlepal.domains.common.application.model.ApplicationModel";
+    static String APPLICATION_SERVICE_INTERFACE = "com.drizzlepal.domains.common.application.service.ApplicationService";
+    static String APPLICATION_DTO_INTERFACE = "com.drizzlepal.domains.common.application.dto.ApplicationDto";
+    static String APPLICATION_EXCEPTION_INTERFACE = "com.drizzlepal.domains.common.application.exception.ApplicationExceptionContract";
+    static String APPLICATION_PORT_INTERFACE = "com.drizzlepal.domains.common.application.port.ApplicationPort";
+    static String APPLICATION_ASSEMBLER_INTERFACE = "com.drizzlepal.domains.common.application.assembler.ApplicationAssembler";
+    static String APPLICATION_MODEL_INTERFACE = "com.drizzlepal.domains.common.application.model.ApplicationModel";
+
+    static String DOMAIN_AGGREGATE_INTERFACE = "com.drizzlepal.domains.common.domain.model.aggregate.DomainAggregate";
+    static String DOMAIN_ENTITY_INTERFACE = "com.drizzlepal.domains.common.domain.model.DomainEntity";
+    static String DOMAIN_VALUEOBJECT_INTERFACE = "com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject";
+    static String DOMAIN_ENUMS_INTERFACE = "com.drizzlepal.domains.common.domain.model.enums.DomainEnum";
+    static String DOMAIN_EXCEPTION_INTERFACE = "com.drizzlepal.domains.common.domain.exception.DomainException";
+    static String DOMAIN_PORT_INTERFACE = "com.drizzlepal.domains.common.domain.port.DomainPort";
+    static String DOMAIN_REPOSITORY_INTERFACE = "com.drizzlepal.domains.common.domain.repository.DomainRepository";
+    static String DOMAIN_SERVICE_INTERFACE = "com.drizzlepal.domains.common.domain.service.DomainService";
 
     static final String INFRASTRUCTURE_CONFIG = "com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig";
     static final String INFRASTRUCTURE_CONTROLLER = "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController";
 
     static Set<String> archInterfaces() {
-        return Set.of(API_INTERFACR, INFRASTRUCTURE_CONFIG, INFRASTRUCTURE_CONTROLLER);
+        return Set.of(API_INTERFACE, INFRASTRUCTURE_CONFIG, INFRASTRUCTURE_CONTROLLER);
     }
 
     static boolean isArchClass(JavaClass clazz) {
@@ -78,7 +87,7 @@ public class ArchUnitRuleAbstract {
             return true;
         }
         if (clazz.getPackageName().endsWith(".api")
-                && clazz.getInterfaces().stream().anyMatch(i -> API_INTERFACR.equals(i.getName()))) {
+                && clazz.getInterfaces().stream().anyMatch(i -> API_INTERFACE.equals(i.getName()))) {
             return true;
         }
         if (clazz.getPackageName().endsWith(".infrastructure.controller")

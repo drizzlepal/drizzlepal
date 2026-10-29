@@ -28,11 +28,11 @@ public class ApiPackageRules extends ArchUnitRuleAbstract {
                     AtomicBoolean isRpcApiCommand = new AtomicBoolean(false);
                     AtomicBoolean isRpcApiResult = new AtomicBoolean(false);
                     clazz.getAllRawInterfaces().stream().forEach(i -> {
-                        if (i.getName().equals(API_INTERFACR)) {
+                        if (i.getName().equals(API_INTERFACE)) {
                             isRpcApi.set(true);
-                        } else if (i.getName().equals(API_COMMAND_INTERFACR)) {
+                        } else if (i.getName().equals(API_COMMAND_INTERFACE)) {
                             isRpcApiCommand.set(true);
-                        } else if (i.getName().equals(API_RESULT_INTERFACR)) {
+                        } else if (i.getName().equals(API_RESULT_INTERFACE)) {
                             isRpcApiResult.set(true);
                         }
                     });
@@ -43,7 +43,7 @@ public class ApiPackageRules extends ArchUnitRuleAbstract {
                         }
                         if (!isRpcApi.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + API_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + API_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("RpcApi")) {
                             events.add(
                                     SimpleConditionEvent.violated(clazz, "违规类名: " + clazz.getName() + " 不以RpcApi结尾"));
@@ -52,7 +52,7 @@ public class ApiPackageRules extends ArchUnitRuleAbstract {
                     if (clazz.getPackageName().endsWith(".api.result")) {
                         if (!isRpcApiResult.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + API_RESULT_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + API_RESULT_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("RpcApiResult")) {
                             events.add(SimpleConditionEvent.violated(clazz,
                                     "违规类名: " + clazz.getName() + " 不以RpcApiResult结尾"));
@@ -61,7 +61,7 @@ public class ApiPackageRules extends ArchUnitRuleAbstract {
                     if (clazz.getPackageName().endsWith(".api.command")) {
                         if (!isRpcApiCommand.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + API_COMMAND_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + API_COMMAND_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("RpcApiCommand")) {
                             events.add(SimpleConditionEvent.violated(clazz,
                                     "违规类名: " + clazz.getName() + " 不以RpcApiCommand结尾"));

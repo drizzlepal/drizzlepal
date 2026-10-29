@@ -1,11 +1,17 @@
 package com.drizzlepal.commons.test.archunit;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 public class DomainPackageRules extends ArchUnitRuleAbstract {
 
@@ -25,5 +31,114 @@ public class DomainPackageRules extends ArchUnitRuleAbstract {
     static final ArchRule domain_must_not_use_forbidden_technology = noClasses().that(inLayer("domain")).should()
             .dependOnClassesThat().resideInAnyPackage(FORBIDDEN_DOMAIN_PACKAGES.toArray(String[]::new))
             .because("领域模型不依赖技术框架，需要外部能力时定义 port/repository 接口").allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule domain_should_implement_base = classes().that()
+            .resideInAPackage("com.drizzlepal.domains..domain..").and()
+            .resideOutsideOfPackage("com.drizzlepal.domains.common..").should(new ArchCondition<>("domain 层类约束") {
+                @Override
+                public void check(JavaClass clazz, ConditionEvents events) {
+                    AtomicBoolean isAggregate = new AtomicBoolean(false);
+                    AtomicBoolean isEntity = new AtomicBoolean(false);
+                    AtomicBoolean isValueObject = new AtomicBoolean(false);
+                    AtomicBoolean isEnums = new AtomicBoolean(false);
+                    AtomicBoolean isException = new AtomicBoolean(false);
+                    AtomicBoolean isPort = new AtomicBoolean(false);
+                    AtomicBoolean isRepository = new AtomicBoolean(false);
+                    AtomicBoolean isService = new AtomicBoolean(false);
+                    clazz.getAllRawInterfaces().stream().forEach(i -> {
+                        if (i.getName().equals(DOMAIN_AGGREGATE_INTERFACE)) {
+                            isAggregate.set(true);
+                        } else if (i.getName().equals(DOMAIN_ENTITY_INTERFACE)) {
+                            isEntity.set(true);
+                        } else if (i.getName().equals(DOMAIN_VALUEOBJECT_INTERFACE)) {
+                            isValueObject.set(true);
+                        } else if (i.getName().equals(DOMAIN_ENUMS_INTERFACE)) {
+                            isEnums.set(true);
+                        } else if (i.getName().equals(DOMAIN_EXCEPTION_INTERFACE)) {
+                            isException.set(true);
+                        } else if (i.getName().equals(DOMAIN_PORT_INTERFACE)) {
+                            isPort.set(true);
+                        } else if (i.getName().equals(DOMAIN_REPOSITORY_INTERFACE)) {
+                            isRepository.set(true);
+                        } else if (i.getName().equals(DOMAIN_SERVICE_INTERFACE)) {
+                            isService.set(true);
+                        }
+                    });
+                    if (clazz.getPackageName().endsWith(".domain.model.aggregate")) {
+                        if (!isAggregate.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_AGGREGATE_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainAggregate")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainAggregate结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".domain.model.entity")) {
+                        if (!isEntity.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_ENTITY_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainEntity")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainEntity结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".domain.model.valueobject")) {
+                        if (!isValueObject.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_VALUEOBJECT_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainValueObj")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainValueObj结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".domain.model.enums")) {
+                        if (!isEnums.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_ENUMS_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainEnum")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainEnum结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".domain.exception")) {
+                        if (!isException.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_EXCEPTION_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainException")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainException结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".domain.port")) {
+                        if (!isPort.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_PORT_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainPort")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainPort结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".domain.repository")) {
+                        if (!isRepository.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_REPOSITORY_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainRepository")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainRepository结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".domain.service")) {
+                        if (!isService.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_SERVICE_INTERFACE));
+                        } else if (!clazz.getFullName().endsWith("DomainService")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以DomainService结尾"));
+                        }
+                    }
+                }
+
+            }).because("domain 层代码只能按照已有规范限制编写").allowEmptyShould(true);
 
 }

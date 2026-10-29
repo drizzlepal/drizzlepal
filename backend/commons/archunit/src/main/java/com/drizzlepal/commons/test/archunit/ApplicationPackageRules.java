@@ -31,24 +31,24 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                     AtomicBoolean isApplicationAssembler = new AtomicBoolean(false);
                     AtomicBoolean isApplicationModel = new AtomicBoolean(false);
                     clazz.getAllRawInterfaces().forEach(i -> {
-                        if (i.getName().equals(APPLICATION_SERVICE_INTERFACR)) {
+                        if (i.getName().equals(APPLICATION_SERVICE_INTERFACE)) {
                             isApplicationService.set(true);
-                        } else if (i.getName().equals(APPLICATION_PORT_INTERFACR)) {
+                        } else if (i.getName().equals(APPLICATION_PORT_INTERFACE)) {
                             isApplicationPort.set(true);
-                        } else if (i.getName().equals(APPLICATION_EXCEPTION_INTERFACR)) {
+                        } else if (i.getName().equals(APPLICATION_EXCEPTION_INTERFACE)) {
                             isApplicationException.set(true);
-                        } else if (i.getName().equals(APPLICATION_DTO_INTERFACR)) {
+                        } else if (i.getName().equals(APPLICATION_DTO_INTERFACE)) {
                             isApplicationDto.set(true);
-                        } else if (i.getName().equals(APPLICATION_ASSEMBLER_INTERFACR)) {
+                        } else if (i.getName().equals(APPLICATION_ASSEMBLER_INTERFACE)) {
                             isApplicationAssembler.set(true);
-                        } else if (i.getName().equals(APPLICATION_MODEL_INTERFACR)) {
+                        } else if (i.getName().equals(APPLICATION_MODEL_INTERFACE)) {
                             isApplicationModel.set(true);
                         }
                     });
                     if (clazz.getPackageName().endsWith(".application.service")) {
                         if (!isApplicationService.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_SERVICE_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_SERVICE_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("AppService")
                                 && !clazz.getFullName().endsWith("AppServiceImpl")) {
                             events.add(SimpleConditionEvent.violated(clazz,
@@ -58,7 +58,7 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                     if (clazz.getPackageName().endsWith(".application.dto")) {
                         if (!isApplicationDto.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_DTO_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_DTO_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("AppDto")) {
                             events.add(
                                     SimpleConditionEvent.violated(clazz, "违规类名: " + clazz.getName() + " 不以AppDto结尾"));
@@ -67,7 +67,7 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                     if (clazz.getPackageName().endsWith(".application.exception")) {
                         if (!isApplicationException.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_EXCEPTION_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_EXCEPTION_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("AppException")) {
                             events.add(SimpleConditionEvent.violated(clazz,
                                     "违规类名: " + clazz.getName() + " 不以AppException结尾"));
@@ -76,7 +76,7 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                     if (clazz.getPackageName().endsWith(".application.port")) {
                         if (!isApplicationPort.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_PORT_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_PORT_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("AppPort")) {
                             events.add(
                                     SimpleConditionEvent.violated(clazz, "违规类名: " + clazz.getName() + " 不以AppPort结尾"));
@@ -85,7 +85,7 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                     if (clazz.getPackageName().endsWith(".application.model")) {
                         if (!isApplicationModel.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_MODEL_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_MODEL_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("AppModel")) {
                             events.add(
                                     SimpleConditionEvent.violated(clazz, "违规类名: " + clazz.getName() + " 不以AppModel结尾"));
@@ -94,7 +94,7 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                     if (clazz.getPackageName().endsWith(".application.assembler")) {
                         if (!isApplicationAssembler.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
-                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_ASSEMBLER_INTERFACR));
+                                    "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_ASSEMBLER_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("AppAssembler")) {
                             events.add(SimpleConditionEvent.violated(clazz,
                                     "违规类名: " + clazz.getName() + " 不以AppAssembler结尾"));
