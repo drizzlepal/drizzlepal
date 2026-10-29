@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.common.infrastructure.config.logging;
+package com.drizzlepal.domains.common.infrastructure.config;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;

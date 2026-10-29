@@ -4,7 +4,7 @@ import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.common.infrastructure.config.spring.AbstractDomainSpringDocConfig;
+import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringDocConfig;
 
 @Configuration
 public class ToolSpringDocConfig extends AbstractDomainSpringDocConfig {

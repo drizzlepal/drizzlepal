@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.common.infrastructure.config.spring;
+package com.drizzlepal.domains.common.infrastructure.config;
 
 import java.sql.SQLException;
 

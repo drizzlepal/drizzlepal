@@ -142,8 +142,6 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "XxxResponse、XxxDetailResponse、XxxPageResponse");
         // infrastructure.config
         add(m, "infrastructure.config", "技术配置", "Bean 装配、序列化、缓存、数据源等配置", "业务逻辑", "XxxConfig、XxxProperties");
-        add(m, "infrastructure.config.logging", "日志配置类", "common logging 适配层", "业务逻辑", "XxxAdapter");
-        add(m, "infrastructure.config.spring", "spring相关配置类", "spring相关配置类", "业务逻辑", "XxxConfig、XxxProperties");
 
         // ---------- api ----------
         add(m, "api.command", "对外请求：调用方传入的命令和查询参数，与 result 成对出现", "不可变请求对象（优先 record），可带校验注解", "引用领域对象；业务逻辑；依赖 domain",

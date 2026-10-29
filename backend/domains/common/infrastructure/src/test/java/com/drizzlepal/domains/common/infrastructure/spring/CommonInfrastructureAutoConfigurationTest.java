@@ -14,8 +14,8 @@ import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.infrastructure.config.logging.DomainLoggerAdapter;
-import com.drizzlepal.domains.common.infrastructure.config.spring.CommonInfrastructureAutoConfiguration;
+import com.drizzlepal.domains.common.infrastructure.config.CommonInfrastructureAutoConfiguration;
+import com.drizzlepal.domains.common.infrastructure.config.DomainLoggerAdapter;
 
 /**
  * {@link CommonInfrastructureAutoConfiguration} 自动装配行为测试： 验证默认 Bean 提供与

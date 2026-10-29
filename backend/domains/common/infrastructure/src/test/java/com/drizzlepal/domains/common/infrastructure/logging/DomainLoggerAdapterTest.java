@@ -6,7 +6,7 @@ import org.mockito.Mockito;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.common.infrastructure.config.logging.DomainLoggerAdapter;
+import com.drizzlepal.domains.common.infrastructure.config.DomainLoggerAdapter;
 
 /**
  * {@link DomainLoggerAdapter} 单测：验证 8 个端口方法均正确委托到 {@link LogUtils} 对应方法。

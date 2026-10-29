@@ -1,4 +1,4 @@
-package com.drizzlepal.domains.common.infrastructure.config.spring;
+package com.drizzlepal.domains.common.infrastructure.config;
 
 import java.util.List;
 
@@ -15,8 +15,6 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 
 import lombok.extern.slf4j.Slf4j;
-
-import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**
  * Springdoc OpenAPI 分组配置抽象基类：各业务域继承后仅需提供本域分组名与扫描包， 并注册自身的
