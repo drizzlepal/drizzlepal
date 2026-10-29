@@ -67,15 +67,13 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "依赖 Spring/MyBatis/Jackson 注解；依赖 api/application/infrastructure；"
                         + "公开 setStatus 之类绕过业务规则的 setter；持久化注解",
                 "名词，不带 Entity/DO/PO/Aggregate 后缀，如 WorkflowDefinition");
-        // add(m, "domain.model.entity", "有唯一标识、不属于任何聚合内部的独立实体", "有 id、有生命周期、状态可变的领域对象",
-        //         "把聚合内部实体放这里（应放 model.aggregate）；依赖外层；持久化注解", "名词，如 WorkflowNode");
+        add(m, "domain.model.entity", "有唯一标识、不属于任何聚合内部的独立实体", "有 id、有生命周期、状态可变的领域对象",
+                "把聚合内部实体放这里（应放 model.aggregate）；依赖外层；持久化注解", "名词，如 WorkflowNode");
         add(m, "domain.model.valueobject", "值对象：不可变、无标识、按值相等；也包括只读的计算结果快照",
                 "XxxId、Money 这类标识和度量；XxxSpec、ValidationResult、DetectedLoop 这类结果快照；优先用 record",
                 "可变字段和 setter；带唯一标识；依赖外层；业务流程逻辑", "XxxId、XxxSpec、XxxResult 等名词");
         add(m, "domain.model.enums", "领域枚举：状态、类型、判定结论", "XxxStatus、XxxType、Verdict 这类取值有限的概念", "放入依赖外层的逻辑；用枚举承载大段业务流程",
                 "XxxStatus、XxxType、XxxKind");
-        // add(m, "domain.model.event", "领域事件定义：聚合内部发生的、已成事实的事情", "不可变事件对象，只含事实数据和发生时间",
-        //         "持有聚合根引用；包含行为方法；使用现在时命名；直接给其他领域依赖（对外请用 api.event）", "过去式，如 WorkflowPublishedEvent");
         add(m, "domain.exception", "领域异常：表达业务规则被违反", "继承 DomainException 的业务异常，如 WorkflowGraphException",
                 "携带 HTTP 状态码或框架异常；依赖外层", "XxxException");
         add(m, "domain.port", "领域端口：领域逻辑需要的外部能力的抽象", "接口，参数和返回值使用领域对象，由 infrastructure.port 实现",
@@ -95,17 +93,11 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "SystemBackup、XxxImportData、XxxQueryResult、XxxContext");
         add(m, "application.assembler", "转换器：api 对象与领域对象互转", "api.command → 领域对象、领域对象 → api.result 的转换；MapStruct 接口",
                 "业务逻辑；访问仓储；依赖 infrastructure", "XxxAssembler");
-        // add(m, "application.query", "查询侧：只读查询处理器和读模型", "查询处理器、查询用的内部读模型，不经过聚合",
-        //         "修改状态；调用聚合根的行为方法；依赖 infrastructure 的实现类", "XxxQueryHandler、XxxQueryService");
-        // add(m, "application.event", "事件处理器：监听领域事件，触发后续用例或转换为集成事件", "@EventListener 之类的监听器；领域事件 → api.event 的转换与发布",
-        //         "定义事件本身（领域事件放 domain.model.event，集成事件放 api.event）；承载大段业务逻辑", "XxxEventHandler、XxxEventListener");
         add(m, "application.dto", "应用层内部使用的数据对象：内部用例的入参和出参、端口的参数返回值、读模型",
                 "定时任务、事件处理器、消息消费者触发的内部用例的入参和出参；application.port 的参数和返回值；查询侧的内部读模型",
                 "被 api 或其他领域引用；返回给外部调用方（应使用 api.result）；一个类同时当入参和出参", "XxxDto，入参以动作命名，出参以结果命名");
-        // add(m, "application.dto", "应用层内部流转的数据对象", "应用服务之间传递的中间数据", "被 api 或其他领域引用；返回给外部调用方（应使用 api.result）", "XxxDto");
         add(m, "application.port", "应用端口：用例流程需要的外部能力的抽象", "当前用户/租户上下文、通知、分布式锁等接口，由 infrastructure.port 实现",
                 "放实现类；放领域逻辑需要的能力（应放 domain.port）", "XxxPort，实现 ApplicationPort 标记接口");
-        // add(m, "application.scheduler", "定时任务入口", "只负责触发用例的调度类", "写业务逻辑；直接操作仓储", "XxxScheduler、XxxJob");
         add(m, "application.exception", "应用层异常：表示用例执行过程中的应用级异常", "用例执行失败、应用流程校验失败、应用层参数或状态不满足要求等异常",
                 "领域业务规则异常（应放 domain.exception）；基础设施技术异常（应放 infrastructure.exception）",
                 "XxxApplicationException、XxxUseCaseException");
@@ -148,11 +140,6 @@ public class PackageRules extends ArchUnitRuleAbstract {
         add(m, "infrastructure.controller.response", "控制器响应对象：承载外部接口响应数据",
                 "定义响应数据结构，由 Controller 或应用层适配逻辑将应用层结果转换为对外响应", "业务规则、领域模型直接暴露、直接访问 Repository、依赖基础设施持久化实体",
                 "XxxResponse、XxxDetailResponse、XxxPageResponse");
-        // add(m, "infrastructure.acl", "防腐层：调用其他领域或外部系统，并把外部模型转换成本领域模型", "对其他领域 api 的调用、外部系统客户端、模型转换",
-        //         "依赖其他领域的 domain/application/infrastructure（只能依赖对方 api）；" + "把外部模型泄露到本领域 domain",
-        //         "XxxClient、XxxGateway");
-        // add(m, "infrastructure.messaging", "消息收发", "事件发布器、MQ 生产者与消费者", "业务规则；消费后直接改数据（应委托 application）",
-        //         "XxxPublisher、XxxConsumer");
         // infrastructure.config
         add(m, "infrastructure.config", "技术配置", "Bean 装配、序列化、缓存、数据源等配置", "业务逻辑", "XxxConfig、XxxProperties");
         add(m, "infrastructure.config.logging", "日志配置类", "common logging 适配层", "业务逻辑", "XxxAdapter");
@@ -162,8 +149,6 @@ public class PackageRules extends ArchUnitRuleAbstract {
         add(m, "api.command", "对外请求：调用方传入的命令和查询参数，与 result 成对出现", "不可变请求对象（优先 record），可带校验注解", "引用领域对象；业务逻辑；依赖 domain",
                 "XxxCommand、XxxQuery");
         add(m, "api.result", "对外响应：返回给调用方的结果", "不可变结果对象，只含调用方需要的字段", "暴露领域对象（聚合根、值对象）；依赖 domain", "XxxResult");
-        // add(m, "api.event", "集成事件：跨领域或对外发布的稳定事件契约", "只含订阅方需要的字段，保持向后兼容", "引用领域事件或领域对象；随领域内部结构频繁变动",
-        //         "XxxIntegrationEvent");
 
         // ---------- bootstrap ----------
         add(m, "bootstrap", "装配配置：组件扫描、Bean 组装、环境配置", "Spring Boot 配置类；启动类直接放 bootstrap 根包", "业务逻辑；被其他层依赖",
