@@ -28,7 +28,7 @@ class AuthDomainServiceTest {
 
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
 
-    private final AuthDomainService service = new AuthDomainService(mock(DomainLogger.class));
+    private final AuthDomainAppService service = new AuthDomainAppService(mock(DomainLogger.class));
 
     private User activeUser;
 

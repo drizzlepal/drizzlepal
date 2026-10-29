@@ -16,11 +16,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.dto.CreateDataPermissionPolicyCommand;
-import com.drizzlepal.domains.auth.application.dto.UpdateDataPermissionPolicyCommand;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreateDataPermissionPolicyAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateDataPermissionPolicyAppDto;
 import com.drizzlepal.domains.auth.domain.exception.InvalidDataScopeException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
@@ -37,21 +37,21 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     private DataPermissionPolicyRepository dataPermissionPolicyRepository;
 
-    private AuthorizationService authorizationService;
+    private AuthorizationAppService authorizationService;
 
-    private DataPermissionPolicyAdminServiceImpl service;
+    private DataPermissionPolicyAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         dataPermissionPolicyRepository = mock(DataPermissionPolicyRepository.class);
-        authorizationService = mock(AuthorizationService.class);
-        service = new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, authorizationService,
+        authorizationService = mock(AuthorizationAppService.class);
+        service = new DataPermissionPolicyAppServiceImpl(dataPermissionPolicyRepository, authorizationService,
                 mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
     @Test
     void createRejectsMissingScopeValuesForWhitelist() {
-        CreateDataPermissionPolicyCommand command = new CreateDataPermissionPolicyCommand("policy-1", "role-1",
+        CreateDataPermissionPolicyAppDto command = new CreateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "TAG_ID_WHITELIST", List.of());
 
         TestIo.input("scopeType", command.getScopeType());
@@ -61,7 +61,7 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @Test
     void createRejectsScopeValuesForAll() {
-        CreateDataPermissionPolicyCommand command = new CreateDataPermissionPolicyCommand("policy-1", "role-1",
+        CreateDataPermissionPolicyAppDto command = new CreateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "ALL", List.of("tag-1"));
 
         TestIo.input("scopeType", command.getScopeType());
@@ -71,7 +71,7 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @Test
     void createSavesPolicyAndReturnsResult() {
-        CreateDataPermissionPolicyCommand command = new CreateDataPermissionPolicyCommand("policy-1", "role-1",
+        CreateDataPermissionPolicyAppDto command = new CreateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "TAG_ID_WHITELIST", List.of("tag-1", "tag-2"));
         when(dataPermissionPolicyRepository.save(any(DataPermissionPolicy.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -93,19 +93,19 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @Test
     void updateThrowsWhenPolicyNotFound() {
-        UpdateDataPermissionPolicyCommand command = new UpdateDataPermissionPolicyCommand("policy-1", "role-1",
+        UpdateDataPermissionPolicyAppDto command = new UpdateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "SELF", List.of());
         when(dataPermissionPolicyRepository.findById(new DataPermissionPolicyId("policy-1")))
                 .thenReturn(Optional.empty());
 
         TestIo.input("policyId", command.getId());
-        TestIo.output("exception", EntityNotFoundException.class.getSimpleName());
-        assertThrows(EntityNotFoundException.class, () -> service.update(command, "admin-1"));
+        TestIo.output("exception", EntityNotFoundAppException.class.getSimpleName());
+        assertThrows(EntityNotFoundAppException.class, () -> service.update(command, "admin-1"));
     }
 
     @Test
     void updateSavesPolicyAndReturnsResult() {
-        UpdateDataPermissionPolicyCommand command = new UpdateDataPermissionPolicyCommand("policy-1", "role-1",
+        UpdateDataPermissionPolicyAppDto command = new UpdateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "TAG_CATEGORY_ID_BLACKLIST", List.of("c1"));
         DataPermissionPolicy existing = new DataPermissionPolicy(new DataPermissionPolicyId("policy-1"),
                 new RoleId("role-1"), new ResourceId("api.admin.tags.page"), DataScopeType.SELF, List.of());
@@ -179,13 +179,13 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @Test
     void importPoliciesSavesAllInOneTransaction() {
-        List<CreateDataPermissionPolicyCommand> commands = List.of(
-                new CreateDataPermissionPolicyCommand("policy-1", "role-1", "api.admin.tags.page", "ALL", List.of()),
-                new CreateDataPermissionPolicyCommand("policy-2", "role-2", "api.admin.users.page", "SELF", List.of()));
+        List<CreateDataPermissionPolicyAppDto> commands = List.of(
+                new CreateDataPermissionPolicyAppDto("policy-1", "role-1", "api.admin.tags.page", "ALL", List.of()),
+                new CreateDataPermissionPolicyAppDto("policy-2", "role-2", "api.admin.users.page", "SELF", List.of()));
         when(dataPermissionPolicyRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         var results = service.importPolicies(
-                new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesCommand(commands),
+                new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesAppDto(commands),
                 "admin-1");
 
         TestIo.input("policyCount", commands.size());
@@ -199,29 +199,29 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @Test
     void importPoliciesRejectsDuplicateIds() {
-        List<CreateDataPermissionPolicyCommand> commands = List.of(
-                new CreateDataPermissionPolicyCommand("policy-1", "role-1", "api.admin.tags.page", "ALL", List.of()),
-                new CreateDataPermissionPolicyCommand("policy-1", "role-2", "api.admin.users.page", "SELF", List.of()));
+        List<CreateDataPermissionPolicyAppDto> commands = List.of(
+                new CreateDataPermissionPolicyAppDto("policy-1", "role-1", "api.admin.tags.page", "ALL", List.of()),
+                new CreateDataPermissionPolicyAppDto("policy-1", "role-2", "api.admin.users.page", "SELF", List.of()));
 
         TestIo.input("duplicateId", "policy-1");
         TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
         assertThrows(InvalidDataScopeException.class,
                 () -> service.importPolicies(
-                        new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesCommand(commands),
+                        new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesAppDto(commands),
                         "admin-1"));
         verify(dataPermissionPolicyRepository, never()).saveAll(any());
     }
 
     @Test
     void importPoliciesRejectsInvalidScopeValues() {
-        List<CreateDataPermissionPolicyCommand> commands = List.of(new CreateDataPermissionPolicyCommand("policy-1",
+        List<CreateDataPermissionPolicyAppDto> commands = List.of(new CreateDataPermissionPolicyAppDto("policy-1",
                 "role-1", "api.admin.tags.page", "TAG_ID_WHITELIST", List.of()));
 
         TestIo.input("scopeType", "TAG_ID_WHITELIST");
         TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
         assertThrows(InvalidDataScopeException.class,
                 () -> service.importPolicies(
-                        new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesCommand(commands),
+                        new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesAppDto(commands),
                         "admin-1"));
         verify(dataPermissionPolicyRepository, never()).saveAll(any());
     }

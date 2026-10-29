@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.shift.application.dto.ShiftResult;
-import com.drizzlepal.domains.medgo.shift.application.service.ShiftAdminService;
+import com.drizzlepal.domains.medgo.shift.application.dto.ShiftAppDto;
+import com.drizzlepal.domains.medgo.shift.application.service.ShiftAdminAppService;
 import com.drizzlepal.domains.medgo.shift.infrastructure.controller.response.PageResponse;
 import com.drizzlepal.domains.medgo.shift.infrastructure.controller.response.ShiftResponse;
 
@@ -26,9 +26,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/medgo/shifts")
 public class ShiftController implements InfrastructureController {
 
-    private final ShiftAdminService shiftAdminService;
+    private final ShiftAdminAppService shiftAdminService;
 
-    public ShiftController(ShiftAdminService shiftAdminService) {
+    public ShiftController(ShiftAdminAppService shiftAdminService) {
         this.shiftAdminService = shiftAdminService;
     }
 
@@ -50,12 +50,12 @@ public class ShiftController implements InfrastructureController {
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/shifts page page={} size={} doctorId={} deptId={} date={}", page,
                 size, doctorId, deptId, date);
-        PageResult<ShiftResult> result = shiftAdminService.page(doctorId, deptId, date, date, page, size);
+        PageResult<ShiftAppDto> result = shiftAdminService.page(doctorId, deptId, date, date, page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
 
-    private ShiftResponse toResponse(ShiftResult result) {
+    private ShiftResponse toResponse(ShiftAppDto result) {
         return new ShiftResponse(result.getId(), result.getDoctorId(), result.getDoctorName(), result.getDeptId(),
                 result.getDeptName(), result.getDate(), result.getPeriod(), result.getTimeRange(), result.getFee(),
                 result.getTotalQuota(), result.getBookedQuota(), result.getAvailableQuota(), result.getStatus());

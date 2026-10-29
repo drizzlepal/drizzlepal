@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.risk.application.service.RiskJudgeService;
+import com.drizzlepal.domains.risk.application.service.RiskJudgeAppService;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskDecisionResult;
 import com.drizzlepal.domains.risk.infrastructure.controller.response.RiskJudgeResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,9 +24,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/risk")
 public class RiskJudgeController implements InfrastructureController {
 
-    private final RiskJudgeService riskJudgeService;
+    private final RiskJudgeAppService riskJudgeService;
 
-    public RiskJudgeController(RiskJudgeService riskJudgeService) {
+    public RiskJudgeController(RiskJudgeAppService riskJudgeService) {
         this.riskJudgeService = riskJudgeService;
     }
 

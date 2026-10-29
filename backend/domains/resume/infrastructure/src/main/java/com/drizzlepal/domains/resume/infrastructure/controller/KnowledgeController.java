@@ -17,11 +17,11 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.resume.application.dto.CreateKnowledgeCommand;
-import com.drizzlepal.domains.resume.application.dto.KnowledgeResult;
-import com.drizzlepal.domains.resume.application.dto.UpdateKnowledgeCommand;
-import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.resume.application.service.KnowledgeService;
+import com.drizzlepal.domains.resume.application.dto.CreateKnowledgeAppDto;
+import com.drizzlepal.domains.resume.application.dto.KnowledgeAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateKnowledgeAppDto;
+import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.resume.application.service.KnowledgeAppService;
 import com.drizzlepal.domains.resume.infrastructure.controller.request.KnowledgeRequest;
 import com.drizzlepal.domains.resume.infrastructure.controller.response.KnowledgeResponse;
 
@@ -35,7 +35,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/knowledge")
 public class KnowledgeController implements InfrastructureController {
 
-    private final KnowledgeService knowledgeService;
+    private final KnowledgeAppService knowledgeService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -45,7 +45,7 @@ public class KnowledgeController implements InfrastructureController {
      * @param knowledgeService     知识条目应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public KnowledgeController(KnowledgeService knowledgeService, TokenContextProvider tokenContextProvider) {
+    public KnowledgeController(KnowledgeAppService knowledgeService, TokenContextProvider tokenContextProvider) {
         this.knowledgeService = knowledgeService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -77,7 +77,7 @@ public class KnowledgeController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<KnowledgeResponse> create(@Valid @RequestBody KnowledgeRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/knowledge create title={}", request.getTitle());
-        CreateKnowledgeCommand command = new CreateKnowledgeCommand(request.getTitle(), request.getSummary(),
+        CreateKnowledgeAppDto command = new CreateKnowledgeAppDto(request.getTitle(), request.getSummary(),
                 request.getBody(), request.getBodyFormat(), request.getSkillIds());
         return ResponseEntity.ok(toKnowledgeResponse(knowledgeService.create(command, currentUserId())));
     }
@@ -95,7 +95,7 @@ public class KnowledgeController implements InfrastructureController {
     public ResponseEntity<KnowledgeResponse> update(@PathVariable String id,
             @Valid @RequestBody KnowledgeRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/knowledge/{id} update id={} title={}", id, request.getTitle());
-        UpdateKnowledgeCommand command = new UpdateKnowledgeCommand(id, request.getTitle(), request.getSummary(),
+        UpdateKnowledgeAppDto command = new UpdateKnowledgeAppDto(id, request.getTitle(), request.getSummary(),
                 request.getBody(), request.getBodyFormat(), request.getSkillIds());
         return ResponseEntity.ok(toKnowledgeResponse(knowledgeService.update(command, currentUserId())));
     }
@@ -116,10 +116,10 @@ public class KnowledgeController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
-    private KnowledgeResponse toKnowledgeResponse(KnowledgeResult result) {
+    private KnowledgeResponse toKnowledgeResponse(KnowledgeAppDto result) {
         return new KnowledgeResponse(result.getId(), result.getTitle(), result.getSummary(), result.getBody(),
                 result.getBodyFormat(), result.getSkillIds(), result.getCreatedAt());
     }

@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.content.application.dto.CreateContentCommand;
-import com.drizzlepal.domains.content.application.dto.UpdateContentCommand;
-import com.drizzlepal.domains.content.application.port.ContentAuthorizationPort;
-import com.drizzlepal.domains.content.application.service.ContentService;
-import com.drizzlepal.domains.content.application.service.ContentServiceImpl;
+import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
+import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
+import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
+import com.drizzlepal.domains.content.application.service.ContentAppService;
+import com.drizzlepal.domains.content.application.service.ContentAppServiceImpl;
 import com.drizzlepal.domains.content.domain.exception.ContentBodyNotAllowedException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedException;
 import com.drizzlepal.domains.content.domain.exception.ContentTagNotFoundException;
@@ -68,7 +68,7 @@ class ContentServiceImplTest {
 
     private StubContentIndexPort contentIndexPort;
 
-    private ContentService service;
+    private ContentAppService service;
 
     @BeforeEach
     void setUp() {
@@ -95,14 +95,14 @@ class ContentServiceImplTest {
             }
         };
 
-        service = new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
+        service = new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
                 tagQueryPort, objectStoragePort, contentIndexPort, mock(TextExtractionPort.class),
-                mock(ContentAuthorizationPort.class), mock(ContentAuthorPort.class), mock(DomainLogger.class));
+                mock(ContentAuthorizationAppPort.class), mock(ContentAuthorPort.class), mock(DomainLogger.class));
     }
 
     @Test
     void create_shouldCreateContentAndInitialRevision() {
-        var result = service.create(new CreateContentCommand(ContentType.ARTICLE, "内容标题", "摘要", "MARKDOWN", "正文内容",
+        var result = service.create(new CreateContentAppDto(ContentType.ARTICLE, "内容标题", "摘要", "MARKDOWN", "正文内容",
                 Visibility.PUBLIC, null, List.of("tag-1", "tag-2")), "user-1");
 
         TestIo.input("ownerId", "user-1");
@@ -118,7 +118,7 @@ class ContentServiceImplTest {
     void create_shouldRejectMissingTag() {
         TestIo.input("tagId", "missing-tag");
         TestIo.output("exception", ContentTagNotFoundException.class.getSimpleName());
-        assertThrows(ContentTagNotFoundException.class, () -> service.create(new CreateContentCommand(ContentType.NOTE,
+        assertThrows(ContentTagNotFoundException.class, () -> service.create(new CreateContentAppDto(ContentType.NOTE,
                 "标题", null, "MARKDOWN", "正文", Visibility.PRIVATE, null, List.of("missing-tag")), "user-1"));
     }
 
@@ -127,7 +127,7 @@ class ContentServiceImplTest {
         TestIo.input("type", "MULTIMEDIA");
         TestIo.output("exception", ContentBodyNotAllowedException.class.getSimpleName());
         assertThrows(ContentBodyNotAllowedException.class,
-                () -> service.create(new CreateContentCommand(ContentType.MULTIMEDIA, "图标", "附件容器", "MARKDOWN", "不该有正文",
+                () -> service.create(new CreateContentAppDto(ContentType.MULTIMEDIA, "图标", "附件容器", "MARKDOWN", "不该有正文",
                         Visibility.PRIVATE, null, List.of()), "user-1"));
     }
 
@@ -136,7 +136,7 @@ class ContentServiceImplTest {
         TestIo.input("bodyFormat", "BBCode");
         TestIo.output("exception", ContentBodyNotAllowedException.class.getSimpleName());
         assertThrows(ContentBodyNotAllowedException.class,
-                () -> service.create(new CreateContentCommand(ContentType.NOTE, "标题", "摘要", "BBCode", "正文",
+                () -> service.create(new CreateContentAppDto(ContentType.NOTE, "标题", "摘要", "BBCode", "正文",
                         Visibility.PRIVATE, null, List.of()), "user-1"));
     }
 
@@ -145,13 +145,13 @@ class ContentServiceImplTest {
         TestIo.input("type", "NOTE");
         TestIo.output("exception", ContentBodyNotAllowedException.class.getSimpleName());
         assertThrows(ContentBodyNotAllowedException.class,
-                () -> service.create(new CreateContentCommand(ContentType.NOTE, "标题", "摘要", "MARKDOWN", null,
+                () -> service.create(new CreateContentAppDto(ContentType.NOTE, "标题", "摘要", "MARKDOWN", null,
                         Visibility.PRIVATE, null, List.of()), "user-1"));
     }
 
     @Test
     void create_multimedia_shouldPersistNullBodyFormat() {
-        var result = service.create(new CreateContentCommand(ContentType.MULTIMEDIA, "图标", "附件容器", null, null,
+        var result = service.create(new CreateContentAppDto(ContentType.MULTIMEDIA, "图标", "附件容器", null, null,
                 Visibility.PRIVATE, null, List.of()), "user-1");
 
         TestIo.input("type", "MULTIMEDIA");
@@ -166,7 +166,7 @@ class ContentServiceImplTest {
         revisionRepository.append(new ContentRevision("rev-1", saved.getId().getValue(), 1, saved.getTitle(),
                 saved.getSummary(), saved.getBody(), "初始创建", "user-1", LocalDateTime.now()));
 
-        var result = service.update(new UpdateContentCommand("content-1", ContentType.DOCUMENT, "新标题", "新摘要",
+        var result = service.update(new UpdateContentAppDto("content-1", ContentType.DOCUMENT, "新标题", "新摘要",
                 "MARKDOWN", "新正文", Visibility.PUBLIC, null, List.of("tag-1"), "更新内容"), "user-1");
 
         TestIo.input("contentId", "content-1");

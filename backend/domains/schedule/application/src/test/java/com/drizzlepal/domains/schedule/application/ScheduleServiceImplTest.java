@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.schedule.application.dto.CreateScheduleCommand;
-import com.drizzlepal.domains.schedule.application.dto.UpdateScheduleCommand;
-import com.drizzlepal.domains.schedule.application.service.ScheduleService;
-import com.drizzlepal.domains.schedule.application.service.ScheduleServiceImpl;
+import com.drizzlepal.domains.schedule.application.dto.CreateScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.dto.UpdateScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppServiceImpl;
 import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotBelongToUserException;
 import com.drizzlepal.domains.schedule.domain.exception.ScheduleTagNotFoundException;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
@@ -38,7 +38,7 @@ class ScheduleServiceImplTest {
 
     private TagQueryPort tagQueryPort;
 
-    private ScheduleService service;
+    private ScheduleAppService service;
 
     @BeforeEach
     void setUp() {
@@ -58,7 +58,7 @@ class ScheduleServiceImplTest {
                         new TagCategoryNode("cat-1", "生活类别", null, 1, null, List.of(), List.of(tagStore.get("tag-1"))));
             }
         };
-        service = new ScheduleServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort);
+        service = new ScheduleAppServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test
@@ -66,7 +66,7 @@ class ScheduleServiceImplTest {
         LocalDateTime startTime = LocalDateTime.of(2026, 8, 4, 9, 0);
         LocalDateTime endTime = LocalDateTime.of(2026, 8, 4, 10, 0);
 
-        var result = service.create(new CreateScheduleCommand("评审会议", "讨论排期", startTime, endTime, false, "会议室 A",
+        var result = service.create(new CreateScheduleAppDto("评审会议", "讨论排期", startTime, endTime, false, "会议室 A",
                 SchedulePriority.HIGH, ScheduleStatus.PENDING, List.of("tag-1", "tag-2")), "user-1");
 
         TestIo.input("ownerId", "user-1");
@@ -86,7 +86,7 @@ class ScheduleServiceImplTest {
         TestIo.input("tagId", "missing-tag");
         TestIo.output("exception", ScheduleTagNotFoundException.class.getSimpleName());
         assertThrows(ScheduleTagNotFoundException.class,
-                () -> service.create(new CreateScheduleCommand("评审会议", null, startTime, endTime, false, null,
+                () -> service.create(new CreateScheduleAppDto("评审会议", null, startTime, endTime, false, null,
                         SchedulePriority.MEDIUM, ScheduleStatus.PENDING, List.of("missing-tag")), "user-1"));
     }
 
@@ -94,7 +94,7 @@ class ScheduleServiceImplTest {
     void update_shouldModifyOwnedSchedule() {
         scheduleRepository.save(schedule("sch-1", "user-1", "旧标题", 9, 10));
 
-        var result = service.update(new UpdateScheduleCommand("sch-1", "新标题", "更新描述",
+        var result = service.update(new UpdateScheduleAppDto("sch-1", "新标题", "更新描述",
                 LocalDateTime.of(2026, 8, 4, 10, 0), LocalDateTime.of(2026, 8, 4, 11, 0), false, "线上",
                 SchedulePriority.MEDIUM, ScheduleStatus.IN_PROGRESS, List.of("tag-1")), "user-1");
 

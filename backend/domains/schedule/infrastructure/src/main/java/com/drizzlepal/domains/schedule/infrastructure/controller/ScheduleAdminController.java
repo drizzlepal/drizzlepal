@@ -20,8 +20,8 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
-import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
 import com.drizzlepal.domains.schedule.infrastructure.controller.response.SchedulePageResponse;
 import com.drizzlepal.domains.schedule.infrastructure.controller.response.ScheduleResponse;
 import com.drizzlepal.domains.schedule.infrastructure.controller.response.ScheduleTagResponse;
@@ -34,7 +34,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/schedules")
 public class ScheduleAdminController implements InfrastructureController {
 
-    private final ScheduleAdminService scheduleAdminService;
+    private final ScheduleAdminAppService scheduleAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -44,7 +44,7 @@ public class ScheduleAdminController implements InfrastructureController {
      * @param scheduleAdminService 日程管理服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ScheduleAdminController(ScheduleAdminService scheduleAdminService,
+    public ScheduleAdminController(ScheduleAdminAppService scheduleAdminService,
             TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -81,7 +81,7 @@ public class ScheduleAdminController implements InfrastructureController {
                 "接口调用 GET /api/admin/schedules page page={} size={} keyword={} ownerId={} startTime={} endTime={} "
                         + "tagIds={}",
                 page, size, keyword, ownerId, startTime, endTime, tagIds);
-        PageResult<ScheduleResult> result = scheduleAdminService.page(new Pageable(page, size), keyword, ownerId,
+        PageResult<ScheduleAppDto> result = scheduleAdminService.page(new Pageable(page, size), keyword, ownerId,
                 startTime, endTime, tagIds, currentOperatorId());
         return ResponseEntity.ok(new SchedulePageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -106,7 +106,7 @@ public class ScheduleAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private ScheduleResponse toResponse(ScheduleResult result) {
+    private ScheduleResponse toResponse(ScheduleAppDto result) {
         List<ScheduleTagResponse> tags = result.getTags().stream().map(tag -> new ScheduleTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),

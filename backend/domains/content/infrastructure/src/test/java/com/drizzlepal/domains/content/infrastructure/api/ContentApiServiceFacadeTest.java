@@ -5,8 +5,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.content.api.command.ApiGetContentByIdCommand;
-import com.drizzlepal.domains.content.api.result.ApiContentResult;
+import com.drizzlepal.domains.content.api.command.GetContentByIdRpcApiCommand;
+import com.drizzlepal.domains.content.api.result.ContentRpcApiResult;
 import com.drizzlepal.domains.content.domain.model.aggregate.Content;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
 import com.drizzlepal.domains.content.domain.model.enums.ContentType;
@@ -34,7 +34,7 @@ class ContentApiServiceFacadeTest {
                 .thenReturn(List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));
         ContentApiServiceFacade facade = new ContentApiServiceFacade(contentRepository, tagQueryPort);
 
-        ApiContentResult result = facade.getContentById(new ApiGetContentByIdCommand("content-1"));
+        ContentRpcApiResult result = facade.getContentById(new GetContentByIdRpcApiCommand("content-1"));
 
         TestIo.input("contentId", "content-1");
         TestIo.output("title", result.getTitle());

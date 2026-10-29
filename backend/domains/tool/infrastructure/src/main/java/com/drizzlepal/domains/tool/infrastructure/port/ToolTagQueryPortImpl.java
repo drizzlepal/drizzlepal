@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
-import com.drizzlepal.domains.tag.api.TagApiService;
-import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
-import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
+import com.drizzlepal.domains.tag.api.TagRpcApi;
+import com.drizzlepal.domains.tag.api.command.GetTagCategoryTagTreeRpcApiCommand;
+import com.drizzlepal.domains.tag.api.result.TagCategoryTagTreeNodeRpcApiResult;
 
 @Component
 public class ToolTagQueryPortImpl implements TagQueryPort {
@@ -20,7 +20,7 @@ public class ToolTagQueryPortImpl implements TagQueryPort {
     private static final List<String> TOOL_TAG_CATEGORY_IDS = List.of("cat-tool");
 
     @Resource
-    private TagApiService tagApiService;
+    private TagRpcApi tagApiService;
 
     @Override
     public List<TagInfo> findByIds(List<String> tagIds) {
@@ -33,11 +33,11 @@ public class ToolTagQueryPortImpl implements TagQueryPort {
 
     @Override
     public List<TagCategoryNode> findTagTree() {
-        return tagApiService.getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(TOOL_TAG_CATEGORY_IDS)).stream()
+        return tagApiService.getTagCategoryTagTree(new GetTagCategoryTagTreeRpcApiCommand(TOOL_TAG_CATEGORY_IDS)).stream()
                 .map(this::toTagCategoryNode).toList();
     }
 
-    private TagCategoryNode toTagCategoryNode(ApiTagCategoryTagTreeNodeResult node) {
+    private TagCategoryNode toTagCategoryNode(TagCategoryTagTreeNodeRpcApiResult node) {
         return new TagCategoryNode(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagCategoryNode).toList(),
                 node.getTags().stream().map(tag -> new TagInfo(tag.getId(), tag.getName(), tag.getCategoryIds(),

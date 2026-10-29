@@ -3,10 +3,10 @@ package com.drizzlepal.domains.risk.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.risk.application.service.RiskAdminService;
-import com.drizzlepal.domains.risk.application.service.RiskAdminServiceImpl;
-import com.drizzlepal.domains.risk.application.service.RiskEventQueryService;
-import com.drizzlepal.domains.risk.application.service.RiskEventQueryServiceImpl;
+import com.drizzlepal.domains.risk.application.service.RiskAppService;
+import com.drizzlepal.domains.risk.application.service.RiskAppServiceImpl;
+import com.drizzlepal.domains.risk.application.service.RiskEventQueryAppService;
+import com.drizzlepal.domains.risk.application.service.RiskEventQueryAppServiceImpl;
 import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;
 import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
@@ -24,8 +24,8 @@ public class RiskApplicationConfig implements InfrastructureConfig {
      * @return 规则管理服务
      */
     @Bean
-    public RiskAdminService riskAdminService(RiskRuleRepository ruleRepository) {
-        return new RiskAdminServiceImpl(ruleRepository);
+    public RiskAppService riskAdminService(RiskRuleRepository ruleRepository) {
+        return new RiskAppServiceImpl(ruleRepository);
     }
 
     /**
@@ -35,7 +35,7 @@ public class RiskApplicationConfig implements InfrastructureConfig {
      * @return 事件查询服务
      */
     @Bean
-    public RiskEventQueryService riskEventQueryService(RiskEventRepository eventRepository) {
-        return new RiskEventQueryServiceImpl(eventRepository);
+    public RiskEventQueryAppService riskEventQueryService(RiskEventRepository eventRepository) {
+        return new RiskEventQueryAppServiceImpl(eventRepository);
     }
 }

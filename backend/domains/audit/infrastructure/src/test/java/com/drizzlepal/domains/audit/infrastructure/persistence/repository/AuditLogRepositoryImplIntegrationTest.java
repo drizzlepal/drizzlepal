@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.audit.application.dto.LoginAuditEvent;
-import com.drizzlepal.domains.audit.application.dto.OperationAuditEvent;
-import com.drizzlepal.domains.audit.application.dto.RuntimeLogEvent;
-import com.drizzlepal.domains.audit.application.service.AuditIngestService;
+import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
+import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
+import com.drizzlepal.domains.audit.application.dto.RuntimeLogAppDto;
+import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditEventType;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQuery;
@@ -50,7 +50,7 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     private RuntimeLogMapper runtimeLogMapper;
 
     @Autowired
-    private AuditIngestService auditIngestService;
+    private AuditIngestAppService auditIngestService;
 
     @Autowired
     private OperationAuditRecordRepository operationRepository;
@@ -71,7 +71,7 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void flushPending_shouldPersistOperationEventAndPageIt() {
         TestIo.input("event.userId", "u1");
-        auditIngestService.enqueueOperation(new OperationAuditEvent(null, TRACE_ID, NOW, "u1", "tester", "tool",
+        auditIngestService.enqueueOperation(new OperationAuditAppDto(null, TRACE_ID, NOW, "u1", "tester", "tool",
                 "create", "POST", "/api/admin/tools", "tool", "tool-1", "{\"name\":\"demo\"}", "SUCCESS", null,
                 "127.0.0.1", "ua", null, 120));
         int flushed = auditIngestService.flushPending();
@@ -91,7 +91,7 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void flushPending_shouldPersistLoginEventWithEventType() {
         TestIo.input("event.eventType", LoginAuditEventType.LOGIN_FAIL);
-        auditIngestService.enqueueLogin(new LoginAuditEvent("tr-login", NOW, LoginAuditEventType.LOGIN_FAIL, "admin",
+        auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-login", NOW, LoginAuditEventType.LOGIN_FAIL, "admin",
                 "super.admin.user", "admin", "sess-1", "mobile", "d1", "127.0.0.1", "ua", "账号密码错误"));
         auditIngestService.flushPending();
         PageResult<LoginAuditRecord> page = loginRepository
@@ -120,9 +120,9 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void countErrorSince_shouldCountErrorLevelOnly() {
         TestIo.input("runtime.levels", "ERROR,WARN");
-        auditIngestService.enqueueRuntime(new RuntimeLogEvent(NOW, "ERROR", TRACE_ID, "audit-test", "com.example.Demo",
+        auditIngestService.enqueueRuntime(new RuntimeLogAppDto(NOW, "ERROR", TRACE_ID, "audit-test", "com.example.Demo",
                 "main", "boom", "RuntimeException: boom", null));
-        auditIngestService.enqueueRuntime(new RuntimeLogEvent(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2",
+        auditIngestService.enqueueRuntime(new RuntimeLogAppDto(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2",
                 "main", "careful", null, null));
         auditIngestService.flushPending();
         PageResult<RuntimeLogRecord> errorPage = runtimeRepository
@@ -152,7 +152,7 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     void saveAll_shouldBatchInsertLoginLogs() {
         TestIo.input("batch.size", 250);
         for (int i = 0; i < 250; i++) {
-            auditIngestService.enqueueLogin(new LoginAuditEvent("tr-batch-" + i, NOW, LoginAuditEventType.LOGIN_SUCCESS,
+            auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-batch-" + i, NOW, LoginAuditEventType.LOGIN_SUCCESS,
                     "admin", "super.admin.user", "admin", "s-" + i, "mobile", null, "127.0.0.1", "ua", null));
         }
         auditIngestService.flushPending();
@@ -164,7 +164,7 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     }
 
     private void enqueueOperationDirect(String id, String result, LocalDateTime occurredAt) {
-        auditIngestService.enqueueOperation(new OperationAuditEvent(id, TRACE_ID, occurredAt, "u1", "tester", "tool",
+        auditIngestService.enqueueOperation(new OperationAuditAppDto(id, TRACE_ID, occurredAt, "u1", "tester", "tool",
                 "create", "POST", "/api/admin/tools", null, null, null, result, null, "127.0.0.1", "ua", null, 80));
     }
 

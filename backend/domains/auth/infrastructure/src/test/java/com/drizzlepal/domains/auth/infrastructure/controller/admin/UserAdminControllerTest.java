@@ -17,8 +17,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.drizzlepal.domains.auth.application.dto.UserResult;
-import com.drizzlepal.domains.auth.application.service.UserAdminService;
+import com.drizzlepal.domains.auth.application.dto.UserAppDto;
+import com.drizzlepal.domains.auth.application.service.UserAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.UserAdminController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
@@ -39,14 +39,14 @@ class UserAdminControllerTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private UserAdminService userAdminService;
+    private UserAppService userAdminService;
 
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
 
     @Test
     void create_shouldReturn200() throws Exception {
-        UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+        UserAppDto result = new UserAppDto("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1", false);
         when(userAdminService.create(any(), any())).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-1"));
@@ -69,7 +69,7 @@ class UserAdminControllerTest {
 
     @Test
     void update_shouldReturn200() throws Exception {
-        UserResult result = new UserResult("user-1", "testuser", "updated@example.com", "13800138000", "ACTIVE",
+        UserAppDto result = new UserAppDto("user-1", "testuser", "updated@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2", false);
         when(userAdminService.update(any(), any())).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
@@ -90,7 +90,7 @@ class UserAdminControllerTest {
 
     @Test
     void update_shouldAllowMissingEmailAndMobile() throws Exception {
-        UserResult result = new UserResult("user-1", "testuser", null, null, "ACTIVE", Set.of("role-1"), CREATED_AT,
+        UserAppDto result = new UserAppDto("user-1", "testuser", null, null, "ACTIVE", Set.of("role-1"), CREATED_AT,
                 UPDATED_AT, "admin-1", "admin-2", false);
         when(userAdminService.update(any(), any())).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
@@ -106,7 +106,7 @@ class UserAdminControllerTest {
 
     @Test
     void findById_shouldReturn200() throws Exception {
-        UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+        UserAppDto result = new UserAppDto("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2", false);
         when(userAdminService.findById("user-1", "admin-2")).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
@@ -122,9 +122,9 @@ class UserAdminControllerTest {
 
     @Test
     void page_shouldReturn200() throws Exception {
-        UserResult userResult = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+        UserAppDto userResult = new UserAppDto("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1", false);
-        PageResult<UserResult> page = new PageResult<>(List.of(userResult), 1L, 1, 20);
+        PageResult<UserAppDto> page = new PageResult<>(List.of(userResult), 1L, 1, 20);
         when(userAdminService.page(any(Pageable.class), any(), any())).thenReturn(page);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
 
@@ -151,7 +151,7 @@ class UserAdminControllerTest {
 
     @Test
     void activate_shouldReturn200() throws Exception {
-        UserResult result = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
+        UserAppDto result = new UserAppDto("user-1", "testuser", "test@example.com", "13800138000", "ACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2", false);
         when(userAdminService.activate("user-1", "admin-2")).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
@@ -166,9 +166,9 @@ class UserAdminControllerTest {
 
     @Test
     void deactivateLockUnlock_shouldReturn200() throws Exception {
-        UserResult inactive = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "INACTIVE",
+        UserAppDto inactive = new UserAppDto("user-1", "testuser", "test@example.com", "13800138000", "INACTIVE",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2", false);
-        UserResult locked = new UserResult("user-1", "testuser", "test@example.com", "13800138000", "LOCKED",
+        UserAppDto locked = new UserAppDto("user-1", "testuser", "test@example.com", "13800138000", "LOCKED",
                 Set.of("role-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2", false);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
         when(userAdminService.deactivate("user-1", "admin-2")).thenReturn(inactive);

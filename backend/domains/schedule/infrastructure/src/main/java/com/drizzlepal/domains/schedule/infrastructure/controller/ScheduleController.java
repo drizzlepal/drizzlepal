@@ -20,11 +20,11 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.schedule.application.dto.CreateScheduleCommand;
-import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
-import com.drizzlepal.domains.schedule.application.dto.UpdateScheduleCommand;
-import com.drizzlepal.domains.schedule.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.schedule.application.service.ScheduleService;
+import com.drizzlepal.domains.schedule.application.dto.CreateScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.dto.UpdateScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.schedule.infrastructure.controller.request.ScheduleCreateRequest;
 import com.drizzlepal.domains.schedule.infrastructure.controller.request.ScheduleUpdateRequest;
@@ -41,7 +41,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/schedules")
 public class ScheduleController implements InfrastructureController {
 
-    private final ScheduleService scheduleService;
+    private final ScheduleAppService scheduleService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -51,7 +51,7 @@ public class ScheduleController implements InfrastructureController {
      * @param scheduleService      日程应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ScheduleController(ScheduleService scheduleService, TokenContextProvider tokenContextProvider) {
+    public ScheduleController(ScheduleAppService scheduleService, TokenContextProvider tokenContextProvider) {
         this.scheduleService = scheduleService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -123,22 +123,22 @@ public class ScheduleController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
-    private CreateScheduleCommand toCreateCommand(ScheduleCreateRequest request) {
-        return new CreateScheduleCommand(request.getTitle(), request.getDescription(), request.getStartTime(),
+    private CreateScheduleAppDto toCreateCommand(ScheduleCreateRequest request) {
+        return new CreateScheduleAppDto(request.getTitle(), request.getDescription(), request.getStartTime(),
                 request.getEndTime(), request.isAllDay(), request.getLocation(), request.getPriority(),
                 request.getStatus(), request.getTagIds());
     }
 
-    private UpdateScheduleCommand toUpdateCommand(String id, ScheduleUpdateRequest request) {
-        return new UpdateScheduleCommand(id, request.getTitle(), request.getDescription(), request.getStartTime(),
+    private UpdateScheduleAppDto toUpdateCommand(String id, ScheduleUpdateRequest request) {
+        return new UpdateScheduleAppDto(id, request.getTitle(), request.getDescription(), request.getStartTime(),
                 request.getEndTime(), request.isAllDay(), request.getLocation(), request.getPriority(),
                 request.getStatus(), request.getTagIds());
     }
 
-    private ScheduleResponse toResponse(ScheduleResult result) {
+    private ScheduleResponse toResponse(ScheduleAppDto result) {
         List<ScheduleTagResponse> tags = result.getTags().stream().map(tag -> new ScheduleTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ScheduleResponse(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),

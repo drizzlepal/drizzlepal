@@ -5,7 +5,7 @@ import java.util.Set;
 
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
-import com.drizzlepal.domains.auth.application.model.AuthCacheNames;
+import com.drizzlepal.domains.auth.application.model.AuthCacheNamesAppModel;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
@@ -36,9 +36,9 @@ public class CachingAuthQueryRepository implements AuthQueryRepository {
      */
     public CachingAuthQueryRepository(AuthQueryRepository delegate, CacheManager cacheManager) {
         this.delegate = delegate;
-        this.roleIdsCache = cacheManager.getCache(AuthCacheNames.ROLE_IDS);
-        this.permissionIdsCache = cacheManager.getCache(AuthCacheNames.PERMISSION_IDS);
-        this.resourceIdsCache = cacheManager.getCache(AuthCacheNames.RESOURCE_IDS);
+        this.roleIdsCache = cacheManager.getCache(AuthCacheNamesAppModel.ROLE_IDS);
+        this.permissionIdsCache = cacheManager.getCache(AuthCacheNamesAppModel.PERMISSION_IDS);
+        this.resourceIdsCache = cacheManager.getCache(AuthCacheNamesAppModel.RESOURCE_IDS);
     }
 
     @Override

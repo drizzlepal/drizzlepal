@@ -7,8 +7,8 @@ import jakarta.annotation.Resource;
 import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
 import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
 import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.ShiftBookingInfo;
-import com.drizzlepal.domains.medgo.shift.api.ShiftApiService;
-import com.drizzlepal.domains.medgo.shift.api.result.ApiShiftBookingInfoResult;
+import com.drizzlepal.domains.medgo.shift.api.ShiftRpcApi;
+import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResult;
 
 /**
  * 号源预约端口实现：经 shift 子域 Dubbo 门面占号/释放（单体注入本地门面实现，微服务经注册中心）。
@@ -17,7 +17,7 @@ import com.drizzlepal.domains.medgo.shift.api.result.ApiShiftBookingInfoResult;
 public class ShiftBookingPortImpl implements ShiftBookingPort {
 
     @Resource
-    private ShiftApiService shiftApiService;
+    private ShiftRpcApi shiftApiService;
 
     @Override
     public ShiftBookingInfo findByShiftId(String shiftId) {
@@ -34,7 +34,7 @@ public class ShiftBookingPortImpl implements ShiftBookingPort {
         shiftApiService.release(shiftId);
     }
 
-    private ShiftBookingInfo toVO(ApiShiftBookingInfoResult result) {
+    private ShiftBookingInfo toVO(ShiftBookingInfoRpcApiResult result) {
         return new ShiftBookingInfo(result.getShiftId(), result.getDoctorId(), result.getDoctorName(),
                 result.getDoctorTitle(), result.getDeptId(), result.getDeptName(), result.getDate(),
                 SlotPeriod.valueOf(result.getPeriod()), result.getTimeRange(), result.getFee(), result.getTotalQuota(),

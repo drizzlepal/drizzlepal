@@ -12,15 +12,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
-import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
-import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
-import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.application.dto.ResourceAccessResult;
+import com.drizzlepal.domains.auth.api.command.GetAuthenticationInfoRpcApiCommand;
+import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
+import com.drizzlepal.domains.auth.api.result.AuthenticationInfoRpcApiResult;
+import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
+import com.drizzlepal.domains.auth.application.service.AuthAppService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 import com.drizzlepal.commons.test.TestIo;
@@ -29,10 +29,10 @@ import com.drizzlepal.commons.test.TestIo;
 class AuthApiServiceImplTest {
 
     @Mock
-    private AuthApplicationService authApplicationService;
+    private AuthAppService authApplicationService;
 
     @Mock
-    private AuthorizationService authorizationService;
+    private AuthorizationAppService authorizationService;
 
     @Mock
     private UserRepository userRepository;
@@ -47,15 +47,15 @@ class AuthApiServiceImplTest {
     @Test
     void getAuthenticationInfo_shouldDelegateAndMapResult() {
         String accessToken = "test-access-token";
-        ApiGetAuthenticationInfoCommand command = new ApiGetAuthenticationInfoCommand(accessToken);
+        GetAuthenticationInfoRpcApiCommand command = new GetAuthenticationInfoRpcApiCommand(accessToken);
 
-        AuthenticationInfoResult serviceResult = new AuthenticationInfoResult("user-1", "testuser", "session-1",
+        AuthenticationInfoAppDto serviceResult = new AuthenticationInfoAppDto("user-1", "testuser", "session-1",
                 Set.of("role-1"), Set.of("perm-1"), Set.of("res-1"));
 
-        when(authApplicationService.getAuthenticationInfo(any(GetAuthenticationInfoCommand.class)))
+        when(authApplicationService.getAuthenticationInfo(any(GetAuthenticationInfoAppDto.class)))
                 .thenReturn(serviceResult);
 
-        ApiAuthenticationInfoResult result = impl.getAuthenticationInfo(command);
+        AuthenticationInfoRpcApiResult result = impl.getAuthenticationInfo(command);
 
         TestIo.input("accessToken", accessToken);
         TestIo.output("userId", result.getUserId());
@@ -79,10 +79,10 @@ class AuthApiServiceImplTest {
     void resolveResourceAccess_shouldDelegateAndMapGrantedWithScope() {
         DataAccessScope scope = new DataAccessScope(true, Set.of("c1"), Set.of(), Set.of(), Set.of());
         when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
-                .thenReturn(new ResourceAccessResult(true, scope));
+                .thenReturn(new ResourceAccessAppDto(true, scope));
 
-        ApiResourceAccessResult result = impl
-                .resolveResourceAccess(new ApiResolveResourceAccessCommand("user-1", "api.admin.tags.page"));
+        ResourceAccessRpcApiResult result = impl
+                .resolveResourceAccess(new ResolveResourceAccessRpcApiCommand("user-1", "api.admin.tags.page"));
 
         TestIo.input("userId", "user-1");
         TestIo.input("resourceId", "api.admin.tags.page");
@@ -98,10 +98,10 @@ class AuthApiServiceImplTest {
     @Test
     void resolveResourceAccess_shouldMapNotGrantedWithoutScope() {
         when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
-                .thenReturn(new ResourceAccessResult(false, null));
+                .thenReturn(new ResourceAccessAppDto(false, null));
 
-        ApiResourceAccessResult result = impl
-                .resolveResourceAccess(new ApiResolveResourceAccessCommand("user-1", "api.admin.tags.page"));
+        ResourceAccessRpcApiResult result = impl
+                .resolveResourceAccess(new ResolveResourceAccessRpcApiCommand("user-1", "api.admin.tags.page"));
 
         TestIo.input("userId", "user-1");
         TestIo.input("resourceId", "api.admin.tags.page");

@@ -4,8 +4,8 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.medgo.shift.api.ShiftApiService;
-import com.drizzlepal.domains.medgo.shift.api.result.ApiShiftBookingInfoResult;
+import com.drizzlepal.domains.medgo.shift.api.ShiftRpcApi;
+import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResult;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftClosedException;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftNotFoundException;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftQuotaExhaustedException;
@@ -22,7 +22,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoct
  */
 @Component
 @DubboService
-public class ShiftBookingApiServiceImpl implements ShiftApiService {
+public class ShiftBookingApiServiceImpl implements ShiftRpcApi {
 
     private final DoctorShiftRepository doctorShiftRepository;
 
@@ -41,14 +41,14 @@ public class ShiftBookingApiServiceImpl implements ShiftApiService {
     }
 
     @Override
-    public ApiShiftBookingInfoResult findByShiftId(String shiftId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 ShiftApiService.findByShiftId shiftId={}", shiftId);
+    public ShiftBookingInfoRpcApiResult findByShiftId(String shiftId) {
+        LogUtils.interfaceLog("Dubbo 门面调用 ShiftRpcApi.findByShiftId shiftId={}", shiftId);
         return toResult(toInfo(requireShift(shiftId)));
     }
 
     @Override
     public void tryOccupy(String shiftId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 ShiftApiService.tryOccupy shiftId={}", shiftId);
+        LogUtils.interfaceLog("Dubbo 门面调用 ShiftRpcApi.tryOccupy shiftId={}", shiftId);
         if (doctorShiftRepository.tryOccupy(shiftId)) {
             return;
         }
@@ -61,7 +61,7 @@ public class ShiftBookingApiServiceImpl implements ShiftApiService {
 
     @Override
     public void release(String shiftId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 ShiftApiService.release shiftId={}", shiftId);
+        LogUtils.interfaceLog("Dubbo 门面调用 ShiftRpcApi.release shiftId={}", shiftId);
         doctorShiftRepository.release(shiftId);
     }
 
@@ -80,8 +80,8 @@ public class ShiftBookingApiServiceImpl implements ShiftApiService {
                 shift.getTotalQuota(), shift.getBookedQuota(), shift.getStatus().name());
     }
 
-    private ApiShiftBookingInfoResult toResult(ShiftBookingInfo info) {
-        return new ApiShiftBookingInfoResult(info.getShiftId(), info.getDoctorId(), info.getDoctorName(),
+    private ShiftBookingInfoRpcApiResult toResult(ShiftBookingInfo info) {
+        return new ShiftBookingInfoRpcApiResult(info.getShiftId(), info.getDoctorId(), info.getDoctorName(),
                 info.getDoctorTitle(), info.getDeptId(), info.getDeptName(), info.getDate(), info.getPeriod().name(),
                 info.getTimeRange(), info.getFee(), info.getTotalQuota(), info.getBookedQuota(), info.getStatus());
     }

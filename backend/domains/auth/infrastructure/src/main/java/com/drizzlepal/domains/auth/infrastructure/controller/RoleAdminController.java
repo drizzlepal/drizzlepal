@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.auth.application.service.RoleAdminService;
-import com.drizzlepal.domains.auth.application.dto.CreateRoleCommand;
-import com.drizzlepal.domains.auth.application.dto.RoleResult;
-import com.drizzlepal.domains.auth.application.dto.UpdateRoleCommand;
+import com.drizzlepal.domains.auth.application.service.RoleAppService;
+import com.drizzlepal.domains.auth.application.dto.CreateRoleAppDto;
+import com.drizzlepal.domains.auth.application.dto.RoleAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateRoleAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -37,11 +37,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/roles")
 public class RoleAdminController implements InfrastructureController {
 
-    private final RoleAdminService roleAdminService;
+    private final RoleAppService roleAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public RoleAdminController(RoleAdminService roleAdminService, TokenContextProvider tokenContextProvider) {
+    public RoleAdminController(RoleAppService roleAdminService, TokenContextProvider tokenContextProvider) {
         this.roleAdminService = roleAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -56,8 +56,8 @@ public class RoleAdminController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<RoleResponse> create(@Valid @RequestBody RoleCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/roles create name={}", request.getName());
-        RoleResult result = roleAdminService.create(
-                new CreateRoleCommand(request.getId(), request.getName(), request.getPermissionIds()), currentUserId());
+        RoleAppDto result = roleAdminService.create(
+                new CreateRoleAppDto(request.getId(), request.getName(), request.getPermissionIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -72,8 +72,8 @@ public class RoleAdminController implements InfrastructureController {
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(@PathVariable String id, @Valid @RequestBody RoleUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/roles/{id} update id={}", id);
-        RoleResult result = roleAdminService
-                .update(new UpdateRoleCommand(id, request.getName(), request.getPermissionIds()), currentUserId());
+        RoleAppDto result = roleAdminService
+                .update(new UpdateRoleAppDto(id, request.getName(), request.getPermissionIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -87,7 +87,7 @@ public class RoleAdminController implements InfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<RoleResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles/{id} findById id={}", id);
-        RoleResult result = roleAdminService.findById(id, currentUserId());
+        RoleAppDto result = roleAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -100,7 +100,7 @@ public class RoleAdminController implements InfrastructureController {
     @GetMapping("/all")
     public ResponseEntity<List<RoleResponse>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles/all findAll");
-        List<RoleResult> results = roleAdminService.findAll(currentUserId());
+        List<RoleAppDto> results = roleAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(RoleAdminController::toResponse).toList());
     }
 
@@ -117,7 +117,7 @@ public class RoleAdminController implements InfrastructureController {
     public ResponseEntity<RolePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles page page={} size={} keyword={}", page, size, keyword);
-        PageResult<RoleResult> resultPage = roleAdminService.page(new Pageable(page, size), keyword, currentUserId());
+        PageResult<RoleAppDto> resultPage = roleAdminService.page(new Pageable(page, size), keyword, currentUserId());
         List<RoleResponse> records = resultPage.getRecords().stream().map(RoleAdminController::toResponse).toList();
         return ResponseEntity
                 .ok(new RolePageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
@@ -155,7 +155,7 @@ public class RoleAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static RoleResponse toResponse(RoleResult result) {
+    private static RoleResponse toResponse(RoleAppDto result) {
         return new RoleResponse(result.getId(), result.getName(), result.getStatus(), result.getPermissionIds(),
                 result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(),
                 result.isBuiltIn());

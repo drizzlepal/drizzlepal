@@ -4,8 +4,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.audit.application.service.AuditIngestService;
-import com.drizzlepal.domains.audit.application.service.AuditRetentionService;
+import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
+import com.drizzlepal.domains.audit.application.service.AuditRetentionAppService;
 
 /**
  * 审计域调度器：每 2 秒批量冲刷缓冲落库；每日 03:30 按保留期物理清理过期日志。
@@ -13,9 +13,9 @@ import com.drizzlepal.domains.audit.application.service.AuditRetentionService;
 @Component
 public class AuditIngestScheduler {
 
-    private final AuditIngestService ingestService;
+    private final AuditIngestAppService ingestService;
 
-    private final AuditRetentionService retentionService;
+    private final AuditRetentionAppService retentionService;
 
     /**
      * 构造审计调度器。
@@ -23,7 +23,7 @@ public class AuditIngestScheduler {
      * @param ingestService    审计采集应用服务
      * @param retentionService 保留期清理服务
      */
-    public AuditIngestScheduler(AuditIngestService ingestService, AuditRetentionService retentionService) {
+    public AuditIngestScheduler(AuditIngestAppService ingestService, AuditRetentionAppService retentionService) {
         this.ingestService = ingestService;
         this.retentionService = retentionService;
     }

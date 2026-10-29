@@ -13,8 +13,8 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.tag.application.port.TagAuthorizationPort;
-import com.drizzlepal.domains.tag.application.port.TagReferencePort;
+import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
+import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.mockito.Mockito.mock;
@@ -51,13 +51,13 @@ public class TestTagInfrastructureApplication {
     }
 
     @Bean
-    public TagAuthorizationPort tagAuthorizationPort() {
-        return mock(TagAuthorizationPort.class);
+    public TagAuthorizationAppPort tagAuthorizationPort() {
+        return mock(TagAuthorizationAppPort.class);
     }
 
     @Bean
-    public TagReferencePort tagReferencePort() {
-        TagReferencePort port = mock(TagReferencePort.class);
+    public TagReferenceAppPort tagReferencePort() {
+        TagReferenceAppPort port = mock(TagReferenceAppPort.class);
         when(port.count(anyString())).thenReturn(0L);
         when(port.remap(anyString(), anyString())).thenReturn(0L);
         return port;

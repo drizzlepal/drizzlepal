@@ -24,8 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyResult;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminService;
+import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyAppDto;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.DataPermissionPolicyAdminController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,14 +43,14 @@ class DataPermissionPolicyAdminControllerTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private DataPermissionPolicyAdminService dataPermissionPolicyAdminService;
+    private DataPermissionPolicyAppService dataPermissionPolicyAdminService;
 
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
 
     @Test
     void createShouldReturn200() throws Exception {
-        DataPermissionPolicyResult result = new DataPermissionPolicyResult("policy-1", "role-1", "api.admin.tags.page",
+        DataPermissionPolicyAppDto result = new DataPermissionPolicyAppDto("policy-1", "role-1", "api.admin.tags.page",
                 "TAG_ID_WHITELIST", List.of("tag-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1");
         when(dataPermissionPolicyAdminService.create(any(), any())).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-1"));
@@ -70,9 +70,9 @@ class DataPermissionPolicyAdminControllerTest {
 
     @Test
     void findPageShouldReturn200() throws Exception {
-        DataPermissionPolicyResult record = new DataPermissionPolicyResult("policy-1", "role-1", "api.admin.tags.page",
+        DataPermissionPolicyAppDto record = new DataPermissionPolicyAppDto("policy-1", "role-1", "api.admin.tags.page",
                 "SELF", List.of(), CREATED_AT, UPDATED_AT, "admin-1", "admin-1");
-        PageResult<DataPermissionPolicyResult> page = new PageResult<>(List.of(record), 1L, 1, 20);
+        PageResult<DataPermissionPolicyAppDto> page = new PageResult<>(List.of(record), 1L, 1, 20);
         when(dataPermissionPolicyAdminService.page(any(), any(), any(), any())).thenReturn(page);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-1"));
 
@@ -86,7 +86,7 @@ class DataPermissionPolicyAdminControllerTest {
 
     @Test
     void updateShouldReturn200() throws Exception {
-        DataPermissionPolicyResult result = new DataPermissionPolicyResult("policy-1", "role-1", "api.admin.tags.page",
+        DataPermissionPolicyAppDto result = new DataPermissionPolicyAppDto("policy-1", "role-1", "api.admin.tags.page",
                 "SELF", List.of(), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
         when(dataPermissionPolicyAdminService.update(any(), any())).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));
@@ -105,7 +105,7 @@ class DataPermissionPolicyAdminControllerTest {
 
     @Test
     void findByIdShouldReturn200() throws Exception {
-        DataPermissionPolicyResult result = new DataPermissionPolicyResult("policy-1", "role-1", "api.admin.tags.page",
+        DataPermissionPolicyAppDto result = new DataPermissionPolicyAppDto("policy-1", "role-1", "api.admin.tags.page",
                 "TAG_CATEGORY_ID_BLACKLIST", List.of("c2"), CREATED_AT, UPDATED_AT, "admin-1", "admin-2");
         when(dataPermissionPolicyAdminService.findById("policy-1", "admin-2")).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin-2"));

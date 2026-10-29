@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.drizzlepal.domains.auth.api.AuthApiService;
+import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**
@@ -19,14 +19,14 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 public class AgenticDubboReferenceConfig implements InfrastructureConfig {
 
     /**
-     * 引入 AuthApiService Dubbo 服务。
+     * 引入 AuthRpcApi Dubbo 服务。
      *
      * @return ReferenceBean
      */
     @Bean("authApiService")
-    public ReferenceBean<AuthApiService> authApiService() {
+    public ReferenceBean<AuthRpcApi> authApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(AuthApiService.class);
+        builder.setInterface(AuthRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }

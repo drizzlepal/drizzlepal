@@ -7,11 +7,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.OrganizationAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
-import com.drizzlepal.domains.auth.application.dto.CreateOrganizationCommand;
-import com.drizzlepal.domains.auth.application.dto.UpdateOrganizationCommand;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.OrganizationAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.OrganizationTagAppService;
+import com.drizzlepal.domains.auth.application.dto.CreateOrganizationAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateOrganizationAppDto;
 import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
 import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
@@ -33,17 +33,17 @@ class OrganizationAdminServiceImplTest {
 
     private OrganizationRepository organizationRepository;
 
-    private AuthorizationService authorizationService;
+    private AuthorizationAppService authorizationService;
 
-    private OrganizationAdminServiceImpl service;
+    private OrganizationAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         organizationRepository = mock(OrganizationRepository.class);
-        authorizationService = mock(AuthorizationService.class);
-        service = new OrganizationAdminServiceImpl(organizationRepository, authorizationService,
+        authorizationService = mock(AuthorizationAppService.class);
+        service = new OrganizationAppServiceImpl(organizationRepository, authorizationService,
                 mock(DomainLogger.class), mock(com.drizzlepal.domains.auth.domain.port.TagQueryPort.class),
-                mock(OrganizationTagValidator.class));
+                mock(OrganizationTagAppService.class));
     }
 
     @Test
@@ -53,7 +53,7 @@ class OrganizationAdminServiceImplTest {
         TestIo.input("name", "技术部");
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
         assertThrows(OrganizationNameDuplicateException.class,
-                () -> service.create(new CreateOrganizationCommand("o1", "技术部", null, 1, null, List.of()), "admin-1"));
+                () -> service.create(new CreateOrganizationAppDto("o1", "技术部", null, 1, null, List.of()), "admin-1"));
         verify(organizationRepository, never()).save(any(Organization.class));
     }
 
@@ -68,7 +68,7 @@ class OrganizationAdminServiceImplTest {
         TestIo.input("name", "技术部");
         TestIo.output("exception", OrganizationNameDuplicateException.class.getSimpleName());
         assertThrows(OrganizationNameDuplicateException.class,
-                () -> service.update(new UpdateOrganizationCommand("o1", "技术部", null, 1, null, List.of()), "admin-1"));
+                () -> service.update(new UpdateOrganizationAppDto("o1", "技术部", null, 1, null, List.of()), "admin-1"));
     }
 
     @Test
@@ -79,7 +79,7 @@ class OrganizationAdminServiceImplTest {
         when(organizationRepository.existsByNameAndIdNot("技术部", new OrganizationId("o1"))).thenReturn(false);
         when(organizationRepository.save(any(Organization.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(new UpdateOrganizationCommand("o1", "技术部", null, 1, null, List.of()), "admin-1");
+        var result = service.update(new UpdateOrganizationAppDto("o1", "技术部", null, 1, null, List.of()), "admin-1");
 
         TestIo.input("organizationId", "o1");
         TestIo.input("name", "技术部");

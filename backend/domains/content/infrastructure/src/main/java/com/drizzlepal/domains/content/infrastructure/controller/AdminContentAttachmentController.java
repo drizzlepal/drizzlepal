@@ -13,9 +13,9 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.content.application.dto.AttachmentResult;
-import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.content.application.service.ContentService;
+import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
+import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.infrastructure.controller.response.AttachmentResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,11 +31,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 public class AdminContentAttachmentController implements InfrastructureController {
 
-    private final ContentService contentService;
+    private final ContentAppService contentService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public AdminContentAttachmentController(ContentService contentService, TokenContextProvider tokenContextProvider) {
+    public AdminContentAttachmentController(ContentAppService contentService, TokenContextProvider tokenContextProvider) {
         this.contentService = contentService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -63,8 +63,8 @@ public class AdminContentAttachmentController implements InfrastructureControlle
             @Parameter(description = "排序字段（sizeBytes/createdAt）") @RequestParam(required = false) String sortBy,
             @Parameter(description = "是否升序") @RequestParam(defaultValue = "false") boolean asc) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/contents/attachments");
-        String ownerId = tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
-        PageResult<AttachmentResult> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
+        String ownerId = tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
+        PageResult<AttachmentAppDto> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
                 sortBy, asc, ownerId);
         PageResult<AttachmentResponse> responsePage = new PageResult<AttachmentResponse>(
                 resultPage.getRecords().stream()
@@ -91,6 +91,6 @@ public class AdminContentAttachmentController implements InfrastructureControlle
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 }

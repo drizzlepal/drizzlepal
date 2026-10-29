@@ -4,20 +4,20 @@ import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.audit.application.port.AuditAuthorizationPort;
-import com.drizzlepal.domains.auth.api.AuthApiService;
-import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
-import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
+import com.drizzlepal.domains.audit.application.port.AuditAuthorizationAppPort;
+import com.drizzlepal.domains.auth.api.AuthRpcApi;
+import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
+import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 
 /**
- * 基于 Dubbo AuthApiService 的 audit 域授权端口实现。
+ * 基于 Dubbo AuthRpcApi 的 audit 域授权端口实现。
  */
 @Component
-public class AuthAuditAuthorizationPort implements AuditAuthorizationPort {
+public class AuthAuditAuthorizationPort implements AuditAuthorizationAppPort {
 
     @Resource
-    private AuthApiService authApiService;
+    private AuthRpcApi authApiService;
 
     @Override
     public void ensureResourceGranted(String userId, String resourceId) {
@@ -28,8 +28,8 @@ public class AuthAuditAuthorizationPort implements AuditAuthorizationPort {
 
     @Override
     public boolean isResourceGranted(String userId, String resourceId) {
-        ApiResourceAccessResult result = authApiService
-                .resolveResourceAccess(new ApiResolveResourceAccessCommand(userId, resourceId));
+        ResourceAccessRpcApiResult result = authApiService
+                .resolveResourceAccess(new ResolveResourceAccessRpcApiCommand(userId, resourceId));
         return result != null && result.isGranted();
     }
 }

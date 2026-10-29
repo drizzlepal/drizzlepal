@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.UserAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.dto.CreateUserCommand;
-import com.drizzlepal.domains.auth.application.dto.DataScopeFilter;
-import com.drizzlepal.domains.auth.application.dto.UpdateUserCommand;
-import com.drizzlepal.domains.auth.application.dto.UserResult;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.UserAppServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreateUserAppDto;
+import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateUserAppDto;
+import com.drizzlepal.domains.auth.application.dto.UserAppDto;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
@@ -42,15 +42,15 @@ class UserAdminServiceImplTest {
     private UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
 
-    private AuthorizationService authorizationService;
-    private UserAdminServiceImpl service;
+    private AuthorizationAppService authorizationService;
+    private UserAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
-        authorizationService = mock(AuthorizationService.class);
-        service = new UserAdminServiceImpl(userRepository, passwordEncoder, authorizationService,
+        authorizationService = mock(AuthorizationAppService.class);
+        service = new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService,
                 mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
@@ -58,11 +58,11 @@ class UserAdminServiceImplTest {
     void createSavesUserAndReturnsResult() {
         Set<String> roleIds = new LinkedHashSet<>();
         roleIds.add("r1");
-        CreateUserCommand command = new CreateUserCommand("u1", "testuser", "plain-pwd", "t@t.com", "123456", roleIds);
+        CreateUserAppDto command = new CreateUserAppDto("u1", "testuser", "plain-pwd", "t@t.com", "123456", roleIds);
         when(passwordEncoder.encode("plain-pwd")).thenReturn("encoded-pwd");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UserResult result = service.create(command, "admin-1");
+        UserAppDto result = service.create(command, "admin-1");
 
         TestIo.input("username", "testuser");
         TestIo.input("status", "ACTIVE");
@@ -84,7 +84,7 @@ class UserAdminServiceImplTest {
 
     @Test
     void createThrowsWhenUsernameTaken() {
-        CreateUserCommand command = new CreateUserCommand("u2", "taken", "plain-pwd", "t@t.com", "123456",
+        CreateUserAppDto command = new CreateUserAppDto("u2", "taken", "plain-pwd", "t@t.com", "123456",
                 new LinkedHashSet<>());
         when(userRepository.existsByUsername("taken")).thenReturn(true);
 
@@ -96,7 +96,7 @@ class UserAdminServiceImplTest {
 
     @Test
     void createThrowsWhenNotGranted() {
-        CreateUserCommand command = new CreateUserCommand("u2", "nogrant", "plain-pwd", "t@t.com", "123456",
+        CreateUserAppDto command = new CreateUserAppDto("u2", "nogrant", "plain-pwd", "t@t.com", "123456",
                 new LinkedHashSet<>());
         doThrow(new AccessDeniedException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
                 "api.admin.users.create");
@@ -111,7 +111,7 @@ class UserAdminServiceImplTest {
     void updateFindsThenSavesUser() {
         Set<String> roleIds = new LinkedHashSet<>();
         roleIds.add("r2");
-        UpdateUserCommand command = new UpdateUserCommand("u1", "new@t.com", "999", roleIds);
+        UpdateUserAppDto command = new UpdateUserAppDto("u1", "new@t.com", "999", roleIds);
         UserId userId = new UserId("u1");
         Set<RoleId> existingRoles = new LinkedHashSet<>();
         existingRoles.add(new RoleId("r1"));
@@ -120,7 +120,7 @@ class UserAdminServiceImplTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UserResult result = service.update(command, "admin-1");
+        UserAppDto result = service.update(command, "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("newEmail", "new@t.com");
@@ -150,7 +150,7 @@ class UserAdminServiceImplTest {
         User user = new User(userId, "testuser", new Password("pwd"), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        UserResult result = service.findById("u1", "admin-1");
+        UserAppDto result = service.findById("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.output("id", result.getId());
@@ -165,8 +165,8 @@ class UserAdminServiceImplTest {
     void findByIdThrowsWhenUserNotFound() {
         when(userRepository.findById(any(UserId.class))).thenReturn(Optional.empty());
         TestIo.input("userId", "nonexistent");
-        TestIo.output("exception", EntityNotFoundException.class.getSimpleName());
-        assertThrows(EntityNotFoundException.class, () -> service.findById("nonexistent", "admin-1"));
+        TestIo.output("exception", EntityNotFoundAppException.class.getSimpleName());
+        assertThrows(EntityNotFoundAppException.class, () -> service.findById("nonexistent", "admin-1"));
     }
 
     @Test
@@ -180,9 +180,9 @@ class UserAdminServiceImplTest {
         PageResult<User> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
         when(userRepository.findPage(1, 10, "test")).thenReturn(userPage);
         when(authorizationService.resolveDataScopeFilter("admin-1", "api.admin.users.page"))
-                .thenReturn(DataScopeFilter.allowAll());
+                .thenReturn(DataScopeFilterAppDto.allowAll());
 
-        PageResult<UserResult> resultPage = service.page(pageable, "test", "admin-1");
+        PageResult<UserAppDto> resultPage = service.page(pageable, "test", "admin-1");
 
         TestIo.input("page", 1);
         TestIo.input("size", 10);
@@ -242,7 +242,7 @@ class UserAdminServiceImplTest {
         when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UserResult result = service.activate("u1", "admin-1");
+        UserAppDto result = service.activate("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "ACTIVE");
@@ -268,7 +268,7 @@ class UserAdminServiceImplTest {
         when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UserResult result = service.deactivate("u1", "admin-1");
+        UserAppDto result = service.deactivate("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "INACTIVE");
@@ -282,7 +282,7 @@ class UserAdminServiceImplTest {
         when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UserResult result = service.lock("u1", "admin-1");
+        UserAppDto result = service.lock("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "LOCKED");
@@ -306,7 +306,7 @@ class UserAdminServiceImplTest {
         when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UserResult result = service.unlock("u1", "admin-1");
+        UserAppDto result = service.unlock("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "ACTIVE");

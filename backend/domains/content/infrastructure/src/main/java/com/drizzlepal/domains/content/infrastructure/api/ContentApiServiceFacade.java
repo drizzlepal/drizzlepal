@@ -4,17 +4,17 @@ import java.util.List;
 
 import org.apache.dubbo.config.annotation.DubboService;
 
-import com.drizzlepal.domains.content.api.ContentApiService;
-import com.drizzlepal.domains.content.api.command.ApiGetContentByIdCommand;
-import com.drizzlepal.domains.content.api.result.ApiContentResult;
-import com.drizzlepal.domains.content.api.result.ApiContentTagResult;
+import com.drizzlepal.domains.content.api.ContentRpcApi;
+import com.drizzlepal.domains.content.api.command.GetContentByIdRpcApiCommand;
+import com.drizzlepal.domains.content.api.result.ContentRpcApiResult;
+import com.drizzlepal.domains.content.api.result.ContentTagRpcApiResult;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.drizzlepal.domains.content.domain.port.TagQueryPort;
 import com.drizzlepal.domains.content.domain.repository.ContentRepository;
 
 @DubboService
-public class ContentApiServiceFacade implements ContentApiService {
+public class ContentApiServiceFacade implements ContentRpcApi {
 
     private final ContentRepository contentRepository;
 
@@ -26,18 +26,18 @@ public class ContentApiServiceFacade implements ContentApiService {
     }
 
     @Override
-    public ApiContentResult getContentById(ApiGetContentByIdCommand command) {
+    public ContentRpcApiResult getContentById(GetContentByIdRpcApiCommand command) {
         return contentRepository.findById(new ContentId(command.getId())).map(content -> {
-            List<ApiContentTagResult> tags = tagQueryPort.findByIds(content.getTagIds()).stream()
+            List<ContentTagRpcApiResult> tags = tagQueryPort.findByIds(content.getTagIds()).stream()
                     .map(this::toApiTagResult).toList();
-            return new ApiContentResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
+            return new ContentRpcApiResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
                     content.getTitle(), content.getSummary(), content.getBodyFormat(), content.getBody(),
                     content.getStatus().name(), content.getVisibility().name(), tags);
         }).get();
     }
 
-    private ApiContentTagResult toApiTagResult(TagInfo tagInfo) {
-        return new ApiContentTagResult(tagInfo.getId(), tagInfo.getName(), tagInfo.getCategoryIds(),
+    private ContentTagRpcApiResult toApiTagResult(TagInfo tagInfo) {
+        return new ContentTagRpcApiResult(tagInfo.getId(), tagInfo.getName(), tagInfo.getCategoryIds(),
                 tagInfo.getColor());
     }
 

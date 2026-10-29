@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.application.service.SettingAdminService;
-import com.drizzlepal.domains.auth.application.dto.CreateSettingCommand;
-import com.drizzlepal.domains.auth.application.dto.SettingResult;
-import com.drizzlepal.domains.auth.application.dto.UpdateSettingCommand;
-import com.drizzlepal.domains.auth.application.dto.UpdateSettingTagsCommand;
+import com.drizzlepal.domains.auth.application.service.SettingAppService;
+import com.drizzlepal.domains.auth.application.dto.CreateSettingAppDto;
+import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateSettingAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateSettingTagsAppDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.CreateSettingRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.UpdateSettingRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.UpdateSettingTagsRequest;
@@ -34,11 +34,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/settings")
 public class SettingAdminController implements InfrastructureController {
 
-    private final SettingAdminService settingAdminService;
+    private final SettingAppService settingAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public SettingAdminController(SettingAdminService settingAdminService, TokenContextProvider tokenContextProvider) {
+    public SettingAdminController(SettingAppService settingAdminService, TokenContextProvider tokenContextProvider) {
         this.settingAdminService = settingAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -69,7 +69,7 @@ public class SettingAdminController implements InfrastructureController {
     public ResponseEntity<SettingResponse> findById(@PathVariable String id) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 GET /api/admin/settings/{} operatorId={}", id, userId);
-        SettingResult result = settingAdminService.findById(id, userId);
+        SettingAppDto result = settingAdminService.findById(id, userId);
         return ResponseEntity.ok(SettingResponse.from(result));
     }
 
@@ -84,9 +84,9 @@ public class SettingAdminController implements InfrastructureController {
     public ResponseEntity<SettingResponse> create(@RequestBody CreateSettingRequest request) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 POST /api/admin/settings code={} operatorId={}", request.code(), userId);
-        CreateSettingCommand command = new CreateSettingCommand(request.code(), request.name(), request.description(),
+        CreateSettingAppDto command = new CreateSettingAppDto(request.code(), request.name(), request.description(),
                 request.settingType(), request.options(), request.placeholder(), request.required(), request.sort());
-        SettingResult result = settingAdminService.create(command, userId);
+        SettingAppDto result = settingAdminService.create(command, userId);
         return ResponseEntity.ok(SettingResponse.from(result));
     }
 
@@ -102,9 +102,9 @@ public class SettingAdminController implements InfrastructureController {
     public ResponseEntity<SettingResponse> update(@PathVariable String id, @RequestBody UpdateSettingRequest request) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/settings/{} operatorId={}", id, userId);
-        UpdateSettingCommand command = new UpdateSettingCommand(id, request.name(), request.description(),
+        UpdateSettingAppDto command = new UpdateSettingAppDto(id, request.name(), request.description(),
                 request.settingType(), request.options(), request.placeholder(), request.required(), request.sort());
-        SettingResult result = settingAdminService.update(command, userId);
+        SettingAppDto result = settingAdminService.update(command, userId);
         return ResponseEntity.ok(SettingResponse.from(result));
     }
 
@@ -150,7 +150,7 @@ public class SettingAdminController implements InfrastructureController {
     public ResponseEntity<Void> updateTags(@PathVariable String id, @RequestBody UpdateSettingTagsRequest request) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/settings/{}/tags operatorId={}", id, userId);
-        UpdateSettingTagsCommand command = new UpdateSettingTagsCommand(id, request.tagIds());
+        UpdateSettingTagsAppDto command = new UpdateSettingTagsAppDto(id, request.tagIds());
         settingAdminService.updateTags(command, userId);
         return ResponseEntity.noContent().build();
     }

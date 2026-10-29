@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.medgo.shift.api.ShiftApiService;
+import com.drizzlepal.domains.medgo.shift.api.ShiftRpcApi;
 
 /**
  * registration 子域跨服务 Dubbo 消费装配：仅微服务形态生效（单体形态注入同进程的 shift 门面实现）。
@@ -19,9 +19,9 @@ import com.drizzlepal.domains.medgo.shift.api.ShiftApiService;
 public class RegistrationDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("shiftApiService")
-    public ReferenceBean<ShiftApiService> shiftApiService() {
+    public ReferenceBean<ShiftRpcApi> shiftApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(ShiftApiService.class);
+        builder.setInterface(ShiftRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }

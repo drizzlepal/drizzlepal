@@ -7,8 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.dto.ResourceAccessResult;
-import com.drizzlepal.domains.auth.application.service.AuthorizationServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppServiceImpl;
 import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
@@ -32,13 +32,13 @@ class AuthorizationServiceImplTest {
 
     private DataPermissionPolicyRepository dataPermissionPolicyRepository;
 
-    private AuthorizationServiceImpl service;
+    private AuthorizationAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         authQueryRepository = mock(AuthQueryRepository.class);
         dataPermissionPolicyRepository = mock(DataPermissionPolicyRepository.class);
-        service = new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository);
+        service = new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository);
         when(authQueryRepository.findRoleIdsByUserId(new UserId(USER_ID))).thenReturn(Set.of(new RoleId("role-1")));
     }
 
@@ -47,7 +47,7 @@ class AuthorizationServiceImplTest {
         when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
                 .thenReturn(Set.of(new ResourceId("api.admin.others.page")));
 
-        ResourceAccessResult result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
+        ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
         TestIo.input("userId", USER_ID);
         TestIo.input("resourceId", RESOURCE_ID);
@@ -63,7 +63,7 @@ class AuthorizationServiceImplTest {
         when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
                 .thenReturn(List.of(policy("policy-1", DataScopeType.ALL, List.of())));
 
-        ResourceAccessResult result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
+        ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
         TestIo.input("userId", USER_ID);
         TestIo.input("resourceId", RESOURCE_ID);
@@ -81,7 +81,7 @@ class AuthorizationServiceImplTest {
         when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
                 .thenReturn(List.of(policy("policy-1", DataScopeType.SELF, List.of())));
 
-        ResourceAccessResult result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
+        ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
         TestIo.input("userId", USER_ID);
         TestIo.input("resourceId", RESOURCE_ID);
@@ -98,7 +98,7 @@ class AuthorizationServiceImplTest {
         when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
                 .thenReturn(List.of(policy("policy-1", DataScopeType.TAG_CATEGORY_ID_WHITELIST, List.of("c1", "c2"))));
 
-        ResourceAccessResult result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
+        ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
         TestIo.input("scopeValues", "c1,c2");
         TestIo.output("categoryWhitelist", result.getDataScope().getCategoryWhitelist());
@@ -113,7 +113,7 @@ class AuthorizationServiceImplTest {
         when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
                 .thenReturn(List.of(policy("policy-1", DataScopeType.TAG_ID_BLACKLIST, List.of("t1"))));
 
-        ResourceAccessResult result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
+        ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
         TestIo.input("scopeValues", "t1");
         TestIo.output("tagBlacklist", result.getDataScope().getTagBlacklist());
@@ -131,7 +131,7 @@ class AuthorizationServiceImplTest {
                         policy("p3", DataScopeType.TAG_ID_WHITELIST, List.of("t1")),
                         policy("p4", DataScopeType.TAG_ID_BLACKLIST, List.of("t2"))));
 
-        ResourceAccessResult result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
+        ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
         TestIo.input("policies", "whitelist+blacklist");
         TestIo.output("categoryWhitelist", result.getDataScope().getCategoryWhitelist());
@@ -150,7 +150,7 @@ class AuthorizationServiceImplTest {
         when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
                 .thenReturn(List.of());
 
-        ResourceAccessResult result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
+        ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
         TestIo.input("userId", USER_ID);
         TestIo.input("resourceId", RESOURCE_ID);

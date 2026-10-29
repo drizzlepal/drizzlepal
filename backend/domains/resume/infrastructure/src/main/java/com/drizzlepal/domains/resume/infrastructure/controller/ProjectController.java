@@ -16,11 +16,11 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.resume.application.dto.CreateProjectCommand;
-import com.drizzlepal.domains.resume.application.dto.ProjectResult;
-import com.drizzlepal.domains.resume.application.dto.UpdateProjectCommand;
-import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.resume.application.service.ProjectService;
+import com.drizzlepal.domains.resume.application.dto.CreateProjectAppDto;
+import com.drizzlepal.domains.resume.application.dto.ProjectAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateProjectAppDto;
+import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.resume.application.service.ProjectAppService;
 import com.drizzlepal.domains.resume.infrastructure.controller.request.ProjectRequest;
 import com.drizzlepal.domains.resume.infrastructure.controller.response.ProjectResponse;
 
@@ -34,7 +34,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/projects")
 public class ProjectController implements InfrastructureController {
 
-    private final ProjectService projectService;
+    private final ProjectAppService projectService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -44,7 +44,7 @@ public class ProjectController implements InfrastructureController {
      * @param projectService       项目经历应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ProjectController(ProjectService projectService, TokenContextProvider tokenContextProvider) {
+    public ProjectController(ProjectAppService projectService, TokenContextProvider tokenContextProvider) {
         this.projectService = projectService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -72,7 +72,7 @@ public class ProjectController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<ProjectResponse> create(@Valid @RequestBody ProjectRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/projects create name={}", request.getName());
-        CreateProjectCommand command = new CreateProjectCommand(request.getName(), request.getOrganization(),
+        CreateProjectAppDto command = new CreateProjectAppDto(request.getName(), request.getOrganization(),
                 request.getRole(), request.getStartDate(), request.getEndDate(), request.getTechStack(),
                 request.getHighlights(), request.getDescription());
         return ResponseEntity.ok(toProjectResponse(projectService.create(command, currentUserId())));
@@ -90,7 +90,7 @@ public class ProjectController implements InfrastructureController {
     @PutMapping("/{id}")
     public ResponseEntity<ProjectResponse> update(@PathVariable String id, @Valid @RequestBody ProjectRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/projects/{id} update id={} name={}", id, request.getName());
-        UpdateProjectCommand command = new UpdateProjectCommand(id, request.getName(), request.getOrganization(),
+        UpdateProjectAppDto command = new UpdateProjectAppDto(id, request.getName(), request.getOrganization(),
                 request.getRole(), request.getStartDate(), request.getEndDate(), request.getTechStack(),
                 request.getHighlights(), request.getDescription());
         return ResponseEntity.ok(toProjectResponse(projectService.update(command, currentUserId())));
@@ -112,10 +112,10 @@ public class ProjectController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
-    private ProjectResponse toProjectResponse(ProjectResult result) {
+    private ProjectResponse toProjectResponse(ProjectAppDto result) {
         return new ProjectResponse(result.getId(), result.getName(), result.getOrganization(), result.getRole(),
                 result.getStartDate(), result.getEndDate(), result.getTechStack(), result.getHighlights(),
                 result.getDescription(), result.getCreatedAt());

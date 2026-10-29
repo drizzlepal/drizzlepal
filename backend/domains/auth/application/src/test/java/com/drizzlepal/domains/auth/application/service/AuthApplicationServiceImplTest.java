@@ -9,18 +9,18 @@ import java.util.Set;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
-import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
-import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
-import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
-import com.drizzlepal.domains.auth.application.dto.AuthTokenResult;
-import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
-import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.application.dto.LoginCommand;
-import com.drizzlepal.domains.auth.application.dto.LogoutAllCommand;
-import com.drizzlepal.domains.auth.application.dto.LogoutCommand;
-import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenCommand;
-import com.drizzlepal.domains.auth.application.dto.SettingResult;
+import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
+import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
+import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.LoginAppDto;
+import com.drizzlepal.domains.auth.application.dto.LogoutAllAppDto;
+import com.drizzlepal.domains.auth.application.dto.LogoutAppDto;
+import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenAppDto;
+import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
 import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
@@ -59,14 +59,14 @@ class AuthApplicationServiceImplTest {
     private AuthQueryRepository authQueryRepository;
     private PasswordEncoder passwordEncoder;
     private IdentifierGenerator identifierGenerator;
-    private RefreshTokenGenerator refreshTokenGenerator;
-    private RefreshTokenHasher refreshTokenHasher;
+    private RefreshTokenGeneratorAppPort refreshTokenGenerator;
+    private RefreshTokenHasherAppPort refreshTokenHasher;
     private TokenCodec tokenCodec;
-    private AuthTokenPolicy authTokenPolicy;
-    private AuthDomainService authDomainService;
-    private SettingValueService settingValueService;
+    private AuthTokenPolicyAppModel authTokenPolicy;
+    private AuthDomainAppService authDomainService;
+    private SettingValueAppService settingValueService;
     private DomainLogger domainLogger;
-    private AuthApplicationServiceImpl service;
+    private AuthAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
@@ -76,22 +76,22 @@ class AuthApplicationServiceImplTest {
         authQueryRepository = mock(AuthQueryRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
         identifierGenerator = mock(IdentifierGenerator.class);
-        refreshTokenGenerator = mock(RefreshTokenGenerator.class);
-        refreshTokenHasher = mock(RefreshTokenHasher.class);
+        refreshTokenGenerator = mock(RefreshTokenGeneratorAppPort.class);
+        refreshTokenHasher = mock(RefreshTokenHasherAppPort.class);
         tokenCodec = mock(TokenCodec.class);
-        authTokenPolicy = mock(AuthTokenPolicy.class);
-        authDomainService = mock(AuthDomainService.class);
-        settingValueService = mock(SettingValueService.class);
+        authTokenPolicy = mock(AuthTokenPolicyAppModel.class);
+        authDomainService = mock(AuthDomainAppService.class);
+        settingValueService = mock(SettingValueAppService.class);
         domainLogger = mock(DomainLogger.class);
-        service = new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
+        service = new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
                 tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger,
-                mock(LoginAuditRecorder.class));
+                mock(LoginAuditRecorderAppPort.class));
     }
 
     @Test
     void loginSuccess() {
-        LoginCommand command = new LoginCommand("testuser", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
+        LoginAppDto command = new LoginAppDto("testuser", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
         UserId userId = new UserId("u1");
         Set<RoleId> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleId("r1"));
@@ -107,7 +107,7 @@ class AuthApplicationServiceImplTest {
         when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
         when(tokenCodec.issue(any(AccessToken.class))).thenReturn("jwt-token");
 
-        AuthTokenResult result = service.login(command);
+        AuthTokenAppDto result = service.login(command);
 
         TestIo.input("username", "testuser");
         TestIo.input("rawPassword", "password");
@@ -130,7 +130,7 @@ class AuthApplicationServiceImplTest {
 
     @Test
     void loginSuccessWithUserId() {
-        LoginCommand command = new LoginCommand("u1", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
+        LoginAppDto command = new LoginAppDto("u1", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
         UserId userId = new UserId("u1");
         Set<RoleId> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleId("r1"));
@@ -146,7 +146,7 @@ class AuthApplicationServiceImplTest {
         when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
         when(tokenCodec.issue(any(AccessToken.class))).thenReturn("jwt-token");
 
-        AuthTokenResult result = service.login(command);
+        AuthTokenAppDto result = service.login(command);
 
         TestIo.input("identifier", "u1");
         TestIo.output("userId", result.getUserId());
@@ -157,7 +157,7 @@ class AuthApplicationServiceImplTest {
 
     @Test
     void refreshSuccess() {
-        RefreshAccessTokenCommand command = new RefreshAccessTokenCommand("old-raw-rt");
+        RefreshAccessTokenAppDto command = new RefreshAccessTokenAppDto("old-raw-rt");
         SessionId sessionId = new SessionId("sid1");
         RefreshTokenId oldRefreshTokenId = new RefreshTokenId("old-rt-id");
         UserId userId = new UserId("u1");
@@ -179,7 +179,7 @@ class AuthApplicationServiceImplTest {
         when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
         when(tokenCodec.issue(any(AccessToken.class))).thenReturn("new-jwt");
 
-        AuthTokenResult result = service.refresh(command);
+        AuthTokenAppDto result = service.refresh(command);
 
         TestIo.input("refreshToken", "old-raw-rt");
         TestIo.output("accessToken", result.getAccessToken());
@@ -196,7 +196,7 @@ class AuthApplicationServiceImplTest {
 
     @Test
     void logoutRevokesSessionAndRefreshTokens() {
-        LogoutCommand command = new LogoutCommand("sid1");
+        LogoutAppDto command = new LogoutAppDto("sid1");
         service.logout(command);
         TestIo.input("sessionId", "sid1");
         TestIo.output("revoked", true);
@@ -206,7 +206,7 @@ class AuthApplicationServiceImplTest {
 
     @Test
     void logoutAllRevokesAllSessionsAndTokens() {
-        LogoutAllCommand command = new LogoutAllCommand("u1");
+        LogoutAllAppDto command = new LogoutAllAppDto("u1");
         UserId userId = new UserId("u1");
         SessionId sessionId1 = new SessionId("sid1");
         SessionId sessionId2 = new SessionId("sid2");
@@ -227,7 +227,7 @@ class AuthApplicationServiceImplTest {
 
     @Test
     void getAuthenticationInfoReturnsCorrectData() {
-        GetAuthenticationInfoCommand command = new GetAuthenticationInfoCommand("jwt-token");
+        GetAuthenticationInfoAppDto command = new GetAuthenticationInfoAppDto("jwt-token");
         SessionId sessionId = new SessionId("sid1");
         UserId userId = new UserId("u1");
         Set<RoleId> roleIds = new LinkedHashSet<>();
@@ -247,7 +247,7 @@ class AuthApplicationServiceImplTest {
         resIds.add(new ResourceId("res1"));
         when(authQueryRepository.findResourceIdsByUserId(userId)).thenReturn(resIds);
 
-        AuthenticationInfoResult result = service.getAuthenticationInfo(command);
+        AuthenticationInfoAppDto result = service.getAuthenticationInfo(command);
 
         TestIo.input("accessToken", "jwt-token");
         TestIo.output("userId", result.getUserId());
@@ -273,7 +273,7 @@ class AuthApplicationServiceImplTest {
 
     @Test
     void loginCapsTokenExpiryAtSystemSessionTtl() {
-        LoginCommand command = new LoginCommand("testuser", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
+        LoginAppDto command = new LoginAppDto("testuser", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
         UserId userId = new UserId("u1");
         Set<RoleId> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleId("r1"));
@@ -289,13 +289,13 @@ class AuthApplicationServiceImplTest {
         when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
         when(tokenCodec.issue(any(AccessToken.class))).thenReturn("jwt-token");
 
-        SettingResult sessionTtlSetting = new SettingResult("sett-auth-session-ttl", "auth.security.sessionTtl",
+        SettingAppDto sessionTtlSetting = new SettingAppDto("sett-auth-session-ttl", "auth.security.sessionTtl",
                 "认证过期时间", "会话有效期（分钟）", SettingType.NUMBER, null, null, true, 1, List.of(), "SYSTEM", "SYSTEM",
                 LocalDateTime.now(), LocalDateTime.now(), "5");
         when(settingValueService.getSystemSetting("auth.security.sessionTtl")).thenReturn(sessionTtlSetting);
 
         LocalDateTime before = LocalDateTime.now();
-        AuthTokenResult result = service.login(command);
+        AuthTokenAppDto result = service.login(command);
 
         TestIo.input("systemSessionTtlMinutes", 5);
         TestIo.input("configuredAccessTokenTtlMinutes", 30);

@@ -8,25 +8,25 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.tag.api.TagApiService;
-import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
-import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
-import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTagTreeNodeResult;
-import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
-import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
-import com.drizzlepal.domains.tag.api.result.ApiTagResult;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTagTreeNode;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.dto.TagResult;
-import com.drizzlepal.domains.tag.application.service.TagAdminService;
-import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.api.TagRpcApi;
+import com.drizzlepal.domains.tag.api.command.GetTagByIdRpcApiCommand;
+import com.drizzlepal.domains.tag.api.command.GetTagCategoryTagTreeRpcApiCommand;
+import com.drizzlepal.domains.tag.api.result.TagCategoryTagTreeNodeRpcApiResult;
+import com.drizzlepal.domains.tag.api.result.TagCategoryTreeNodeRpcApiResult;
+import com.drizzlepal.domains.tag.api.result.TagDetailRpcApiResult;
+import com.drizzlepal.domains.tag.api.result.TagRpcApiResult;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTagNodeAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagAppDto;
+import com.drizzlepal.domains.tag.application.service.TagAppService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 
 @Component
 @DubboService
-public class TagApiServiceImpl implements TagApiService {
+public class TagApiServiceImpl implements TagRpcApi {
 
-    private final TagAdminService tagAdminService;
-    private final TagCategoryAdminService tagCategoryAdminService;
+    private final TagAppService tagAdminService;
+    private final TagCategoryAppService tagCategoryAdminService;
     private final TokenContextProvider tokenContextProvider;
 
     /**
@@ -36,7 +36,7 @@ public class TagApiServiceImpl implements TagApiService {
      * @param tagCategoryAdminService 标签类别管理服务
      * @param tokenContextProvider    令牌上下文提供者
      */
-    public TagApiServiceImpl(TagAdminService tagAdminService, TagCategoryAdminService tagCategoryAdminService,
+    public TagApiServiceImpl(TagAppService tagAdminService, TagCategoryAppService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;
         this.tagCategoryAdminService = tagCategoryAdminService;
@@ -44,32 +44,32 @@ public class TagApiServiceImpl implements TagApiService {
     }
 
     @Override
-    public ApiTagDetailResult getTagById(ApiGetTagByIdCommand command) {
+    public TagDetailRpcApiResult getTagById(GetTagByIdRpcApiCommand command) {
         return toDetailResult(tagAdminService.findById(command.getId(), currentUserId()));
     }
 
     @Override
-    public List<ApiTagDetailResult> getTagsByIds(List<String> ids) {
+    public List<TagDetailRpcApiResult> getTagsByIds(List<String> ids) {
         return tagAdminService.findByIds(ids, currentUserId()).stream().map(this::toDetailResult).toList();
     }
 
     @Override
-    public List<ApiTagDetailResult> getTagMetadataByIds(List<String> ids) {
+    public List<TagDetailRpcApiResult> getTagMetadataByIds(List<String> ids) {
         return tagAdminService.findMetadataByIds(ids).stream().map(this::toDetailResult).toList();
     }
 
     @Override
-    public List<ApiTagCategoryTreeNodeResult> getTagCategoryTree() {
+    public List<TagCategoryTreeNodeRpcApiResult> getTagCategoryTree() {
         return tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResult).toList();
     }
 
     @Override
-    public List<ApiTagCategoryTagTreeNodeResult> getTagCategoryTagTree() {
+    public List<TagCategoryTagTreeNodeRpcApiResult> getTagCategoryTagTree() {
         return tagCategoryAdminService.findTagTree(currentUserId()).stream().map(this::toTagTreeResult).toList();
     }
 
     @Override
-    public List<ApiTagCategoryTagTreeNodeResult> getTagCategoryTagTree(ApiGetTagCategoryTagTreeCommand command) {
+    public List<TagCategoryTagTreeNodeRpcApiResult> getTagCategoryTagTree(GetTagCategoryTagTreeRpcApiCommand command) {
         return tagCategoryAdminService.findTagTree(currentUserId(), command.getCategoryIds()).stream()
                 .map(this::toTagTreeResult).toList();
     }
@@ -78,23 +78,23 @@ public class TagApiServiceImpl implements TagApiService {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private ApiTagResult toResult(TagResult result) {
-        return new ApiTagResult(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
+    private TagRpcApiResult toResult(TagAppDto result) {
+        return new TagRpcApiResult(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
                 result.getColor(), result.getDescription());
     }
 
-    private ApiTagDetailResult toDetailResult(TagResult result) {
-        return new ApiTagDetailResult(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
+    private TagDetailRpcApiResult toDetailResult(TagAppDto result) {
+        return new TagDetailRpcApiResult(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
                 result.getColor(), result.getDescription(), result.getAliases(), result.getUsageCount());
     }
 
-    private ApiTagCategoryTreeNodeResult toTreeResult(TagCategoryTreeNode node) {
-        return new ApiTagCategoryTreeNodeResult(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+    private TagCategoryTreeNodeRpcApiResult toTreeResult(TagCategoryNodeAppDto node) {
+        return new TagCategoryTreeNodeRpcApiResult(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTreeResult).toList());
     }
 
-    private ApiTagCategoryTagTreeNodeResult toTagTreeResult(TagCategoryTagTreeNode node) {
-        return new ApiTagCategoryTagTreeNodeResult(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+    private TagCategoryTagTreeNodeRpcApiResult toTagTreeResult(TagCategoryTagNodeAppDto node) {
+        return new TagCategoryTagTreeNodeRpcApiResult(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagTreeResult).toList(),
                 node.getTags().stream().map(this::toResult).toList());
     }

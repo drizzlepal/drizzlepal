@@ -5,26 +5,26 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.auth.application.port.BackupArchiveReader;
-import com.drizzlepal.domains.auth.application.port.BackupArchiveWriter;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminService;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.service.OrganizationAdminService;
-import com.drizzlepal.domains.auth.application.service.OrganizationAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.service.OrganizationTagValidator;
-import com.drizzlepal.domains.auth.application.service.PermissionAdminService;
-import com.drizzlepal.domains.auth.application.service.PermissionAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.service.ResourceAdminService;
-import com.drizzlepal.domains.auth.application.service.ResourceAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.service.RoleAdminService;
-import com.drizzlepal.domains.auth.application.service.RoleAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.service.SettingAdminService;
-import com.drizzlepal.domains.auth.application.service.SettingAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.service.SystemBackupService;
-import com.drizzlepal.domains.auth.application.service.SystemBackupServiceImpl;
-import com.drizzlepal.domains.auth.application.service.UserAdminService;
-import com.drizzlepal.domains.auth.application.service.UserAdminServiceImpl;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.OrganizationAppService;
+import com.drizzlepal.domains.auth.application.service.OrganizationAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.OrganizationTagAppService;
+import com.drizzlepal.domains.auth.application.service.PermissionAppService;
+import com.drizzlepal.domains.auth.application.service.PermissionAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.ResourceAppService;
+import com.drizzlepal.domains.auth.application.service.ResourceAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.RoleAppService;
+import com.drizzlepal.domains.auth.application.service.RoleAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.SettingAppService;
+import com.drizzlepal.domains.auth.application.service.SettingAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.SystemBackupAppService;
+import com.drizzlepal.domains.auth.application.service.SystemBackupAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.UserAppService;
+import com.drizzlepal.domains.auth.application.service.UserAppServiceImpl;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
 import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
@@ -45,68 +45,68 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 public class AdminApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public UserAdminService userAdminService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+    public UserAppService userAdminService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+            AuthorizationAppService authorizationService, PermissionCachePort permissionCachePort,
             DomainLogger domainLogger) {
-        return new UserAdminServiceImpl(userRepository, passwordEncoder, authorizationService, permissionCachePort,
+        return new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService, permissionCachePort,
                 domainLogger);
     }
 
     @Bean
-    public RoleAdminService roleAdminService(RoleRepository roleRepository, AuthorizationService authorizationService,
+    public RoleAppService roleAdminService(RoleRepository roleRepository, AuthorizationAppService authorizationService,
             PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
-        return new RoleAdminServiceImpl(roleRepository, authorizationService, permissionCachePort, domainLogger);
+        return new RoleAppServiceImpl(roleRepository, authorizationService, permissionCachePort, domainLogger);
     }
 
     @Bean
-    public PermissionAdminService permissionAdminService(PermissionRepository permissionRepository,
-            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+    public PermissionAppService permissionAdminService(PermissionRepository permissionRepository,
+            AuthorizationAppService authorizationService, PermissionCachePort permissionCachePort,
             DomainLogger domainLogger) {
-        return new PermissionAdminServiceImpl(permissionRepository, authorizationService, permissionCachePort,
+        return new PermissionAppServiceImpl(permissionRepository, authorizationService, permissionCachePort,
                 domainLogger);
     }
 
     @Bean
-    public ResourceAdminService resourceAdminService(ResourceRepository resourceRepository,
-            AuthorizationService authorizationService, PermissionCachePort permissionCachePort,
+    public ResourceAppService resourceAdminService(ResourceRepository resourceRepository,
+            AuthorizationAppService authorizationService, PermissionCachePort permissionCachePort,
             DomainLogger domainLogger, TagQueryPort tagQueryPort) {
-        return new ResourceAdminServiceImpl(resourceRepository, authorizationService, permissionCachePort, domainLogger,
+        return new ResourceAppServiceImpl(resourceRepository, authorizationService, permissionCachePort, domainLogger,
                 tagQueryPort);
     }
 
     @Bean
-    public OrganizationTagValidator organizationTagValidator() {
-        return new OrganizationTagValidator();
+    public OrganizationTagAppService organizationTagValidator() {
+        return new OrganizationTagAppService();
     }
 
     @Bean
-    public OrganizationAdminService organizationAdminService(OrganizationRepository organizationRepository,
-            AuthorizationService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort,
-            OrganizationTagValidator organizationTagValidator) {
-        return new OrganizationAdminServiceImpl(organizationRepository, authorizationService, domainLogger,
+    public OrganizationAppService organizationAdminService(OrganizationRepository organizationRepository,
+            AuthorizationAppService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort,
+            OrganizationTagAppService organizationTagValidator) {
+        return new OrganizationAppServiceImpl(organizationRepository, authorizationService, domainLogger,
                 tagQueryPort, organizationTagValidator);
     }
 
     @Bean
-    public DataPermissionPolicyAdminService dataPermissionPolicyAdminService(
-            DataPermissionPolicyRepository dataPermissionPolicyRepository, AuthorizationService authorizationService,
+    public DataPermissionPolicyAppService dataPermissionPolicyAdminService(
+            DataPermissionPolicyRepository dataPermissionPolicyRepository, AuthorizationAppService authorizationService,
             PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
-        return new DataPermissionPolicyAdminServiceImpl(dataPermissionPolicyRepository, authorizationService,
+        return new DataPermissionPolicyAppServiceImpl(dataPermissionPolicyRepository, authorizationService,
                 permissionCachePort, domainLogger);
     }
 
     @Bean
-    public SettingAdminService settingAdminService(SettingRepository settingRepository,
-            AuthorizationService authorizationService, DomainLogger domainLogger) {
-        return new SettingAdminServiceImpl(settingRepository, authorizationService, domainLogger);
+    public SettingAppService settingAdminService(SettingRepository settingRepository,
+            AuthorizationAppService authorizationService, DomainLogger domainLogger) {
+        return new SettingAppServiceImpl(settingRepository, authorizationService, domainLogger);
     }
 
     @Bean
-    public SystemBackupService systemBackupService(SystemBackupRepository systemBackupRepository,
+    public SystemBackupAppService systemBackupService(SystemBackupRepository systemBackupRepository,
             BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort,
             BackupObjectStoragePort backupObjectStoragePort, DomainLogger domainLogger,
-            BackupArchiveReader backupArchiveReader, BackupArchiveWriter backupArchiveWriter) {
-        return new SystemBackupServiceImpl(systemBackupRepository, backupDatabasePort, backupStoragePort,
+            BackupArchiveReaderAppPort backupArchiveReader, BackupArchiveWriterAppPort backupArchiveWriter) {
+        return new SystemBackupAppServiceImpl(systemBackupRepository, backupDatabasePort, backupStoragePort,
                 backupObjectStoragePort, domainLogger, backupArchiveReader, backupArchiveWriter);
     }
 

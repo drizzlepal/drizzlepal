@@ -4,7 +4,7 @@ import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessage;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageId;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
-import com.drizzlepal.domains.agentic.infrastructure.assembler.ChatMessageAssembler;
+import com.drizzlepal.domains.agentic.infrastructure.assembler.ChatMessageAppAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ChatMessageDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.ChatMessageMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -29,18 +29,18 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
 
     @Override
     public ChatMessage save(ChatMessage message) {
-        ChatMessageDO messageDO = ChatMessageAssembler.toDO(message);
+        ChatMessageDO messageDO = ChatMessageAppAssembler.toDO(message);
         if (messageDO.getId() == null || messageDO.getId().isEmpty()) {
             messageDO.setId(java.util.UUID.randomUUID().toString());
         }
         saveOrUpdate(messageDO);
-        return ChatMessageAssembler.toDomain(messageDO);
+        return ChatMessageAppAssembler.toDomain(messageDO);
     }
 
     @Override
     public Optional<ChatMessage> findById(MessageId messageId) {
         return Optional.ofNullable(mapper.selectById(messageId.getValue().toString()))
-                .map(ChatMessageAssembler::toDomain);
+                .map(ChatMessageAppAssembler::toDomain);
     }
 
     @Override
@@ -48,7 +48,7 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString())
                 .orderByAsc(ChatMessageDO::getCreatedAt);
-        return mapper.selectList(wrapper).stream().map(ChatMessageAssembler::toDomain).collect(Collectors.toList());
+        return mapper.selectList(wrapper).stream().map(ChatMessageAppAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
@@ -59,7 +59,7 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
         List<ChatMessageDO> records = mapper.selectList(wrapper);
         List<ChatMessageDO> reversed = new java.util.ArrayList<>(records);
         java.util.Collections.reverse(reversed);
-        return reversed.stream().map(ChatMessageAssembler::toDomain).collect(Collectors.toList());
+        return reversed.stream().map(ChatMessageAppAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
@@ -71,7 +71,7 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
         com.baomidou.mybatisplus.core.metadata.IPage<ChatMessageDO> pageResult = mapper
                 .selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size), wrapper);
 
-        List<ChatMessage> records = pageResult.getRecords().stream().map(ChatMessageAssembler::toDomain)
+        List<ChatMessage> records = pageResult.getRecords().stream().map(ChatMessageAppAssembler::toDomain)
                 .collect(Collectors.toList());
 
         return new PageResult<>(records, pageResult.getTotal(), page, size);

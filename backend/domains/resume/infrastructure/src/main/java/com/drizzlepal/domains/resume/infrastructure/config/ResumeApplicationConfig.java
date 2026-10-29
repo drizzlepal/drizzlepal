@@ -5,16 +5,16 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.resume.application.service.KnowledgeService;
-import com.drizzlepal.domains.resume.application.service.KnowledgeServiceImpl;
-import com.drizzlepal.domains.resume.application.service.ProjectService;
-import com.drizzlepal.domains.resume.application.service.ProjectServiceImpl;
-import com.drizzlepal.domains.resume.application.service.ResumeService;
-import com.drizzlepal.domains.resume.application.service.ResumeServiceImpl;
-import com.drizzlepal.domains.resume.application.service.SkillService;
-import com.drizzlepal.domains.resume.application.service.SkillServiceImpl;
-import com.drizzlepal.domains.resume.application.service.TemplateService;
-import com.drizzlepal.domains.resume.application.service.TemplateServiceImpl;
+import com.drizzlepal.domains.resume.application.service.KnowledgeAppService;
+import com.drizzlepal.domains.resume.application.service.KnowledgeAppServiceImpl;
+import com.drizzlepal.domains.resume.application.service.ProjectAppService;
+import com.drizzlepal.domains.resume.application.service.ProjectAppServiceImpl;
+import com.drizzlepal.domains.resume.application.service.ResumeAppService;
+import com.drizzlepal.domains.resume.application.service.ResumeAppServiceImpl;
+import com.drizzlepal.domains.resume.application.service.SkillAppService;
+import com.drizzlepal.domains.resume.application.service.SkillAppServiceImpl;
+import com.drizzlepal.domains.resume.application.service.TemplateAppService;
+import com.drizzlepal.domains.resume.application.service.TemplateAppServiceImpl;
 import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepository;
 import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceRepository;
 import com.drizzlepal.domains.resume.domain.repository.ResumeRepository;
@@ -26,33 +26,33 @@ import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
 public class ResumeApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public ResumeService resumeService(ResumeRepository resumeRepository, SkillRepository skillRepository,
+    public ResumeAppService resumeService(ResumeRepository resumeRepository, SkillRepository skillRepository,
             ProjectExperienceRepository projectRepository, ResumeTemplateRepository templateRepository,
             DomainLogger domainLogger) {
-        return new ResumeServiceImpl(resumeRepository, skillRepository, projectRepository, templateRepository,
+        return new ResumeAppServiceImpl(resumeRepository, skillRepository, projectRepository, templateRepository,
                 domainLogger);
     }
 
     @Bean
-    public SkillService skillService(SkillRepository skillRepository, KnowledgeEntryRepository knowledgeEntryRepository,
+    public SkillAppService skillService(SkillRepository skillRepository, KnowledgeEntryRepository knowledgeEntryRepository,
             DomainLogger domainLogger) {
-        return new SkillServiceImpl(skillRepository, knowledgeEntryRepository, domainLogger);
+        return new SkillAppServiceImpl(skillRepository, knowledgeEntryRepository, domainLogger);
     }
 
     @Bean
-    public KnowledgeService knowledgeService(KnowledgeEntryRepository knowledgeEntryRepository,
+    public KnowledgeAppService knowledgeService(KnowledgeEntryRepository knowledgeEntryRepository,
             SkillRepository skillRepository, DomainLogger domainLogger) {
-        return new KnowledgeServiceImpl(knowledgeEntryRepository, skillRepository, domainLogger);
+        return new KnowledgeAppServiceImpl(knowledgeEntryRepository, skillRepository, domainLogger);
     }
 
     @Bean
-    public ProjectService projectService(ProjectExperienceRepository projectRepository, DomainLogger domainLogger) {
-        return new ProjectServiceImpl(projectRepository, domainLogger);
+    public ProjectAppService projectService(ProjectExperienceRepository projectRepository, DomainLogger domainLogger) {
+        return new ProjectAppServiceImpl(projectRepository, domainLogger);
     }
 
     @Bean
-    public TemplateService templateService(ResumeTemplateRepository templateRepository, DomainLogger domainLogger) {
-        return new TemplateServiceImpl(templateRepository, domainLogger);
+    public TemplateAppService templateService(ResumeTemplateRepository templateRepository, DomainLogger domainLogger) {
+        return new TemplateAppServiceImpl(templateRepository, domainLogger);
     }
 
 }

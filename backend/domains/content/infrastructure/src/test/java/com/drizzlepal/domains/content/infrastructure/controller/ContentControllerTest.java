@@ -15,10 +15,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.content.application.dto.AttachmentResult;
-import com.drizzlepal.domains.content.application.dto.ContentResult;
-import com.drizzlepal.domains.content.application.dto.ShareResult;
-import com.drizzlepal.domains.content.application.service.ContentService;
+import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
+import com.drizzlepal.domains.content.application.dto.ContentAppDto;
+import com.drizzlepal.domains.content.application.dto.ShareAppDto;
+import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,7 +42,7 @@ class ContentControllerTest {
 
     private ObjectMapper objectMapper;
 
-    private ContentService contentService;
+    private ContentAppService contentService;
 
     private TokenContextProvider tokenContextProvider;
 
@@ -50,7 +50,7 @@ class ContentControllerTest {
     void setUp() {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
-        contentService = mock(ContentService.class);
+        contentService = mock(ContentAppService.class);
         tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         mockMvc = MockMvcBuilders
@@ -95,7 +95,7 @@ class ContentControllerTest {
     @Test
     void addAttachment_shouldReturn200() throws Exception {
         when(contentService.addAttachment(anyString(), anyString(), anyString(), anyString(), anyLong(), any()))
-                .thenReturn(new AttachmentResult("att-1", "content-1", "demo.txt", "text/plain", 4, "OTHER",
+                .thenReturn(new AttachmentAppDto("att-1", "content-1", "demo.txt", "text/plain", 4, "OTHER",
                         "https://storage.local/demo.txt", false, null, null));
         MockMultipartFile file = new MockMultipartFile("file", "demo.txt", "text/plain", "demo".getBytes());
 
@@ -128,7 +128,7 @@ class ContentControllerTest {
 
     @Test
     void createShare_shouldReturn200() throws Exception {
-        when(contentService.createShare(anyString(), anyString())).thenReturn(new ShareResult("token-1", "content-1",
+        when(contentService.createShare(anyString(), anyString())).thenReturn(new ShareAppDto("token-1", "content-1",
                 LocalDateTime.of(2026, 8, 11, 20, 0), "/api/public/share/token-1"));
 
         TestIo.input("contentId", "content-1");
@@ -138,16 +138,16 @@ class ContentControllerTest {
                 .andExpect(jsonPath("$.shareUrl").value("/api/public/share/token-1"));
     }
 
-    private ContentResult contentResult(String id, String title) {
-        return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
+    private ContentAppDto contentResult(String id, String title) {
+        return new ContentAppDto(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
                 List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(), null, "user-1",
                 "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }
 
-    private ContentResult contentResultWithHighlight(String id, String title, String highlightTitle) {
-        return new ContentResult(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
+    private ContentAppDto contentResultWithHighlight(String id, String title, String highlightTitle) {
+        return new ContentAppDto(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
                 List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(),
-                new com.drizzlepal.domains.content.application.dto.ContentHighlightResult(highlightTitle, null, null,
+                new com.drizzlepal.domains.content.application.dto.ContentHighlightAppDto(highlightTitle, null, null,
                         null),
                 "user-1", "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }

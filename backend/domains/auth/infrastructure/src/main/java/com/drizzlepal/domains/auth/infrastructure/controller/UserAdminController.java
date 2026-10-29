@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.auth.application.service.UserAdminService;
-import com.drizzlepal.domains.auth.application.dto.CreateUserCommand;
-import com.drizzlepal.domains.auth.application.dto.UpdateUserCommand;
-import com.drizzlepal.domains.auth.application.dto.UserResult;
+import com.drizzlepal.domains.auth.application.service.UserAppService;
+import com.drizzlepal.domains.auth.application.dto.CreateUserAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateUserAppDto;
+import com.drizzlepal.domains.auth.application.dto.UserAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -38,11 +38,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/users")
 public class UserAdminController implements InfrastructureController {
 
-    private final UserAdminService userAdminService;
+    private final UserAppService userAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public UserAdminController(UserAdminService userAdminService, TokenContextProvider tokenContextProvider) {
+    public UserAdminController(UserAppService userAdminService, TokenContextProvider tokenContextProvider) {
         this.userAdminService = userAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -58,7 +58,7 @@ public class UserAdminController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/users create username={}", request.getUsername());
-        UserResult result = userAdminService.create(new CreateUserCommand(request.getId(), request.getUsername(),
+        UserAppDto result = userAdminService.create(new CreateUserAppDto(request.getId(), request.getUsername(),
                 request.getPassword(), request.getEmail(), request.getMobile(), request.getRoleIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -76,8 +76,8 @@ public class UserAdminController implements InfrastructureController {
     public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/users/{id} update id={}", id);
         String operatorId = currentUserId();
-        UserResult result = userAdminService.update(
-                new UpdateUserCommand(id, request.getEmail(), request.getMobile(), request.getRoleIds()), operatorId);
+        UserAppDto result = userAdminService.update(
+                new UpdateUserAppDto(id, request.getEmail(), request.getMobile(), request.getRoleIds()), operatorId);
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -91,7 +91,7 @@ public class UserAdminController implements InfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/users/{id} findById id={}", id);
-        UserResult result = userAdminService.findById(id, currentUserId());
+        UserAppDto result = userAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -108,7 +108,7 @@ public class UserAdminController implements InfrastructureController {
     public ResponseEntity<UserPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/users page page={} size={} keyword={}", page, size, keyword);
-        PageResult<UserResult> resultPage = userAdminService.page(new Pageable(page, size), keyword, currentUserId());
+        PageResult<UserAppDto> resultPage = userAdminService.page(new Pageable(page, size), keyword, currentUserId());
         List<UserResponse> records = resultPage.getRecords().stream().map(UserAdminController::toResponse).toList();
         return ResponseEntity
                 .ok(new UserPageResponse(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
@@ -165,7 +165,7 @@ public class UserAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static UserResponse toResponse(UserResult result) {
+    private static UserResponse toResponse(UserAppDto result) {
         return new UserResponse(result.getId(), result.getUsername(), result.getEmail(), result.getMobile(),
                 result.getStatus(), result.getRoleIds(), result.getCreatedBy(), result.getUpdatedBy(),
                 result.getCreatedAt(), result.getUpdatedAt(), result.isBuiltIn());

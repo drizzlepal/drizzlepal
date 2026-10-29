@@ -7,37 +7,37 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.TraceId;
-import com.drizzlepal.domains.audit.api.AuditLogApiService;
-import com.drizzlepal.domains.audit.api.command.ApiLoginAuditCommand;
-import com.drizzlepal.domains.auth.application.model.AuthLoginAuditEvent;
-import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
+import com.drizzlepal.domains.audit.api.AuditLogRpcApi;
+import com.drizzlepal.domains.audit.api.command.LoginAuditRpcApiCommand;
+import com.drizzlepal.domains.auth.application.model.AuthLoginAuditEventAppModel;
+import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
 
 /**
- * 认证审计上报适配器：包装 audit 域的 {@link AuditLogApiService} 门面（单体为本地 bean， 微服务 profile
+ * 认证审计上报适配器：包装 audit 域的 {@link AuditLogRpcApi} 门面（单体为本地 bean， 微服务 profile
  * 下经 AuthDubboReferenceConfig 提供）；门面不可用时降级本地日志。
  */
 @Component
-public class LoginAuditRecorderAdapter implements LoginAuditRecorder {
+public class LoginAuditRecorderAdapter implements LoginAuditRecorderAppPort {
 
-    private final ObjectProvider<AuditLogApiService> auditLogApiServiceProvider;
+    private final ObjectProvider<AuditLogRpcApi> auditLogApiServiceProvider;
 
     /**
      * 构造认证审计上报适配器。
      *
      * @param auditLogApiServiceProvider audit 域审计门面提供者（可缺省）
      */
-    public LoginAuditRecorderAdapter(ObjectProvider<AuditLogApiService> auditLogApiServiceProvider) {
+    public LoginAuditRecorderAdapter(ObjectProvider<AuditLogRpcApi> auditLogApiServiceProvider) {
         this.auditLogApiServiceProvider = auditLogApiServiceProvider;
     }
 
     @Override
-    public void record(AuthLoginAuditEvent event) {
+    public void record(AuthLoginAuditEventAppModel event) {
         try {
-            AuditLogApiService auditLogApiService = auditLogApiServiceProvider.getIfAvailable();
+            AuditLogRpcApi auditLogApiService = auditLogApiServiceProvider.getIfAvailable();
             if (auditLogApiService == null) {
                 return;
             }
-            auditLogApiService.recordLoginAudit(new ApiLoginAuditCommand(TraceId.get(), LocalDateTime.now().toString(),
+            auditLogApiService.recordLoginAudit(new LoginAuditRpcApiCommand(TraceId.get(), LocalDateTime.now().toString(),
                     event.eventType(), event.identifier(), event.userId(), event.username(), event.sessionId(),
                     event.terminal(), event.deviceId(), event.clientIp(), event.userAgent(), event.failReason()));
         } catch (RuntimeException exception) {

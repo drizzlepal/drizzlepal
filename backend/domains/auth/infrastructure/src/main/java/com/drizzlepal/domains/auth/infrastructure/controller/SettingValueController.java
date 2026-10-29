@@ -6,10 +6,10 @@ import java.util.Map;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.application.dto.EffectiveSettingResult;
-import com.drizzlepal.domains.auth.application.dto.EffectiveSettingsResult;
-import com.drizzlepal.domains.auth.application.dto.SettingResult;
-import com.drizzlepal.domains.auth.application.service.SettingValueService;
+import com.drizzlepal.domains.auth.application.dto.EffectiveSettingAppDto;
+import com.drizzlepal.domains.auth.application.dto.EffectiveSettingsAppDto;
+import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
+import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.SettingValueRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SettingValueDto;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class SettingValueController implements InfrastructureController {
 
-    private final SettingValueService settingValueService;
+    private final SettingValueAppService settingValueService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -44,7 +44,7 @@ public class SettingValueController implements InfrastructureController {
      * @param tokenContextProvider 令牌上下文提供者
      * @param objectMapper         JSON 对象映射器
      */
-    public SettingValueController(SettingValueService settingValueService, TokenContextProvider tokenContextProvider,
+    public SettingValueController(SettingValueAppService settingValueService, TokenContextProvider tokenContextProvider,
             ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
         this.tokenContextProvider = tokenContextProvider;
@@ -62,7 +62,7 @@ public class SettingValueController implements InfrastructureController {
     public ResponseEntity<SettingValueDto> getMySetting(@PathVariable String key) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 GET /api/users/me/settings/{} userId={}", key, userId);
-        SettingResult result = settingValueService.getUserSetting(key, userId);
+        SettingAppDto result = settingValueService.getUserSetting(key, userId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
     }
 
@@ -81,7 +81,7 @@ public class SettingValueController implements InfrastructureController {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 PUT /api/users/me/settings/{} userId={}", key, userId);
         String valueJson = request.value() == null ? "{}" : request.value().toString();
-        SettingResult result = settingValueService.updateUserSetting(key, valueJson, userId);
+        SettingAppDto result = settingValueService.updateUserSetting(key, valueJson, userId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
     }
 
@@ -96,7 +96,7 @@ public class SettingValueController implements InfrastructureController {
     public ResponseEntity<Map<String, Object>> getEffectiveSetting(@PathVariable String key) {
         String userId = tokenContextProvider.getUserId().orElse(null);
         LogUtils.interfaceLog("接口调用 GET /api/settings/{}/effective userId={}", key, userId);
-        EffectiveSettingResult result = settingValueService.getEffectiveSetting(key, userId);
+        EffectiveSettingAppDto result = settingValueService.getEffectiveSetting(key, userId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("key", result.key());
         body.put("value", parse(result.valueJson()));
@@ -113,7 +113,7 @@ public class SettingValueController implements InfrastructureController {
     public ResponseEntity<Map<String, Object>> getEffectiveSettings() {
         String userId = tokenContextProvider.getUserId().orElse(null);
         LogUtils.interfaceLog("接口调用 GET /api/settings/effective userId={}", userId);
-        EffectiveSettingsResult result = settingValueService.getEffectiveSettings(userId);
+        EffectiveSettingsAppDto result = settingValueService.getEffectiveSettings(userId);
         Map<String, Object> values = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : result.settings().entrySet()) {
             values.put(entry.getKey(), parse(entry.getValue()));

@@ -2,9 +2,9 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.application.dto.SystemBackupResult;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.SystemBackupService;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupAppDto;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.SystemBackupAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SystemBackupDownloadDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SystemBackupDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SystemBackupImportDto;
@@ -47,9 +47,9 @@ public class SystemBackupAdminController implements InfrastructureController {
     private static final String RESOURCE_DELETE = "button.admin.system-backups.delete";
     private static final String DEFAULT_FILE_NAME = "backup.zip";
 
-    private final SystemBackupService systemBackupService;
+    private final SystemBackupAppService systemBackupService;
     private final TokenContextProvider tokenContextProvider;
-    private final AuthorizationService authorizationService;
+    private final AuthorizationAppService authorizationService;
 
     /**
      * 构造系统数据备份接口。
@@ -58,8 +58,8 @@ public class SystemBackupAdminController implements InfrastructureController {
      * @param tokenContextProvider 操作者令牌上下文
      * @param authorizationService 授权校验服务
      */
-    public SystemBackupAdminController(SystemBackupService systemBackupService,
-            TokenContextProvider tokenContextProvider, AuthorizationService authorizationService) {
+    public SystemBackupAdminController(SystemBackupAppService systemBackupService,
+            TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService) {
         this.systemBackupService = systemBackupService;
         this.tokenContextProvider = tokenContextProvider;
         this.authorizationService = authorizationService;
@@ -170,7 +170,7 @@ public class SystemBackupAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static SystemBackupDto toDto(SystemBackupResult result) {
+    private static SystemBackupDto toDto(SystemBackupAppDto result) {
         return new SystemBackupDto(result.id(), result.fileName(), result.fileSize(), result.tableCount(),
                 result.rowCount(), result.objectCount(), result.objectBytes(), result.createdAt());
     }

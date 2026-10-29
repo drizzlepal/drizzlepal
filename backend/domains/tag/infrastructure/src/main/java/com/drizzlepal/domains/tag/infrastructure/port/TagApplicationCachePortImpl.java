@@ -7,32 +7,32 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTagTreeNode;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.dto.TagResult;
-import com.drizzlepal.domains.tag.application.model.TagCacheNames;
-import com.drizzlepal.domains.tag.application.port.TagApplicationCachePort;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTagNodeAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagAppDto;
+import com.drizzlepal.domains.tag.application.model.TagCacheNamesAppModel;
+import com.drizzlepal.domains.tag.application.port.TagCacheAppPort;
 
 @Component
-public class TagApplicationCachePortImpl implements TagApplicationCachePort {
+public class TagApplicationCachePortImpl implements TagCacheAppPort {
 
     private final Cache cache;
     private final Cache categoryTreeCache;
     private final Cache tagTreeCache;
 
     public TagApplicationCachePortImpl(CacheManager cacheManager) {
-        this.cache = cacheManager.getCache(TagCacheNames.TAG_ITEM);
-        this.categoryTreeCache = cacheManager.getCache(TagCacheNames.CATEGORY_TREE);
-        this.tagTreeCache = cacheManager.getCache(TagCacheNames.TAG_TREE);
+        this.cache = cacheManager.getCache(TagCacheNamesAppModel.TAG_ITEM);
+        this.categoryTreeCache = cacheManager.getCache(TagCacheNamesAppModel.CATEGORY_TREE);
+        this.tagTreeCache = cacheManager.getCache(TagCacheNamesAppModel.TAG_TREE);
     }
 
     @Override
-    public Optional<TagResult> get(String itemKey, Class<TagResult> class1) {
+    public Optional<TagAppDto> get(String itemKey, Class<TagAppDto> class1) {
         return cache.get(itemKey, class1);
     }
 
     @Override
-    public void put(String itemKey, TagResult loaded) {
+    public void put(String itemKey, TagAppDto loaded) {
         cache.put(itemKey, loaded);
     }
 
@@ -42,7 +42,7 @@ public class TagApplicationCachePortImpl implements TagApplicationCachePort {
     }
 
     @Override
-    public void putCategoryTreeCache(String operatorId, List<TagCategoryTreeNode> tree) {
+    public void putCategoryTreeCache(String operatorId, List<TagCategoryNodeAppDto> tree) {
         categoryTreeCache.put(operatorId, tree);
     }
 
@@ -52,7 +52,7 @@ public class TagApplicationCachePortImpl implements TagApplicationCachePort {
     }
 
     @Override
-    public void putTagTreeCache(String operatorId, List<TagCategoryTagTreeNode> tree) {
+    public void putTagTreeCache(String operatorId, List<TagCategoryTagNodeAppDto> tree) {
         tagTreeCache.put(operatorId, tree);
     }
 

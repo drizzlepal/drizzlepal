@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.auth.application.service.OrganizationAdminService;
-import com.drizzlepal.domains.auth.application.dto.CreateOrganizationCommand;
-import com.drizzlepal.domains.auth.application.dto.OrganizationResult;
-import com.drizzlepal.domains.auth.application.dto.OrganizationTreeNode;
-import com.drizzlepal.domains.auth.application.dto.UpdateOrganizationCommand;
+import com.drizzlepal.domains.auth.application.service.OrganizationAppService;
+import com.drizzlepal.domains.auth.application.dto.CreateOrganizationAppDto;
+import com.drizzlepal.domains.auth.application.dto.OrganizationAppDto;
+import com.drizzlepal.domains.auth.application.dto.OrganizationNodeAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateOrganizationAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -39,11 +39,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/organizations")
 public class OrganizationAdminController implements InfrastructureController {
 
-    private final OrganizationAdminService organizationAdminService;
+    private final OrganizationAppService organizationAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public OrganizationAdminController(OrganizationAdminService organizationAdminService,
+    public OrganizationAdminController(OrganizationAppService organizationAdminService,
             TokenContextProvider tokenContextProvider) {
         this.organizationAdminService = organizationAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -59,8 +59,8 @@ public class OrganizationAdminController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<OrganizationResponse> create(@Valid @RequestBody OrganizationCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/organizations create name={}", request.getName());
-        OrganizationResult result = organizationAdminService
-                .create(new CreateOrganizationCommand(request.getId(), request.getName(), request.getParentId(),
+        OrganizationAppDto result = organizationAdminService
+                .create(new CreateOrganizationAppDto(request.getId(), request.getName(), request.getParentId(),
                         request.getSort(), request.getDescription(), request.getTagIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -77,7 +77,7 @@ public class OrganizationAdminController implements InfrastructureController {
     public ResponseEntity<OrganizationResponse> update(@PathVariable String id,
             @Valid @RequestBody OrganizationUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/organizations/{id} update id={}", id);
-        OrganizationResult result = organizationAdminService.update(new UpdateOrganizationCommand(id, request.getName(),
+        OrganizationAppDto result = organizationAdminService.update(new UpdateOrganizationAppDto(id, request.getName(),
                 request.getParentId(), request.getSort(), request.getDescription(), request.getTagIds()),
                 currentUserId());
         return ResponseEntity.ok(toResponse(result));
@@ -93,7 +93,7 @@ public class OrganizationAdminController implements InfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<OrganizationResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/{id} findById id={}", id);
-        OrganizationResult result = organizationAdminService.findById(id, currentUserId());
+        OrganizationAppDto result = organizationAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -106,7 +106,7 @@ public class OrganizationAdminController implements InfrastructureController {
     @GetMapping("/tree")
     public ResponseEntity<List<OrganizationTreeNodeResponse>> findTree() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/tree findTree");
-        List<OrganizationTreeNode> tree = organizationAdminService.findTree(currentUserId());
+        List<OrganizationNodeAppDto> tree = organizationAdminService.findTree(currentUserId());
         return ResponseEntity.ok(tree.stream().map(this::toTreeResponse).toList());
     }
 
@@ -123,7 +123,7 @@ public class OrganizationAdminController implements InfrastructureController {
     public ResponseEntity<OrganizationPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations page page={} size={} keyword={}", page, size, keyword);
-        PageResult<OrganizationResult> resultPage = organizationAdminService.page(new Pageable(page, size), keyword,
+        PageResult<OrganizationAppDto> resultPage = organizationAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         List<OrganizationResponse> records = resultPage.getRecords().stream()
                 .map(OrganizationAdminController::toResponse).toList();
@@ -163,13 +163,13 @@ public class OrganizationAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static OrganizationResponse toResponse(OrganizationResult result) {
+    private static OrganizationResponse toResponse(OrganizationAppDto result) {
         return new OrganizationResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
                 result.getStatus().name(), result.getDescription(), result.getTagIds(), result.getCreatedBy(),
                 result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 
-    private OrganizationTreeNodeResponse toTreeResponse(OrganizationTreeNode node) {
+    private OrganizationTreeNodeResponse toTreeResponse(OrganizationNodeAppDto node) {
         List<OrganizationTreeNodeResponse> children = node.getChildren().stream().map(this::toTreeResponse).toList();
         return new OrganizationTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getStatus().name(), node.getDescription(), node.getTagIds(), node.getCreatedBy(),

@@ -14,8 +14,8 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.audit.application.dto.OperationAuditEvent;
-import com.drizzlepal.domains.audit.application.service.AuditIngestService;
+import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
+import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 
 /**
  * 操作审计切面：拦截标注 {@link AuditLog} 的方法，采集模块/动作/参数脱敏摘要并异步入队。
@@ -28,7 +28,7 @@ public class OperationAuditAspect {
 
     private static final String RESULT_FAIL = "FAIL";
 
-    private final AuditIngestService ingestService;
+    private final AuditIngestAppService ingestService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -38,7 +38,7 @@ public class OperationAuditAspect {
      * @param ingestService        审计采集应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public OperationAuditAspect(AuditIngestService ingestService, TokenContextProvider tokenContextProvider) {
+    public OperationAuditAspect(AuditIngestAppService ingestService, TokenContextProvider tokenContextProvider) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -78,7 +78,7 @@ public class OperationAuditAspect {
             String action = StringUtils.hasText(annotation.action()) ? annotation.action()
                     : signature.getMethod().getName();
             ingestService.enqueueOperation(
-                    new OperationAuditEvent(null, gateway == null ? null : gateway.getTraceId(), LocalDateTime.now(),
+                    new OperationAuditAppDto(null, gateway == null ? null : gateway.getTraceId(), LocalDateTime.now(),
                             token == null ? null : token.getUserId(), token == null ? null : token.getUsername(),
                             module, action, "INVOKE", signature.getDeclaringType().getName(), annotation.targetType(),
                             null, AuditParamsDigest.digest(joinPoint.getArgs()), result, errorCode, null, null,

@@ -7,11 +7,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.drizzlepal.domains.auth.api.AuthApiService;
-import com.drizzlepal.domains.auth.api.AuthTagReferenceApiService;
+import com.drizzlepal.domains.auth.api.AuthRpcApi;
+import com.drizzlepal.domains.auth.api.AuthTagReferenceRpcApi;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.content.api.ContentTagReferenceApiService;
-import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceApiService;
+import com.drizzlepal.domains.content.api.ContentTagReferenceRpcApi;
+import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceRpcApi;
 
 @Configuration
 @Profile("microservice")
@@ -19,33 +19,33 @@ import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceApiService;
 public class TagDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("authApiService")
-    public ReferenceBean<AuthApiService> authApiService() {
+    public ReferenceBean<AuthRpcApi> authApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(AuthApiService.class);
+        builder.setInterface(AuthRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }
 
     @Bean("authTagReferenceApiService")
-    public ReferenceBean<AuthTagReferenceApiService> authTagReferenceApiService() {
+    public ReferenceBean<AuthTagReferenceRpcApi> authTagReferenceApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(AuthTagReferenceApiService.class);
+        builder.setInterface(AuthTagReferenceRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }
 
     @Bean("contentTagReferenceApiService")
-    public ReferenceBean<ContentTagReferenceApiService> contentTagReferenceApiService() {
+    public ReferenceBean<ContentTagReferenceRpcApi> contentTagReferenceApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(ContentTagReferenceApiService.class);
+        builder.setInterface(ContentTagReferenceRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }
 
     @Bean("scheduleTagReferenceApiService")
-    public ReferenceBean<ScheduleTagReferenceApiService> scheduleTagReferenceApiService() {
+    public ReferenceBean<ScheduleTagReferenceRpcApi> scheduleTagReferenceApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(ScheduleTagReferenceApiService.class);
+        builder.setInterface(ScheduleTagReferenceRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }

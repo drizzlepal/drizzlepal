@@ -23,14 +23,14 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.content.application.dto.AttachmentResult;
-import com.drizzlepal.domains.content.application.dto.ContentResult;
-import com.drizzlepal.domains.content.application.dto.CreateContentCommand;
-import com.drizzlepal.domains.content.application.dto.RevisionResult;
-import com.drizzlepal.domains.content.application.dto.ShareResult;
-import com.drizzlepal.domains.content.application.dto.UpdateContentCommand;
-import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.content.application.service.ContentService;
+import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
+import com.drizzlepal.domains.content.application.dto.ContentAppDto;
+import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
+import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
+import com.drizzlepal.domains.content.application.dto.ShareAppDto;
+import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
+import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.domain.model.valueobject.AuthConstants;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.content.infrastructure.controller.request.ContentCreateRequest;
@@ -54,7 +54,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/contents")
 public class ContentController implements InfrastructureController {
 
-    private final ContentService contentService;
+    private final ContentAppService contentService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -64,7 +64,7 @@ public class ContentController implements InfrastructureController {
      * @param contentService       内容应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ContentController(ContentService contentService, TokenContextProvider tokenContextProvider) {
+    public ContentController(ContentAppService contentService, TokenContextProvider tokenContextProvider) {
         this.contentService = contentService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -135,7 +135,7 @@ public class ContentController implements InfrastructureController {
                 "接口调用 GET /api/contents page page={} size={} keyword={} type={} tagIds={} search={} scope={}", page,
                 size, keyword, type, tagIds, search, scope);
         boolean publicScope = "public".equalsIgnoreCase(scope);
-        PageResult<ContentResult> result;
+        PageResult<ContentAppDto> result;
         if (publicScope) {
             result = search ? contentService.publicSearch(page, size, keyword, type, tagIds)
                     : contentService.publicPage(page, size, keyword, type, tagIds);
@@ -247,7 +247,7 @@ public class ContentController implements InfrastructureController {
             @RequestPart("file") MultipartFile file) {
         LogUtils.interfaceLog("接口调用 POST /api/contents/{id}/attachments id={} fileName={} size={}", id,
                 file.getOriginalFilename(), file.getSize());
-        AttachmentResult result;
+        AttachmentAppDto result;
         try {
             result = contentService.addAttachment(id, currentUserId(), file.getOriginalFilename(),
                     file.getContentType(), file.getSize(), file.getInputStream());
@@ -447,11 +447,11 @@ public class ContentController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
     /**
-     * 读取当前用户 ID：未登录时降级为匿名用户（公开只读语义，由 ContentServiceImpl 匿名分支处理）。
+     * 读取当前用户 ID：未登录时降级为匿名用户（公开只读语义，由 ContentAppServiceImpl 匿名分支处理）。
      *
      * @return 当前用户 ID 或匿名用户 ID
      */
@@ -459,19 +459,19 @@ public class ContentController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElse(AuthConstants.ANONYMOUS_USER_ID);
     }
 
-    private CreateContentCommand toCreateCommand(ContentCreateRequest request) {
-        return new CreateContentCommand(request.getType(), request.getTitle(), request.getSummary(),
+    private CreateContentAppDto toCreateCommand(ContentCreateRequest request) {
+        return new CreateContentAppDto(request.getType(), request.getTitle(), request.getSummary(),
                 request.getBodyFormat(), request.getBody(), request.getVisibility(), request.getCoverObjectKey(),
                 request.getTagIds());
     }
 
-    private UpdateContentCommand toUpdateCommand(String id, ContentUpdateRequest request) {
-        return new UpdateContentCommand(id, request.getType(), request.getTitle(), request.getSummary(),
+    private UpdateContentAppDto toUpdateCommand(String id, ContentUpdateRequest request) {
+        return new UpdateContentAppDto(id, request.getType(), request.getTitle(), request.getSummary(),
                 request.getBodyFormat(), request.getBody(), request.getVisibility(), request.getCoverObjectKey(),
                 request.getTagIds(), request.getChangeNote());
     }
 
-    private ContentResponse toContentResponse(ContentResult result) {
+    private ContentResponse toContentResponse(ContentAppDto result) {
         List<ContentTagResponse> tags = result.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentResponse> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
@@ -492,7 +492,7 @@ public class ContentController implements InfrastructureController {
                 node.getDescription(), node.getChildren().stream().map(this::toTagTreeResponse).toList(), tags);
     }
 
-    private AttachmentResponse toAttachmentResponse(AttachmentResult result) {
+    private AttachmentResponse toAttachmentResponse(AttachmentAppDto result) {
         return new AttachmentResponse(result.getId(), result.getContentId(), result.getFileName(), result.getMimeType(),
                 result.getSizeBytes(), result.getKind(), result.getUrl(), result.getArchived(), result.getArchivedAt(),
                 result.getPurgeAt());
@@ -511,7 +511,7 @@ public class ContentController implements InfrastructureController {
             @RequestParam(required = false) String sortBy, @RequestParam(defaultValue = "false") boolean asc) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/contents/attachments");
         String ownerId = currentUserId();
-        PageResult<AttachmentResult> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
+        PageResult<AttachmentAppDto> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
                 sortBy, asc, ownerId);
         PageResult<AttachmentResponse> responsePage = new PageResult<>(
                 resultPage.getRecords().stream()
@@ -537,12 +537,12 @@ public class ContentController implements InfrastructureController {
         return ResponseEntity.ok(Map.of("count", count));
     }
 
-    private RevisionResponse toRevisionResponse(RevisionResult result) {
+    private RevisionResponse toRevisionResponse(RevisionAppDto result) {
         return new RevisionResponse(result.getRevNo(), result.getTitle(), result.getSummary(), result.getBody(),
                 result.getChangeNote(), result.getUpdatedBy(), result.getCreatedAt());
     }
 
-    private ShareResponse toShareResponse(ShareResult result) {
+    private ShareResponse toShareResponse(ShareAppDto result) {
         return new ShareResponse(result.getToken(), result.getContentId(), result.getExpiresAt(), result.getShareUrl());
     }
 

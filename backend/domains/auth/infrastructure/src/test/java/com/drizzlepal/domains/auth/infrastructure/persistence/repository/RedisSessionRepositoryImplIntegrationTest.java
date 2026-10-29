@@ -25,7 +25,7 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.tag.api.TagApiService;
+import com.drizzlepal.domains.tag.api.TagRpcApi;
 import com.drizzlepal.commons.test.TestIo;
 
 @SpringBootTest(classes = RedisSessionRepositoryImplIntegrationTest.TestConfig.class,
@@ -34,7 +34,7 @@ import com.drizzlepal.commons.test.TestIo;
 class RedisSessionRepositoryImplIntegrationTest {
 
     @MockBean
-    private TagApiService tagApiService;
+    private TagRpcApi tagApiService;
 
     @SpringBootConfiguration
     @EnableAutoConfiguration

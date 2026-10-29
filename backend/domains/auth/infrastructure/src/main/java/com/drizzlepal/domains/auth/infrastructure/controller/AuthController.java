@@ -4,14 +4,14 @@ import java.util.List;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.dto.LoginCommand;
-import com.drizzlepal.domains.auth.application.dto.LogoutAllCommand;
-import com.drizzlepal.domains.auth.application.dto.LogoutCommand;
-import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenCommand;
-import com.drizzlepal.domains.auth.application.dto.AuthTokenResult;
-import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
-import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.application.service.AuthAppService;
+import com.drizzlepal.domains.auth.application.dto.LoginAppDto;
+import com.drizzlepal.domains.auth.application.dto.LogoutAllAppDto;
+import com.drizzlepal.domains.auth.application.dto.LogoutAppDto;
+import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenAppDto;
+import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.LoginRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.RefreshTokenRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.AuthInfoResponse;
@@ -37,11 +37,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthController implements InfrastructureController {
 
-    private final AuthApplicationService authApplicationService;
+    private final AuthAppService authApplicationService;
 
     private final TokenCodec tokenCodec;
 
-    public AuthController(AuthApplicationService authApplicationService, TokenCodec tokenCodec) {
+    public AuthController(AuthAppService authApplicationService, TokenCodec tokenCodec) {
         this.authApplicationService = authApplicationService;
         this.tokenCodec = tokenCodec;
     }
@@ -60,8 +60,8 @@ public class AuthController implements InfrastructureController {
             HttpServletRequest servletRequest) {
         LogUtils.interfaceLog("接口调用 POST /api/auth/login identifier={} clientIp={}", request.getIdentifier(),
                 servletRequest.getRemoteAddr());
-        AuthTokenResult result = authApplicationService
-                .login(new LoginCommand(request.getIdentifier(), request.getPassword(), request.getDeviceType(),
+        AuthTokenAppDto result = authApplicationService
+                .login(new LoginAppDto(request.getIdentifier(), request.getPassword(), request.getDeviceType(),
                         request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("User-Agent")));
         return ResponseEntity.ok(toResponse(result));
     }
@@ -78,8 +78,8 @@ public class AuthController implements InfrastructureController {
             description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
         String accessToken = extractToken(servletRequest);
         LogUtils.interfaceLog("接口调用 GET /api/auth/info");
-        AuthenticationInfoResult result = authApplicationService
-                .getAuthenticationInfo(new GetAuthenticationInfoCommand(accessToken));
+        AuthenticationInfoAppDto result = authApplicationService
+                .getAuthenticationInfo(new GetAuthenticationInfoAppDto(accessToken));
         return ResponseEntity.ok(new AuthInfoResponse(result.getUserId(), result.getUsername(), result.getSessionId(),
                 List.copyOf(result.getRoleIds()), List.copyOf(result.getPermissionIds()),
                 List.copyOf(result.getResourceIds())));
@@ -96,8 +96,8 @@ public class AuthController implements InfrastructureController {
     @PostMapping("/refresh")
     public ResponseEntity<AuthTokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/auth/refresh");
-        AuthTokenResult result = authApplicationService
-                .refresh(new RefreshAccessTokenCommand(request.getRefreshToken()));
+        AuthTokenAppDto result = authApplicationService
+                .refresh(new RefreshAccessTokenAppDto(request.getRefreshToken()));
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -115,7 +115,7 @@ public class AuthController implements InfrastructureController {
         String accessToken = extractToken(servletRequest);
         AccessToken payload = tokenCodec.decode(accessToken);
         LogUtils.interfaceLog("接口调用 POST /api/auth/logout sessionId={}", payload.getSessionId());
-        authApplicationService.logout(new LogoutCommand(payload.getSessionId()));
+        authApplicationService.logout(new LogoutAppDto(payload.getSessionId()));
         return ResponseEntity.noContent().build();
     }
 
@@ -133,7 +133,7 @@ public class AuthController implements InfrastructureController {
         String accessToken = extractToken(servletRequest);
         AccessToken payload = tokenCodec.decode(accessToken);
         LogUtils.interfaceLog("接口调用 POST /api/auth/logout-all userId={}", payload.getUserId());
-        authApplicationService.logoutAll(new LogoutAllCommand(payload.getUserId()));
+        authApplicationService.logoutAll(new LogoutAllAppDto(payload.getUserId()));
         return ResponseEntity.noContent().build();
     }
 
@@ -145,7 +145,7 @@ public class AuthController implements InfrastructureController {
         throw new IllegalArgumentException("Missing or invalid Authorization header");
     }
 
-    private static AuthTokenResponse toResponse(AuthTokenResult result) {
+    private static AuthTokenResponse toResponse(AuthTokenAppDto result) {
         return new AuthTokenResponse(result.getUserId(), result.getSessionId(), result.getAccessToken(),
                 result.getAccessTokenExpiresAt(), result.getRefreshToken(), result.getRefreshTokenExpiresAt());
     }

@@ -20,10 +20,10 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.shift.application.dto.GenerateShiftCommand;
-import com.drizzlepal.domains.medgo.shift.application.dto.ShiftResult;
-import com.drizzlepal.domains.medgo.shift.application.dto.UpdateShiftCommand;
-import com.drizzlepal.domains.medgo.shift.application.service.ShiftAdminService;
+import com.drizzlepal.domains.medgo.shift.application.dto.GenerateShiftAppDto;
+import com.drizzlepal.domains.medgo.shift.application.dto.ShiftAppDto;
+import com.drizzlepal.domains.medgo.shift.application.dto.UpdateShiftAppDto;
+import com.drizzlepal.domains.medgo.shift.application.service.ShiftAdminAppService;
 import com.drizzlepal.domains.medgo.shift.infrastructure.controller.request.ShiftGenerateRequest;
 import com.drizzlepal.domains.medgo.shift.infrastructure.controller.request.ShiftUpdateRequest;
 import com.drizzlepal.domains.medgo.shift.infrastructure.controller.response.PageResponse;
@@ -39,7 +39,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/medgo/shifts")
 public class ShiftAdminController implements InfrastructureController {
 
-    private final ShiftAdminService shiftAdminService;
+    private final ShiftAdminAppService shiftAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -49,7 +49,7 @@ public class ShiftAdminController implements InfrastructureController {
      * @param shiftAdminService    号源排班管理服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ShiftAdminController(ShiftAdminService shiftAdminService, TokenContextProvider tokenContextProvider) {
+    public ShiftAdminController(ShiftAdminAppService shiftAdminService, TokenContextProvider tokenContextProvider) {
         this.shiftAdminService = shiftAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -68,7 +68,7 @@ public class ShiftAdminController implements InfrastructureController {
         LogUtils.interfaceLog("接口调用 POST /api/admin/medgo/shifts/generate doctorId={} startDate={} days={}",
                 request.getDoctorId(), request.getStartDate(), request.getDays());
         int created = shiftAdminService
-                .generate(new GenerateShiftCommand(request.getDoctorId(), request.getStartDate(), request.getDays(),
+                .generate(new GenerateShiftAppDto(request.getDoctorId(), request.getStartDate(), request.getDays(),
                         request.getPeriods(), request.getTimeRange(), request.getFee(), request.getTotalQuota()));
         return ResponseEntity.ok(new ShiftGenerateResponse(created));
     }
@@ -95,7 +95,7 @@ public class ShiftAdminController implements InfrastructureController {
         LogUtils.interfaceLog(
                 "接口调用 GET /api/admin/medgo/shifts page page={} size={} doctorId={} deptId={} dateFrom={} dateTo={}",
                 page, size, doctorId, deptId, dateFrom, dateTo);
-        PageResult<ShiftResult> result = shiftAdminService.page(doctorId, deptId, dateFrom, dateTo, page, size);
+        PageResult<ShiftAppDto> result = shiftAdminService.page(doctorId, deptId, dateFrom, dateTo, page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -115,7 +115,7 @@ public class ShiftAdminController implements InfrastructureController {
         requireOperator();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/medgo/shifts/{id} update id={}", id);
         return ResponseEntity.ok(toResponse(shiftAdminService.update(
-                new UpdateShiftCommand(id, request.getTimeRange(), request.getFee(), request.getTotalQuota()))));
+                new UpdateShiftAppDto(id, request.getTimeRange(), request.getFee(), request.getTotalQuota()))));
     }
 
     /**
@@ -148,7 +148,7 @@ public class ShiftAdminController implements InfrastructureController {
         return ResponseEntity.ok(toResponse(shiftAdminService.open(id)));
     }
 
-    private ShiftResponse toResponse(ShiftResult result) {
+    private ShiftResponse toResponse(ShiftAppDto result) {
         return new ShiftResponse(result.getId(), result.getDoctorId(), result.getDoctorName(), result.getDeptId(),
                 result.getDeptName(), result.getDate(), result.getPeriod(), result.getTimeRange(), result.getFee(),
                 result.getTotalQuota(), result.getBookedQuota(), result.getAvailableQuota(), result.getStatus());

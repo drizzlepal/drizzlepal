@@ -8,16 +8,16 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatcher;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.dto.SystemBackupImportResult;
-import com.drizzlepal.domains.auth.application.dto.SystemBackupResult;
-import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidException;
-import com.drizzlepal.domains.auth.application.exception.BackupExportFailedException;
-import com.drizzlepal.domains.auth.application.model.BackupArchive;
-import com.drizzlepal.domains.auth.application.model.BackupManifest;
-import com.drizzlepal.domains.auth.application.model.BackupObjectFile;
-import com.drizzlepal.domains.auth.application.model.TableSqlFile;
-import com.drizzlepal.domains.auth.application.port.BackupArchiveReader;
-import com.drizzlepal.domains.auth.application.port.BackupArchiveWriter;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupImportAppDto;
+import com.drizzlepal.domains.auth.application.dto.SystemBackupAppDto;
+import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidAppException;
+import com.drizzlepal.domains.auth.application.exception.BackupExportFailedAppException;
+import com.drizzlepal.domains.auth.application.model.BackupArchiveAppModel;
+import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
+import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
+import com.drizzlepal.domains.auth.application.model.TableSqlFileAppModel;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
 import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackup;
 import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntry;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentity;
@@ -42,7 +42,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link SystemBackupServiceImpl} 单元测试：全部端口 Mockito 替身，验证导出/列表/下载/
+ * {@link SystemBackupAppServiceImpl} 单元测试：全部端口 Mockito 替身，验证导出/列表/下载/
  * 导入/删除用例编排，重点断言对象数（objectCount/对象字节数 objectBytes）的统计与回放。
  */
 class SystemBackupServiceImplTest {
@@ -55,11 +55,11 @@ class SystemBackupServiceImplTest {
     private final BackupDatabasePort database = mock(BackupDatabasePort.class);
     private final BackupStoragePort storage = mock(BackupStoragePort.class);
     private final BackupObjectStoragePort objects = mock(BackupObjectStoragePort.class);
-    private final BackupArchiveReader backupArchiveReader = mock(BackupArchiveReader.class);
-    private final BackupArchiveWriter backupArchiveWriter = mock(BackupArchiveWriter.class);
+    private final BackupArchiveReaderAppPort backupArchiveReader = mock(BackupArchiveReaderAppPort.class);
+    private final BackupArchiveWriterAppPort backupArchiveWriter = mock(BackupArchiveWriterAppPort.class);
     private final DomainLogger logger = mock(DomainLogger.class);
 
-    private final SystemBackupServiceImpl service = new SystemBackupServiceImpl(repository, database, storage, objects,
+    private final SystemBackupAppServiceImpl service = new SystemBackupAppServiceImpl(repository, database, storage, objects,
             logger, backupArchiveReader, backupArchiveWriter);
 
     private TableIdentity parent() {
@@ -87,7 +87,7 @@ class SystemBackupServiceImplTest {
         SystemBackup saved = new SystemBackup(BACKUP_ID, OBJECT_KEY, "backup-20261020-000000.zip", 1234L, 1, 1L, 1, 4L);
         when(repository.save(any())).thenReturn(saved);
 
-        SystemBackupResult result = service.exportBackup(OPERATOR);
+        SystemBackupAppDto result = service.exportBackup(OPERATOR);
 
         TestIo.input("operatorId", OPERATOR);
         TestIo.output("tableCount", result.tableCount());
@@ -116,8 +116,8 @@ class SystemBackupServiceImplTest {
 
         TestIo.input("entrySize", 100L);
         TestIo.output("actualSize", 1L);
-        TestIo.output("exception", BackupExportFailedException.class.getSimpleName());
-        assertThrows(BackupExportFailedException.class, () -> service.exportBackup(OPERATOR));
+        TestIo.output("exception", BackupExportFailedAppException.class.getSimpleName());
+        assertThrows(BackupExportFailedAppException.class, () -> service.exportBackup(OPERATOR));
     }
 
     @Test
@@ -125,7 +125,7 @@ class SystemBackupServiceImplTest {
         SystemBackup backup = new SystemBackup(BACKUP_ID, OBJECT_KEY, "backup.zip", 100L, 1, 1L, 2, 2048L);
         when(repository.findRecent(100)).thenReturn(List.of(backup));
 
-        List<SystemBackupResult> results = service.listBackups(OPERATOR);
+        List<SystemBackupAppDto> results = service.listBackups(OPERATOR);
 
         TestIo.output("recentSize", results.size());
         assertEquals(1, results.size());
@@ -148,21 +148,21 @@ class SystemBackupServiceImplTest {
 
     @Test
     void shouldImportStoredBackupAndReplayObjects() throws Exception {
-        BackupManifest manifest = new BackupManifest(BackupManifest.CURRENT_VERSION, "2026-01-01T00:00:00",
-                List.of(new BackupManifest.TableEntry("auth", "parent_item", 1L)), 1, 1L,
-                List.of(new BackupManifest.ObjectEntry("drizzlepal-content", "content/c1/a.png", "image/png", 4L)), 1,
+        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-01T00:00:00",
+                List.of(new BackupManifestAppModel.TableEntryAppModel("auth", "parent_item", 1L)), 1, 1L,
+                List.of(new BackupManifestAppModel.ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png", "image/png", 4L)), 1,
                 4L);
-        List<TableSqlFile> sqlFiles = List.of(new TableSqlFile("auth", "parent_item", 1L,
+        List<TableSqlFileAppModel> sqlFiles = List.of(new TableSqlFileAppModel("auth", "parent_item", 1L,
                 "INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"));
-        List<BackupObjectFile> objectFiles = List.of(
-                new BackupObjectFile("drizzlepal-content", "content/c1/a.png", "image/png", new byte[] { 1, 2, 3, 4 }));
+        List<BackupObjectFileAppModel> objectFiles = List.of(
+                new BackupObjectFileAppModel("drizzlepal-content", "content/c1/a.png", "image/png", new byte[] { 1, 2, 3, 4 }));
         byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
 
         SystemBackup backup = new SystemBackup(BACKUP_ID, OBJECT_KEY, "backup.zip", zipBytes.length, 1, 1L, 1, 4L);
         when(repository.findById(BACKUP_ID)).thenReturn(Optional.of(backup));
         when(storage.getObject(OBJECT_KEY)).thenReturn(zipBytes);
 
-        SystemBackupImportResult result = service.importFromStored(BACKUP_ID, OPERATOR);
+        SystemBackupImportAppDto result = service.importFromStored(BACKUP_ID, OPERATOR);
 
         TestIo.output("tableCount", result.tableCount());
         TestIo.output("statementCount", result.statementCount());
@@ -175,11 +175,11 @@ class SystemBackupServiceImplTest {
 
     @Test
     void shouldImportUploadedBackupFile() throws Exception {
-        BackupManifest manifest = new BackupManifest(BackupManifest.CURRENT_VERSION, "2026-01-01T00:00:00", List.of(),
+        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-01T00:00:00", List.of(),
                 0, 0L, List.of(), 0, 0L);
         byte[] zipBytes = backupArchiveWriter.write(manifest, List.of(), null);
 
-        SystemBackupImportResult result = service.importFromUpload(new java.io.ByteArrayInputStream(zipBytes),
+        SystemBackupImportAppDto result = service.importFromUpload(new java.io.ByteArrayInputStream(zipBytes),
                 "backup.zip", OPERATOR);
 
         TestIo.output("uploadedTableCount", result.tableCount());
@@ -189,8 +189,8 @@ class SystemBackupServiceImplTest {
 
     @Test
     void shouldRejectEmptyUpload() {
-        TestIo.output("exception", BackupArchiveInvalidException.class.getSimpleName());
-        assertThrows(BackupArchiveInvalidException.class, () -> service.importFromUpload(null, "empty.zip", OPERATOR));
+        TestIo.output("exception", BackupArchiveInvalidAppException.class.getSimpleName());
+        assertThrows(BackupArchiveInvalidAppException.class, () -> service.importFromUpload(null, "empty.zip", OPERATOR));
     }
 
     @Test

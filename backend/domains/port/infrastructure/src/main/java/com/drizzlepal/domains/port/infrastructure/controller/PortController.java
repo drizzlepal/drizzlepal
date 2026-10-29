@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.port.application.service.PortService;
+import com.drizzlepal.domains.port.application.service.PortAppService;
 import com.drizzlepal.domains.port.domain.model.aggregate.Port;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,7 +35,7 @@ import jakarta.annotation.Resource;
 public class PortController {
 
     @Resource
-    private PortService portService;
+    private PortAppService portService;
 
     @Operation(summary = "创建端口")
     @AuditLog(module = "port", action = "create", targetType = "port")

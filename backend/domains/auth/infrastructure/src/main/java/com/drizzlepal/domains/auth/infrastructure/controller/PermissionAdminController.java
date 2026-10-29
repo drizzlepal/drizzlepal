@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.auth.application.service.PermissionAdminService;
-import com.drizzlepal.domains.auth.application.dto.CreatePermissionCommand;
-import com.drizzlepal.domains.auth.application.dto.PermissionResult;
-import com.drizzlepal.domains.auth.application.dto.UpdatePermissionCommand;
+import com.drizzlepal.domains.auth.application.service.PermissionAppService;
+import com.drizzlepal.domains.auth.application.dto.CreatePermissionAppDto;
+import com.drizzlepal.domains.auth.application.dto.PermissionAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdatePermissionAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -37,11 +37,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/permissions")
 public class PermissionAdminController implements InfrastructureController {
 
-    private final PermissionAdminService permissionAdminService;
+    private final PermissionAppService permissionAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public PermissionAdminController(PermissionAdminService permissionAdminService,
+    public PermissionAdminController(PermissionAppService permissionAdminService,
             TokenContextProvider tokenContextProvider) {
         this.permissionAdminService = permissionAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -57,8 +57,8 @@ public class PermissionAdminController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<PermissionResponse> create(@Valid @RequestBody PermissionCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/permissions create name={}", request.getName());
-        PermissionResult result = permissionAdminService.create(
-                new CreatePermissionCommand(request.getId(), request.getName(), request.getResourceIds()),
+        PermissionAppDto result = permissionAdminService.create(
+                new CreatePermissionAppDto(request.getId(), request.getName(), request.getResourceIds()),
                 currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -75,8 +75,8 @@ public class PermissionAdminController implements InfrastructureController {
     public ResponseEntity<PermissionResponse> update(@PathVariable String id,
             @Valid @RequestBody PermissionUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/permissions/{id} update id={}", id);
-        PermissionResult result = permissionAdminService
-                .update(new UpdatePermissionCommand(id, request.getName(), request.getResourceIds()), currentUserId());
+        PermissionAppDto result = permissionAdminService
+                .update(new UpdatePermissionAppDto(id, request.getName(), request.getResourceIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -90,7 +90,7 @@ public class PermissionAdminController implements InfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<PermissionResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/{id} findById id={}", id);
-        PermissionResult result = permissionAdminService.findById(id, currentUserId());
+        PermissionAppDto result = permissionAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -103,7 +103,7 @@ public class PermissionAdminController implements InfrastructureController {
     @GetMapping("/all")
     public ResponseEntity<List<PermissionResponse>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/all findAll");
-        List<PermissionResult> results = permissionAdminService.findAll(currentUserId());
+        List<PermissionAppDto> results = permissionAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(PermissionAdminController::toResponse).toList());
     }
 
@@ -120,7 +120,7 @@ public class PermissionAdminController implements InfrastructureController {
     public ResponseEntity<PermissionPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions page page={} size={} keyword={}", page, size, keyword);
-        PageResult<PermissionResult> resultPage = permissionAdminService.page(new Pageable(page, size), keyword,
+        PageResult<PermissionAppDto> resultPage = permissionAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         List<PermissionResponse> records = resultPage.getRecords().stream().map(PermissionAdminController::toResponse)
                 .toList();
@@ -146,7 +146,7 @@ public class PermissionAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static PermissionResponse toResponse(PermissionResult result) {
+    private static PermissionResponse toResponse(PermissionAppDto result) {
         return new PermissionResponse(result.getId(), result.getName(), result.getResourceIds(), result.getCreatedBy(),
                 result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(), result.isBuiltIn());
     }

@@ -17,10 +17,10 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.staffing.application.dto.CreateDoctorCommand;
-import com.drizzlepal.domains.medgo.staffing.application.dto.UpdateDoctorCommand;
-import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorResult;
-import com.drizzlepal.domains.medgo.staffing.application.service.StaffingAdminService;
+import com.drizzlepal.domains.medgo.staffing.application.dto.CreateDoctorAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.dto.UpdateDoctorAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.service.StaffingAdminAppService;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.request.DoctorCreateRequest;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.request.DoctorUpdateRequest;
@@ -36,7 +36,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/medgo/doctors")
 public class DoctorAdminController implements InfrastructureController {
 
-    private final StaffingAdminService staffingAdminService;
+    private final StaffingAdminAppService staffingAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -46,7 +46,7 @@ public class DoctorAdminController implements InfrastructureController {
      * @param staffingAdminService 科室与医生管理服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public DoctorAdminController(StaffingAdminService staffingAdminService, TokenContextProvider tokenContextProvider) {
+    public DoctorAdminController(StaffingAdminAppService staffingAdminService, TokenContextProvider tokenContextProvider) {
         this.staffingAdminService = staffingAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -68,7 +68,7 @@ public class DoctorAdminController implements InfrastructureController {
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/medgo/doctors page page={} size={} deptId={} keyword={} title={}",
                 page, size, deptId, keyword, title);
-        PageResult<DoctorResult> result = staffingAdminService.listDoctors(deptId, keyword, title, page, size);
+        PageResult<DoctorAppDto> result = staffingAdminService.listDoctors(deptId, keyword, title, page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -86,7 +86,7 @@ public class DoctorAdminController implements InfrastructureController {
         LogUtils.interfaceLog("接口调用 POST /api/admin/medgo/doctors create name={} deptId={}", request.getName(),
                 request.getDeptId());
         return ResponseEntity.ok(toResponse(staffingAdminService.createDoctor(
-                new CreateDoctorCommand(request.getDeptId(), request.getName(), request.getTitle(), request.getSkills(),
+                new CreateDoctorAppDto(request.getDeptId(), request.getName(), request.getTitle(), request.getSkills(),
                         request.getIntro(), request.getAvatar(), request.isAccepting(), request.getStudioId()))));
     }
 
@@ -104,7 +104,7 @@ public class DoctorAdminController implements InfrastructureController {
             @Valid @RequestBody DoctorUpdateRequest request) {
         requireOperator();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/medgo/doctors/{id} update id={}", id);
-        return ResponseEntity.ok(toResponse(staffingAdminService.updateDoctor(new UpdateDoctorCommand(id,
+        return ResponseEntity.ok(toResponse(staffingAdminService.updateDoctor(new UpdateDoctorAppDto(id,
                 request.getDeptId(), request.getName(), request.getTitle(), request.getSkills(), request.getIntro(),
                 request.getAvatar(), request.isAccepting(), request.getStudioId()))));
     }
@@ -142,7 +142,7 @@ public class DoctorAdminController implements InfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
-    private DoctorResponse toResponse(DoctorResult result) {
+    private DoctorResponse toResponse(DoctorAppDto result) {
         return new DoctorResponse(result.getId(), result.getDeptId(), result.getDeptName(), result.getName(),
                 result.getTitle().name(), result.getTitleLabel(), result.getSkills(), result.getIntro(),
                 result.getAvatar(), result.getRating(), result.getBrowseCount(), result.isAccepting(),

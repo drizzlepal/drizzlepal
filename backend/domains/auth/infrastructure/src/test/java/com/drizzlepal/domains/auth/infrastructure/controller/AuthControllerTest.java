@@ -17,8 +17,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.dto.AuthTokenResult;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
+import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
+import com.drizzlepal.domains.auth.application.service.AuthAppService;
 import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -32,14 +32,14 @@ class AuthControllerTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private AuthApplicationService authApplicationService;
+    private AuthAppService authApplicationService;
 
     @MockitoBean
     private TokenCodec tokenCodec;
 
     @Test
     void login_shouldReturn200() throws Exception {
-        AuthTokenResult result = new AuthTokenResult("user-1", "session-1", "access-token",
+        AuthTokenAppDto result = new AuthTokenAppDto("user-1", "session-1", "access-token",
                 LocalDateTime.now().plusMinutes(30), "refresh-token", LocalDateTime.now().plusDays(30));
         when(authApplicationService.login(any())).thenReturn(result);
 
@@ -58,7 +58,7 @@ class AuthControllerTest {
 
     @Test
     void refresh_shouldReturn200() throws Exception {
-        AuthTokenResult result = new AuthTokenResult("user-1", "session-1", "new-access-token",
+        AuthTokenAppDto result = new AuthTokenAppDto("user-1", "session-1", "new-access-token",
                 LocalDateTime.now().plusMinutes(30), "new-refresh-token", LocalDateTime.now().plusDays(30));
         when(authApplicationService.refresh(any())).thenReturn(result);
 

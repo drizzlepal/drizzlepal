@@ -17,14 +17,14 @@ import org.springframework.http.ResponseEntity;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.message.application.dto.CommentCreateCmd;
-import com.drizzlepal.domains.message.application.dto.CommentDTO;
-import com.drizzlepal.domains.message.application.dto.CommentPageQuery;
-import com.drizzlepal.domains.message.application.dto.MessageDTO;
-import com.drizzlepal.domains.message.application.dto.MessagePageQuery;
-import com.drizzlepal.domains.message.application.dto.MessageReadAllCmd;
-import com.drizzlepal.domains.message.application.dto.ReadAllResult;
-import com.drizzlepal.domains.message.application.service.MessageService;
+import com.drizzlepal.domains.message.application.dto.CommentCreateAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentPageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
+import com.drizzlepal.domains.message.application.dto.ReadAllAppDto;
+import com.drizzlepal.domains.message.application.service.MessageAppService;
 import com.drizzlepal.domains.message.infrastructure.controller.MessageController;
 import com.drizzlepal.domains.message.infrastructure.controller.request.CommentCreateRequest;
 
@@ -33,16 +33,16 @@ class MessageControllerTest {
 
     @Test
     void testListMessages() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        PageResult<MessageDTO> pageResult = new PageResult<>(List.of(), 0L, 1, 20);
-        when(messageService.listMessages(any(MessagePageQuery.class), eq("user-1"))).thenReturn(pageResult);
+        PageResult<MessageAppDto> pageResult = new PageResult<>(List.of(), 0L, 1, 20);
+        when(messageService.listMessages(any(MessagePageAppDto.class), eq("user-1"))).thenReturn(pageResult);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);
 
-        ResponseEntity<PageResult<MessageDTO>> response = controller.listMessages(1, 20, false, null);
+        ResponseEntity<PageResult<MessageAppDto>> response = controller.listMessages(1, 20, false, null);
 
         assertEquals(200, response.getStatusCode().value());
         assertNotNull(response.getBody());
@@ -51,17 +51,17 @@ class MessageControllerTest {
 
     @Test
     void testMarkRead() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        MessageDTO dto = new MessageDTO("msg-1", "user-1", "user-2", "hello", "SYSTEM", true, null,
+        MessageAppDto dto = new MessageAppDto("msg-1", "user-1", "user-2", "hello", "SYSTEM", true, null,
                 LocalDateTime.now());
         when(messageService.markRead(eq("msg-1"), eq("user-1"))).thenReturn(dto);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);
 
-        ResponseEntity<MessageDTO> response = controller.markRead("msg-1");
+        ResponseEntity<MessageAppDto> response = controller.markRead("msg-1");
 
         assertEquals(200, response.getStatusCode().value());
         assertEquals(true, response.getBody().getReadStatus());
@@ -69,7 +69,7 @@ class MessageControllerTest {
 
     @Test
     void testMarkReadNoUser() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.empty());
@@ -81,16 +81,16 @@ class MessageControllerTest {
 
     @Test
     void testMarkAllRead() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        ReadAllResult result = new ReadAllResult(true, 3);
-        when(messageService.markAllRead(any(MessageReadAllCmd.class), eq("user-1"))).thenReturn(result);
+        ReadAllAppDto result = new ReadAllAppDto(true, 3);
+        when(messageService.markAllRead(any(MessageReadAllAppDto.class), eq("user-1"))).thenReturn(result);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);
 
-        ResponseEntity<ReadAllResult> response = controller.markAllRead(List.of("msg-1", "msg-2"));
+        ResponseEntity<ReadAllAppDto> response = controller.markAllRead(List.of("msg-1", "msg-2"));
 
         assertEquals(200, response.getStatusCode().value());
         assertEquals(true, response.getBody().isSuccess());
@@ -99,16 +99,16 @@ class MessageControllerTest {
 
     @Test
     void testMarkAllReadNoBody() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        ReadAllResult result = new ReadAllResult(true, 5);
-        when(messageService.markAllRead(any(MessageReadAllCmd.class), eq("user-1"))).thenReturn(result);
+        ReadAllAppDto result = new ReadAllAppDto(true, 5);
+        when(messageService.markAllRead(any(MessageReadAllAppDto.class), eq("user-1"))).thenReturn(result);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);
 
-        ResponseEntity<ReadAllResult> response = controller.markAllRead(null);
+        ResponseEntity<ReadAllAppDto> response = controller.markAllRead(null);
 
         assertEquals(200, response.getStatusCode().value());
         assertEquals(5, response.getBody().getProcessedCount());
@@ -116,15 +116,15 @@ class MessageControllerTest {
 
     @Test
     void testListComments() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        PageResult<CommentDTO> pageResult = new PageResult<>(List.of(), 0L, 1, 20);
-        when(messageService.listComments(any(CommentPageQuery.class))).thenReturn(pageResult);
+        PageResult<CommentAppDto> pageResult = new PageResult<>(List.of(), 0L, 1, 20);
+        when(messageService.listComments(any(CommentPageAppDto.class))).thenReturn(pageResult);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);
 
-        ResponseEntity<PageResult<CommentDTO>> response = controller.listComments("POST", "target-1", 1, 20);
+        ResponseEntity<PageResult<CommentAppDto>> response = controller.listComments("POST", "target-1", 1, 20);
 
         assertEquals(200, response.getStatusCode().value());
         assertNotNull(response.getBody());
@@ -132,19 +132,19 @@ class MessageControllerTest {
 
     @Test
     void testCreateComment() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        CommentDTO dto = new CommentDTO("cmt-1", "POST", "target-1", "user-1", "user-1", null, "great", 0, "NORMAL",
+        CommentAppDto dto = new CommentAppDto("cmt-1", "POST", "target-1", "user-1", "user-1", null, "great", 0, "NORMAL",
                 LocalDateTime.now(), List.of());
         CommentCreateRequest request = new CommentCreateRequest("POST", "target-1", null, "great");
-        CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", null, "great");
-        when(messageService.createComment(any(CommentCreateCmd.class), eq("user-1"))).thenReturn(dto);
+        CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", null, "great");
+        when(messageService.createComment(any(CommentCreateAppDto.class), eq("user-1"))).thenReturn(dto);
 
         MessageController controller = new MessageController(messageService, tokenContextProvider);
 
-        ResponseEntity<CommentDTO> response = controller.createComment(request);
+        ResponseEntity<CommentAppDto> response = controller.createComment(request);
 
         assertEquals(201, response.getStatusCode().value());
         assertEquals("great", response.getBody().getContent());
@@ -152,7 +152,7 @@ class MessageControllerTest {
 
     @Test
     void testDeleteComment() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
@@ -166,7 +166,7 @@ class MessageControllerTest {
 
     @Test
     void testDeleteCommentNoUser() {
-        MessageService messageService = mock(MessageService.class);
+        MessageAppService messageService = mock(MessageAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.empty());

@@ -15,7 +15,7 @@ import javax.sql.DataSource;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.auth.application.exception.BackupImportFailedException;
+import com.drizzlepal.domains.auth.application.exception.BackupImportFailedAppException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentity;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadata;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
@@ -230,7 +230,7 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
                     statement.execute(file.statements().get(i));
                 } catch (SQLException e) {
                     rollbackQuietly(connection);
-                    throw new BackupImportFailedException("导入脚本执行失败 file=" + file.name() + " statementIndex=" + (i + 1)
+                    throw new BackupImportFailedAppException("导入脚本执行失败 file=" + file.name() + " statementIndex=" + (i + 1)
                             + " message=" + e.getMessage(), e);
                 }
             }

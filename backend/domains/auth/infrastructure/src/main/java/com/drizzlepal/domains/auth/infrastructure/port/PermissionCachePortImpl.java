@@ -2,7 +2,7 @@ package com.drizzlepal.domains.auth.infrastructure.port;
 
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
-import com.drizzlepal.domains.auth.application.model.AuthCacheNames;
+import com.drizzlepal.domains.auth.application.model.AuthCacheNamesAppModel;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
 import com.drizzlepal.domains.auth.infrastructure.persistence.repository.CachingAuthQueryRepository;
 
@@ -23,7 +23,7 @@ public class PermissionCachePortImpl implements PermissionCachePort {
      */
     public PermissionCachePortImpl(CachingAuthQueryRepository cachingAuthQueryRepository, CacheManager cacheManager) {
         this.cachingAuthQueryRepository = cachingAuthQueryRepository;
-        this.resourceAccessCache = cacheManager.getCache(AuthCacheNames.RESOURCE_ACCESS);
+        this.resourceAccessCache = cacheManager.getCache(AuthCacheNamesAppModel.RESOURCE_ACCESS);
     }
 
     @Override

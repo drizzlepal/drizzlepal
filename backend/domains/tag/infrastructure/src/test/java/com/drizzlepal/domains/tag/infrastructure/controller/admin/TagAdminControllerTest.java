@@ -13,9 +13,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.application.dto.TagResult;
-import com.drizzlepal.domains.tag.application.service.TagAdminService;
-import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.application.dto.TagAppDto;
+import com.drizzlepal.domains.tag.application.service.TagAppService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 import com.drizzlepal.domains.tag.infrastructure.controller.TagAdminController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,10 +41,10 @@ class TagAdminControllerTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private TagAdminService tagAdminService;
+    private TagAppService tagAdminService;
 
     @MockitoBean
-    private TagCategoryAdminService tagCategoryAdminService;
+    private TagCategoryAppService tagCategoryAdminService;
 
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
@@ -52,7 +52,7 @@ class TagAdminControllerTest {
     @Test
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagAdminService.create(any(), any())).thenReturn(new TagResult("t1", "Java", null, List.of("c1"),
+        when(tagAdminService.create(any(), any())).thenReturn(new TagAppDto("t1", "Java", null, List.of("c1"),
                 "#fff000", "desc", null, 0, "admin", "admin", CREATED_AT, UPDATED_AT, false));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "categoryIds", List.of("c1")));
 
@@ -68,7 +68,7 @@ class TagAdminControllerTest {
     void page_shouldReturnPagedResult() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.page(any(), any(), any(), any()))
-                .thenReturn(new PageResult<>(List.of(new TagResult("t1", "Java", null, List.of("c1"), "#fff000", "desc",
+                .thenReturn(new PageResult<>(List.of(new TagAppDto("t1", "Java", null, List.of("c1"), "#fff000", "desc",
                         null, 0, "admin", "admin", CREATED_AT, UPDATED_AT, false)), 1, 1, 20));
 
         TestIo.output("status", 200);

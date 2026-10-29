@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.risk.application.service.RiskAdminService;
-import com.drizzlepal.domains.risk.application.service.RuleStats;
+import com.drizzlepal.domains.risk.application.service.RiskAppService;
+import com.drizzlepal.domains.risk.application.dto.RuleStatsAppDto;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,15 +20,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/risk")
 public class RiskRuleReadController implements InfrastructureController {
 
-    private final RiskAdminService riskAdminService;
+    private final RiskAppService riskAdminService;
 
-    public RiskRuleReadController(RiskAdminService riskAdminService) {
+    public RiskRuleReadController(RiskAppService riskAdminService) {
         this.riskAdminService = riskAdminService;
     }
 
     @Operation(summary = "风控规则统计")
     @GetMapping("/rules/stats")
-    public ResponseEntity<RuleStats> stats() {
+    public ResponseEntity<RuleStatsAppDto> stats() {
         return ResponseEntity.ok(riskAdminService.stats());
     }
 }

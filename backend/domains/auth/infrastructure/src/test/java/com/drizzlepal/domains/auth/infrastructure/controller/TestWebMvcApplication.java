@@ -14,16 +14,16 @@ import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminService;
-import com.drizzlepal.domains.auth.application.service.OrganizationAdminService;
-import com.drizzlepal.domains.auth.application.service.PermissionAdminService;
-import com.drizzlepal.domains.auth.application.service.ResourceAdminService;
-import com.drizzlepal.domains.auth.application.service.RoleAdminService;
-import com.drizzlepal.domains.auth.application.service.SettingAdminService;
-import com.drizzlepal.domains.auth.application.service.SettingValueService;
-import com.drizzlepal.domains.auth.application.service.SystemBackupService;
-import com.drizzlepal.domains.auth.application.service.UserAdminService;
+import com.drizzlepal.domains.auth.application.service.AuthAppService;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
+import com.drizzlepal.domains.auth.application.service.OrganizationAppService;
+import com.drizzlepal.domains.auth.application.service.PermissionAppService;
+import com.drizzlepal.domains.auth.application.service.ResourceAppService;
+import com.drizzlepal.domains.auth.application.service.RoleAppService;
+import com.drizzlepal.domains.auth.application.service.SettingAppService;
+import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
+import com.drizzlepal.domains.auth.application.service.SystemBackupAppService;
+import com.drizzlepal.domains.auth.application.service.UserAppService;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
@@ -55,58 +55,58 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 public class TestWebMvcApplication {
 
     @Bean
-    public OrganizationAdminService organizationAdminService() {
-        return org.mockito.Mockito.mock(OrganizationAdminService.class);
+    public OrganizationAppService organizationAdminService() {
+        return org.mockito.Mockito.mock(OrganizationAppService.class);
     }
 
     @Bean
-    public UserAdminService userAdminService() {
-        return org.mockito.Mockito.mock(UserAdminService.class);
+    public UserAppService userAdminService() {
+        return org.mockito.Mockito.mock(UserAppService.class);
     }
 
     @Bean
-    public RoleAdminService roleAdminService() {
-        return org.mockito.Mockito.mock(RoleAdminService.class);
+    public RoleAppService roleAdminService() {
+        return org.mockito.Mockito.mock(RoleAppService.class);
     }
 
     @Bean
-    public PermissionAdminService permissionAdminService() {
-        return org.mockito.Mockito.mock(PermissionAdminService.class);
+    public PermissionAppService permissionAdminService() {
+        return org.mockito.Mockito.mock(PermissionAppService.class);
     }
 
     @Bean
-    public ResourceAdminService resourceAdminService() {
-        return org.mockito.Mockito.mock(ResourceAdminService.class);
+    public ResourceAppService resourceAdminService() {
+        return org.mockito.Mockito.mock(ResourceAppService.class);
     }
 
     @Bean
-    public DataPermissionPolicyAdminService dataPermissionPolicyAdminService() {
-        return org.mockito.Mockito.mock(DataPermissionPolicyAdminService.class);
+    public DataPermissionPolicyAppService dataPermissionPolicyAdminService() {
+        return org.mockito.Mockito.mock(DataPermissionPolicyAppService.class);
     }
 
     @Bean
-    public SettingAdminService settingAdminService() {
-        return org.mockito.Mockito.mock(SettingAdminService.class);
+    public SettingAppService settingAdminService() {
+        return org.mockito.Mockito.mock(SettingAppService.class);
     }
 
     @Bean
-    public SettingValueService settingValueService() {
-        return org.mockito.Mockito.mock(SettingValueService.class);
+    public SettingValueAppService settingValueService() {
+        return org.mockito.Mockito.mock(SettingValueAppService.class);
     }
 
     @Bean
-    public SystemBackupService systemBackupService() {
-        return org.mockito.Mockito.mock(SystemBackupService.class);
+    public SystemBackupAppService systemBackupService() {
+        return org.mockito.Mockito.mock(SystemBackupAppService.class);
     }
 
     @Bean
-    public AuthApplicationService authApplicationService() {
-        return org.mockito.Mockito.mock(AuthApplicationService.class);
+    public AuthAppService authApplicationService() {
+        return org.mockito.Mockito.mock(AuthAppService.class);
     }
 
     @Bean
-    public com.drizzlepal.domains.auth.application.service.AuthorizationService authorizationService() {
-        return org.mockito.Mockito.mock(com.drizzlepal.domains.auth.application.service.AuthorizationService.class);
+    public com.drizzlepal.domains.auth.application.service.AuthorizationAppService authorizationService() {
+        return org.mockito.Mockito.mock(com.drizzlepal.domains.auth.application.service.AuthorizationAppService.class);
     }
 
     @Bean

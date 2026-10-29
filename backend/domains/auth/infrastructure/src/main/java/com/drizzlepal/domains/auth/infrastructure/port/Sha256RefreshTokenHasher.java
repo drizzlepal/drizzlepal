@@ -6,10 +6,10 @@ import java.security.NoSuchAlgorithmException;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 
 @Component
-public class Sha256RefreshTokenHasher implements RefreshTokenHasher {
+public class Sha256RefreshTokenHasher implements RefreshTokenHasherAppPort {
 
     @Override
     public String hash(String token) {

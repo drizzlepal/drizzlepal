@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.content.application.dto.AttachmentResult;
-import com.drizzlepal.domains.content.application.dto.ContentResult;
-import com.drizzlepal.domains.content.application.service.ContentService;
+import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
+import com.drizzlepal.domains.content.application.dto.ContentAppDto;
+import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.infrastructure.controller.response.AttachmentResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.response.ContentHighlightResponse;
 import com.drizzlepal.domains.content.infrastructure.controller.response.ContentResponse;
@@ -26,9 +26,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/public/share")
 public class PublicShareController implements InfrastructureController {
 
-    private final ContentService contentService;
+    private final ContentAppService contentService;
 
-    public PublicShareController(ContentService contentService) {
+    public PublicShareController(ContentAppService contentService) {
         this.contentService = contentService;
     }
 
@@ -39,7 +39,7 @@ public class PublicShareController implements InfrastructureController {
         return ResponseEntity.ok(toContentResponse(contentService.getSharedContent(token)));
     }
 
-    private ContentResponse toContentResponse(ContentResult result) {
+    private ContentResponse toContentResponse(ContentAppDto result) {
         List<ContentTagResponse> tags = result.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentResponse> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
@@ -53,7 +53,7 @@ public class PublicShareController implements InfrastructureController {
                 result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 
-    private AttachmentResponse toAttachmentResponse(AttachmentResult result) {
+    private AttachmentResponse toAttachmentResponse(AttachmentAppDto result) {
         return new AttachmentResponse(result.getId(), result.getContentId(), result.getFileName(), result.getMimeType(),
                 result.getSizeBytes(), result.getKind(), result.getUrl());
     }

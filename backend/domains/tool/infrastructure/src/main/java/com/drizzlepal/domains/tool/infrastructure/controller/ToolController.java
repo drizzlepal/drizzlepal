@@ -17,9 +17,9 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.tool.application.dto.ToolResult;
-import com.drizzlepal.domains.tool.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.tool.application.service.ToolService;
+import com.drizzlepal.domains.tool.application.dto.ToolAppDto;
+import com.drizzlepal.domains.tool.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.tool.application.service.ToolAppService;
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNode;
 import com.drizzlepal.domains.tool.infrastructure.controller.request.ToolExecuteRequest;
 import com.drizzlepal.domains.tool.infrastructure.controller.response.ToolExecuteResponse;
@@ -37,7 +37,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/tools")
 public class ToolController implements InfrastructureController {
 
-    private final ToolService toolService;
+    private final ToolAppService toolService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -47,7 +47,7 @@ public class ToolController implements InfrastructureController {
      * @param toolService          工具应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ToolController(ToolService toolService, TokenContextProvider tokenContextProvider) {
+    public ToolController(ToolAppService toolService, TokenContextProvider tokenContextProvider) {
         this.toolService = toolService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -69,7 +69,7 @@ public class ToolController implements InfrastructureController {
             @RequestParam(required = false) String category, @RequestParam(required = false) List<String> tagIds) {
         LogUtils.interfaceLog("接口调用 GET /api/tools page page={} size={} keyword={} category={} tagIds={}", page, size,
                 keyword, category, tagIds);
-        PageResult<ToolResult> result = toolService.page(new Pageable(page, size), keyword, category, tagIds,
+        PageResult<ToolAppDto> result = toolService.page(new Pageable(page, size), keyword, category, tagIds,
                 currentUserId());
         return ResponseEntity.ok(new ToolPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -93,10 +93,10 @@ public class ToolController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
-    private ToolResponse toResponse(ToolResult result) {
+    private ToolResponse toResponse(ToolAppDto result) {
         List<ToolTagResponse> tags = result.getTags().stream().map(tag -> new ToolTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ToolResponse(result.getId(), result.getCode(), result.getName(), result.getDescription(),

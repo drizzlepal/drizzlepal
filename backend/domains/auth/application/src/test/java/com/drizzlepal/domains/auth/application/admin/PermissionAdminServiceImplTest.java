@@ -7,10 +7,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.PermissionAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.dto.CreatePermissionCommand;
-import com.drizzlepal.domains.auth.application.dto.UpdatePermissionCommand;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.PermissionAppServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreatePermissionAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdatePermissionAppDto;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
@@ -32,15 +32,15 @@ class PermissionAdminServiceImplTest {
 
     private PermissionRepository permissionRepository;
 
-    private AuthorizationService authorizationService;
+    private AuthorizationAppService authorizationService;
 
-    private PermissionAdminServiceImpl service;
+    private PermissionAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         permissionRepository = mock(PermissionRepository.class);
-        authorizationService = mock(AuthorizationService.class);
-        service = new PermissionAdminServiceImpl(permissionRepository, authorizationService,
+        authorizationService = mock(AuthorizationAppService.class);
+        service = new PermissionAppServiceImpl(permissionRepository, authorizationService,
                 mock(PermissionCachePort.class), mock(DomainLogger.class));
     }
 
@@ -51,7 +51,7 @@ class PermissionAdminServiceImplTest {
         TestIo.input("name", "用户管理");
         TestIo.output("exception", PermissionNameDuplicateException.class.getSimpleName());
         assertThrows(PermissionNameDuplicateException.class,
-                () -> service.create(new CreatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()), "admin-1"));
+                () -> service.create(new CreatePermissionAppDto("p1", "用户管理", new LinkedHashSet<>()), "admin-1"));
         verify(permissionRepository, never()).save(any(Permission.class));
     }
 
@@ -65,7 +65,7 @@ class PermissionAdminServiceImplTest {
         TestIo.input("name", "用户管理");
         TestIo.output("exception", PermissionNameDuplicateException.class.getSimpleName());
         assertThrows(PermissionNameDuplicateException.class,
-                () -> service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()), "admin-1"));
+                () -> service.update(new UpdatePermissionAppDto("p1", "用户管理", new LinkedHashSet<>()), "admin-1"));
     }
 
     @Test
@@ -75,7 +75,7 @@ class PermissionAdminServiceImplTest {
         when(permissionRepository.existsByNameAndIdNot("用户管理", new PermissionId("p1"))).thenReturn(false);
         when(permissionRepository.save(any(Permission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(new UpdatePermissionCommand("p1", "用户管理", new LinkedHashSet<>()), "admin-1");
+        var result = service.update(new UpdatePermissionAppDto("p1", "用户管理", new LinkedHashSet<>()), "admin-1");
 
         TestIo.input("permissionId", "p1");
         TestIo.input("name", "用户管理");

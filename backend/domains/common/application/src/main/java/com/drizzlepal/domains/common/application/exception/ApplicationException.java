@@ -5,7 +5,7 @@ package com.drizzlepal.domains.common.application.exception;
  *
  * <p>
  * 应用服务编排过程中的业务错误（如实体不存在、用例前置校验失败等）抛出该异常及其子类。 {@link #getErrorCode()}
- * 由具体子类简单类名派生，例如 {@code EntityNotFoundException} 派生为 {@code EntityNotFound}，供
+ * 由具体子类简单类名派生，例如 {@code EntityNotFoundAppException} 派生为 {@code EntityNotFound}，供
  * MVC 全局异常处理统一映射为 HTTP 响应。
  * </p>
  */

@@ -15,7 +15,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.risk.application.service.RiskAdminService;
+import com.drizzlepal.domains.risk.application.service.RiskAppService;
 import com.drizzlepal.domains.risk.infrastructure.controller.response.RiskRulePageResponse;
 import com.drizzlepal.domains.risk.infrastructure.controller.response.RiskRuleResponse;
 
@@ -30,11 +30,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/risk/rules")
 public class RiskRuleController implements InfrastructureController {
 
-    private final RiskAdminService riskAdminService;
+    private final RiskAppService riskAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public RiskRuleController(RiskAdminService riskAdminService, TokenContextProvider tokenContextProvider) {
+    public RiskRuleController(RiskAppService riskAdminService, TokenContextProvider tokenContextProvider) {
         this.riskAdminService = riskAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }

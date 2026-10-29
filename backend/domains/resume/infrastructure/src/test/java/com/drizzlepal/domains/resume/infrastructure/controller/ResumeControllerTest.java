@@ -14,14 +14,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.resume.application.dto.CreateResumeCommand;
-import com.drizzlepal.domains.resume.application.dto.ProjectResult;
-import com.drizzlepal.domains.resume.application.dto.ResumeResult;
-import com.drizzlepal.domains.resume.application.dto.SkillResult;
-import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.resume.application.service.KnowledgeService;
-import com.drizzlepal.domains.resume.application.service.ResumeService;
-import com.drizzlepal.domains.resume.application.service.SkillService;
+import com.drizzlepal.domains.resume.application.dto.CreateResumeAppDto;
+import com.drizzlepal.domains.resume.application.dto.ProjectAppDto;
+import com.drizzlepal.domains.resume.application.dto.ResumeAppDto;
+import com.drizzlepal.domains.resume.application.dto.SkillAppDto;
+import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.resume.application.service.KnowledgeAppService;
+import com.drizzlepal.domains.resume.application.service.ResumeAppService;
+import com.drizzlepal.domains.resume.application.service.SkillAppService;
 import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -48,11 +48,11 @@ class ResumeControllerTest {
 
     private ObjectMapper objectMapper;
 
-    private ResumeService resumeService;
+    private ResumeAppService resumeService;
 
-    private SkillService skillService;
+    private SkillAppService skillService;
 
-    private KnowledgeService knowledgeService;
+    private KnowledgeAppService knowledgeService;
 
     private TokenContextProvider tokenContextProvider;
 
@@ -60,9 +60,9 @@ class ResumeControllerTest {
     void setUp() {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
-        resumeService = mock(ResumeService.class);
-        skillService = mock(SkillService.class);
-        knowledgeService = mock(KnowledgeService.class);
+        resumeService = mock(ResumeAppService.class);
+        skillService = mock(SkillAppService.class);
+        knowledgeService = mock(KnowledgeAppService.class);
         tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         mockMvc = MockMvcBuilders
@@ -84,7 +84,7 @@ class ResumeControllerTest {
 
     @Test
     void create_shouldReturnCreatedResume() throws Exception {
-        when(resumeService.create(any(CreateResumeCommand.class), anyString()))
+        when(resumeService.create(any(CreateResumeAppDto.class), anyString()))
                 .thenReturn(resumeResult("resume-1", "后端简历", ResumeStatus.DRAFT));
         String body = objectMapper
                 .writeValueAsString(java.util.Map.of("name", "后端简历", "targetPosition", "Java 工程师", "profile", "{}"));
@@ -98,10 +98,10 @@ class ResumeControllerTest {
 
     @Test
     void findById_shouldReturnAssembledResume() throws Exception {
-        ResumeResult result = new ResumeResult("resume-1", "后端简历", "Java 工程师", "COMPLETED", "tpl-classic", "经典简历", "{}",
-                List.of(new SkillResult("skill-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1"),
+        ResumeAppDto result = new ResumeAppDto("resume-1", "后端简历", "Java 工程师", "COMPLETED", "tpl-classic", "经典简历", "{}",
+                List.of(new SkillAppDto("skill-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1"),
                         LocalDateTime.of(2026, 1, 1, 10, 0))),
-                List.of(new ProjectResult("project-1", "交易中台", "某公司", "后端", "2023-01", "2024-06", "Spring", "性能提升30%",
+                List.of(new ProjectAppDto("project-1", "交易中台", "某公司", "后端", "2023-01", "2024-06", "Spring", "性能提升30%",
                         "核心重构", LocalDateTime.of(2026, 1, 1, 10, 0))),
                 LocalDateTime.of(2026, 1, 1, 10, 0));
         when(resumeService.findById("resume-1", "user-1")).thenReturn(result);
@@ -136,7 +136,7 @@ class ResumeControllerTest {
     @Test
     void skillList_shouldPreferLiteralPathOverResumeIdVariable() throws Exception {
         when(skillService.list(any(), any(), anyString())).thenReturn(
-                List.of(new SkillResult("skill-1", "Java", "后端", 4, 3, "多年经验", List.of(), LocalDateTime.now())));
+                List.of(new SkillAppDto("skill-1", "Java", "后端", 4, 3, "多年经验", List.of(), LocalDateTime.now())));
 
         TestIo.input("path", "/api/resumes/skills");
         TestIo.output("status", 200);
@@ -148,14 +148,14 @@ class ResumeControllerTest {
     void findById_withoutCurrentUser_shouldThrowCurrentUserNotFoundException() {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.empty());
 
-        TestIo.output("exception", CurrentUserNotFoundException.class.getSimpleName());
+        TestIo.output("exception", CurrentUserNotFoundAppException.class.getSimpleName());
         Throwable thrown = assertThrows(Throwable.class, () -> mockMvc.perform(get("/api/resumes/resume-1")));
         Throwable cause = thrown.getCause() == null ? thrown : thrown.getCause();
-        assertInstanceOf(CurrentUserNotFoundException.class, cause);
+        assertInstanceOf(CurrentUserNotFoundAppException.class, cause);
     }
 
-    private ResumeResult resumeResult(String id, String name, ResumeStatus status) {
-        return new ResumeResult(id, name, "Java 工程师", status.name(), null, null, "{}", List.of(), List.of(),
+    private ResumeAppDto resumeResult(String id, String name, ResumeStatus status) {
+        return new ResumeAppDto(id, name, "Java 工程师", status.name(), null, null, "{}", List.of(), List.of(),
                 LocalDateTime.of(2026, 1, 1, 10, 0));
     }
 

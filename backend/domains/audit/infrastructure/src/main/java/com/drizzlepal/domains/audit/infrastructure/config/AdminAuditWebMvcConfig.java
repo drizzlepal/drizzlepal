@@ -5,7 +5,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.audit.application.service.AuditIngestService;
+import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**
@@ -14,7 +14,7 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 @Configuration
 public class AdminAuditWebMvcConfig implements InfrastructureConfig, WebMvcConfigurer {
 
-    private final AuditIngestService ingestService;
+    private final AuditIngestAppService ingestService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -24,7 +24,7 @@ public class AdminAuditWebMvcConfig implements InfrastructureConfig, WebMvcConfi
      * @param ingestService        审计采集应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public AdminAuditWebMvcConfig(AuditIngestService ingestService, TokenContextProvider tokenContextProvider) {
+    public AdminAuditWebMvcConfig(AuditIngestAppService ingestService, TokenContextProvider tokenContextProvider) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
     }

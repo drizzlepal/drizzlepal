@@ -3,7 +3,7 @@ package com.drizzlepal.domains.schedule.infrastructure.api;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceApiService;
+import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceRpcApi;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleTagMapper;
 
 /**
@@ -11,7 +11,7 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
  */
 @Component
 @DubboService
-public class ScheduleTagReferenceApiServiceImpl implements ScheduleTagReferenceApiService {
+public class ScheduleTagReferenceApiServiceImpl implements ScheduleTagReferenceRpcApi {
 
     private final ScheduleTagMapper scheduleTagMapper;
 

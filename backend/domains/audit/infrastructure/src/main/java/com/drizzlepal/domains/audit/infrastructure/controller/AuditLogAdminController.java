@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.audit.application.dto.AuditStatsResult;
-import com.drizzlepal.domains.audit.application.dto.AuditTraceView;
-import com.drizzlepal.domains.audit.application.service.AuditLogAdminService;
+import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
+import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.service.AuditLogAppService;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQuery;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
@@ -46,7 +46,7 @@ public class AuditLogAdminController implements InfrastructureController {
 
     private static final String TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
 
-    private final AuditLogAdminService auditLogAdminService;
+    private final AuditLogAppService auditLogAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -56,7 +56,7 @@ public class AuditLogAdminController implements InfrastructureController {
      * @param auditLogAdminService 审计日志查询服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public AuditLogAdminController(AuditLogAdminService auditLogAdminService,
+    public AuditLogAdminController(AuditLogAppService auditLogAdminService,
             TokenContextProvider tokenContextProvider) {
         this.auditLogAdminService = auditLogAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -182,7 +182,7 @@ public class AuditLogAdminController implements InfrastructureController {
     @GetMapping("/trace")
     public ResponseEntity<AuditTraceResponse> trace(@RequestParam String traceId) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/trace traceId={}", traceId);
-        AuditTraceView view = auditLogAdminService.trace(traceId, currentUserId());
+        AuditTraceViewAppDto view = auditLogAdminService.trace(traceId, currentUserId());
         return ResponseEntity.ok(new AuditTraceResponse(view.traceId(), view.entries()));
     }
 
@@ -195,7 +195,7 @@ public class AuditLogAdminController implements InfrastructureController {
     @GetMapping("/stats")
     public ResponseEntity<AuditStatsResponse> stats() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/stats");
-        AuditStatsResult result = auditLogAdminService.stats(currentUserId());
+        AuditStatsAppDto result = auditLogAdminService.stats(currentUserId());
         return ResponseEntity.ok(new AuditStatsResponse(result.getOperationTotal(), result.getLoginSuccessCount(),
                 result.getLoginFailCount(), result.getRuntimeErrorCount()));
     }

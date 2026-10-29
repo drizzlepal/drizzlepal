@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Configuration;
 import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
 import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
 import com.drizzlepal.domains.agentic.domain.repository.SessionRepository;
-import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationPort;
-import com.drizzlepal.domains.agentic.application.service.ProviderAdminService;
-import com.drizzlepal.domains.agentic.application.service.ProviderAdminServiceImpl;
-import com.drizzlepal.domains.agentic.application.service.SessionAdminService;
-import com.drizzlepal.domains.agentic.application.service.SessionAdminServiceImpl;
+import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
+import com.drizzlepal.domains.agentic.application.service.ProviderAppService;
+import com.drizzlepal.domains.agentic.application.service.ProviderAppServiceImpl;
+import com.drizzlepal.domains.agentic.application.service.SessionAppService;
+import com.drizzlepal.domains.agentic.application.service.SessionAppServiceImpl;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
@@ -27,9 +27,9 @@ public class AgenticApplicationConfig implements InfrastructureConfig {
      * @return 提供商管理服务
      */
     @Bean
-    public ProviderAdminService providerAdminService(ProviderRepository providerRepository,
-            AgenticAuthorizationPort authorizationPort, DomainLogger domainLogger) {
-        return new ProviderAdminServiceImpl(providerRepository, authorizationPort, domainLogger);
+    public ProviderAppService providerAdminService(ProviderRepository providerRepository,
+            AgenticAuthorizationAppPort authorizationPort, DomainLogger domainLogger) {
+        return new ProviderAppServiceImpl(providerRepository, authorizationPort, domainLogger);
     }
 
     /**
@@ -42,9 +42,9 @@ public class AgenticApplicationConfig implements InfrastructureConfig {
      * @return 会话管理服务
      */
     @Bean
-    public SessionAdminService sessionAdminService(SessionRepository sessionRepository,
-            ChatMessageRepository messageRepository, AgenticAuthorizationPort authorizationPort,
+    public SessionAppService sessionAdminService(SessionRepository sessionRepository,
+            ChatMessageRepository messageRepository, AgenticAuthorizationAppPort authorizationPort,
             DomainLogger domainLogger) {
-        return new SessionAdminServiceImpl(sessionRepository, messageRepository, authorizationPort, domainLogger);
+        return new SessionAppServiceImpl(sessionRepository, messageRepository, authorizationPort, domainLogger);
     }
 }

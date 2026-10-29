@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.auth.application.service.ResourceAdminService;
-import com.drizzlepal.domains.auth.application.dto.CreateResourceCommand;
-import com.drizzlepal.domains.auth.application.dto.ResourceResult;
-import com.drizzlepal.domains.auth.application.dto.UpdateResourceCommand;
+import com.drizzlepal.domains.auth.application.service.ResourceAppService;
+import com.drizzlepal.domains.auth.application.dto.CreateResourceAppDto;
+import com.drizzlepal.domains.auth.application.dto.ResourceAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateResourceAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -37,11 +37,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/resources")
 public class ResourceAdminController implements InfrastructureController {
 
-    private final ResourceAdminService resourceAdminService;
+    private final ResourceAppService resourceAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public ResourceAdminController(ResourceAdminService resourceAdminService,
+    public ResourceAdminController(ResourceAppService resourceAdminService,
             TokenContextProvider tokenContextProvider) {
         this.resourceAdminService = resourceAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -58,8 +58,8 @@ public class ResourceAdminController implements InfrastructureController {
     public ResponseEntity<ResourceResponse> create(@Valid @RequestBody ResourceCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/resources create type={} name={}", request.getType(),
                 request.getName());
-        ResourceResult result = resourceAdminService.create(
-                new CreateResourceCommand(request.getId(), request.getType(), request.getName(), request.getTagId()),
+        ResourceAppDto result = resourceAdminService.create(
+                new CreateResourceAppDto(request.getId(), request.getType(), request.getName(), request.getTagId()),
                 currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -76,8 +76,8 @@ public class ResourceAdminController implements InfrastructureController {
     public ResponseEntity<ResourceResponse> update(@PathVariable String id,
             @Valid @RequestBody ResourceUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/resources/{id} update id={}", id);
-        ResourceResult result = resourceAdminService.update(
-                new UpdateResourceCommand(id, request.getType(), request.getName(), request.getTagId()),
+        ResourceAppDto result = resourceAdminService.update(
+                new UpdateResourceAppDto(id, request.getType(), request.getName(), request.getTagId()),
                 currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -92,7 +92,7 @@ public class ResourceAdminController implements InfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<ResourceResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources/{id} findById id={}", id);
-        ResourceResult result = resourceAdminService.findById(id, currentUserId());
+        ResourceAppDto result = resourceAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -105,7 +105,7 @@ public class ResourceAdminController implements InfrastructureController {
     @GetMapping("/all")
     public ResponseEntity<List<ResourceResponse>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources/all findAll");
-        List<ResourceResult> results = resourceAdminService.findAll(currentUserId());
+        List<ResourceAppDto> results = resourceAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(ResourceAdminController::toResponse).toList());
     }
 
@@ -122,7 +122,7 @@ public class ResourceAdminController implements InfrastructureController {
     public ResponseEntity<ResourcePageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources page page={} size={} keyword={}", page, size, keyword);
-        PageResult<ResourceResult> resultPage = resourceAdminService.page(new Pageable(page, size), keyword,
+        PageResult<ResourceAppDto> resultPage = resourceAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         List<ResourceResponse> records = resultPage.getRecords().stream().map(ResourceAdminController::toResponse)
                 .toList();
@@ -148,7 +148,7 @@ public class ResourceAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static ResourceResponse toResponse(ResourceResult result) {
+    private static ResourceResponse toResponse(ResourceAppDto result) {
         return new ResourceResponse(result.getId(), result.getType(), result.getName(), result.getCreatedBy(),
                 result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(), result.isBuiltIn(),
                 result.getTagId());

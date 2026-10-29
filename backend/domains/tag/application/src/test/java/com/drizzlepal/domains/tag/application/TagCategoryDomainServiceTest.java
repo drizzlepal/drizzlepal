@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.tag.application.service.TagCategoryDomainService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryDomainAppService;
 import com.drizzlepal.domains.tag.domain.exception.InvalidTagCategoryTreeException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -22,7 +22,7 @@ class TagCategoryDomainServiceTest {
 
     @Test
     void validateParent_shouldRejectSelfParent() {
-        TagCategoryDomainService service = new TagCategoryDomainService(new InMemoryTagCategoryRepository());
+        TagCategoryDomainAppService service = new TagCategoryDomainAppService(new InMemoryTagCategoryRepository());
 
         TestIo.input("categoryId", "c1");
         TestIo.input("parentId", "c1");
@@ -36,7 +36,7 @@ class TagCategoryDomainServiceTest {
         InMemoryTagCategoryRepository repository = new InMemoryTagCategoryRepository();
         repository.save(new TagCategory(new TagCategoryId("root"), "Root", null, 1, null));
         repository.save(new TagCategory(new TagCategoryId("child"), "Child", new TagCategoryId("root"), 1, null));
-        TagCategoryDomainService service = new TagCategoryDomainService(repository);
+        TagCategoryDomainAppService service = new TagCategoryDomainAppService(repository);
 
         TestIo.input("categoryId", "root");
         TestIo.input("parentId", "child");
@@ -49,7 +49,7 @@ class TagCategoryDomainServiceTest {
     void validateParent_shouldAllowValidParent() {
         InMemoryTagCategoryRepository repository = new InMemoryTagCategoryRepository();
         repository.save(new TagCategory(new TagCategoryId("root"), "Root", null, 1, null));
-        TagCategoryDomainService service = new TagCategoryDomainService(repository);
+        TagCategoryDomainAppService service = new TagCategoryDomainAppService(repository);
 
         TestIo.input("categoryId", "child");
         TestIo.input("parentId", "root");

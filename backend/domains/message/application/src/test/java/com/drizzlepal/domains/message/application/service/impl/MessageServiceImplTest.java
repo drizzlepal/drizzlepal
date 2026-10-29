@@ -17,14 +17,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.message.application.dto.CommentCreateCmd;
-import com.drizzlepal.domains.message.application.dto.CommentDTO;
-import com.drizzlepal.domains.message.application.dto.CommentPageQuery;
-import com.drizzlepal.domains.message.application.dto.MessageDTO;
-import com.drizzlepal.domains.message.application.dto.MessagePageQuery;
-import com.drizzlepal.domains.message.application.dto.MessageReadAllCmd;
-import com.drizzlepal.domains.message.application.dto.ReadAllResult;
-import com.drizzlepal.domains.message.application.service.MessageServiceImpl;
+import com.drizzlepal.domains.message.application.dto.CommentCreateAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentPageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
+import com.drizzlepal.domains.message.application.dto.ReadAllAppDto;
+import com.drizzlepal.domains.message.application.service.MessageAppServiceImpl;
 import com.drizzlepal.domains.message.domain.exception.CommentNotFoundException;
 import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyException;
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundException;
@@ -33,7 +33,7 @@ import com.drizzlepal.domains.message.domain.model.aggregate.Message;
 import com.drizzlepal.domains.message.domain.repository.CommentRepository;
 import com.drizzlepal.domains.message.domain.repository.MessageRepository;
 
-/** MessageServiceImpl 测试。 */
+/** MessageAppServiceImpl 测试。 */
 @ExtendWith(MockitoExtension.class)
 class MessageServiceImplTest {
 
@@ -48,9 +48,9 @@ class MessageServiceImplTest {
                 .thenReturn(List.of(message));
         when(messageRepository.countByReceiverId(eq("user-1"), eq(false), eq(null))).thenReturn(1L);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
-        PageResult<MessageDTO> result = service.listMessages(new MessagePageQuery(1, 20, false, null), "user-1");
+        PageResult<MessageAppDto> result = service.listMessages(new MessagePageAppDto(1, 20, false, null), "user-1");
 
         assertEquals(1, result.getRecords().size());
         assertEquals(1L, result.getTotal());
@@ -68,9 +68,9 @@ class MessageServiceImplTest {
         when(messageRepository.findById("msg-1")).thenReturn(Optional.of(message));
         when(messageRepository.markReadById("msg-1", "user-1")).thenReturn(1);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
-        MessageDTO dto = service.markRead("msg-1", "user-1");
+        MessageAppDto dto = service.markRead("msg-1", "user-1");
         assertEquals(true, dto.getReadStatus());
     }
 
@@ -81,7 +81,7 @@ class MessageServiceImplTest {
 
         when(messageRepository.findById("msg-999")).thenReturn(Optional.empty());
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         assertThrows(MessageNotFoundException.class, () -> service.markRead("msg-999", "user-1"));
     }
@@ -94,7 +94,7 @@ class MessageServiceImplTest {
         Message message = new Message("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         when(messageRepository.findById("msg-1")).thenReturn(Optional.of(message));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         assertThrows(AccessDeniedException.class, () -> service.markRead("msg-1", "user-2"));
     }
@@ -106,9 +106,9 @@ class MessageServiceImplTest {
 
         when(messageRepository.markAllReadByReceiverId("user-1")).thenReturn(5);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
-        ReadAllResult result = service.markAllRead(new MessageReadAllCmd(null), "user-1");
+        ReadAllAppDto result = service.markAllRead(new MessageReadAllAppDto(null), "user-1");
         assertEquals(true, result.isSuccess());
         assertEquals(5, result.getProcessedCount());
     }
@@ -118,13 +118,13 @@ class MessageServiceImplTest {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
 
-        CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", null, "great post");
+        CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", null, "great post");
         Comment comment = new Comment("cmt-1", "POST", "target-1", "user-1", null, "great post");
         when(commentRepository.save(any(Comment.class))).thenReturn(comment);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
-        CommentDTO dto = service.createComment(cmd, "user-1");
+        CommentAppDto dto = service.createComment(cmd, "user-1");
         assertEquals("great post", dto.getContent());
         assertEquals("user-1", dto.getAuthorId());
         assertEquals(null, dto.getParentId());
@@ -136,10 +136,10 @@ class MessageServiceImplTest {
         CommentRepository commentRepository = mock(CommentRepository.class);
 
         Comment parent = new Comment("parent-1", "POST", "target-1", "user-1", "top-1", "already nested");
-        CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", "parent-1", "deep reply");
+        CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "parent-1", "deep reply");
         when(commentRepository.findById("parent-1")).thenReturn(Optional.of(parent));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         assertThrows(InvalidNestedReplyException.class, () -> service.createComment(cmd, "user-2"));
     }
@@ -149,10 +149,10 @@ class MessageServiceImplTest {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
 
-        CommentCreateCmd cmd = new CommentCreateCmd("POST", "target-1", "missing-parent", "reply");
+        CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "missing-parent", "reply");
         when(commentRepository.findById("missing-parent")).thenReturn(Optional.empty());
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         assertThrows(CommentNotFoundException.class, () -> service.createComment(cmd, "user-2"));
     }
@@ -165,7 +165,7 @@ class MessageServiceImplTest {
         Comment comment = new Comment("cmt-1", "POST", "target-1", "user-1", null, "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         service.deleteComment("cmt-1", "user-1");
     }
@@ -178,7 +178,7 @@ class MessageServiceImplTest {
         Comment comment = new Comment("cmt-1", "POST", "target-1", "user-1", null, "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         assertThrows(AccessDeniedException.class, () -> service.deleteComment("cmt-1", "user-2"));
     }
@@ -190,7 +190,7 @@ class MessageServiceImplTest {
 
         when(commentRepository.findById("cmt-999")).thenReturn(Optional.empty());
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         assertThrows(CommentNotFoundException.class, () -> service.deleteComment("cmt-999", "user-1"));
     }
@@ -207,9 +207,9 @@ class MessageServiceImplTest {
         when(commentRepository.countTopLevelByTarget(eq("POST"), eq("target-1"))).thenReturn(1L);
         when(commentRepository.findChildrenByParentId(eq("top-1"))).thenReturn(List.of(child));
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
-        PageResult<CommentDTO> result = service.listComments(new CommentPageQuery("POST", "target-1", 1, 20));
+        PageResult<CommentAppDto> result = service.listComments(new CommentPageAppDto("POST", "target-1", 1, 20));
         assertEquals(1, result.getRecords().size());
         assertEquals(1L, result.getTotal());
         assertEquals(1, result.getRecords().get(0).getChildren().size());
@@ -228,9 +228,9 @@ class MessageServiceImplTest {
         when(commentRepository.countTopLevelByTarget(eq("POST"), eq("target-1"))).thenReturn(1L);
         when(commentRepository.findChildrenByParentId(eq("top-1"))).thenReturn(List.of());
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
-        PageResult<CommentDTO> result = service.listComments(new CommentPageQuery("POST", "target-1", 1, 20));
+        PageResult<CommentAppDto> result = service.listComments(new CommentPageAppDto("POST", "target-1", 1, 20));
         assertEquals(1, result.getRecords().size());
         assertEquals(1L, result.getTotal());
     }
@@ -240,7 +240,7 @@ class MessageServiceImplTest {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
 
         assertEquals(0, service.findCommentsByIds(List.of()).size());
         assertEquals(0, service.findCommentsByIds(null).size());
@@ -252,7 +252,7 @@ class MessageServiceImplTest {
         MessageRepository messageRepository = mock(MessageRepository.class);
         CommentRepository commentRepository = mock(CommentRepository.class);
 
-        MessageServiceImpl service = new MessageServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
         assertNotNull(service);
     }
 

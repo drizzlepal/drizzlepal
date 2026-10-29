@@ -17,13 +17,13 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.message.application.dto.CommentDTO;
-import com.drizzlepal.domains.message.application.dto.CommentPageQuery;
-import com.drizzlepal.domains.message.application.dto.MessageDTO;
-import com.drizzlepal.domains.message.application.dto.MessagePageQuery;
-import com.drizzlepal.domains.message.application.dto.MessageReadAllCmd;
-import com.drizzlepal.domains.message.application.dto.ReadAllResult;
-import com.drizzlepal.domains.message.application.service.MessageService;
+import com.drizzlepal.domains.message.application.dto.CommentAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentPageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
+import com.drizzlepal.domains.message.application.dto.ReadAllAppDto;
+import com.drizzlepal.domains.message.application.service.MessageAppService;
 import com.drizzlepal.domains.message.infrastructure.controller.request.CommentCreateRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,7 +35,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/message")
 public class MessageController implements InfrastructureController {
 
-    private final MessageService messageService;
+    private final MessageAppService messageService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -45,7 +45,7 @@ public class MessageController implements InfrastructureController {
      * @param messageService       消息与评论应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public MessageController(MessageService messageService, TokenContextProvider tokenContextProvider) {
+    public MessageController(MessageAppService messageService, TokenContextProvider tokenContextProvider) {
         this.messageService = messageService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -61,7 +61,7 @@ public class MessageController implements InfrastructureController {
      */
     @Operation(summary = "分页查询我的消息")
     @GetMapping("/messages")
-    public ResponseEntity<PageResult<MessageDTO>> listMessages(@RequestParam int page, @RequestParam int size,
+    public ResponseEntity<PageResult<MessageAppDto>> listMessages(@RequestParam int page, @RequestParam int size,
             @RequestParam(required = false) Boolean readStatus, @RequestParam(required = false) String relatedId) {
         if (page < 1) {
             throw new AccessDeniedException("页码必须大于等于 1");
@@ -72,8 +72,8 @@ public class MessageController implements InfrastructureController {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 GET /api/message/messages page={} size={} readStatus={} relatedId={} userId={}",
                 page, size, readStatus, relatedId, userId);
-        PageResult<MessageDTO> result = messageService
-                .listMessages(new MessagePageQuery(page, size, readStatus, relatedId), userId);
+        PageResult<MessageAppDto> result = messageService
+                .listMessages(new MessagePageAppDto(page, size, readStatus, relatedId), userId);
         return ResponseEntity.ok(result);
     }
 
@@ -85,14 +85,14 @@ public class MessageController implements InfrastructureController {
      */
     @Operation(summary = "标单条消息已读")
     @PostMapping("/messages/{messageId}/read")
-    public ResponseEntity<MessageDTO> markRead(@PathVariable String messageId) {
+    public ResponseEntity<MessageAppDto> markRead(@PathVariable String messageId) {
         if (messageId == null || messageId.isBlank()) {
             throw new AccessDeniedException("消息 ID 不能为空");
         }
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 POST /api/message/messages/{messageId}/read messageId={} userId={}", messageId,
                 userId);
-        MessageDTO dto = messageService.markRead(messageId, userId);
+        MessageAppDto dto = messageService.markRead(messageId, userId);
         return ResponseEntity.ok(dto);
     }
 
@@ -104,10 +104,10 @@ public class MessageController implements InfrastructureController {
      */
     @Operation(summary = "标记全部已读")
     @PostMapping("/messages/read-all")
-    public ResponseEntity<ReadAllResult> markAllRead(@RequestBody(required = false) List<String> messageIds) {
+    public ResponseEntity<ReadAllAppDto> markAllRead(@RequestBody(required = false) List<String> messageIds) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 POST /api/message/messages/read-all messageIds={} userId={}", messageIds, userId);
-        ReadAllResult result = messageService.markAllRead(new MessageReadAllCmd(messageIds), userId);
+        ReadAllAppDto result = messageService.markAllRead(new MessageReadAllAppDto(messageIds), userId);
         return ResponseEntity.ok(result);
     }
 
@@ -122,7 +122,7 @@ public class MessageController implements InfrastructureController {
      */
     @Operation(summary = "按目标查询评论列表")
     @GetMapping("/comments")
-    public ResponseEntity<PageResult<CommentDTO>> listComments(@RequestParam String targetType,
+    public ResponseEntity<PageResult<CommentAppDto>> listComments(@RequestParam String targetType,
             @RequestParam String targetId, @RequestParam int page, @RequestParam int size) {
         if (targetType == null || targetType.isBlank()) {
             throw new AccessDeniedException("目标资源类型不能为空");
@@ -138,8 +138,8 @@ public class MessageController implements InfrastructureController {
         }
         LogUtils.interfaceLog("接口调用 GET /api/message/comments targetType={} targetId={} page={} size={}", targetType,
                 targetId, page, size);
-        PageResult<CommentDTO> result = messageService
-                .listComments(new CommentPageQuery(targetType, targetId, page, size));
+        PageResult<CommentAppDto> result = messageService
+                .listComments(new CommentPageAppDto(targetType, targetId, page, size));
         return ResponseEntity.ok(result);
     }
 
@@ -151,7 +151,7 @@ public class MessageController implements InfrastructureController {
      */
     @Operation(summary = "发表评论/回复")
     @PostMapping("/comments")
-    public ResponseEntity<CommentDTO> createComment(@RequestBody CommentCreateRequest request) {
+    public ResponseEntity<CommentAppDto> createComment(@RequestBody CommentCreateRequest request) {
         if (request == null) {
             throw new AccessDeniedException("请求体不能为空");
         }
@@ -159,7 +159,7 @@ public class MessageController implements InfrastructureController {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 POST /api/message/comments targetType={} targetId={} parentId={} userId={}",
                 request.getTargetType(), request.getTargetId(), request.getParentId(), userId);
-        CommentDTO dto = messageService.createComment(request.toCommand(), userId);
+        CommentAppDto dto = messageService.createComment(request.toCommand(), userId);
         return ResponseEntity.status(201).body(dto);
     }
 

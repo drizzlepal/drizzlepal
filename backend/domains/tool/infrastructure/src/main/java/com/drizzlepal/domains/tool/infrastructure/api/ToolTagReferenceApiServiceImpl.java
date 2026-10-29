@@ -2,14 +2,14 @@ package com.drizzlepal.domains.tool.infrastructure.api;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.tool.api.ToolTagReferenceApiService;
+import com.drizzlepal.domains.tool.api.ToolTagReferenceRpcApi;
 import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolTagMapper;
 
 /**
  * tool 域标签引用门面实现：统计/重映射 tool_tag 中的标签引用。
  */
 @Component
-public class ToolTagReferenceApiServiceImpl implements ToolTagReferenceApiService {
+public class ToolTagReferenceApiServiceImpl implements ToolTagReferenceRpcApi {
 
     private final ToolTagMapper toolTagMapper;
 

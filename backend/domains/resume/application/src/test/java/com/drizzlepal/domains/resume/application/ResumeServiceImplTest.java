@@ -8,12 +8,12 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.resume.application.dto.CreateResumeCommand;
-import com.drizzlepal.domains.resume.application.dto.ResumeResult;
-import com.drizzlepal.domains.resume.application.dto.UpdateResumeCommand;
-import com.drizzlepal.domains.resume.application.model.ResumeQuery;
-import com.drizzlepal.domains.resume.application.service.ResumeService;
-import com.drizzlepal.domains.resume.application.service.ResumeServiceImpl;
+import com.drizzlepal.domains.resume.application.dto.CreateResumeAppDto;
+import com.drizzlepal.domains.resume.application.dto.ResumeAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateResumeAppDto;
+import com.drizzlepal.domains.resume.application.model.ResumeQueryAppModel;
+import com.drizzlepal.domains.resume.application.service.ResumeAppService;
+import com.drizzlepal.domains.resume.application.service.ResumeAppServiceImpl;
 import com.drizzlepal.domains.resume.application.support.InMemoryProjectExperienceRepository;
 import com.drizzlepal.domains.resume.application.support.InMemoryResumeRepository;
 import com.drizzlepal.domains.resume.application.support.InMemoryResumeTemplateRepository;
@@ -45,7 +45,7 @@ class ResumeServiceImplTest {
 
     private InMemoryResumeTemplateRepository templateRepository;
 
-    private ResumeService service;
+    private ResumeAppService service;
 
     @BeforeEach
     void setUp() {
@@ -53,14 +53,14 @@ class ResumeServiceImplTest {
         skillRepository = new InMemorySkillRepository();
         projectRepository = new InMemoryProjectExperienceRepository();
         templateRepository = new InMemoryResumeTemplateRepository();
-        service = new ResumeServiceImpl(resumeRepository, skillRepository, projectRepository, templateRepository,
+        service = new ResumeAppServiceImpl(resumeRepository, skillRepository, projectRepository, templateRepository,
                 mock(DomainLogger.class));
     }
 
     @Test
     void create_shouldCreateDraftResume() {
-        ResumeResult result = service
-                .create(new CreateResumeCommand("后端简历", "Java 工程师", "tpl-classic", "{\"fullName\":\"张三\"}"), "user-1");
+        ResumeAppDto result = service
+                .create(new CreateResumeAppDto("后端简历", "Java 工程师", "tpl-classic", "{\"fullName\":\"张三\"}"), "user-1");
 
         TestIo.input("name", "后端简历");
         TestIo.output("status", result.getStatus());
@@ -75,7 +75,7 @@ class ResumeServiceImplTest {
 
     @Test
     void findById_shouldRejectResumeOfOtherOwner() {
-        ResumeResult created = service.create(new CreateResumeCommand("共享简历", "Java 工程师", null, null), "user-1");
+        ResumeAppDto created = service.create(new CreateResumeAppDto("共享简历", "Java 工程师", null, null), "user-1");
 
         TestIo.input("ownerId", "user-2");
         TestIo.output("exception", ResumeNotBelongToUserException.class.getSimpleName());
@@ -84,9 +84,9 @@ class ResumeServiceImplTest {
 
     @Test
     void update_shouldChangeStatusNameAndProfile() {
-        ResumeResult created = service.create(new CreateResumeCommand("旧名称", "Java 工程师", null, null), "user-1");
+        ResumeAppDto created = service.create(new CreateResumeAppDto("旧名称", "Java 工程师", null, null), "user-1");
 
-        ResumeResult updated = service.update(new UpdateResumeCommand(created.getId(), "新名称", "产品经理", null,
+        ResumeAppDto updated = service.update(new UpdateResumeAppDto(created.getId(), "新名称", "产品经理", null,
                 "{\"summary\":\"简介\"}", ResumeStatus.COMPLETED), "user-1");
 
         TestIo.input("resumeId", created.getId());
@@ -99,13 +99,13 @@ class ResumeServiceImplTest {
 
     @Test
     void page_shouldFilterByKeywordAndStatus() {
-        service.create(new CreateResumeCommand("Java 简历", "Java 工程师", null, null), "user-1");
-        ResumeResult second = service.create(new CreateResumeCommand("产品简历", "产品经理", null, null), "user-1");
-        service.update(new UpdateResumeCommand(second.getId(), "产品简历", "产品经理", null, null, ResumeStatus.COMPLETED),
+        service.create(new CreateResumeAppDto("Java 简历", "Java 工程师", null, null), "user-1");
+        ResumeAppDto second = service.create(new CreateResumeAppDto("产品简历", "产品经理", null, null), "user-1");
+        service.update(new UpdateResumeAppDto(second.getId(), "产品简历", "产品经理", null, null, ResumeStatus.COMPLETED),
                 "user-1");
 
-        PageResult<ResumeResult> byKeyword = service.page(new ResumeQuery(1, 10, "Java", null), "user-1");
-        PageResult<ResumeResult> byStatus = service.page(new ResumeQuery(1, 10, null, "COMPLETED"), "user-1");
+        PageResult<ResumeAppDto> byKeyword = service.page(new ResumeQueryAppModel(1, 10, "Java", null), "user-1");
+        PageResult<ResumeAppDto> byStatus = service.page(new ResumeQueryAppModel(1, 10, null, "COMPLETED"), "user-1");
 
         TestIo.input("keyword", "Java");
         TestIo.output("keywordTotal", byKeyword.getTotal());
@@ -118,7 +118,7 @@ class ResumeServiceImplTest {
 
     @Test
     void findById_shouldAssembleSkillsProjectsAndTemplateName() {
-        ResumeResult created = service.create(new CreateResumeCommand("完整简历", "Java 工程师", "tpl-classic", null),
+        ResumeAppDto created = service.create(new CreateResumeAppDto("完整简历", "Java 工程师", "tpl-classic", null),
                 "user-1");
         skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1")));
         projectRepository.save(new ProjectExperience(new ProjectExperienceId("project-1"), "user-1", "交易中台", "某公司",
@@ -128,7 +128,7 @@ class ResumeServiceImplTest {
         service.replaceSkills(created.getId(), List.of("skill-1"), "user-1");
         service.replaceProjects(created.getId(), List.of("project-1"), "user-1");
 
-        ResumeResult result = service.findById(created.getId(), "user-1");
+        ResumeAppDto result = service.findById(created.getId(), "user-1");
 
         TestIo.input("resumeId", created.getId());
         TestIo.output("skillCount", result.getSkills().size());
@@ -142,7 +142,7 @@ class ResumeServiceImplTest {
 
     @Test
     void replaceSkills_shouldPersistNormalizedSkillIds() {
-        ResumeResult created = service.create(new CreateResumeCommand("技能简历", "Java 工程师", null, null), "user-1");
+        ResumeAppDto created = service.create(new CreateResumeAppDto("技能简历", "Java 工程师", null, null), "user-1");
         skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, null, List.of()));
 
         service.replaceSkills(created.getId(), List.of("skill-1", "skill-1", " ", ""), "user-1");
@@ -154,7 +154,7 @@ class ResumeServiceImplTest {
 
     @Test
     void replaceSkills_shouldRejectMissingSkill() {
-        ResumeResult created = service.create(new CreateResumeCommand("技能简历", "Java 工程师", null, null), "user-1");
+        ResumeAppDto created = service.create(new CreateResumeAppDto("技能简历", "Java 工程师", null, null), "user-1");
 
         TestIo.input("skillId", "missing-skill");
         TestIo.output("exception", SkillNotFoundException.class.getSimpleName());
@@ -164,7 +164,7 @@ class ResumeServiceImplTest {
 
     @Test
     void delete_shouldRemoveResumeAndRelations() {
-        ResumeResult created = service.create(new CreateResumeCommand("待删简历", "Java 工程师", null, null), "user-1");
+        ResumeAppDto created = service.create(new CreateResumeAppDto("待删简历", "Java 工程师", null, null), "user-1");
         skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, null, List.of()));
         service.replaceSkills(created.getId(), List.of("skill-1"), "user-1");
 

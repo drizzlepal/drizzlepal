@@ -11,7 +11,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DepartmentAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DepartmentResponse;
-import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryService;
+import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryAppService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,7 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/medgo/departments")
 public class DepartmentController implements InfrastructureController {
 
-    private final StaffingQueryService staffingQueryService;
+    private final StaffingQueryAppService staffingQueryService;
 
     private final DepartmentAssembler departmentAssembler;
 
@@ -30,7 +30,7 @@ public class DepartmentController implements InfrastructureController {
      *
      * @param staffingQueryService 科室与医生查询服务
      */
-    public DepartmentController(StaffingQueryService staffingQueryService, DepartmentAssembler departmentAssembler) {
+    public DepartmentController(StaffingQueryAppService staffingQueryService, DepartmentAssembler departmentAssembler) {
         this.staffingQueryService = staffingQueryService;
         this.departmentAssembler = departmentAssembler;
     }

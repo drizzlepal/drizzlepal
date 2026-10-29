@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.tag.application.dto.CreateTagCommand;
-import com.drizzlepal.domains.tag.application.dto.MergeTagCommand;
-import com.drizzlepal.domains.tag.application.dto.TagResult;
-import com.drizzlepal.domains.tag.application.dto.UpdateTagCommand;
-import com.drizzlepal.domains.tag.application.service.TagAdminService;
+import com.drizzlepal.domains.tag.application.dto.CreateTagAppDto;
+import com.drizzlepal.domains.tag.application.dto.MergeTagAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagAppDto;
+import com.drizzlepal.domains.tag.application.dto.UpdateTagAppDto;
+import com.drizzlepal.domains.tag.application.service.TagAppService;
 import com.drizzlepal.domains.tag.infrastructure.controller.request.TagCreateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.request.TagMergeRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.request.TagUpdateRequest;
@@ -38,11 +38,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/tags")
 public class TagAdminController implements InfrastructureController {
 
-    private final TagAdminService tagAdminService;
+    private final TagAppService tagAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public TagAdminController(TagAdminService tagAdminService, TokenContextProvider tokenContextProvider) {
+    public TagAdminController(TagAppService tagAdminService, TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -62,7 +62,7 @@ public class TagAdminController implements InfrastructureController {
         return ResponseEntity
                 .ok(toResponse(
                         tagAdminService.create(
-                                new CreateTagCommand(request.getName(), request.getSlug(), request.getCategoryIds(),
+                                new CreateTagAppDto(request.getName(), request.getSlug(), request.getCategoryIds(),
                                         request.getColor(), request.getDescription(), request.getAliases()),
                                 currentUserId())));
     }
@@ -82,7 +82,7 @@ public class TagAdminController implements InfrastructureController {
         return ResponseEntity
                 .ok(toResponse(
                         tagAdminService.update(
-                                new UpdateTagCommand(id, request.getName(), request.getSlug(), request.getCategoryIds(),
+                                new UpdateTagAppDto(id, request.getName(), request.getSlug(), request.getCategoryIds(),
                                         request.getColor(), request.getDescription(), request.getAliases()),
                                 currentUserId())));
     }
@@ -110,7 +110,7 @@ public class TagAdminController implements InfrastructureController {
             @RequestParam(required = false) String categoryId) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tags page page={} size={} keyword={} categoryId={}", page, size,
                 keyword, categoryId);
-        PageResult<TagResult> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId,
+        PageResult<TagAppDto> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId,
                 currentUserId());
         return ResponseEntity.ok(new TagPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -144,14 +144,14 @@ public class TagAdminController implements InfrastructureController {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tags/merge sourceId={} targetId={}", request.getSourceId(),
                 request.getTargetId());
         return ResponseEntity.ok(toResponse(tagAdminService
-                .merge(new MergeTagCommand(request.getSourceId(), request.getTargetId()), currentUserId())));
+                .merge(new MergeTagAppDto(request.getSourceId(), request.getTargetId()), currentUserId())));
     }
 
     private String currentUserId() {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private TagResponse toResponse(TagResult result) {
+    private TagResponse toResponse(TagAppDto result) {
         return new TagResponse(result.getId(), result.getName(), result.getSlug(), result.getCategoryIds(),
                 result.getColor(), result.getDescription(), result.getAliases(), result.getUsageCount(),
                 result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(),

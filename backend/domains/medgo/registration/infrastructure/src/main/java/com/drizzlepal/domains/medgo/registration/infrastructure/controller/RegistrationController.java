@@ -20,10 +20,10 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.registration.application.dto.CreateRegistrationCommand;
-import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationResult;
-import com.drizzlepal.domains.medgo.registration.application.exception.RegistrationSessionRequiredException;
-import com.drizzlepal.domains.medgo.registration.application.service.RegistrationService;
+import com.drizzlepal.domains.medgo.registration.application.dto.CreateRegistrationAppDto;
+import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationAppDto;
+import com.drizzlepal.domains.medgo.registration.application.exception.RegistrationSessionRequiredAppException;
+import com.drizzlepal.domains.medgo.registration.application.service.RegistrationAppService;
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.request.RegistrationCreateRequest;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.PageResponse;
@@ -38,14 +38,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/medgo/registrations")
 public class RegistrationController implements InfrastructureController {
 
-    private final RegistrationService registrationService;
+    private final RegistrationAppService registrationService;
 
     /**
      * 构造挂号控制器。
      *
      * @param registrationService 挂号服务
      */
-    public RegistrationController(RegistrationService registrationService) {
+    public RegistrationController(RegistrationAppService registrationService) {
         this.registrationService = registrationService;
     }
 
@@ -64,7 +64,7 @@ public class RegistrationController implements InfrastructureController {
             @Valid @RequestBody RegistrationCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/medgo/registrations create shiftId={} patientName={}",
                 request.getShiftId(), request.getPatientName());
-        RegistrationResult result = registrationService.create(new CreateRegistrationCommand(requireSession(sessionId),
+        RegistrationAppDto result = registrationService.create(new CreateRegistrationAppDto(requireSession(sessionId),
                 request.getShiftId(), request.getPatientName(), request.getPatientPhone(), request.getPatientIdCard(),
                 request.getGender(), request.getRemark()));
         return ResponseEntity.ok(toResponse(result));
@@ -117,7 +117,7 @@ public class RegistrationController implements InfrastructureController {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/registrations page page={} size={} status={} dateFrom={}", page,
                 size, status, dateFrom);
         Set<RegistrationStatus> statuses = status == null ? Set.of() : Set.of(status);
-        PageResult<RegistrationResult> result = registrationService.listBySession(requireSession(sessionId), statuses,
+        PageResult<RegistrationAppDto> result = registrationService.listBySession(requireSession(sessionId), statuses,
                 dateFrom, page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -125,12 +125,12 @@ public class RegistrationController implements InfrastructureController {
 
     private String requireSession(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) {
-            throw new RegistrationSessionRequiredException();
+            throw new RegistrationSessionRequiredAppException();
         }
         return sessionId;
     }
 
-    private RegistrationResponse toResponse(RegistrationResult result) {
+    private RegistrationResponse toResponse(RegistrationAppDto result) {
         return new RegistrationResponse(result.getId(), result.getSerialNo(), result.getSessionId(),
                 result.getPatientName(), result.getPatientPhone(), result.getPatientIdCard(), result.getGender(),
                 result.getDeptId(), result.getDeptName(), result.getDoctorId(), result.getDoctorName(),

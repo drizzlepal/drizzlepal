@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.tag.application.dto.CreateTagCategoryCommand;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryResult;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.dto.UpdateTagCategoryCommand;
-import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.application.dto.CreateTagCategoryAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
+import com.drizzlepal.domains.tag.application.dto.UpdateTagCategoryAppDto;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 import com.drizzlepal.domains.tag.infrastructure.controller.request.TagCategoryCreateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.request.TagCategoryUpdateRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.response.TagCategoryPageResponse;
@@ -40,11 +40,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/tag-categories")
 public class TagCategoryAdminController implements InfrastructureController {
 
-    private final TagCategoryAdminService tagCategoryAdminService;
+    private final TagCategoryAppService tagCategoryAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public TagCategoryAdminController(TagCategoryAdminService tagCategoryAdminService,
+    public TagCategoryAdminController(TagCategoryAppService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {
         this.tagCategoryAdminService = tagCategoryAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -61,7 +61,7 @@ public class TagCategoryAdminController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<TagCategoryResponse> create(@Valid @RequestBody TagCategoryCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tag-categories create name={}", request.getName());
-        TagCategoryResult result = tagCategoryAdminService.create(new CreateTagCategoryCommand(request.getName(),
+        TagCategoryAppDto result = tagCategoryAdminService.create(new CreateTagCategoryAppDto(request.getName(),
                 request.getParentId(), request.getSort(), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -79,7 +79,7 @@ public class TagCategoryAdminController implements InfrastructureController {
     public ResponseEntity<TagCategoryResponse> update(@PathVariable String id,
             @Valid @RequestBody TagCategoryUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tag-categories/{id} update id={}", id);
-        TagCategoryResult result = tagCategoryAdminService.update(new UpdateTagCategoryCommand(id, request.getName(),
+        TagCategoryAppDto result = tagCategoryAdminService.update(new UpdateTagCategoryAppDto(id, request.getName(),
                 request.getParentId(), request.getSort(), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -118,7 +118,7 @@ public class TagCategoryAdminController implements InfrastructureController {
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories page page={} size={} keyword={}", page, size,
                 keyword);
-        PageResult<TagCategoryResult> result = tagCategoryAdminService.page(new Pageable(page, size), keyword,
+        PageResult<TagCategoryAppDto> result = tagCategoryAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         return ResponseEntity
                 .ok(new TagCategoryPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
@@ -144,13 +144,13 @@ public class TagCategoryAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private TagCategoryResponse toResponse(TagCategoryResult result) {
+    private TagCategoryResponse toResponse(TagCategoryAppDto result) {
         return new TagCategoryResponse(result.getId(), result.getName(), result.getParentId(), result.getSort(),
                 result.getDescription(), result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(),
                 result.getUpdatedAt(), result.isBuiltIn());
     }
 
-    private TagCategoryTreeNodeResponse toTreeResponse(TagCategoryTreeNode node) {
+    private TagCategoryTreeNodeResponse toTreeResponse(TagCategoryNodeAppDto node) {
         return new TagCategoryTreeNodeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getCreatedBy(), node.getUpdatedBy(), node.getCreatedAt(),
                 node.getUpdatedAt(), node.isBuiltIn(), node.getChildren().stream().map(this::toTreeResponse).toList());

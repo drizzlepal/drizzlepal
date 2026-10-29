@@ -7,11 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.resume.application.dto.CreateTemplateCommand;
-import com.drizzlepal.domains.resume.application.dto.TemplateResult;
-import com.drizzlepal.domains.resume.application.dto.UpdateTemplateCommand;
-import com.drizzlepal.domains.resume.application.service.TemplateService;
-import com.drizzlepal.domains.resume.application.service.TemplateServiceImpl;
+import com.drizzlepal.domains.resume.application.dto.CreateTemplateAppDto;
+import com.drizzlepal.domains.resume.application.dto.TemplateAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateTemplateAppDto;
+import com.drizzlepal.domains.resume.application.service.TemplateAppService;
+import com.drizzlepal.domains.resume.application.service.TemplateAppServiceImpl;
 import com.drizzlepal.domains.resume.application.support.InMemoryResumeTemplateRepository;
 import com.drizzlepal.domains.resume.domain.exception.BuiltinTemplateOperationException;
 import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundException;
@@ -28,21 +28,21 @@ class TemplateServiceImplTest {
 
     private InMemoryResumeTemplateRepository templateRepository;
 
-    private TemplateService service;
+    private TemplateAppService service;
 
     @BeforeEach
     void setUp() {
         templateRepository = new InMemoryResumeTemplateRepository();
         templateRepository.save(new ResumeTemplate(new ResumeTemplateId("tpl-classic"), null, "经典简历", "单栏排版",
                 "{\"sections\":[\"profile\"]}", true));
-        service = new TemplateServiceImpl(templateRepository, mock(DomainLogger.class));
+        service = new TemplateAppServiceImpl(templateRepository, mock(DomainLogger.class));
     }
 
     @Test
     void list_shouldReturnBuiltinAndOwnTemplates() {
-        service.create(new CreateTemplateCommand("我的模板", "自定义", "{\"sections\":[\"skills\"]}"), "user-1");
+        service.create(new CreateTemplateAppDto("我的模板", "自定义", "{\"sections\":[\"skills\"]}"), "user-1");
 
-        List<TemplateResult> templates = service.list("user-1");
+        List<TemplateAppDto> templates = service.list("user-1");
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("size", templates.size());
@@ -55,8 +55,8 @@ class TemplateServiceImplTest {
 
     @Test
     void create_shouldCreateCustomTemplate() {
-        TemplateResult result = service
-                .create(new CreateTemplateCommand("我的模板", "自定义", "{\"accentColor\":\"#ff0000\"}"), "user-1");
+        TemplateAppDto result = service
+                .create(new CreateTemplateAppDto("我的模板", "自定义", "{\"accentColor\":\"#ff0000\"}"), "user-1");
 
         TestIo.input("name", "我的模板");
         TestIo.output("builtin", result.isBuiltin());
@@ -70,7 +70,7 @@ class TemplateServiceImplTest {
         TestIo.input("templateId", "tpl-classic");
         TestIo.output("exception", BuiltinTemplateOperationException.class.getSimpleName());
         assertThrows(BuiltinTemplateOperationException.class,
-                () -> service.update(new UpdateTemplateCommand("tpl-classic", "改名", null, "{}"), "user-1"));
+                () -> service.update(new UpdateTemplateAppDto("tpl-classic", "改名", null, "{}"), "user-1"));
     }
 
     @Test
@@ -82,12 +82,12 @@ class TemplateServiceImplTest {
 
     @Test
     void update_shouldRejectTemplateOfOtherOwner() {
-        TemplateResult created = service.create(new CreateTemplateCommand("我的模板", "自定义", "{}"), "user-1");
+        TemplateAppDto created = service.create(new CreateTemplateAppDto("我的模板", "自定义", "{}"), "user-1");
 
         TestIo.input("ownerId", "user-2");
         TestIo.output("exception", ResumeTemplateNotFoundException.class.getSimpleName());
         assertThrows(ResumeTemplateNotFoundException.class,
-                () -> service.update(new UpdateTemplateCommand(created.getId(), "改名", null, "{}"), "user-2"));
+                () -> service.update(new UpdateTemplateAppDto(created.getId(), "改名", null, "{}"), "user-2"));
     }
 
 }

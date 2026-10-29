@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller;
 
-import com.drizzlepal.domains.agentic.application.dto.MessageResult;
-import com.drizzlepal.domains.agentic.application.dto.SessionDetailResult;
-import com.drizzlepal.domains.agentic.application.dto.SessionResult;
-import com.drizzlepal.domains.agentic.application.service.SessionAdminService;
+import com.drizzlepal.domains.agentic.application.dto.MessageAppDto;
+import com.drizzlepal.domains.agentic.application.dto.SessionDetailAppDto;
+import com.drizzlepal.domains.agentic.application.dto.SessionAppDto;
+import com.drizzlepal.domains.agentic.application.service.SessionAppService;
 import com.drizzlepal.domains.agentic.infrastructure.controller.request.CreateSessionRequest;
 import com.drizzlepal.domains.agentic.infrastructure.controller.request.SendMessageRequest;
 import com.drizzlepal.domains.agentic.infrastructure.controller.request.UpdateSessionRequest;
@@ -35,13 +35,13 @@ import jakarta.validation.constraints.NotBlank;
 @RequestMapping("/api/agentic/sessions")
 public class SessionController implements InfrastructureController {
 
-    private final SessionAdminService sessionAdminService;
+    private final SessionAppService sessionAdminService;
     private final TokenContextProvider tokenContextProvider;
 
     /**
      * 构造会话管理控制器。
      */
-    public SessionController(SessionAdminService sessionAdminService, TokenContextProvider tokenContextProvider) {
+    public SessionController(SessionAppService sessionAdminService, TokenContextProvider tokenContextProvider) {
         this.sessionAdminService = sessionAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -57,10 +57,10 @@ public class SessionController implements InfrastructureController {
     @Operation(summary = "创建会话")
     @AuditLog(module = "agentic-session", action = "create", targetType = "session")
     @PostMapping
-    public ResponseEntity<SessionResult> create(@Valid @RequestBody CreateSessionRequest request) {
+    public ResponseEntity<SessionAppDto> create(@Valid @RequestBody CreateSessionRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/agentic/sessions create title={}", request.getTitle());
-        SessionResult result = sessionAdminService
-                .create(new com.drizzlepal.domains.agentic.application.dto.CreateSessionCommand(request.getTitle(),
+        SessionAppDto result = sessionAdminService
+                .create(new com.drizzlepal.domains.agentic.application.dto.CreateSessionAppDto(request.getTitle(),
                         request.getProviderId(), request.getModel(), currentUserId()), currentUserId());
         return ResponseEntity.ok(result);
     }
@@ -70,9 +70,9 @@ public class SessionController implements InfrastructureController {
      */
     @Operation(summary = "查询会话详情")
     @GetMapping("/{id}")
-    public ResponseEntity<SessionDetailResult> findById(@PathVariable @NotBlank String id) {
+    public ResponseEntity<SessionDetailAppDto> findById(@PathVariable @NotBlank String id) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/sessions/{id} findById id={}", id);
-        SessionDetailResult result = sessionAdminService.findById(id, currentUserId());
+        SessionDetailAppDto result = sessionAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(result);
     }
 
@@ -81,11 +81,11 @@ public class SessionController implements InfrastructureController {
      */
     @Operation(summary = "分页查询会话列表")
     @GetMapping
-    public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.SessionPageResult> page(
+    public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.SessionPageAppDto> page(
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String status) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/sessions page={} size={} status={}", page, size, status);
-        com.drizzlepal.domains.agentic.application.dto.SessionPageResult result = sessionAdminService
+        com.drizzlepal.domains.agentic.application.dto.SessionPageAppDto result = sessionAdminService
                 .pageByUserId(currentUserId(), page, size, status);
         return ResponseEntity.ok(result);
     }
@@ -96,11 +96,11 @@ public class SessionController implements InfrastructureController {
     @Operation(summary = "更新会话")
     @AuditLog(module = "agentic-session", action = "update", targetType = "session")
     @PutMapping("/{id}")
-    public ResponseEntity<SessionResult> update(@PathVariable @NotBlank String id,
+    public ResponseEntity<SessionAppDto> update(@PathVariable @NotBlank String id,
             @Valid @RequestBody UpdateSessionRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/agentic/sessions/{id} update id={}", id);
-        SessionResult result = sessionAdminService
-                .update(new com.drizzlepal.domains.agentic.application.dto.UpdateSessionCommand(id, request.getTitle(),
+        SessionAppDto result = sessionAdminService
+                .update(new com.drizzlepal.domains.agentic.application.dto.UpdateSessionAppDto(id, request.getTitle(),
                         request.getModel()), currentUserId());
         return ResponseEntity.ok(result);
     }
@@ -147,12 +147,12 @@ public class SessionController implements InfrastructureController {
     @Operation(summary = "发送消息")
     @AuditLog(module = "agentic-session", action = "sendMessage", targetType = "session")
     @PostMapping("/{id}/messages")
-    public ResponseEntity<MessageResult> sendMessage(@PathVariable @NotBlank String id,
+    public ResponseEntity<MessageAppDto> sendMessage(@PathVariable @NotBlank String id,
             @Valid @RequestBody SendMessageRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/agentic/sessions/{id}/messages sendMessage id={}", id);
-        MessageResult result = sessionAdminService
+        MessageAppDto result = sessionAdminService
                 .sendMessage(
-                        new com.drizzlepal.domains.agentic.application.dto.SendMessageCommand(id,
+                        new com.drizzlepal.domains.agentic.application.dto.SendMessageAppDto(id,
                                 request.getProviderId(), request.getModel(), request.getContent(), currentUserId()),
                         currentUserId());
         return ResponseEntity.ok(result);
@@ -163,11 +163,11 @@ public class SessionController implements InfrastructureController {
      */
     @Operation(summary = "获取会话消息列表")
     @GetMapping("/{id}/messages")
-    public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.MessagePageResult> getMessages(
+    public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.MessagePageAppDto> getMessages(
             @PathVariable @NotBlank String id, @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "50") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/sessions/{id}/messages page={} size={}", id, page, size);
-        com.drizzlepal.domains.agentic.application.dto.MessagePageResult result = sessionAdminService.getMessages(id,
+        com.drizzlepal.domains.agentic.application.dto.MessagePageAppDto result = sessionAdminService.getMessages(id,
                 currentUserId(), page, size);
         return ResponseEntity.ok(result);
     }

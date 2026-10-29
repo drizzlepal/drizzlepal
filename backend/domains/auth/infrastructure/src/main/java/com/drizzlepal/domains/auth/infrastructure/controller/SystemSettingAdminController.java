@@ -2,9 +2,9 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.application.dto.SettingResult;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.SettingValueService;
+import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.SettingValueRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SettingValueDto;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -26,11 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin/system-settings")
 public class SystemSettingAdminController implements InfrastructureController {
 
-    private final SettingValueService settingValueService;
+    private final SettingValueAppService settingValueService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    private final AuthorizationService authorizationService;
+    private final AuthorizationAppService authorizationService;
 
     private final ObjectMapper objectMapper;
 
@@ -42,8 +42,8 @@ public class SystemSettingAdminController implements InfrastructureController {
      * @param authorizationService 授权服务
      * @param objectMapper         JSON 对象映射器
      */
-    public SystemSettingAdminController(SettingValueService settingValueService,
-            TokenContextProvider tokenContextProvider, AuthorizationService authorizationService,
+    public SystemSettingAdminController(SettingValueAppService settingValueService,
+            TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService,
             ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
         this.tokenContextProvider = tokenContextProvider;
@@ -63,7 +63,7 @@ public class SystemSettingAdminController implements InfrastructureController {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.detail");
         LogUtils.interfaceLog("接口调用 GET /api/admin/system-settings/{} operatorId={}", key, operatorId);
-        SettingResult result = settingValueService.getSystemSetting(key);
+        SettingAppDto result = settingValueService.getSystemSetting(key);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
     }
 
@@ -81,7 +81,7 @@ public class SystemSettingAdminController implements InfrastructureController {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.update");
         LogUtils.interfaceLog("接口调用 PUT /api/admin/system-settings/{} operatorId={}", key, operatorId);
         String valueJson = request.value() == null ? "{}" : request.value().toString();
-        SettingResult result = settingValueService.updateSystemSetting(key, valueJson, operatorId);
+        SettingAppDto result = settingValueService.updateSystemSetting(key, valueJson, operatorId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
     }
 

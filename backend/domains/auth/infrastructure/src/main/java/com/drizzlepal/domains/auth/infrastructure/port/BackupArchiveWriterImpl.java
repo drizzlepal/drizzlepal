@@ -7,18 +7,18 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import com.drizzlepal.domains.auth.application.exception.BackupExportFailedException;
-import com.drizzlepal.domains.auth.application.model.BackupManifest;
-import com.drizzlepal.domains.auth.application.model.BackupObjectFile;
-import com.drizzlepal.domains.auth.application.model.TableSqlFile;
-import com.drizzlepal.domains.auth.application.port.BackupArchiveWriter;
+import com.drizzlepal.domains.auth.application.exception.BackupExportFailedAppException;
+import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
+import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
+import com.drizzlepal.domains.auth.application.model.TableSqlFileAppModel;
+import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
 
 /**
  * 备份 zip 写出器（纯静态工具）：结构为 manifest.json + sql/&lt;schema&gt;/&lt;table&gt;.sql +
  * objects/&lt;bucket&gt;/&lt;objectKey&gt;；脚本条目顺序即导入执行顺序（父表在前），
  * 对象条目跟在脚本之后；条目名做安全校验与清洗，防 Zip Slip。
  */
-public final class BackupArchiveWriterImpl implements BackupArchiveWriter {
+public final class BackupArchiveWriterImpl implements BackupArchiveWriterAppPort {
 
     private static final String MANIFEST_ENTRY = "manifest.json";
 
@@ -27,27 +27,27 @@ public final class BackupArchiveWriterImpl implements BackupArchiveWriter {
     private BackupArchiveWriterImpl() {}
 
     @Override
-    public byte[] write(BackupManifest manifest, List<TableSqlFile> files, List<BackupObjectFile> objectFiles) {
+    public byte[] write(BackupManifestAppModel manifest, List<TableSqlFileAppModel> files, List<BackupObjectFileAppModel> objectFiles) {
         if (manifest == null) {
             throw new IllegalArgumentException("备份清单不能为空");
         }
         if (files == null) {
             throw new IllegalArgumentException("脚本文件列表不能为空");
         }
-        List<BackupObjectFile> objects = objectFiles == null ? List.of() : objectFiles;
+        List<BackupObjectFileAppModel> objects = objectFiles == null ? List.of() : objectFiles;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
             putEntry(zip, MANIFEST_ENTRY, manifest.toJson().getBytes(StandardCharsets.UTF_8));
-            for (TableSqlFile file : files) {
+            for (TableSqlFileAppModel file : files) {
                 String entryName = "sql/" + sanitize(file.schema()) + "/" + sanitize(file.table()) + ".sql";
                 String header = "-- " + file.schema() + "." + file.table() + " rows=" + file.rows() + "\n";
                 putEntry(zip, entryName, (header + file.content()).getBytes(StandardCharsets.UTF_8));
             }
-            for (BackupObjectFile objectFile : objects) {
+            for (BackupObjectFileAppModel objectFile : objects) {
                 putEntry(zip, OBJECT_ENTRY_PREFIX + objectEntryName(objectFile), objectFile.content());
             }
         } catch (IOException e) {
-            throw new BackupExportFailedException("生成备份压缩包失败: " + e.getMessage(), e);
+            throw new BackupExportFailedAppException("生成备份压缩包失败: " + e.getMessage(), e);
         }
         return out.toByteArray();
     }
@@ -58,16 +58,16 @@ public final class BackupArchiveWriterImpl implements BackupArchiveWriter {
      * @param objectFile 对象文件条目
      * @return 相对条目名
      */
-    static String objectEntryName(BackupObjectFile objectFile) {
+    static String objectEntryName(BackupObjectFileAppModel objectFile) {
         String bucket = sanitize(objectFile.bucket());
         String key = objectFile.objectKey();
         if (key.startsWith("/") || key.contains("\\")) {
-            throw new BackupExportFailedException("备份对象键非法: " + key);
+            throw new BackupExportFailedAppException("备份对象键非法: " + key);
         }
         String[] segments = key.split("/");
         for (String segment : segments) {
             if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) {
-                throw new BackupExportFailedException("备份对象键非法: " + key);
+                throw new BackupExportFailedAppException("备份对象键非法: " + key);
             }
         }
         return bucket + "/" + key;

@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
-import com.drizzlepal.domains.tag.application.model.TagCacheNames;
+import com.drizzlepal.domains.tag.application.model.TagCacheNamesAppModel;
 import com.drizzlepal.domains.tag.domain.port.TagCachePort;
 
 /**
@@ -25,9 +25,9 @@ public class TagCachePortImpl implements TagCachePort {
      * @param cacheManager 缓存管理器
      */
     public TagCachePortImpl(CacheManager cacheManager) {
-        this.tagItemCache = cacheManager.getCache(TagCacheNames.TAG_ITEM);
-        this.categoryTreeCache = cacheManager.getCache(TagCacheNames.CATEGORY_TREE);
-        this.tagTreeCache = cacheManager.getCache(TagCacheNames.TAG_TREE);
+        this.tagItemCache = cacheManager.getCache(TagCacheNamesAppModel.TAG_ITEM);
+        this.categoryTreeCache = cacheManager.getCache(TagCacheNamesAppModel.CATEGORY_TREE);
+        this.tagTreeCache = cacheManager.getCache(TagCacheNamesAppModel.TAG_TREE);
     }
 
     @Override

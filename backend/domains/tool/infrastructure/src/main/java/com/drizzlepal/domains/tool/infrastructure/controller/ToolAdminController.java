@@ -20,10 +20,10 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.tool.application.dto.CreateToolCommand;
-import com.drizzlepal.domains.tool.application.dto.ToolResult;
-import com.drizzlepal.domains.tool.application.dto.UpdateToolCommand;
-import com.drizzlepal.domains.tool.application.service.ToolAdminService;
+import com.drizzlepal.domains.tool.application.dto.CreateToolAppDto;
+import com.drizzlepal.domains.tool.application.dto.ToolAppDto;
+import com.drizzlepal.domains.tool.application.dto.UpdateToolAppDto;
+import com.drizzlepal.domains.tool.application.service.ToolAdminAppService;
 import com.drizzlepal.domains.tool.infrastructure.controller.request.ToolCreateRequest;
 import com.drizzlepal.domains.tool.infrastructure.controller.request.ToolUpdateRequest;
 import com.drizzlepal.domains.tool.infrastructure.controller.response.ToolPageResponse;
@@ -39,7 +39,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/tools")
 public class ToolAdminController implements InfrastructureController {
 
-    private final ToolAdminService toolAdminService;
+    private final ToolAdminAppService toolAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -49,7 +49,7 @@ public class ToolAdminController implements InfrastructureController {
      * @param toolAdminService     工具管理服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ToolAdminController(ToolAdminService toolAdminService, TokenContextProvider tokenContextProvider) {
+    public ToolAdminController(ToolAdminAppService toolAdminService, TokenContextProvider tokenContextProvider) {
         this.toolAdminService = toolAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -61,7 +61,7 @@ public class ToolAdminController implements InfrastructureController {
     public ResponseEntity<ToolResponse> create(@Valid @RequestBody ToolCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tools create code={} name={}", request.getCode(),
                 request.getName());
-        CreateToolCommand command = new CreateToolCommand(request.getCode(), request.getName(),
+        CreateToolAppDto command = new CreateToolAppDto(request.getCode(), request.getName(),
                 request.getDescription(), request.getCategory(), request.getIcon(), request.getEnabled(),
                 request.getSortOrder(), request.getTagIds());
         return ResponseEntity.ok(toResponse(toolAdminService.create(command, currentOperatorId())));
@@ -73,7 +73,7 @@ public class ToolAdminController implements InfrastructureController {
     @PutMapping("/{id}")
     public ResponseEntity<ToolResponse> update(@PathVariable String id, @Valid @RequestBody ToolUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tools/{id} update id={}", id);
-        UpdateToolCommand command = new UpdateToolCommand(id, request.getName(), request.getDescription(),
+        UpdateToolAppDto command = new UpdateToolAppDto(id, request.getName(), request.getDescription(),
                 request.getCategory(), request.getIcon(), request.getEnabled(), request.getSortOrder(),
                 request.getTagIds());
         return ResponseEntity.ok(toResponse(toolAdminService.update(command, currentOperatorId())));
@@ -102,7 +102,7 @@ public class ToolAdminController implements InfrastructureController {
             @RequestParam(required = false) String category) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tools page page={} size={} keyword={} category={}", page, size,
                 keyword, category);
-        PageResult<ToolResult> result = toolAdminService.page(new Pageable(page, size), keyword, category,
+        PageResult<ToolAppDto> result = toolAdminService.page(new Pageable(page, size), keyword, category,
                 currentOperatorId());
         return ResponseEntity.ok(new ToolPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -127,7 +127,7 @@ public class ToolAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private ToolResponse toResponse(ToolResult result) {
+    private ToolResponse toResponse(ToolAppDto result) {
         List<ToolTagResponse> tags = result.getTags().stream().map(tag -> new ToolTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ToolResponse(result.getId(), result.getCode(), result.getName(), result.getDescription(),

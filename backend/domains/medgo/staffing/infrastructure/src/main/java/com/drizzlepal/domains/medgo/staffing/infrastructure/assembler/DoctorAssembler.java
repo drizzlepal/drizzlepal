@@ -8,7 +8,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorResult;
+import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
 import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Doctor;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
 import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorId;
@@ -77,8 +77,8 @@ public class DoctorAssembler implements InfrastructureAssembler {
      * @param deptName 科室名称
      * @return 医生查询结果
      */
-    public DoctorResult toResult(Doctor doctor, String deptName) {
-        return new DoctorResult(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
+    public DoctorAppDto toResult(Doctor doctor, String deptName) {
+        return new DoctorAppDto(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
                 doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(), doctor.getAvatar(),
                 doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(), doctor.getStudioId());
     }
@@ -90,8 +90,8 @@ public class DoctorAssembler implements InfrastructureAssembler {
      * @param deptName   科室名称
      * @return 医生查询结果
      */
-    public DoctorResult toResult(DoctorDO dataObject, String deptName) {
-        return new DoctorResult(dataObject.getId(), dataObject.getDeptId(), deptName, dataObject.getName(),
+    public DoctorAppDto toResult(DoctorDO dataObject, String deptName) {
+        return new DoctorAppDto(dataObject.getId(), dataObject.getDeptId(), deptName, dataObject.getName(),
                 parseTitle(dataObject.getTitle()), parseTitle(dataObject.getTitle()).label(),
                 splitSkills(dataObject.getSkills()), dataObject.getIntro(), dataObject.getAvatar(),
                 dataObject.getRating() == null ? BigDecimal.ZERO : dataObject.getRating(),

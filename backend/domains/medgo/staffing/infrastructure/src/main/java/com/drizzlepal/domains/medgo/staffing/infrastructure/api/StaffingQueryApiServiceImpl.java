@@ -5,32 +5,32 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.medgo.shared.domain.exception.DoctorNotFoundException;
-import com.drizzlepal.domains.medgo.staffing.api.StaffingApiService;
-import com.drizzlepal.domains.medgo.staffing.api.result.ApiStaffingDoctorInfoResult;
-import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorResult;
-import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryService;
+import com.drizzlepal.domains.medgo.staffing.api.StaffingRpcApi;
+import com.drizzlepal.domains.medgo.staffing.api.result.StaffingDoctorInfoRpcApiResult;
+import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryAppService;
 
 /**
  * 科室医生 Dubbo 门面实现（委托进程内查询服务，供跨子域/跨服务复用）。
  */
 @Component
 @DubboService
-public class StaffingQueryApiServiceImpl implements StaffingApiService {
+public class StaffingQueryApiServiceImpl implements StaffingRpcApi {
 
-    private final StaffingQueryService staffingQueryService;
+    private final StaffingQueryAppService staffingQueryService;
 
     /**
      * 构造科室医生 Dubbo 门面实现。
      *
      * @param staffingQueryService 科室与医生查询服务
      */
-    public StaffingQueryApiServiceImpl(StaffingQueryService staffingQueryService) {
+    public StaffingQueryApiServiceImpl(StaffingQueryAppService staffingQueryService) {
         this.staffingQueryService = staffingQueryService;
     }
 
     @Override
-    public ApiStaffingDoctorInfoResult findDoctor(String doctorId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 StaffingApiService.findDoctor doctorId={}", doctorId);
+    public StaffingDoctorInfoRpcApiResult findDoctor(String doctorId) {
+        LogUtils.interfaceLog("Dubbo 门面调用 StaffingRpcApi.findDoctor doctorId={}", doctorId);
         try {
             return toResult(staffingQueryService.getDoctor(doctorId));
         } catch (DoctorNotFoundException ex) {
@@ -40,12 +40,12 @@ public class StaffingQueryApiServiceImpl implements StaffingApiService {
 
     @Override
     public String findDepartmentName(String deptId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 StaffingApiService.findDepartmentName deptId={}", deptId);
+        LogUtils.interfaceLog("Dubbo 门面调用 StaffingRpcApi.findDepartmentName deptId={}", deptId);
         return staffingQueryService.getDepartmentName(deptId).orElse(null);
     }
 
-    private ApiStaffingDoctorInfoResult toResult(DoctorResult result) {
-        return new ApiStaffingDoctorInfoResult(result.getId(), result.getDeptId(), result.getDeptName(),
+    private StaffingDoctorInfoRpcApiResult toResult(DoctorAppDto result) {
+        return new StaffingDoctorInfoRpcApiResult(result.getId(), result.getDeptId(), result.getDeptName(),
                 result.getName(), result.getTitleLabel(), result.getIntro(), result.isAccepting());
     }
 

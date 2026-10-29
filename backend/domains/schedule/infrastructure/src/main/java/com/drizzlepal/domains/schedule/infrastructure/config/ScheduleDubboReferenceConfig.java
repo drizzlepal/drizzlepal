@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.drizzlepal.domains.auth.api.AuthApiService;
+import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.tag.api.TagApiService;
+import com.drizzlepal.domains.tag.api.TagRpcApi;
 
 @Configuration
 @Profile("microservice")
@@ -17,17 +17,17 @@ import com.drizzlepal.domains.tag.api.TagApiService;
 public class ScheduleDubboReferenceConfig implements InfrastructureConfig {
 
     @Bean("tagApiService")
-    public ReferenceBean<TagApiService> tagApiService() {
+    public ReferenceBean<TagRpcApi> tagApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(TagApiService.class);
+        builder.setInterface(TagRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }
 
     @Bean("authApiService")
-    public ReferenceBean<AuthApiService> authApiService() {
+    public ReferenceBean<AuthRpcApi> authApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(AuthApiService.class);
+        builder.setInterface(AuthRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }

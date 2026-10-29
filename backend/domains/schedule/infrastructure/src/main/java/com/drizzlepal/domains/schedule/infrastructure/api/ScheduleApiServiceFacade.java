@@ -7,24 +7,24 @@ import org.apache.dubbo.config.annotation.DubboService;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.schedule.api.ScheduleApiService;
-import com.drizzlepal.domains.schedule.api.command.ApiCreateScheduleCommand;
-import com.drizzlepal.domains.schedule.api.command.ApiGetScheduleByIdCommand;
-import com.drizzlepal.domains.schedule.api.result.ApiScheduleResult;
-import com.drizzlepal.domains.schedule.api.result.ApiScheduleTagResult;
-import com.drizzlepal.domains.schedule.application.dto.CreateScheduleCommand;
-import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
-import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.service.ScheduleService;
+import com.drizzlepal.domains.schedule.api.ScheduleRpcApi;
+import com.drizzlepal.domains.schedule.api.command.CreateScheduleRpcApiCommand;
+import com.drizzlepal.domains.schedule.api.command.GetScheduleByIdRpcApiCommand;
+import com.drizzlepal.domains.schedule.api.result.ScheduleRpcApiResult;
+import com.drizzlepal.domains.schedule.api.result.ScheduleTagRpcApiResult;
+import com.drizzlepal.domains.schedule.application.dto.CreateScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
 
 @DubboService
-public class ScheduleApiServiceFacade implements ScheduleApiService {
+public class ScheduleApiServiceFacade implements ScheduleRpcApi {
 
-    private final ScheduleAdminService scheduleAdminService;
+    private final ScheduleAdminAppService scheduleAdminService;
 
-    private final ScheduleService scheduleService;
+    private final ScheduleAppService scheduleService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -35,7 +35,7 @@ public class ScheduleApiServiceFacade implements ScheduleApiService {
      * @param scheduleService      日程应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ScheduleApiServiceFacade(ScheduleAdminService scheduleAdminService, ScheduleService scheduleService,
+    public ScheduleApiServiceFacade(ScheduleAdminAppService scheduleAdminService, ScheduleAppService scheduleService,
             TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;
         this.scheduleService = scheduleService;
@@ -43,24 +43,24 @@ public class ScheduleApiServiceFacade implements ScheduleApiService {
     }
 
     @Override
-    public ApiScheduleResult getScheduleById(ApiGetScheduleByIdCommand command) {
+    public ScheduleRpcApiResult getScheduleById(GetScheduleByIdRpcApiCommand command) {
         return toApiResult(scheduleAdminService.findById(command.getId(), currentOperatorId()));
     }
 
     @Override
-    public ApiScheduleResult createSchedule(ApiCreateScheduleCommand command) {
-        CreateScheduleCommand createCommand = new CreateScheduleCommand(command.getTitle(), command.getDescription(),
+    public ScheduleRpcApiResult createSchedule(CreateScheduleRpcApiCommand command) {
+        CreateScheduleAppDto createCommand = new CreateScheduleAppDto(command.getTitle(), command.getDescription(),
                 command.getStartTime(), command.getEndTime(), command.isAllDay(), command.getLocation(),
                 parseEnum(SchedulePriority.class, command.getPriority()),
                 parseEnum(ScheduleStatus.class, command.getStatus()), command.getTagIds());
         return toApiResult(scheduleService.create(createCommand, command.getOwnerId()));
     }
 
-    private ApiScheduleResult toApiResult(ScheduleResult result) {
-        List<ApiScheduleTagResult> tags = result.getTags().stream()
-                .map(tag -> new ApiScheduleTagResult(tag.getId(), tag.getName(), tag.getCategoryIds(), tag.getColor()))
+    private ScheduleRpcApiResult toApiResult(ScheduleAppDto result) {
+        List<ScheduleTagRpcApiResult> tags = result.getTags().stream()
+                .map(tag -> new ScheduleTagRpcApiResult(tag.getId(), tag.getName(), tag.getCategoryIds(), tag.getColor()))
                 .toList();
-        return new ApiScheduleResult(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
+        return new ScheduleRpcApiResult(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),
                 result.getPriority(), result.getStatus(), tags);
     }

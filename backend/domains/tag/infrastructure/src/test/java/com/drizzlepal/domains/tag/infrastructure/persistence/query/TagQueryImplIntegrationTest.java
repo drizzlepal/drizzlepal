@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.application.dto.TagDataScopeResult;
+import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
 import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
@@ -49,7 +49,7 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findPage_shouldFilterByKeyword() {
-        TagDataScopeResult all = TagDataScopeResult.all("query-user");
+        TagDataScopeAppDto all = TagDataScopeAppDto.all("query-user");
         var page = tagRepository.findPage(1, 10, "Ja", new TagCategoryId("cat-query"), all.isSelfOnly(),
                 all.getOperatorId(), all.getCategoryWhitelist(), all.getCategoryBlacklist(), all.getTagBlacklist(),
                 all.getTagWhitelist());

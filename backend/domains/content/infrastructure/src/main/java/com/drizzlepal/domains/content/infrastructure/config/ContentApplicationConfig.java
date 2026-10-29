@@ -4,9 +4,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.content.application.port.ContentAuthorizationPort;
-import com.drizzlepal.domains.content.application.service.ContentService;
-import com.drizzlepal.domains.content.application.service.ContentServiceImpl;
+import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
+import com.drizzlepal.domains.content.application.service.ContentAppService;
+import com.drizzlepal.domains.content.application.service.ContentAppServiceImpl;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
@@ -22,13 +22,13 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 public class ContentApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public ContentService contentService(ContentRepository contentRepository,
+    public ContentAppService contentService(ContentRepository contentRepository,
             ContentRevisionRepository revisionRepository, ContentAttachmentRepository attachmentRepository,
             ContentShareRepository shareRepository, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
             ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort,
-            ContentAuthorizationPort authorizationPort, ContentAuthorPort contentAuthorPort,
+            ContentAuthorizationAppPort authorizationPort, ContentAuthorPort contentAuthorPort,
             DomainLogger domainLogger) {
-        return new ContentServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
+        return new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
                 tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort, authorizationPort,
                 contentAuthorPort, domainLogger);
     }

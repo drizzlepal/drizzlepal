@@ -10,7 +10,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.audit.application.dto.AuditIngestBuffer;
+import com.drizzlepal.domains.audit.application.dto.AuditIngestAppDto;
 
 /**
  * 运行日志采集挂载器：应用就绪后把 {@link RuntimeLogCollectorAppender} 程序化挂到 root logger（不动任何
@@ -18,7 +18,7 @@ import com.drizzlepal.domains.audit.application.dto.AuditIngestBuffer;
  */
 public class RuntimeLogCollectorMount implements SmartLifecycle {
 
-    private final AuditIngestBuffer buffer;
+    private final AuditIngestAppDto buffer;
 
     private final String serviceName;
 
@@ -32,7 +32,7 @@ public class RuntimeLogCollectorMount implements SmartLifecycle {
      * @param buffer      采集有界缓冲
      * @param serviceName 当前服务标识
      */
-    public RuntimeLogCollectorMount(AuditIngestBuffer buffer, String serviceName) {
+    public RuntimeLogCollectorMount(AuditIngestAppDto buffer, String serviceName) {
         this.buffer = buffer;
         this.serviceName = serviceName;
     }

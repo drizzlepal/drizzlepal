@@ -5,11 +5,11 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationPort;
-import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.service.ScheduleAdminServiceImpl;
-import com.drizzlepal.domains.schedule.application.service.ScheduleService;
-import com.drizzlepal.domains.schedule.application.service.ScheduleServiceImpl;
+import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationAppPort;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppServiceImpl;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppServiceImpl;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 
@@ -17,15 +17,15 @@ import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
 public class ScheduleApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public ScheduleService scheduleService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
+    public ScheduleAppService scheduleService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
             TagQueryPort tagQueryPort) {
-        return new ScheduleServiceImpl(scheduleRepository, domainLogger, tagQueryPort);
+        return new ScheduleAppServiceImpl(scheduleRepository, domainLogger, tagQueryPort);
     }
 
     @Bean
-    public ScheduleAdminService scheduleAdminService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
-            TagQueryPort tagQueryPort, ScheduleAuthorizationPort scheduleAuthorizationPort) {
-        return new ScheduleAdminServiceImpl(scheduleRepository, domainLogger, tagQueryPort, scheduleAuthorizationPort);
+    public ScheduleAdminAppService scheduleAdminService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
+            TagQueryPort tagQueryPort, ScheduleAuthorizationAppPort scheduleAuthorizationPort) {
+        return new ScheduleAdminAppServiceImpl(scheduleRepository, domainLogger, tagQueryPort, scheduleAuthorizationPort);
     }
 
 }

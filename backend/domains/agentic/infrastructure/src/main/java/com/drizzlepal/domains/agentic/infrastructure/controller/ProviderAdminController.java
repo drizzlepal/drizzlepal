@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.domains.agentic.application.dto.CreateProviderCommand;
-import com.drizzlepal.domains.agentic.application.dto.ProviderResult;
-import com.drizzlepal.domains.agentic.application.dto.UpdateProviderCommand;
-import com.drizzlepal.domains.agentic.application.service.ProviderAdminService;
+import com.drizzlepal.domains.agentic.application.dto.CreateProviderAppDto;
+import com.drizzlepal.domains.agentic.application.dto.ProviderAppDto;
+import com.drizzlepal.domains.agentic.application.dto.UpdateProviderAppDto;
+import com.drizzlepal.domains.agentic.application.service.ProviderAppService;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.agentic.infrastructure.controller.request.ProviderCreateRequest;
@@ -37,10 +37,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/agentic/providers")
 public class ProviderAdminController implements InfrastructureController {
 
-    private final ProviderAdminService providerAdminService;
+    private final ProviderAppService providerAdminService;
     private final TokenContextProvider tokenContextProvider;
 
-    public ProviderAdminController(ProviderAdminService providerAdminService,
+    public ProviderAdminController(ProviderAppService providerAdminService,
             TokenContextProvider tokenContextProvider) {
         this.providerAdminService = providerAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -55,9 +55,9 @@ public class ProviderAdminController implements InfrastructureController {
     @Operation(summary = "创建提供商")
     @AuditLog(module = "agentic-provider", action = "create", targetType = "provider")
     @PostMapping
-    public ResponseEntity<ProviderResult> create(@Valid @RequestBody ProviderCreateRequest request) {
+    public ResponseEntity<ProviderAppDto> create(@Valid @RequestBody ProviderCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/agentic/providers create name={}", request.getName());
-        ProviderResult result = providerAdminService.create(new CreateProviderCommand(request.getName(),
+        ProviderAppDto result = providerAdminService.create(new CreateProviderAppDto(request.getName(),
                 request.getBaseUrl(), request.getApiKey(), request.getDefaultModel()), currentUserId());
         return ResponseEntity.ok(result);
     }
@@ -72,10 +72,10 @@ public class ProviderAdminController implements InfrastructureController {
     @Operation(summary = "更新提供商")
     @AuditLog(module = "agentic-provider", action = "update", targetType = "provider")
     @PutMapping("/{id}")
-    public ResponseEntity<ProviderResult> update(@PathVariable String id,
+    public ResponseEntity<ProviderAppDto> update(@PathVariable String id,
             @Valid @RequestBody ProviderUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/agentic/providers/{id} update id={}", id);
-        ProviderResult result = providerAdminService.update(new UpdateProviderCommand(id, request.getName(),
+        ProviderAppDto result = providerAdminService.update(new UpdateProviderAppDto(id, request.getName(),
                 request.getBaseUrl(), request.getApiKey(), request.getDefaultModel()), currentUserId());
         return ResponseEntity.ok(result);
     }
@@ -88,9 +88,9 @@ public class ProviderAdminController implements InfrastructureController {
      */
     @Operation(summary = "查询提供商详情")
     @GetMapping("/{id}")
-    public ResponseEntity<ProviderResult> findById(@PathVariable String id) {
+    public ResponseEntity<ProviderAppDto> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/providers/{id} findById id={}", id);
-        ProviderResult result = providerAdminService.findById(id, currentUserId());
+        ProviderAppDto result = providerAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(result);
     }
 
@@ -101,9 +101,9 @@ public class ProviderAdminController implements InfrastructureController {
      */
     @Operation(summary = "查询所有提供商")
     @GetMapping("/all")
-    public ResponseEntity<List<ProviderResult>> findAll() {
+    public ResponseEntity<List<ProviderAppDto>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/providers/all findAll");
-        List<ProviderResult> results = providerAdminService.findAll(currentUserId());
+        List<ProviderAppDto> results = providerAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results);
     }
 
@@ -135,12 +135,12 @@ public class ProviderAdminController implements InfrastructureController {
     public ResponseEntity<ProviderPageResponse> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/providers page page={} size={} keyword={}", page, size, keyword);
-        // Note: We need to add a page method to ProviderAdminService
+        // Note: We need to add a page method to ProviderAppService
         // For now, we'll implement a simple version without keyword search
-        List<ProviderResult> allResults = providerAdminService.findAll(currentUserId());
+        List<ProviderAppDto> allResults = providerAdminService.findAll(currentUserId());
         int start = (page - 1) * size;
         int end = Math.min(start + size, allResults.size());
-        List<ProviderResult> pageResults = allResults.subList(start, end);
+        List<ProviderAppDto> pageResults = allResults.subList(start, end);
 
         ProviderPageResponse response = new ProviderPageResponse();
         response.setRecords(pageResults.stream().map(ProviderAdminController::toResponse).toList());
@@ -154,7 +154,7 @@ public class ProviderAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static ProviderResponse toResponse(ProviderResult result) {
+    private static ProviderResponse toResponse(ProviderAppDto result) {
         ProviderResponse response = new ProviderResponse();
         response.setId(result.getId());
         response.setName(result.getName());

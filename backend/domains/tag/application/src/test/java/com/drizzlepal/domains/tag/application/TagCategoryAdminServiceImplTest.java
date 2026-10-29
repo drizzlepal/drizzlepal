@@ -10,16 +10,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.application.dto.CreateTagCategoryCommand;
-import com.drizzlepal.domains.tag.application.dto.TagDataScopeResult;
-import com.drizzlepal.domains.tag.application.dto.UpdateTagCategoryCommand;
-import com.drizzlepal.domains.tag.application.port.TagAuthorizationPort;
+import com.drizzlepal.domains.tag.application.dto.CreateTagCategoryAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
+import com.drizzlepal.domains.tag.application.dto.UpdateTagCategoryAppDto;
+import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
-import com.drizzlepal.domains.tag.application.service.TagCategoryAdminServiceImpl;
-import com.drizzlepal.domains.tag.application.service.TagCategoryDomainService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAppServiceImpl;
+import com.drizzlepal.domains.tag.application.service.TagCategoryDomainAppService;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryDeleteNotAllowedException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNameDuplicateException;
 import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedException;
@@ -44,24 +44,24 @@ class TagCategoryAdminServiceImplTest {
 
     private InMemoryTagCategoryRepository tagCategoryRepository;
     private InMemoryTagRepository tagRepository;
-    private TagAuthorizationPort tagAuthorizationPort;
-    private TagCategoryAdminService service;
+    private TagAuthorizationAppPort tagAuthorizationPort;
+    private TagCategoryAppService service;
 
     @BeforeEach
     void setUp() {
         tagCategoryRepository = new InMemoryTagCategoryRepository();
         tagRepository = new InMemoryTagRepository();
-        tagAuthorizationPort = mock(TagAuthorizationPort.class);
-        when(tagAuthorizationPort.resolveDataScope(any(), any())).thenReturn(TagDataScopeResult.all(OPERATOR_ID));
+        tagAuthorizationPort = mock(TagAuthorizationAppPort.class);
+        when(tagAuthorizationPort.resolveDataScope(any(), any())).thenReturn(TagDataScopeAppDto.all(OPERATOR_ID));
 
-        service = new TagCategoryAdminServiceImpl(tagCategoryRepository, tagRepository,
-                new TagCategoryDomainService(tagCategoryRepository), mock(TagCachePort.class), mock(DomainLogger.class),
+        service = new TagCategoryAppServiceImpl(tagCategoryRepository, tagRepository,
+                new TagCategoryDomainAppService(tagCategoryRepository), mock(TagCachePort.class), mock(DomainLogger.class),
                 tagAuthorizationPort);
     }
 
     @Test
     void create_shouldCreateCategory() {
-        var result = service.create(new CreateTagCategoryCommand("Backend", null, 1, "desc"), OPERATOR_ID);
+        var result = service.create(new CreateTagCategoryAppDto("Backend", null, 1, "desc"), OPERATOR_ID);
 
         TestIo.input("name", "Backend");
         TestIo.output("categoryId", result.getId());
@@ -150,7 +150,7 @@ class TagCategoryAdminServiceImplTest {
     void update_shouldModifyCategory() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Old", null, 1, null));
 
-        var result = service.update(new UpdateTagCategoryCommand("c1", "New", null, 2, "updated"), OPERATOR_ID);
+        var result = service.update(new UpdateTagCategoryAppDto("c1", "New", null, 2, "updated"), OPERATOR_ID);
 
         TestIo.input("categoryId", "c1");
         TestIo.output("name", result.getName());
@@ -165,7 +165,7 @@ class TagCategoryAdminServiceImplTest {
         TestIo.input("name", "Backend");
         TestIo.output("exception", TagCategoryNameDuplicateException.class.getSimpleName());
         assertThrows(TagCategoryNameDuplicateException.class,
-                () -> service.create(new CreateTagCategoryCommand("Backend", null, 2, null), OPERATOR_ID));
+                () -> service.create(new CreateTagCategoryAppDto("Backend", null, 2, null), OPERATOR_ID));
     }
 
     @Test
@@ -177,14 +177,14 @@ class TagCategoryAdminServiceImplTest {
         TestIo.input("name", "Backend");
         TestIo.output("exception", TagCategoryNameDuplicateException.class.getSimpleName());
         assertThrows(TagCategoryNameDuplicateException.class,
-                () -> service.update(new UpdateTagCategoryCommand("c2", "Backend", null, 2, null), OPERATOR_ID));
+                () -> service.update(new UpdateTagCategoryAppDto("c2", "Backend", null, 2, null), OPERATOR_ID));
     }
 
     @Test
     void update_shouldAllowKeepingOwnName() {
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Backend", null, 1, null));
 
-        var result = service.update(new UpdateTagCategoryCommand("c1", "Backend", null, 1, "unchanged"), OPERATOR_ID);
+        var result = service.update(new UpdateTagCategoryAppDto("c1", "Backend", null, 1, "unchanged"), OPERATOR_ID);
 
         TestIo.input("categoryId", "c1");
         TestIo.input("name", "Backend");
@@ -213,13 +213,13 @@ class TagCategoryAdminServiceImplTest {
         TestIo.input("resourceId", "api.admin.tag-categories.create");
         TestIo.output("exception", AccessDeniedException.class.getSimpleName());
         assertThrows(AccessDeniedException.class,
-                () -> service.create(new CreateTagCategoryCommand("Backend", null, 1, null), OPERATOR_ID));
+                () -> service.create(new CreateTagCategoryAppDto("Backend", null, 1, null), OPERATOR_ID));
     }
 
     @Test
     void findTree_shouldFilterByCreatedByWhenSelfScope() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
-                .thenReturn(new TagDataScopeResult(OPERATOR_ID, true, Set.of(), Set.of(), Set.of(), Set.of()));
+                .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, true, Set.of(), Set.of(), Set.of(), Set.of()));
         TagCategory mine = new TagCategory(new TagCategoryId("c1"), "Mine", null, 1, null);
         TagCategory other = new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null);
         mine.setCreatedBy(OPERATOR_ID);
@@ -246,13 +246,13 @@ class TagCategoryAdminServiceImplTest {
         TestIo.input("categoryId", "c1");
         TestIo.output("exception", AccessDeniedException.class.getSimpleName());
         assertThrows(AccessDeniedException.class,
-                () -> service.update(new UpdateTagCategoryCommand("c1", "New", null, 2, null), OPERATOR_ID));
+                () -> service.update(new UpdateTagCategoryAppDto("c1", "New", null, 2, null), OPERATOR_ID));
     }
 
     @Test
     void findTree_shouldFilterByCategoryWhitelist() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
-                .thenReturn(new TagDataScopeResult(OPERATOR_ID, false, Set.of("c1"), Set.of(), Set.of(), Set.of()));
+                .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, false, Set.of("c1"), Set.of(), Set.of(), Set.of()));
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Mine", null, 1, null));
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null));
 
@@ -267,7 +267,7 @@ class TagCategoryAdminServiceImplTest {
     @Test
     void findTree_shouldExcludeCategoryBlacklist() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
-                .thenReturn(new TagDataScopeResult(OPERATOR_ID, false, Set.of(), Set.of("c1"), Set.of(), Set.of()));
+                .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, false, Set.of(), Set.of("c1"), Set.of(), Set.of()));
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c1"), "Mine", null, 1, null));
         tagCategoryRepository.save(new TagCategory(new TagCategoryId("c2"), "Other", null, 2, null));
 
@@ -314,7 +314,7 @@ class TagCategoryAdminServiceImplTest {
     }
 
     private PageResult<TagCategory> page(List<TagCategory> all, int page, int size, String keyword,
-            TagDataScopeResult scope) {
+            TagDataScopeAppDto scope) {
         List<TagCategory> filtered = all.stream()
                 .filter(category -> keyword == null || keyword.isBlank() || category.getName().contains(keyword))
                 .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))

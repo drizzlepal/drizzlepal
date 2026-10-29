@@ -53,7 +53,7 @@ public class TestScheduleInfrastructureApplication {
     }
 
     @Bean
-    public com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationPort scheduleAuthorizationPort() {
-        return mock(com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationPort.class);
+    public com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationAppPort scheduleAuthorizationPort() {
+        return mock(com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationAppPort.class);
     }
 }

@@ -16,11 +16,11 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.resume.application.dto.CreateTemplateCommand;
-import com.drizzlepal.domains.resume.application.dto.TemplateResult;
-import com.drizzlepal.domains.resume.application.dto.UpdateTemplateCommand;
-import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.resume.application.service.TemplateService;
+import com.drizzlepal.domains.resume.application.dto.CreateTemplateAppDto;
+import com.drizzlepal.domains.resume.application.dto.TemplateAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateTemplateAppDto;
+import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.resume.application.service.TemplateAppService;
 import com.drizzlepal.domains.resume.infrastructure.controller.request.TemplateRequest;
 import com.drizzlepal.domains.resume.infrastructure.controller.response.TemplateResponse;
 
@@ -34,7 +34,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/templates")
 public class TemplateController implements InfrastructureController {
 
-    private final TemplateService templateService;
+    private final TemplateAppService templateService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -44,7 +44,7 @@ public class TemplateController implements InfrastructureController {
      * @param templateService      模板应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public TemplateController(TemplateService templateService, TokenContextProvider tokenContextProvider) {
+    public TemplateController(TemplateAppService templateService, TokenContextProvider tokenContextProvider) {
         this.templateService = templateService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -72,7 +72,7 @@ public class TemplateController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<TemplateResponse> create(@Valid @RequestBody TemplateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/templates create name={}", request.getName());
-        CreateTemplateCommand command = new CreateTemplateCommand(request.getName(), request.getDescription(),
+        CreateTemplateAppDto command = new CreateTemplateAppDto(request.getName(), request.getDescription(),
                 request.getLayout());
         return ResponseEntity.ok(toTemplateResponse(templateService.create(command, currentUserId())));
     }
@@ -90,7 +90,7 @@ public class TemplateController implements InfrastructureController {
     public ResponseEntity<TemplateResponse> update(@PathVariable String id,
             @Valid @RequestBody TemplateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/templates/{id} update id={} name={}", id, request.getName());
-        UpdateTemplateCommand command = new UpdateTemplateCommand(id, request.getName(), request.getDescription(),
+        UpdateTemplateAppDto command = new UpdateTemplateAppDto(id, request.getName(), request.getDescription(),
                 request.getLayout());
         return ResponseEntity.ok(toTemplateResponse(templateService.update(command, currentUserId())));
     }
@@ -111,10 +111,10 @@ public class TemplateController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
-    private TemplateResponse toTemplateResponse(TemplateResult result) {
+    private TemplateResponse toTemplateResponse(TemplateAppDto result) {
         return new TemplateResponse(result.getId(), result.getName(), result.getDescription(), result.getLayout(),
                 result.isBuiltin(), result.getCreatedAt());
     }

@@ -9,14 +9,14 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
 import com.drizzlepal.domains.auth.domain.port.TagInfo;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
-import com.drizzlepal.domains.tag.api.TagApiService;
-import com.drizzlepal.domains.tag.api.result.ApiTagCategoryTreeNodeResult;
+import com.drizzlepal.domains.tag.api.TagRpcApi;
+import com.drizzlepal.domains.tag.api.result.TagCategoryTreeNodeRpcApiResult;
 
 @Component
 public class AuthTagQueryPortImpl implements TagQueryPort {
 
     @Resource
-    private TagApiService tagApiService;
+    private TagRpcApi tagApiService;
 
     @Override
     public List<TagInfo> findByIds(List<String> tagIds) {
@@ -32,7 +32,7 @@ public class AuthTagQueryPortImpl implements TagQueryPort {
         return tagApiService.getTagCategoryTree().stream().map(this::toCategoryInfo).toList();
     }
 
-    private CategoryInfo toCategoryInfo(ApiTagCategoryTreeNodeResult node) {
+    private CategoryInfo toCategoryInfo(TagCategoryTreeNodeRpcApiResult node) {
         return new CategoryInfo(node.getId(), node.getName(), node.getParentId(),
                 node.getChildren().stream().map(this::toCategoryInfo).toList());
     }

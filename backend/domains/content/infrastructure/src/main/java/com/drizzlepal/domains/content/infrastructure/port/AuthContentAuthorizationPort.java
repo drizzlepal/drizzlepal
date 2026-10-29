@@ -4,21 +4,21 @@ import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.api.AuthApiService;
-import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
-import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
+import com.drizzlepal.domains.auth.api.AuthRpcApi;
+import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
+import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.content.application.port.ContentAuthorizationPort;
+import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
 
 /**
- * 基于 auth 域 AuthApiService 门面的 content 域授权端口实现（单体形态同进程注入本地 bean； 微服务形态可参照
+ * 基于 auth 域 AuthRpcApi 门面的 content 域授权端口实现（单体形态同进程注入本地 bean； 微服务形态可参照
  * AgenticDubboReferenceConfig 补 Profile 化 Dubbo Reference）。
  */
 @Component
-public class AuthContentAuthorizationPort implements ContentAuthorizationPort {
+public class AuthContentAuthorizationPort implements ContentAuthorizationAppPort {
 
     @Resource
-    private AuthApiService authApiService;
+    private AuthRpcApi authApiService;
 
     @Override
     public void ensureResourceGranted(String userId, String resourceId) {
@@ -30,8 +30,8 @@ public class AuthContentAuthorizationPort implements ContentAuthorizationPort {
     @Override
     public boolean isResourceGranted(String userId, String resourceId) {
         try {
-            ApiResourceAccessResult result = authApiService
-                    .resolveResourceAccess(new ApiResolveResourceAccessCommand(userId, resourceId));
+            ResourceAccessRpcApiResult result = authApiService
+                    .resolveResourceAccess(new ResolveResourceAccessRpcApiCommand(userId, resourceId));
             return result != null && result.isGranted();
         } catch (Exception e) {
             return false;

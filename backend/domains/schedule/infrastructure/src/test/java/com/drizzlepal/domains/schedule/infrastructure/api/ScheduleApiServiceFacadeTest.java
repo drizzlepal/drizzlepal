@@ -7,10 +7,10 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.schedule.api.command.ApiGetScheduleByIdCommand;
-import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
-import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.service.ScheduleService;
+import com.drizzlepal.domains.schedule.api.command.GetScheduleByIdRpcApiCommand;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,17 +23,17 @@ class ScheduleApiServiceFacadeTest {
 
     @Test
     void getScheduleById_shouldDelegateAndMapResult() {
-        ScheduleAdminService scheduleAdminService = mock(ScheduleAdminService.class);
-        ScheduleService scheduleService = mock(ScheduleService.class);
+        ScheduleAdminAppService scheduleAdminService = mock(ScheduleAdminAppService.class);
+        ScheduleAppService scheduleService = mock(ScheduleAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("op-1"));
-        when(scheduleAdminService.findById(anyString(), anyString())).thenReturn(new ScheduleResult("sch-1", "user-1",
+        when(scheduleAdminService.findById(anyString(), anyString())).thenReturn(new ScheduleAppDto("sch-1", "user-1",
                 "评审会议", "讨论", LocalDateTime.of(2026, 8, 4, 9, 0), LocalDateTime.of(2026, 8, 4, 10, 0), false, "会议室 A",
                 "HIGH", "PENDING", List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null))));
         ScheduleApiServiceFacade facade = new ScheduleApiServiceFacade(scheduleAdminService, scheduleService,
                 tokenContextProvider);
 
-        var result = facade.getScheduleById(new ApiGetScheduleByIdCommand("sch-1"));
+        var result = facade.getScheduleById(new GetScheduleByIdRpcApiCommand("sch-1"));
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("title", result.getTitle());

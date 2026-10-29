@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.message.infrastructure.controller.request;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.message.application.dto.CommentCreateCmd;
+import com.drizzlepal.domains.message.application.dto.CommentCreateAppDto;
 
 /** 发表评论/回复请求 DTO。 */
 public class CommentCreateRequest {
@@ -69,9 +69,9 @@ public class CommentCreateRequest {
      * @return 发表评论命令
      * @throws AccessDeniedException 当必填字段缺失时抛出
      */
-    public CommentCreateCmd toCommand() {
+    public CommentCreateAppDto toCommand() {
         validate();
-        return new CommentCreateCmd(targetType, targetId, parentId, content);
+        return new CommentCreateAppDto(targetType, targetId, parentId, content);
     }
 
     /**

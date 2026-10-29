@@ -15,7 +15,7 @@ class AuthTokenPolicyTest {
         Duration accessTtl = Duration.ofMinutes(30);
         Duration refreshTtl = Duration.ofDays(7);
         Duration sessionTtl = Duration.ofDays(30);
-        AuthTokenPolicy policy = new AuthTokenPolicy(accessTtl, refreshTtl, sessionTtl);
+        AuthTokenPolicyAppModel policy = new AuthTokenPolicyAppModel(accessTtl, refreshTtl, sessionTtl);
         TestIo.input("accessTtl", accessTtl);
         TestIo.input("refreshTtl", refreshTtl);
         TestIo.input("sessionTtl", sessionTtl);

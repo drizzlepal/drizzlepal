@@ -84,7 +84,7 @@ Jenkins 凭据（`/var/jenkins_home/credentials.xml`，由 `init.groovy.d/02-add
 | 8 | 质量门禁“仅报告”形同虚设 | PMD/SpotBugs 只生成报告未阻断 | 启用 `pmd:check` / `spotbugs:check`；新增 `spotbugs-exclude.xml` 过滤 `EI_EXPOSE_*` 误报 |
 | 9 | 集成测试被整体排除，无端到端覆盖 | 原 `Unit Tests` 用 `-Dtest='!*IntegrationTest'` 全部排除 | 新增 `Integration Tests` 阶段，串行（`forkCount=1`）运行 Testcontainers 集成测试 |
 | 10 | 流水线止于分析，无部署闭环 | 缺部署阶段 | 新增 `Deploy (readiness)` 阶段校验 Nexus 镜像与 `backend-<svc>.yml` 就绪（真实发布由 docker compose 在目标主机执行） |
-| 11 | 集成测试阶段 `No tests matching pattern "*IntegrationTest"` 致构建失败 / 全量报错 | `commons/test` 模块无集成测试且无 `failIfNoSpecifiedTests=false`；部分域（auth）集成测试上下文注入跨域 Dubbo 端口（`TagApiService`）需 Nacos+对端服务 | 补 `-Dsurefire.failIfNoSpecifiedTests=false`；该阶段包 `catchError(UNSTABLE)` 不阻断整体（见 §6.4） |
+| 11 | 集成测试阶段 `No tests matching pattern "*IntegrationTest"` 致构建失败 / 全量报错 | `commons/test` 模块无集成测试且无 `failIfNoSpecifiedTests=false`；部分域（auth）集成测试上下文注入跨域 Dubbo 端口（`TagRpcApi`）需 Nacos+对端服务 | 补 `-Dsurefire.failIfNoSpecifiedTests=false`；该阶段包 `catchError(UNSTABLE)` 不阻断整体（见 §6.4） |
 | 12 | Testcontainers 容器重启后 Spring 上下文缓存端口过期 → 连接失败 | `@Container` + `@Testcontainers` 每个测试类重启容器，动态端口变化但 Spring 上下文复用旧端口 | 改用 `static {}` 块初始化容器（JVM 级单例），移除 `@Container`/`@Testcontainers`/`@DirtiesContext` |
 | 13 | 跨域 Dubbo 端口实现被扫描进测试上下文 → Bean 注入失败 | `@ComponentScan` 扫描到其他域的 `@Component` 端口实现（如 `AuthTagQueryPortImpl`） | 在 `TestXxxInfrastructureApplication` 的 `excludeFilters` 排除跨域端口类，并提供 mock Bean |
 | 14 | SCA Trivy 容器内 `localhost:18082` 指向容器自身 → connection refused | Docker 容器内 `localhost` 不是宿主机 | `--add-host=host.docker.internal:host-gateway` + `--db-repository host.docker.internal:18082/...` |

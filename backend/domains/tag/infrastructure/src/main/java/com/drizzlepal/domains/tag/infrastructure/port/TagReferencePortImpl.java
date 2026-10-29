@@ -3,11 +3,11 @@ package com.drizzlepal.domains.tag.infrastructure.port;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.api.AuthTagReferenceApiService;
-import com.drizzlepal.domains.content.api.ContentTagReferenceApiService;
-import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceApiService;
-import com.drizzlepal.domains.tag.application.port.TagReferencePort;
-import com.drizzlepal.domains.tool.api.ToolTagReferenceApiService;
+import com.drizzlepal.domains.auth.api.AuthTagReferenceRpcApi;
+import com.drizzlepal.domains.content.api.ContentTagReferenceRpcApi;
+import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceRpcApi;
+import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
+import com.drizzlepal.domains.tool.api.ToolTagReferenceRpcApi;
 
 /**
  * 标签跨域引用端口实现：聚合 auth（资源/组织/设置/数据权限）、content、schedule、tool 四个引用域的 引用计数与重映射。各域经
@@ -15,15 +15,15 @@ import com.drizzlepal.domains.tool.api.ToolTagReferenceApiService;
  * 初始化顺序问题。
  */
 @Component
-public class TagReferencePortImpl implements TagReferencePort {
+public class TagReferencePortImpl implements TagReferenceAppPort {
 
-    private final AuthTagReferenceApiService authTagReferenceApiService;
+    private final AuthTagReferenceRpcApi authTagReferenceApiService;
 
-    private final ContentTagReferenceApiService contentTagReferenceApiService;
+    private final ContentTagReferenceRpcApi contentTagReferenceApiService;
 
-    private final ScheduleTagReferenceApiService scheduleTagReferenceApiService;
+    private final ScheduleTagReferenceRpcApi scheduleTagReferenceApiService;
 
-    private final ToolTagReferenceApiService toolTagReferenceApiService;
+    private final ToolTagReferenceRpcApi toolTagReferenceApiService;
 
     /**
      * 构造标签跨域引用端口实现。
@@ -33,10 +33,10 @@ public class TagReferencePortImpl implements TagReferencePort {
      * @param scheduleTagReferenceApiService schedule 域标签引用门面
      * @param toolTagReferenceApiService     tool 域标签引用门面
      */
-    public TagReferencePortImpl(@Lazy AuthTagReferenceApiService authTagReferenceApiService,
-            @Lazy ContentTagReferenceApiService contentTagReferenceApiService,
-            @Lazy ScheduleTagReferenceApiService scheduleTagReferenceApiService,
-            @Lazy ToolTagReferenceApiService toolTagReferenceApiService) {
+    public TagReferencePortImpl(@Lazy AuthTagReferenceRpcApi authTagReferenceApiService,
+            @Lazy ContentTagReferenceRpcApi contentTagReferenceApiService,
+            @Lazy ScheduleTagReferenceRpcApi scheduleTagReferenceApiService,
+            @Lazy ToolTagReferenceRpcApi toolTagReferenceApiService) {
         this.authTagReferenceApiService = authTagReferenceApiService;
         this.contentTagReferenceApiService = contentTagReferenceApiService;
         this.scheduleTagReferenceApiService = scheduleTagReferenceApiService;

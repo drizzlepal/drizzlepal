@@ -18,8 +18,8 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationResult;
-import com.drizzlepal.domains.medgo.registration.application.service.RegistrationAdminService;
+import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationAppDto;
+import com.drizzlepal.domains.medgo.registration.application.service.RegistrationAdminAppService;
 import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.PageResponse;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.RegistrationRefundResponse;
@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/medgo/registrations")
 public class RegistrationAdminController implements InfrastructureController {
 
-    private final RegistrationAdminService registrationAdminService;
+    private final RegistrationAdminAppService registrationAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -43,7 +43,7 @@ public class RegistrationAdminController implements InfrastructureController {
      * @param registrationAdminService 挂号管理服务
      * @param tokenContextProvider     令牌上下文提供者
      */
-    public RegistrationAdminController(RegistrationAdminService registrationAdminService,
+    public RegistrationAdminController(RegistrationAdminAppService registrationAdminService,
             TokenContextProvider tokenContextProvider) {
         this.registrationAdminService = registrationAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -71,7 +71,7 @@ public class RegistrationAdminController implements InfrastructureController {
                 "接口调用 GET /api/admin/medgo/registrations page page={} size={} keyword={} status={} deptId={} "
                         + "dateFrom={}",
                 page, size, keyword, status, deptId, dateFrom);
-        PageResult<RegistrationResult> result = registrationAdminService.page(keyword, status, deptId, dateFrom, page,
+        PageResult<RegistrationAppDto> result = registrationAdminService.page(keyword, status, deptId, dateFrom, page,
                 size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -107,7 +107,7 @@ public class RegistrationAdminController implements InfrastructureController {
         return ResponseEntity.ok(new RegistrationRefundResponse(registrationAdminService.refundByShift(shiftId)));
     }
 
-    private RegistrationResponse toResponse(RegistrationResult result) {
+    private RegistrationResponse toResponse(RegistrationAppDto result) {
         return new RegistrationResponse(result.getId(), result.getSerialNo(), result.getSessionId(),
                 result.getPatientName(), result.getPatientPhone(), result.getPatientIdCard(), result.getGender(),
                 result.getDeptId(), result.getDeptName(), result.getDoctorId(), result.getDoctorName(),

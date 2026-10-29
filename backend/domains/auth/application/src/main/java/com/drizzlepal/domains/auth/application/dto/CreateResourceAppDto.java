@@ -1,0 +1,46 @@
+package com.drizzlepal.domains.auth.application.dto;
+
+import com.drizzlepal.domains.common.application.dto.ApplicationDto;
+
+public class CreateResourceAppDto implements ApplicationDto {
+
+    private final String id;
+
+    private final String type;
+
+    private final String name;
+
+    private final String tagId;
+
+    /**
+     * 构造创建资源命令。
+     *
+     * @param id    资源ID
+     * @param type  资源类型
+     * @param name  资源名称
+     * @param tagId 关联标签ID
+     */
+    public CreateResourceAppDto(String id, String type, String name, String tagId) {
+        this.id = id;
+        this.type = type;
+        this.name = name;
+        this.tagId = tagId;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getTagId() {
+        return tagId;
+    }
+
+}

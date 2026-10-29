@@ -17,10 +17,10 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.staffing.application.dto.CreateDepartmentCommand;
-import com.drizzlepal.domains.medgo.staffing.application.dto.UpdateDepartmentCommand;
-import com.drizzlepal.domains.medgo.staffing.application.dto.DepartmentResult;
-import com.drizzlepal.domains.medgo.staffing.application.service.StaffingAdminService;
+import com.drizzlepal.domains.medgo.staffing.application.dto.CreateDepartmentAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.dto.UpdateDepartmentAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.dto.DepartmentAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.service.StaffingAdminAppService;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.request.DepartmentCreateRequest;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.request.DepartmentUpdateRequest;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DepartmentResponse;
@@ -35,7 +35,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/medgo/departments")
 public class DepartmentAdminController implements InfrastructureController {
 
-    private final StaffingAdminService staffingAdminService;
+    private final StaffingAdminAppService staffingAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -45,7 +45,7 @@ public class DepartmentAdminController implements InfrastructureController {
      * @param staffingAdminService 科室与医生管理服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public DepartmentAdminController(StaffingAdminService staffingAdminService,
+    public DepartmentAdminController(StaffingAdminAppService staffingAdminService,
             TokenContextProvider tokenContextProvider) {
         this.staffingAdminService = staffingAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -64,7 +64,7 @@ public class DepartmentAdminController implements InfrastructureController {
             @RequestParam(defaultValue = "20") int size) {
         requireOperator();
         LogUtils.interfaceLog("接口调用 GET /api/admin/medgo/departments page page={} size={}", page, size);
-        PageResult<DepartmentResult> result = staffingAdminService.listDepartments(page, size);
+        PageResult<DepartmentAppDto> result = staffingAdminService.listDepartments(page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -82,7 +82,7 @@ public class DepartmentAdminController implements InfrastructureController {
         requireOperator();
         LogUtils.interfaceLog("接口调用 POST /api/admin/medgo/departments create name={}", request.getName());
         return ResponseEntity
-                .ok(toResponse(staffingAdminService.createDepartment(new CreateDepartmentCommand(request.getName(),
+                .ok(toResponse(staffingAdminService.createDepartment(new CreateDepartmentAppDto(request.getName(),
                         request.getAlias(), request.getDescription(), request.getSort()))));
     }
 
@@ -100,7 +100,7 @@ public class DepartmentAdminController implements InfrastructureController {
             @Valid @RequestBody DepartmentUpdateRequest request) {
         requireOperator();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/medgo/departments/{id} update id={}", id);
-        return ResponseEntity.ok(toResponse(staffingAdminService.updateDepartment(new UpdateDepartmentCommand(id,
+        return ResponseEntity.ok(toResponse(staffingAdminService.updateDepartment(new UpdateDepartmentAppDto(id,
                 request.getName(), request.getAlias(), request.getDescription(), request.getSort()))));
     }
 
@@ -120,7 +120,7 @@ public class DepartmentAdminController implements InfrastructureController {
         return ResponseEntity.noContent().build();
     }
 
-    private DepartmentResponse toResponse(DepartmentResult result) {
+    private DepartmentResponse toResponse(DepartmentAppDto result) {
         return new DepartmentResponse(result.getId(), result.getName(), result.getAlias(), result.getDescription(),
                 result.getSort());
     }

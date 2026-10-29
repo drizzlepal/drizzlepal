@@ -17,13 +17,13 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.resume.application.dto.CreateSkillCommand;
-import com.drizzlepal.domains.resume.application.dto.KnowledgeResult;
-import com.drizzlepal.domains.resume.application.dto.SkillResult;
-import com.drizzlepal.domains.resume.application.dto.UpdateSkillCommand;
-import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.resume.application.service.KnowledgeService;
-import com.drizzlepal.domains.resume.application.service.SkillService;
+import com.drizzlepal.domains.resume.application.dto.CreateSkillAppDto;
+import com.drizzlepal.domains.resume.application.dto.KnowledgeAppDto;
+import com.drizzlepal.domains.resume.application.dto.SkillAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateSkillAppDto;
+import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.resume.application.service.KnowledgeAppService;
+import com.drizzlepal.domains.resume.application.service.SkillAppService;
 import com.drizzlepal.domains.resume.infrastructure.controller.request.SkillRequest;
 import com.drizzlepal.domains.resume.infrastructure.controller.response.KnowledgeResponse;
 import com.drizzlepal.domains.resume.infrastructure.controller.response.SkillResponse;
@@ -38,9 +38,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/skills")
 public class SkillController implements InfrastructureController {
 
-    private final SkillService skillService;
+    private final SkillAppService skillService;
 
-    private final KnowledgeService knowledgeService;
+    private final KnowledgeAppService knowledgeService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -51,7 +51,7 @@ public class SkillController implements InfrastructureController {
      * @param knowledgeService     知识条目应用服务（查询技能关联知识）
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public SkillController(SkillService skillService, KnowledgeService knowledgeService,
+    public SkillController(SkillAppService skillService, KnowledgeAppService knowledgeService,
             TokenContextProvider tokenContextProvider) {
         this.skillService = skillService;
         this.knowledgeService = knowledgeService;
@@ -85,7 +85,7 @@ public class SkillController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<SkillResponse> create(@Valid @RequestBody SkillRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes/skills create name={}", request.getName());
-        CreateSkillCommand command = new CreateSkillCommand(request.getName(), request.getCategory(),
+        CreateSkillAppDto command = new CreateSkillAppDto(request.getName(), request.getCategory(),
                 request.getProficiency(), request.getYears(), request.getDescription());
         return ResponseEntity.ok(toSkillResponse(skillService.create(command, currentUserId())));
     }
@@ -102,7 +102,7 @@ public class SkillController implements InfrastructureController {
     @PutMapping("/{id}")
     public ResponseEntity<SkillResponse> update(@PathVariable String id, @Valid @RequestBody SkillRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/skills/{id} update id={} name={}", id, request.getName());
-        UpdateSkillCommand command = new UpdateSkillCommand(id, request.getName(), request.getCategory(),
+        UpdateSkillAppDto command = new UpdateSkillAppDto(id, request.getName(), request.getCategory(),
                 request.getProficiency(), request.getYears(), request.getDescription());
         return ResponseEntity.ok(toSkillResponse(skillService.update(command, currentUserId())));
     }
@@ -139,15 +139,15 @@ public class SkillController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
-    private SkillResponse toSkillResponse(SkillResult result) {
+    private SkillResponse toSkillResponse(SkillAppDto result) {
         return new SkillResponse(result.getId(), result.getName(), result.getCategory(), result.getProficiency(),
                 result.getYears(), result.getDescription(), result.getKnowledgeIds(), result.getCreatedAt());
     }
 
-    private KnowledgeResponse toKnowledgeResponse(KnowledgeResult result) {
+    private KnowledgeResponse toKnowledgeResponse(KnowledgeAppDto result) {
         return new KnowledgeResponse(result.getId(), result.getTitle(), result.getSummary(), result.getBody(),
                 result.getBodyFormat(), result.getSkillIds(), result.getCreatedAt());
     }

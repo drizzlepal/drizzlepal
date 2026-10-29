@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.application.exception.EntityNotFoundException;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.ResourceAdminServiceImpl;
-import com.drizzlepal.domains.auth.application.dto.CreateResourceCommand;
-import com.drizzlepal.domains.auth.application.dto.UpdateResourceCommand;
+import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.ResourceAppServiceImpl;
+import com.drizzlepal.domains.auth.application.dto.CreateResourceAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateResourceAppDto;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
@@ -39,16 +39,16 @@ class ResourceAdminServiceImplTest {
 
     private TagQueryPort tagQueryPort;
 
-    private AuthorizationService authorizationService;
+    private AuthorizationAppService authorizationService;
 
-    private ResourceAdminServiceImpl service;
+    private ResourceAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         resourceRepository = mock(ResourceRepository.class);
         tagQueryPort = mock(TagQueryPort.class);
-        authorizationService = mock(AuthorizationService.class);
-        service = new ResourceAdminServiceImpl(resourceRepository, authorizationService,
+        authorizationService = mock(AuthorizationAppService.class);
+        service = new ResourceAppServiceImpl(resourceRepository, authorizationService,
                 mock(PermissionCachePort.class), mock(DomainLogger.class), tagQueryPort);
     }
 
@@ -57,7 +57,7 @@ class ResourceAdminServiceImplTest {
         when(tagQueryPort.findByIds(List.of("tag-1"))).thenReturn(List.of(tagInfo("tag-1")));
         when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.create(new CreateResourceCommand("api.demo.page", "API", "演示页面", "tag-1"), "admin-1");
+        var result = service.create(new CreateResourceAppDto("api.demo.page", "API", "演示页面", "tag-1"), "admin-1");
 
         ArgumentCaptor<Resource> captor = ArgumentCaptor.forClass(Resource.class);
         verify(resourceRepository).save(captor.capture());
@@ -71,7 +71,7 @@ class ResourceAdminServiceImplTest {
     void createWithoutTagLeavesTagIdNull() {
         when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.create(new CreateResourceCommand("api.demo.page", "API", "演示页面", null), "admin-1");
+        var result = service.create(new CreateResourceAppDto("api.demo.page", "API", "演示页面", null), "admin-1");
 
         TestIo.output("tagId", result.getTagId());
         assertNull(result.getTagId());
@@ -83,9 +83,9 @@ class ResourceAdminServiceImplTest {
         when(tagQueryPort.findByIds(List.of("missing"))).thenReturn(List.of());
 
         TestIo.input("tagId", "missing");
-        TestIo.output("exception", EntityNotFoundException.class.getSimpleName());
-        assertThrows(EntityNotFoundException.class,
-                () -> service.create(new CreateResourceCommand("api.demo.page", "API", "演示页面", "missing"), "admin-1"));
+        TestIo.output("exception", EntityNotFoundAppException.class.getSimpleName());
+        assertThrows(EntityNotFoundAppException.class,
+                () -> service.create(new CreateResourceAppDto("api.demo.page", "API", "演示页面", "missing"), "admin-1"));
         verify(resourceRepository, never()).save(any(Resource.class));
     }
 
@@ -97,7 +97,7 @@ class ResourceAdminServiceImplTest {
         when(tagQueryPort.findByIds(List.of("tag-2"))).thenReturn(List.of(tagInfo("tag-2")));
         when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(new UpdateResourceCommand("api.demo.page", "API", "演示页面", "tag-2"), "admin-1");
+        var result = service.update(new UpdateResourceAppDto("api.demo.page", "API", "演示页面", "tag-2"), "admin-1");
 
         TestIo.input("tagId", "tag-2");
         TestIo.output("tagId", result.getTagId());
@@ -113,7 +113,7 @@ class ResourceAdminServiceImplTest {
         when(resourceRepository.findById(new ResourceId("api.demo.page"))).thenReturn(Optional.of(existed));
         when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.update(new UpdateResourceCommand("api.demo.page", "API", "演示页面", null), "admin-1");
+        var result = service.update(new UpdateResourceAppDto("api.demo.page", "API", "演示页面", null), "admin-1");
 
         TestIo.output("tagId", result.getTagId());
         assertNull(result.getTagId());
@@ -127,9 +127,9 @@ class ResourceAdminServiceImplTest {
         when(tagQueryPort.findByIds(List.of("missing"))).thenReturn(List.of());
 
         TestIo.input("tagId", "missing");
-        TestIo.output("exception", EntityNotFoundException.class.getSimpleName());
-        assertThrows(EntityNotFoundException.class,
-                () -> service.update(new UpdateResourceCommand("api.demo.page", "API", "演示页面", "missing"), "admin-1"));
+        TestIo.output("exception", EntityNotFoundAppException.class.getSimpleName());
+        assertThrows(EntityNotFoundAppException.class,
+                () -> service.update(new UpdateResourceAppDto("api.demo.page", "API", "演示页面", "missing"), "admin-1"));
         verify(resourceRepository, never()).save(any(Resource.class));
     }
 

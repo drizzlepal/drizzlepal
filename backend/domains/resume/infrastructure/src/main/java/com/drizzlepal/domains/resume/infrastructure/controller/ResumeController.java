@@ -18,14 +18,14 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.resume.application.dto.CreateResumeCommand;
-import com.drizzlepal.domains.resume.application.dto.ProjectResult;
-import com.drizzlepal.domains.resume.application.dto.ResumeResult;
-import com.drizzlepal.domains.resume.application.dto.SkillResult;
-import com.drizzlepal.domains.resume.application.dto.UpdateResumeCommand;
-import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundException;
-import com.drizzlepal.domains.resume.application.model.ResumeQuery;
-import com.drizzlepal.domains.resume.application.service.ResumeService;
+import com.drizzlepal.domains.resume.application.dto.CreateResumeAppDto;
+import com.drizzlepal.domains.resume.application.dto.ProjectAppDto;
+import com.drizzlepal.domains.resume.application.dto.ResumeAppDto;
+import com.drizzlepal.domains.resume.application.dto.SkillAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateResumeAppDto;
+import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.resume.application.model.ResumeQueryAppModel;
+import com.drizzlepal.domains.resume.application.service.ResumeAppService;
 import com.drizzlepal.domains.resume.infrastructure.controller.request.ReplaceProjectsRequest;
 import com.drizzlepal.domains.resume.infrastructure.controller.request.ReplaceSkillsRequest;
 import com.drizzlepal.domains.resume.infrastructure.controller.request.ResumeCreateRequest;
@@ -45,7 +45,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes")
 public class ResumeController implements InfrastructureController {
 
-    private final ResumeService resumeService;
+    private final ResumeAppService resumeService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -55,7 +55,7 @@ public class ResumeController implements InfrastructureController {
      * @param resumeService        简历应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public ResumeController(ResumeService resumeService, TokenContextProvider tokenContextProvider) {
+    public ResumeController(ResumeAppService resumeService, TokenContextProvider tokenContextProvider) {
         this.resumeService = resumeService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -76,7 +76,7 @@ public class ResumeController implements InfrastructureController {
             @RequestParam(required = false) String status) {
         LogUtils.interfaceLog("接口调用 GET /api/resumes page page={} size={} keyword={} status={}", page, size, keyword,
                 status);
-        PageResult<ResumeResult> result = resumeService.page(new ResumeQuery(page, size, keyword, status),
+        PageResult<ResumeAppDto> result = resumeService.page(new ResumeQueryAppModel(page, size, keyword, status),
                 currentUserId());
         return ResponseEntity
                 .ok(new ResumePageResponse(result.getRecords().stream().map(this::toResumeResponse).toList(),
@@ -94,7 +94,7 @@ public class ResumeController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<ResumeResponse> create(@Valid @RequestBody ResumeCreateRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/resumes create name={}", request.getName());
-        CreateResumeCommand command = new CreateResumeCommand(request.getName(), request.getTargetPosition(),
+        CreateResumeAppDto command = new CreateResumeAppDto(request.getName(), request.getTargetPosition(),
                 request.getTemplateId(), request.getProfile());
         return ResponseEntity.ok(toResumeResponse(resumeService.create(command, currentUserId())));
     }
@@ -125,7 +125,7 @@ public class ResumeController implements InfrastructureController {
     public ResponseEntity<ResumeResponse> update(@PathVariable String id,
             @Valid @RequestBody ResumeUpdateRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/{id} update id={} status={}", id, request.getStatus());
-        UpdateResumeCommand command = new UpdateResumeCommand(id, request.getName(), request.getTargetPosition(),
+        UpdateResumeAppDto command = new UpdateResumeAppDto(id, request.getName(), request.getTargetPosition(),
                 request.getTemplateId(), request.getProfile(), request.getStatus());
         return ResponseEntity.ok(toResumeResponse(resumeService.update(command, currentUserId())));
     }
@@ -182,10 +182,10 @@ public class ResumeController implements InfrastructureController {
     }
 
     private String currentUserId() {
-        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundException::new);
+        return tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
     }
 
-    private ResumeResponse toResumeResponse(ResumeResult result) {
+    private ResumeResponse toResumeResponse(ResumeAppDto result) {
         List<SkillResponse> skills = result.getSkills().stream().map(this::toSkillResponse).toList();
         List<ProjectResponse> projects = result.getProjects().stream().map(this::toProjectResponse).toList();
         return new ResumeResponse(result.getId(), result.getName(), result.getTargetPosition(), result.getStatus(),
@@ -193,12 +193,12 @@ public class ResumeController implements InfrastructureController {
                 result.getCreatedAt());
     }
 
-    private SkillResponse toSkillResponse(SkillResult result) {
+    private SkillResponse toSkillResponse(SkillAppDto result) {
         return new SkillResponse(result.getId(), result.getName(), result.getCategory(), result.getProficiency(),
                 result.getYears(), result.getDescription(), result.getKnowledgeIds(), result.getCreatedAt());
     }
 
-    private ProjectResponse toProjectResponse(ProjectResult result) {
+    private ProjectResponse toProjectResponse(ProjectAppDto result) {
         return new ProjectResponse(result.getId(), result.getName(), result.getOrganization(), result.getRole(),
                 result.getStartDate(), result.getEndDate(), result.getTechStack(), result.getHighlights(),
                 result.getDescription(), result.getCreatedAt());

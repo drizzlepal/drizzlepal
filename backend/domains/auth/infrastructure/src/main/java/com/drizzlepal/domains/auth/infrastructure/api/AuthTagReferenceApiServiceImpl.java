@@ -3,8 +3,8 @@ package com.drizzlepal.domains.auth.infrastructure.api;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.api.AuthTagReferenceApiService;
-import com.drizzlepal.domains.auth.api.result.ApiAuthTagReferenceCountResult;
+import com.drizzlepal.domains.auth.api.AuthTagReferenceRpcApi;
+import com.drizzlepal.domains.auth.api.result.AuthTagReferenceCountRpcApiResult;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationTagMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
@@ -16,7 +16,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingTagM
  */
 @Component
 @DubboService
-public class AuthTagReferenceApiServiceImpl implements AuthTagReferenceApiService {
+public class AuthTagReferenceApiServiceImpl implements AuthTagReferenceRpcApi {
 
     private final ResourceMapper resourceMapper;
 
@@ -43,8 +43,8 @@ public class AuthTagReferenceApiServiceImpl implements AuthTagReferenceApiServic
     }
 
     @Override
-    public ApiAuthTagReferenceCountResult countTagReferences(String tagId) {
-        return new ApiAuthTagReferenceCountResult(resourceMapper.countByTagId(tagId),
+    public AuthTagReferenceCountRpcApiResult countTagReferences(String tagId) {
+        return new AuthTagReferenceCountRpcApiResult(resourceMapper.countByTagId(tagId),
                 organizationTagMapper.countByTagId(tagId) + settingTagMapper.countByTagId(tagId),
                 dataPermissionPolicyMapper.countByTagIdInScopeValues(tagId));
     }

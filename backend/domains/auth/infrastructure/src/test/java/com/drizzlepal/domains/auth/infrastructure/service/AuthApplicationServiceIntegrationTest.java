@@ -14,13 +14,13 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.dto.LoginCommand;
-import com.drizzlepal.domains.auth.application.dto.LogoutCommand;
-import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenCommand;
-import com.drizzlepal.domains.auth.application.dto.AuthTokenResult;
-import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
-import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
+import com.drizzlepal.domains.auth.application.service.AuthAppService;
+import com.drizzlepal.domains.auth.application.dto.LoginAppDto;
+import com.drizzlepal.domains.auth.application.dto.LogoutAppDto;
+import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenAppDto;
+import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.domain.exception.AccountLockedException;
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.User;
@@ -44,7 +44,7 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
     private static final String SEEDED_ADMIN_PASSWORD = "Admin@123456";
 
     @Autowired
-    private AuthApplicationService authApplicationService;
+    private AuthAppService authApplicationService;
 
     @Autowired
     private TokenCodec tokenCodec;
@@ -70,9 +70,9 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void login_shouldReturnAuthTokenResult() {
-        LoginCommand command = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
+        LoginAppDto command = new LoginAppDto(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
 
-        AuthTokenResult result = authApplicationService.login(command);
+        AuthTokenAppDto result = authApplicationService.login(command);
 
         TestIo.input("username", username);
         TestIo.input("rawPassword", rawPassword);
@@ -95,10 +95,10 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void login_shouldSupportUserIdAsIdentifier() {
-        LoginCommand command = new LoginCommand(testUser.getId().getValue(), rawPassword, "WEB", null, "127.0.0.1",
+        LoginAppDto command = new LoginAppDto(testUser.getId().getValue(), rawPassword, "WEB", null, "127.0.0.1",
                 "test-agent");
 
-        AuthTokenResult result = authApplicationService.login(command);
+        AuthTokenAppDto result = authApplicationService.login(command);
 
         TestIo.input("identifier", testUser.getId().getValue());
         TestIo.output("userId", result.getUserId());
@@ -110,9 +110,9 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void login_shouldIssueValidAccessToken() {
-        LoginCommand command = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
+        LoginAppDto command = new LoginAppDto(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
 
-        AuthTokenResult result = authApplicationService.login(command);
+        AuthTokenAppDto result = authApplicationService.login(command);
 
         AccessToken payload = tokenCodec.decode(result.getAccessToken());
         TestIo.input("username", username);
@@ -130,7 +130,7 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void login_shouldFailWithIncorrectPassword() {
-        LoginCommand command = new LoginCommand(username, "WrongPass!", "WEB", null, "127.0.0.1", "test-agent");
+        LoginAppDto command = new LoginAppDto(username, "WrongPass!", "WEB", null, "127.0.0.1", "test-agent");
 
         TestIo.input("username", username);
         TestIo.input("rawPassword", "WrongPass!");
@@ -142,7 +142,7 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
     void login_shouldLockAccountAfterMaxFailedAttempts() {
         int maxAttempts = 5;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            LoginCommand bad = new LoginCommand(username, "WrongPass!", "WEB", null, "127.0.0.1", "test-agent");
+            LoginAppDto bad = new LoginAppDto(username, "WrongPass!", "WEB", null, "127.0.0.1", "test-agent");
             TestIo.input("failedAttempt", attempt);
             assertThrows(RuntimeException.class, () -> authApplicationService.login(bad));
         }
@@ -151,7 +151,7 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("failedLoginCountAfterAttempts", persisted.getFailedLoginCount());
         TestIo.output("lockedAfterAttempts", persisted.isLocked(LocalDateTime.now()));
 
-        LoginCommand correct = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
+        LoginAppDto correct = new LoginAppDto(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
         TestIo.input("correctPasswordAfterLock", rawPassword);
         TestIo.output("exceptionAfterLock", AccountLockedException.class.getSimpleName());
         assertThrows(AccountLockedException.class, () -> authApplicationService.login(correct));
@@ -159,12 +159,12 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void refresh_shouldReturnNewTokenPair() throws Exception {
-        LoginCommand loginCommand = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
-        AuthTokenResult loginResult = authApplicationService.login(loginCommand);
+        LoginAppDto loginCommand = new LoginAppDto(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
+        AuthTokenAppDto loginResult = authApplicationService.login(loginCommand);
 
         Thread.sleep(1500);
-        RefreshAccessTokenCommand refreshCommand = new RefreshAccessTokenCommand(loginResult.getRefreshToken());
-        AuthTokenResult refreshResult = authApplicationService.refresh(refreshCommand);
+        RefreshAccessTokenAppDto refreshCommand = new RefreshAccessTokenAppDto(loginResult.getRefreshToken());
+        AuthTokenAppDto refreshResult = authApplicationService.refresh(refreshCommand);
 
         TestIo.input("refreshToken", loginResult.getRefreshToken());
         TestIo.output("userId", refreshResult.getUserId());
@@ -182,13 +182,13 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void logout_shouldRevokeSession() {
-        LoginCommand loginCommand = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
-        AuthTokenResult loginResult = authApplicationService.login(loginCommand);
+        LoginAppDto loginCommand = new LoginAppDto(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
+        AuthTokenAppDto loginResult = authApplicationService.login(loginCommand);
 
-        LogoutCommand logoutCommand = new LogoutCommand(loginResult.getSessionId());
+        LogoutAppDto logoutCommand = new LogoutAppDto(loginResult.getSessionId());
         authApplicationService.logout(logoutCommand);
 
-        RefreshAccessTokenCommand refreshCommand = new RefreshAccessTokenCommand(loginResult.getRefreshToken());
+        RefreshAccessTokenAppDto refreshCommand = new RefreshAccessTokenAppDto(loginResult.getRefreshToken());
         TestIo.input("sessionId", loginResult.getSessionId());
         TestIo.input("refreshToken", loginResult.getRefreshToken());
         TestIo.output("exception", InvalidRefreshTokenException.class.getSimpleName());
@@ -197,13 +197,13 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void loginAfterLogout_shouldCreateNewSession() {
-        LoginCommand loginCommand = new LoginCommand(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
-        AuthTokenResult firstLogin = authApplicationService.login(loginCommand);
+        LoginAppDto loginCommand = new LoginAppDto(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
+        AuthTokenAppDto firstLogin = authApplicationService.login(loginCommand);
 
-        LogoutCommand logoutCommand = new LogoutCommand(firstLogin.getSessionId());
+        LogoutAppDto logoutCommand = new LogoutAppDto(firstLogin.getSessionId());
         authApplicationService.logout(logoutCommand);
 
-        AuthTokenResult secondLogin = authApplicationService.login(loginCommand);
+        AuthTokenAppDto secondLogin = authApplicationService.login(loginCommand);
 
         TestIo.input("username", username);
         TestIo.output("firstSessionId", firstLogin.getSessionId());
@@ -219,12 +219,12 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void seededSuperAdmin_shouldLoginAndReturnAuthorizationInfo() {
-        LoginCommand loginCommand = new LoginCommand(SEEDED_ADMIN_USERNAME, SEEDED_ADMIN_PASSWORD, "WEB", null,
+        LoginAppDto loginCommand = new LoginAppDto(SEEDED_ADMIN_USERNAME, SEEDED_ADMIN_PASSWORD, "WEB", null,
                 "127.0.0.1", "seeded-admin-test-agent");
 
-        AuthTokenResult loginResult = authApplicationService.login(loginCommand);
-        AuthenticationInfoResult authenticationInfo = authApplicationService
-                .getAuthenticationInfo(new GetAuthenticationInfoCommand(loginResult.getAccessToken()));
+        AuthTokenAppDto loginResult = authApplicationService.login(loginCommand);
+        AuthenticationInfoAppDto authenticationInfo = authApplicationService
+                .getAuthenticationInfo(new GetAuthenticationInfoAppDto(loginResult.getAccessToken()));
 
         TestIo.input("username", SEEDED_ADMIN_USERNAME);
         TestIo.input("rawPassword", SEEDED_ADMIN_PASSWORD);

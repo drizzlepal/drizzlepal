@@ -7,23 +7,23 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tool.application.port.ToolExecutor;
+import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
 import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
-import com.drizzlepal.domains.tool.infrastructure.port.AesToolExecutor;
-import com.drizzlepal.domains.tool.infrastructure.port.DesToolExecutor;
-import com.drizzlepal.domains.tool.infrastructure.port.RsaToolExecutor;
+import com.drizzlepal.domains.tool.infrastructure.port.AesToolExecutorAppPort;
+import com.drizzlepal.domains.tool.infrastructure.port.DesToolExecutorAppPort;
+import com.drizzlepal.domains.tool.infrastructure.port.RsaToolExecutorAppPort;
 
 /**
  * 对称/非对称加解密执行器测试：覆盖模式（CBC/GCM/ECB）、填充（PKCS5/NoPadding/PKCS1/OAEP）、 自定义 IV
  * 与密钥/IV 生成参数的往返语义。
  */
-class CryptoToolExecutorTest {
+class CryptoToolExecutorAppPortTest {
 
-    private final AesToolExecutor aes = new AesToolExecutor();
+    private final AesToolExecutorAppPort aes = new AesToolExecutorAppPort();
 
-    private final DesToolExecutor des = new DesToolExecutor();
+    private final DesToolExecutorAppPort des = new DesToolExecutorAppPort();
 
-    private final RsaToolExecutor rsa = new RsaToolExecutor();
+    private final RsaToolExecutorAppPort rsa = new RsaToolExecutorAppPort();
 
     private Map<String, Object> params(Object... kv) {
         Map<String, Object> map = new HashMap<>();
@@ -33,7 +33,7 @@ class CryptoToolExecutorTest {
         return map;
     }
 
-    private String roundtrip(ToolExecutor executor, Map<String, Object> encryptParams, String key) {
+    private String roundtrip(ToolExecutorAppPort executor, Map<String, Object> encryptParams, String key) {
         Map<String, Object> encrypted = executor.execute(encryptParams);
         String ciphertext = String.valueOf(encrypted.get("result"));
         Map<String, Object> decryptParams = params("action", "decrypt", "text", ciphertext, "key", key);

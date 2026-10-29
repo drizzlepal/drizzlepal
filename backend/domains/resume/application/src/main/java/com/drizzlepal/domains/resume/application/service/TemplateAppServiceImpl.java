@@ -1,0 +1,82 @@
+package com.drizzlepal.domains.resume.application.service;
+
+import java.util.List;
+import java.util.UUID;
+
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.resume.application.dto.CreateTemplateAppDto;
+import com.drizzlepal.domains.resume.application.assembler.ResultMapperAppAssembler;
+import com.drizzlepal.domains.resume.application.dto.TemplateAppDto;
+import com.drizzlepal.domains.resume.application.dto.UpdateTemplateAppDto;
+import com.drizzlepal.domains.resume.domain.exception.BuiltinTemplateOperationException;
+import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
+import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepository;
+import com.drizzlepal.domains.common.application.service.ApplicationService;
+
+/** 简历模板应用服务实现：内置 + 自定义模板列表，自定义模板 CRUD，内置模板只读。 */
+public class TemplateAppServiceImpl implements TemplateAppService, ApplicationService {
+
+    private final ResumeTemplateRepository templateRepository;
+
+    private final DomainLogger domainLogger;
+
+    /**
+     * 构造模板应用服务。
+     *
+     * @param templateRepository 模板仓储
+     * @param domainLogger       领域日志
+     */
+    public TemplateAppServiceImpl(ResumeTemplateRepository templateRepository, DomainLogger domainLogger) {
+        this.templateRepository = templateRepository;
+        this.domainLogger = domainLogger;
+    }
+
+    @Override
+    public List<TemplateAppDto> list(String ownerId) {
+        return templateRepository.findAll(ownerId).stream().map(ResultMapperAppAssembler::toTemplateResult).toList();
+    }
+
+    @Override
+    public TemplateAppDto create(CreateTemplateAppDto command, String ownerId) {
+        ResumeTemplate template = new ResumeTemplate(new ResumeTemplateId(UUID.randomUUID().toString()), ownerId,
+                command.getName(), command.getDescription(), command.getLayout(), false);
+        template = templateRepository.save(template);
+        domainLogger.operation("创建自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
+                template.getName());
+        return ResultMapperAppAssembler.toTemplateResult(template);
+    }
+
+    @Override
+    public TemplateAppDto update(UpdateTemplateAppDto command, String ownerId) {
+        ResumeTemplate template = requireOwnedTemplate(command.getId(), ownerId);
+        template.setName(command.getName());
+        template.setDescription(command.getDescription());
+        template.setLayoutJson(command.getLayout());
+        template = templateRepository.save(template);
+        domainLogger.operation("更新自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
+                template.getName());
+        return ResultMapperAppAssembler.toTemplateResult(template);
+    }
+
+    @Override
+    public void delete(String id, String ownerId) {
+        ResumeTemplate template = requireOwnedTemplate(id, ownerId);
+        templateRepository.deleteById(template.getId());
+        domainLogger.operation("删除自定义模板 templateId={} ownerId={}", template.getId().getValue(), ownerId);
+    }
+
+    private ResumeTemplate requireOwnedTemplate(String id, String ownerId) {
+        ResumeTemplate template = templateRepository.findById(new ResumeTemplateId(id))
+                .orElseThrow(() -> new ResumeTemplateNotFoundException(id));
+        if (template.isBuiltin()) {
+            throw new BuiltinTemplateOperationException(id);
+        }
+        if (template.getOwnerId() == null || !template.getOwnerId().equals(ownerId)) {
+            throw new ResumeTemplateNotFoundException(id);
+        }
+        return template;
+    }
+
+}

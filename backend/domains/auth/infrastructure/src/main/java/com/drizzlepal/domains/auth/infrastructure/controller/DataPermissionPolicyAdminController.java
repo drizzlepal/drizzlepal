@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAdminService;
-import com.drizzlepal.domains.auth.application.dto.CreateDataPermissionPolicyCommand;
-import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyImpactResult;
-import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyResult;
-import com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesCommand;
-import com.drizzlepal.domains.auth.application.dto.UpdateDataPermissionPolicyCommand;
+import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
+import com.drizzlepal.domains.auth.application.dto.CreateDataPermissionPolicyAppDto;
+import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyImpactAppDto;
+import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyAppDto;
+import com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesAppDto;
+import com.drizzlepal.domains.auth.application.dto.UpdateDataPermissionPolicyAppDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.DataPermissionPolicyCreateRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.DataPermissionPolicyImportRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.DataPermissionPolicyUpdateRequest;
@@ -41,11 +41,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/data-permission-policies")
 public class DataPermissionPolicyAdminController implements InfrastructureController {
 
-    private final DataPermissionPolicyAdminService dataPermissionPolicyAdminService;
+    private final DataPermissionPolicyAppService dataPermissionPolicyAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public DataPermissionPolicyAdminController(DataPermissionPolicyAdminService dataPermissionPolicyAdminService,
+    public DataPermissionPolicyAdminController(DataPermissionPolicyAppService dataPermissionPolicyAdminService,
             TokenContextProvider tokenContextProvider) {
         this.dataPermissionPolicyAdminService = dataPermissionPolicyAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -64,8 +64,8 @@ public class DataPermissionPolicyAdminController implements InfrastructureContro
         LogUtils.interfaceLog(
                 "接口调用 POST /api/admin/data-permission-policies create id={} roleId={} resourceId={} scopeType={}",
                 request.getId(), request.getRoleId(), request.getResourceId(), request.getScopeType());
-        DataPermissionPolicyResult result = dataPermissionPolicyAdminService
-                .create(new CreateDataPermissionPolicyCommand(request.getId(), request.getRoleId(),
+        DataPermissionPolicyAppDto result = dataPermissionPolicyAdminService
+                .create(new CreateDataPermissionPolicyAppDto(request.getId(), request.getRoleId(),
                         request.getResourceId(), request.getScopeType(), request.getScopeValues()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -84,8 +84,8 @@ public class DataPermissionPolicyAdminController implements InfrastructureContro
         LogUtils.interfaceLog(
                 "接口调用 PUT /api/admin/data-permission-policies/{id} update id={} roleId={} resourceId={} scopeType={}",
                 id, request.getRoleId(), request.getResourceId(), request.getScopeType());
-        DataPermissionPolicyResult result = dataPermissionPolicyAdminService
-                .update(new UpdateDataPermissionPolicyCommand(id, request.getRoleId(), request.getResourceId(),
+        DataPermissionPolicyAppDto result = dataPermissionPolicyAdminService
+                .update(new UpdateDataPermissionPolicyAppDto(id, request.getRoleId(), request.getResourceId(),
                         request.getScopeType(), request.getScopeValues()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -100,7 +100,7 @@ public class DataPermissionPolicyAdminController implements InfrastructureContro
     @GetMapping("/{id}")
     public ResponseEntity<DataPermissionPolicyResponse> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/data-permission-policies/{id} findById id={}", id);
-        DataPermissionPolicyResult result = dataPermissionPolicyAdminService.findById(id, currentUserId());
+        DataPermissionPolicyAppDto result = dataPermissionPolicyAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
@@ -121,7 +121,7 @@ public class DataPermissionPolicyAdminController implements InfrastructureContro
         LogUtils.interfaceLog(
                 "接口调用 GET /api/admin/data-permission-policies page page={} size={} roleId={} resourceId={}", page, size,
                 roleId, resourceId);
-        PageResult<DataPermissionPolicyResult> resultPage = dataPermissionPolicyAdminService
+        PageResult<DataPermissionPolicyAppDto> resultPage = dataPermissionPolicyAdminService
                 .page(new Pageable(page, size), roleId, resourceId, currentUserId());
         List<DataPermissionPolicyResponse> records = resultPage.getRecords().stream()
                 .map(DataPermissionPolicyAdminController::toResponse).toList();
@@ -155,12 +155,12 @@ public class DataPermissionPolicyAdminController implements InfrastructureContro
             @Valid @RequestBody DataPermissionPolicyImportRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/data-permission-policies/import import count={}",
                 request.getPolicies() == null ? 0 : request.getPolicies().size());
-        List<CreateDataPermissionPolicyCommand> commands = request.getPolicies().stream()
-                .map(item -> new CreateDataPermissionPolicyCommand(item.getId(), item.getRoleId(), item.getResourceId(),
+        List<CreateDataPermissionPolicyAppDto> commands = request.getPolicies().stream()
+                .map(item -> new CreateDataPermissionPolicyAppDto(item.getId(), item.getRoleId(), item.getResourceId(),
                         item.getScopeType(), item.getScopeValues()))
                 .toList();
-        List<DataPermissionPolicyResult> results = dataPermissionPolicyAdminService
-                .importPolicies(new ImportDataPermissionPoliciesCommand(commands), currentUserId());
+        List<DataPermissionPolicyAppDto> results = dataPermissionPolicyAdminService
+                .importPolicies(new ImportDataPermissionPoliciesAppDto(commands), currentUserId());
         return ResponseEntity.ok(results.stream().map(DataPermissionPolicyAdminController::toResponse).toList());
     }
 
@@ -178,7 +178,7 @@ public class DataPermissionPolicyAdminController implements InfrastructureContro
         LogUtils.interfaceLog(
                 "接口调用 GET /api/admin/data-permission-policies/impact previewImpact scopeType={} scopeValue={}",
                 scopeType, scopeValue);
-        DataPermissionPolicyImpactResult result = dataPermissionPolicyAdminService.previewImpact(scopeType, scopeValue,
+        DataPermissionPolicyImpactAppDto result = dataPermissionPolicyAdminService.previewImpact(scopeType, scopeValue,
                 currentUserId());
         List<DataPermissionPolicyResponse> policies = result.policies().stream()
                 .map(DataPermissionPolicyAdminController::toResponse).toList();
@@ -190,7 +190,7 @@ public class DataPermissionPolicyAdminController implements InfrastructureContro
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private static DataPermissionPolicyResponse toResponse(DataPermissionPolicyResult result) {
+    private static DataPermissionPolicyResponse toResponse(DataPermissionPolicyAppDto result) {
         return new DataPermissionPolicyResponse(result.getId(), result.getRoleId(), result.getResourceId(),
                 result.getScopeType(), result.getScopeValues(), result.getCreatedBy(), result.getUpdatedBy(),
                 result.getCreatedAt(), result.getUpdatedAt());

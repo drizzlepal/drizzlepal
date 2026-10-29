@@ -5,32 +5,32 @@ import java.util.List;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.api.AuthApiService;
-import com.drizzlepal.domains.auth.api.command.ApiGetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.api.command.ApiGetUsersByIdsCommand;
-import com.drizzlepal.domains.auth.api.command.ApiResolveResourceAccessCommand;
-import com.drizzlepal.domains.auth.api.result.ApiAuthenticationInfoResult;
-import com.drizzlepal.domains.auth.api.result.ApiResourceAccessResult;
-import com.drizzlepal.domains.auth.api.result.ApiUserBriefResult;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoResult;
-import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoCommand;
-import com.drizzlepal.domains.auth.application.dto.ResourceAccessResult;
+import com.drizzlepal.domains.auth.api.AuthRpcApi;
+import com.drizzlepal.domains.auth.api.command.GetAuthenticationInfoRpcApiCommand;
+import com.drizzlepal.domains.auth.api.command.GetUsersByIdsRpcApiCommand;
+import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
+import com.drizzlepal.domains.auth.api.result.AuthenticationInfoRpcApiResult;
+import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
+import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
+import com.drizzlepal.domains.auth.application.service.AuthAppService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope;
 import com.drizzlepal.domains.auth.domain.repository.UserRepository;
 
 @Component
 @DubboService
-public class AuthApiServiceImpl implements AuthApiService {
+public class AuthApiServiceImpl implements AuthRpcApi {
 
-    private final AuthApplicationService authApplicationService;
+    private final AuthAppService authApplicationService;
 
     private final UserRepository userRepository;
 
-    private final AuthorizationService authorizationService;
+    private final AuthorizationAppService authorizationService;
 
-    public AuthApiServiceImpl(AuthApplicationService authApplicationService, AuthorizationService authorizationService,
+    public AuthApiServiceImpl(AuthAppService authApplicationService, AuthorizationAppService authorizationService,
             UserRepository userRepository) {
         this.authApplicationService = authApplicationService;
         this.authorizationService = authorizationService;
@@ -38,23 +38,23 @@ public class AuthApiServiceImpl implements AuthApiService {
     }
 
     @Override
-    public ApiAuthenticationInfoResult getAuthenticationInfo(ApiGetAuthenticationInfoCommand command) {
-        AuthenticationInfoResult result = authApplicationService
-                .getAuthenticationInfo(new GetAuthenticationInfoCommand(command.getAccessToken()));
-        return new ApiAuthenticationInfoResult(result.getUserId(), result.getUsername(), result.getSessionId(),
+    public AuthenticationInfoRpcApiResult getAuthenticationInfo(GetAuthenticationInfoRpcApiCommand command) {
+        AuthenticationInfoAppDto result = authApplicationService
+                .getAuthenticationInfo(new GetAuthenticationInfoAppDto(command.getAccessToken()));
+        return new AuthenticationInfoRpcApiResult(result.getUserId(), result.getUsername(), result.getSessionId(),
                 result.getRoleIds(), result.getPermissionIds(), result.getResourceIds());
     }
 
     @Override
-    public ApiResourceAccessResult resolveResourceAccess(ApiResolveResourceAccessCommand command) {
-        ResourceAccessResult result = authorizationService.resolveResourceAccess(command.getUserId(),
+    public ResourceAccessRpcApiResult resolveResourceAccess(ResolveResourceAccessRpcApiCommand command) {
+        ResourceAccessAppDto result = authorizationService.resolveResourceAccess(command.getUserId(),
                 command.getResourceId());
         if (!result.isGranted() || result.getDataScope() == null) {
-            return new ApiResourceAccessResult(result.isGranted(), false, false, List.of(), List.of(), List.of(),
+            return new ResourceAccessRpcApiResult(result.isGranted(), false, false, List.of(), List.of(), List.of(),
                     List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
         DataAccessScope scope = result.getDataScope();
-        return new ApiResourceAccessResult(true, true, scope.isSelfOnly(), List.copyOf(scope.getCategoryWhitelist()),
+        return new ResourceAccessRpcApiResult(true, true, scope.isSelfOnly(), List.copyOf(scope.getCategoryWhitelist()),
                 List.copyOf(scope.getCategoryBlacklist()), List.copyOf(scope.getTagWhitelist()),
                 List.copyOf(scope.getTagBlacklist()), List.copyOf(scope.getOrganizationWhitelist()),
                 List.copyOf(scope.getOrganizationBlacklist()), List.copyOf(scope.getOwnerWhitelist()),
@@ -69,10 +69,10 @@ public class AuthApiServiceImpl implements AuthApiService {
      * @return 用户简要信息列表（未命中的 ID 静默跳过）
      */
     @Override
-    public List<ApiUserBriefResult> getUserBriefs(ApiGetUsersByIdsCommand command) {
+    public List<UserBriefRpcApiResult> getUserBriefs(GetUsersByIdsRpcApiCommand command) {
         List<String> userIds = command.getUserIds() == null ? List.of() : command.getUserIds();
         return userRepository.findByIds(userIds).stream()
-                .map(user -> new ApiUserBriefResult(user.getId().getValue(), user.getUsername())).toList();
+                .map(user -> new UserBriefRpcApiResult(user.getId().getValue(), user.getUsername())).toList();
     }
 
 }

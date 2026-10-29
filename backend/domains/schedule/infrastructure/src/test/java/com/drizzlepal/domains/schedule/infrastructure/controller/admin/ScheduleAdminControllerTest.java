@@ -12,9 +12,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.schedule.application.dto.ScheduleResult;
-import com.drizzlepal.domains.schedule.application.service.ScheduleAdminService;
-import com.drizzlepal.domains.schedule.application.service.ScheduleService;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
+import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
 import com.drizzlepal.domains.schedule.infrastructure.controller.ScheduleAdminController;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -31,10 +31,10 @@ class ScheduleAdminControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private ScheduleAdminService scheduleAdminService;
+    private ScheduleAdminAppService scheduleAdminService;
 
     @MockitoBean
-    private ScheduleService scheduleService;
+    private ScheduleAppService scheduleService;
 
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
@@ -61,8 +61,8 @@ class ScheduleAdminControllerTest {
                 .andExpect(jsonPath("$.title").value("评审会议"));
     }
 
-    private ScheduleResult scheduleResult(String id, String title) {
-        return new ScheduleResult(id, "user-1", title, "讨论", LocalDateTime.of(2026, 8, 4, 9, 0),
+    private ScheduleAppDto scheduleResult(String id, String title) {
+        return new ScheduleAppDto(id, "user-1", title, "讨论", LocalDateTime.of(2026, 8, 4, 9, 0),
                 LocalDateTime.of(2026, 8, 4, 10, 0), false, "会议室 A", "HIGH", "PENDING", List.of());
     }
 

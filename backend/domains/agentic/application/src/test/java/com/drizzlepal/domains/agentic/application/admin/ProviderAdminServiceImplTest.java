@@ -7,11 +7,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.agentic.application.dto.CreateProviderCommand;
-import com.drizzlepal.domains.agentic.application.dto.ProviderResult;
-import com.drizzlepal.domains.agentic.application.dto.UpdateProviderCommand;
-import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationPort;
-import com.drizzlepal.domains.agentic.application.service.ProviderAdminServiceImpl;
+import com.drizzlepal.domains.agentic.application.dto.CreateProviderAppDto;
+import com.drizzlepal.domains.agentic.application.dto.ProviderAppDto;
+import com.drizzlepal.domains.agentic.application.dto.UpdateProviderAppDto;
+import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
+import com.drizzlepal.domains.agentic.application.service.ProviderAppServiceImpl;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateException;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
@@ -28,19 +28,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** {@link ProviderAdminServiceImpl} 应用服务单元测试（仓储/授权/日志全部 Mockito 替身）。 */
+/** {@link ProviderAppServiceImpl} 应用服务单元测试（仓储/授权/日志全部 Mockito 替身）。 */
 class ProviderAdminServiceImplTest {
 
     private static final String OPERATOR = "admin";
 
     private final ProviderRepository repository = mock(ProviderRepository.class);
-    private final AgenticAuthorizationPort authorization = mock(AgenticAuthorizationPort.class);
+    private final AgenticAuthorizationAppPort authorization = mock(AgenticAuthorizationAppPort.class);
     private final DomainLogger logger = mock(DomainLogger.class);
 
-    private final ProviderAdminServiceImpl service = new ProviderAdminServiceImpl(repository, authorization, logger);
+    private final ProviderAppServiceImpl service = new ProviderAppServiceImpl(repository, authorization, logger);
 
-    private CreateProviderCommand createCommand() {
-        return new CreateProviderCommand("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
+    private CreateProviderAppDto createCommand() {
+        return new CreateProviderAppDto("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
     }
 
     @Test
@@ -48,7 +48,7 @@ class ProviderAdminServiceImplTest {
         when(repository.existsByNameAndIdNot("OpenAI", null)).thenReturn(false);
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ProviderResult result = service.create(createCommand(), OPERATOR);
+        ProviderAppDto result = service.create(createCommand(), OPERATOR);
 
         TestIo.input("commandName", createCommand().getName());
         TestIo.output("resultName", result.getName());
@@ -77,10 +77,10 @@ class ProviderAdminServiceImplTest {
         when(repository.existsByNameAndIdNot("OpenAI", id)).thenReturn(false);
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UpdateProviderCommand cmd = new UpdateProviderCommand(uuid.toString(), "OpenAI", "https://new.url", "sk-new",
+        UpdateProviderAppDto cmd = new UpdateProviderAppDto(uuid.toString(), "OpenAI", "https://new.url", "sk-new",
                 "gpt-4o");
 
-        ProviderResult result = service.update(cmd, OPERATOR);
+        ProviderAppDto result = service.update(cmd, OPERATOR);
 
         TestIo.output("resultBaseUrl", result.getBaseUrl());
         TestIo.output("resultDefaultModel", result.getDefaultModel());
@@ -95,7 +95,7 @@ class ProviderAdminServiceImplTest {
         ProviderId id = new ProviderId(uuid);
         when(repository.findById(id)).thenReturn(Optional.empty());
 
-        UpdateProviderCommand cmd = new UpdateProviderCommand(uuid.toString(), "OpenAI", "https://x", "k", "m");
+        UpdateProviderAppDto cmd = new UpdateProviderAppDto(uuid.toString(), "OpenAI", "https://x", "k", "m");
 
         TestIo.output("exception", ProviderNotFoundException.class.getSimpleName());
         assertThrows(ProviderNotFoundException.class, () -> service.update(cmd, OPERATOR));
@@ -108,7 +108,7 @@ class ProviderAdminServiceImplTest {
         Provider existing = new Provider(id, "OpenAI", "https://api.openai.com", "sk-enc", "gpt-4", true);
         when(repository.findById(id)).thenReturn(Optional.of(existing));
 
-        ProviderResult result = service.findById(uuid.toString(), OPERATOR);
+        ProviderAppDto result = service.findById(uuid.toString(), OPERATOR);
 
         assertEquals("OpenAI", result.getName());
     }
@@ -129,7 +129,7 @@ class ProviderAdminServiceImplTest {
         Provider p2 = new Provider(ProviderId.newId(), "Azure", "https://azure.com", "k2", "gpt-4", false);
         when(repository.findAll()).thenReturn(List.of(p1, p2));
 
-        List<ProviderResult> results = service.findAll(OPERATOR);
+        List<ProviderAppDto> results = service.findAll(OPERATOR);
 
         TestIo.output("resultSize", results.size());
         assertEquals(2, results.size());

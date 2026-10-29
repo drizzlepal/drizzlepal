@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.port.application.port.PortTypeRegistry;
-import com.drizzlepal.domains.port.application.service.PortService;
+import com.drizzlepal.domains.port.application.port.PortTypeRegistryAppPort;
+import com.drizzlepal.domains.port.application.service.PortAppService;
 import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
 import com.drizzlepal.domains.port.domain.port.Port;
 
@@ -20,11 +20,11 @@ import jakarta.annotation.PostConstruct;
  *
  * <p>
  * 启动时通过 {@link ApplicationContext} 自动发现所有标注 {@code @Component} 的 {@link Port}
- * Bean， 按 {@link PortCategory} 分组缓存，供 {@link PortService} 调用时按分类/代码查找。
+ * Bean， 按 {@link PortCategory} 分组缓存，供 {@link PortAppService} 调用时按分类/代码查找。
  * </p>
  */
 @Component
-public class PortTypeRegistryImpl implements PortTypeRegistry {
+public class PortTypeRegistryImpl implements PortTypeRegistryAppPort {
 
     private final Map<PortCategory, List<Port>> portsByCategory = new java.util.concurrent.ConcurrentHashMap<>();
 

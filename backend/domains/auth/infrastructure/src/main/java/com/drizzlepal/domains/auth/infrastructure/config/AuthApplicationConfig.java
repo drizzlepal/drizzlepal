@@ -8,19 +8,19 @@ import org.springframework.context.annotation.Primary;
 
 import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.model.AuthTokenPolicy;
-import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
-import com.drizzlepal.domains.auth.application.port.RefreshTokenHasher;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationService;
-import com.drizzlepal.domains.auth.application.service.AuthApplicationServiceImpl;
-import com.drizzlepal.domains.auth.application.service.AuthDomainService;
-import com.drizzlepal.domains.auth.application.service.AuthorizationService;
-import com.drizzlepal.domains.auth.application.service.AuthorizationServiceImpl;
-import com.drizzlepal.domains.auth.application.service.CachingAuthorizationService;
-import com.drizzlepal.domains.auth.application.service.SettingValueService;
-import com.drizzlepal.domains.auth.application.service.SettingValueServiceImpl;
-import com.drizzlepal.domains.auth.application.port.CacheablePort;
-import com.drizzlepal.domains.auth.application.port.LoginAuditRecorder;
+import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
+import com.drizzlepal.domains.auth.application.service.AuthAppService;
+import com.drizzlepal.domains.auth.application.service.AuthAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.AuthDomainAppService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.AuthorizationAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.CachingAuthorizationAppService;
+import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
+import com.drizzlepal.domains.auth.application.service.SettingValueAppServiceImpl;
+import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
+import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
@@ -41,13 +41,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class AuthApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public AuthDomainService authDomainService(DomainLogger domainLogger) {
-        return new AuthDomainService(domainLogger);
+    public AuthDomainAppService authDomainService(DomainLogger domainLogger) {
+        return new AuthDomainAppService(domainLogger);
     }
 
     @Bean
-    public AuthTokenPolicy authTokenPolicy(AuthProperties authProperties) {
-        return new AuthTokenPolicy(authProperties.getToken().getAccessTokenTtl(),
+    public AuthTokenPolicyAppModel authTokenPolicy(AuthProperties authProperties) {
+        return new AuthTokenPolicyAppModel(authProperties.getToken().getAccessTokenTtl(),
                 authProperties.getToken().getRefreshTokenTtl(), authProperties.getToken().getSessionTtl());
     }
 
@@ -66,14 +66,14 @@ public class AuthApplicationConfig implements InfrastructureConfig {
     }
 
     @Bean
-    public AuthApplicationService authApplicationService(UserRepository userRepository,
+    public AuthAppService authApplicationService(UserRepository userRepository,
             SessionRepository sessionRepository, RefreshTokenRepository refreshTokenRepository,
             AuthQueryRepository authQueryRepository, PasswordEncoder passwordEncoder,
-            IdentifierGenerator identifierGenerator, RefreshTokenGenerator refreshTokenGenerator,
-            RefreshTokenHasher refreshTokenHasher, TokenCodec tokenCodec, AuthTokenPolicy authTokenPolicy,
-            AuthDomainService authDomainService, SettingValueService settingValueService, DomainLogger domainLogger,
-            LoginAuditRecorder loginAuditRecorder) {
-        return new AuthApplicationServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
+            IdentifierGenerator identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
+            RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec, AuthTokenPolicyAppModel authTokenPolicy,
+            AuthDomainAppService authDomainService, SettingValueAppService settingValueService, DomainLogger domainLogger,
+            LoginAuditRecorderAppPort loginAuditRecorder) {
+        return new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
                 authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
                 tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger, loginAuditRecorder);
     }
@@ -87,10 +87,10 @@ public class AuthApplicationConfig implements InfrastructureConfig {
      * @return 授权服务
      */
     @Bean
-    public AuthorizationService authorizationService(AuthQueryRepository authQueryRepository,
-            DataPermissionPolicyRepository dataPermissionPolicyRepository, CacheablePort cacheablePort) {
-        return new CachingAuthorizationService(
-                new AuthorizationServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheablePort);
+    public AuthorizationAppService authorizationService(AuthQueryRepository authQueryRepository,
+            DataPermissionPolicyRepository dataPermissionPolicyRepository, CacheableAppPort cacheablePort) {
+        return new CachingAuthorizationAppService(
+                new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheablePort);
     }
 
     @Bean
@@ -100,9 +100,9 @@ public class AuthApplicationConfig implements InfrastructureConfig {
     }
 
     @Bean
-    public SettingValueService settingValueService(SettingRepository settingRepository,
+    public SettingValueAppService settingValueService(SettingRepository settingRepository,
             SettingValueRepository settingValueRepository, DomainLogger domainLogger, ObjectMapper objectMapper) {
-        return new SettingValueServiceImpl(settingRepository, settingValueRepository, domainLogger, objectMapper);
+        return new SettingValueAppServiceImpl(settingRepository, settingValueRepository, domainLogger, objectMapper);
     }
 
 }

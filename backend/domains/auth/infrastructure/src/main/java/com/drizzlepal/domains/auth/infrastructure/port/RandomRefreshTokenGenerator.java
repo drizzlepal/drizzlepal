@@ -5,10 +5,10 @@ import java.util.Base64;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.application.port.RefreshTokenGenerator;
+import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
 
 @Component
-public class RandomRefreshTokenGenerator implements RefreshTokenGenerator {
+public class RandomRefreshTokenGenerator implements RefreshTokenGeneratorAppPort {
 
     private static final int TOKEN_BYTES = 32;
 

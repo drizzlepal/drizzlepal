@@ -15,8 +15,8 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.audit.application.dto.OperationAuditEvent;
-import com.drizzlepal.domains.audit.application.service.AuditIngestService;
+import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
+import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 
 /**
  * 管理端写操作审计兜底拦截器：显式标注 {@link AuditLog} 的方法交给 AOP 切面， 其余 {@code /api/admin/**}
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.audit.application.service.AuditIngestService;
  */
 public class AdminOperationAuditInterceptor implements HandlerInterceptor {
 
-    private final AuditIngestService ingestService;
+    private final AuditIngestAppService ingestService;
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -34,7 +34,7 @@ public class AdminOperationAuditInterceptor implements HandlerInterceptor {
      * @param ingestService        审计采集应用服务
      * @param tokenContextProvider 令牌上下文提供者
      */
-    public AdminOperationAuditInterceptor(AuditIngestService ingestService, TokenContextProvider tokenContextProvider) {
+    public AdminOperationAuditInterceptor(AuditIngestAppService ingestService, TokenContextProvider tokenContextProvider) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -65,7 +65,7 @@ public class AdminOperationAuditInterceptor implements HandlerInterceptor {
         GatewayRequestContext gateway = GatewayRequestContext.current();
         AccessToken token = tokenContextProvider.get().orElse(null);
         boolean success = response.getStatus() < 400;
-        ingestService.enqueueOperation(new OperationAuditEvent(null, gateway == null ? null : gateway.getTraceId(),
+        ingestService.enqueueOperation(new OperationAuditAppDto(null, gateway == null ? null : gateway.getTraceId(),
                 LocalDateTime.now(), token == null ? null : token.getUserId(),
                 token == null ? null : token.getUsername(), moduleOf(handlerMethod), request.getMethod(),
                 request.getMethod(), request.getRequestURI(), null, null, paramsDigestOf(request),

@@ -13,10 +13,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryResult;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.service.TagAdminService;
-import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
+import com.drizzlepal.domains.tag.application.service.TagAppService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 import com.drizzlepal.domains.tag.infrastructure.controller.TagCategoryAdminController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -41,10 +41,10 @@ class TagCategoryAdminControllerTest {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private TagCategoryAdminService tagCategoryAdminService;
+    private TagCategoryAppService tagCategoryAdminService;
 
     @MockitoBean
-    private TagAdminService tagAdminService;
+    private TagAppService tagAdminService;
 
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
@@ -52,7 +52,7 @@ class TagCategoryAdminControllerTest {
     @Test
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.create(any(), any())).thenReturn(new TagCategoryResult("c1", "Backend", null, 1,
+        when(tagCategoryAdminService.create(any(), any())).thenReturn(new TagCategoryAppDto("c1", "Backend", null, 1,
                 "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Backend", "sort", 1));
 
@@ -66,8 +66,8 @@ class TagCategoryAdminControllerTest {
     @Test
     void findTree_shouldReturnTree() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
-                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryTreeNode("c2",
+        when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryNodeAppDto("c1", "Backend", null,
+                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryNodeAppDto("c2",
                         "Java", "c1", 2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
 
         TestIo.output("status", 200);

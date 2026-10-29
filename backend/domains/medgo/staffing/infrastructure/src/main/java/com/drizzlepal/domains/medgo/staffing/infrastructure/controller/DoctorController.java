@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorResult;
-import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryService;
+import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
+import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryAppService;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
 import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepository;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DoctorResponse;
@@ -25,14 +25,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/medgo/doctors")
 public class DoctorController implements InfrastructureController {
 
-    private final StaffingQueryService staffingQueryService;
+    private final StaffingQueryAppService staffingQueryService;
 
     /**
      * 构造医生查询控制器。
      *
      * @param staffingQueryService 科室与医生查询服务
      */
-    public DoctorController(StaffingQueryService staffingQueryService) {
+    public DoctorController(StaffingQueryAppService staffingQueryService) {
         this.staffingQueryService = staffingQueryService;
     }
 
@@ -53,7 +53,7 @@ public class DoctorController implements InfrastructureController {
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/doctors page page={} size={} deptId={} keyword={} title={}", page,
                 size, deptId, keyword, title);
-        PageResult<DoctorResult> result = staffingQueryService.listDoctors(deptId, keyword, title, page, size);
+        PageResult<DoctorAppDto> result = staffingQueryService.listDoctors(deptId, keyword, title, page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -65,7 +65,7 @@ public class DoctorController implements InfrastructureController {
         return ResponseEntity.ok(toResponse(staffingQueryService.getDoctor(id)));
     }
 
-    private DoctorResponse toResponse(DoctorResult result) {
+    private DoctorResponse toResponse(DoctorAppDto result) {
         return new DoctorResponse(result.getId(), result.getDeptId(), result.getDeptName(), result.getName(),
                 result.getTitle().name(), result.getTitleLabel(), result.getSkills(), result.getIntro(),
                 result.getAvatar(), result.getRating(), result.getBrowseCount(), result.isAccepting(),

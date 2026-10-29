@@ -8,8 +8,8 @@ import jakarta.annotation.Resource;
 
 import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoctorInfo;
 import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
-import com.drizzlepal.domains.medgo.staffing.api.StaffingApiService;
-import com.drizzlepal.domains.medgo.staffing.api.result.ApiStaffingDoctorInfoResult;
+import com.drizzlepal.domains.medgo.staffing.api.StaffingRpcApi;
+import com.drizzlepal.domains.medgo.staffing.api.result.StaffingDoctorInfoRpcApiResult;
 
 /**
  * 科室医生查询端口实现：经 staffing 子域 Dubbo 门面取数（单体注入本地门面实现，微服务经注册中心）。
@@ -18,11 +18,11 @@ import com.drizzlepal.domains.medgo.staffing.api.result.ApiStaffingDoctorInfoRes
 public class StaffingQueryPortImpl implements StaffingQueryPort {
 
     @Resource
-    private StaffingApiService staffingApiService;
+    private StaffingRpcApi staffingApiService;
 
     @Override
     public Optional<StaffingDoctorInfo> findDoctor(String doctorId) {
-        ApiStaffingDoctorInfoResult result = staffingApiService.findDoctor(doctorId);
+        StaffingDoctorInfoRpcApiResult result = staffingApiService.findDoctor(doctorId);
         if (result == null) {
             return Optional.empty();
         }

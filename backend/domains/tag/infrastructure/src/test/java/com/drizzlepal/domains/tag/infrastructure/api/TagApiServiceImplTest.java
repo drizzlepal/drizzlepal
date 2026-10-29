@@ -8,14 +8,14 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.api.command.ApiGetTagByIdCommand;
-import com.drizzlepal.domains.tag.api.command.ApiGetTagCategoryTagTreeCommand;
-import com.drizzlepal.domains.tag.api.result.ApiTagDetailResult;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTagTreeNode;
-import com.drizzlepal.domains.tag.application.dto.TagCategoryTreeNode;
-import com.drizzlepal.domains.tag.application.dto.TagResult;
-import com.drizzlepal.domains.tag.application.service.TagAdminService;
-import com.drizzlepal.domains.tag.application.service.TagCategoryAdminService;
+import com.drizzlepal.domains.tag.api.command.GetTagByIdRpcApiCommand;
+import com.drizzlepal.domains.tag.api.command.GetTagCategoryTagTreeRpcApiCommand;
+import com.drizzlepal.domains.tag.api.result.TagDetailRpcApiResult;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryTagNodeAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
+import com.drizzlepal.domains.tag.application.dto.TagAppDto;
+import com.drizzlepal.domains.tag.application.service.TagAppService;
+import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,19 +27,19 @@ class TagApiServiceImplTest {
 
     private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 8, 12, 11, 0);
 
-    private static final TagResult TAG_RESULT = new TagResult("t1", "Java", null, List.of("c1"), "#fff000", "desc",
+    private static final TagAppDto TAG_RESULT = new TagAppDto("t1", "Java", null, List.of("c1"), "#fff000", "desc",
             List.of("java", "jdk"), 3, "admin", "admin", CREATED_AT, UPDATED_AT, false);
 
     @Test
     void getTagById_shouldDelegateAndMapResult() {
-        TagAdminService tagAdminService = mock(TagAdminService.class);
-        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        TagAppService tagAdminService = mock(TagAppService.class);
+        TagCategoryAppService tagCategoryAdminService = mock(TagCategoryAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.findById(any(), any())).thenReturn(TAG_RESULT);
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        ApiTagDetailResult result = impl.getTagById(new ApiGetTagByIdCommand("t1"));
+        TagDetailRpcApiResult result = impl.getTagById(new GetTagByIdRpcApiCommand("t1"));
 
         TestIo.input("tagId", "t1");
         TestIo.output("name", result.getName());
@@ -51,8 +51,8 @@ class TagApiServiceImplTest {
 
     @Test
     void getTagsByIds_shouldDelegateAndMapResults() {
-        TagAdminService tagAdminService = mock(TagAdminService.class);
-        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        TagAppService tagAdminService = mock(TagAppService.class);
+        TagCategoryAppService tagCategoryAdminService = mock(TagCategoryAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.findByIds(any(), any())).thenReturn(List.of(TAG_RESULT));
@@ -70,12 +70,12 @@ class TagApiServiceImplTest {
 
     @Test
     void getTagCategoryTree_shouldDelegateAndMapTree() {
-        TagAdminService tagAdminService = mock(TagAdminService.class);
-        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        TagAppService tagAdminService = mock(TagAppService.class);
+        TagCategoryAppService tagCategoryAdminService = mock(TagCategoryAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryTreeNode("c1", "Backend", null,
-                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryTreeNode("c2",
+        when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryNodeAppDto("c1", "Backend", null,
+                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryNodeAppDto("c2",
                         "Java", "c1", 2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
@@ -89,11 +89,11 @@ class TagApiServiceImplTest {
 
     @Test
     void getTagCategoryTagTree_shouldMapTreeWithTags() {
-        TagAdminService tagAdminService = mock(TagAdminService.class);
-        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        TagAppService tagAdminService = mock(TagAppService.class);
+        TagCategoryAppService tagCategoryAdminService = mock(TagCategoryAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.findTagTree(any())).thenReturn(List.of(new TagCategoryTagTreeNode("c1", "Backend",
+        when(tagCategoryAdminService.findTagTree(any())).thenReturn(List.of(new TagCategoryTagNodeAppDto("c1", "Backend",
                 null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(), List.of(TAG_RESULT))));
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
@@ -109,14 +109,14 @@ class TagApiServiceImplTest {
 
     @Test
     void getTagCategoryTagTree_shouldPassCategoryIdsFilter() {
-        TagAdminService tagAdminService = mock(TagAdminService.class);
-        TagCategoryAdminService tagCategoryAdminService = mock(TagCategoryAdminService.class);
+        TagAppService tagAdminService = mock(TagAppService.class);
+        TagCategoryAppService tagCategoryAdminService = mock(TagCategoryAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagCategoryAdminService.findTagTree(any(), any())).thenReturn(List.of());
         TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
-        var result = impl.getTagCategoryTagTree(new ApiGetTagCategoryTagTreeCommand(List.of("cat-content")));
+        var result = impl.getTagCategoryTagTree(new GetTagCategoryTagTreeRpcApiCommand(List.of("cat-content")));
 
         TestIo.input("categoryIds", "cat-content");
         TestIo.output("rootCount", result.size());

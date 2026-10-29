@@ -113,7 +113,7 @@ public Object around(ProceedingJoinPoint pjp, AuditLog auditLog) {
 
 ### 3.2 认证日志：跨域端口解耦
 
-auth 域定义应用端口 `LoginAuditRecorder`，由 auth infrastructure 的 `LoginAuditRecorderAdapter` 经 audit `AuditLogApiService` 门面调用（单体同进程本地 bean；微服务 profile 由 `AuthDubboReferenceConfig` 提供 ReferenceBean）。埋点覆盖：登录成功、登录失败、账号锁定、logout、logoutAll、refresh 拒绝。
+auth 域定义应用端口 `LoginAuditRecorder`，由 auth infrastructure 的 `LoginAuditRecorderAdapter` 经 audit `AuditLogRpcApi` 门面调用（单体同进程本地 bean；微服务 profile 由 `AuthDubboReferenceConfig` 提供 ReferenceBean）。埋点覆盖：登录成功、登录失败、账号锁定、logout、logoutAll、refresh 拒绝。
 
 ### 3.3 运行日志：不改 logback 配置的程序化挂载
 
@@ -480,7 +480,7 @@ utils → {jdbc,test,logging,security,cache} → domains/common/domain（commons
 
 ## 6. 与 auth 域的关系
 
-`AuthApiService` 仅作为授权信息查询的 Dubbo 门面（角色/权限/资源解析），不用于「我是谁」的判定；**匿名（未登录）主体走独立 seed 语义**（INACTIVE 账号 + 动作级资源），认证公共层不加载任何默认主体.',
+`AuthRpcApi` 仅作为授权信息查询的 Dubbo 门面（角色/权限/资源解析），不用于「我是谁」的判定；**匿名（未登录）主体走独立 seed 语义**（INACTIVE 账号 + 动作级资源），认证公共层不加载任何默认主体.',
             'PUBLISHED', 'PUBLIC', null, false, 'super.admin.user', CURRENT_TIMESTAMP - interval '2 minutes', 'super.admin.user', CURRENT_TIMESTAMP - interval '2 minutes')
             ON CONFLICT (id) DO NOTHING;
         ]]></sql>
@@ -1317,7 +1317,7 @@ refresh token 是同一矛盾的另一面：access 令牌无状态不可撤销�
 
 ## 三、机理：跨进程的第二把锁
 
-跨 Dubbo 调用时，上下文传播收口为单一 attachment envelope（key：drizzlepal-rpc-context），DubboAttachmentContext 统一代理读写——consumer 只写、provider 只读，业务代码禁用散装 RpcContext 操作。序列化白名单只放行共享分层异常包，业务异常原样穿透；auth 域 AuthApiService 只做授权信息查询（角色/权限/资源解析），「我是谁」永远不跨域去问。
+跨 Dubbo 调用时，上下文传播收口为单一 attachment envelope（key：drizzlepal-rpc-context），DubboAttachmentContext 统一代理读写——consumer 只写、provider 只读，业务代码禁用散装 RpcContext 操作。序列化白名单只放行共享分层异常包，业务异常原样穿透；auth 域 AuthRpcApi 只做授权信息查询（角色/权限/资源解析），「我是谁」永远不跨域去问。
 
 ## 四、思辨：无状态的便利，有状态的义务
 
