@@ -30,11 +30,9 @@ public class ApiPackageRules extends ArchUnitRuleAbstract {
                     clazz.getAllRawInterfaces().stream().forEach(i -> {
                         if (i.getName().equals(API_INTERFACR)) {
                             isRpcApi.set(true);
-                        }
-                        if (i.getName().equals(API_COMMAND_INTERFACR)) {
+                        } else if (i.getName().equals(API_COMMAND_INTERFACR)) {
                             isRpcApiCommand.set(true);
-                        }
-                        if (i.getName().equals(API_RESULT_INTERFACR)) {
+                        } else if (i.getName().equals(API_RESULT_INTERFACR)) {
                             isRpcApiResult.set(true);
                         }
                     });

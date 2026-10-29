@@ -58,6 +58,14 @@ public class ArchUnitRuleAbstract {
     static String API_INTERFACR = "com.drizzlepal.domains.common.api.RpcApi";
     static String API_COMMAND_INTERFACR = "com.drizzlepal.domains.common.api.command.RpcApiCommand";
     static String API_RESULT_INTERFACR = "com.drizzlepal.domains.common.api.result.RpcApiResult";
+
+    static String APPLICATION_SERVICE_INTERFACR = "com.drizzlepal.domains.common.application.service.ApplicationService";
+    static String APPLICATION_DTO_INTERFACR = "com.drizzlepal.domains.common.application.dto.ApplicationDto";
+    static String APPLICATION_EXCEPTION_INTERFACR = "com.drizzlepal.domains.common.application.exception.ApplicationExceptionContract";
+    static String APPLICATION_PORT_INTERFACR = "com.drizzlepal.domains.common.application.port.ApplicationPort";
+    static String APPLICATION_ASSEMBLER_INTERFACR = "com.drizzlepal.domains.common.application.assembler.ApplicationAssembler";
+    static String APPLICATION_MODEL_INTERFACR = "com.drizzlepal.domains.common.application.model.ApplicationModel";
+
     static final String INFRASTRUCTURE_CONFIG = "com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig";
     static final String INFRASTRUCTURE_CONTROLLER = "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController";
 
