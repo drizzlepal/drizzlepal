@@ -3,7 +3,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
-import com.drizzlepal.domains.port.infrastructure.port.AesPort;
+import com.drizzlepal.domains.port.infrastructure.port.AesInfraPort;
 
 import java.util.Map;
 
@@ -12,18 +12,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@link AesPort} 单元测试：AES 对称加密/解密，GCM/CBC 模式，Base64/Hex 输出。 */
+/** {@link AesInfraPort} 单元测试：AES 对称加密/解密，GCM/CBC 模式，Base64/Hex 输出。 */
 class AesPortTest {
 
     private static final String KEY_B64 = "MTIzNDU2Nzg5MGFiY2RlZg=="; // "1234567890abcdef" (16 字节)
 
-    private AesPort port() {
-        return new AesPort();
+    private AesInfraPort port() {
+        return new AesInfraPort();
     }
 
     @Test
     void gcm_encryptDecryptRoundtrip_base64() {
-        AesPort port = port();
+        AesInfraPort port = port();
         Map<String, Object> config = Map.of("key", KEY_B64, "mode", "GCM", "outputEncoding", "base64");
         Map<String, Object> input = Map.of("data", "Hello, Drizzlepal!", "operation", "encrypt");
 
@@ -40,7 +40,7 @@ class AesPortTest {
 
     @Test
     void cbc_encryptDecryptRoundtrip_hex() {
-        AesPort port = port();
+        AesInfraPort port = port();
         // CBC 需要 16 字节 IV
         String ivB64 = "MTIzNDU2Nzg5MGFiY2RlZg=="; // "1234567890abcdef" (16 字节 base64)
         Map<String, Object> config = Map.of("key", KEY_B64, "mode", "CBC", "iv", ivB64, "outputEncoding", "hex");
@@ -58,7 +58,7 @@ class AesPortTest {
 
     @Test
     void encrypt_autoGeneratesIv_whenNotProvided() {
-        AesPort port = port();
+        AesInfraPort port = port();
         Map<String, Object> config = Map.of("key", KEY_B64, "mode", "GCM");
         Map<String, Object> input = Map.of("data", "auto iv test", "operation", "encrypt");
 
@@ -75,7 +75,7 @@ class AesPortTest {
 
     @Test
     void missingKey_shouldThrow() {
-        AesPort port = port();
+        AesInfraPort port = port();
         Map<String, Object> config = Map.of("mode", "GCM");
         Map<String, Object> input = Map.of("data", "data", "operation", "encrypt");
 
@@ -84,7 +84,7 @@ class AesPortTest {
 
     @Test
     void missingData_shouldThrow() {
-        AesPort port = port();
+        AesInfraPort port = port();
         Map<String, Object> config = Map.of("key", KEY_B64, "mode", "GCM");
         Map<String, Object> input = Map.of("operation", "encrypt");
 
@@ -93,7 +93,7 @@ class AesPortTest {
 
     @Test
     void invalidKeyLength_shouldThrow() {
-        AesPort port = port();
+        AesInfraPort port = port();
         // 8 字节密钥，非法
         String shortKeyB64 = "aGVsbG8="; // "hello" (5 字节)
         Map<String, Object> config = Map.of("key", shortKeyB64, "mode", "GCM");
@@ -104,7 +104,7 @@ class AesPortTest {
 
     @Test
     void getCode_andGetName_shouldReturnExpected() {
-        AesPort port = port();
+        AesInfraPort port = port();
         assertEquals("crypto.aes", port.getCode());
         assertEquals("AES 对称加密", port.getName());
         assertTrue(port.getConfigSchema().contains("mode"));

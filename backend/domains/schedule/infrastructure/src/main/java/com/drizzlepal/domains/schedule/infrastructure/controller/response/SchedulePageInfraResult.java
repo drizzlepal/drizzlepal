@@ -1,0 +1,48 @@
+package com.drizzlepal.domains.schedule.infrastructure.controller.response;
+
+import java.util.List;
+
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
+
+public  class SchedulePageInfraResult implements InfrastructureResponse {
+
+    private final List<ScheduleInfraResult> records;
+
+    private final long total;
+
+    private final int page;
+
+    private final int size;
+
+    /**
+     * 构造日程分页响应。
+     *
+     * @param records 日程记录列表
+     * @param total   总记录数
+     * @param page    当前页码
+     * @param size    每页数量
+     */
+    public SchedulePageInfraResult (List<ScheduleInfraResult> records, long total, int page, int size) {
+        this.records = records;
+        this.total = total;
+        this.page = page;
+        this.size = size;
+    }
+
+    public List<ScheduleInfraResult> getRecords() {
+        return records;
+    }
+
+    public long getTotal() {
+        return total;
+    }
+
+    public int getPage() {
+        return page;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+}

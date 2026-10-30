@@ -15,7 +15,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
-import com.drizzlepal.domains.schedule.infrastructure.controller.ScheduleAdminController;
+import com.drizzlepal.domains.schedule.infrastructure.controller.ScheduleAdminInfraController;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(ScheduleAdminController.class)
+@WebMvcTest(ScheduleAdminInfraController.class)
 class ScheduleAdminControllerTest {
 
     @Autowired

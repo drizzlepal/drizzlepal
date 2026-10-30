@@ -13,7 +13,7 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 授权服务缓存装饰器：缓存功能权限判定（布尔）、数据权限范围（枚举）与资源访问解析 （granted + 数据范围快照）结果，写路径失效由
- * {@link PermissionCachePortImpl} 触发。
+ * {@link PermissionCacheInfraPort} 触发。
  */
 public class CachingAuthorizationAppService implements AuthorizationAppService, ApplicationService {
 

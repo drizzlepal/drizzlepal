@@ -16,7 +16,7 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 标签管理服务缓存装饰器：单标签详情/批量查询走缓存（miss 委托真实服务并逐条回填）， 其余方法直通委托。失效由
- * {@link TagCachePortImpl} 在写路径触发。
+ * {@link TagCacheInfraPort} 在写路径触发。
  */
 public class CachingTagAppService implements TagAppService, ApplicationService {
 

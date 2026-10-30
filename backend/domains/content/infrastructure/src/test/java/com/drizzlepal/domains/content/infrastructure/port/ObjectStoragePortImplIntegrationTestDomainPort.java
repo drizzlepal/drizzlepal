@@ -18,7 +18,7 @@ class ObjectStoragePortImplIntegrationTestDomainPort{
         String accessKey = requiredEnv("MINIO_ACCESS_KEY");
         String secretKey = requiredEnv("MINIO_SECRET_KEY");
         String bucket = requiredEnv("MINIO_BUCKET");
-        ObjectStoragePortImpl port = new ObjectStoragePortImpl(endpoint, accessKey, secretKey, bucket, 3600);
+        ObjectStorageInfraPort port = new ObjectStorageInfraPort(endpoint, accessKey, secretKey, bucket, 3600);
         String objectKey = "integration/" + UUID.randomUUID() + ".txt";
         byte[] body = "content-object-storage".getBytes(StandardCharsets.UTF_8);
 

@@ -44,7 +44,7 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.REGEX,
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE,
-                    classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryPortImpl.class) })
+                    classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryInfraPort.class) })
     static class TestConfig {}
 
     @Container
@@ -66,7 +66,7 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
     }
 
     @Autowired
-    private RedisSessionRepositoryImpl repository;
+    private RedisSessionInfraRepository repository;
 
     private UserIdDomainValueObj userId;
     private SessionIdDomainValueObj sessionId;

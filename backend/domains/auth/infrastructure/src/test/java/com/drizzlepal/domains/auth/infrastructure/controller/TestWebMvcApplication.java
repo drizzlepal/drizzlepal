@@ -31,7 +31,7 @@ import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepo
 import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingValueRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
-import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
+import com.drizzlepal.domains.auth.infrastructure.config.AdminAppInfraConfig;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 /**
@@ -42,10 +42,10 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
         "com.drizzlepal.domains.auth.infrastructure.security", "com.drizzlepal.domains.auth.infrastructure.config" },
         excludeFilters = {
                 @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                        classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusConfig.class),
+                        classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusInfraConfig.class),
                 @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                        classes = com.drizzlepal.domains.auth.infrastructure.config.AuthApplicationConfig.class),
-                @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AdminApplicationConfig.class) })
+                        classes = com.drizzlepal.domains.auth.infrastructure.config.AuthAppInfraConfig.class),
+                @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AdminAppInfraConfig.class) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

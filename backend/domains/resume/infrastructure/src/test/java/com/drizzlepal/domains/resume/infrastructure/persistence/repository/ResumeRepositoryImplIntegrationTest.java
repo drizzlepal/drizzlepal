@@ -14,8 +14,8 @@ import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValu
 import com.drizzlepal.domains.resume.domain.repository.ResumeRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeDO;
-import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeMapper;
+import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeInfraDataObj;
+import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeInfraMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,7 +31,7 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     private ResumeTemplateRepositoryDomainRepository templateRepository;
 
     @Autowired
-    private ResumeMapper resumeMapper;
+    private ResumeInfraMapper resumeMapper;
 
     @Test
     void saveAndFindById_shouldReturnResumeWithRelations() {
@@ -56,7 +56,7 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     void save_shouldPersistOperatorAuditFields() {
         resumeRepository.save(resume("resume-audit", "user-1", "审计简历", ResumeStatusDomainEnum.DRAFT));
 
-        ResumeDO dataObject = resumeMapper.selectById("resume-audit");
+        ResumeInfraDataObj dataObject = resumeMapper.selectById("resume-audit");
 
         TestIo.input("operatorId", "operator-1");
         TestIo.output("createdBy", dataObject.getCreatedBy());
@@ -71,7 +71,7 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         resumeRepository.deleteById(new ResumeIdDomainValueObj("resume-delete"));
 
-        ResumeDO dataObject = resumeMapper.selectById("resume-delete");
+        ResumeInfraDataObj dataObject = resumeMapper.selectById("resume-delete");
 
         TestIo.input("resumeId", "resume-delete");
         TestIo.output("deleted", dataObject.getDeleted());

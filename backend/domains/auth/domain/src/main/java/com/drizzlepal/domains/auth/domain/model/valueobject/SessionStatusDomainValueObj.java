@@ -1,9 +1,8 @@
 package com.drizzlepal.domains.auth.domain.model.valueobject;
 
-import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 
-public enum SessionStatusDomainValueObj implements DomainEnum, DomainValueObject {
+public enum SessionStatusDomainValueObj implements DomainValueObject {
 
     /** 启用状态。 */
     ACTIVE,

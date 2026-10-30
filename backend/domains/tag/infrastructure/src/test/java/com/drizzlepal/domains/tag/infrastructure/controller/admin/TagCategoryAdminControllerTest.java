@@ -17,7 +17,7 @@ import com.drizzlepal.domains.tag.application.dto.TagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
 import com.drizzlepal.domains.tag.application.service.TagAppService;
 import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
-import com.drizzlepal.domains.tag.infrastructure.controller.TagCategoryAdminController;
+import com.drizzlepal.domains.tag.infrastructure.controller.TagCategoryAdminInfraController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(TagCategoryAdminController.class)
+@WebMvcTest(TagCategoryAdminInfraController.class)
 class TagCategoryAdminControllerTest {
 
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0);

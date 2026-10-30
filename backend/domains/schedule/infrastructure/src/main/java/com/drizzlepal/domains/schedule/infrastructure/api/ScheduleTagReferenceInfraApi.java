@@ -1,0 +1,33 @@
+package com.drizzlepal.domains.schedule.infrastructure.api;
+import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
+
+import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.stereotype.Component;
+
+import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceRpcApi;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleTagInfraMapper;
+
+/**
+ * schedule 域标签引用门面实现：统计/重映射 schedule_tag 中的标签引用。
+ */
+@Component
+@DubboService
+public  class ScheduleTagReferenceInfraApi implements ScheduleTagReferenceRpcApi, InfrastructureApi {
+
+    private final ScheduleTagInfraMapper scheduleTagMapper;
+
+    public ScheduleTagReferenceInfraApi (ScheduleTagInfraMapper scheduleTagMapper) {
+        this.scheduleTagMapper = scheduleTagMapper;
+    }
+
+    @Override
+    public long countTagReferences(String tagId) {
+        return scheduleTagMapper.countByTagId(tagId);
+    }
+
+    @Override
+    public long remapTagReferences(String fromTagId, String toTagId) {
+        return scheduleTagMapper.remapTagId(fromTagId, toTagId);
+    }
+
+}

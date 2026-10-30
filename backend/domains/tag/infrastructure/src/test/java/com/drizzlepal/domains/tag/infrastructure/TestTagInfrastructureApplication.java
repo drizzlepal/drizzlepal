@@ -30,8 +30,8 @@ import static org.mockito.ArgumentMatchers.anyString;
                         "com\\.drizzlepal\\.domains\\.tag\\.infrastructure\\.config\\.SpringDocDisabledLogTest.*",
                         "com\\.drizzlepal\\.domains\\.tag\\.infrastructure\\.config\\.SpringDocGroupRouteLogTest.*" }),
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                classes = { com.drizzlepal.domains.tag.infrastructure.port.AuthTagAuthorizationPort.class,
-                        com.drizzlepal.domains.tag.infrastructure.port.TagReferencePortImpl.class }) })
+                classes = { com.drizzlepal.domains.tag.infrastructure.port.AuthTagAuthorizationInfraPort.class,
+                        com.drizzlepal.domains.tag.infrastructure.port.TagReferenceInfraPort.class }) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

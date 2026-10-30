@@ -10,7 +10,7 @@ import com.drizzlepal.domains.common.domain.exception.InfrastructureException;
  * 确保技术异常不会泄漏到领域层与应用层。
  * </p>
  */
-public class RepositoryException extends InfrastructureException {
+public class RepositoryException extends RuntimeException implements InfrastructureException {
 
     public RepositoryException(String message) {
         super(message);

@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /**
  * 标签数据范围结果：判定语义与 auth 域统一口径（黑名单优先于白名单，类别与标签两级 AND， 类别级取「任一类别命中」），由
- * {@code AuthTagAuthorizationPort} 在 infrastructure 层 委托
+ * {@code AuthTagAuthorizationInfraPort} 在 infrastructure 层 委托
  * {@code ResourceAccessDecisionRpcApiResult} 收口执行；本类保留等价本地判定供应用层测试/无 auth 依赖场景使用。
  */
 public class TagDataScopeAppDto  implements ApplicationDto{

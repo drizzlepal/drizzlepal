@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.infrastructure.port.UuidIdentifierGenerator;
+import com.drizzlepal.domains.auth.infrastructure.port.UuidIdentifierGeneratorInfraPort;
 
 class UuidIdentifierGeneratorTest {
 
-    private final UuidIdentifierGenerator generator = new UuidIdentifierGenerator();
+    private final UuidIdentifierGeneratorInfraPort generator = new UuidIdentifierGeneratorInfraPort();
 
     @Test
     void generate_shouldReturnNonEmptyString() {

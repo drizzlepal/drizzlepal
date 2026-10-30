@@ -30,7 +30,7 @@ class ScheduleApiServiceFacadeTest {
         when(scheduleAdminService.findById(anyString(), anyString())).thenReturn(new ScheduleAppDto("sch-1", "user-1",
                 "评审会议", "讨论", LocalDateTime.of(2026, 8, 4, 9, 0), LocalDateTime.of(2026, 8, 4, 10, 0), false, "会议室 A",
                 "HIGH", "PENDING", List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", null))));
-        ScheduleApiServiceFacade facade = new ScheduleApiServiceFacade(scheduleAdminService, scheduleService,
+        ScheduleApiServiceFacadeInfraApi facade = new ScheduleApiServiceFacadeInfraApi(scheduleAdminService, scheduleService,
                 tokenContextProvider);
 
         var result = facade.getScheduleById(new GetScheduleByIdRpcApiCommand("sch-1"));

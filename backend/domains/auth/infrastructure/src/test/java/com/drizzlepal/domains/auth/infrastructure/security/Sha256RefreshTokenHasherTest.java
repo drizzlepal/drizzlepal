@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.infrastructure.port.Sha256RefreshTokenHasher;
+import com.drizzlepal.domains.auth.infrastructure.port.Sha256RefreshTokenHasherInfraPort;
 
 class Sha256RefreshTokenHasherTest {
 
-    private final Sha256RefreshTokenHasher hasher = new Sha256RefreshTokenHasher();
+    private final Sha256RefreshTokenHasherInfraPort hasher = new Sha256RefreshTokenHasherInfraPort();
 
     @Test
     void hash_shouldReturn64CharacterHexString() {

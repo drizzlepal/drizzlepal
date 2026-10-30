@@ -18,9 +18,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserInfraDataObj;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleInfraMapper;
 import com.drizzlepal.commons.test.TestIo;
 
 class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
@@ -32,13 +32,13 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     private static final String SEEDED_ADMIN_PASSWORD = "Admin@123456";
 
     @Autowired
-    private UserRepositoryImpl userRepository;
+    private UserInfraRepository userRepository;
 
     @Autowired
-    private UserMapper userMapper;
+    private UserInfraMapper userMapper;
 
     @Autowired
-    private UserRoleMapper userRoleMapper;
+    private UserRoleInfraMapper userRoleMapper;
 
     @Autowired
     private PasswordEncoderDomainPort passwordEncoder;
@@ -174,7 +174,7 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
             assertEquals("op-user-1", found.getUpdatedBy());
 
             userRepository.deleteById(userId);
-            UserDO deleted = userMapper.selectById("test-audit");
+            UserInfraDataObj deleted = userMapper.selectById("test-audit");
             TestIo.output("deleted", deleted.getDeleted());
             TestIo.output("deletedBy", deleted.getDeletedBy());
             TestIo.output("deletedAt", deleted.getDeletedAt());

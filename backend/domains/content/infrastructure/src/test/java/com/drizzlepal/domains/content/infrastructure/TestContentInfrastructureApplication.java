@@ -22,7 +22,7 @@ import static org.mockito.Mockito.mock;
 @SpringBootConfiguration
 @ComponentScan(basePackages = "com.drizzlepal.domains.content.infrastructure",
         excludeFilters = { @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                classes = { com.drizzlepal.domains.content.infrastructure.port.ContentTagQueryPortImpl.class }) })
+                classes = { com.drizzlepal.domains.content.infrastructure.port.ContentTagQueryInfraPort.class }) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

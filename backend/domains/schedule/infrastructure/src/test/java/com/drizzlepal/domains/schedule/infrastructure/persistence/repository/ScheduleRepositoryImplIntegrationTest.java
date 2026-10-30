@@ -14,8 +14,8 @@ import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEn
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomainValueObj;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 import com.drizzlepal.domains.schedule.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
-import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleMapper;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleInfraDataObj;
+import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleInfraMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,7 +25,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     private ScheduleRepositoryDomainRepository scheduleRepository;
 
     @Autowired
-    private ScheduleMapper scheduleMapper;
+    private ScheduleInfraMapper scheduleMapper;
 
     @Test
     void saveAndFindById_shouldReturnSavedSchedule() {
@@ -43,7 +43,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     void save_shouldPersistOperatorAuditFields() {
         scheduleRepository.save(schedule("sch-audit", "user-1", "审计日程", 9, 10));
 
-        ScheduleDO dataObject = scheduleMapper.selectById("sch-audit");
+        ScheduleInfraDataObj dataObject = scheduleMapper.selectById("sch-audit");
 
         TestIo.input("operatorId", "operator-1");
         TestIo.output("createdBy", dataObject.getCreatedBy());
@@ -99,7 +99,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         TestIo.input("scheduleId", "sch-del");
         TestIo.output("foundAfterDelete", scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-del")).isPresent());
-        ScheduleDO dataObject = scheduleMapper.selectById("sch-del");
+        ScheduleInfraDataObj dataObject = scheduleMapper.selectById("sch-del");
         TestIo.output("deleted", dataObject.getDeleted());
         TestIo.output("deletedBy", dataObject.getDeletedBy());
         assertTrue(scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-del")).isEmpty());

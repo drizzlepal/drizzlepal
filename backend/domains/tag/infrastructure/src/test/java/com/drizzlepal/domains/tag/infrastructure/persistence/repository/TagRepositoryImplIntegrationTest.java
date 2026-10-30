@@ -16,10 +16,10 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
-import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
-import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper;
-import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagInfraDataObj;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagInfraMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelInfraMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,13 +32,13 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     private TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
     @Autowired
-    private TagMapper tagMapper;
+    private TagInfraMapper tagMapper;
 
     @Autowired
-    private TagCategoryMapper tagCategoryMapper;
+    private TagCategoryInfraMapper tagCategoryMapper;
 
     @Autowired
-    private TagCategoryRelMapper tagCategoryRelMapper;
+    private TagCategoryRelInfraMapper tagCategoryRelMapper;
 
     @BeforeEach
     void setUp() {
@@ -74,7 +74,7 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
         tagRepository.save(tag);
 
-        TagDO dataObject = tagMapper.selectById("tag-audit");
+        TagInfraDataObj dataObject = tagMapper.selectById("tag-audit");
 
         TestIo.input("operatorId", "operator-1");
         TestIo.output("createdBy", dataObject.getCreatedBy());
@@ -91,7 +91,7 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         tagRepository.save(tag);
         tagRepository.deleteById(new TagIdDomainValueObj("tag-delete"));
 
-        TagDO dataObject = tagMapper.selectById("tag-delete");
+        TagInfraDataObj dataObject = tagMapper.selectById("tag-delete");
 
         TestIo.input("tagId", "tag-delete");
         TestIo.output("deleted", dataObject.getDeleted());

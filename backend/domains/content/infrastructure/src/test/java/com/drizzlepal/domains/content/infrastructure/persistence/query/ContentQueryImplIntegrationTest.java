@@ -22,7 +22,7 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
     private ContentRepositoryDomainRepository contentRepository;
 
     @Autowired
-    private com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentMapper contentMapper;
+    private com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentInfraMapper contentMapper;
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {

@@ -13,16 +13,16 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValue
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionInfraMapper;
 import com.drizzlepal.commons.test.TestIo;
 
 class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private SessionRepositoryImpl sessionRepository;
+    private SessionInfraRepository sessionRepository;
 
     @Autowired
-    private SessionMapper sessionMapper;
+    private SessionInfraMapper sessionMapper;
 
     @BeforeEach
     void setUp() {

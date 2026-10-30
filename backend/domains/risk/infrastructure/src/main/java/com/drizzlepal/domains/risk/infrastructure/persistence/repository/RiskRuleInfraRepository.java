@@ -1,0 +1,99 @@
+package com.drizzlepal.domains.risk.infrastructure.persistence.repository;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+import org.springframework.stereotype.Repository;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQueryDomainValueObj;
+import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepositoryDomainRepository;
+import com.drizzlepal.domains.risk.infrastructure.assembler.RiskRecordInfraAssembler;
+import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskRuleInfraDataObj;
+import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskRuleInfraMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+
+/**
+ * 风控规则仓储实现：MyBatis-Plus 直查，查询结果按 priority 升序、created_at 降序。
+ */
+@Repository
+public  class RiskRuleInfraRepository implements RiskRuleRepositoryDomainRepository, InfrastructureRepository {
+
+    private final RiskRuleInfraMapper mapper;
+
+    public RiskRuleInfraRepository (RiskRuleInfraMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    @Override
+    public void save(RiskRuleDomainValueObj rule) {
+        mapper.insert(RiskRecordInfraAssembler.toDo(rule));
+    }
+
+    @Override
+    public Optional<RiskRuleDomainValueObj> findById(String id) {
+        return Optional.ofNullable(mapper.selectById(id)).map(RiskRecordInfraAssembler::toRecord);
+    }
+
+    @Override
+    public Optional<RiskRuleDomainValueObj> findByCode(String code) {
+        LambdaQueryWrapper<RiskRuleInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(RiskRuleInfraDataObj::getCode, code);
+        wrapper.eq(RiskRuleInfraDataObj::getDeleted, false);
+        return Optional.ofNullable(mapper.selectOne(wrapper)).map(RiskRecordInfraAssembler::toRecord);
+    }
+
+    @Override
+    public PageResult<RiskRuleDomainValueObj> page(RiskRuleQueryDomainValueObj query) {
+        Page<RiskRuleInfraDataObj> page = new Page<>(query.page(), query.size());
+        LambdaQueryWrapper<RiskRuleInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(RiskRuleInfraDataObj::getDeleted, false);
+        if (query.code() != null && !query.code().isBlank()) {
+            wrapper.eq(RiskRuleInfraDataObj::getCode, query.code());
+        }
+        if (query.name() != null && !query.name().isBlank()) {
+            wrapper.like(RiskRuleInfraDataObj::getName, query.name());
+        }
+        if (query.scene() != null && !query.scene().isBlank()) {
+            wrapper.eq(RiskRuleInfraDataObj::getScene, query.scene());
+        }
+        if (query.status() != null && !query.status().isBlank()) {
+            wrapper.eq(RiskRuleInfraDataObj::getStatus, query.status());
+        }
+        if (query.keyword() != null && !query.keyword().isBlank()) {
+            wrapper.and(w -> {
+                    w.like(RiskRuleInfraDataObj::getCode, query.keyword()).or().like(RiskRuleInfraDataObj::getName, query.keyword());
+                });
+        }
+        wrapper.orderByAsc(RiskRuleInfraDataObj::getPriority);
+        wrapper.orderByDesc(RiskRuleInfraDataObj::getCreatedAt);
+        IPage<RiskRuleInfraDataObj> iPage = mapper.selectPage(page, wrapper);
+        List<RiskRuleDomainValueObj> records = RiskRecordInfraAssembler.toRuleRecords(iPage.getRecords());
+        return new PageResult<>(records, iPage.getTotal(), (int) iPage.getCurrent(), (int) iPage.getSize());
+    }
+
+    @Override
+    public void update(RiskRuleDomainValueObj rule) {
+        mapper.updateById(RiskRecordInfraAssembler.toDo(rule));
+    }
+
+    @Override
+    public void delete(String id) {
+        mapper.deleteById(id);
+    }
+
+    @Override
+    public long countByScene(String scene) {
+        LambdaQueryWrapper<RiskRuleInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(RiskRuleInfraDataObj::getDeleted, false);
+        if (scene != null && !scene.isBlank()) {
+            wrapper.eq(RiskRuleInfraDataObj::getScene, scene);
+        }
+        return mapper.selectCount(wrapper);
+    }
+}

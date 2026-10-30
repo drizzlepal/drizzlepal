@@ -25,10 +25,10 @@ import static org.mockito.Mockito.mock;
         @Filter(type = FilterType.REGEX,
                 pattern = "com\\.drizzlepal\\.domains\\.schedule\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
-                classes = { com.drizzlepal.domains.schedule.infrastructure.port.ScheduleTagQueryPortImpl.class }),
+                classes = { com.drizzlepal.domains.schedule.infrastructure.port.ScheduleTagQueryInfraPort.class }),
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = {
-                        com.drizzlepal.domains.schedule.infrastructure.port.AuthScheduleAuthorizationPort.class }) })
+                        com.drizzlepal.domains.schedule.infrastructure.port.AuthScheduleAuthorizationInfraPort.class }) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

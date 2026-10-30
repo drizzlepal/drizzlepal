@@ -7,15 +7,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.infrastructure.port.BcryptPasswordEncoderAdapter;
+import com.drizzlepal.domains.auth.infrastructure.port.BcryptPasswordEncoderInfraPort;
 
 class BcryptPasswordEncoderAdapterTest {
 
-    private BcryptPasswordEncoderAdapter adapter;
+    private BcryptPasswordEncoderInfraPort adapter;
 
     @BeforeEach
     void setUp() {
-        adapter = new BcryptPasswordEncoderAdapter(new BCryptPasswordEncoder());
+        adapter = new BcryptPasswordEncoderInfraPort(new BCryptPasswordEncoder());
     }
 
     @Test

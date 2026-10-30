@@ -22,7 +22,7 @@ import com.drizzlepal.domains.auth.application.service.AuthAppService;
 import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-@WebMvcTest(AuthController.class)
+@WebMvcTest(AuthInfraController.class)
 class AuthControllerTest {
 
     @Autowired

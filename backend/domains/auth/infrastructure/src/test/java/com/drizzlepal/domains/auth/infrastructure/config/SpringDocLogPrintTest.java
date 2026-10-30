@@ -43,7 +43,7 @@ class SpringDocLogPrintTest {
             MybatisPlusAutoConfiguration.class, DataSourceAutoConfiguration.class,
             DataSourceTransactionManagerAutoConfiguration.class, LiquibaseAutoConfiguration.class,
             RedisAutoConfiguration.class })
-    @Import(AuthSpringDocConfig.class)
+    @Import(AuthSpringDocInfraConfig.class)
     @RestController
     static class MinimalWebApp {
 

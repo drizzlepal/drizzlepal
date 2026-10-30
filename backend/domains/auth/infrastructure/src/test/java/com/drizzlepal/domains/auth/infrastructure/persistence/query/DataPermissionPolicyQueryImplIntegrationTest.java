@@ -17,7 +17,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValu
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyInfraMapper;
 
 class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -29,16 +29,16 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
     private DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
     @Autowired
-    private DataPermissionPolicyMapper dataPermissionPolicyMapper;
+    private DataPermissionPolicyInfraMapper dataPermissionPolicyMapper;
 
     @Autowired
-    private com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyScopeValueMapper dataPermissionPolicyScopeValueMapper;
+    private com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyScopeValueInfraMapper dataPermissionPolicyScopeValueMapper;
 
     @BeforeEach
     void setUp() {
         for (String id : List.of("query-policy-1", "query-policy-2", "query-policy-3")) {
             dataPermissionPolicyScopeValueMapper.delete(
-                    new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyScopeValueDO>()
+                    new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyScopeValueInfraDataObj>()
                             .eq("policy_id", id));
             dataPermissionPolicyMapper.deleteById(id);
         }

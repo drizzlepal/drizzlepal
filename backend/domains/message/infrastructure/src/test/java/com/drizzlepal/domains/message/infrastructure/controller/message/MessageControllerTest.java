@@ -25,10 +25,10 @@ import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
 import com.drizzlepal.domains.message.application.dto.ReadAllAppDto;
 import com.drizzlepal.domains.message.application.service.MessageAppService;
-import com.drizzlepal.domains.message.infrastructure.controller.MessageController;
-import com.drizzlepal.domains.message.infrastructure.controller.request.CommentCreateRequest;
+import com.drizzlepal.domains.message.infrastructure.controller.MessageInfraController;
+import com.drizzlepal.domains.message.infrastructure.controller.request.CommentCreateInfraRequest;
 
-/** MessageController 测试。 */
+/** MessageInfraController 测试。 */
 class MessageControllerTest {
 
     @Test
@@ -40,7 +40,7 @@ class MessageControllerTest {
         PageResult<MessageAppDto> pageResult = new PageResult<>(List.of(), 0L, 1, 20);
         when(messageService.listMessages(any(MessagePageAppDto.class), eq("user-1"))).thenReturn(pageResult);
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         ResponseEntity<PageResult<MessageAppDto>> response = controller.listMessages(1, 20, false, null);
 
@@ -59,7 +59,7 @@ class MessageControllerTest {
                 LocalDateTime.now());
         when(messageService.markRead(eq("msg-1"), eq("user-1"))).thenReturn(dto);
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         ResponseEntity<MessageAppDto> response = controller.markRead("msg-1");
 
@@ -74,7 +74,7 @@ class MessageControllerTest {
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.empty());
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         assertThrows(AccessDeniedException.class, () -> controller.markRead("msg-1"));
     }
@@ -88,7 +88,7 @@ class MessageControllerTest {
         ReadAllAppDto result = new ReadAllAppDto(true, 3);
         when(messageService.markAllRead(any(MessageReadAllAppDto.class), eq("user-1"))).thenReturn(result);
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         ResponseEntity<ReadAllAppDto> response = controller.markAllRead(List.of("msg-1", "msg-2"));
 
@@ -106,7 +106,7 @@ class MessageControllerTest {
         ReadAllAppDto result = new ReadAllAppDto(true, 5);
         when(messageService.markAllRead(any(MessageReadAllAppDto.class), eq("user-1"))).thenReturn(result);
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         ResponseEntity<ReadAllAppDto> response = controller.markAllRead(null);
 
@@ -122,7 +122,7 @@ class MessageControllerTest {
         PageResult<CommentAppDto> pageResult = new PageResult<>(List.of(), 0L, 1, 20);
         when(messageService.listComments(any(CommentPageAppDto.class))).thenReturn(pageResult);
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         ResponseEntity<PageResult<CommentAppDto>> response = controller.listComments("POST", "target-1", 1, 20);
 
@@ -138,11 +138,11 @@ class MessageControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
         CommentAppDto dto = new CommentAppDto("cmt-1", "POST", "target-1", "user-1", "user-1", null, "great", 0, "NORMAL",
                 LocalDateTime.now(), List.of());
-        CommentCreateRequest request = new CommentCreateRequest("POST", "target-1", null, "great");
+        CommentCreateInfraRequest request = new CommentCreateInfraRequest("POST", "target-1", null, "great");
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", null, "great");
         when(messageService.createComment(any(CommentCreateAppDto.class), eq("user-1"))).thenReturn(dto);
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         ResponseEntity<CommentAppDto> response = controller.createComment(request);
 
@@ -157,7 +157,7 @@ class MessageControllerTest {
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         ResponseEntity<Void> response = controller.deleteComment("cmt-1");
 
@@ -171,7 +171,7 @@ class MessageControllerTest {
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.empty());
 
-        MessageController controller = new MessageController(messageService, tokenContextProvider);
+        MessageInfraController controller = new MessageInfraController(messageService, tokenContextProvider);
 
         assertThrows(AccessDeniedException.class, () -> controller.deleteComment("cmt-1"));
     }
@@ -179,13 +179,13 @@ class MessageControllerTest {
     @Test
     void testCommentCreateRequestValidation() {
         // 所有必填字段为空
-        CommentCreateRequest request = new CommentCreateRequest("", "", null, "");
+        CommentCreateInfraRequest request = new CommentCreateInfraRequest("", "", null, "");
         assertThrows(AccessDeniedException.class, request::validate);
     }
 
     @Test
     void testCommentCreateRequestValid() {
-        CommentCreateRequest request = new CommentCreateRequest("POST", "target-1", null, "great post");
+        CommentCreateInfraRequest request = new CommentCreateInfraRequest("POST", "target-1", null, "great post");
         request.validate(); // 不应抛出
     }
 

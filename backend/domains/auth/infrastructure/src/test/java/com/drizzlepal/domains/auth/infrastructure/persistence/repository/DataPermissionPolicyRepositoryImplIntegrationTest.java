@@ -21,8 +21,8 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicy
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyInfraDataObj;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyInfraMapper;
 
 class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -31,10 +31,10 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
     private static final String SEEDED_RESOURCE_ID = "api.admin.tags.page";
 
     @Autowired
-    private DataPermissionPolicyRepositoryImpl dataPermissionPolicyRepository;
+    private DataPermissionPolicyInfraRepository dataPermissionPolicyRepository;
 
     @Autowired
-    private DataPermissionPolicyMapper dataPermissionPolicyMapper;
+    private DataPermissionPolicyInfraMapper dataPermissionPolicyMapper;
 
     @BeforeEach
     void setUp() {
@@ -96,7 +96,7 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
             assertEquals("op-user-1", found.getUpdatedBy());
 
             dataPermissionPolicyRepository.deleteById(new DataPermissionPolicyIdDomainValueObj("test-data-policy-2"));
-            DataPermissionPolicyDO deleted = dataPermissionPolicyMapper.selectById("test-data-policy-2");
+            DataPermissionPolicyInfraDataObj deleted = dataPermissionPolicyMapper.selectById("test-data-policy-2");
             TestIo.output("deleted", deleted.getDeleted());
             TestIo.output("deletedBy", deleted.getDeletedBy());
             TestIo.output("deletedAt", deleted.getDeletedAt());

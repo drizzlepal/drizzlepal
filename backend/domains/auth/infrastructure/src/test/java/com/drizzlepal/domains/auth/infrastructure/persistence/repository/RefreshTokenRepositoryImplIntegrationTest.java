@@ -15,23 +15,23 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValue
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshTokenMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshTokenInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionInfraMapper;
 import com.drizzlepal.commons.test.TestIo;
 
 class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private RefreshTokenRepositoryImpl refreshTokenRepository;
+    private RefreshTokenInfraRepository refreshTokenRepository;
 
     @Autowired
-    private SessionRepositoryImpl sessionRepository;
+    private SessionInfraRepository sessionRepository;
 
     @Autowired
-    private RefreshTokenMapper refreshTokenMapper;
+    private RefreshTokenInfraMapper refreshTokenMapper;
 
     @Autowired
-    private SessionMapper sessionMapper;
+    private SessionInfraMapper sessionMapper;
 
     @BeforeEach
     void setUp() {

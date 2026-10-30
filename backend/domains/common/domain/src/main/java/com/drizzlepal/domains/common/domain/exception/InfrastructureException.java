@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.common.domain.exception;
 
 /**
- * 基础设施层异常基类。
+ * 基础设施层异常契约。
  *
  * <p>
  * 数据库、Redis、远程调用等技术性故障抛出该异常及其子类。{@link #getErrorCode()} 由具体子类 简单类名派生，例如
@@ -9,26 +9,10 @@ package com.drizzlepal.domains.common.domain.exception;
  * 响应。
  * </p>
  */
-public abstract class InfrastructureException extends RuntimeException implements InfrastructureExceptionContract {
+public interface InfrastructureException extends InfrastructureExceptionContract {
 
-    private final String errorCode;
-
-    protected InfrastructureException(String message) {
-        super(message);
-        this.errorCode = resolveErrorCode();
-    }
-
-    protected InfrastructureException(String message, Throwable cause) {
-        super(message, cause);
-        this.errorCode = resolveErrorCode();
-    }
-
-    private String resolveErrorCode() {
+    @Override
+    default String getErrorCode() {
         return getClass().getSimpleName().replaceFirst("Exception$", "");
     }
-
-    public String getErrorCode() {
-        return errorCode;
-    }
-
 }

@@ -17,18 +17,18 @@ import org.junit.jupiter.api.Test;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
-import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentDO;
-import com.drizzlepal.domains.message.infrastructure.persistence.mapper.CommentMapper;
+import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentInfraDataObj;
+import com.drizzlepal.domains.message.infrastructure.persistence.mapper.CommentInfraMapper;
 
-/** CommentRepositoryImpl 测试。 */
+/** CommentInfraRepository 测试。 */
 class CommentRepositoryImplTestDomainRepository{
 
     @Test
     void testSaveSetsIdAndAuditFields() {
-        CommentMapper mapper = mock(CommentMapper.class);
+        CommentInfraMapper mapper = mock(CommentInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        CommentDO savedDO = new CommentDO();
+        CommentInfraDataObj savedDO = new CommentInfraDataObj();
         savedDO.setId("cmt-1");
         savedDO.setCreatedAt(LocalDateTime.now());
         savedDO.setUpdatedAt(LocalDateTime.now());
@@ -37,10 +37,10 @@ class CommentRepositoryImplTestDomainRepository{
         savedDO.setDeleted(false);
 
         when(mapper.selectById("cmt-1")).thenReturn(null);
-        when(mapper.insert(any(CommentDO.class))).thenReturn(1);
+        when(mapper.insert(any(CommentInfraDataObj.class))).thenReturn(1);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
 
-        CommentRepositoryImpl repo = new CommentRepositoryImpl(mapper, null, tokenContextProvider);
+        CommentInfraRepository repo = new CommentInfraRepository(mapper, null, tokenContextProvider);
 
         CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null, "great post");
         CommentDomainAggregate result = repo.save(comment);
@@ -51,15 +51,15 @@ class CommentRepositoryImplTestDomainRepository{
 
     @Test
     void testFindByIdReturnsEmptyWhenDeleted() {
-        CommentMapper mapper = mock(CommentMapper.class);
+        CommentInfraMapper mapper = mock(CommentInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        CommentDO deleted = new CommentDO();
+        CommentInfraDataObj deleted = new CommentInfraDataObj();
         deleted.setId("cmt-1");
         deleted.setDeleted(true);
         when(mapper.selectById("cmt-1")).thenReturn(deleted);
 
-        CommentRepositoryImpl repo = new CommentRepositoryImpl(mapper, null, tokenContextProvider);
+        CommentInfraRepository repo = new CommentInfraRepository(mapper, null, tokenContextProvider);
 
         Optional<CommentDomainAggregate> result = repo.findById("cmt-1");
         assertFalse(result.isPresent());
@@ -67,16 +67,16 @@ class CommentRepositoryImplTestDomainRepository{
 
     @Test
     void testFindChildrenByParentId() {
-        CommentMapper mapper = mock(CommentMapper.class);
+        CommentInfraMapper mapper = mock(CommentInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        CommentDO childDO = new CommentDO();
+        CommentInfraDataObj childDO = new CommentInfraDataObj();
         childDO.setId("cmt-child");
         childDO.setDeleted(false);
         childDO.setParentId("cmt-parent");
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(childDO));
 
-        CommentRepositoryImpl repo = new CommentRepositoryImpl(mapper, null, tokenContextProvider);
+        CommentInfraRepository repo = new CommentInfraRepository(mapper, null, tokenContextProvider);
 
         List<CommentDomainAggregate> children = repo.findChildrenByParentId("cmt-parent");
         assertEquals(1, children.size());
@@ -85,16 +85,16 @@ class CommentRepositoryImplTestDomainRepository{
 
     @Test
     void testFindTopLevelByTargetOnlyReturnsParentIdNull() {
-        CommentMapper mapper = mock(CommentMapper.class);
+        CommentInfraMapper mapper = mock(CommentInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        CommentDO topDO = new CommentDO();
+        CommentInfraDataObj topDO = new CommentInfraDataObj();
         topDO.setId("top-1");
         topDO.setParentId(null);
         topDO.setDeleted(false);
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(topDO));
 
-        CommentRepositoryImpl repo = new CommentRepositoryImpl(mapper, null, tokenContextProvider);
+        CommentInfraRepository repo = new CommentInfraRepository(mapper, null, tokenContextProvider);
 
         List<CommentDomainAggregate> result = repo.findTopLevelByTarget("POST", "target-1", 0, 20);
         assertEquals(1, result.size());
@@ -103,12 +103,12 @@ class CommentRepositoryImplTestDomainRepository{
 
     @Test
     void testCountTopLevelByTargetOnlyCountsParentIdNull() {
-        CommentMapper mapper = mock(CommentMapper.class);
+        CommentInfraMapper mapper = mock(CommentInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(mapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(1L);
 
-        CommentRepositoryImpl repo = new CommentRepositoryImpl(mapper, null, tokenContextProvider);
+        CommentInfraRepository repo = new CommentInfraRepository(mapper, null, tokenContextProvider);
 
         long count = repo.countTopLevelByTarget("POST", "target-1");
         assertEquals(1L, count);
@@ -116,17 +116,17 @@ class CommentRepositoryImplTestDomainRepository{
 
     @Test
     void testSoftDeleteByIdSetsDeleted() {
-        CommentMapper mapper = mock(CommentMapper.class);
+        CommentInfraMapper mapper = mock(CommentInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null, "content");
-        CommentDO existingDO = new CommentDO();
+        CommentInfraDataObj existingDO = new CommentInfraDataObj();
         existingDO.setId("cmt-1");
         existingDO.setDeleted(false);
         when(mapper.selectById("cmt-1")).thenReturn(existingDO);
-        when(mapper.updateById(any(CommentDO.class))).thenReturn(1);
+        when(mapper.updateById(any(CommentInfraDataObj.class))).thenReturn(1);
 
-        CommentRepositoryImpl repo = new CommentRepositoryImpl(mapper, null, tokenContextProvider);
+        CommentInfraRepository repo = new CommentInfraRepository(mapper, null, tokenContextProvider);
 
         repo.deleteById("cmt-1");
     }
@@ -134,8 +134,8 @@ class CommentRepositoryImplTestDomainRepository{
     @Test
     void testLambdaQueryWrapperMethodReference() {
         // 验证 LambdaQueryWrapper 使用方法引用而非 lambda，避免 Java 17 序列化问题
-        LambdaQueryWrapper<CommentDO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CommentDO::getTargetType, "POST");
+        LambdaQueryWrapper<CommentInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CommentInfraDataObj::getTargetType, "POST");
         assertNotNull(wrapper);
     }
 

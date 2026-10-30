@@ -37,7 +37,7 @@ class TagApiServiceImplTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.findById(any(), any())).thenReturn(TAG_RESULT);
-        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
+        TagInfraApi impl = new TagInfraApi(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         TagDetailRpcApiResult result = impl.getTagById(new GetTagByIdRpcApiCommand("t1"));
 
@@ -56,7 +56,7 @@ class TagApiServiceImplTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.findByIds(any(), any())).thenReturn(List.of(TAG_RESULT));
-        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
+        TagInfraApi impl = new TagInfraApi(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagsByIds(List.of("t1"));
 
@@ -77,7 +77,7 @@ class TagApiServiceImplTest {
         when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryNodeAppDto("c1", "Backend", null,
                 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryNodeAppDto("c2",
                         "Java", "c1", 2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
-        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
+        TagInfraApi impl = new TagInfraApi(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagCategoryTree();
 
@@ -95,7 +95,7 @@ class TagApiServiceImplTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagCategoryAdminService.findTagTree(any())).thenReturn(List.of(new TagCategoryTagNodeAppDto("c1", "Backend",
                 null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(), List.of(TAG_RESULT))));
-        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
+        TagInfraApi impl = new TagInfraApi(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagCategoryTagTree();
 
@@ -114,7 +114,7 @@ class TagApiServiceImplTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagCategoryAdminService.findTagTree(any(), any())).thenReturn(List.of());
-        TagApiServiceImpl impl = new TagApiServiceImpl(tagAdminService, tagCategoryAdminService, tokenContextProvider);
+        TagInfraApi impl = new TagInfraApi(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagCategoryTagTree(new GetTagCategoryTagTreeRpcApiCommand(List.of("cat-content")));
 

@@ -41,7 +41,7 @@ class SpringDocLogPrintTest {
             org.apache.dubbo.spring.boot.autoconfigure.DubboTripleAutoConfiguration.class,
             MybatisPlusAutoConfiguration.class, DataSourceAutoConfiguration.class,
             DataSourceTransactionManagerAutoConfiguration.class, LiquibaseAutoConfiguration.class })
-    @Import(ScheduleSpringDocConfig.class)
+    @Import(ScheduleSpringDocInfraConfig.class)
     @RestController
     static class MinimalWebApp {
 

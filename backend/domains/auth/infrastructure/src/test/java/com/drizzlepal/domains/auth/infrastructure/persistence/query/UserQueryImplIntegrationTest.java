@@ -15,10 +15,10 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PasswordDomainValueO
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.repository.UserRepositoryImpl;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserInfraDataObj;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.repository.UserInfraRepository;
 import com.drizzlepal.commons.test.TestIo;
 
 class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
@@ -28,16 +28,16 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
      * super.admin.user 一并抹掉，导致后续运行的 AuthApplicationServiceIntegrationTest
      * 登录用例「用户不存在」。快照种子用户并在 每个用例结束后恢复，保证类内语义不变、类间互不污染。
      */
-    private static UserDO seededAdmin;
+    private static UserInfraDataObj seededAdmin;
 
     @Autowired
-    private UserRepositoryImpl userRepository;
+    private UserInfraRepository userRepository;
 
     @Autowired
-    private UserMapper userMapper;
+    private UserInfraMapper userMapper;
 
     @Autowired
-    private UserRoleMapper userRoleMapper;
+    private UserRoleInfraMapper userRoleMapper;
 
     @Autowired
     private PasswordEncoderDomainPort passwordEncoder;

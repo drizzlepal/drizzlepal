@@ -3,23 +3,23 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
-import com.drizzlepal.domains.port.infrastructure.port.EncodingPort;
+import com.drizzlepal.domains.port.infrastructure.port.EncodingInfraPort;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** {@link EncodingPort} 单元测试：Base64/Hex/URL/Plain 编解码互转。 */
+/** {@link EncodingInfraPort} 单元测试：Base64/Hex/URL/Plain 编解码互转。 */
 class EncodingPortTest {
 
-    private EncodingPort port() {
-        return new EncodingPort();
+    private EncodingInfraPort port() {
+        return new EncodingInfraPort();
     }
 
     @Test
     void plainToBase64_encode() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "plain", "outputEncoding", "base64", "charset", "UTF-8");
         Map<String, Object> result = port.execute(Map.of("data", "Hello World", "operation", "encode"), config);
 
@@ -28,7 +28,7 @@ class EncodingPortTest {
 
     @Test
     void base64ToPlain_decode() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "base64", "outputEncoding", "plain", "charset", "UTF-8");
         Map<String, Object> result = port.execute(Map.of("data", "SGVsbG8gV29ybGQ=", "operation", "decode"), config);
 
@@ -37,7 +37,7 @@ class EncodingPortTest {
 
     @Test
     void plainToHex_encode() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "plain", "outputEncoding", "hex", "charset", "UTF-8");
         Map<String, Object> result = port.execute(Map.of("data", "Hi", "operation", "encode"), config);
 
@@ -46,7 +46,7 @@ class EncodingPortTest {
 
     @Test
     void hexToPlain_decode() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "hex", "outputEncoding", "plain", "charset", "UTF-8");
         Map<String, Object> result = port.execute(Map.of("data", "4869", "operation", "decode"), config);
 
@@ -55,7 +55,7 @@ class EncodingPortTest {
 
     @Test
     void plainToUrl_encode() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "plain", "outputEncoding", "url", "charset", "UTF-8");
         Map<String, Object> result = port.execute(Map.of("data", "a b&c=d", "operation", "encode"), config);
 
@@ -64,7 +64,7 @@ class EncodingPortTest {
 
     @Test
     void urlToPlain_decode() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "url", "outputEncoding", "plain", "charset", "UTF-8");
         Map<String, Object> result = port.execute(Map.of("data", "a+b%26c%3Dd", "operation", "decode"), config);
 
@@ -73,7 +73,7 @@ class EncodingPortTest {
 
     @Test
     void missingData_shouldThrow() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "plain", "outputEncoding", "base64");
         Map<String, Object> input = Map.of("operation", "encode");
 
@@ -82,7 +82,7 @@ class EncodingPortTest {
 
     @Test
     void invalidInputEncoding_shouldThrow() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "unknown", "outputEncoding", "base64");
 
         assertThrows(PortExecutionExceptionDomainException.class,
@@ -91,7 +91,7 @@ class EncodingPortTest {
 
     @Test
     void getCode_andGetName_shouldReturnExpected() {
-        EncodingPort port = port();
+        EncodingInfraPort port = port();
         assertEquals("encoding.transform", port.getCode());
         assertEquals("编码转换", port.getName());
     }

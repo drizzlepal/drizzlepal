@@ -3,7 +3,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
-import com.drizzlepal.domains.port.infrastructure.port.RsaPort;
+import com.drizzlepal.domains.port.infrastructure.port.RsaInfraPort;
 
 import java.util.Map;
 
@@ -13,18 +13,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@link RsaPort} 单元测试：RSA 加密/解密、签名/验签、密钥对生成。 */
+/** {@link RsaInfraPort} 单元测试：RSA 加密/解密、签名/验签、密钥对生成。 */
 class RsaPortTest {
 
     private static final String TEST_DATA = "RSA signing and encryption test data";
 
-    private RsaPort port() {
-        return new RsaPort();
+    private RsaInfraPort port() {
+        return new RsaInfraPort();
     }
 
     @Test
     void generateKeyPair_thenEncryptDecryptRoundtrip_oaep() throws Exception {
-        RsaPort port = port();
+        RsaInfraPort port = port();
         Map<String, Object> genConfig = Map.of("keySize", 2048, "encoding", "base64");
         Map<String, Object> keys = port.execute(Map.of("operation", "generateKeyPair"), genConfig);
         String publicKey = (String) keys.get("publicKey");
@@ -44,7 +44,7 @@ class RsaPortTest {
 
     @Test
     void signAndVerifyRoundtrip_shouldBeValid() throws Exception {
-        RsaPort port = port();
+        RsaInfraPort port = port();
         Map<String, Object> genConfig = Map.of("keySize", 2048, "encoding", "base64");
         Map<String, Object> keys = port.execute(Map.of("operation", "generateKeyPair"), genConfig);
         String publicKey = (String) keys.get("publicKey");
@@ -63,7 +63,7 @@ class RsaPortTest {
 
     @Test
     void verify_withTamperedData_shouldBeInvalid() throws Exception {
-        RsaPort port = port();
+        RsaInfraPort port = port();
         Map<String, Object> genConfig = Map.of("keySize", 2048, "encoding", "base64");
         Map<String, Object> keys = port.execute(Map.of("operation", "generateKeyPair"), genConfig);
         String publicKey = (String) keys.get("publicKey");
@@ -82,7 +82,7 @@ class RsaPortTest {
 
     @Test
     void encrypt_missingPublicKey_shouldThrow() {
-        RsaPort port = port();
+        RsaInfraPort port = port();
         Map<String, Object> config = Map.of("encoding", "base64");
         Map<String, Object> input = Map.of("data", TEST_DATA, "operation", "encrypt");
 
@@ -91,7 +91,7 @@ class RsaPortTest {
 
     @Test
     void sign_missingPrivateKey_shouldThrow() {
-        RsaPort port = port();
+        RsaInfraPort port = port();
         Map<String, Object> config = Map.of("encoding", "base64");
         Map<String, Object> input = Map.of("data", TEST_DATA, "operation", "sign");
 
@@ -100,7 +100,7 @@ class RsaPortTest {
 
     @Test
     void getCode_andGetName_shouldReturnExpected() {
-        RsaPort port = port();
+        RsaInfraPort port = port();
         assertEquals("crypto.rsa", port.getCode());
         assertEquals("RSA 非对称加密/签名", port.getName());
     }

@@ -23,9 +23,9 @@ import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.AbstractAuditIntegrationTest;
-import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogMapper;
-import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogMapper;
-import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLogMapper;
+import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogInfraMapper;
+import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogInfraMapper;
+import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLogInfraMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,13 +41,13 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     private static final LocalDateTime NOW = LocalDateTime.now();
 
     @Autowired
-    private OperationLogMapper operationLogMapper;
+    private OperationLogInfraMapper operationLogMapper;
 
     @Autowired
-    private LoginLogMapper loginLogMapper;
+    private LoginLogInfraMapper loginLogMapper;
 
     @Autowired
-    private RuntimeLogMapper runtimeLogMapper;
+    private RuntimeLogInfraMapper runtimeLogMapper;
 
     @Autowired
     private AuditIngestAppService auditIngestService;

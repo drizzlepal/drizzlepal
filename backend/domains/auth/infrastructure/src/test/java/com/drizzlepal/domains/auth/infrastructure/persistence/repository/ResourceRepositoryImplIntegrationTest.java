@@ -13,18 +13,18 @@ import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregat
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceTypeDomainEnum;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceInfraDataObj;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceInfraMapper;
 
 class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     private static final String TEST_RESOURCE_ID = "test.resource.tag.001";
 
     @Autowired
-    private ResourceRepositoryImpl resourceRepository;
+    private ResourceInfraRepository resourceRepository;
 
     @Autowired
-    private ResourceMapper resourceMapper;
+    private ResourceInfraMapper resourceMapper;
 
     @BeforeEach
     void setUp() {
@@ -33,7 +33,7 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void updateClearingTagPersistsNull() {
-        ResourceDO empty = resourceMapper.selectById(TEST_RESOURCE_ID);
+        ResourceInfraDataObj empty = resourceMapper.selectById(TEST_RESOURCE_ID);
         TestIo.input("tagId", "null");
         TestIo.output("created", empty == null);
         assertNull(empty);
@@ -64,7 +64,7 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         updated.setBuiltIn(false);
         resourceRepository.save(updated);
 
-        ResourceDO row = resourceMapper.selectById(TEST_RESOURCE_ID);
+        ResourceInfraDataObj row = resourceMapper.selectById(TEST_RESOURCE_ID);
         TestIo.input("name", "测试资源B");
         TestIo.output("builtIn", row.getBuiltIn());
         assertTrue(Boolean.TRUE.equals(row.getBuiltIn()));

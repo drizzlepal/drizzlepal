@@ -37,11 +37,11 @@ class AuthApiServiceImplTest {
     @Mock
     private UserRepositoryDomainRepository userRepository;
 
-    private AuthApiServiceImpl impl;
+    private AuthInfraApi impl;
 
     @BeforeEach
     void setUp() {
-        impl = new AuthApiServiceImpl(authApplicationService, authorizationService, userRepository);
+        impl = new AuthInfraApi(authApplicationService, authorizationService, userRepository);
     }
 
     @Test

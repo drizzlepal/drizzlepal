@@ -26,11 +26,11 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.dto.DataPermissionPolicyAppDto;
 import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
-import com.drizzlepal.domains.auth.infrastructure.controller.DataPermissionPolicyAdminController;
+import com.drizzlepal.domains.auth.infrastructure.controller.DataPermissionPolicyAdminInfraController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-@WebMvcTest(DataPermissionPolicyAdminController.class)
+@WebMvcTest(DataPermissionPolicyAdminInfraController.class)
 class DataPermissionPolicyAdminControllerTest {
 
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 13, 10, 0, 0);

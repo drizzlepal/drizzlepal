@@ -14,8 +14,8 @@ import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
 import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
-import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentMapper;
+import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentInfraDataObj;
+import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentInfraMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,7 +27,7 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     private ContentRepositoryDomainRepository contentRepository;
 
     @Autowired
-    private ContentMapper contentMapper;
+    private ContentInfraMapper contentMapper;
 
     @Test
     void saveAndFindById_shouldReturnSavedContent() {
@@ -48,7 +48,7 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     void save_shouldPersistOperatorAuditFields() {
         contentRepository.save(content("content-audit", "user-1", "审计内容", List.of()));
 
-        ContentDO dataObject = contentMapper.selectById("content-audit");
+        ContentInfraDataObj dataObject = contentMapper.selectById("content-audit");
 
         TestIo.input("operatorId", "operator-1");
         TestIo.output("createdBy", dataObject.getCreatedBy());
@@ -62,7 +62,7 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         contentRepository.deleteById(new ContentIdDomainValueObj("content-delete"));
 
-        ContentDO dataObject = contentMapper.selectById("content-delete");
+        ContentInfraDataObj dataObject = contentMapper.selectById("content-delete");
 
         TestIo.input("contentId", "content-delete");
         TestIo.output("deleted", dataObject.getDeleted());

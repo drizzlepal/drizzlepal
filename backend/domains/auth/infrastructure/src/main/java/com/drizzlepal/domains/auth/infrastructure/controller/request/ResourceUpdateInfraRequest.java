@@ -1,0 +1,45 @@
+package com.drizzlepal.domains.auth.infrastructure.controller.request;
+import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+
+@Schema(description = "更新资源请求")
+public  class ResourceUpdateInfraRequest implements InfrastructureRequest {
+
+    @NotBlank(message = "资源类型不能为空")
+    @Schema(description = "资源类型: API, MENU, PAGE, BUTTON", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String type;
+
+    @NotBlank(message = "资源名称不能为空")
+    @Schema(description = "资源名称", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String name;
+
+    @Schema(description = "唯一标签ID（可选，最多一个；空表示清除标签）")
+    private String tagId;
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getTagId() {
+        return tagId;
+    }
+
+    public void setTagId(String tagId) {
+        this.tagId = tagId;
+    }
+
+}

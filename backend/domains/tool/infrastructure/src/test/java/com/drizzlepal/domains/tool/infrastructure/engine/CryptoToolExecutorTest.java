@@ -9,9 +9,9 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
 import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
-import com.drizzlepal.domains.tool.infrastructure.port.AesToolExecutorAppPort;
-import com.drizzlepal.domains.tool.infrastructure.port.DesToolExecutorAppPort;
-import com.drizzlepal.domains.tool.infrastructure.port.RsaToolExecutorAppPort;
+import com.drizzlepal.domains.tool.infrastructure.port.AesToolExecutorAppInfraPort;
+import com.drizzlepal.domains.tool.infrastructure.port.DesToolExecutorAppInfraPort;
+import com.drizzlepal.domains.tool.infrastructure.port.RsaToolExecutorAppInfraPort;
 
 /**
  * 对称/非对称加解密执行器测试：覆盖模式（CBC/GCM/ECB）、填充（PKCS5/NoPadding/PKCS1/OAEP）、 自定义 IV
@@ -19,11 +19,11 @@ import com.drizzlepal.domains.tool.infrastructure.port.RsaToolExecutorAppPort;
  */
 class CryptoToolExecutorAppPortTest {
 
-    private final AesToolExecutorAppPort aes = new AesToolExecutorAppPort();
+    private final AesToolExecutorAppInfraPort aes = new AesToolExecutorAppInfraPort();
 
-    private final DesToolExecutorAppPort des = new DesToolExecutorAppPort();
+    private final DesToolExecutorAppInfraPort des = new DesToolExecutorAppInfraPort();
 
-    private final RsaToolExecutorAppPort rsa = new RsaToolExecutorAppPort();
+    private final RsaToolExecutorAppInfraPort rsa = new RsaToolExecutorAppInfraPort();
 
     private Map<String, Object> params(Object... kv) {
         Map<String, Object> map = new HashMap<>();

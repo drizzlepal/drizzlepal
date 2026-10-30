@@ -19,14 +19,14 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.domains.auth.application.dto.UserAppDto;
 import com.drizzlepal.domains.auth.application.service.UserAppService;
-import com.drizzlepal.domains.auth.infrastructure.controller.UserAdminController;
+import com.drizzlepal.domains.auth.infrastructure.controller.UserAdminInfraController;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-@WebMvcTest(UserAdminController.class)
+@WebMvcTest(UserAdminInfraController.class)
 class UserAdminControllerTest {
 
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0, 0);

@@ -18,18 +18,18 @@ import org.junit.jupiter.api.Test;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
-import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageDO;
-import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageMapper;
+import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageInfraDataObj;
+import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageInfraMapper;
 
-/** MessageRepositoryImpl 测试。 */
+/** MessageInfraRepository 测试。 */
 class MessageRepositoryImplTestDomainRepository{
 
     @Test
     void testSaveSetsIdAndAuditFields() {
-        MessageMapper mapper = mock(MessageMapper.class);
+        MessageInfraMapper mapper = mock(MessageInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        MessageDO savedDO = new MessageDO();
+        MessageInfraDataObj savedDO = new MessageInfraDataObj();
         savedDO.setId("msg-1");
         savedDO.setCreatedAt(LocalDateTime.now());
         savedDO.setUpdatedAt(LocalDateTime.now());
@@ -38,10 +38,10 @@ class MessageRepositoryImplTestDomainRepository{
         savedDO.setDeleted(false);
 
         when(mapper.selectById("msg-1")).thenReturn(null);
-        when(mapper.insert(any(MessageDO.class))).thenReturn(1);
+        when(mapper.insert(any(MessageInfraDataObj.class))).thenReturn(1);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
+        MessageInfraRepository repo = new MessageInfraRepository(mapper, null, tokenContextProvider);
 
         MessageDomainAggregate message = new MessageDomainAggregate("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         MessageDomainAggregate result = repo.save(message);
@@ -52,15 +52,15 @@ class MessageRepositoryImplTestDomainRepository{
 
     @Test
     void testFindByIdReturnsEmptyWhenDeleted() {
-        MessageMapper mapper = mock(MessageMapper.class);
+        MessageInfraMapper mapper = mock(MessageInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        MessageDO deleted = new MessageDO();
+        MessageInfraDataObj deleted = new MessageInfraDataObj();
         deleted.setId("msg-1");
         deleted.setDeleted(true);
         when(mapper.selectById("msg-1")).thenReturn(deleted);
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
+        MessageInfraRepository repo = new MessageInfraRepository(mapper, null, tokenContextProvider);
 
         Optional<MessageDomainAggregate> result = repo.findById("msg-1");
         assertFalse(result.isPresent());
@@ -68,17 +68,17 @@ class MessageRepositoryImplTestDomainRepository{
 
     @Test
     void testMarkReadByIdUpdatesReadStatus() {
-        MessageMapper mapper = mock(MessageMapper.class);
+        MessageInfraMapper mapper = mock(MessageInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        MessageDO existed = new MessageDO();
+        MessageInfraDataObj existed = new MessageInfraDataObj();
         existed.setId("msg-1");
         existed.setReceiverId("user-1");
         existed.setDeleted(false);
         when(mapper.selectById("msg-1")).thenReturn(existed);
-        when(mapper.updateById(any(MessageDO.class))).thenReturn(1);
+        when(mapper.updateById(any(MessageInfraDataObj.class))).thenReturn(1);
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
+        MessageInfraRepository repo = new MessageInfraRepository(mapper, null, tokenContextProvider);
 
         int updated = repo.markReadById("msg-1", "user-1");
         assertEquals(1, updated);
@@ -86,21 +86,21 @@ class MessageRepositoryImplTestDomainRepository{
 
     @Test
     void testMarkAllReadByReceiverId() {
-        MessageMapper mapper = mock(MessageMapper.class);
+        MessageInfraMapper mapper = mock(MessageInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        MessageDO existed1 = new MessageDO();
+        MessageInfraDataObj existed1 = new MessageInfraDataObj();
         existed1.setId("msg-1");
         existed1.setReceiverId("user-1");
         existed1.setDeleted(false);
-        MessageDO existed2 = new MessageDO();
+        MessageInfraDataObj existed2 = new MessageInfraDataObj();
         existed2.setId("msg-2");
         existed2.setReceiverId("user-1");
         existed2.setDeleted(false);
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(existed1, existed2));
-        when(mapper.updateById(any(MessageDO.class))).thenReturn(1);
+        when(mapper.updateById(any(MessageInfraDataObj.class))).thenReturn(1);
 
-        MessageRepositoryImpl repo = new MessageRepositoryImpl(mapper, null, tokenContextProvider);
+        MessageInfraRepository repo = new MessageInfraRepository(mapper, null, tokenContextProvider);
 
         int count = repo.markAllReadByReceiverId("user-1");
         assertEquals(2, count);
@@ -109,8 +109,8 @@ class MessageRepositoryImplTestDomainRepository{
     @Test
     void testLambdaQueryWrapperMethodReference() {
         // 验证 LambdaQueryWrapper 使用方法引用而非 lambda，避免 Java 17 序列化问题
-        LambdaQueryWrapper<MessageDO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(MessageDO::getReceiverId, "user-1");
+        LambdaQueryWrapper<MessageInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(MessageInfraDataObj::getReceiverId, "user-1");
         assertNotNull(wrapper);
     }
 

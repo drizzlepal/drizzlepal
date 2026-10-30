@@ -54,8 +54,8 @@ class ContentControllerTest {
         tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new ContentController(contentService, tokenContextProvider),
-                        new PublicShareController(contentService))
+                .standaloneSetup(new ContentInfraController(contentService, tokenContextProvider),
+                        new PublicShareInfraController(contentService))
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper)).build();
     }
 

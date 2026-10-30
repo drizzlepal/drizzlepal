@@ -19,7 +19,7 @@ class ContentIndexPortImplIntegrationTestDomainPort{
         int port = Integer.parseInt(requiredEnv("ELASTICSEARCH_PORT"));
         String index = requiredEnv("ELASTICSEARCH_CONTENT_INDEX") + "-it-"
                 + UUID.randomUUID().toString().substring(0, 8);
-        ContentIndexPortImpl portImpl = new ContentIndexPortImpl(host, port, index);
+        ContentIndexInfraPort portImpl = new ContentIndexInfraPort(host, port, index);
         ContentIndexEntryDomainValueObj entry = new ContentIndexEntryDomainValueObj("content-es-1", "user-1", "ARTICLE", "ES 测试标题", "ES 摘要",
                 "ES 正文", null, "PUBLISHED", "PUBLIC", System.currentTimeMillis());
 
@@ -40,7 +40,7 @@ class ContentIndexPortImplIntegrationTestDomainPort{
         assertEquals(0, deleted.getContentIds().size());
     }
 
-    private void waitUntilSearchCount(ContentIndexPortImpl portImpl, int expected) throws Exception {
+    private void waitUntilSearchCount(ContentIndexInfraPort portImpl, int expected) throws Exception {
         for (int i = 0; i < 20; i++) {
             int actual = portImpl.search(new ContentSearchCriteriaDomainValueObj("测试标题", "user-1", "ARTICLE", 1, 10)).getContentIds()
                     .size();

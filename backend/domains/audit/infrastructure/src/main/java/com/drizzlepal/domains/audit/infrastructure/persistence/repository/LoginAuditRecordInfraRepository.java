@@ -1,0 +1,114 @@
+package com.drizzlepal.domains.audit.infrastructure.persistence.repository;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditIdDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordInfraAssembler;
+import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogInfraDataObj;
+import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogInfraMapper;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+
+import org.springframework.stereotype.Repository;
+
+/**
+ * 认证审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
+ */
+@Repository
+public  class LoginAuditRecordInfraRepository implements LoginAuditRecordRepositoryDomainRepository, InfrastructureRepository {
+
+    private static final int BATCH_INSERT_SIZE = 200;
+
+    private final LoginLogInfraMapper mapper;
+
+    /**
+     * 构造仓储实现。
+     *
+     * @param mapper 登录日志 Mapper
+     */
+    public LoginAuditRecordInfraRepository (LoginLogInfraMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    @Override
+    public void saveAll(List<LoginAuditRecordDomainValueObj> records) {
+        for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
+            records.subList(from, Math.min(from + BATCH_INSERT_SIZE, records.size()))
+                    .forEach(record -> mapper.insert(AuditRecordInfraAssembler.toDo(record)));
+        }
+    }
+
+    @Override
+    public Optional<LoginAuditRecordDomainValueObj> findById(LoginAuditIdDomainValueObj id) {
+        return Optional.ofNullable(mapper.selectById(id.getValue())).map(AuditRecordInfraAssembler::toRecord);
+    }
+
+    @Override
+    public PageResult<LoginAuditRecordDomainValueObj> page(LoginLogQueryDomainValueObj query) {
+        Page<LoginLogInfraDataObj> page = new Page<>(query.page(), query.size());
+        mapper.selectPage(page, toWrapper(query));
+        return new PageResult<>(AuditRecordInfraAssembler.toLoginRecords(page.getRecords()), page.getTotal(), query.page(),
+                query.size());
+    }
+
+    @Override
+    public List<LoginAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
+        LambdaQueryWrapper<LoginLogInfraDataObj> wrapper = new LambdaQueryWrapper<LoginLogInfraDataObj>()
+                .eq(LoginLogInfraDataObj::getTraceId, traceId).ge(from != null, LoginLogInfraDataObj::getOccurredAt, from)
+                .le(to != null, LoginLogInfraDataObj::getOccurredAt, to).orderByAsc(LoginLogInfraDataObj::getOccurredAt);
+        return AuditRecordInfraAssembler.toLoginRecords(mapper.selectList(wrapper));
+    }
+
+    @Override
+    public Map<String, Long> countByEventSince(LocalDateTime since) {
+        return mapper
+                .selectMaps(new QueryWrapper<LoginLogInfraDataObj>().select("event", "count(*) as cnt").ge("occurred_at", since)
+                        .groupBy("event"))
+                .stream().collect(Collectors.toMap(row -> String.valueOf(row.get("event")),
+                        row -> ((Number) row.get("cnt")).longValue()));
+    }
+
+    @Override
+    public long deleteOccurredBefore(LocalDateTime threshold) {
+        return mapper.delete(new LambdaQueryWrapper<LoginLogInfraDataObj>().lt(LoginLogInfraDataObj::getOccurredAt, threshold));
+    }
+
+    private LambdaQueryWrapper<LoginLogInfraDataObj> toWrapper(LoginLogQueryDomainValueObj query) {
+        LambdaQueryWrapper<LoginLogInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ge(query.timeFrom() != null, LoginLogInfraDataObj::getOccurredAt, query.timeFrom());
+        wrapper.le(query.timeTo() != null, LoginLogInfraDataObj::getOccurredAt, query.timeTo());
+        wrapper.eq(hasText(query.eventType()), LoginLogInfraDataObj::getEvent, query.eventType());
+        wrapper.eq(hasText(query.terminal()), LoginLogInfraDataObj::getTerminal, query.terminal());
+        wrapper.eq(hasText(query.traceId()), LoginLogInfraDataObj::getTraceId, query.traceId());
+        if (hasText(query.identifier())) {
+            wrapper.like(LoginLogInfraDataObj::getIdentifier, query.identifier());
+        }
+        if (hasText(query.keyword())) {
+            String keyword = query.keyword();
+            Consumer<LambdaQueryWrapper<LoginLogInfraDataObj>> likeAny = likeAnyKeyword(keyword);
+            wrapper.and(likeAny);
+        }
+        wrapper.orderByDesc(LoginLogInfraDataObj::getOccurredAt);
+        return wrapper;
+    }
+
+    private Consumer<LambdaQueryWrapper<LoginLogInfraDataObj>> likeAnyKeyword(String keyword) {
+        return wrapper -> wrapper.like(LoginLogInfraDataObj::getIdentifier, keyword).or().like(LoginLogInfraDataObj::getUsername, keyword)
+                .or().like(LoginLogInfraDataObj::getFailReason, keyword);
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+}

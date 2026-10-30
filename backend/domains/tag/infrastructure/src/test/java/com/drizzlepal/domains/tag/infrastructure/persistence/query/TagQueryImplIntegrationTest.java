@@ -27,13 +27,13 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
     private TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
     @Autowired
-    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper tagMapper;
+    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagInfraMapper tagMapper;
 
     @Autowired
-    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper tagCategoryMapper;
+    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper tagCategoryMapper;
 
     @Autowired
-    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelMapper tagCategoryRelMapper;
+    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelInfraMapper tagCategoryRelMapper;
 
     @BeforeEach
     void setUpData() {

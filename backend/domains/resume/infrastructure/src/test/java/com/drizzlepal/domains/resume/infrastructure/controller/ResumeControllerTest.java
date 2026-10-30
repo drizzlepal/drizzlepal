@@ -66,8 +66,8 @@ class ResumeControllerTest {
         tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new ResumeController(resumeService, tokenContextProvider),
-                        new SkillController(skillService, knowledgeService, tokenContextProvider))
+                .standaloneSetup(new ResumeInfraController(resumeService, tokenContextProvider),
+                        new SkillInfraController(skillService, knowledgeService, tokenContextProvider))
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper)).build();
     }
 

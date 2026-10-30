@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
 
@@ -15,4 +16,4 @@ import java.time.LocalDateTime;
  * @param createdAt   创建时间
  */
 public record SystemBackupDto(String id, String fileName, Long fileSize, Integer tableCount, Long rowCount,
-        Integer objectCount, Long objectBytes, LocalDateTime createdAt) {}
+        Integer objectCount, Long objectBytes, LocalDateTime createdAt)  implements InfrastructureResponse {}

@@ -32,7 +32,7 @@ class ContentApiServiceFacadeTest {
         when(contentRepository.findById(any()).get()).thenReturn(content);
         when(tagQueryPort.findByIds(List.of("tag-1")))
                 .thenReturn(List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));
-        ContentApiServiceFacade facade = new ContentApiServiceFacade(contentRepository, tagQueryPort);
+        ContentApiServiceFacadeInfraApi facade = new ContentApiServiceFacadeInfraApi(contentRepository, tagQueryPort);
 
         ContentRpcApiResult result = facade.getContentById(new GetContentByIdRpcApiCommand("content-1"));
 

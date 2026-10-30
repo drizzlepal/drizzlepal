@@ -22,13 +22,13 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RoleMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RoleInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserInfraMapper;
+import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleInfraMapper;
 import com.drizzlepal.commons.test.TestIo;
 
 class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
@@ -38,43 +38,43 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     private static final String SEEDED_PERMISSION_ID = "super.admin.permission";
 
     @Autowired
-    private AuthQueryRepositoryImpl authQueryRepository;
+    private AuthQueryInfraRepository authQueryRepository;
 
     @Autowired
-    private UserRepositoryImpl userRepository;
+    private UserInfraRepository userRepository;
 
     @Autowired
-    private RoleRepositoryImpl roleRepository;
+    private RoleInfraRepository roleRepository;
 
     @Autowired
-    private PermissionRepositoryImpl permissionRepository;
+    private PermissionInfraRepository permissionRepository;
 
     @Autowired
-    private ResourceRepositoryImpl resourceRepository;
+    private ResourceInfraRepository resourceRepository;
 
     @Autowired
     private PasswordEncoderDomainPort passwordEncoder;
 
     @Autowired
-    private UserMapper userMapper;
+    private UserInfraMapper userMapper;
 
     @Autowired
-    private UserRoleMapper userRoleMapper;
+    private UserRoleInfraMapper userRoleMapper;
 
     @Autowired
-    private RoleMapper roleMapper;
+    private RoleInfraMapper roleMapper;
 
     @Autowired
-    private RolePermissionMapper rolePermissionMapper;
+    private RolePermissionInfraMapper rolePermissionMapper;
 
     @Autowired
-    private PermissionMapper permissionMapper;
+    private PermissionInfraMapper permissionMapper;
 
     @Autowired
-    private PermissionResourceMapper permissionResourceMapper;
+    private PermissionResourceInfraMapper permissionResourceMapper;
 
     @Autowired
-    private ResourceMapper resourceMapper;
+    private ResourceInfraMapper resourceMapper;
 
     @BeforeEach
     void setUp() {
