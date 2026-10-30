@@ -3,6 +3,8 @@ package com.drizzlepal.commons.test.archunit;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
@@ -27,13 +29,19 @@ public class ApiPackageRules extends ArchUnitRuleAbstract {
                     AtomicBoolean isRpcApi = new AtomicBoolean(false);
                     AtomicBoolean isRpcApiCommand = new AtomicBoolean(false);
                     AtomicBoolean isRpcApiResult = new AtomicBoolean(false);
+                    AtomicReference<String> matchedType = new AtomicReference<>(null);
                     clazz.getAllRawInterfaces().stream().forEach(i -> {
                         if (i.getName().equals(API_INTERFACE)) {
                             isRpcApi.set(true);
-                        } else if (i.getName().equals(API_COMMAND_INTERFACE)) {
+                            matchedType.set(API_INTERFACE);
+                        }
+                        if (i.getName().equals(API_COMMAND_INTERFACE)) {
                             isRpcApiCommand.set(true);
-                        } else if (i.getName().equals(API_RESULT_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(API_RESULT_INTERFACE)) {
                             isRpcApiResult.set(true);
+                            checkMatched(clazz, events, matchedType);
                         }
                     });
                     if (clazz.getPackageName().endsWith(".api")) {

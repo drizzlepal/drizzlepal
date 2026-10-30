@@ -5,6 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.ArchTest;
@@ -46,21 +47,35 @@ public class DomainPackageRules extends ArchUnitRuleAbstract {
                     AtomicBoolean isPort = new AtomicBoolean(false);
                     AtomicBoolean isRepository = new AtomicBoolean(false);
                     AtomicBoolean isService = new AtomicBoolean(false);
+                    AtomicReference<String> matchedType = new AtomicReference<>(null);
                     clazz.getAllRawInterfaces().stream().forEach(i -> {
                         if (i.getName().equals(DOMAIN_AGGREGATE_INTERFACE)) {
                             isAggregate.set(true);
-                        } else if (i.getName().equals(DOMAIN_ENTITY_INTERFACE)) {
+                            matchedType.set(DOMAIN_AGGREGATE_INTERFACE);
+                        }
+                        if (i.getName().equals(DOMAIN_ENTITY_INTERFACE)) {
                             isEntity.set(true);
-                        } else if (i.getName().equals(DOMAIN_VALUEOBJECT_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(DOMAIN_VALUEOBJECT_INTERFACE)) {
                             isValueObject.set(true);
-                        } else if (i.getName().equals(DOMAIN_ENUMS_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(DOMAIN_ENUMS_INTERFACE)) {
                             isEnums.set(true);
-                        } else if (i.getName().equals(DOMAIN_PORT_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(DOMAIN_PORT_INTERFACE)) {
                             isPort.set(true);
-                        } else if (i.getName().equals(DOMAIN_REPOSITORY_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(DOMAIN_REPOSITORY_INTERFACE)) {
                             isRepository.set(true);
-                        } else if (i.getName().equals(DOMAIN_SERVICE_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(DOMAIN_SERVICE_INTERFACE)) {
                             isService.set(true);
+                            checkMatched(clazz, events, matchedType);
                         }
                     });
                     // DomainException 是 abstract class（非接口），getAllRawInterfaces() 取不到，
@@ -68,6 +83,7 @@ public class DomainPackageRules extends ArchUnitRuleAbstract {
                     clazz.getAllRawSuperclasses().stream().forEach(s -> {
                         if (DOMAIN_EXCEPTION_INTERFACE.equals(s.getName())) {
                             isExceptionFromSuperclass.set(true);
+                            checkMatched(clazz, events, matchedType);
                         }
                     });
                     if (clazz.getPackageName().endsWith(".domain.model.aggregate")) {

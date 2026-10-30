@@ -4,9 +4,12 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -119,4 +122,12 @@ public class ArchUnitRuleAbstract {
         return false;
     }
 
+    static void checkMatched(JavaClass clazz, ConditionEvents events, AtomicReference<String> isMatched) {
+        if (isMatched.get() != null) {
+            events.add(SimpleConditionEvent.violated(clazz,
+                    "非法的类，同时继承多个基础接口或者类：" + clazz.getName() + " and " + isMatched.get()));
+        } else {
+            isMatched.set(clazz.getName());
+        }
+    }
 }

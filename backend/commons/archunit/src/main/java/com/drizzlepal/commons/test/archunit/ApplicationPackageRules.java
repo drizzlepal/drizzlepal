@@ -4,6 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.ArchTest;
@@ -30,22 +31,33 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                     AtomicBoolean isApplicationDto = new AtomicBoolean(false);
                     AtomicBoolean isApplicationAssembler = new AtomicBoolean(false);
                     AtomicBoolean isApplicationModel = new AtomicBoolean(false);
+                    AtomicReference<String> matchedType = new AtomicReference<>(null);
                     clazz.getAllRawInterfaces().forEach(i -> {
                         if (i.getName().equals(APPLICATION_SERVICE_INTERFACE)) {
                             isApplicationService.set(true);
-                        } else if (i.getName().equals(APPLICATION_PORT_INTERFACE)) {
+                            matchedType.set(APPLICATION_SERVICE_INTERFACE);
+                        }
+                        if (i.getName().equals(APPLICATION_PORT_INTERFACE)) {
                             isApplicationPort.set(true);
-                        } else if (i.getName().equals(APPLICATION_DTO_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(APPLICATION_DTO_INTERFACE)) {
                             isApplicationDto.set(true);
-                        } else if (i.getName().equals(APPLICATION_ASSEMBLER_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(APPLICATION_ASSEMBLER_INTERFACE)) {
                             isApplicationAssembler.set(true);
-                        } else if (i.getName().equals(APPLICATION_MODEL_INTERFACE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(APPLICATION_MODEL_INTERFACE)) {
                             isApplicationModel.set(true);
+                            checkMatched(clazz, events, matchedType);
                         }
                     });
                     clazz.getAllRawSuperclasses().forEach(s -> {
                         if (s.getName().equals(APPLICATION_EXCEPTION_INTERFACE)) {
                             isApplicationExceptionSupperClass.set(true);
+                            checkMatched(clazz, events, matchedType);
                         }
                     });
                     if (clazz.getPackageName().endsWith(".application.service")) {

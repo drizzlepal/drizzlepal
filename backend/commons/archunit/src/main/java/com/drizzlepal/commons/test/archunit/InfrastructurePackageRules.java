@@ -5,6 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -59,32 +60,53 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                     AtomicBoolean isPersistenceMapper = new AtomicBoolean(false);
                     AtomicBoolean isPersistenceRepository = new AtomicBoolean(false);
                     AtomicBoolean isPersistencePort = new AtomicBoolean(false);
+                    AtomicReference<String> matchedType = new AtomicReference<>(null);
                     clazz.getAllRawInterfaces().stream().forEach(i -> {
                         if (i.getName().equals(INFRASTRUCTURE_API)) {
                             isApi.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_ASSEMBLER)) {
+                            matchedType.set(INFRASTRUCTURE_API);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_ASSEMBLER)) {
                             isAssembler.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_CONFIG)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_CONFIG)) {
                             isConfig.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_CONTROLLER)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_CONTROLLER)) {
                             isController.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_CONTROLLER_REQUEST)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_CONTROLLER_REQUEST)) {
                             isControllerRequest.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_CONTROLLER_RESPONSE)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_CONTROLLER_RESPONSE)) {
                             isControllerResponse.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_DATAOBJECT)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_DATAOBJECT)) {
                             isPersistenceDataobject.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_MAPPER)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_MAPPER)) {
                             isPersistenceMapper.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_REPOSITORY)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_REPOSITORY)) {
                             isPersistenceRepository.set(true);
-                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_PORT)) {
+                            checkMatched(clazz, events, matchedType);
+                        }
+                        if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_PORT)) {
                             isPersistencePort.set(true);
+                            checkMatched(clazz, events, matchedType);
                         }
                     });
                     clazz.getAllRawInterfaces().stream().forEach(i -> {
                         if (i.getName().equals(INFRASTRUCTURE_EXCEPTION_CLASS)) {
                             isExceptionClass.set(true);
+                            checkMatched(clazz, events, matchedType);
                         }
                     });
                     if (clazz.getPackageName().endsWith(".api")) {
