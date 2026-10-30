@@ -42,7 +42,7 @@ public class DomainPackageRules extends ArchUnitRuleAbstract {
                     AtomicBoolean isEntity = new AtomicBoolean(false);
                     AtomicBoolean isValueObject = new AtomicBoolean(false);
                     AtomicBoolean isEnums = new AtomicBoolean(false);
-                    AtomicBoolean isException = new AtomicBoolean(false);
+                    AtomicBoolean isExceptionFromSuperclass = new AtomicBoolean(false);
                     AtomicBoolean isPort = new AtomicBoolean(false);
                     AtomicBoolean isRepository = new AtomicBoolean(false);
                     AtomicBoolean isService = new AtomicBoolean(false);
@@ -55,14 +55,19 @@ public class DomainPackageRules extends ArchUnitRuleAbstract {
                             isValueObject.set(true);
                         } else if (i.getName().equals(DOMAIN_ENUMS_INTERFACE)) {
                             isEnums.set(true);
-                        } else if (i.getName().equals(DOMAIN_EXCEPTION_INTERFACE)) {
-                            isException.set(true);
                         } else if (i.getName().equals(DOMAIN_PORT_INTERFACE)) {
                             isPort.set(true);
                         } else if (i.getName().equals(DOMAIN_REPOSITORY_INTERFACE)) {
                             isRepository.set(true);
                         } else if (i.getName().equals(DOMAIN_SERVICE_INTERFACE)) {
                             isService.set(true);
+                        }
+                    });
+                    // DomainException 是 abstract class（非接口），getAllRawInterfaces() 取不到，
+                    // 故需额外沿超类链检查，避免所有 extends DomainException 的异常类被误判。
+                    clazz.getAllRawSuperclasses().stream().forEach(s -> {
+                        if (DOMAIN_EXCEPTION_INTERFACE.equals(s.getName())) {
+                            isExceptionFromSuperclass.set(true);
                         }
                     });
                     if (clazz.getPackageName().endsWith(".domain.model.aggregate")) {
@@ -102,7 +107,7 @@ public class DomainPackageRules extends ArchUnitRuleAbstract {
                         }
                     }
                     if (clazz.getPackageName().endsWith(".domain.exception")) {
-                        if (!isException.get()) {
+                        if (!isExceptionFromSuperclass.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
                                     "违规类: " + clazz.getName() + " 未继承 " + DOMAIN_EXCEPTION_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("DomainException")) {

@@ -90,14 +90,14 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "XxxApplicationService 或 XxxApiServiceImpl");
         add(m, "application.model", "应用层模型：承载应用用例内部的数据结构", "定义用例编排过程中使用的数据模型，如复杂查询结果、跨领域数据组合、外部数据解析结果及用例间传递的数据",
                 "领域业务规则和状态行为（应放在 domain）；接口请求与响应模型（应放在 api 或 controller）；数据库持久化实体；依赖 infrastructure",
-                "SystemBackup、XxxImportData、XxxQueryResult、XxxContext");
+                "SystemBackupDomainAggregate、XxxImportData、XxxQueryResult、XxxContext");
         add(m, "application.assembler", "转换器：api 对象与领域对象互转", "api.command → 领域对象、领域对象 → api.result 的转换；MapStruct 接口",
                 "业务逻辑；访问仓储；依赖 infrastructure", "XxxAssembler");
         add(m, "application.dto", "应用层内部使用的数据对象：内部用例的入参和出参、端口的参数返回值、读模型",
                 "定时任务、事件处理器、消息消费者触发的内部用例的入参和出参；application.port 的参数和返回值；查询侧的内部读模型",
                 "被 api 或其他领域引用；返回给外部调用方（应使用 api.result）；一个类同时当入参和出参", "XxxDto，入参以动作命名，出参以结果命名");
         add(m, "application.port", "应用端口：用例流程需要的外部能力的抽象", "当前用户/租户上下文、通知、分布式锁等接口，由 infrastructure.port 实现",
-                "放实现类；放领域逻辑需要的能力（应放 domain.port）", "XxxPort，实现 ApplicationPort 标记接口");
+                "放实现类；放领域逻辑需要的能力（应放 domain.port）", "XxxPort，实现 ApplicationPortDomainPort 标记接口");
         add(m, "application.exception", "应用层异常：表示用例执行过程中的应用级异常", "用例执行失败、应用流程校验失败、应用层参数或状态不满足要求等异常",
                 "领域业务规则异常（应放 domain.exception）；基础设施技术异常（应放 infrastructure.exception）",
                 "XxxApplicationException、XxxUseCaseException");
@@ -109,10 +109,10 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "PO ↔ 聚合、外部系统模型 ↔ 本领域模型、HTTP 请求/响应对象 ↔ api.command / api.result 的转换；MapStruct 接口",
                 "api 对象与领域对象之间的转换（应放 application.assembler）；业务逻辑；访问仓储或调用外部系统", "XxxConverter、XxxAssembler");
         add(m, "infrastructure.api", "入口适配：对外暴露 api.service 的协议实现",
-                "Dubbo Provider、Controller、Facade，只做协议适配并委托 application", "业务规则；直接访问 Mapper 或仓储",
+                "Dubbo ProviderDomainAggregate、Controller、Facade，只做协议适配并委托 application", "业务规则；直接访问 Mapper 或仓储",
                 "XxxApiServiceFacade、XxxController");
         add(m, "infrastructure.api.dto", "入口适配的协议数据对象：入口协议专用的请求/响应对象，不属于对外契约",
-                "只服务于 Provider/Facade 这一层的数据对象，可带 Swagger、校验等协议层注解；在入口适配器里与 api.command / api.result 互相转换",
+                "只服务于 ProviderDomainAggregate/Facade 这一层的数据对象，可带 Swagger、校验等协议层注解；在入口适配器里与 api.command / api.result 互相转换",
                 "引用 domain 或 application 的类型；业务逻辑；被 application、其他领域依赖；字段与 api.command / api.result 完全相同却没有协议层差异（应直接用 api 里的类型）",
                 "XxxRequest、XxxResponse、XxxVO");
         add(m, "infrastructure.persistence", "持久化：仓储实现与数据访问", "XxxRepositoryImpl、Mapper、持久化对象（PO）及其与聚合的转换",

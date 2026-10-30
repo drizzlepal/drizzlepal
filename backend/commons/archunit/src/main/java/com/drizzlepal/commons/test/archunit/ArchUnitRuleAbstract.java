@@ -61,7 +61,7 @@ public class ArchUnitRuleAbstract {
 
     static String APPLICATION_SERVICE_INTERFACE = "com.drizzlepal.domains.common.application.service.ApplicationService";
     static String APPLICATION_DTO_INTERFACE = "com.drizzlepal.domains.common.application.dto.ApplicationDto";
-    static String APPLICATION_EXCEPTION_INTERFACE = "com.drizzlepal.domains.common.application.exception.ApplicationExceptionContract";
+    static String APPLICATION_EXCEPTION_INTERFACE = "com.drizzlepal.domains.common.application.exception.ApplicationException";
     static String APPLICATION_PORT_INTERFACE = "com.drizzlepal.domains.common.application.port.ApplicationPort";
     static String APPLICATION_ASSEMBLER_INTERFACE = "com.drizzlepal.domains.common.application.assembler.ApplicationAssembler";
     static String APPLICATION_MODEL_INTERFACE = "com.drizzlepal.domains.common.application.model.ApplicationModel";

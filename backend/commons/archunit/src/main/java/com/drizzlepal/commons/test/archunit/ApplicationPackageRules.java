@@ -26,7 +26,7 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                 public void check(JavaClass clazz, ConditionEvents events) {
                     AtomicBoolean isApplicationService = new AtomicBoolean(false);
                     AtomicBoolean isApplicationPort = new AtomicBoolean(false);
-                    AtomicBoolean isApplicationException = new AtomicBoolean(false);
+                    AtomicBoolean isApplicationExceptionSupperClass = new AtomicBoolean(false);
                     AtomicBoolean isApplicationDto = new AtomicBoolean(false);
                     AtomicBoolean isApplicationAssembler = new AtomicBoolean(false);
                     AtomicBoolean isApplicationModel = new AtomicBoolean(false);
@@ -35,14 +35,17 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                             isApplicationService.set(true);
                         } else if (i.getName().equals(APPLICATION_PORT_INTERFACE)) {
                             isApplicationPort.set(true);
-                        } else if (i.getName().equals(APPLICATION_EXCEPTION_INTERFACE)) {
-                            isApplicationException.set(true);
                         } else if (i.getName().equals(APPLICATION_DTO_INTERFACE)) {
                             isApplicationDto.set(true);
                         } else if (i.getName().equals(APPLICATION_ASSEMBLER_INTERFACE)) {
                             isApplicationAssembler.set(true);
                         } else if (i.getName().equals(APPLICATION_MODEL_INTERFACE)) {
                             isApplicationModel.set(true);
+                        }
+                    });
+                    clazz.getAllRawSuperclasses().forEach(s -> {
+                        if (s.getName().equals(APPLICATION_EXCEPTION_INTERFACE)) {
+                            isApplicationExceptionSupperClass.set(true);
                         }
                     });
                     if (clazz.getPackageName().endsWith(".application.service")) {
@@ -65,7 +68,7 @@ public class ApplicationPackageRules extends ArchUnitRuleAbstract {
                         }
                     }
                     if (clazz.getPackageName().endsWith(".application.exception")) {
-                        if (!isApplicationException.get()) {
+                        if (!isApplicationExceptionSupperClass.get()) {
                             events.add(SimpleConditionEvent.violated(clazz,
                                     "违规类: " + clazz.getName() + " 未继承 " + APPLICATION_EXCEPTION_INTERFACE));
                         } else if (!clazz.getFullName().endsWith("AppException")) {
