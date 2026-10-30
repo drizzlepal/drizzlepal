@@ -42,7 +42,7 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
             .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule api_should_implement_base = classes().that()
+    static final ArchRule infrastructure_should_implement_base = classes().that()
             .resideInAPackage("com.drizzlepal.domains..infrastructure..").and()
             .resideOutsideOfPackage("com.drizzlepal.domains.common..")
             .should(new ArchCondition<>("infrastructure 层类约束") {
