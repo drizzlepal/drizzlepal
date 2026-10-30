@@ -4,12 +4,15 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
     static DescribedPredicate<JavaClass> inRelativePath(String... paths) {
@@ -37,4 +40,154 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
             .and().implement(inRelativePath("domain.repository", "domain.port", "application.port"))
             .should(ArchCondition.from(inLayer("infrastructure"))).because("接口在内层，实现在 infrastructure（依赖反转）")
             .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule api_should_implement_base = classes().that()
+            .resideInAPackage("com.drizzlepal.domains..infrastructure..").and()
+            .resideOutsideOfPackage("com.drizzlepal.domains.common..")
+            .should(new ArchCondition<>("infrastructure 层类约束") {
+                @Override
+                public void check(JavaClass clazz, ConditionEvents events) {
+                    AtomicBoolean isApi = new AtomicBoolean(false);
+                    AtomicBoolean isAssembler = new AtomicBoolean(false);
+                    AtomicBoolean isConfig = new AtomicBoolean(false);
+                    AtomicBoolean isController = new AtomicBoolean(false);
+                    AtomicBoolean isControllerRequest = new AtomicBoolean(false);
+                    AtomicBoolean isControllerResponse = new AtomicBoolean(false);
+                    AtomicBoolean isExceptionClass = new AtomicBoolean(false);
+                    AtomicBoolean isPersistenceDataobject = new AtomicBoolean(false);
+                    AtomicBoolean isPersistenceMapper = new AtomicBoolean(false);
+                    AtomicBoolean isPersistenceRepository = new AtomicBoolean(false);
+                    AtomicBoolean isPersistencePort = new AtomicBoolean(false);
+                    clazz.getAllRawInterfaces().stream().forEach(i -> {
+                        if (i.getName().equals(INFRASTRUCTURE_API)) {
+                            isApi.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_ASSEMBLER)) {
+                            isAssembler.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_CONFIG)) {
+                            isConfig.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_CONTROLLER)) {
+                            isController.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_CONTROLLER_REQUEST)) {
+                            isControllerRequest.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_CONTROLLER_RESPONSE)) {
+                            isControllerResponse.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_DATAOBJECT)) {
+                            isPersistenceDataobject.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_MAPPER)) {
+                            isPersistenceMapper.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_REPOSITORY)) {
+                            isPersistenceRepository.set(true);
+                        } else if (i.getName().equals(INFRASTRUCTURE_PERSISTENCE_PORT)) {
+                            isPersistencePort.set(true);
+                        }
+                    });
+                    clazz.getAllRawInterfaces().stream().forEach(i -> {
+                        if (i.getName().equals(INFRASTRUCTURE_EXCEPTION_CLASS)) {
+                            isExceptionClass.set(true);
+                        }
+                    });
+                    if (clazz.getPackageName().endsWith(".api")) {
+                        if (!isApi.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_API));
+                        } else if (!clazz.getFullName().endsWith("InfraApi")) {
+                            events.add(
+                                    SimpleConditionEvent.violated(clazz, "违规类名: " + clazz.getName() + " 不以InfraApi结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".assembler")) {
+                        if (!isAssembler.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_ASSEMBLER));
+                        } else if (!clazz.getFullName().endsWith("InfraAssembler")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraAssembler结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".config")) {
+                        if (!isConfig.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_CONFIG));
+                        } else if (!clazz.getFullName().endsWith("InfraConfig")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraConfig结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".controller")) {
+                        if (!isController.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_CONTROLLER));
+                        } else if (!clazz.getFullName().endsWith("InfraController")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraController结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".request")) {
+                        if (!isControllerRequest.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_CONTROLLER_REQUEST));
+                        } else if (!clazz.getFullName().endsWith("InfraRequest")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraRequest结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".result")) {
+                        if (!isControllerResponse.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_CONTROLLER_RESPONSE));
+                        } else if (!clazz.getFullName().endsWith("InfraResult")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraResult结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".dataobject")) {
+                        if (!isPersistenceDataobject.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_PERSISTENCE_DATAOBJECT));
+                        } else if (!clazz.getFullName().endsWith("InfraDataObj")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraDataObj结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".mapper")) {
+                        if (!isPersistenceMapper.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_PERSISTENCE_MAPPER));
+                        } else if (!clazz.getFullName().endsWith("InfraMapper")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraMapper结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".repository")) {
+                        if (!isPersistenceRepository.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_PERSISTENCE_REPOSITORY));
+                        } else if (!clazz.getFullName().endsWith("InfraRepository")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraRepository结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".port")) {
+                        if (!isPersistencePort.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_PERSISTENCE_PORT));
+                        } else if (!clazz.getFullName().endsWith("InfraPort")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraPort结尾"));
+                        }
+                    }
+                    if (clazz.getPackageName().endsWith(".exception")) {
+                        if (!isExceptionClass.get()) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类: " + clazz.getName() + " 未继承 " + INFRASTRUCTURE_EXCEPTION_CLASS));
+                        } else if (!clazz.getFullName().endsWith("InfraException")) {
+                            events.add(SimpleConditionEvent.violated(clazz,
+                                    "违规类名: " + clazz.getName() + " 不以InfraException结尾"));
+                        }
+                    }
+                }
+
+            }).because("infrastructure 层代码只能按照已有规范限制编写").allowEmptyShould(true);
+
 }

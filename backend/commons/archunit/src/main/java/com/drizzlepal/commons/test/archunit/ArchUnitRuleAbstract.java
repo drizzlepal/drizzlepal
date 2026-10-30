@@ -75,8 +75,17 @@ public class ArchUnitRuleAbstract {
     static String DOMAIN_REPOSITORY_INTERFACE = "com.drizzlepal.domains.common.domain.repository.DomainRepository";
     static String DOMAIN_SERVICE_INTERFACE = "com.drizzlepal.domains.common.domain.service.DomainService";
 
+    static final String INFRASTRUCTURE_API = "com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi";
+    static final String INFRASTRUCTURE_ASSEMBLER = "com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler";
     static final String INFRASTRUCTURE_CONFIG = "com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig";
     static final String INFRASTRUCTURE_CONTROLLER = "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController";
+    static final String INFRASTRUCTURE_CONTROLLER_REQUEST = "com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest";
+    static final String INFRASTRUCTURE_CONTROLLER_RESPONSE = "com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse";
+    static final String INFRASTRUCTURE_EXCEPTION_CLASS = "com.drizzlepal.domains.common.domain.exception.InfrastructureException";
+    static final String INFRASTRUCTURE_PERSISTENCE_DATAOBJECT = "com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject";
+    static final String INFRASTRUCTURE_PERSISTENCE_MAPPER = "com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper";
+    static final String INFRASTRUCTURE_PERSISTENCE_REPOSITORY = "com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository";
+    static final String INFRASTRUCTURE_PERSISTENCE_PORT = "com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort";
 
     static Set<String> archInterfaces() {
         return Set.of(API_INTERFACE, INFRASTRUCTURE_CONFIG, INFRASTRUCTURE_CONTROLLER);

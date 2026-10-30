@@ -108,13 +108,10 @@ public class PackageRules extends ArchUnitRuleAbstract {
         add(m, "infrastructure.assembler", "基础设施层转换器：基础设施一端的类型与内层类型互相转换",
                 "PO ↔ 聚合、外部系统模型 ↔ 本领域模型、HTTP 请求/响应对象 ↔ api.command / api.result 的转换；MapStruct 接口",
                 "api 对象与领域对象之间的转换（应放 application.assembler）；业务逻辑；访问仓储或调用外部系统", "XxxConverter、XxxAssembler");
-        add(m, "infrastructure.api", "入口适配：对外暴露 api.service 的协议实现",
+        add(m, "infrastructure.api", "api 层接口具体实现 调用 application 的 service或 port",
                 "Dubbo ProviderDomainAggregate、Controller、Facade，只做协议适配并委托 application", "业务规则；直接访问 Mapper 或仓储",
                 "XxxApiServiceFacade、XxxController");
-        add(m, "infrastructure.api.dto", "入口适配的协议数据对象：入口协议专用的请求/响应对象，不属于对外契约",
-                "只服务于 ProviderDomainAggregate/Facade 这一层的数据对象，可带 Swagger、校验等协议层注解；在入口适配器里与 api.command / api.result 互相转换",
-                "引用 domain 或 application 的类型；业务逻辑；被 application、其他领域依赖；字段与 api.command / api.result 完全相同却没有协议层差异（应直接用 api 里的类型）",
-                "XxxRequest、XxxResponse、XxxVO");
+        // 持久化层
         add(m, "infrastructure.persistence", "持久化：仓储实现与数据访问", "XxxRepositoryImpl、Mapper、持久化对象（PO）及其与聚合的转换",
                 "把 PO 暴露给上层；业务规则", "XxxRepositoryImpl、XxxMapper、XxxPO");
         add(m, "infrastructure.persistence.dataobject", "持久化对象：与数据库表一一对应的数据对象",
@@ -129,6 +126,7 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 "XxxRepositoryImpl（把多张表组装成聚合、再拆开保存）；XxxQueryPortImpl（直接查展示数据）；PO 与聚合之间的转换",
                 "业务规则；把 PO 暴露给上层；在方法里管理事务（事务由 application.service 开启）；为展示需求给仓储接口加方法",
                 "XxxRepositoryImpl、XxxQueryPortImpl");
+        // port
         add(m, "infrastructure.port", "端口实现：实现 domain.port 与 application.port", "各端口接口的具体实现",
                 "放新的接口定义（接口属于 domain 或 application）；业务规则", "XxxPortImpl、XxxAdapter");
         // infrastructure.controller
