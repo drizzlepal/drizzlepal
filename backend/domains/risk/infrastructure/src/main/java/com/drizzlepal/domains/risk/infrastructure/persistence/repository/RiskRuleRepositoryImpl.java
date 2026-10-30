@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQuery;
-import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepository;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQueryDomainValueObj;
+import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepositoryDomainRepository;
 import com.drizzlepal.domains.risk.infrastructure.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskRuleDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskRuleMapper;
@@ -21,7 +21,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 风控规则仓储实现：MyBatis-Plus 直查，查询结果按 priority 升序、created_at 降序。
  */
 @Repository
-public class RiskRuleRepositoryImpl implements RiskRuleRepository {
+public class RiskRuleRepositoryImpl implements RiskRuleRepositoryDomainRepository {
 
     private final RiskRuleMapper mapper;
 
@@ -30,17 +30,17 @@ public class RiskRuleRepositoryImpl implements RiskRuleRepository {
     }
 
     @Override
-    public void save(RiskRule rule) {
+    public void save(RiskRuleDomainValueObj rule) {
         mapper.insert(RiskRecordAssembler.toDo(rule));
     }
 
     @Override
-    public Optional<RiskRule> findById(String id) {
+    public Optional<RiskRuleDomainValueObj> findById(String id) {
         return Optional.ofNullable(mapper.selectById(id)).map(RiskRecordAssembler::toRecord);
     }
 
     @Override
-    public Optional<RiskRule> findByCode(String code) {
+    public Optional<RiskRuleDomainValueObj> findByCode(String code) {
         LambdaQueryWrapper<RiskRuleDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskRuleDO::getCode, code);
         wrapper.eq(RiskRuleDO::getDeleted, false);
@@ -48,7 +48,7 @@ public class RiskRuleRepositoryImpl implements RiskRuleRepository {
     }
 
     @Override
-    public PageResult<RiskRule> page(RiskRuleQuery query) {
+    public PageResult<RiskRuleDomainValueObj> page(RiskRuleQueryDomainValueObj query) {
         Page<RiskRuleDO> page = new Page<>(query.page(), query.size());
         LambdaQueryWrapper<RiskRuleDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskRuleDO::getDeleted, false);
@@ -75,12 +75,12 @@ public class RiskRuleRepositoryImpl implements RiskRuleRepository {
         wrapper.orderByAsc(RiskRuleDO::getPriority);
         wrapper.orderByDesc(RiskRuleDO::getCreatedAt);
         IPage<RiskRuleDO> iPage = mapper.selectPage(page, wrapper);
-        List<RiskRule> records = RiskRecordAssembler.toRuleRecords(iPage.getRecords());
+        List<RiskRuleDomainValueObj> records = RiskRecordAssembler.toRuleRecords(iPage.getRecords());
         return new PageResult<>(records, iPage.getTotal(), (int) iPage.getCurrent(), (int) iPage.getSize());
     }
 
     @Override
-    public void update(RiskRule rule) {
+    public void update(RiskRuleDomainValueObj rule) {
         mapper.updateById(RiskRecordAssembler.toDo(rule));
     }
 

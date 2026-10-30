@@ -12,7 +12,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /**
  * DES 对称加解密工具执行器（支持 CBC/ECB 模式、填充切换、可选自定义 IV，密钥 8 字节）。
@@ -34,11 +34,11 @@ public class DesToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String action = ExecutorParams.action(params, "encrypt");
-        String text = ExecutorParams.requireStr(params, "text", "文本");
-        String key = ExecutorParams.requireStr(params, "key", "密钥");
-        String mode = ExecutorParams.choice(params, "mode", "CBC", "CBC", "ECB");
-        String padding = ExecutorParams.choice(params, "padding", "PKCS5Padding", "PKCS5Padding", "NoPadding");
+        String action = ExecutorParamsDomainPort.action(params, "encrypt");
+        String text = ExecutorParamsDomainPort.requireStr(params, "text", "文本");
+        String key = ExecutorParamsDomainPort.requireStr(params, "key", "密钥");
+        String mode = ExecutorParamsDomainPort.choice(params, "mode", "CBC", "CBC", "ECB");
+        String padding = ExecutorParamsDomainPort.choice(params, "padding", "PKCS5Padding", "PKCS5Padding", "NoPadding");
         byte[] raw = key.getBytes(StandardCharsets.UTF_8);
         byte[] normalized = new byte[DES_BLOCK];
         System.arraycopy(raw, 0, normalized, 0, Math.min(raw.length, DES_BLOCK));
@@ -51,10 +51,10 @@ public class DesToolExecutorAppPort implements ToolExecutorAppPort {
                 return encrypt(cipher, secretKey, text, encoder, mode, params);
             }
             return decrypt(cipher, secretKey, text, decoder, mode);
-        } catch (ToolExecutionException ex) {
+        } catch (ToolExecutionExceptionDomainException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new ToolExecutionException("DES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败", ex);
+            throw new ToolExecutionExceptionDomainException("DES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败", ex);
         }
     }
 
@@ -65,7 +65,7 @@ public class DesToolExecutorAppPort implements ToolExecutorAppPort {
             return Map.of("result", encoder.encodeToString(cipher.doFinal(text.getBytes(StandardCharsets.UTF_8))),
                     "mode", mode);
         }
-        byte[] iv = ExecutorParams.hexOrNull(params, "iv", DES_BLOCK, "IV");
+        byte[] iv = ExecutorParamsDomainPort.hexOrNull(params, "iv", DES_BLOCK, "IV");
         if (iv == null) {
             iv = new byte[DES_BLOCK];
             new SecureRandom().nextBytes(iv);
@@ -75,7 +75,7 @@ public class DesToolExecutorAppPort implements ToolExecutorAppPort {
         byte[] payload = new byte[iv.length + encrypted.length];
         System.arraycopy(iv, 0, payload, 0, iv.length);
         System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-        return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParams.toHex(iv), "mode", mode);
+        return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainPort.toHex(iv), "mode", mode);
     }
 
     private Map<String, Object> decrypt(Cipher cipher, SecretKeySpec secretKey, String text, Base64.Decoder decoder,

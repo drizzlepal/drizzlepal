@@ -2,9 +2,9 @@ package com.drizzlepal.domains.audit.application.service;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
+import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
@@ -12,11 +12,11 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class AuditRetentionAppService implements ApplicationService {
 
-    private final OperationAuditRecordRepository operationRepository;
+    private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
-    private final LoginAuditRecordRepository loginRepository;
+    private final LoginAuditRecordRepositoryDomainRepository loginRepository;
 
-    private final RuntimeLogRecordRepository runtimeRepository;
+    private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
 
     private final int operationDays;
 
@@ -34,8 +34,8 @@ public class AuditRetentionAppService implements ApplicationService {
      * @param loginDays           登录日志保留天数
      * @param runtimeDays         运行日志保留天数
      */
-    public AuditRetentionAppService(OperationAuditRecordRepository operationRepository,
-            LoginAuditRecordRepository loginRepository, RuntimeLogRecordRepository runtimeRepository, int operationDays,
+    public AuditRetentionAppService(OperationAuditRecordRepositoryDomainRepository operationRepository,
+            LoginAuditRecordRepositoryDomainRepository loginRepository, RuntimeLogRecordRepositoryDomainRepository runtimeRepository, int operationDays,
             int loginDays, int runtimeDays) {
         this.operationRepository = operationRepository;
         this.loginRepository = loginRepository;

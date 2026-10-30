@@ -11,9 +11,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.tool.domain.model.aggregate.Tool;
-import com.drizzlepal.domains.tool.domain.model.valueobject.ToolId;
-import com.drizzlepal.domains.tool.domain.repository.ToolRepository;
+import com.drizzlepal.domains.tool.domain.model.aggregate.ToolDomainAggregate;
+import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj;
+import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainRepository;
 import com.drizzlepal.domains.tool.infrastructure.assembler.ToolAssembler;
 import com.drizzlepal.domains.tool.infrastructure.persistence.dataobject.ToolDO;
 import com.drizzlepal.domains.tool.infrastructure.persistence.dataobject.ToolTagRelationDO;
@@ -21,7 +21,7 @@ import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolMapper;
 import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolTagMapper;
 
 @Repository
-public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, ToolDO> implements ToolRepository {
+public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, ToolDO> implements ToolRepositoryDomainRepository {
 
     private final ToolAssembler toolAssembler;
 
@@ -46,20 +46,20 @@ public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, To
     }
 
     @Override
-    public Tool save(Tool tool) {
+    public ToolDomainAggregate save(ToolDomainAggregate tool) {
         saveOrUpdate(toolAssembler.toDataObject(tool));
         replaceTags(tool.getId().getValue(), tool.getTagIds());
         return tool;
     }
 
     @Override
-    public Optional<Tool> findById(ToolId id) {
+    public Optional<ToolDomainAggregate> findById(ToolIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> toolAssembler.toDomain(dataObject,
                 toolTagMapper.selectTagIdsByToolId(dataObject.getId())));
     }
 
     @Override
-    public Optional<Tool> findByCode(String code) {
+    public Optional<ToolDomainAggregate> findByCode(String code) {
         QueryWrapper<ToolDO> wrapper = new QueryWrapper<>();
         wrapper.eq("code", code);
         wrapper.eq("deleted", Boolean.FALSE);
@@ -69,7 +69,7 @@ public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, To
     }
 
     @Override
-    public void deleteById(ToolId id) {
+    public void deleteById(ToolIdDomainValueObj id) {
         findById(id).ifPresent(tool -> {
             tool.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ToolDO dataObject = new ToolDO();
@@ -138,7 +138,7 @@ public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, To
     }
 
     @Override
-    public PageResult<Tool> findPage(int page, int size, String keyword, String category, boolean enabledOnly,
+    public PageResult<ToolDomainAggregate> findPage(int page, int size, String keyword, String category, boolean enabledOnly,
             List<String> tagIds) {
         Page<ToolDO> mpPage = new Page<>(page, size);
         QueryWrapper<ToolDO> wrapper = new QueryWrapper<>();
@@ -162,7 +162,7 @@ public class ToolRepositoryImpl extends BaseMybatisPlusRepository<ToolMapper, To
         }
         wrapper.orderByAsc("sort_order").orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Tool> records = mpPage.getRecords().stream().map(dataObject -> toolAssembler.toDomain(dataObject,
+        List<ToolDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> toolAssembler.toDomain(dataObject,
                 toolTagMapper.selectTagIdsByToolId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }

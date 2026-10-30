@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.ResourceAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
@@ -20,7 +20,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMapper, ResourceDO>
-        implements ResourceRepository {
+        implements ResourceRepositoryDomainRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -30,7 +30,7 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
     }
 
     @Override
-    public Resource save(Resource resource) {
+    public ResourceDomainAggregate save(ResourceDomainAggregate resource) {
         ResourceDO resourceDO = ResourceAssembler.toDO(resource);
         saveOrUpdate(resourceDO);
         resource.setCreatedAt(resourceDO.getCreatedAt());
@@ -41,18 +41,18 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
     }
 
     @Override
-    public Optional<Resource> findById(ResourceId resourceId) {
+    public Optional<ResourceDomainAggregate> findById(ResourceIdDomainValueObj resourceId) {
         return findActiveById(resourceId.getValue()).map(ResourceAssembler::toDomain);
     }
 
     @Override
-    public List<Resource> findAll() {
+    public List<ResourceDomainAggregate> findAll() {
         return mapper.selectList(new QueryWrapper<ResourceDO>().eq("deleted", Boolean.FALSE)).stream()
                 .map(ResourceAssembler::toDomain).toList();
     }
 
     @Override
-    public void deleteById(ResourceId resourceId) {
+    public void deleteById(ResourceIdDomainValueObj resourceId) {
         findById(resourceId).ifPresent(resource -> {
             resource.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ResourceDO resourceDO = new ResourceDO();
@@ -80,7 +80,7 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
     }
 
     @Override
-    public PageResult<Resource> findPage(int page, int size, String keyword) {
+    public PageResult<ResourceDomainAggregate> findPage(int page, int size, String keyword) {
         Page<ResourceDO> mpPage = new Page<>(page, size);
         QueryWrapper<ResourceDO> wrapper = new QueryWrapper<ResourceDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -89,7 +89,7 @@ public class ResourceRepositoryImpl extends BaseMybatisPlusRepository<ResourceMa
         }
         wrapper.orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Resource> records = mpPage.getRecords().stream().map(ResourceAssembler::toDomain).toList();
+        List<ResourceDomainAggregate> records = mpPage.getRecords().stream().map(ResourceAssembler::toDomain).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

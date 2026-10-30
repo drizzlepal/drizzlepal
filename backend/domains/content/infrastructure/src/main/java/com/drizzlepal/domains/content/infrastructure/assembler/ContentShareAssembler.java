@@ -3,7 +3,7 @@ package com.drizzlepal.domains.content.infrastructure.assembler;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentShareDomainValueObj;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentShareDO;
 
 @Component
@@ -15,11 +15,11 @@ public class ContentShareAssembler implements InfrastructureAssembler {
      * @param dataObject 内容分享数据对象
      * @return 内容分享领域对象
      */
-    public ContentShare toDomain(ContentShareDO dataObject) {
+    public ContentShareDomainValueObj toDomain(ContentShareDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        return new ContentShare(dataObject.getToken(), dataObject.getContentId(), dataObject.getExpiresAt(),
+        return new ContentShareDomainValueObj(dataObject.getToken(), dataObject.getContentId(), dataObject.getExpiresAt(),
                 dataObject.getCreatedAt());
     }
 
@@ -29,7 +29,7 @@ public class ContentShareAssembler implements InfrastructureAssembler {
      * @param share 内容分享领域对象
      * @return 内容分享数据对象
      */
-    public ContentShareDO toDataObject(ContentShare share) {
+    public ContentShareDO toDataObject(ContentShareDomainValueObj share) {
         ContentShareDO dataObject = new ContentShareDO();
         dataObject.setToken(share.getToken());
         dataObject.setContentId(share.getContentId());

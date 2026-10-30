@@ -7,10 +7,10 @@ import java.util.function.Consumer;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogId;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
-import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogIdDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.RuntimeLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLogMapper;
@@ -22,7 +22,7 @@ import org.springframework.stereotype.Repository;
  * 运行日志记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
  */
 @Repository
-public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepository {
+public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepositoryDomainRepository {
 
     private static final int BATCH_INSERT_SIZE = 200;
 
@@ -38,7 +38,7 @@ public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepositor
     }
 
     @Override
-    public void saveAll(List<RuntimeLogRecord> records) {
+    public void saveAll(List<RuntimeLogRecordDomainValueObj> records) {
         for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
             records.subList(from, Math.min(from + BATCH_INSERT_SIZE, records.size()))
                     .forEach(record -> mapper.insert(AuditRecordAssembler.toDo(record)));
@@ -46,12 +46,12 @@ public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepositor
     }
 
     @Override
-    public Optional<RuntimeLogRecord> findById(RuntimeLogId id) {
+    public Optional<RuntimeLogRecordDomainValueObj> findById(RuntimeLogIdDomainValueObj id) {
         return Optional.ofNullable(mapper.selectById(id.getValue())).map(AuditRecordAssembler::toRecord);
     }
 
     @Override
-    public PageResult<RuntimeLogRecord> page(RuntimeLogQuery query) {
+    public PageResult<RuntimeLogRecordDomainValueObj> page(RuntimeLogQueryDomainValueObj query) {
         Page<RuntimeLogDO> page = new Page<>(query.page(), query.size());
         mapper.selectPage(page, toWrapper(query));
         return new PageResult<>(AuditRecordAssembler.toRuntimeRecords(page.getRecords()), page.getTotal(), query.page(),
@@ -59,7 +59,7 @@ public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepositor
     }
 
     @Override
-    public List<RuntimeLogRecord> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
+    public List<RuntimeLogRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
         LambdaQueryWrapper<RuntimeLogDO> wrapper = new LambdaQueryWrapper<RuntimeLogDO>()
                 .eq(RuntimeLogDO::getTraceId, traceId).ge(from != null, RuntimeLogDO::getOccurredAt, from)
                 .le(to != null, RuntimeLogDO::getOccurredAt, to).orderByAsc(RuntimeLogDO::getOccurredAt);
@@ -77,7 +77,7 @@ public class RuntimeLogRecordRepositoryImpl implements RuntimeLogRecordRepositor
         return mapper.delete(new LambdaQueryWrapper<RuntimeLogDO>().lt(RuntimeLogDO::getOccurredAt, threshold));
     }
 
-    private LambdaQueryWrapper<RuntimeLogDO> toWrapper(RuntimeLogQuery query) {
+    private LambdaQueryWrapper<RuntimeLogDO> toWrapper(RuntimeLogQueryDomainValueObj query) {
         LambdaQueryWrapper<RuntimeLogDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.ge(query.timeFrom() != null, RuntimeLogDO::getOccurredAt, query.timeFrom());
         wrapper.le(query.timeTo() != null, RuntimeLogDO::getOccurredAt, query.timeTo());

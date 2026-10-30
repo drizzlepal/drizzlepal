@@ -3,14 +3,14 @@ package com.drizzlepal.domains.content.application.dto;
 import java.util.List;
 
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
-import com.drizzlepal.domains.content.domain.model.enums.ContentType;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 
 public class UpdateContentAppDto implements ApplicationDto {
 
     private final String id;
 
-    private final ContentType type;
+    private final ContentTypeDomainEnum type;
 
     private final String title;
 
@@ -20,7 +20,7 @@ public class UpdateContentAppDto implements ApplicationDto {
 
     private final String body;
 
-    private final Visibility visibility;
+    private final VisibilityDomainEnum visibility;
 
     private final String coverObjectKey;
 
@@ -42,8 +42,8 @@ public class UpdateContentAppDto implements ApplicationDto {
      * @param tagIds         标签ID列表
      * @param changeNote     变更说明
      */
-    public UpdateContentAppDto(String id, ContentType type, String title, String summary, String bodyFormat,
-            String body, Visibility visibility, String coverObjectKey, List<String> tagIds, String changeNote) {
+    public UpdateContentAppDto(String id, ContentTypeDomainEnum type, String title, String summary, String bodyFormat,
+            String body, VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds, String changeNote) {
         this.id = id;
         this.type = type;
         this.title = title;
@@ -60,7 +60,7 @@ public class UpdateContentAppDto implements ApplicationDto {
         return id;
     }
 
-    public ContentType getType() {
+    public ContentTypeDomainEnum getType() {
         return type;
     }
 
@@ -80,7 +80,7 @@ public class UpdateContentAppDto implements ApplicationDto {
         return body;
     }
 
-    public Visibility getVisibility() {
+    public VisibilityDomainEnum getVisibility() {
         return visibility;
     }
 

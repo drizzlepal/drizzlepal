@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tool.application.dto.ToolAppDto;
-import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNodeDomainValueObj;
 
 /** 工具用户侧应用服务：工具箱浏览、搜索与实际计算执行。 */
 public interface ToolAppService extends ApplicationService {
@@ -49,6 +49,6 @@ public interface ToolAppService extends ApplicationService {
      *
      * @return 标签类别树
      */
-    List<TagCategoryNode> getTagTree();
+    List<TagCategoryNodeDomainValueObj> getTagTree();
 
 }

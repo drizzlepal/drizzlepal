@@ -22,7 +22,7 @@ import com.drizzlepal.domains.resume.application.exception.CurrentUserNotFoundAp
 import com.drizzlepal.domains.resume.application.service.KnowledgeAppService;
 import com.drizzlepal.domains.resume.application.service.ResumeAppService;
 import com.drizzlepal.domains.resume.application.service.SkillAppService;
-import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
+import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
@@ -74,7 +74,7 @@ class ResumeControllerTest {
     @Test
     void page_shouldReturnPagedResumeList() throws Exception {
         when(resumeService.page(any(), anyString()))
-                .thenReturn(new PageResult<>(List.of(resumeResult("resume-1", "后端简历", ResumeStatus.DRAFT)), 1, 1, 20));
+                .thenReturn(new PageResult<>(List.of(resumeResult("resume-1", "后端简历", ResumeStatusDomainEnum.DRAFT)), 1, 1, 20));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/resumes").param("page", "1").param("size", "20")).andExpect(status().isOk())
@@ -85,7 +85,7 @@ class ResumeControllerTest {
     @Test
     void create_shouldReturnCreatedResume() throws Exception {
         when(resumeService.create(any(CreateResumeAppDto.class), anyString()))
-                .thenReturn(resumeResult("resume-1", "后端简历", ResumeStatus.DRAFT));
+                .thenReturn(resumeResult("resume-1", "后端简历", ResumeStatusDomainEnum.DRAFT));
         String body = objectMapper
                 .writeValueAsString(java.util.Map.of("name", "后端简历", "targetPosition", "Java 工程师", "profile", "{}"));
 
@@ -154,7 +154,7 @@ class ResumeControllerTest {
         assertInstanceOf(CurrentUserNotFoundAppException.class, cause);
     }
 
-    private ResumeAppDto resumeResult(String id, String name, ResumeStatus status) {
+    private ResumeAppDto resumeResult(String id, String name, ResumeStatusDomainEnum status) {
         return new ResumeAppDto(id, name, "Java 工程师", status.name(), null, null, "{}", List.of(), List.of(),
                 LocalDateTime.of(2026, 1, 1, 10, 0));
     }

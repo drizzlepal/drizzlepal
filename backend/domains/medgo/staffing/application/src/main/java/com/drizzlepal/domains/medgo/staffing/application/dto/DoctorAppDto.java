@@ -3,7 +3,7 @@ package com.drizzlepal.domains.medgo.staffing.application.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 医生查询结果。 */
@@ -17,7 +17,7 @@ public class DoctorAppDto  implements ApplicationDto{
 
     private final String name;
 
-    private final DoctorTitle title;
+    private final DoctorTitleDomainEnum title;
 
     private final String titleLabel;
 
@@ -52,7 +52,7 @@ public class DoctorAppDto  implements ApplicationDto{
      * @param accepting   是否接诊
      * @param studioId    名医工作室标识
      */
-    public DoctorAppDto(String id, String deptId, String deptName, String name, DoctorTitle title, String titleLabel,
+    public DoctorAppDto(String id, String deptId, String deptName, String name, DoctorTitleDomainEnum title, String titleLabel,
             List<String> skills, String intro, String avatar, BigDecimal rating, int browseCount, boolean accepting,
             String studioId) {
         this.id = id;
@@ -86,7 +86,7 @@ public class DoctorAppDto  implements ApplicationDto{
         return name;
     }
 
-    public DoctorTitle getTitle() {
+    public DoctorTitleDomainEnum getTitle() {
         return title;
     }
 

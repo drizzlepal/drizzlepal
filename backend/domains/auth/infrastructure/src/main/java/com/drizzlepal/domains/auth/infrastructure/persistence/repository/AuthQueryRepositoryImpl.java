@@ -7,13 +7,13 @@ import java.util.Set;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.PermissionResourceMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RolePermissionMapper;
@@ -21,7 +21,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapp
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleMapper;
 
 @Repository
-public class AuthQueryRepositoryImpl implements AuthQueryRepository {
+public class AuthQueryRepositoryImpl implements AuthQueryRepositoryDomainRepository {
 
     private final UserRoleMapper userRoleMapper;
 
@@ -48,41 +48,41 @@ public class AuthQueryRepositoryImpl implements AuthQueryRepository {
     }
 
     @Override
-    public Set<PermissionId> findPermissionIdsByUserId(UserId userId) {
-        Set<PermissionId> permissionIds = new LinkedHashSet<>();
+    public Set<PermissionIdDomainValueObj> findPermissionIdsByUserId(UserIdDomainValueObj userId) {
+        Set<PermissionIdDomainValueObj> permissionIds = new LinkedHashSet<>();
         for (String roleIdValue : userRoleMapper.selectRoleIdsByUserId(userId.getValue())) {
             for (String permissionIdValue : rolePermissionMapper.selectPermissionIdsByRoleId(roleIdValue)) {
-                permissionIds.add(new PermissionId(permissionIdValue));
+                permissionIds.add(new PermissionIdDomainValueObj(permissionIdValue));
             }
         }
         return permissionIds;
     }
 
     @Override
-    public Set<RoleId> findRoleIdsByUserId(UserId userId) {
-        Set<RoleId> roleIds = new LinkedHashSet<>();
+    public Set<RoleIdDomainValueObj> findRoleIdsByUserId(UserIdDomainValueObj userId) {
+        Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
         for (String roleIdValue : userRoleMapper.selectRoleIdsByUserId(userId.getValue())) {
-            roleIds.add(new RoleId(roleIdValue));
+            roleIds.add(new RoleIdDomainValueObj(roleIdValue));
         }
         return roleIds;
     }
 
     @Override
-    public Set<ResourceId> findResourceIdsByUserId(UserId userId) {
-        Set<ResourceId> resourceIds = new LinkedHashSet<>();
-        for (PermissionId permissionId : findPermissionIdsByUserId(userId)) {
+    public Set<ResourceIdDomainValueObj> findResourceIdsByUserId(UserIdDomainValueObj userId) {
+        Set<ResourceIdDomainValueObj> resourceIds = new LinkedHashSet<>();
+        for (PermissionIdDomainValueObj permissionId : findPermissionIdsByUserId(userId)) {
             for (String resourceIdValue : permissionResourceMapper
                     .selectResourceIdsByPermissionId(permissionId.getValue())) {
-                resourceIds.add(new ResourceId(resourceIdValue));
+                resourceIds.add(new ResourceIdDomainValueObj(resourceIdValue));
             }
         }
         return resourceIds;
     }
 
     @Override
-    public boolean existsActiveSession(SessionId sessionId) {
+    public boolean existsActiveSession(SessionIdDomainValueObj sessionId) {
         return sessionMapper.selectCount(Wrappers.lambdaQuery(SessionDO.class)
-                .eq(SessionDO::getId, sessionId.getValue()).eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
+                .eq(SessionDO::getId, sessionId.getValue()).eq(SessionDO::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
                 .gt(SessionDO::getExpiresAt, LocalDateTime.now())) > 0;
     }
 

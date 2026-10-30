@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
-import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.ProviderDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.repository.ProviderRepositoryDomainRepository;
 import com.drizzlepal.domains.agentic.infrastructure.assembler.ProviderAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ProviderDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.ProviderMapper;
@@ -19,7 +19,7 @@ import java.util.Optional;
 /** 提供商仓储实现。 */
 @Repository
 public class ProviderRepositoryImpl extends BaseMybatisPlusRepository<ProviderMapper, ProviderDO>
-        implements ProviderRepository {
+        implements ProviderRepositoryDomainRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -29,7 +29,7 @@ public class ProviderRepositoryImpl extends BaseMybatisPlusRepository<ProviderMa
     }
 
     @Override
-    public Provider save(Provider provider) {
+    public ProviderDomainAggregate save(ProviderDomainAggregate provider) {
         ProviderDO providerDO = ProviderAssembler.toDO(provider);
         saveOrUpdate(providerDO);
         provider.setCreatedAt(providerDO.getCreatedAt());
@@ -40,26 +40,26 @@ public class ProviderRepositoryImpl extends BaseMybatisPlusRepository<ProviderMa
     }
 
     @Override
-    public Optional<Provider> findById(ProviderId providerId) {
+    public Optional<ProviderDomainAggregate> findById(ProviderIdDomainValueObj providerId) {
         return findActiveById(providerId.getValue().toString()).map(ProviderAssembler::toDomain);
     }
 
     @Override
-    public List<Provider> findAll() {
+    public List<ProviderDomainAggregate> findAll() {
         QueryWrapper<ProviderDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         return mapper.selectList(wrapper).stream().map(ProviderAssembler::toDomain).toList();
     }
 
     @Override
-    public List<Provider> findByEnabled(Boolean enabled) {
+    public List<ProviderDomainAggregate> findByEnabled(Boolean enabled) {
         LambdaQueryWrapper<ProviderDO> wrapper = new LambdaQueryWrapper<ProviderDO>()
                 .eq(ProviderDO::getEnabled, enabled).eq(ProviderDO::getDeleted, Boolean.FALSE);
         return mapper.selectList(wrapper).stream().map(ProviderAssembler::toDomain).toList();
     }
 
     @Override
-    public boolean existsByNameAndIdNot(String name, ProviderId id) {
+    public boolean existsByNameAndIdNot(String name, ProviderIdDomainValueObj id) {
         LambdaQueryWrapper<ProviderDO> wrapper = new LambdaQueryWrapper<ProviderDO>().eq(ProviderDO::getName, name)
                 .eq(ProviderDO::getDeleted, Boolean.FALSE);
         if (id != null) {
@@ -69,7 +69,7 @@ public class ProviderRepositoryImpl extends BaseMybatisPlusRepository<ProviderMa
     }
 
     @Override
-    public void deleteById(ProviderId providerId) {
+    public void deleteById(ProviderIdDomainValueObj providerId) {
         findById(providerId).ifPresent(provider -> {
             provider.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ProviderDO providerDO = new ProviderDO();

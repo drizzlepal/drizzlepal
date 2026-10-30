@@ -4,10 +4,10 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
+import com.drizzlepal.domains.auth.domain.port.IdentifierGeneratorDomainPort;
 
 @Component
-public class UuidIdentifierGenerator implements IdentifierGenerator {
+public class UuidIdentifierGenerator implements IdentifierGeneratorDomainPort {
 
     @Override
     public String generate() {

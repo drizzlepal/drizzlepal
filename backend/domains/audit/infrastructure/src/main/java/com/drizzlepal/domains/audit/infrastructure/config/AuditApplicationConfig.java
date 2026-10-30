@@ -12,9 +12,9 @@ import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 import com.drizzlepal.domains.audit.application.service.AuditLogAppService;
 import com.drizzlepal.domains.audit.application.service.AuditLogAppServiceImpl;
 import com.drizzlepal.domains.audit.application.service.AuditRetentionAppService;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
+import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /**
@@ -45,8 +45,8 @@ public class AuditApplicationConfig implements InfrastructureConfig {
      */
     @Bean
     public AuditIngestAppService auditIngestService(AuditIngestAppDto buffer,
-            OperationAuditRecordRepository operationRepository, LoginAuditRecordRepository loginRepository,
-            RuntimeLogRecordRepository runtimeRepository) {
+            OperationAuditRecordRepositoryDomainRepository operationRepository, LoginAuditRecordRepositoryDomainRepository loginRepository,
+            RuntimeLogRecordRepositoryDomainRepository runtimeRepository) {
         return new AuditIngestAppService(buffer, operationRepository, loginRepository, runtimeRepository);
     }
 
@@ -60,8 +60,8 @@ public class AuditApplicationConfig implements InfrastructureConfig {
      * @return 管理端查询服务
      */
     @Bean
-    public AuditLogAppService auditLogAdminService(OperationAuditRecordRepository operationRepository,
-            LoginAuditRecordRepository loginRepository, RuntimeLogRecordRepository runtimeRepository,
+    public AuditLogAppService auditLogAdminService(OperationAuditRecordRepositoryDomainRepository operationRepository,
+            LoginAuditRecordRepositoryDomainRepository loginRepository, RuntimeLogRecordRepositoryDomainRepository runtimeRepository,
             AuditAuthorizationAppPort authorizationPort) {
         return new AuditLogAppServiceImpl(operationRepository, loginRepository, runtimeRepository, authorizationPort);
     }
@@ -78,8 +78,8 @@ public class AuditApplicationConfig implements InfrastructureConfig {
      * @return 清理服务
      */
     @Bean
-    public AuditRetentionAppService auditRetentionService(OperationAuditRecordRepository operationRepository,
-            LoginAuditRecordRepository loginRepository, RuntimeLogRecordRepository runtimeRepository,
+    public AuditRetentionAppService auditRetentionService(OperationAuditRecordRepositoryDomainRepository operationRepository,
+            LoginAuditRecordRepositoryDomainRepository loginRepository, RuntimeLogRecordRepositoryDomainRepository runtimeRepository,
             @Value("${drizzlepal.audit.retention.operation-days:90}") int operationDays,
             @Value("${drizzlepal.audit.retention.login-days:90}") int loginDays,
             @Value("${drizzlepal.audit.retention.runtime-days:30}") int runtimeDays) {

@@ -14,11 +14,11 @@ import com.drizzlepal.domains.resume.application.service.SkillAppService;
 import com.drizzlepal.domains.resume.application.service.SkillAppServiceImpl;
 import com.drizzlepal.domains.resume.application.support.InMemoryKnowledgeEntryRepository;
 import com.drizzlepal.domains.resume.application.support.InMemorySkillRepository;
-import com.drizzlepal.domains.resume.domain.exception.KnowledgeEntryNotFoundException;
-import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundException;
-import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntry;
-import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
+import com.drizzlepal.domains.resume.domain.exception.KnowledgeEntryNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntryDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -67,15 +67,15 @@ class SkillServiceImplTest {
         SkillAppDto created = service.create(new CreateSkillAppDto("Java", "后端", 4, 3, null), "user-1");
 
         TestIo.input("ownerId", "user-2");
-        TestIo.output("exception", SkillNotFoundException.class.getSimpleName());
-        assertThrows(SkillNotFoundException.class,
+        TestIo.output("exception", SkillNotFoundExceptionDomainException.class.getSimpleName());
+        assertThrows(SkillNotFoundExceptionDomainException.class,
                 () -> service.update(new UpdateSkillAppDto(created.getId(), "Java", "后端", 5, 4, null), "user-2"));
     }
 
     @Test
     void replaceKnowledge_shouldPersistAndRejectMissingEntry() {
         SkillAppDto created = service.create(new CreateSkillAppDto("Java", "后端", 4, 3, null), "user-1");
-        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
+        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
                 "MARKDOWN", List.of()));
 
         service.replaceKnowledge(created.getId(), List.of("kn-1"), "user-1");
@@ -85,8 +85,8 @@ class SkillServiceImplTest {
         assertEquals(List.of("kn-1"), service.findById(created.getId(), "user-1").getKnowledgeIds());
 
         TestIo.input("missingKnowledgeId", "missing-kn");
-        TestIo.output("exception", KnowledgeEntryNotFoundException.class.getSimpleName());
-        assertThrows(KnowledgeEntryNotFoundException.class,
+        TestIo.output("exception", KnowledgeEntryNotFoundExceptionDomainException.class.getSimpleName());
+        assertThrows(KnowledgeEntryNotFoundExceptionDomainException.class,
                 () -> service.replaceKnowledge(created.getId(), List.of("missing-kn"), "user-1"));
     }
 
@@ -95,7 +95,7 @@ class SkillServiceImplTest {
         service.create(new CreateSkillAppDto("Java", "后端", 4, 3, null), "user-1");
         service.create(new CreateSkillAppDto("产品设计", "产品", 3, 2, null), "user-1");
         SkillAppDto second = service.list(null, null, "user-1").get(1);
-        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
+        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
                 "MARKDOWN", List.of("skill-1")));
         service.replaceKnowledge(second.getId(), List.of("kn-1"), "user-1");
 
@@ -113,7 +113,7 @@ class SkillServiceImplTest {
     @Test
     void delete_shouldClearKnowledgeRelations() {
         SkillAppDto created = service.create(new CreateSkillAppDto("Java", "后端", 4, 3, null), "user-1");
-        knowledgeEntryRepository.save(new KnowledgeEntry(new KnowledgeEntryId("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
+        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
                 "MARKDOWN", List.of()));
         service.replaceKnowledge(created.getId(), List.of("kn-1"), "user-1");
 
@@ -122,7 +122,7 @@ class SkillServiceImplTest {
         TestIo.input("skillId", created.getId());
         TestIo.output("knowledgeIds", skillRepository.skillKnowledgeIds(created.getId()));
         assertTrue(skillRepository.skillKnowledgeIds(created.getId()).isEmpty());
-        assertThrows(SkillNotFoundException.class, () -> service.findById(created.getId(), "user-1"));
+        assertThrows(SkillNotFoundExceptionDomainException.class, () -> service.findById(created.getId(), "user-1"));
     }
 
 }

@@ -6,15 +6,15 @@ import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNode;
-import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfo;
-import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
+import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNodeDomainValueObj;
+import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.tool.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.tag.api.TagRpcApi;
 import com.drizzlepal.domains.tag.api.command.GetTagCategoryTagTreeRpcApiCommand;
 import com.drizzlepal.domains.tag.api.result.TagCategoryTagTreeNodeRpcApiResult;
 
 @Component
-public class ToolTagQueryPortImpl implements TagQueryPort {
+public class ToolTagQueryPortImpl implements TagQueryPortDomainPort {
 
     /** 工具域标签树只挂工具相关类别（tag seed: cat-tool）。 */
     private static final List<String> TOOL_TAG_CATEGORY_IDS = List.of("cat-tool");
@@ -23,24 +23,24 @@ public class ToolTagQueryPortImpl implements TagQueryPort {
     private TagRpcApi tagApiService;
 
     @Override
-    public List<TagInfo> findByIds(List<String> tagIds) {
+    public List<TagInfoDomainValueObj> findByIds(List<String> tagIds) {
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfo(tag.getId(), tag.getName(),
+        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(),
                 tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
     }
 
     @Override
-    public List<TagCategoryNode> findTagTree() {
+    public List<TagCategoryNodeDomainValueObj> findTagTree() {
         return tagApiService.getTagCategoryTagTree(new GetTagCategoryTagTreeRpcApiCommand(TOOL_TAG_CATEGORY_IDS)).stream()
                 .map(this::toTagCategoryNode).toList();
     }
 
-    private TagCategoryNode toTagCategoryNode(TagCategoryTagTreeNodeRpcApiResult node) {
-        return new TagCategoryNode(node.getId(), node.getName(), node.getParentId(), node.getSort(),
+    private TagCategoryNodeDomainValueObj toTagCategoryNode(TagCategoryTagTreeNodeRpcApiResult node) {
+        return new TagCategoryNodeDomainValueObj(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagCategoryNode).toList(),
-                node.getTags().stream().map(tag -> new TagInfo(tag.getId(), tag.getName(), tag.getCategoryIds(),
+                node.getTags().stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(), tag.getCategoryIds(),
                         tag.getColor(), tag.getDescription())).toList());
     }
 

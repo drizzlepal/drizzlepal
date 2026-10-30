@@ -8,19 +8,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntry;
-import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryId;
-import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntryDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepositoryDomainRepository;
 
 /** 内存替身知识条目仓储：供应用层单测使用（不落库）。 */
-public class InMemoryKnowledgeEntryRepository implements KnowledgeEntryRepository {
+public class InMemoryKnowledgeEntryRepository implements KnowledgeEntryRepositoryDomainRepository {
 
-    private final Map<String, KnowledgeEntry> entries = new LinkedHashMap<>();
+    private final Map<String, KnowledgeEntryDomainAggregate> entries = new LinkedHashMap<>();
 
     private final Map<String, List<String>> skillIndex = new HashMap<>();
 
     @Override
-    public KnowledgeEntry save(KnowledgeEntry entry) {
+    public KnowledgeEntryDomainAggregate save(KnowledgeEntryDomainAggregate entry) {
         LocalDateTime now = LocalDateTime.now();
         if (entry.getCreatedAt() == null) {
             entry.setCreatedAt(now);
@@ -32,18 +32,18 @@ public class InMemoryKnowledgeEntryRepository implements KnowledgeEntryRepositor
     }
 
     @Override
-    public Optional<KnowledgeEntry> findById(KnowledgeEntryId id) {
+    public Optional<KnowledgeEntryDomainAggregate> findById(KnowledgeEntryIdDomainValueObj id) {
         return Optional.ofNullable(entries.get(id.getValue()));
     }
 
     @Override
-    public List<KnowledgeEntry> findByIds(List<KnowledgeEntryId> ids) {
-        List<String> values = ids.stream().map(KnowledgeEntryId::getValue).toList();
+    public List<KnowledgeEntryDomainAggregate> findByIds(List<KnowledgeEntryIdDomainValueObj> ids) {
+        List<String> values = ids.stream().map(KnowledgeEntryIdDomainValueObj::getValue).toList();
         return entries.values().stream().filter(entry -> values.contains(entry.getId().getValue())).toList();
     }
 
     @Override
-    public List<KnowledgeEntry> findByOwner(String ownerId, String keyword, String skillId) {
+    public List<KnowledgeEntryDomainAggregate> findByOwner(String ownerId, String keyword, String skillId) {
         return entries.values().stream().filter(entry -> entry.getOwnerId().equals(ownerId))
                 .filter(entry -> keyword == null || keyword.isBlank() || entry.getTitle().contains(keyword))
                 .filter(entry -> skillId == null || skillId.isBlank()
@@ -52,7 +52,7 @@ public class InMemoryKnowledgeEntryRepository implements KnowledgeEntryRepositor
     }
 
     @Override
-    public void deleteById(KnowledgeEntryId id) {
+    public void deleteById(KnowledgeEntryIdDomainValueObj id) {
         entries.remove(id.getValue());
     }
 

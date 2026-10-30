@@ -7,7 +7,7 @@ import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
 import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
 import com.drizzlepal.domains.auth.application.model.CachedAccessAppModel;
 import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
@@ -46,16 +46,16 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
     }
 
     @Override
-    public DataScopeType resolveDataScope(String userId, String resourceId) {
+    public DataScopeTypeDomainEnum resolveDataScope(String userId, String resourceId) {
         CachedAccessAppModel cached = cachedAccess(userId, resourceId);
         if (cached != null && cached.dataScopeType() != null) {
             if ("DENIED".equals(cached.dataScopeType())) {
                 throw new AccessDeniedException("未配置数据权限策略: " + resourceId);
             }
-            return DataScopeType.valueOf(cached.dataScopeType());
+            return DataScopeTypeDomainEnum.valueOf(cached.dataScopeType());
         }
         try {
-            DataScopeType resolved = delegate.resolveDataScope(userId, resourceId);
+            DataScopeTypeDomainEnum resolved = delegate.resolveDataScope(userId, resourceId);
             cacheablePort.put(accessKey(userId, resourceId), new CachedAccessAppModel(null, resolved.name(), null, null, null,
                     null, null, null, null, null, null, null, null));
             return resolved;
@@ -70,8 +70,8 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
     @Override
     public void ensureUserScope(String operatorId, String targetUserId, String resourceId) {
         ensureResourceGranted(operatorId, resourceId);
-        DataScopeType dataScopeType = resolveDataScope(operatorId, resourceId);
-        if (dataScopeType == DataScopeType.SELF && !operatorId.equals(targetUserId)) {
+        DataScopeTypeDomainEnum dataScopeType = resolveDataScope(operatorId, resourceId);
+        if (dataScopeType == DataScopeTypeDomainEnum.SELF && !operatorId.equals(targetUserId)) {
             throw new AccessDeniedException("仅允许操作自己的用户数据");
         }
     }
@@ -116,7 +116,7 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
         if (cached.selfOnly() == null) {
             return new ResourceAccessAppDto(true, null);
         }
-        return new ResourceAccessAppDto(true, new com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope(
+        return new ResourceAccessAppDto(true, new com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj(
                 Boolean.parseBoolean(cached.selfOnly()), orEmpty(cached.categoryWhitelist()),
                 orEmpty(cached.categoryBlacklist()), orEmpty(cached.tagWhitelist()), orEmpty(cached.tagBlacklist()),
                 orEmpty(cached.organizationWhitelist()), orEmpty(cached.organizationBlacklist()),
@@ -128,7 +128,7 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
         if (!result.isGranted()) {
             return new CachedAccessAppModel(false, null, null, null, null, null, null, null, null, null, null, null, null);
         }
-        com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope scope = result.getDataScope();
+        com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj scope = result.getDataScope();
         if (scope == null) {
             return new CachedAccessAppModel(true, null, null, null, null, null, null, null, null, null, null, null, null);
         }

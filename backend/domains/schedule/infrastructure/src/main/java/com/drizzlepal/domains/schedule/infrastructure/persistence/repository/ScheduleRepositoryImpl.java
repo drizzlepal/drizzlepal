@@ -11,9 +11,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
-import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
+import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomainValueObj;
+import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 import com.drizzlepal.domains.schedule.infrastructure.assembler.ScheduleAssembler;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleTagRelationDO;
@@ -22,7 +22,7 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
 
 @Repository
 public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMapper, ScheduleDO>
-        implements ScheduleRepository {
+        implements ScheduleRepositoryDomainRepository {
 
     private final ScheduleAssembler scheduleAssembler;
 
@@ -47,20 +47,20 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
     }
 
     @Override
-    public Schedule save(Schedule schedule) {
+    public ScheduleDomainAggregate save(ScheduleDomainAggregate schedule) {
         saveOrUpdate(scheduleAssembler.toDataObject(schedule));
         replaceTags(schedule.getId().getValue(), schedule.getTagIds());
         return schedule;
     }
 
     @Override
-    public Optional<Schedule> findById(ScheduleId id) {
+    public Optional<ScheduleDomainAggregate> findById(ScheduleIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> scheduleAssembler.toDomain(dataObject,
                 scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId())));
     }
 
     @Override
-    public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
+    public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
             List<String> tagIds) {
         QueryWrapper<ScheduleDO> wrapper = new QueryWrapper<>();
         wrapper.eq("owner_id", ownerId);
@@ -84,7 +84,7 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
     }
 
     @Override
-    public void deleteById(ScheduleId id) {
+    public void deleteById(ScheduleIdDomainValueObj id) {
         findById(id).ifPresent(schedule -> {
             schedule.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ScheduleDO dataObject = new ScheduleDO();
@@ -123,7 +123,7 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
     }
 
     @Override
-    public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId, LocalDateTime startTime,
+    public PageResult<ScheduleDomainAggregate> findPage(int page, int size, String keyword, String ownerId, LocalDateTime startTime,
             LocalDateTime endTime, List<String> tagIds) {
         Page<ScheduleDO> mpPage = new Page<>(page, size);
         QueryWrapper<ScheduleDO> wrapper = new QueryWrapper<>();
@@ -149,7 +149,7 @@ public class ScheduleRepositoryImpl extends BaseMybatisPlusRepository<ScheduleMa
         }
         wrapper.orderByAsc("start_time");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Schedule> records = mpPage.getRecords().stream().map(dataObject -> scheduleAssembler.toDomain(dataObject,
+        List<ScheduleDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> scheduleAssembler.toDomain(dataObject,
                 scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }

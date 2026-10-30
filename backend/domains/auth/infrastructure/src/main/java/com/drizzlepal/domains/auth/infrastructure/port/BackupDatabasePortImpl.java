@@ -16,11 +16,11 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.auth.application.exception.BackupImportFailedAppException;
-import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentity;
-import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadata;
-import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
-import com.drizzlepal.domains.auth.domain.port.RowConsumer;
-import com.drizzlepal.domains.auth.domain.port.ScriptFile;
+import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentityDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadataDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.BackupDatabasePortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.RowConsumerDomainPort;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.exception.BackupDatabaseException;
 
 /**
@@ -28,7 +28,7 @@ import com.drizzlepal.domains.auth.infrastructure.exception.BackupDatabaseExcept
  * 限定名查询（不依赖 search_path）；导入在单事务内执行并尽力关闭/恢复外键触发器。
  */
 @Component
-public class BackupDatabasePortImpl implements BackupDatabasePort {
+public class BackupDatabasePortImpl implements BackupDatabasePortDomainPort {
 
     private static final String SELECT_TABLES_SQL = "SELECT table_schema, table_name FROM information_schema.tables "
             + "WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('information_schema', 'pg_catalog') "
@@ -53,14 +53,14 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
     }
 
     @Override
-    public List<TableIdentity> listTables() {
-        List<TableIdentity> tables = new ArrayList<>();
-        Map<String, List<TableIdentity>> parentsByTable = loadForeignKeys();
+    public List<TableIdentityDomainValueObj> listTables() {
+        List<TableIdentityDomainValueObj> tables = new ArrayList<>();
+        Map<String, List<TableIdentityDomainValueObj>> parentsByTable = loadForeignKeys();
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement statement = connection.prepareStatement(SELECT_TABLES_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-                tables.add(new TableIdentity(resultSet.getString(1), resultSet.getString(2)));
+                tables.add(new TableIdentityDomainValueObj(resultSet.getString(1), resultSet.getString(2)));
             }
         } catch (SQLException e) {
             throw new BackupDatabaseException("枚举备份表失败: " + e.getMessage(), e);
@@ -69,14 +69,14 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
     }
 
     @Override
-    public TableMetadata describeTable(TableIdentity table) {
+    public TableMetadataDomainValueObj describeTable(TableIdentityDomainValueObj table) {
         String regClassName = table.quoteIdentifier(true) + "." + table.quoteIdentifier(false);
-        return new TableMetadata(table, loadColumns(table), loadPrimaryKey(regClassName),
+        return new TableMetadataDomainValueObj(table, loadColumns(table), loadPrimaryKey(regClassName),
                 loadReferencedTables(regClassName));
     }
 
     @Override
-    public long readTableRows(TableIdentity table, TableMetadata metadata, RowConsumer consumer) {
+    public long readTableRows(TableIdentityDomainValueObj table, TableMetadataDomainValueObj metadata, RowConsumerDomainPort consumer) {
         String sql = "SELECT * FROM " + table.quoteIdentifier(true) + "." + table.quoteIdentifier(false);
         int columnCount = metadata.columns().size();
         long rowCount = 0;
@@ -107,7 +107,7 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
     }
 
     @Override
-    public void executeScript(List<ScriptFile> files) {
+    public void executeScript(List<ScriptFileDomainValueObj> files) {
         if (files == null || files.isEmpty()) {
             return;
         }
@@ -127,7 +127,7 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
         }
     }
 
-    private List<String> loadColumns(TableIdentity table) {
+    private List<String> loadColumns(TableIdentityDomainValueObj table) {
         String sql = "SELECT column_name FROM information_schema.columns "
                 + "WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position";
         List<String> columns = new ArrayList<>();
@@ -166,18 +166,18 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
         return primaryKeyColumns;
     }
 
-    private List<TableIdentity> loadReferencedTables(String regClassName) {
+    private List<TableIdentityDomainValueObj> loadReferencedTables(String regClassName) {
         String sql = "SELECT ref_ns.nspname, ref.relname FROM pg_constraint con "
                 + "JOIN pg_class ref ON ref.oid = con.confrelid "
                 + "JOIN pg_namespace ref_ns ON ref_ns.oid = ref.relnamespace "
                 + "WHERE con.conrelid = CAST(? AS regclass) AND con.contype = 'f'";
-        List<TableIdentity> referencedTables = new ArrayList<>();
+        List<TableIdentityDomainValueObj> referencedTables = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, regClassName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    referencedTables.add(new TableIdentity(resultSet.getString(1), resultSet.getString(2)));
+                    referencedTables.add(new TableIdentityDomainValueObj(resultSet.getString(1), resultSet.getString(2)));
                 }
             }
         } catch (SQLException e) {
@@ -186,14 +186,14 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
         return referencedTables;
     }
 
-    private Map<String, List<TableIdentity>> loadForeignKeys() {
-        Map<String, List<TableIdentity>> parentsByTable = new HashMap<>();
+    private Map<String, List<TableIdentityDomainValueObj>> loadForeignKeys() {
+        Map<String, List<TableIdentityDomainValueObj>> parentsByTable = new HashMap<>();
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement statement = connection.prepareStatement(SELECT_FOREIGN_KEYS_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-                TableIdentity child = new TableIdentity(resultSet.getString(1), resultSet.getString(2));
-                TableIdentity parent = new TableIdentity(resultSet.getString(3), resultSet.getString(4));
+                TableIdentityDomainValueObj child = new TableIdentityDomainValueObj(resultSet.getString(1), resultSet.getString(2));
+                TableIdentityDomainValueObj parent = new TableIdentityDomainValueObj(resultSet.getString(3), resultSet.getString(4));
                 parentsByTable.computeIfAbsent(child.key(), key -> new ArrayList<>()).add(parent);
             }
         } catch (SQLException e) {
@@ -202,9 +202,9 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
         return parentsByTable;
     }
 
-    private List<TableIdentity> sortByDependency(List<TableIdentity> tables,
-            Map<String, List<TableIdentity>> parentsByTable) {
-        return new DependencySort(tables, parentsByTable).sorted();
+    private List<TableIdentityDomainValueObj> sortByDependency(List<TableIdentityDomainValueObj> tables,
+            Map<String, List<TableIdentityDomainValueObj>> parentsByTable) {
+        return new DependencySortDomainPort(tables, parentsByTable).sorted();
     }
 
     private void disableTriggers(Connection connection) {
@@ -223,8 +223,8 @@ public class BackupDatabasePortImpl implements BackupDatabasePort {
         }
     }
 
-    private void executeStatements(Connection connection, List<ScriptFile> files) {
-        for (ScriptFile file : files) {
+    private void executeStatements(Connection connection, List<ScriptFileDomainValueObj> files) {
+        for (ScriptFileDomainValueObj file : files) {
             for (int i = 0; i < file.statements().size(); i++) {
                 try (Statement statement = connection.createStatement()) {
                     statement.execute(file.statements().get(i));

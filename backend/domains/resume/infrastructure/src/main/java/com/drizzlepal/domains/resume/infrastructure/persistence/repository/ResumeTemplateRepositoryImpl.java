@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
-import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.assembler.ResumeTemplateAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeTemplateDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeTemplateMapper;
@@ -19,7 +19,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeTem
 /** 简历模板仓储实现：模板 CRUD 与「内置 + 自定义」查询。 */
 @Repository
 public class ResumeTemplateRepositoryImpl extends BaseMybatisPlusRepository<ResumeTemplateMapper, ResumeTemplateDO>
-        implements ResumeTemplateRepository {
+        implements ResumeTemplateRepositoryDomainRepository {
 
     private final ResumeTemplateAssembler templateAssembler;
 
@@ -40,7 +40,7 @@ public class ResumeTemplateRepositoryImpl extends BaseMybatisPlusRepository<Resu
     }
 
     @Override
-    public ResumeTemplate save(ResumeTemplate template) {
+    public ResumeTemplateDomainAggregate save(ResumeTemplateDomainAggregate template) {
         ResumeTemplateDO dataObject = templateAssembler.toDataObject(template);
         saveOrUpdate(dataObject);
         template.setCreatedAt(dataObject.getCreatedAt());
@@ -51,23 +51,23 @@ public class ResumeTemplateRepositoryImpl extends BaseMybatisPlusRepository<Resu
     }
 
     @Override
-    public Optional<ResumeTemplate> findById(ResumeTemplateId id) {
+    public Optional<ResumeTemplateDomainAggregate> findById(ResumeTemplateIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(templateAssembler::toDomain);
     }
 
     @Override
-    public List<ResumeTemplate> findByIds(List<ResumeTemplateId> ids) {
+    public List<ResumeTemplateDomainAggregate> findByIds(List<ResumeTemplateIdDomainValueObj> ids) {
         if (ids.isEmpty()) {
             return List.of();
         }
         QueryWrapper<ResumeTemplateDO> wrapper = new QueryWrapper<>();
-        wrapper.in("id", ids.stream().map(ResumeTemplateId::getValue).toList());
+        wrapper.in("id", ids.stream().map(ResumeTemplateIdDomainValueObj::getValue).toList());
         wrapper.eq("deleted", Boolean.FALSE);
         return mapper.selectList(wrapper).stream().map(templateAssembler::toDomain).toList();
     }
 
     @Override
-    public List<ResumeTemplate> findAll(String ownerId) {
+    public List<ResumeTemplateDomainAggregate> findAll(String ownerId) {
         QueryWrapper<ResumeTemplateDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         if (ownerId == null || ownerId.isBlank()) {
@@ -81,7 +81,7 @@ public class ResumeTemplateRepositoryImpl extends BaseMybatisPlusRepository<Resu
     }
 
     @Override
-    public void deleteById(ResumeTemplateId id) {
+    public void deleteById(ResumeTemplateIdDomainValueObj id) {
         findById(id).ifPresent(template -> {
             template.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ResumeTemplateDO dataObject = new ResumeTemplateDO();

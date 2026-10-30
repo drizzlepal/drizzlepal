@@ -10,28 +10,28 @@ import com.drizzlepal.domains.auth.application.dto.PermissionAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdatePermissionAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
-import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.PermissionDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
-import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class PermissionAppServiceImpl implements PermissionAppService, ApplicationService {
 
-    private final PermissionRepository permissionRepository;
+    private final PermissionRepositoryDomainRepository permissionRepository;
 
     private final AuthorizationAppService authorizationService;
 
-    private final PermissionCachePort permissionCachePort;
+    private final PermissionCachePortDomainPort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
-    public PermissionAppServiceImpl(PermissionRepository permissionRepository,
-            AuthorizationAppService authorizationService, PermissionCachePort permissionCachePort,
+    public PermissionAppServiceImpl(PermissionRepositoryDomainRepository permissionRepository,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;
         this.authorizationService = authorizationService;
@@ -43,9 +43,9 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     public PermissionAppDto create(CreatePermissionAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.create");
         ensureNameUnique(null, command.getName());
-        PermissionId id = new PermissionId(command.getId());
-        Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
-        Permission permission = new Permission(id, command.getName(), resourceIds);
+        PermissionIdDomainValueObj id = new PermissionIdDomainValueObj(command.getId());
+        Set<ResourceIdDomainValueObj> resourceIds = mapResourceIds(command.getResourceIds());
+        PermissionDomainAggregate permission = new PermissionDomainAggregate(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
         permissionCachePort.evictAll();
         domainLogger.operation("创建权限 permissionId={} name={}", id.getValue(), command.getName());
@@ -55,12 +55,12 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     @Override
     public PermissionAppDto update(UpdatePermissionAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.update");
-        PermissionId id = new PermissionId(command.getId());
-        Permission existed = permissionRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
+        PermissionIdDomainValueObj id = new PermissionIdDomainValueObj(command.getId());
+        PermissionDomainAggregate existed = permissionRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
         boolean builtIn = existed.isBuiltIn();
         ensureNameUnique(id, command.getName());
-        Set<ResourceId> resourceIds = mapResourceIds(command.getResourceIds());
-        Permission permission = new Permission(id, command.getName(), resourceIds);
+        Set<ResourceIdDomainValueObj> resourceIds = mapResourceIds(command.getResourceIds());
+        PermissionDomainAggregate permission = new PermissionDomainAggregate(id, command.getName(), resourceIds);
         permission.setBuiltIn(builtIn);
         permissionRepository.save(permission);
         permissionCachePort.evictAll();
@@ -71,8 +71,8 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     @Override
     public PermissionAppDto findById(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.detail");
-        PermissionId permissionId = new PermissionId(id);
-        Permission permission = permissionRepository.findById(permissionId)
+        PermissionIdDomainValueObj permissionId = new PermissionIdDomainValueObj(id);
+        PermissionDomainAggregate permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
         return toResult(permission);
     }
@@ -86,7 +86,7 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     @Override
     public PageResult<PermissionAppDto> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.page");
-        PageResult<Permission> permissionPage = permissionRepository.findPage(pageable.getPage(), pageable.getSize(),
+        PageResult<PermissionDomainAggregate> permissionPage = permissionRepository.findPage(pageable.getPage(), pageable.getSize(),
                 keyword);
         List<PermissionAppDto> records = permissionPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, permissionPage.getTotal(), permissionPage.getPage(), permissionPage.getSize());
@@ -95,38 +95,38 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     @Override
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.delete");
-        PermissionId permissionId = new PermissionId(id);
-        Permission permission = permissionRepository.findById(permissionId)
+        PermissionIdDomainValueObj permissionId = new PermissionIdDomainValueObj(id);
+        PermissionDomainAggregate permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
         if (permission.isBuiltIn()
                 && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
-            throw new BuiltInEntityProtectedException("权限", id);
+            throw new BuiltInEntityProtectedExceptionDomainException("权限", id);
         }
         permissionRepository.deleteById(permissionId);
         permissionCachePort.evictAll();
         domainLogger.operation("删除权限 permissionId={}", permissionId.getValue());
     }
 
-    private void ensureNameUnique(PermissionId id, String name) {
+    private void ensureNameUnique(PermissionIdDomainValueObj id, String name) {
         if (permissionRepository.existsByNameAndIdNot(name, id)) {
-            throw new PermissionNameDuplicateException(name);
+            throw new PermissionNameDuplicateExceptionDomainException(name);
         }
     }
 
-    private static Set<ResourceId> mapResourceIds(Set<String> ids) {
+    private static Set<ResourceIdDomainValueObj> mapResourceIds(Set<String> ids) {
         if (ids == null) {
             return new LinkedHashSet<>();
         }
-        Set<ResourceId> result = new LinkedHashSet<>();
+        Set<ResourceIdDomainValueObj> result = new LinkedHashSet<>();
         for (String id : ids) {
-            result.add(new ResourceId(id));
+            result.add(new ResourceIdDomainValueObj(id));
         }
         return result;
     }
 
-    private PermissionAppDto toResult(Permission permission) {
+    private PermissionAppDto toResult(PermissionDomainAggregate permission) {
         Set<String> resourceIds = new LinkedHashSet<>();
-        for (ResourceId rid : permission.getResourceIds()) {
+        for (ResourceIdDomainValueObj rid : permission.getResourceIds()) {
             resourceIds.add(rid.getValue());
         }
         return new PermissionAppDto(permission.getId().getValue(), permission.getName(), resourceIds,

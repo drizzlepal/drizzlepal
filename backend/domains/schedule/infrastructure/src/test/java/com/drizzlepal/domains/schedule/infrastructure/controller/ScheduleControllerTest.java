@@ -15,8 +15,8 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNodeDomainValueObj;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfoDomainValueObj;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -49,7 +49,7 @@ class ScheduleControllerTest {
     void create_shouldReturn200() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
         when(scheduleService.create(any(), anyString())).thenReturn(scheduleResult("sch-1", "评审会议",
-                List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"))));
+                List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"))));
         String body = objectMapper.writeValueAsString(
                 java.util.Map.of("title", "评审会议", "description", "讨论", "startTime", "2026-08-04T09:00:00", "endTime",
                         "2026-08-04T10:00:00", "allDay", false, "tagIds", List.of("tag-1")));
@@ -75,8 +75,8 @@ class ScheduleControllerTest {
 
     @Test
     void getTagTree_shouldReturnTagCategoryTree() throws Exception {
-        when(scheduleService.getTagTree()).thenReturn(List.of(new TagCategoryNode("cat-1", "类别", null, 1, "desc",
-                List.of(), List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")))));
+        when(scheduleService.getTagTree()).thenReturn(List.of(new TagCategoryNodeDomainValueObj("cat-1", "类别", null, 1, "desc",
+                List.of(), List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")))));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/schedules/tags/tree")).andExpect(status().isOk())
@@ -88,7 +88,7 @@ class ScheduleControllerTest {
         return scheduleResult(id, title, List.of());
     }
 
-    private ScheduleAppDto scheduleResult(String id, String title, List<TagInfo> tags) {
+    private ScheduleAppDto scheduleResult(String id, String title, List<TagInfoDomainValueObj> tags) {
         return new ScheduleAppDto(id, "user-1", title, "讨论", LocalDateTime.of(2026, 8, 4, 9, 0),
                 LocalDateTime.of(2026, 8, 4, 10, 0), false, "会议室 A", "HIGH", "PENDING", tags);
     }

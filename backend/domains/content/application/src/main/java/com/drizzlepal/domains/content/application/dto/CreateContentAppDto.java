@@ -3,12 +3,12 @@ package com.drizzlepal.domains.content.application.dto;
 import java.util.List;
 
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
-import com.drizzlepal.domains.content.domain.model.enums.ContentType;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 
 public class CreateContentAppDto implements ApplicationDto {
 
-    private final ContentType type;
+    private final ContentTypeDomainEnum type;
 
     private final String title;
 
@@ -18,7 +18,7 @@ public class CreateContentAppDto implements ApplicationDto {
 
     private final String body;
 
-    private final Visibility visibility;
+    private final VisibilityDomainEnum visibility;
 
     private final String coverObjectKey;
 
@@ -36,8 +36,8 @@ public class CreateContentAppDto implements ApplicationDto {
      * @param coverObjectKey 封面对象键
      * @param tagIds         标签ID列表
      */
-    public CreateContentAppDto(ContentType type, String title, String summary, String bodyFormat, String body,
-            Visibility visibility, String coverObjectKey, List<String> tagIds) {
+    public CreateContentAppDto(ContentTypeDomainEnum type, String title, String summary, String bodyFormat, String body,
+            VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds) {
         this.type = type;
         this.title = title;
         this.summary = summary;
@@ -48,7 +48,7 @@ public class CreateContentAppDto implements ApplicationDto {
         this.tagIds = tagIds;
     }
 
-    public ContentType getType() {
+    public ContentTypeDomainEnum getType() {
         return type;
     }
 
@@ -68,7 +68,7 @@ public class CreateContentAppDto implements ApplicationDto {
         return body;
     }
 
-    public Visibility getVisibility() {
+    public VisibilityDomainEnum getVisibility() {
         return visibility;
     }
 

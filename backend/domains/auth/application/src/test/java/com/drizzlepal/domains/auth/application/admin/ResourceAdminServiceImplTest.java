@@ -13,14 +13,14 @@ import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.ResourceAppServiceImpl;
 import com.drizzlepal.domains.auth.application.dto.CreateResourceAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateResourceAppDto;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
-import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.port.TagInfo;
-import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
-import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.ResourceTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,9 +35,9 @@ import static org.mockito.Mockito.when;
 
 class ResourceAdminServiceImplTest {
 
-    private ResourceRepository resourceRepository;
+    private ResourceRepositoryDomainRepository resourceRepository;
 
-    private TagQueryPort tagQueryPort;
+    private TagQueryPortDomainPort tagQueryPort;
 
     private AuthorizationAppService authorizationService;
 
@@ -45,21 +45,21 @@ class ResourceAdminServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        resourceRepository = mock(ResourceRepository.class);
-        tagQueryPort = mock(TagQueryPort.class);
+        resourceRepository = mock(ResourceRepositoryDomainRepository.class);
+        tagQueryPort = mock(TagQueryPortDomainPort.class);
         authorizationService = mock(AuthorizationAppService.class);
         service = new ResourceAppServiceImpl(resourceRepository, authorizationService,
-                mock(PermissionCachePort.class), mock(DomainLogger.class), tagQueryPort);
+                mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test
     void createPersistsTagId() {
         when(tagQueryPort.findByIds(List.of("tag-1"))).thenReturn(List.of(tagInfo("tag-1")));
-        when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(resourceRepository.save(any(ResourceDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.create(new CreateResourceAppDto("api.demo.page", "API", "演示页面", "tag-1"), "admin-1");
 
-        ArgumentCaptor<Resource> captor = ArgumentCaptor.forClass(Resource.class);
+        ArgumentCaptor<ResourceDomainAggregate> captor = ArgumentCaptor.forClass(ResourceDomainAggregate.class);
         verify(resourceRepository).save(captor.capture());
         TestIo.input("tagId", "tag-1");
         TestIo.output("tagId", result.getTagId());
@@ -69,7 +69,7 @@ class ResourceAdminServiceImplTest {
 
     @Test
     void createWithoutTagLeavesTagIdNull() {
-        when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(resourceRepository.save(any(ResourceDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.create(new CreateResourceAppDto("api.demo.page", "API", "演示页面", null), "admin-1");
 
@@ -86,16 +86,16 @@ class ResourceAdminServiceImplTest {
         TestIo.output("exception", EntityNotFoundAppException.class.getSimpleName());
         assertThrows(EntityNotFoundAppException.class,
                 () -> service.create(new CreateResourceAppDto("api.demo.page", "API", "演示页面", "missing"), "admin-1"));
-        verify(resourceRepository, never()).save(any(Resource.class));
+        verify(resourceRepository, never()).save(any(ResourceDomainAggregate.class));
     }
 
     @Test
     void updateChangesTagAndPreservesBuiltIn() {
-        Resource existed = new Resource(new ResourceId("api.demo.page"), ResourceType.API, "演示页面");
+        ResourceDomainAggregate existed = new ResourceDomainAggregate(new ResourceIdDomainValueObj("api.demo.page"), ResourceTypeDomainEnum.API, "演示页面");
         existed.setBuiltIn(true);
-        when(resourceRepository.findById(new ResourceId("api.demo.page"))).thenReturn(Optional.of(existed));
+        when(resourceRepository.findById(new ResourceIdDomainValueObj("api.demo.page"))).thenReturn(Optional.of(existed));
         when(tagQueryPort.findByIds(List.of("tag-2"))).thenReturn(List.of(tagInfo("tag-2")));
-        when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(resourceRepository.save(any(ResourceDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.update(new UpdateResourceAppDto("api.demo.page", "API", "演示页面", "tag-2"), "admin-1");
 
@@ -108,10 +108,10 @@ class ResourceAdminServiceImplTest {
 
     @Test
     void updateClearsTag() {
-        Resource existed = new Resource(new ResourceId("api.demo.page"), ResourceType.API, "演示页面");
+        ResourceDomainAggregate existed = new ResourceDomainAggregate(new ResourceIdDomainValueObj("api.demo.page"), ResourceTypeDomainEnum.API, "演示页面");
         existed.setTagId("tag-1");
-        when(resourceRepository.findById(new ResourceId("api.demo.page"))).thenReturn(Optional.of(existed));
-        when(resourceRepository.save(any(Resource.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(resourceRepository.findById(new ResourceIdDomainValueObj("api.demo.page"))).thenReturn(Optional.of(existed));
+        when(resourceRepository.save(any(ResourceDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.update(new UpdateResourceAppDto("api.demo.page", "API", "演示页面", null), "admin-1");
 
@@ -122,34 +122,34 @@ class ResourceAdminServiceImplTest {
 
     @Test
     void updateRejectsUnknownTag() {
-        Resource existed = new Resource(new ResourceId("api.demo.page"), ResourceType.API, "演示页面");
-        when(resourceRepository.findById(new ResourceId("api.demo.page"))).thenReturn(Optional.of(existed));
+        ResourceDomainAggregate existed = new ResourceDomainAggregate(new ResourceIdDomainValueObj("api.demo.page"), ResourceTypeDomainEnum.API, "演示页面");
+        when(resourceRepository.findById(new ResourceIdDomainValueObj("api.demo.page"))).thenReturn(Optional.of(existed));
         when(tagQueryPort.findByIds(List.of("missing"))).thenReturn(List.of());
 
         TestIo.input("tagId", "missing");
         TestIo.output("exception", EntityNotFoundAppException.class.getSimpleName());
         assertThrows(EntityNotFoundAppException.class,
                 () -> service.update(new UpdateResourceAppDto("api.demo.page", "API", "演示页面", "missing"), "admin-1"));
-        verify(resourceRepository, never()).save(any(Resource.class));
+        verify(resourceRepository, never()).save(any(ResourceDomainAggregate.class));
     }
 
     @Test
     void deleteRejectsBuiltInResource() {
-        Resource existed = new Resource(new ResourceId("api.built.in"), ResourceType.API, "内置资源");
+        ResourceDomainAggregate existed = new ResourceDomainAggregate(new ResourceIdDomainValueObj("api.built.in"), ResourceTypeDomainEnum.API, "内置资源");
         existed.setBuiltIn(true);
-        when(resourceRepository.findById(new ResourceId("api.built.in"))).thenReturn(Optional.of(existed));
+        when(resourceRepository.findById(new ResourceIdDomainValueObj("api.built.in"))).thenReturn(Optional.of(existed));
 
         TestIo.input("id", "api.built.in");
-        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("api.built.in", "admin-1"));
+        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedExceptionDomainException.class, () -> service.delete("api.built.in", "admin-1"));
         verify(resourceRepository, never()).deleteById(any());
     }
 
     @Test
     void deleteAllowsBuiltInResourceWhenBuiltinDeleteGranted() {
-        Resource existed = new Resource(new ResourceId("api.built.in"), ResourceType.API, "内置资源");
+        ResourceDomainAggregate existed = new ResourceDomainAggregate(new ResourceIdDomainValueObj("api.built.in"), ResourceTypeDomainEnum.API, "内置资源");
         existed.setBuiltIn(true);
-        when(resourceRepository.findById(new ResourceId("api.built.in"))).thenReturn(Optional.of(existed));
+        when(resourceRepository.findById(new ResourceIdDomainValueObj("api.built.in"))).thenReturn(Optional.of(existed));
         when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
 
         service.delete("api.built.in", "admin-1");
@@ -157,23 +157,23 @@ class ResourceAdminServiceImplTest {
         TestIo.input("id", "api.built.in");
         TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
-        verify(resourceRepository).deleteById(new ResourceId("api.built.in"));
+        verify(resourceRepository).deleteById(new ResourceIdDomainValueObj("api.built.in"));
     }
 
     @Test
     void deleteAllowsRegularResource() {
-        Resource existed = new Resource(new ResourceId("api.regular"), ResourceType.API, "普通资源");
-        when(resourceRepository.findById(new ResourceId("api.regular"))).thenReturn(Optional.of(existed));
+        ResourceDomainAggregate existed = new ResourceDomainAggregate(new ResourceIdDomainValueObj("api.regular"), ResourceTypeDomainEnum.API, "普通资源");
+        when(resourceRepository.findById(new ResourceIdDomainValueObj("api.regular"))).thenReturn(Optional.of(existed));
 
         service.delete("api.regular", "admin-1");
 
         TestIo.input("id", "api.regular");
         TestIo.output("deleted", true);
-        verify(resourceRepository).deleteById(new ResourceId("api.regular"));
+        verify(resourceRepository).deleteById(new ResourceIdDomainValueObj("api.regular"));
     }
 
-    private TagInfo tagInfo(String id) {
-        return new TagInfo(id, "标签-" + id, List.of("cat-1"), "#ff0000", null);
+    private TagInfoDomainValueObj tagInfo(String id) {
+        return new TagInfoDomainValueObj(id, "标签-" + id, List.of("cat-1"), "#ff0000", null);
     }
 
 }

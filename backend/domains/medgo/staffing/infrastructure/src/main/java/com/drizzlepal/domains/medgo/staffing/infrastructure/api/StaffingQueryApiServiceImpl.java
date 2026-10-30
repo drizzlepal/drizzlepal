@@ -4,7 +4,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.medgo.shared.domain.exception.DoctorNotFoundException;
+import com.drizzlepal.domains.medgo.shared.domain.exception.DoctorNotFoundDomainException;
 import com.drizzlepal.domains.medgo.staffing.api.StaffingRpcApi;
 import com.drizzlepal.domains.medgo.staffing.api.result.StaffingDoctorInfoRpcApiResult;
 import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
@@ -33,7 +33,7 @@ public class StaffingQueryApiServiceImpl implements StaffingRpcApi {
         LogUtils.interfaceLog("Dubbo 门面调用 StaffingRpcApi.findDoctor doctorId={}", doctorId);
         try {
             return toResult(staffingQueryService.getDoctor(doctorId));
-        } catch (DoctorNotFoundException ex) {
+        } catch (DoctorNotFoundDomainException ex) {
             return null;
         }
     }

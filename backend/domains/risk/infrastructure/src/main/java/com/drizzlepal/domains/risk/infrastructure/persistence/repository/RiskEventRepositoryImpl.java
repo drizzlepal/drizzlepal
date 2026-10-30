@@ -12,9 +12,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEvent;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQuery;
-import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQueryDomainValueObj;
+import com.drizzlepal.domains.risk.domain.repository.RiskEventRepositoryDomainRepository;
 import com.drizzlepal.domains.risk.infrastructure.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskEventDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskEventMapper;
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 风险事件仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 降序。
  */
 @Repository
-public class RiskEventRepositoryImpl implements RiskEventRepository {
+public class RiskEventRepositoryImpl implements RiskEventRepositoryDomainRepository {
 
     private final RiskEventMapper mapper;
 
@@ -33,17 +33,17 @@ public class RiskEventRepositoryImpl implements RiskEventRepository {
     }
 
     @Override
-    public void save(RiskEvent event) {
+    public void save(RiskEventDomainValueObj event) {
         mapper.insert(RiskRecordAssembler.toDo(event));
     }
 
     @Override
-    public Optional<RiskEvent> findById(String id) {
+    public Optional<RiskEventDomainValueObj> findById(String id) {
         return Optional.ofNullable(mapper.selectById(id)).map(RiskRecordAssembler::toRecord);
     }
 
     @Override
-    public PageResult<RiskEvent> page(RiskEventQuery query) {
+    public PageResult<RiskEventDomainValueObj> page(RiskEventQueryDomainValueObj query) {
         Page<RiskEventDO> page = new Page<>(query.page(), query.size());
         LambdaQueryWrapper<RiskEventDO> wrapper = new LambdaQueryWrapper<>();
         if (query.timeFrom() != null) {
@@ -81,12 +81,12 @@ public class RiskEventRepositoryImpl implements RiskEventRepository {
         }
         wrapper.orderByDesc(RiskEventDO::getOccurredAt);
         IPage<RiskEventDO> iPage = mapper.selectPage(page, wrapper);
-        List<RiskEvent> records = RiskRecordAssembler.toEventRecords(iPage.getRecords());
+        List<RiskEventDomainValueObj> records = RiskRecordAssembler.toEventRecords(iPage.getRecords());
         return new PageResult<>(records, iPage.getTotal(), (int) iPage.getCurrent(), (int) iPage.getSize());
     }
 
     @Override
-    public List<RiskEvent> findByTraceId(String traceId) {
+    public List<RiskEventDomainValueObj> findByTraceId(String traceId) {
         LambdaQueryWrapper<RiskEventDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskEventDO::getTraceId, traceId);
         wrapper.orderByAsc(RiskEventDO::getOccurredAt);

@@ -4,8 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.domain.exception.OrganizationTagValidationException;
-import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
+import com.drizzlepal.domains.auth.domain.exception.OrganizationTagValidationExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.valueobject.CategoryInfoDomainValueObj;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
@@ -23,10 +23,10 @@ public class OrganizationTagAppService implements ApplicationService {
      * @param parentTagCategoryIds 父组织标签的类别 ID 集合
      * @param childTagCategoryIds  子组织标签的类别 ID 集合
      * @param categoryTree         标签类别树（用于查找后代）
-     * @throws OrganizationTagValidationException 校验不通过时抛出
+     * @throws OrganizationTagValidationExceptionDomainException 校验不通过时抛出
      */
     public void validateChildTags(Set<String> parentTagCategoryIds, Set<String> childTagCategoryIds,
-            List<CategoryInfo> categoryTree) {
+            List<CategoryInfoDomainValueObj> categoryTree) {
         if (childTagCategoryIds == null || childTagCategoryIds.isEmpty()) {
             return;
         }
@@ -39,13 +39,13 @@ public class OrganizationTagAppService implements ApplicationService {
         }
         for (String childCategoryId : childTagCategoryIds) {
             if (!allowedCategoryIds.contains(childCategoryId)) {
-                throw new OrganizationTagValidationException(childCategoryId);
+                throw new OrganizationTagValidationExceptionDomainException(childCategoryId);
             }
         }
     }
 
-    private void collectDescendantIds(List<CategoryInfo> categories, String targetId, Set<String> result) {
-        for (CategoryInfo category : categories) {
+    private void collectDescendantIds(List<CategoryInfoDomainValueObj> categories, String targetId, Set<String> result) {
+        for (CategoryInfoDomainValueObj category : categories) {
             if (category.getId().equals(targetId)) {
                 result.add(category.getId());
                 collectAllDescendantIds(category.getChildren(), result);
@@ -55,8 +55,8 @@ public class OrganizationTagAppService implements ApplicationService {
         }
     }
 
-    private void collectAllDescendantIds(List<CategoryInfo> categories, Set<String> result) {
-        for (CategoryInfo category : categories) {
+    private void collectAllDescendantIds(List<CategoryInfoDomainValueObj> categories, Set<String> result) {
+        for (CategoryInfoDomainValueObj category : categories) {
             result.add(category.getId());
             collectAllDescendantIds(category.getChildren(), result);
         }

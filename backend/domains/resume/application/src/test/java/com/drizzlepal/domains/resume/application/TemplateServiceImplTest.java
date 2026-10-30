@@ -13,10 +13,10 @@ import com.drizzlepal.domains.resume.application.dto.UpdateTemplateAppDto;
 import com.drizzlepal.domains.resume.application.service.TemplateAppService;
 import com.drizzlepal.domains.resume.application.service.TemplateAppServiceImpl;
 import com.drizzlepal.domains.resume.application.support.InMemoryResumeTemplateRepository;
-import com.drizzlepal.domains.resume.domain.exception.BuiltinTemplateOperationException;
-import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundException;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
+import com.drizzlepal.domains.resume.domain.exception.BuiltinTemplateOperationExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,7 +33,7 @@ class TemplateServiceImplTest {
     @BeforeEach
     void setUp() {
         templateRepository = new InMemoryResumeTemplateRepository();
-        templateRepository.save(new ResumeTemplate(new ResumeTemplateId("tpl-classic"), null, "经典简历", "单栏排版",
+        templateRepository.save(new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj("tpl-classic"), null, "经典简历", "单栏排版",
                 "{\"sections\":[\"profile\"]}", true));
         service = new TemplateAppServiceImpl(templateRepository, mock(DomainLogger.class));
     }
@@ -68,16 +68,16 @@ class TemplateServiceImplTest {
     @Test
     void update_shouldRejectBuiltinTemplate() {
         TestIo.input("templateId", "tpl-classic");
-        TestIo.output("exception", BuiltinTemplateOperationException.class.getSimpleName());
-        assertThrows(BuiltinTemplateOperationException.class,
+        TestIo.output("exception", BuiltinTemplateOperationExceptionDomainException.class.getSimpleName());
+        assertThrows(BuiltinTemplateOperationExceptionDomainException.class,
                 () -> service.update(new UpdateTemplateAppDto("tpl-classic", "改名", null, "{}"), "user-1"));
     }
 
     @Test
     void delete_shouldRejectBuiltinTemplate() {
         TestIo.input("templateId", "tpl-classic");
-        TestIo.output("exception", BuiltinTemplateOperationException.class.getSimpleName());
-        assertThrows(BuiltinTemplateOperationException.class, () -> service.delete("tpl-classic", "user-1"));
+        TestIo.output("exception", BuiltinTemplateOperationExceptionDomainException.class.getSimpleName());
+        assertThrows(BuiltinTemplateOperationExceptionDomainException.class, () -> service.delete("tpl-classic", "user-1"));
     }
 
     @Test
@@ -85,8 +85,8 @@ class TemplateServiceImplTest {
         TemplateAppDto created = service.create(new CreateTemplateAppDto("我的模板", "自定义", "{}"), "user-1");
 
         TestIo.input("ownerId", "user-2");
-        TestIo.output("exception", ResumeTemplateNotFoundException.class.getSimpleName());
-        assertThrows(ResumeTemplateNotFoundException.class,
+        TestIo.output("exception", ResumeTemplateNotFoundExceptionDomainException.class.getSimpleName());
+        assertThrows(ResumeTemplateNotFoundExceptionDomainException.class,
                 () -> service.update(new UpdateTemplateAppDto(created.getId(), "改名", null, "{}"), "user-2"));
     }
 

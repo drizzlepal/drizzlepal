@@ -10,21 +10,21 @@ import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppServi
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppServiceImpl;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAppServiceImpl;
-import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
-import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
+import com.drizzlepal.domains.schedule.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 
 @Configuration
 public class ScheduleApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public ScheduleAppService scheduleService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
-            TagQueryPort tagQueryPort) {
+    public ScheduleAppService scheduleService(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort) {
         return new ScheduleAppServiceImpl(scheduleRepository, domainLogger, tagQueryPort);
     }
 
     @Bean
-    public ScheduleAdminAppService scheduleAdminService(ScheduleRepository scheduleRepository, DomainLogger domainLogger,
-            TagQueryPort tagQueryPort, ScheduleAuthorizationAppPort scheduleAuthorizationPort) {
+    public ScheduleAdminAppService scheduleAdminService(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort, ScheduleAuthorizationAppPort scheduleAuthorizationPort) {
         return new ScheduleAdminAppServiceImpl(scheduleRepository, domainLogger, tagQueryPort, scheduleAuthorizationPort);
     }
 

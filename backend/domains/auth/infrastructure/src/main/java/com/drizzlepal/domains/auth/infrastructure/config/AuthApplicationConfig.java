@@ -21,19 +21,19 @@ import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppServiceImpl;
 import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
 import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
-import com.drizzlepal.domains.auth.domain.port.IdentifierGenerator;
-import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
-import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
-import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
-import com.drizzlepal.domains.auth.domain.repository.SessionRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.port.IdentifierGeneratorDomainPort;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingValueRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.repository.AuthQueryRepositoryImpl;
 import com.drizzlepal.domains.auth.infrastructure.persistence.repository.CachingAuthQueryRepository;
 import com.drizzlepal.domains.auth.infrastructure.port.PermissionCachePortImpl;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -66,10 +66,10 @@ public class AuthApplicationConfig implements InfrastructureConfig {
     }
 
     @Bean
-    public AuthAppService authApplicationService(UserRepository userRepository,
-            SessionRepository sessionRepository, RefreshTokenRepository refreshTokenRepository,
-            AuthQueryRepository authQueryRepository, PasswordEncoder passwordEncoder,
-            IdentifierGenerator identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
+    public AuthAppService authApplicationService(UserRepositoryDomainRepository userRepository,
+            SessionRepositoryDomainRepository sessionRepository, RefreshTokenRepositoryDomainRepository refreshTokenRepository,
+            AuthQueryRepositoryDomainRepository authQueryRepository, PasswordEncoderDomainPort passwordEncoder,
+            IdentifierGeneratorDomainPort identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
             RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec, AuthTokenPolicyAppModel authTokenPolicy,
             AuthDomainAppService authDomainService, SettingValueAppService settingValueService, DomainLogger domainLogger,
             LoginAuditRecorderAppPort loginAuditRecorder) {
@@ -87,21 +87,21 @@ public class AuthApplicationConfig implements InfrastructureConfig {
      * @return 授权服务
      */
     @Bean
-    public AuthorizationAppService authorizationService(AuthQueryRepository authQueryRepository,
-            DataPermissionPolicyRepository dataPermissionPolicyRepository, CacheableAppPort cacheablePort) {
+    public AuthorizationAppService authorizationService(AuthQueryRepositoryDomainRepository authQueryRepository,
+            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository, CacheableAppPort cacheablePort) {
         return new CachingAuthorizationAppService(
                 new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheablePort);
     }
 
     @Bean
-    public PermissionCachePort permissionCachePort(CachingAuthQueryRepository cachingAuthQueryRepository,
+    public PermissionCachePortDomainPort permissionCachePort(CachingAuthQueryRepository cachingAuthQueryRepository,
             CacheManager cacheManager) {
         return new PermissionCachePortImpl(cachingAuthQueryRepository, cacheManager);
     }
 
     @Bean
-    public SettingValueAppService settingValueService(SettingRepository settingRepository,
-            SettingValueRepository settingValueRepository, DomainLogger domainLogger, ObjectMapper objectMapper) {
+    public SettingValueAppService settingValueService(SettingRepositoryDomainRepository settingRepository,
+            SettingValueRepositoryDomainRepository settingValueRepository, DomainLogger domainLogger, ObjectMapper objectMapper) {
         return new SettingValueAppServiceImpl(settingRepository, settingValueRepository, domainLogger, objectMapper);
     }
 

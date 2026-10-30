@@ -5,13 +5,13 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.domains.tag.application.model.TagCacheNamesAppModel;
-import com.drizzlepal.domains.tag.domain.port.TagCachePort;
+import com.drizzlepal.domains.tag.domain.port.TagCachePortDomainPort;
 
 /**
  * 标签缓存失效端口实现：清空标签单项、类别树与类别+标签树三类缓存。
  */
 @Component
-public class TagCachePortImpl implements TagCachePort {
+public class TagCachePortImpl implements TagCachePortDomainPort {
 
     private final Cache tagItemCache;
 

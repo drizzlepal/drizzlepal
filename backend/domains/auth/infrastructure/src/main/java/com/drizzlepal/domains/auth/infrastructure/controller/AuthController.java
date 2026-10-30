@@ -62,7 +62,7 @@ public class AuthController implements InfrastructureController {
                 servletRequest.getRemoteAddr());
         AuthTokenAppDto result = authApplicationService
                 .login(new LoginAppDto(request.getIdentifier(), request.getPassword(), request.getDeviceType(),
-                        request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("User-Agent")));
+                        request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("UserDomainAggregate-Agent")));
         return ResponseEntity.ok(toResponse(result));
     }
 

@@ -21,21 +21,21 @@ import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppServiceImpl;
 import com.drizzlepal.domains.auth.application.dto.CreateDataPermissionPolicyAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateDataPermissionPolicyAppDto;
-import com.drizzlepal.domains.auth.domain.exception.InvalidDataScopeException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.exception.InvalidDataScopeExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicyDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 class DataPermissionPolicyAdminServiceImplTest {
 
-    private DataPermissionPolicyRepository dataPermissionPolicyRepository;
+    private DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
     private AuthorizationAppService authorizationService;
 
@@ -43,10 +43,10 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        dataPermissionPolicyRepository = mock(DataPermissionPolicyRepository.class);
+        dataPermissionPolicyRepository = mock(DataPermissionPolicyRepositoryDomainRepository.class);
         authorizationService = mock(AuthorizationAppService.class);
         service = new DataPermissionPolicyAppServiceImpl(dataPermissionPolicyRepository, authorizationService,
-                mock(PermissionCachePort.class), mock(DomainLogger.class));
+                mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class));
     }
 
     @Test
@@ -55,8 +55,8 @@ class DataPermissionPolicyAdminServiceImplTest {
                 "api.admin.tags.page", "TAG_ID_WHITELIST", List.of());
 
         TestIo.input("scopeType", command.getScopeType());
-        TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
-        assertThrows(InvalidDataScopeException.class, () -> service.create(command, "admin-1"));
+        TestIo.output("exception", InvalidDataScopeExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidDataScopeExceptionDomainException.class, () -> service.create(command, "admin-1"));
     }
 
     @Test
@@ -65,15 +65,15 @@ class DataPermissionPolicyAdminServiceImplTest {
                 "api.admin.tags.page", "ALL", List.of("tag-1"));
 
         TestIo.input("scopeType", command.getScopeType());
-        TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
-        assertThrows(InvalidDataScopeException.class, () -> service.create(command, "admin-1"));
+        TestIo.output("exception", InvalidDataScopeExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidDataScopeExceptionDomainException.class, () -> service.create(command, "admin-1"));
     }
 
     @Test
     void createSavesPolicyAndReturnsResult() {
         CreateDataPermissionPolicyAppDto command = new CreateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "TAG_ID_WHITELIST", List.of("tag-1", "tag-2"));
-        when(dataPermissionPolicyRepository.save(any(DataPermissionPolicy.class)))
+        when(dataPermissionPolicyRepository.save(any(DataPermissionPolicyDomainAggregate.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.create(command, "admin-1");
@@ -88,14 +88,14 @@ class DataPermissionPolicyAdminServiceImplTest {
         assertEquals("api.admin.tags.page", result.getResourceId());
         assertEquals("TAG_ID_WHITELIST", result.getScopeType());
         assertEquals(List.of("tag-1", "tag-2"), result.getScopeValues());
-        verify(dataPermissionPolicyRepository).save(any(DataPermissionPolicy.class));
+        verify(dataPermissionPolicyRepository).save(any(DataPermissionPolicyDomainAggregate.class));
     }
 
     @Test
     void updateThrowsWhenPolicyNotFound() {
         UpdateDataPermissionPolicyAppDto command = new UpdateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "SELF", List.of());
-        when(dataPermissionPolicyRepository.findById(new DataPermissionPolicyId("policy-1")))
+        when(dataPermissionPolicyRepository.findById(new DataPermissionPolicyIdDomainValueObj("policy-1")))
                 .thenReturn(Optional.empty());
 
         TestIo.input("policyId", command.getId());
@@ -107,11 +107,11 @@ class DataPermissionPolicyAdminServiceImplTest {
     void updateSavesPolicyAndReturnsResult() {
         UpdateDataPermissionPolicyAppDto command = new UpdateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "TAG_CATEGORY_ID_BLACKLIST", List.of("c1"));
-        DataPermissionPolicy existing = new DataPermissionPolicy(new DataPermissionPolicyId("policy-1"),
-                new RoleId("role-1"), new ResourceId("api.admin.tags.page"), DataScopeType.SELF, List.of());
-        when(dataPermissionPolicyRepository.findById(any(DataPermissionPolicyId.class)))
+        DataPermissionPolicyDomainAggregate existing = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("policy-1"),
+                new RoleIdDomainValueObj("role-1"), new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.SELF, List.of());
+        when(dataPermissionPolicyRepository.findById(any(DataPermissionPolicyIdDomainValueObj.class)))
                 .thenReturn(Optional.of(existing));
-        when(dataPermissionPolicyRepository.save(any(DataPermissionPolicy.class)))
+        when(dataPermissionPolicyRepository.save(any(DataPermissionPolicyDomainAggregate.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.update(command, "admin-1");
@@ -121,14 +121,14 @@ class DataPermissionPolicyAdminServiceImplTest {
         TestIo.output("scopeValues", result.getScopeValues());
         assertEquals("TAG_CATEGORY_ID_BLACKLIST", result.getScopeType());
         assertEquals(List.of("c1"), result.getScopeValues());
-        verify(dataPermissionPolicyRepository).save(any(DataPermissionPolicy.class));
+        verify(dataPermissionPolicyRepository).save(any(DataPermissionPolicyDomainAggregate.class));
     }
 
     @Test
     void findByIdReturnsPolicy() {
-        DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId("policy-1"),
-                new RoleId("role-1"), new ResourceId("api.admin.tags.page"), DataScopeType.ALL, List.of());
-        when(dataPermissionPolicyRepository.findById(any(DataPermissionPolicyId.class)))
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("policy-1"),
+                new RoleIdDomainValueObj("role-1"), new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.ALL, List.of());
+        when(dataPermissionPolicyRepository.findById(any(DataPermissionPolicyIdDomainValueObj.class)))
                 .thenReturn(Optional.of(policy));
 
         var result = service.findById("policy-1", "admin-1");
@@ -142,9 +142,9 @@ class DataPermissionPolicyAdminServiceImplTest {
     @Test
     void pageDelegatesToQueryAndConverts() {
         Pageable pageable = new Pageable(1, 10);
-        DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId("policy-1"),
-                new RoleId("role-1"), new ResourceId("api.admin.tags.page"), DataScopeType.SELF, List.of());
-        PageResult<DataPermissionPolicy> policyPage = new PageResult<>(List.of(policy), 1L, 1, 10);
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("policy-1"),
+                new RoleIdDomainValueObj("role-1"), new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.SELF, List.of());
+        PageResult<DataPermissionPolicyDomainAggregate> policyPage = new PageResult<>(List.of(policy), 1L, 1, 10);
         when(dataPermissionPolicyRepository.findPage(1, 10, "role-1", "api.admin.tags.page")).thenReturn(policyPage);
 
         PageResult<?> resultPage = service.page(pageable, "role-1", "api.admin.tags.page", "admin-1");
@@ -165,7 +165,7 @@ class DataPermissionPolicyAdminServiceImplTest {
         TestIo.input("policyId", "policy-1");
         TestIo.output("denied", true);
         assertThrows(RuntimeException.class, () -> service.delete("policy-1", "admin-1"));
-        verify(dataPermissionPolicyRepository, never()).deleteById(any(DataPermissionPolicyId.class));
+        verify(dataPermissionPolicyRepository, never()).deleteById(any(DataPermissionPolicyIdDomainValueObj.class));
     }
 
     @Test
@@ -174,7 +174,7 @@ class DataPermissionPolicyAdminServiceImplTest {
 
         TestIo.input("policyId", "policy-1");
         TestIo.output("deleted", true);
-        verify(dataPermissionPolicyRepository).deleteById(any(DataPermissionPolicyId.class));
+        verify(dataPermissionPolicyRepository).deleteById(any(DataPermissionPolicyIdDomainValueObj.class));
     }
 
     @Test
@@ -194,7 +194,7 @@ class DataPermissionPolicyAdminServiceImplTest {
         assertEquals("policy-1", results.get(0).getId());
         assertEquals("policy-2", results.get(1).getId());
         verify(dataPermissionPolicyRepository).saveAll(any());
-        verify(dataPermissionPolicyRepository, never()).save(any(DataPermissionPolicy.class));
+        verify(dataPermissionPolicyRepository, never()).save(any(DataPermissionPolicyDomainAggregate.class));
     }
 
     @Test
@@ -204,8 +204,8 @@ class DataPermissionPolicyAdminServiceImplTest {
                 new CreateDataPermissionPolicyAppDto("policy-1", "role-2", "api.admin.users.page", "SELF", List.of()));
 
         TestIo.input("duplicateId", "policy-1");
-        TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
-        assertThrows(InvalidDataScopeException.class,
+        TestIo.output("exception", InvalidDataScopeExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidDataScopeExceptionDomainException.class,
                 () -> service.importPolicies(
                         new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesAppDto(commands),
                         "admin-1"));
@@ -218,8 +218,8 @@ class DataPermissionPolicyAdminServiceImplTest {
                 "role-1", "api.admin.tags.page", "TAG_ID_WHITELIST", List.of()));
 
         TestIo.input("scopeType", "TAG_ID_WHITELIST");
-        TestIo.output("exception", InvalidDataScopeException.class.getSimpleName());
-        assertThrows(InvalidDataScopeException.class,
+        TestIo.output("exception", InvalidDataScopeExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidDataScopeExceptionDomainException.class,
                 () -> service.importPolicies(
                         new com.drizzlepal.domains.auth.application.dto.ImportDataPermissionPoliciesAppDto(commands),
                         "admin-1"));

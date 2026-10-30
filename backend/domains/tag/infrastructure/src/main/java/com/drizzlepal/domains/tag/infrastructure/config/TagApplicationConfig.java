@@ -13,9 +13,9 @@ import com.drizzlepal.domains.tag.application.service.TagAppServiceImpl;
 import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 import com.drizzlepal.domains.tag.application.service.TagCategoryAppServiceImpl;
 import com.drizzlepal.domains.tag.application.service.TagCategoryDomainAppService;
-import com.drizzlepal.domains.tag.domain.port.TagCachePort;
-import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
-import com.drizzlepal.domains.tag.domain.repository.TagRepository;
+import com.drizzlepal.domains.tag.domain.port.TagCachePortDomainPort;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
+import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
@@ -23,7 +23,7 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 public class TagApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public TagCategoryDomainAppService tagCategoryDomainService(TagCategoryRepository tagCategoryRepository) {
+    public TagCategoryDomainAppService tagCategoryDomainService(TagCategoryRepositoryDomainRepository tagCategoryRepository) {
         return new TagCategoryDomainAppService(tagCategoryRepository);
     }
 
@@ -40,18 +40,18 @@ public class TagApplicationConfig implements InfrastructureConfig {
      * @return 标签类别管理服务
      */
     @Bean
-    public TagCategoryAppService tagCategoryAdminService(TagCategoryRepository tagCategoryRepository,
-            TagRepository tagRepository, TagCategoryDomainAppService tagCategoryDomainService, DomainLogger domainLogger,
-            TagAuthorizationAppPort tagAuthorizationPort, TagCachePort tagCachePort,
+    public TagCategoryAppService tagCategoryAdminService(TagCategoryRepositoryDomainRepository tagCategoryRepository,
+            TagRepositoryDomainRepository tagRepository, TagCategoryDomainAppService tagCategoryDomainService, DomainLogger domainLogger,
+            TagAuthorizationAppPort tagAuthorizationPort, TagCachePortDomainPort tagCachePort,
             TagCacheAppPort tagApplicationCachePort) {
         return new CachingTagCategoryAppService(new TagCategoryAppServiceImpl(tagCategoryRepository, tagRepository,
                 tagCategoryDomainService, tagCachePort, domainLogger, tagAuthorizationPort), tagApplicationCachePort);
     }
 
     @Bean
-    public TagAppService tagAdminService(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
+    public TagAppService tagAdminService(TagRepositoryDomainRepository tagRepository, TagCategoryRepositoryDomainRepository tagCategoryRepository,
             DomainLogger domainLogger, TagAuthorizationAppPort tagAuthorizationPort, TagReferenceAppPort tagReferencePort,
-            TagCacheAppPort tagApplicationCachePort, TagCachePort tagCachePort) {
+            TagCacheAppPort tagApplicationCachePort, TagCachePortDomainPort tagCachePort) {
         return new CachingTagAppService(new TagAppServiceImpl(tagRepository, tagCategoryRepository, tagCachePort,
                 domainLogger, tagAuthorizationPort, tagReferencePort), tagApplicationCachePort);
     }

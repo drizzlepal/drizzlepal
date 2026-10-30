@@ -18,5 +18,5 @@ public @interface ConditionalOnAuthTokenStoreProvider {
     boolean matchIfMissing() default false;
 
     /** 令牌存储提供者类型。 @return 提供者类型 */
-    Provider value();
+    ProviderDomainAggregate value();
 }

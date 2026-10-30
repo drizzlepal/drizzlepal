@@ -12,9 +12,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Skill;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
-import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.SkillDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.SkillRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.assembler.SkillAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillKnowledgeRelDO;
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillMapp
 
 /** 技能仓储实现：技能 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
-public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, SkillDO> implements SkillRepository {
+public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, SkillDO> implements SkillRepositoryDomainRepository {
 
     private final SkillAssembler skillAssembler;
 
@@ -54,7 +54,7 @@ public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, 
     }
 
     @Override
-    public Skill save(Skill skill) {
+    public SkillDomainAggregate save(SkillDomainAggregate skill) {
         SkillDO dataObject = skillAssembler.toDataObject(skill);
         saveOrUpdate(dataObject);
         skill.setCreatedAt(dataObject.getCreatedAt());
@@ -65,17 +65,17 @@ public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, 
     }
 
     @Override
-    public Optional<Skill> findById(SkillId id) {
+    public Optional<SkillDomainAggregate> findById(SkillIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> skillAssembler.toDomain(dataObject,
                 knowledgeRelMapper.selectKnowledgeIdsBySkillId(dataObject.getId())));
     }
 
     @Override
-    public List<Skill> findByIds(List<SkillId> ids) {
+    public List<SkillDomainAggregate> findByIds(List<SkillIdDomainValueObj> ids) {
         if (ids.isEmpty()) {
             return List.of();
         }
-        List<String> idValues = ids.stream().map(SkillId::getValue).toList();
+        List<String> idValues = ids.stream().map(SkillIdDomainValueObj::getValue).toList();
         QueryWrapper<SkillDO> wrapper = new QueryWrapper<>();
         wrapper.in("id", idValues);
         wrapper.eq("deleted", Boolean.FALSE);
@@ -90,7 +90,7 @@ public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, 
     }
 
     @Override
-    public List<Skill> findByOwner(String ownerId, String keyword, String category) {
+    public List<SkillDomainAggregate> findByOwner(String ownerId, String keyword, String category) {
         QueryWrapper<SkillDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("owner_id", ownerId);
@@ -112,7 +112,7 @@ public class SkillRepositoryImpl extends BaseMybatisPlusRepository<SkillMapper, 
     }
 
     @Override
-    public void deleteById(SkillId id) {
+    public void deleteById(SkillIdDomainValueObj id) {
         findById(id).ifPresent(skill -> {
             skill.markDeleted(tokenContextProvider.getUserId().orElse(null));
             SkillDO dataObject = new SkillDO();

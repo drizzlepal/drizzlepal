@@ -25,7 +25,7 @@ import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.dto.UpdateScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.exception.CurrentUserNotFoundAppException;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNodeDomainValueObj;
 import com.drizzlepal.domains.schedule.infrastructure.controller.request.ScheduleCreateRequest;
 import com.drizzlepal.domains.schedule.infrastructure.controller.request.ScheduleUpdateRequest;
 import com.drizzlepal.domains.schedule.infrastructure.controller.response.ScheduleResponse;
@@ -146,7 +146,7 @@ public class ScheduleController implements InfrastructureController {
                 result.getPriority(), result.getStatus(), tags);
     }
 
-    private ScheduleTagTreeResponse toTagTreeResponse(TagCategoryNode node) {
+    private ScheduleTagTreeResponse toTagTreeResponse(TagCategoryNodeDomainValueObj node) {
         List<ScheduleTagResponse> tags = node.getTags().stream().map(tag -> new ScheduleTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ScheduleTagTreeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),

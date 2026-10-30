@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntry;
-import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryId;
+import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntryDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDomainValueObj;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.KnowledgeEntryDO;
 
 /** 知识条目装配器：知识条目数据对象与领域对象互转。 */
@@ -19,7 +19,7 @@ public class KnowledgeEntryAssembler implements InfrastructureAssembler {
      * @param dataObject 知识条目数据对象
      * @return 知识条目领域对象
      */
-    public KnowledgeEntry toDomain(KnowledgeEntryDO dataObject) {
+    public KnowledgeEntryDomainAggregate toDomain(KnowledgeEntryDO dataObject) {
         return toDomain(dataObject, List.of());
     }
 
@@ -30,11 +30,11 @@ public class KnowledgeEntryAssembler implements InfrastructureAssembler {
      * @param skillIds   技能标识列表
      * @return 知识条目领域对象
      */
-    public KnowledgeEntry toDomain(KnowledgeEntryDO dataObject, List<String> skillIds) {
+    public KnowledgeEntryDomainAggregate toDomain(KnowledgeEntryDO dataObject, List<String> skillIds) {
         if (dataObject == null) {
             return null;
         }
-        KnowledgeEntry entry = new KnowledgeEntry(new KnowledgeEntryId(dataObject.getId()), dataObject.getOwnerId(),
+        KnowledgeEntryDomainAggregate entry = new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(),
                 dataObject.getTitle(), dataObject.getSummary(), dataObject.getBody(), dataObject.getBodyFormat(),
                 skillIds);
         entry.setCreatedAt(dataObject.getCreatedAt());
@@ -53,7 +53,7 @@ public class KnowledgeEntryAssembler implements InfrastructureAssembler {
      * @param entry 知识条目领域对象
      * @return 知识条目数据对象
      */
-    public KnowledgeEntryDO toDataObject(KnowledgeEntry entry) {
+    public KnowledgeEntryDO toDataObject(KnowledgeEntryDomainAggregate entry) {
         KnowledgeEntryDO dataObject = new KnowledgeEntryDO();
         dataObject.setId(entry.getId().getValue());
         dataObject.setOwnerId(entry.getOwnerId());

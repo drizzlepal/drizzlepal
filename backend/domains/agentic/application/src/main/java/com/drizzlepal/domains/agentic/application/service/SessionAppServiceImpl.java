@@ -9,13 +9,13 @@ import com.drizzlepal.domains.agentic.application.dto.SessionPageAppDto;
 import com.drizzlepal.domains.agentic.application.dto.SessionAppDto;
 import com.drizzlepal.domains.agentic.application.dto.UpdateSessionAppDto;
 import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
-import com.drizzlepal.domains.agentic.domain.exception.SessionNotFoundException;
-import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessage;
-import com.drizzlepal.domains.agentic.domain.model.aggregate.Session;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
-import com.drizzlepal.domains.agentic.domain.repository.SessionRepository;
+import com.drizzlepal.domains.agentic.domain.exception.SessionNotFoundExceptionDomainException;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessageDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepositoryDomainRepository;
+import com.drizzlepal.domains.agentic.domain.repository.SessionRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 import java.util.List;
@@ -26,15 +26,15 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 会话管理服务实现。 */
 public class SessionAppServiceImpl implements SessionAppService, ApplicationService {
 
-    private final SessionRepository sessionRepository;
-    private final ChatMessageRepository messageRepository;
+    private final SessionRepositoryDomainRepository sessionRepository;
+    private final ChatMessageRepositoryDomainRepository messageRepository;
     private final AgenticAuthorizationAppPort authorizationPort;
     private final DomainLogger domainLogger;
 
     /**
      * 构造会话管理服务。
      */
-    public SessionAppServiceImpl(SessionRepository sessionRepository, ChatMessageRepository messageRepository,
+    public SessionAppServiceImpl(SessionRepositoryDomainRepository sessionRepository, ChatMessageRepositoryDomainRepository messageRepository,
             AgenticAuthorizationAppPort authorizationPort, DomainLogger domainLogger) {
         this.sessionRepository = sessionRepository;
         this.messageRepository = messageRepository;
@@ -46,7 +46,7 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
     public SessionAppDto create(CreateSessionAppDto command, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.sessions.create");
 
-        Session session = Session.create(command.getTitle(), new ProviderId(UUID.fromString(command.getProviderId())),
+        SessionDomainAggregate session = SessionDomainAggregate.create(command.getTitle(), new ProviderIdDomainValueObj(UUID.fromString(command.getProviderId())),
                 command.getModel(), command.getUserId());
         sessionRepository.save(session);
         domainLogger.operation("创建会话 sessionId={} title={}", session.getId().getValue(), command.getTitle());
@@ -55,21 +55,21 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public SessionDetailAppDto findById(String id, String userId) {
-        SessionId sessionId = new SessionId(UUID.fromString(id));
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+        SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(UUID.fromString(id));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundExceptionDomainException(sessionId));
 
         if (!session.isOwnedBy(userId)) {
-            throw new SessionNotFoundException(sessionId);
+            throw new SessionNotFoundExceptionDomainException(sessionId);
         }
 
-        List<ChatMessage> messages = messageRepository.findBySessionId(sessionId);
+        List<ChatMessageDomainAggregate> messages = messageRepository.findBySessionId(sessionId);
         return toDetailResult(session, messages);
     }
 
     @Override
     public SessionPageAppDto pageByUserId(String userId, int page, int size, String status) {
-        List<Session> sessions = sessionRepository.findByUserId(userId);
+        List<SessionDomainAggregate> sessions = sessionRepository.findByUserId(userId);
 
         if (status != null && !status.trim().isEmpty()) {
             sessions = sessions.stream().filter(s -> status.equalsIgnoreCase(s.getStatus().name()))
@@ -79,7 +79,7 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
         long total = sessions.size();
         int start = (page - 1) * size;
         int end = Math.min(start + size, sessions.size());
-        List<Session> pageSessions = sessions.subList(start, end);
+        List<SessionDomainAggregate> pageSessions = sessions.subList(start, end);
 
         List<SessionAppDto> records = pageSessions.stream().map(this::toResult).collect(Collectors.toList());
 
@@ -88,12 +88,12 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public SessionAppDto update(UpdateSessionAppDto command, String userId) {
-        SessionId sessionId = new SessionId(UUID.fromString(command.getId()));
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+        SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(UUID.fromString(command.getId()));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundExceptionDomainException(sessionId));
 
         if (!session.isOwnedBy(userId)) {
-            throw new SessionNotFoundException(sessionId);
+            throw new SessionNotFoundExceptionDomainException(sessionId);
         }
 
         if (command.getTitle() != null) {
@@ -109,12 +109,12 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public void archive(String id, String userId) {
-        SessionId sessionId = new SessionId(UUID.fromString(id));
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+        SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(UUID.fromString(id));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundExceptionDomainException(sessionId));
 
         if (!session.isOwnedBy(userId)) {
-            throw new SessionNotFoundException(sessionId);
+            throw new SessionNotFoundExceptionDomainException(sessionId);
         }
 
         session.archive();
@@ -123,12 +123,12 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public void restore(String id, String userId) {
-        SessionId sessionId = new SessionId(UUID.fromString(id));
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+        SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(UUID.fromString(id));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundExceptionDomainException(sessionId));
 
         if (!session.isOwnedBy(userId)) {
-            throw new SessionNotFoundException(sessionId);
+            throw new SessionNotFoundExceptionDomainException(sessionId);
         }
 
         session.restore();
@@ -137,12 +137,12 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public void delete(String id, String userId) {
-        SessionId sessionId = new SessionId(UUID.fromString(id));
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+        SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(UUID.fromString(id));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundExceptionDomainException(sessionId));
 
         if (!session.isOwnedBy(userId)) {
-            throw new SessionNotFoundException(sessionId);
+            throw new SessionNotFoundExceptionDomainException(sessionId);
         }
 
         session.delete();
@@ -151,23 +151,23 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public MessageAppDto sendMessage(SendMessageAppDto command, String userId) {
-        SessionId sessionId = new SessionId(UUID.fromString(command.getSessionId()));
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+        SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(UUID.fromString(command.getSessionId()));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundExceptionDomainException(sessionId));
 
         if (!session.isOwnedBy(userId)) {
-            throw new SessionNotFoundException(sessionId);
+            throw new SessionNotFoundExceptionDomainException(sessionId);
         }
 
         if (!session.isActive()) {
             throw new IllegalStateException("会话已归档或删除，无法发送消息");
         }
 
-        ChatMessage userMessage = session.addUserMessage(command.getContent());
+        ChatMessageDomainAggregate userMessage = session.addUserMessage(command.getContent());
         messageRepository.save(userMessage);
         sessionRepository.save(session);
 
-        ChatMessage assistantMessage = session.addAssistantMessage("(对话后端尚未接入)", null);
+        ChatMessageDomainAggregate assistantMessage = session.addAssistantMessage("(对话后端尚未接入)", null);
         messageRepository.save(assistantMessage);
         sessionRepository.save(session);
 
@@ -176,37 +176,37 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public MessagePageAppDto getMessages(String sessionIdStr, String userId, int page, int size) {
-        SessionId sessionId = new SessionId(UUID.fromString(sessionIdStr));
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+        SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(UUID.fromString(sessionIdStr));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundExceptionDomainException(sessionId));
 
         if (!session.isOwnedBy(userId)) {
-            throw new SessionNotFoundException(sessionId);
+            throw new SessionNotFoundExceptionDomainException(sessionId);
         }
 
-        List<ChatMessage> allMessages = messageRepository.findBySessionId(sessionId);
+        List<ChatMessageDomainAggregate> allMessages = messageRepository.findBySessionId(sessionId);
 
-        List<ChatMessage> reversed = allMessages.stream().sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+        List<ChatMessageDomainAggregate> reversed = allMessages.stream().sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
                 .collect(Collectors.toList());
 
         long total = reversed.size();
         int start = (page - 1) * size;
         int end = Math.min(start + size, reversed.size());
-        List<ChatMessage> pageMessages = reversed.subList(start, end);
+        List<ChatMessageDomainAggregate> pageMessages = reversed.subList(start, end);
 
         List<MessageAppDto> records = pageMessages.stream().map(this::toMessageResult).collect(Collectors.toList());
 
         return new MessagePageAppDto(records, total, page, size);
     }
 
-    private SessionAppDto toResult(Session session) {
+    private SessionAppDto toResult(SessionDomainAggregate session) {
         return new SessionAppDto(session.getId().getValue().toString(), session.getTitle(),
                 session.getProviderId().getValue().toString(), session.getModel(), session.getUserId(),
                 session.getStatus().name(), session.getMessageCount(), session.getCreatedBy(), session.getCreatedAt(),
                 session.getUpdatedBy(), session.getUpdatedAt(), session.getDeletedBy(), session.getDeletedAt(), null);
     }
 
-    private SessionDetailAppDto toDetailResult(Session session, List<ChatMessage> messages) {
+    private SessionDetailAppDto toDetailResult(SessionDomainAggregate session, List<ChatMessageDomainAggregate> messages) {
         SessionDetailAppDto result = new SessionDetailAppDto();
         result.setId(session.getId().getValue().toString());
         result.setTitle(session.getTitle());
@@ -223,7 +223,7 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
         return result;
     }
 
-    private MessageAppDto toMessageResult(ChatMessage message) {
+    private MessageAppDto toMessageResult(ChatMessageDomainAggregate message) {
         return new MessageAppDto(message.getId().getValue().toString(), message.getSessionId().getValue().toString(),
                 message.getRole().name(), message.getContent(), message.getTokens(), message.getMetadata(),
                 message.getCreatedBy(), message.getCreatedAt());

@@ -9,9 +9,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
-import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.ResourceTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceMapper;
@@ -38,15 +38,15 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("created", empty == null);
         assertNull(empty);
 
-        resourceRepository.save(new Resource(new ResourceId(TEST_RESOURCE_ID), ResourceType.API, "测试资源A"));
-        Resource withTag = new Resource(new ResourceId(TEST_RESOURCE_ID), ResourceType.API, "测试资源A");
+        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A"));
+        ResourceDomainAggregate withTag = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A");
         withTag.setTagId("test.tag.001");
         resourceRepository.save(withTag);
 
         TestIo.output("tagIdAfterSet", resourceMapper.selectById(TEST_RESOURCE_ID).getTagId());
         assertEquals("test.tag.001", resourceMapper.selectById(TEST_RESOURCE_ID).getTagId());
 
-        Resource cleared = new Resource(new ResourceId(TEST_RESOURCE_ID), ResourceType.API, "测试资源A");
+        ResourceDomainAggregate cleared = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A");
         cleared.setTagId(null);
         resourceRepository.save(cleared);
 
@@ -56,11 +56,11 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void updatePreservesBuiltIn() {
-        Resource created = new Resource(new ResourceId(TEST_RESOURCE_ID), ResourceType.API, "测试资源A");
+        ResourceDomainAggregate created = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A");
         created.setBuiltIn(true);
         resourceRepository.save(created);
 
-        Resource updated = new Resource(new ResourceId(TEST_RESOURCE_ID), ResourceType.API, "测试资源B");
+        ResourceDomainAggregate updated = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源B");
         updated.setBuiltIn(false);
         resourceRepository.save(updated);
 

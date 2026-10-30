@@ -6,16 +6,16 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.medgo.shift.api.ShiftRpcApi;
 import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResult;
-import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftClosedException;
-import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftNotFoundException;
-import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftQuotaExhaustedException;
-import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShift;
-import com.drizzlepal.domains.medgo.shift.domain.model.enums.ShiftStatus;
-import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftId;
-import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
-import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepository;
-import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.ShiftBookingInfo;
-import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoctorInfo;
+import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftClosedExceptionDomainException;
+import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftNotFoundExceptionDomainException;
+import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftQuotaExhaustedExceptionDomainException;
+import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShiftDomainAggregate;
+import com.drizzlepal.domains.medgo.shift.domain.model.enums.ShiftStatusDomainEnum;
+import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftIdDomainValueObj;
+import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPortDomainPort;
+import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepositoryDomainRepository;
+import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.ShiftBookingInfoDomainValueObj;
+import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoctorInfoDomainValueObj;
 
 /**
  * 号源排班 Dubbo 门面实现（委托进程内仓储与端口，供跨子域/跨服务占号、释放）。
@@ -24,9 +24,9 @@ import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoct
 @DubboService
 public class ShiftBookingApiServiceImpl implements ShiftRpcApi {
 
-    private final DoctorShiftRepository doctorShiftRepository;
+    private final DoctorShiftRepositoryDomainRepository doctorShiftRepository;
 
-    private final StaffingQueryPort staffingQueryPort;
+    private final StaffingQueryPortDomainPort staffingQueryPort;
 
     /**
      * 构造号源排班 Dubbo 门面实现。
@@ -34,8 +34,8 @@ public class ShiftBookingApiServiceImpl implements ShiftRpcApi {
      * @param doctorShiftRepository 号源排班仓储
      * @param staffingQueryPort     科室医生查询端口
      */
-    public ShiftBookingApiServiceImpl(DoctorShiftRepository doctorShiftRepository,
-            StaffingQueryPort staffingQueryPort) {
+    public ShiftBookingApiServiceImpl(DoctorShiftRepositoryDomainRepository doctorShiftRepository,
+            StaffingQueryPortDomainPort staffingQueryPort) {
         this.doctorShiftRepository = doctorShiftRepository;
         this.staffingQueryPort = staffingQueryPort;
     }
@@ -52,11 +52,11 @@ public class ShiftBookingApiServiceImpl implements ShiftRpcApi {
         if (doctorShiftRepository.tryOccupy(shiftId)) {
             return;
         }
-        DoctorShift shift = requireShift(shiftId);
-        if (shift.getStatus() != ShiftStatus.OPEN) {
-            throw new ShiftClosedException(shiftId);
+        DoctorShiftDomainAggregate shift = requireShift(shiftId);
+        if (shift.getStatus() != ShiftStatusDomainEnum.OPEN) {
+            throw new ShiftClosedExceptionDomainException(shiftId);
         }
-        throw new ShiftQuotaExhaustedException(shiftId);
+        throw new ShiftQuotaExhaustedExceptionDomainException(shiftId);
     }
 
     @Override
@@ -65,22 +65,22 @@ public class ShiftBookingApiServiceImpl implements ShiftRpcApi {
         doctorShiftRepository.release(shiftId);
     }
 
-    private DoctorShift requireShift(String shiftId) {
-        return doctorShiftRepository.findById(new DoctorShiftId(shiftId))
-                .orElseThrow(() -> new ShiftNotFoundException(shiftId));
+    private DoctorShiftDomainAggregate requireShift(String shiftId) {
+        return doctorShiftRepository.findById(new DoctorShiftIdDomainValueObj(shiftId))
+                .orElseThrow(() -> new ShiftNotFoundExceptionDomainException(shiftId));
     }
 
-    private ShiftBookingInfo toInfo(DoctorShift shift) {
-        StaffingDoctorInfo doctorInfo = staffingQueryPort.findDoctor(shift.getDoctorId()).orElse(null);
+    private ShiftBookingInfoDomainValueObj toInfo(DoctorShiftDomainAggregate shift) {
+        StaffingDoctorInfoDomainValueObj doctorInfo = staffingQueryPort.findDoctor(shift.getDoctorId()).orElse(null);
         String doctorName = doctorInfo == null ? null : doctorInfo.getName();
         String doctorTitle = doctorInfo == null ? null : doctorInfo.getTitle();
         String deptName = staffingQueryPort.findDepartmentName(shift.getDeptId()).orElse(null);
-        return new ShiftBookingInfo(shift.getId().getValue(), shift.getDoctorId(), doctorName, doctorTitle,
+        return new ShiftBookingInfoDomainValueObj(shift.getId().getValue(), shift.getDoctorId(), doctorName, doctorTitle,
                 shift.getDeptId(), deptName, shift.getDate(), shift.getPeriod(), shift.getTimeRange(), shift.getFee(),
                 shift.getTotalQuota(), shift.getBookedQuota(), shift.getStatus().name());
     }
 
-    private ShiftBookingInfoRpcApiResult toResult(ShiftBookingInfo info) {
+    private ShiftBookingInfoRpcApiResult toResult(ShiftBookingInfoDomainValueObj info) {
         return new ShiftBookingInfoRpcApiResult(info.getShiftId(), info.getDoctorId(), info.getDoctorName(),
                 info.getDoctorTitle(), info.getDeptId(), info.getDeptName(), info.getDate(), info.getPeriod().name(),
                 info.getTimeRange(), info.getFee(), info.getTotalQuota(), info.getBookedQuota(), info.getStatus());

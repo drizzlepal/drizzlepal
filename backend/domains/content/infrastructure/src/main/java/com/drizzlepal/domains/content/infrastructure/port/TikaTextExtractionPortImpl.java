@@ -5,11 +5,11 @@ import java.io.InputStream;
 import org.apache.tika.Tika;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.content.domain.port.TextExtractionPort;
+import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
 
 /** 文本抽取端口 Apache Tika 实现。 */
 @Component
-public class TikaTextExtractionPortImpl implements TextExtractionPort {
+public class TikaTextExtractionPortImpl implements TextExtractionPortDomainPort {
 
     private final Tika tika = new Tika();
 

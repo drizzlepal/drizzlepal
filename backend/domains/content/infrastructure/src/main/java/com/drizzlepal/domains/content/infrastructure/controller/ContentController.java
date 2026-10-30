@@ -31,8 +31,8 @@ import com.drizzlepal.domains.content.application.dto.ShareAppDto;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
 import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundAppException;
 import com.drizzlepal.domains.content.application.service.ContentAppService;
-import com.drizzlepal.domains.content.domain.model.valueobject.AuthConstants;
-import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.content.domain.model.valueobject.AuthConstantsDomainValueObj;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNodeDomainValueObj;
 import com.drizzlepal.domains.content.infrastructure.controller.request.ContentCreateRequest;
 import com.drizzlepal.domains.content.infrastructure.controller.request.ContentUpdateRequest;
 import com.drizzlepal.domains.content.infrastructure.controller.response.AttachmentResponse;
@@ -456,7 +456,7 @@ public class ContentController implements InfrastructureController {
      * @return 当前用户 ID 或匿名用户 ID
      */
     private String currentReaderId() {
-        return tokenContextProvider.getUserId().orElse(AuthConstants.ANONYMOUS_USER_ID);
+        return tokenContextProvider.getUserId().orElse(AuthConstantsDomainValueObj.ANONYMOUS_USER_ID);
     }
 
     private CreateContentAppDto toCreateCommand(ContentCreateRequest request) {
@@ -485,7 +485,7 @@ public class ContentController implements InfrastructureController {
                 result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }
 
-    private ContentTagTreeResponse toTagTreeResponse(TagCategoryNode node) {
+    private ContentTagTreeResponse toTagTreeResponse(TagCategoryNodeDomainValueObj node) {
         List<ContentTagResponse> tags = node.getTags().stream().map(tag -> new ContentTagResponse(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ContentTagTreeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),

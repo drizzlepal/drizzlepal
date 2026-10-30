@@ -4,13 +4,13 @@ import java.time.LocalDate;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationAppDto;
-import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatusDomainEnum;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 挂号管理服务（后台管理端）。 */
 public interface RegistrationAdminAppService extends ApplicationService {
 
-    PageResult<RegistrationAppDto> page(String keyword, RegistrationStatus status, String deptId, LocalDate dateFrom,
+    PageResult<RegistrationAppDto> page(String keyword, RegistrationStatusDomainEnum status, String deptId, LocalDate dateFrom,
             int page, int size);
 
     RegistrationAppDto complete(String orderId);

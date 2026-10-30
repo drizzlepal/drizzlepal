@@ -6,12 +6,12 @@ import com.drizzlepal.domains.audit.application.dto.AuditIngestAppDto;
 import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.RuntimeLogAppDto;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
@@ -29,11 +29,11 @@ public class AuditIngestAppService implements ApplicationService {
 
     private final AuditIngestAppDto buffer;
 
-    private final OperationAuditRecordRepository operationRepository;
+    private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
-    private final LoginAuditRecordRepository loginRepository;
+    private final LoginAuditRecordRepositoryDomainRepository loginRepository;
 
-    private final RuntimeLogRecordRepository runtimeRepository;
+    private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
 
     /**
      * 构造采集服务。
@@ -43,8 +43,8 @@ public class AuditIngestAppService implements ApplicationService {
      * @param loginRepository     认证审计仓储
      * @param runtimeRepository   运行日志仓储
      */
-    public AuditIngestAppService(AuditIngestAppDto buffer, OperationAuditRecordRepository operationRepository,
-            LoginAuditRecordRepository loginRepository, RuntimeLogRecordRepository runtimeRepository) {
+    public AuditIngestAppService(AuditIngestAppDto buffer, OperationAuditRecordRepositoryDomainRepository operationRepository,
+            LoginAuditRecordRepositoryDomainRepository loginRepository, RuntimeLogRecordRepositoryDomainRepository runtimeRepository) {
         this.buffer = buffer;
         this.operationRepository = operationRepository;
         this.loginRepository = loginRepository;
@@ -89,7 +89,7 @@ public class AuditIngestAppService implements ApplicationService {
     }
 
     private int flushOperations() {
-        List<OperationAuditRecord> records = buffer.drainOperations();
+        List<OperationAuditRecordDomainValueObj> records = buffer.drainOperations();
         for (int from = 0; from < records.size(); from += BATCH_SIZE) {
             operationRepository.saveAll(records.subList(from, Math.min(from + BATCH_SIZE, records.size())));
         }
@@ -97,7 +97,7 @@ public class AuditIngestAppService implements ApplicationService {
     }
 
     private int flushLogins() {
-        List<LoginAuditRecord> records = buffer.drainLogins();
+        List<LoginAuditRecordDomainValueObj> records = buffer.drainLogins();
         for (int from = 0; from < records.size(); from += BATCH_SIZE) {
             loginRepository.saveAll(records.subList(from, Math.min(from + BATCH_SIZE, records.size())));
         }
@@ -105,7 +105,7 @@ public class AuditIngestAppService implements ApplicationService {
     }
 
     private int flushRuntimes() {
-        List<RuntimeLogRecord> records = buffer.drainRuntimes();
+        List<RuntimeLogRecordDomainValueObj> records = buffer.drainRuntimes();
         for (int from = 0; from < records.size(); from += BATCH_SIZE) {
             runtimeRepository.saveAll(records.subList(from, Math.min(from + BATCH_SIZE, records.size())));
         }

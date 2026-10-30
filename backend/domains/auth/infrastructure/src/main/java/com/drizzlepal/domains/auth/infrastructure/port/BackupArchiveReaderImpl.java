@@ -16,7 +16,7 @@ import com.drizzlepal.domains.auth.application.model.BackupArchiveAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
-import com.drizzlepal.domains.auth.domain.port.ScriptFile;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValueObj;
 
 /**
  * 备份 zip 解析器（纯静态工具）：读取 manifest.json 并按条目顺序提取 sql/ 脚本与 objects/ 对象文件；对每个条目做 Zip
@@ -38,7 +38,7 @@ public final class BackupArchiveReaderImpl implements BackupArchiveReaderAppPort
             throw new BackupArchiveInvalidAppException("备份压缩包内容为空");
         }
         BackupManifestAppModel manifest = null;
-        List<ScriptFile> scripts = new ArrayList<>();
+        List<ScriptFileDomainValueObj> scripts = new ArrayList<>();
         List<ObjectEntryBytes> rawObjects = new ArrayList<>();
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes), StandardCharsets.UTF_8)) {
             ZipEntry entry;
@@ -54,7 +54,7 @@ public final class BackupArchiveReaderImpl implements BackupArchiveReaderAppPort
                 } else if (name.startsWith(SQL_PREFIX) && name.endsWith(".sql")) {
                     List<String> statements = split(new String(content, StandardCharsets.UTF_8));
                     if (!statements.isEmpty()) {
-                        scripts.add(new ScriptFile(name, statements));
+                        scripts.add(new ScriptFileDomainValueObj(name, statements));
                     }
                 } else if (name.startsWith(OBJECT_PREFIX)) {
                     rawObjects.add(new ObjectEntryBytes(name.substring(OBJECT_PREFIX.length()), content));

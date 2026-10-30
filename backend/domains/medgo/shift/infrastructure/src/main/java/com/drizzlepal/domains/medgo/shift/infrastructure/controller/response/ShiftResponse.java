@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
 
 /** 号源排班响应。 */
 public class ShiftResponse implements InfrastructureResponse {
@@ -21,7 +21,7 @@ public class ShiftResponse implements InfrastructureResponse {
 
     private final LocalDate date;
 
-    private final SlotPeriod period;
+    private final SlotPeriodDomainEnum period;
 
     private final String timeRange;
 
@@ -53,7 +53,7 @@ public class ShiftResponse implements InfrastructureResponse {
      * @param status         排班状态
      */
     public ShiftResponse(String id, String doctorId, String doctorName, String deptId, String deptName, LocalDate date,
-            SlotPeriod period, String timeRange, BigDecimal fee, int totalQuota, int bookedQuota, int availableQuota,
+            SlotPeriodDomainEnum period, String timeRange, BigDecimal fee, int totalQuota, int bookedQuota, int availableQuota,
             String status) {
         this.id = id;
         this.doctorId = doctorId;
@@ -94,7 +94,7 @@ public class ShiftResponse implements InfrastructureResponse {
         return date;
     }
 
-    public SlotPeriod getPeriod() {
+    public SlotPeriodDomainEnum getPeriod() {
         return period;
     }
 

@@ -7,14 +7,14 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.content.api.command.GetContentByIdRpcApiCommand;
 import com.drizzlepal.domains.content.api.result.ContentRpcApiResult;
-import com.drizzlepal.domains.content.domain.model.aggregate.Content;
-import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
-import com.drizzlepal.domains.content.domain.model.enums.ContentType;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
-import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
-import com.drizzlepal.domains.content.domain.port.TagQueryPort;
-import com.drizzlepal.domains.content.domain.repository.ContentRepository;
+import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,13 +25,13 @@ class ContentApiServiceFacadeTest {
 
     @Test
     void getContentById_shouldDelegateAndMapResult() {
-        ContentRepository contentRepository = mock(ContentRepository.class);
-        TagQueryPort tagQueryPort = mock(TagQueryPort.class);
-        Content content = new Content(new ContentId("content-1"), "user-1", ContentType.ARTICLE, "标题", "摘要", "MARKDOWN",
-                "正文", ContentStatus.PUBLISHED, Visibility.PUBLIC, null, List.of("tag-1"));
+        ContentRepositoryDomainRepository contentRepository = mock(ContentRepositoryDomainRepository.class);
+        TagQueryPortDomainPort tagQueryPort = mock(TagQueryPortDomainPort.class);
+        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj("content-1"), "user-1", ContentTypeDomainEnum.ARTICLE, "标题", "摘要", "MARKDOWN",
+                "正文", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null, List.of("tag-1"));
         when(contentRepository.findById(any()).get()).thenReturn(content);
         when(tagQueryPort.findByIds(List.of("tag-1")))
-                .thenReturn(List.of(new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));
+                .thenReturn(List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));
         ContentApiServiceFacade facade = new ContentApiServiceFacade(contentRepository, tagQueryPort);
 
         ContentRpcApiResult result = facade.getContentById(new GetContentByIdRpcApiCommand("content-1"));

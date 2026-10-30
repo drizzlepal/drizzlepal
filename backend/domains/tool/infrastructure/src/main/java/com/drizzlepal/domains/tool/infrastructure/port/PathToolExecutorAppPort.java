@@ -11,7 +11,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** 路径 glob 匹配工具执行器：判断路径是否匹配 glob 模式，或列出匹配项。 */
 @Component
@@ -24,9 +24,9 @@ public class PathToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String pattern = ExecutorParams.requireStr(params, "pattern", "匹配模式");
-        String path = ExecutorParams.str(params, "path");
-        String pathsRaw = ExecutorParams.str(params, "paths");
+        String pattern = ExecutorParamsDomainPort.requireStr(params, "pattern", "匹配模式");
+        String path = ExecutorParamsDomainPort.str(params, "path");
+        String pathsRaw = ExecutorParamsDomainPort.str(params, "paths");
         try {
             PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + pattern);
             if (path != null && !path.isBlank()) {
@@ -51,11 +51,11 @@ public class PathToolExecutorAppPort implements ToolExecutorAppPort {
                 return Map.of("matches", !matched.isEmpty(), "matched", matched, "unmatched", unmatched, "pattern",
                         pattern);
             }
-            throw new ToolExecutionException("请提供 path（单路径）或 paths（多路径）");
-        } catch (ToolExecutionException ex) {
+            throw new ToolExecutionExceptionDomainException("请提供 path（单路径）或 paths（多路径）");
+        } catch (ToolExecutionExceptionDomainException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new ToolExecutionException("路径匹配失败: " + ex.getMessage(), ex);
+            throw new ToolExecutionExceptionDomainException("路径匹配失败: " + ex.getMessage(), ex);
         }
     }
 

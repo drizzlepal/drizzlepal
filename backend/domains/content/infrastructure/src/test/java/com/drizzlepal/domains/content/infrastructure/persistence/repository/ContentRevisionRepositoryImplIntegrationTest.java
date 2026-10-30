@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
-import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevisionDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.AbstractIntegrationTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,14 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ContentRevisionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ContentRevisionRepository contentRevisionRepository;
+    private ContentRevisionRepositoryDomainRepository contentRevisionRepository;
 
     @Test
     void appendAndFind_shouldReturnRevision() {
         contentRevisionRepository.append(
-                new ContentRevision("rev-1", "content-1", 1, "标题", "摘要", "正文", "初始创建", "user-1", LocalDateTime.now()));
+                new ContentRevisionDomainValueObj("rev-1", "content-1", 1, "标题", "摘要", "正文", "初始创建", "user-1", LocalDateTime.now()));
 
-        ContentRevision found = contentRevisionRepository.findByIdAndRevNo("content-1", 1);
+        ContentRevisionDomainValueObj found = contentRevisionRepository.findByIdAndRevNo("content-1", 1);
 
         TestIo.input("contentId", "content-1");
         TestIo.output("title", found.getTitle());

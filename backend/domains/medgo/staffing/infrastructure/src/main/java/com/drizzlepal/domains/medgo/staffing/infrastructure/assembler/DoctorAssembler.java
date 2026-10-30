@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
-import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Doctor;
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
-import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorId;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.DoctorDomainAggregate;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
+import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorIdDomainValueObj;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DoctorDO;
 
 /** 医生装配器。 */
@@ -27,11 +27,11 @@ public class DoctorAssembler implements InfrastructureAssembler {
      * @param dataObject 医生数据对象
      * @return 医生领域聚合，入参为空时返回 null
      */
-    public Doctor toDomain(DoctorDO dataObject) {
+    public DoctorDomainAggregate toDomain(DoctorDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        Doctor doctor = new Doctor(new DoctorId(dataObject.getId()), dataObject.getDeptId(), dataObject.getName(),
+        DoctorDomainAggregate doctor = new DoctorDomainAggregate(new DoctorIdDomainValueObj(dataObject.getId()), dataObject.getDeptId(), dataObject.getName(),
                 parseTitle(dataObject.getTitle()), splitSkills(dataObject.getSkills()), dataObject.getIntro(),
                 dataObject.getAvatar(), Boolean.TRUE.equals(dataObject.getAccepting()), dataObject.getStudioId());
         if (dataObject.getRating() != null) {
@@ -54,7 +54,7 @@ public class DoctorAssembler implements InfrastructureAssembler {
      * @param doctor 医生领域聚合
      * @return 医生数据对象
      */
-    public DoctorDO toDataObject(Doctor doctor) {
+    public DoctorDO toDataObject(DoctorDomainAggregate doctor) {
         DoctorDO dataObject = new DoctorDO();
         dataObject.setId(doctor.getId().getValue());
         dataObject.setDeptId(doctor.getDeptId());
@@ -77,7 +77,7 @@ public class DoctorAssembler implements InfrastructureAssembler {
      * @param deptName 科室名称
      * @return 医生查询结果
      */
-    public DoctorAppDto toResult(Doctor doctor, String deptName) {
+    public DoctorAppDto toResult(DoctorDomainAggregate doctor, String deptName) {
         return new DoctorAppDto(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
                 doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(), doctor.getAvatar(),
                 doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(), doctor.getStudioId());
@@ -99,14 +99,14 @@ public class DoctorAssembler implements InfrastructureAssembler {
                 Boolean.TRUE.equals(dataObject.getAccepting()), dataObject.getStudioId());
     }
 
-    private DoctorTitle parseTitle(String value) {
+    private DoctorTitleDomainEnum parseTitle(String value) {
         if (value == null || value.isBlank()) {
-            return DoctorTitle.ATTENDING;
+            return DoctorTitleDomainEnum.ATTENDING;
         }
         try {
-            return DoctorTitle.valueOf(value);
+            return DoctorTitleDomainEnum.valueOf(value);
         } catch (IllegalArgumentException ex) {
-            return DoctorTitle.ATTENDING;
+            return DoctorTitleDomainEnum.ATTENDING;
         }
     }
 

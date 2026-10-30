@@ -6,8 +6,8 @@ import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
-import com.drizzlepal.domains.port.domain.port.Port;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
+import com.drizzlepal.domains.port.domain.port.PortDomainPort;
 
 import jakarta.annotation.Nonnull;
 
@@ -15,7 +15,7 @@ import jakarta.annotation.Nonnull;
  * 加密端口抽象基类：提供通用的编解码工具与结果封装。
  */
 @Component
-public abstract class AbstractCryptoPort implements Port {
+public abstract class AbstractCryptoPort implements PortDomainPort {
 
     /**
      * 成功结果包装。
@@ -35,7 +35,7 @@ public abstract class AbstractCryptoPort implements Port {
      * 失败结果包装（抛异常由上层统一处理，此处仅为语义完整）。
      */
     protected static void fail(String errorCode, String message, String details) {
-        throw new PortExecutionException(errorCode, message, details);
+        throw new PortExecutionExceptionDomainException(errorCode, message, details);
     }
 
     /**

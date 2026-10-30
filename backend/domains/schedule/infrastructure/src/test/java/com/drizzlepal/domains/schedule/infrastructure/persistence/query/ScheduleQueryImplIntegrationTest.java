@@ -7,11 +7,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
-import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
-import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
-import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
+import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
+import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomainValueObj;
+import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 import com.drizzlepal.domains.schedule.infrastructure.AbstractIntegrationTest;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ScheduleRepository scheduleRepository;
+    private ScheduleRepositoryDomainRepository scheduleRepository;
 
     @Test
     void findPage_shouldFilterByOwnerId() {
@@ -51,21 +51,21 @@ class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
     void findById_shouldReturnSchedule() {
         scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10));
 
-        Schedule found = scheduleRepository.findById(new ScheduleId("sch-1")).get();
+        ScheduleDomainAggregate found = scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).get();
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("title", found.getTitle());
         assertEquals("评审会议", found.getTitle());
     }
 
-    private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour) {
+    private ScheduleDomainAggregate schedule(String id, String ownerId, String title, int startHour, int endHour) {
         return schedule(id, ownerId, title, startHour, endHour, List.of());
     }
 
-    private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour,
+    private ScheduleDomainAggregate schedule(String id, String ownerId, String title, int startHour, int endHour,
             List<String> tagIds) {
-        return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING,
+        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
+                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING,
                 tagIds);
     }
 

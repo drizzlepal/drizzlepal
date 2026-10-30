@@ -4,12 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.content.domain.model.aggregate.Content;
-import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
-import com.drizzlepal.domains.content.domain.model.enums.ContentType;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
 
 @Component
@@ -21,14 +21,14 @@ public class ContentAssembler implements InfrastructureAssembler {
      * @param dataObject 内容数据对象
      * @return 内容领域对象
      */
-    public Content toDomain(ContentDO dataObject) {
+    public ContentDomainAggregate toDomain(ContentDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        Content content = new Content(new ContentId(dataObject.getId()), dataObject.getOwnerId(),
-                ContentType.valueOf(dataObject.getType()), dataObject.getTitle(), dataObject.getSummary(),
-                dataObject.getBodyFormat(), dataObject.getBody(), ContentStatus.valueOf(dataObject.getStatus()),
-                Visibility.valueOf(dataObject.getVisibility()), dataObject.getCoverObjectKey());
+        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(),
+                ContentTypeDomainEnum.valueOf(dataObject.getType()), dataObject.getTitle(), dataObject.getSummary(),
+                dataObject.getBodyFormat(), dataObject.getBody(), ContentStatusDomainEnum.valueOf(dataObject.getStatus()),
+                VisibilityDomainEnum.valueOf(dataObject.getVisibility()), dataObject.getCoverObjectKey());
         content.setHeatScore(dataObject.getHeatScore());
         content.setCreatedAt(dataObject.getCreatedAt());
         content.setUpdatedAt(dataObject.getUpdatedAt());
@@ -47,8 +47,8 @@ public class ContentAssembler implements InfrastructureAssembler {
      * @param tagIds     标签 ID 列表
      * @return 内容领域对象
      */
-    public Content toDomain(ContentDO dataObject, List<String> tagIds) {
-        Content content = toDomain(dataObject);
+    public ContentDomainAggregate toDomain(ContentDO dataObject, List<String> tagIds) {
+        ContentDomainAggregate content = toDomain(dataObject);
         if (content != null) {
             content.setTagIds(tagIds);
         }
@@ -61,7 +61,7 @@ public class ContentAssembler implements InfrastructureAssembler {
      * @param content 内容领域对象
      * @return 内容数据对象
      */
-    public ContentDO toDataObject(Content content) {
+    public ContentDO toDataObject(ContentDomainAggregate content) {
         ContentDO dataObject = new ContentDO();
         dataObject.setId(content.getId().getValue());
         dataObject.setOwnerId(content.getOwnerId());

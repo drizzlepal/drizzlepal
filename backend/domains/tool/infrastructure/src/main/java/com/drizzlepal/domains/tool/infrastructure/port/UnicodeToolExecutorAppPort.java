@@ -5,7 +5,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** Unicode 转义编解码工具执行器。 */
 @Component
@@ -18,15 +18,15 @@ public class UnicodeToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String action = ExecutorParams.action(params, "encode");
-        String text = ExecutorParams.requireStr(params, "text", "文本");
+        String action = ExecutorParamsDomainPort.action(params, "encode");
+        String text = ExecutorParamsDomainPort.requireStr(params, "text", "文本");
         switch (action) {
             case "encode":
                 return Map.of("result", encode(text));
             case "decode":
                 return Map.of("result", decode(text));
             default:
-                throw new ToolExecutionException("不支持的动作: " + action);
+                throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
     }
 

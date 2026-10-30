@@ -4,10 +4,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RoleDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.enums.RoleStatusDomainEnum;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
@@ -22,7 +22,7 @@ public final class RoleAssembler implements InfrastructureAssembler {
      * @param role 角色聚合
      * @return 角色数据对象
      */
-    public static RoleDO toDO(Role role) {
+    public static RoleDO toDO(RoleDomainAggregate role) {
         RoleDO roleDO = new RoleDO();
         roleDO.setId(role.getId().getValue());
         roleDO.setName(role.getName());
@@ -38,9 +38,9 @@ public final class RoleAssembler implements InfrastructureAssembler {
      * @param permissionIds 权限 ID 列表
      * @return 角色聚合
      */
-    public static Role toDomain(RoleDO roleDO, List<String> permissionIds) {
-        Set<PermissionId> permissions = toPermissionIds(permissionIds);
-        Role role = new Role(new RoleId(roleDO.getId()), roleDO.getName(), RoleStatus.valueOf(roleDO.getStatus()),
+    public static RoleDomainAggregate toDomain(RoleDO roleDO, List<String> permissionIds) {
+        Set<PermissionIdDomainValueObj> permissions = toPermissionIds(permissionIds);
+        RoleDomainAggregate role = new RoleDomainAggregate(new RoleIdDomainValueObj(roleDO.getId()), roleDO.getName(), RoleStatusDomainEnum.valueOf(roleDO.getStatus()),
                 permissions);
         role.setCreatedAt(roleDO.getCreatedAt());
         role.setUpdatedAt(roleDO.getUpdatedAt());
@@ -53,10 +53,10 @@ public final class RoleAssembler implements InfrastructureAssembler {
         return role;
     }
 
-    private static Set<PermissionId> toPermissionIds(List<String> permissionIds) {
-        Set<PermissionId> permissions = new LinkedHashSet<>();
+    private static Set<PermissionIdDomainValueObj> toPermissionIds(List<String> permissionIds) {
+        Set<PermissionIdDomainValueObj> permissions = new LinkedHashSet<>();
         for (String permissionId : permissionIds) {
-            permissions.add(new PermissionId(permissionId));
+            permissions.add(new PermissionIdDomainValueObj(permissionId));
         }
         return permissions;
     }

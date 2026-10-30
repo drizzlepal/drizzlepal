@@ -10,7 +10,7 @@ import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
 import com.drizzlepal.domains.content.application.dto.ShareAppDto;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
-import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNodeDomainValueObj;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public interface ContentAppService extends ApplicationService {
@@ -78,7 +78,7 @@ public interface ContentAppService extends ApplicationService {
      *
      * @param contentId    内容 ID
      * @param attachmentId 附件 ID
-     * @param readerId     当前读者 ID（匿名时为 {@code AuthConstants.ANONYMOUS_USER_ID}）
+     * @param readerId     当前读者 ID（匿名时为 {@code AuthConstantsDomainValueObj.ANONYMOUS_USER_ID}）
      * @return 预签名访问直链
      */
     String getAttachmentViewUrl(String contentId, String attachmentId, String readerId);
@@ -153,6 +153,6 @@ public interface ContentAppService extends ApplicationService {
 
     ContentAppDto getSharedContent(String token);
 
-    List<TagCategoryNode> getTagTree();
+    List<TagCategoryNodeDomainValueObj> getTagTree();
 
 }

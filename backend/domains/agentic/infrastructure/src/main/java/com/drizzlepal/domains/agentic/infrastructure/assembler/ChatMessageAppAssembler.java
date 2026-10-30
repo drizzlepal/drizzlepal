@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.agentic.infrastructure.assembler;
 
-import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessage;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageId;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageRole;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessageDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageRoleDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionIdDomainValueObj;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ChatMessageDO;
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
@@ -15,7 +15,7 @@ public final class ChatMessageAppAssembler implements InfrastructureAssembler {
     /**
      * 将消息聚合转换为数据对象。
      */
-    public static ChatMessageDO toDO(ChatMessage message) {
+    public static ChatMessageDO toDO(ChatMessageDomainAggregate message) {
         ChatMessageDO messageDO = new ChatMessageDO();
         messageDO.setId(message.getId().getValue().toString());
         messageDO.setSessionId(message.getSessionId().getValue().toString());
@@ -36,10 +36,10 @@ public final class ChatMessageAppAssembler implements InfrastructureAssembler {
     /**
      * 将消息数据对象转换为聚合。
      */
-    public static ChatMessage toDomain(ChatMessageDO messageDO) {
-        ChatMessage message = new ChatMessage(new MessageId(java.util.UUID.fromString(messageDO.getId())),
-                new SessionId(java.util.UUID.fromString(messageDO.getSessionId())),
-                MessageRole.valueOf(messageDO.getRole()), messageDO.getContent(), messageDO.getTokens(),
+    public static ChatMessageDomainAggregate toDomain(ChatMessageDO messageDO) {
+        ChatMessageDomainAggregate message = new ChatMessageDomainAggregate(new MessageIdDomainValueObj(java.util.UUID.fromString(messageDO.getId())),
+                new SessionIdDomainValueObj(java.util.UUID.fromString(messageDO.getSessionId())),
+                MessageRoleDomainValueObj.valueOf(messageDO.getRole()), messageDO.getContent(), messageDO.getTokens(),
                 messageDO.getMetadata());
         message.setCreatedBy(messageDO.getCreatedBy());
         message.setCreatedAt(messageDO.getCreatedAt());

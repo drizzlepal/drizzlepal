@@ -3,7 +3,7 @@ package com.drizzlepal.domains.message.application.assembler;
 import java.util.List;
 
 import com.drizzlepal.domains.message.application.dto.CommentAppDto;
-import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
+import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.common.application.assembler.ApplicationAssembler;
 
 /** 评论领域模型与 DTO 之间的装配器。 */
@@ -18,7 +18,7 @@ public final class CommentAppAssembler implements ApplicationAssembler {
      * @param children 子评论 DTO 列表
      * @return 评论 DTO
      */
-    public static CommentAppDto toDto(Comment comment, List<CommentAppDto> children) {
+    public static CommentAppDto toDto(CommentDomainAggregate comment, List<CommentAppDto> children) {
         return new CommentAppDto(comment.getId(), comment.getTargetType(), comment.getTargetId(), comment.getAuthorId(),
                 resolveAuthorName(comment.getAuthorId()), comment.getParentId(), comment.getContent(),
                 comment.getLikeCount(), comment.getStatus(), comment.getCreatedAt(), children);

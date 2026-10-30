@@ -2,7 +2,7 @@ package com.drizzlepal.domains.medgo.staffing.application.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 创建医生命令。 */
@@ -12,7 +12,7 @@ public class CreateDoctorAppDto  implements ApplicationDto{
 
     private final String name;
 
-    private final DoctorTitle title;
+    private final DoctorTitleDomainEnum title;
 
     private final List<String> skills;
 
@@ -44,7 +44,7 @@ public class CreateDoctorAppDto  implements ApplicationDto{
      * @param studioId
      *        名医工作室标识
      */
-    public CreateDoctorAppDto(String deptId, String name, DoctorTitle title, List<String> skills, String intro,
+    public CreateDoctorAppDto(String deptId, String name, DoctorTitleDomainEnum title, List<String> skills, String intro,
             String avatar, boolean accepting, String studioId) {
         this.deptId = deptId;
         this.name = name;
@@ -64,7 +64,7 @@ public class CreateDoctorAppDto  implements ApplicationDto{
         return name;
     }
 
-    public DoctorTitle getTitle() {
+    public DoctorTitleDomainEnum getTitle() {
         return title;
     }
 

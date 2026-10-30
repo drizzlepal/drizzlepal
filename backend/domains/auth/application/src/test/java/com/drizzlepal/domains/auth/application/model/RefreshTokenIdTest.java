@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.application.model;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenIdDomainValueObj;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,7 +11,7 @@ class RefreshTokenIdTest {
 
     @Test
     void createsWithValidValue() {
-        RefreshTokenId id = new RefreshTokenId("rt-123");
+        RefreshTokenIdDomainValueObj id = new RefreshTokenIdDomainValueObj("rt-123");
         TestIo.input("value", "rt-123");
         TestIo.output("id", id.getValue());
         assertEquals("rt-123", id.getValue());
@@ -21,21 +21,21 @@ class RefreshTokenIdTest {
     void rejectsNull() {
         TestIo.input("value", (Object) null);
         TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
-        assertThrows(IllegalArgumentException.class, () -> new RefreshTokenId(null));
+        assertThrows(IllegalArgumentException.class, () -> new RefreshTokenIdDomainValueObj(null));
     }
 
     @Test
     void rejectsBlank() {
         TestIo.input("value", "  ");
         TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
-        assertThrows(IllegalArgumentException.class, () -> new RefreshTokenId("  "));
+        assertThrows(IllegalArgumentException.class, () -> new RefreshTokenIdDomainValueObj("  "));
     }
 
     @Test
     void equalsAndHashCode() {
-        RefreshTokenId id1 = new RefreshTokenId("rt1");
-        RefreshTokenId id2 = new RefreshTokenId("rt1");
-        RefreshTokenId id3 = new RefreshTokenId("rt2");
+        RefreshTokenIdDomainValueObj id1 = new RefreshTokenIdDomainValueObj("rt1");
+        RefreshTokenIdDomainValueObj id2 = new RefreshTokenIdDomainValueObj("rt1");
+        RefreshTokenIdDomainValueObj id3 = new RefreshTokenIdDomainValueObj("rt2");
         TestIo.input("value", "rt1");
         TestIo.output("equalsSame", id1.equals(id2));
         TestIo.output("sameHashCode", id1.hashCode() == id2.hashCode());

@@ -2,7 +2,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.AesPort;
 
 import java.util.Map;
@@ -79,7 +79,7 @@ class AesPortTest {
         Map<String, Object> config = Map.of("mode", "GCM");
         Map<String, Object> input = Map.of("data", "data", "operation", "encrypt");
 
-        assertThrows(PortExecutionException.class, () -> port.execute(input, config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
     }
 
     @Test
@@ -88,7 +88,7 @@ class AesPortTest {
         Map<String, Object> config = Map.of("key", KEY_B64, "mode", "GCM");
         Map<String, Object> input = Map.of("operation", "encrypt");
 
-        assertThrows(PortExecutionException.class, () -> port.execute(input, config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
     }
 
     @Test
@@ -99,7 +99,7 @@ class AesPortTest {
         Map<String, Object> config = Map.of("key", shortKeyB64, "mode", "GCM");
         Map<String, Object> input = Map.of("data", "data", "operation", "encrypt");
 
-        assertThrows(PortExecutionException.class, () -> port.execute(input, config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
     }
 
     @Test

@@ -12,10 +12,10 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditId;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQuery;
-import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditIdDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogMapper;
@@ -25,7 +25,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 操作审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
  */
 @Repository
-public class OperationAuditRecordRepositoryImpl implements OperationAuditRecordRepository {
+public class OperationAuditRecordRepositoryImpl implements OperationAuditRecordRepositoryDomainRepository {
 
     private static final int BATCH_INSERT_SIZE = 200;
 
@@ -41,7 +41,7 @@ public class OperationAuditRecordRepositoryImpl implements OperationAuditRecordR
     }
 
     @Override
-    public void saveAll(List<OperationAuditRecord> records) {
+    public void saveAll(List<OperationAuditRecordDomainValueObj> records) {
         for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
             records.subList(from, Math.min(from + BATCH_INSERT_SIZE, records.size()))
                     .forEach(record -> mapper.insert(AuditRecordAssembler.toDo(record)));
@@ -49,12 +49,12 @@ public class OperationAuditRecordRepositoryImpl implements OperationAuditRecordR
     }
 
     @Override
-    public Optional<OperationAuditRecord> findById(OperationAuditId id) {
+    public Optional<OperationAuditRecordDomainValueObj> findById(OperationAuditIdDomainValueObj id) {
         return Optional.ofNullable(mapper.selectById(id.getValue())).map(AuditRecordAssembler::toRecord);
     }
 
     @Override
-    public PageResult<OperationAuditRecord> page(OperationLogQuery query) {
+    public PageResult<OperationAuditRecordDomainValueObj> page(OperationLogQueryDomainValueObj query) {
         Page<OperationLogDO> page = new Page<>(query.page(), query.size());
         mapper.selectPage(page, toWrapper(query));
         return new PageResult<>(AuditRecordAssembler.toOperationRecords(page.getRecords()), page.getTotal(),
@@ -62,7 +62,7 @@ public class OperationAuditRecordRepositoryImpl implements OperationAuditRecordR
     }
 
     @Override
-    public List<OperationAuditRecord> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
+    public List<OperationAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
         LambdaQueryWrapper<OperationLogDO> wrapper = new LambdaQueryWrapper<OperationLogDO>()
                 .eq(OperationLogDO::getTraceId, traceId).ge(from != null, OperationLogDO::getOccurredAt, from)
                 .le(to != null, OperationLogDO::getOccurredAt, to).orderByAsc(OperationLogDO::getOccurredAt);
@@ -83,7 +83,7 @@ public class OperationAuditRecordRepositoryImpl implements OperationAuditRecordR
         return mapper.delete(new LambdaQueryWrapper<OperationLogDO>().lt(OperationLogDO::getOccurredAt, threshold));
     }
 
-    private LambdaQueryWrapper<OperationLogDO> toWrapper(OperationLogQuery query) {
+    private LambdaQueryWrapper<OperationLogDO> toWrapper(OperationLogQueryDomainValueObj query) {
         LambdaQueryWrapper<OperationLogDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.ge(query.timeFrom() != null, OperationLogDO::getOccurredAt, query.timeFrom());
         wrapper.le(query.timeTo() != null, OperationLogDO::getOccurredAt, query.timeTo());

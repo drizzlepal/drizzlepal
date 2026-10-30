@@ -8,34 +8,34 @@ import org.springframework.transaction.annotation.Transactional;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationAppDto;
-import com.drizzlepal.domains.medgo.registration.domain.exception.RegistrationOrderNotFoundException;
-import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.RegistrationOrder;
-import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
-import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderId;
-import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepository;
-import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
+import com.drizzlepal.domains.medgo.registration.domain.exception.RegistrationOrderNotFoundExceptionDomainException;
+import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.RegistrationOrderDomainAggregate;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatusDomainEnum;
+import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderIdDomainValueObj;
+import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepositoryDomainRepository;
+import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPortDomainPort;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 挂号管理服务实现（后台管理端）。 */
 public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppService, ApplicationService {
 
-    private final RegistrationOrderRepository registrationOrderRepository;
+    private final RegistrationOrderRepositoryDomainRepository registrationOrderRepository;
 
-    private final ShiftBookingPort shiftBookingPort;
+    private final ShiftBookingPortDomainPort shiftBookingPort;
 
     private final DomainLogger domainLogger;
 
-    public RegistrationAdminAppServiceImpl(RegistrationOrderRepository registrationOrderRepository,
-            ShiftBookingPort shiftBookingPort, DomainLogger domainLogger) {
+    public RegistrationAdminAppServiceImpl(RegistrationOrderRepositoryDomainRepository registrationOrderRepository,
+            ShiftBookingPortDomainPort shiftBookingPort, DomainLogger domainLogger) {
         this.registrationOrderRepository = registrationOrderRepository;
         this.shiftBookingPort = shiftBookingPort;
         this.domainLogger = domainLogger;
     }
 
     @Override
-    public PageResult<RegistrationAppDto> page(String keyword, RegistrationStatus status, String deptId,
+    public PageResult<RegistrationAppDto> page(String keyword, RegistrationStatusDomainEnum status, String deptId,
             LocalDate dateFrom, int page, int size) {
-        PageResult<RegistrationOrder> registrationOrderPage = registrationOrderRepository.page(keyword, status, deptId,
+        PageResult<RegistrationOrderDomainAggregate> registrationOrderPage = registrationOrderRepository.page(keyword, status, deptId,
                 dateFrom, page, size);
         return new PageResult<>(registrationOrderPage.getRecords().stream().map(this::toResult).toList(),
                 registrationOrderPage.getTotal(), page, size);
@@ -44,9 +44,9 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
     @Override
     @Transactional
     public RegistrationAppDto complete(String orderId) {
-        RegistrationOrder order = requireOrder(orderId);
+        RegistrationOrderDomainAggregate order = requireOrder(orderId);
         order.complete();
-        RegistrationOrder saved = registrationOrderRepository.save(order);
+        RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
         domainLogger.operation("完成就诊 orderId={}", orderId);
         return toResult(saved);
     }
@@ -54,10 +54,10 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
     @Override
     @Transactional
     public int refundByShift(String shiftId) {
-        List<RegistrationOrder> orders = registrationOrderRepository.findByShiftIdAndStatusIn(shiftId,
-                List.of(RegistrationStatus.PENDING, RegistrationStatus.PAID));
+        List<RegistrationOrderDomainAggregate> orders = registrationOrderRepository.findByShiftIdAndStatusIn(shiftId,
+                List.of(RegistrationStatusDomainEnum.PENDING, RegistrationStatusDomainEnum.PAID));
         int refunded = 0;
-        for (RegistrationOrder order : orders) {
+        for (RegistrationOrderDomainAggregate order : orders) {
             order.closeAsRefund();
             shiftBookingPort.release(order.getShiftId());
             registrationOrderRepository.save(order);
@@ -67,12 +67,12 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
         return refunded;
     }
 
-    private RegistrationOrder requireOrder(String orderId) {
-        return registrationOrderRepository.findById(new RegistrationOrderId(orderId))
-                .orElseThrow(() -> new RegistrationOrderNotFoundException(orderId));
+    private RegistrationOrderDomainAggregate requireOrder(String orderId) {
+        return registrationOrderRepository.findById(new RegistrationOrderIdDomainValueObj(orderId))
+                .orElseThrow(() -> new RegistrationOrderNotFoundExceptionDomainException(orderId));
     }
 
-    private RegistrationAppDto toResult(RegistrationOrder order) {
+    private RegistrationAppDto toResult(RegistrationOrderDomainAggregate order) {
         return new RegistrationAppDto(order.getId().getValue(), order.getSerialNo(), order.getSessionId(),
                 order.getPatientName(), order.getPatientPhone(), order.getPatientIdCard(), order.getGender(),
                 order.getDeptId(), order.getDeptName(), order.getDoctorId(), order.getDoctorName(),

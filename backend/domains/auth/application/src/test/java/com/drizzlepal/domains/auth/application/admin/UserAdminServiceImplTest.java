@@ -13,20 +13,20 @@ import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateUserAppDto;
 import com.drizzlepal.domains.auth.application.dto.UserAppDto;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
+import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.domain.model.aggregate.User;
-import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.UserDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.UserStatusDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PasswordDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,19 +39,19 @@ import static org.mockito.Mockito.*;
 
 class UserAdminServiceImplTest {
 
-    private UserRepository userRepository;
-    private PasswordEncoder passwordEncoder;
+    private UserRepositoryDomainRepository userRepository;
+    private PasswordEncoderDomainPort passwordEncoder;
 
     private AuthorizationAppService authorizationService;
     private UserAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        userRepository = mock(UserRepository.class);
-        passwordEncoder = mock(PasswordEncoder.class);
+        userRepository = mock(UserRepositoryDomainRepository.class);
+        passwordEncoder = mock(PasswordEncoderDomainPort.class);
         authorizationService = mock(AuthorizationAppService.class);
         service = new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService,
-                mock(PermissionCachePort.class), mock(DomainLogger.class));
+                mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class));
     }
 
     @Test
@@ -60,7 +60,7 @@ class UserAdminServiceImplTest {
         roleIds.add("r1");
         CreateUserAppDto command = new CreateUserAppDto("u1", "testuser", "plain-pwd", "t@t.com", "123456", roleIds);
         when(passwordEncoder.encode("plain-pwd")).thenReturn("encoded-pwd");
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.save(any(UserDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         UserAppDto result = service.create(command, "admin-1");
 
@@ -79,7 +79,7 @@ class UserAdminServiceImplTest {
         assertEquals("123456", result.getMobile());
         assertEquals("ACTIVE", result.getStatus());
         assertTrue(result.getRoleIds().contains("r1"));
-        verify(userRepository).save(any(User.class));
+        verify(userRepository).save(any(UserDomainAggregate.class));
     }
 
     @Test
@@ -89,9 +89,9 @@ class UserAdminServiceImplTest {
         when(userRepository.existsByUsername("taken")).thenReturn(true);
 
         TestIo.input("username", "taken");
-        TestIo.output("exception", UsernameDuplicateException.class.getSimpleName());
-        assertThrows(UsernameDuplicateException.class, () -> service.create(command, "admin-1"));
-        verify(userRepository, never()).save(any(User.class));
+        TestIo.output("exception", UsernameDuplicateExceptionDomainException.class.getSimpleName());
+        assertThrows(UsernameDuplicateExceptionDomainException.class, () -> service.create(command, "admin-1"));
+        verify(userRepository, never()).save(any(UserDomainAggregate.class));
     }
 
     @Test
@@ -104,7 +104,7 @@ class UserAdminServiceImplTest {
         TestIo.input("username", "nogrant");
         TestIo.output("exception", AccessDeniedException.class.getSimpleName());
         assertThrows(AccessDeniedException.class, () -> service.create(command, "admin-1"));
-        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository, never()).save(any(UserDomainAggregate.class));
     }
 
     @Test
@@ -112,13 +112,13 @@ class UserAdminServiceImplTest {
         Set<String> roleIds = new LinkedHashSet<>();
         roleIds.add("r2");
         UpdateUserAppDto command = new UpdateUserAppDto("u1", "new@t.com", "999", roleIds);
-        UserId userId = new UserId("u1");
-        Set<RoleId> existingRoles = new LinkedHashSet<>();
-        existingRoles.add(new RoleId("r1"));
-        User existingUser = new User(userId, "testuser", new Password("old-pwd"), "old@t.com", "111", existingRoles,
-                UserStatus.ACTIVE);
+        UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
+        Set<RoleIdDomainValueObj> existingRoles = new LinkedHashSet<>();
+        existingRoles.add(new RoleIdDomainValueObj("r1"));
+        UserDomainAggregate existingUser = new UserDomainAggregate(userId, "testuser", new PasswordDomainValueObj("old-pwd"), "old@t.com", "111", existingRoles,
+                UserStatusDomainEnum.ACTIVE);
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.save(any(UserDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         UserAppDto result = service.update(command, "admin-1");
 
@@ -139,15 +139,15 @@ class UserAdminServiceImplTest {
         assertEquals("ACTIVE", result.getStatus());
         assertTrue(result.getRoleIds().contains("r2"));
         verify(userRepository).findById(userId);
-        verify(userRepository).save(any(User.class));
+        verify(userRepository).save(any(UserDomainAggregate.class));
     }
 
     @Test
     void findByIdReturnsUser() {
-        UserId userId = new UserId("u1");
-        Set<RoleId> roleIds = new LinkedHashSet<>();
-        roleIds.add(new RoleId("r1"));
-        User user = new User(userId, "testuser", new Password("pwd"), "t@t.com", "123", roleIds, UserStatus.ACTIVE);
+        UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
+        Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
+        roleIds.add(new RoleIdDomainValueObj("r1"));
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", new PasswordDomainValueObj("pwd"), "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         UserAppDto result = service.findById("u1", "admin-1");
@@ -163,7 +163,7 @@ class UserAdminServiceImplTest {
 
     @Test
     void findByIdThrowsWhenUserNotFound() {
-        when(userRepository.findById(any(UserId.class))).thenReturn(Optional.empty());
+        when(userRepository.findById(any(UserIdDomainValueObj.class))).thenReturn(Optional.empty());
         TestIo.input("userId", "nonexistent");
         TestIo.output("exception", EntityNotFoundAppException.class.getSimpleName());
         assertThrows(EntityNotFoundAppException.class, () -> service.findById("nonexistent", "admin-1"));
@@ -173,11 +173,11 @@ class UserAdminServiceImplTest {
     @SuppressWarnings("unchecked")
     void pageDelegatesToQueryAndConverts() {
         Pageable pageable = new Pageable(1, 10);
-        Set<RoleId> roleIds = new LinkedHashSet<>();
-        roleIds.add(new RoleId("r1"));
-        User user = new User(new UserId("u1"), "testuser", new Password("pwd"), "t@t.com", "123", roleIds,
-                UserStatus.ACTIVE);
-        PageResult<User> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
+        Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
+        roleIds.add(new RoleIdDomainValueObj("r1"));
+        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "testuser", new PasswordDomainValueObj("pwd"), "t@t.com", "123", roleIds,
+                UserStatusDomainEnum.ACTIVE);
+        PageResult<UserDomainAggregate> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
         when(userRepository.findPage(1, 10, "test")).thenReturn(userPage);
         when(authorizationService.resolveDataScopeFilter("admin-1", "api.admin.users.page"))
                 .thenReturn(DataScopeFilterAppDto.allowAll());
@@ -199,101 +199,101 @@ class UserAdminServiceImplTest {
 
     @Test
     void deleteById() {
-        User user = buildExistingUser("u1", UserStatus.ACTIVE);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.ACTIVE);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
         service.delete("u1", "admin-1");
         TestIo.input("userId", "u1");
         TestIo.output("deleted", true);
-        verify(userRepository).deleteById(new UserId("u1"));
+        verify(userRepository).deleteById(new UserIdDomainValueObj("u1"));
     }
 
     @Test
     void deleteRejectsBuiltInUser() {
-        User user = buildExistingUser("u1", UserStatus.ACTIVE);
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.ACTIVE);
         user.setBuiltIn(true);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
         TestIo.input("userId", "u1");
-        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("u1", "admin-1"));
-        verify(userRepository, never()).deleteById(any(UserId.class));
+        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedExceptionDomainException.class, () -> service.delete("u1", "admin-1"));
+        verify(userRepository, never()).deleteById(any(UserIdDomainValueObj.class));
     }
 
     @Test
     void deleteAllowsBuiltInUserWhenBuiltinDeleteGranted() {
-        User user = buildExistingUser("u1", UserStatus.ACTIVE);
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.ACTIVE);
         user.setBuiltIn(true);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
         when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
         service.delete("u1", "admin-1");
         TestIo.input("userId", "u1");
         TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
-        verify(userRepository).deleteById(new UserId("u1"));
+        verify(userRepository).deleteById(new UserIdDomainValueObj("u1"));
     }
 
-    private User buildExistingUser(String id, UserStatus status) {
-        return new User(new UserId(id), "testuser", new Password("pwd"), "t@t.com", "123", new LinkedHashSet<>(),
+    private UserDomainAggregate buildExistingUser(String id, UserStatusDomainEnum status) {
+        return new UserDomainAggregate(new UserIdDomainValueObj(id), "testuser", new PasswordDomainValueObj("pwd"), "t@t.com", "123", new LinkedHashSet<>(),
                 status);
     }
 
     @Test
     void activateTransitionsInactiveToActive() {
-        User user = buildExistingUser("u1", UserStatus.INACTIVE);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.INACTIVE);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(UserDomainAggregate.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UserAppDto result = service.activate("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "ACTIVE");
         TestIo.output("status", result.getStatus());
-        assertEquals(UserStatus.ACTIVE.name(), result.getStatus());
-        verify(userRepository).save(any(User.class));
+        assertEquals(UserStatusDomainEnum.ACTIVE.name(), result.getStatus());
+        verify(userRepository).save(any(UserDomainAggregate.class));
     }
 
     @Test
     void activateRejectsLockedUser() {
-        User user = buildExistingUser("u1", UserStatus.LOCKED);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.LOCKED);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
 
         TestIo.input("userId", "u1");
         TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
         assertThrows(IllegalStateTransitionException.class, () -> service.activate("u1", "admin-1"));
-        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository, never()).save(any(UserDomainAggregate.class));
     }
 
     @Test
     void deactivateTransitionsActiveToInactive() {
-        User user = buildExistingUser("u1", UserStatus.ACTIVE);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.ACTIVE);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(UserDomainAggregate.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UserAppDto result = service.deactivate("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "INACTIVE");
         TestIo.output("status", result.getStatus());
-        assertEquals(UserStatus.INACTIVE.name(), result.getStatus());
+        assertEquals(UserStatusDomainEnum.INACTIVE.name(), result.getStatus());
     }
 
     @Test
     void lockTransitionsActiveToLocked() {
-        User user = buildExistingUser("u1", UserStatus.ACTIVE);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.ACTIVE);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(UserDomainAggregate.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UserAppDto result = service.lock("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "LOCKED");
         TestIo.output("status", result.getStatus());
-        assertEquals(UserStatus.LOCKED.name(), result.getStatus());
+        assertEquals(UserStatusDomainEnum.LOCKED.name(), result.getStatus());
     }
 
     @Test
     void lockRejectsInactiveUser() {
-        User user = buildExistingUser("u1", UserStatus.INACTIVE);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.INACTIVE);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
 
         TestIo.input("userId", "u1");
         TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
@@ -302,22 +302,22 @@ class UserAdminServiceImplTest {
 
     @Test
     void unlockTransitionsLockedToActive() {
-        User user = buildExistingUser("u1", UserStatus.LOCKED);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.LOCKED);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
+        when(userRepository.save(any(UserDomainAggregate.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UserAppDto result = service.unlock("u1", "admin-1");
 
         TestIo.input("userId", "u1");
         TestIo.input("targetStatus", "ACTIVE");
         TestIo.output("status", result.getStatus());
-        assertEquals(UserStatus.ACTIVE.name(), result.getStatus());
+        assertEquals(UserStatusDomainEnum.ACTIVE.name(), result.getStatus());
     }
 
     @Test
     void unlockRejectsInactiveUser() {
-        User user = buildExistingUser("u1", UserStatus.INACTIVE);
-        when(userRepository.findById(new UserId("u1"))).thenReturn(Optional.of(user));
+        UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.INACTIVE);
+        when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
 
         TestIo.input("userId", "u1");
         TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());

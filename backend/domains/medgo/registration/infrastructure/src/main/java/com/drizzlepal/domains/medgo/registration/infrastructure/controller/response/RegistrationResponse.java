@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.Gender;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.GenderDomainEnum;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
 
 /** 挂号单响应。 */
 public class RegistrationResponse implements InfrastructureResponse {
@@ -23,7 +23,7 @@ public class RegistrationResponse implements InfrastructureResponse {
 
     private final String patientIdCard;
 
-    private final Gender gender;
+    private final GenderDomainEnum gender;
 
     private final String deptId;
 
@@ -39,7 +39,7 @@ public class RegistrationResponse implements InfrastructureResponse {
 
     private final LocalDate date;
 
-    private final SlotPeriod period;
+    private final SlotPeriodDomainEnum period;
 
     private final BigDecimal fee;
 
@@ -82,8 +82,8 @@ public class RegistrationResponse implements InfrastructureResponse {
      * @param cancelledAt   取消/退号时间
      */
     public RegistrationResponse(String id, String serialNo, String sessionId, String patientName, String patientPhone,
-            String patientIdCard, Gender gender, String deptId, String deptName, String doctorId, String doctorName,
-            String doctorTitle, String shiftId, LocalDate date, SlotPeriod period, BigDecimal fee, String status,
+            String patientIdCard, GenderDomainEnum gender, String deptId, String deptName, String doctorId, String doctorName,
+            String doctorTitle, String shiftId, LocalDate date, SlotPeriodDomainEnum period, BigDecimal fee, String status,
             String payChannel, String remark, LocalDateTime createdAt, LocalDateTime paidAt,
             LocalDateTime cancelledAt) {
         this.id = id;
@@ -134,7 +134,7 @@ public class RegistrationResponse implements InfrastructureResponse {
         return patientIdCard;
     }
 
-    public Gender getGender() {
+    public GenderDomainEnum getGender() {
         return gender;
     }
 
@@ -166,7 +166,7 @@ public class RegistrationResponse implements InfrastructureResponse {
         return date;
     }
 
-    public SlotPeriod getPeriod() {
+    public SlotPeriodDomainEnum getPeriod() {
         return period;
     }
 

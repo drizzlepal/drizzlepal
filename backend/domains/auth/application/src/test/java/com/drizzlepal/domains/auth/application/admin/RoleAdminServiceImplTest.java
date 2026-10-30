@@ -11,15 +11,15 @@ import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.RoleAppServiceImpl;
 import com.drizzlepal.domains.auth.application.dto.CreateRoleAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateRoleAppDto;
-import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
-import com.drizzlepal.domains.auth.domain.model.enums.RoleStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RoleDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.RoleStatusDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
-import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.RoleRepositoryDomainRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 
 class RoleAdminServiceImplTest {
 
-    private RoleRepository roleRepository;
+    private RoleRepositoryDomainRepository roleRepository;
 
     private AuthorizationAppService authorizationService;
 
@@ -40,9 +40,9 @@ class RoleAdminServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        roleRepository = mock(RoleRepository.class);
+        roleRepository = mock(RoleRepositoryDomainRepository.class);
         authorizationService = mock(AuthorizationAppService.class);
-        service = new RoleAppServiceImpl(roleRepository, authorizationService, mock(PermissionCachePort.class),
+        service = new RoleAppServiceImpl(roleRepository, authorizationService, mock(PermissionCachePortDomainPort.class),
                 mock(DomainLogger.class));
     }
 
@@ -51,31 +51,31 @@ class RoleAdminServiceImplTest {
         when(roleRepository.existsByNameAndIdNot("管理员", null)).thenReturn(true);
 
         TestIo.input("name", "管理员");
-        TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
-        assertThrows(RoleNameDuplicateException.class,
+        TestIo.output("exception", RoleNameDuplicateExceptionDomainException.class.getSimpleName());
+        assertThrows(RoleNameDuplicateExceptionDomainException.class,
                 () -> service.create(new CreateRoleAppDto("r1", "管理员", new LinkedHashSet<>()), "admin-1"));
-        verify(roleRepository, never()).save(any(Role.class));
+        verify(roleRepository, never()).save(any(RoleDomainAggregate.class));
     }
 
     @Test
     void updateRejectsNameTakenByAnotherRole() {
-        Role existing = new Role(new RoleId("r1"), "普通用户", RoleStatus.ACTIVE, new LinkedHashSet<>());
-        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
-        when(roleRepository.existsByNameAndIdNot("管理员", new RoleId("r1"))).thenReturn(true);
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "普通用户", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.existsByNameAndIdNot("管理员", new RoleIdDomainValueObj("r1"))).thenReturn(true);
 
         TestIo.input("roleId", "r1");
         TestIo.input("name", "管理员");
-        TestIo.output("exception", RoleNameDuplicateException.class.getSimpleName());
-        assertThrows(RoleNameDuplicateException.class,
+        TestIo.output("exception", RoleNameDuplicateExceptionDomainException.class.getSimpleName());
+        assertThrows(RoleNameDuplicateExceptionDomainException.class,
                 () -> service.update(new UpdateRoleAppDto("r1", "管理员", new LinkedHashSet<>()), "admin-1"));
     }
 
     @Test
     void updateAllowsKeepingOwnName() {
-        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
-        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
-        when(roleRepository.existsByNameAndIdNot("管理员", new RoleId("r1"))).thenReturn(false);
-        when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.existsByNameAndIdNot("管理员", new RoleIdDomainValueObj("r1"))).thenReturn(false);
+        when(roleRepository.save(any(RoleDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.update(new UpdateRoleAppDto("r1", "管理员", new LinkedHashSet<>()), "admin-1");
 
@@ -94,78 +94,78 @@ class RoleAdminServiceImplTest {
         TestIo.output("denied", true);
         assertThrows(RuntimeException.class,
                 () -> service.update(new UpdateRoleAppDto("r1", "管理员", new LinkedHashSet<>()), "admin-1"));
-        verify(roleRepository, never()).findById(any(RoleId.class));
+        verify(roleRepository, never()).findById(any(RoleIdDomainValueObj.class));
     }
 
     @Test
     void activateTransitionsInactiveToActive() {
-        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.INACTIVE, new LinkedHashSet<>());
-        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
-        when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.INACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.save(any(RoleDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.activate("r1", "admin-1");
 
         TestIo.input("roleId", "r1");
         TestIo.input("targetStatus", "ACTIVE");
         TestIo.output("status", result.getStatus());
-        assertEquals(RoleStatus.ACTIVE.name(), result.getStatus());
-        verify(roleRepository).save(any(Role.class));
+        assertEquals(RoleStatusDomainEnum.ACTIVE.name(), result.getStatus());
+        verify(roleRepository).save(any(RoleDomainAggregate.class));
     }
 
     @Test
     void deactivateTransitionsActiveToInactive() {
-        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
-        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
-        when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
+        when(roleRepository.save(any(RoleDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.deactivate("r1", "admin-1");
 
         TestIo.input("roleId", "r1");
         TestIo.input("targetStatus", "INACTIVE");
         TestIo.output("status", result.getStatus());
-        assertEquals(RoleStatus.INACTIVE.name(), result.getStatus());
+        assertEquals(RoleStatusDomainEnum.INACTIVE.name(), result.getStatus());
     }
 
     @Test
     void activateRejectsActiveRole() {
-        Role existing = new Role(new RoleId("r1"), "管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
-        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
 
         TestIo.input("roleId", "r1");
         TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
         assertThrows(IllegalStateTransitionException.class, () -> service.activate("r1", "admin-1"));
-        verify(roleRepository, never()).save(any(Role.class));
+        verify(roleRepository, never()).save(any(RoleDomainAggregate.class));
     }
 
     @Test
     void deleteByIdDeletesRegularRole() {
-        Role existing = new Role(new RoleId("r1"), "普通角色", RoleStatus.ACTIVE, new LinkedHashSet<>());
-        when(roleRepository.findById(new RoleId("r1"))).thenReturn(Optional.of(existing));
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "普通角色", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
 
         service.delete("r1", "admin-1");
 
         TestIo.input("roleId", "r1");
         TestIo.output("deleted", true);
-        verify(roleRepository).deleteById(new RoleId("r1"));
+        verify(roleRepository).deleteById(new RoleIdDomainValueObj("r1"));
     }
 
     @Test
     void deleteRejectsBuiltInRole() {
-        Role existing = new Role(new RoleId("super.admin"), "超级管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("super.admin"), "超级管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         existing.setBuiltIn(true);
-        when(roleRepository.findById(new RoleId("super.admin"))).thenReturn(Optional.of(existing));
+        when(roleRepository.findById(new RoleIdDomainValueObj("super.admin"))).thenReturn(Optional.of(existing));
 
         TestIo.input("roleId", "super.admin");
-        TestIo.output("exception", BuiltInEntityProtectedException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedException.class, () -> service.delete("super.admin", "admin-1"));
-        verify(roleRepository, never()).deleteById(any(RoleId.class));
+        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
+        assertThrows(BuiltInEntityProtectedExceptionDomainException.class, () -> service.delete("super.admin", "admin-1"));
+        verify(roleRepository, never()).deleteById(any(RoleIdDomainValueObj.class));
     }
 
     @Test
     void deleteAllowsBuiltInRoleWhenBuiltinDeleteGranted() {
-        Role existing = new Role(new RoleId("super.admin"), "超级管理员", RoleStatus.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("super.admin"), "超级管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         existing.setBuiltIn(true);
-        when(roleRepository.findById(new RoleId("super.admin"))).thenReturn(Optional.of(existing));
+        when(roleRepository.findById(new RoleIdDomainValueObj("super.admin"))).thenReturn(Optional.of(existing));
         when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
 
         service.delete("super.admin", "admin-1");
@@ -173,7 +173,7 @@ class RoleAdminServiceImplTest {
         TestIo.input("roleId", "super.admin");
         TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
-        verify(roleRepository).deleteById(new RoleId("super.admin"));
+        verify(roleRepository).deleteById(new RoleIdDomainValueObj("super.admin"));
     }
 
 }

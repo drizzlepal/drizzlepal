@@ -10,13 +10,13 @@ import java.util.stream.Collectors;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.message.domain.exception.CommentNotFoundException;
-import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyException;
-import com.drizzlepal.domains.message.domain.exception.MessageNotFoundException;
-import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
-import com.drizzlepal.domains.message.domain.model.aggregate.Message;
-import com.drizzlepal.domains.message.domain.repository.CommentRepository;
-import com.drizzlepal.domains.message.domain.repository.MessageRepository;
+import com.drizzlepal.domains.message.domain.exception.CommentNotFoundExceptionDomainException;
+import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyExceptionDomainException;
+import com.drizzlepal.domains.message.domain.exception.MessageNotFoundExceptionDomainException;
+import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
+import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
+import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
 import com.drizzlepal.domains.message.application.assembler.CommentAppAssembler;
 import com.drizzlepal.domains.message.application.assembler.MessageAppAssembler;
 import com.drizzlepal.domains.message.application.dto.CommentCreateAppDto;
@@ -31,9 +31,9 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 消息与评论应用服务实现。 */
 public class MessageAppServiceImpl implements MessageAppService, ApplicationService {
 
-    private final MessageRepository messageRepository;
+    private final MessageRepositoryDomainRepository messageRepository;
 
-    private final CommentRepository commentRepository;
+    private final CommentRepositoryDomainRepository commentRepository;
 
     /**
      * 构造消息与评论应用服务实现。
@@ -41,7 +41,7 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
      * @param messageRepository 站内消息仓储
      * @param commentRepository 评论仓储
      */
-    public MessageAppServiceImpl(MessageRepository messageRepository, CommentRepository commentRepository) {
+    public MessageAppServiceImpl(MessageRepositoryDomainRepository messageRepository, CommentRepositoryDomainRepository commentRepository) {
         this.messageRepository = messageRepository;
         this.commentRepository = commentRepository;
     }
@@ -49,7 +49,7 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     @Override
     public PageResult<MessageAppDto> listMessages(MessagePageAppDto query, String userId) {
         int offset = (query.getPage() - 1) * query.getSize();
-        List<Message> messages = messageRepository.findByReceiverId(userId, query.getReadStatus(), query.getRelatedId(),
+        List<MessageDomainAggregate> messages = messageRepository.findByReceiverId(userId, query.getReadStatus(), query.getRelatedId(),
                 offset, query.getSize());
         long total = messageRepository.countByReceiverId(userId, query.getReadStatus(), query.getRelatedId());
         List<MessageAppDto> dtos = messages.stream().map(MessageAppAssembler::toDto).toList();
@@ -58,15 +58,15 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
 
     @Override
     public MessageAppDto markRead(String messageId, String userId) {
-        Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new MessageNotFoundException(messageId));
+        MessageDomainAggregate message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new MessageNotFoundExceptionDomainException(messageId));
         if (!userId.equals(message.getReceiverId())) {
             throw new AccessDeniedException("无权标记该消息为已读");
         }
         message.markRead();
         int updated = messageRepository.markReadById(messageId, userId);
         if (updated == 0) {
-            throw new MessageNotFoundException(messageId);
+            throw new MessageNotFoundExceptionDomainException(messageId);
         }
         return MessageAppAssembler.toDto(message);
     }
@@ -76,8 +76,8 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
         int processedCount;
         if (cmd.getMessageIds() != null && !cmd.getMessageIds().isEmpty()) {
             for (String messageId : cmd.getMessageIds()) {
-                Message message = messageRepository.findById(messageId)
-                        .orElseThrow(() -> new MessageNotFoundException(messageId));
+                MessageDomainAggregate message = messageRepository.findById(messageId)
+                        .orElseThrow(() -> new MessageNotFoundExceptionDomainException(messageId));
                 if (!userId.equals(message.getReceiverId())) {
                     throw new AccessDeniedException("无权标记消息 " + messageId + " 为已读");
                 }
@@ -94,13 +94,13 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     public PageResult<CommentAppDto> listComments(CommentPageAppDto query) {
         int offset = (query.getPage() - 1) * query.getSize();
         // 只分页查询顶层评论，total 为顶层评论总数（不包含子回复）
-        List<Comment> topLevelComments = commentRepository.findTopLevelByTarget(query.getTargetType(),
+        List<CommentDomainAggregate> topLevelComments = commentRepository.findTopLevelByTarget(query.getTargetType(),
                 query.getTargetId(), offset, query.getSize());
         long total = commentRepository.countTopLevelByTarget(query.getTargetType(), query.getTargetId());
         // 批量查询各顶层评论的子回复并组装树
         Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
-        for (Comment topLevel : topLevelComments) {
-            List<Comment> children = commentRepository.findChildrenByParentId(topLevel.getId());
+        for (CommentDomainAggregate topLevel : topLevelComments) {
+            List<CommentDomainAggregate> children = commentRepository.findChildrenByParentId(topLevel.getId());
             List<CommentAppDto> childDtos = children.stream().map(child -> CommentAppAssembler.toDto(child, List.of()))
                     .toList();
             childrenMap.put(topLevel.getId(), childDtos);
@@ -122,14 +122,14 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     public CommentAppDto createComment(CommentCreateAppDto cmd, String authorId) {
         String parentId = cmd.getParentId();
         if (parentId != null && !parentId.isBlank()) {
-            Comment parent = commentRepository.findById(parentId)
-                    .orElseThrow(() -> new CommentNotFoundException(parentId));
+            CommentDomainAggregate parent = commentRepository.findById(parentId)
+                    .orElseThrow(() -> new CommentNotFoundExceptionDomainException(parentId));
             if (!parent.isTopLevel()) {
-                throw new InvalidNestedReplyException("回复目标已是一级回复，不允许继续嵌套");
+                throw new InvalidNestedReplyExceptionDomainException("回复目标已是一级回复，不允许继续嵌套");
             }
         }
 
-        Comment comment = new Comment(UUID.randomUUID().toString(), cmd.getTargetType(), cmd.getTargetId(), authorId,
+        CommentDomainAggregate comment = new CommentDomainAggregate(UUID.randomUUID().toString(), cmd.getTargetType(), cmd.getTargetId(), authorId,
                 parentId, cmd.getContent());
         comment = commentRepository.save(comment);
         return CommentAppAssembler.toDto(comment, List.of());
@@ -137,8 +137,8 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
 
     @Override
     public void deleteComment(String commentId, String userId) {
-        Comment comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new CommentNotFoundException(commentId));
+        CommentDomainAggregate comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new CommentNotFoundExceptionDomainException(commentId));
         if (!userId.equals(comment.getAuthorId())) {
             throw new AccessDeniedException("无权删除该评论");
         }
@@ -153,7 +153,7 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
         List<CommentAppDto> dtos = new ArrayList<>();
         Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
         for (String id : commentIds) {
-            Comment comment = commentRepository.findById(id).orElseThrow(() -> new CommentNotFoundException(id));
+            CommentDomainAggregate comment = commentRepository.findById(id).orElseThrow(() -> new CommentNotFoundExceptionDomainException(id));
             CommentAppDto dto = CommentAppAssembler.toDto(comment, List.of());
             if (comment.isTopLevel()) {
                 dtos.add(dto);
@@ -178,10 +178,10 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
      * @param comments 扁平评论列表
      * @return 嵌套后的评论 DTO 列表
      */
-    private List<CommentAppDto> buildCommentTree(List<Comment> comments) {
+    private List<CommentAppDto> buildCommentTree(List<CommentDomainAggregate> comments) {
         Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
         List<CommentAppDto> topLevel = new ArrayList<>();
-        for (Comment comment : comments) {
+        for (CommentDomainAggregate comment : comments) {
             CommentAppDto dto = CommentAppAssembler.toDto(comment, List.of());
             if (comment.isTopLevel()) {
                 topLevel.add(dto);

@@ -11,21 +11,21 @@ import com.drizzlepal.domains.resume.application.dto.CreateKnowledgeAppDto;
 import com.drizzlepal.domains.resume.application.dto.KnowledgeAppDto;
 import com.drizzlepal.domains.resume.application.assembler.ResultMapperAppAssembler;
 import com.drizzlepal.domains.resume.application.dto.UpdateKnowledgeAppDto;
-import com.drizzlepal.domains.resume.domain.exception.KnowledgeEntryNotFoundException;
-import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundException;
-import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntry;
-import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
-import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepository;
-import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
+import com.drizzlepal.domains.resume.domain.exception.KnowledgeEntryNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntryDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepositoryDomainRepository;
+import com.drizzlepal.domains.resume.domain.repository.SkillRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 知识条目应用服务实现：知识 CRUD、条件列表与技能关联替换。 */
 public class KnowledgeAppServiceImpl implements KnowledgeAppService, ApplicationService {
 
-    private final KnowledgeEntryRepository knowledgeEntryRepository;
+    private final KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository;
 
-    private final SkillRepository skillRepository;
+    private final SkillRepositoryDomainRepository skillRepository;
 
     private final DomainLogger domainLogger;
 
@@ -36,7 +36,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
      * @param skillRepository          技能仓储
      * @param domainLogger             领域日志
      */
-    public KnowledgeAppServiceImpl(KnowledgeEntryRepository knowledgeEntryRepository, SkillRepository skillRepository,
+    public KnowledgeAppServiceImpl(KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository, SkillRepositoryDomainRepository skillRepository,
             DomainLogger domainLogger) {
         this.knowledgeEntryRepository = knowledgeEntryRepository;
         this.skillRepository = skillRepository;
@@ -45,7 +45,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
 
     @Override
     public KnowledgeAppDto create(CreateKnowledgeAppDto command, String ownerId) {
-        KnowledgeEntry entry = new KnowledgeEntry(new KnowledgeEntryId(UUID.randomUUID().toString()), ownerId,
+        KnowledgeEntryDomainAggregate entry = new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj(UUID.randomUUID().toString()), ownerId,
                 command.getTitle(), command.getSummary(), command.getBody(), command.getBodyFormat(),
                 command.getSkillIds());
         List<String> skillIds = entry.getSkillIds();
@@ -59,7 +59,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
 
     @Override
     public KnowledgeAppDto update(UpdateKnowledgeAppDto command, String ownerId) {
-        KnowledgeEntry entry = requireOwnedKnowledge(command.getId(), ownerId);
+        KnowledgeEntryDomainAggregate entry = requireOwnedKnowledge(command.getId(), ownerId);
         entry.setTitle(command.getTitle());
         entry.setSummary(command.getSummary());
         entry.setBody(command.getBody());
@@ -76,7 +76,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
 
     @Override
     public void delete(String id, String ownerId) {
-        KnowledgeEntry entry = requireOwnedKnowledge(id, ownerId);
+        KnowledgeEntryDomainAggregate entry = requireOwnedKnowledge(id, ownerId);
         knowledgeEntryRepository.deleteRelationsByKnowledgeId(entry.getId().getValue());
         knowledgeEntryRepository.deleteById(entry.getId());
         domainLogger.operation("删除知识条目 knowledgeId={} ownerId={}", entry.getId().getValue(), ownerId);
@@ -84,18 +84,18 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
 
     @Override
     public List<KnowledgeAppDto> list(String keyword, String skillId, String ownerId) {
-        List<KnowledgeEntry> entries = knowledgeEntryRepository.findByOwner(ownerId, keyword, skillId);
+        List<KnowledgeEntryDomainAggregate> entries = knowledgeEntryRepository.findByOwner(ownerId, keyword, skillId);
         List<String> knowledgeIds = entries.stream().map(entry -> entry.getId().getValue()).toList();
         Map<String, List<String>> skillIndex = knowledgeEntryRepository.skillIdsByKnowledgeIds(knowledgeIds);
         return entries.stream().map(entry -> ResultMapperAppAssembler.toKnowledgeResult(entry,
                 skillIndex.getOrDefault(entry.getId().getValue(), List.of()))).toList();
     }
 
-    private KnowledgeEntry requireOwnedKnowledge(String id, String ownerId) {
-        KnowledgeEntry entry = knowledgeEntryRepository.findById(new KnowledgeEntryId(id))
-                .orElseThrow(() -> new KnowledgeEntryNotFoundException(id));
+    private KnowledgeEntryDomainAggregate requireOwnedKnowledge(String id, String ownerId) {
+        KnowledgeEntryDomainAggregate entry = knowledgeEntryRepository.findById(new KnowledgeEntryIdDomainValueObj(id))
+                .orElseThrow(() -> new KnowledgeEntryNotFoundExceptionDomainException(id));
         if (!entry.getOwnerId().equals(ownerId)) {
-            throw new KnowledgeEntryNotFoundException(id);
+            throw new KnowledgeEntryNotFoundExceptionDomainException(id);
         }
         return entry;
     }
@@ -104,11 +104,11 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
         if (skillIds.isEmpty()) {
             return;
         }
-        Set<String> found = skillRepository.findByIds(skillIds.stream().map(SkillId::new).toList()).stream()
+        Set<String> found = skillRepository.findByIds(skillIds.stream().map(SkillIdDomainValueObj::new).toList()).stream()
                 .map(skill -> skill.getId().getValue()).collect(Collectors.toSet());
         for (String skillId : skillIds) {
             if (!found.contains(skillId)) {
-                throw new SkillNotFoundException(skillId);
+                throw new SkillNotFoundExceptionDomainException(skillId);
             }
         }
     }

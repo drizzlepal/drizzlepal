@@ -24,7 +24,7 @@ import com.drizzlepal.domains.medgo.registration.application.dto.CreateRegistrat
 import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationAppDto;
 import com.drizzlepal.domains.medgo.registration.application.exception.RegistrationSessionRequiredAppException;
 import com.drizzlepal.domains.medgo.registration.application.service.RegistrationAppService;
-import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatusDomainEnum;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.request.RegistrationCreateRequest;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.PageResponse;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.RegistrationResponse;
@@ -111,12 +111,12 @@ public class RegistrationController implements InfrastructureController {
     @GetMapping
     public ResponseEntity<PageResponse<RegistrationResponse>> page(
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId,
-            @RequestParam(required = false) RegistrationStatus status,
+            @RequestParam(required = false) RegistrationStatusDomainEnum status,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate dateFrom,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/registrations page page={} size={} status={} dateFrom={}", page,
                 size, status, dateFrom);
-        Set<RegistrationStatus> statuses = status == null ? Set.of() : Set.of(status);
+        Set<RegistrationStatusDomainEnum> statuses = status == null ? Set.of() : Set.of(status);
         PageResult<RegistrationAppDto> result = registrationService.listBySession(requireSession(sessionId), statuses,
                 dateFrom, page, size);
         return ResponseEntity.ok(new PageResponse<>(result.getRecords().stream().map(this::toResponse).toList(),

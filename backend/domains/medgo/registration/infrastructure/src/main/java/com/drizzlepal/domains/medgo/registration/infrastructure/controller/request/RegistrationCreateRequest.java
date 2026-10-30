@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.controller.request;
 
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.Gender;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.GenderDomainEnum;
 
 import jakarta.validation.constraints.NotBlank;
 
@@ -18,7 +18,7 @@ public class RegistrationCreateRequest implements InfrastructureRequest {
 
     private String patientIdCard;
 
-    private Gender gender;
+    private GenderDomainEnum gender;
 
     private String remark;
 
@@ -54,11 +54,11 @@ public class RegistrationCreateRequest implements InfrastructureRequest {
         this.patientIdCard = patientIdCard;
     }
 
-    public Gender getGender() {
+    public GenderDomainEnum getGender() {
         return gender;
     }
 
-    public void setGender(Gender gender) {
+    public void setGender(GenderDomainEnum gender) {
         this.gender = gender;
     }
 

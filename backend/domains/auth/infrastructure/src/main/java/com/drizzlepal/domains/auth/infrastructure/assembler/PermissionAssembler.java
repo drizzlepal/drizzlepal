@@ -4,9 +4,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
-import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.PermissionDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
@@ -21,7 +21,7 @@ public final class PermissionAssembler implements InfrastructureAssembler {
      * @param permission 权限聚合
      * @return 权限数据对象
      */
-    public static PermissionDO toDO(Permission permission) {
+    public static PermissionDO toDO(PermissionDomainAggregate permission) {
         PermissionDO permissionDO = new PermissionDO();
         permissionDO.setId(permission.getId().getValue());
         permissionDO.setName(permission.getName());
@@ -36,9 +36,9 @@ public final class PermissionAssembler implements InfrastructureAssembler {
      * @param resourceIds  资源 ID 列表
      * @return 权限聚合
      */
-    public static Permission toDomain(PermissionDO permissionDO, List<String> resourceIds) {
-        Set<ResourceId> resources = toResourceIds(resourceIds);
-        Permission permission = new Permission(new PermissionId(permissionDO.getId()), permissionDO.getName(),
+    public static PermissionDomainAggregate toDomain(PermissionDO permissionDO, List<String> resourceIds) {
+        Set<ResourceIdDomainValueObj> resources = toResourceIds(resourceIds);
+        PermissionDomainAggregate permission = new PermissionDomainAggregate(new PermissionIdDomainValueObj(permissionDO.getId()), permissionDO.getName(),
                 resources);
         permission.setCreatedAt(permissionDO.getCreatedAt());
         permission.setUpdatedAt(permissionDO.getUpdatedAt());
@@ -51,10 +51,10 @@ public final class PermissionAssembler implements InfrastructureAssembler {
         return permission;
     }
 
-    private static Set<ResourceId> toResourceIds(List<String> resourceIds) {
-        Set<ResourceId> resources = new LinkedHashSet<>();
+    private static Set<ResourceIdDomainValueObj> toResourceIds(List<String> resourceIds) {
+        Set<ResourceIdDomainValueObj> resources = new LinkedHashSet<>();
         for (String resourceId : resourceIds) {
-            resources.add(new ResourceId(resourceId));
+            resources.add(new ResourceIdDomainValueObj(resourceId));
         }
         return resources;
     }

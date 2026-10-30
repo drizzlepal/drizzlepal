@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.content.domain.model.aggregate.Content;
-import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
-import com.drizzlepal.domains.content.domain.model.enums.ContentType;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
-import com.drizzlepal.domains.content.domain.repository.ContentRepository;
+import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentMapper;
@@ -24,16 +24,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ContentRepository contentRepository;
+    private ContentRepositoryDomainRepository contentRepository;
 
     @Autowired
     private ContentMapper contentMapper;
 
     @Test
     void saveAndFindById_shouldReturnSavedContent() {
-        Content saved = contentRepository.save(content("content-1", "user-1", "内容标题", List.of("tag-1")));
+        ContentDomainAggregate saved = contentRepository.save(content("content-1", "user-1", "内容标题", List.of("tag-1")));
 
-        Optional<Content> found = contentRepository.findById(new ContentId("content-1"));
+        Optional<ContentDomainAggregate> found = contentRepository.findById(new ContentIdDomainValueObj("content-1"));
 
         TestIo.input("contentId", "content-1");
         TestIo.output("found", found.isPresent());
@@ -60,19 +60,19 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     void deleteById_shouldSoftDeleteContent() {
         contentRepository.save(content("content-delete", "user-1", "待删除内容", List.of()));
 
-        contentRepository.deleteById(new ContentId("content-delete"));
+        contentRepository.deleteById(new ContentIdDomainValueObj("content-delete"));
 
         ContentDO dataObject = contentMapper.selectById("content-delete");
 
         TestIo.input("contentId", "content-delete");
         TestIo.output("deleted", dataObject.getDeleted());
         assertTrue(dataObject.getDeleted());
-        assertFalse(contentRepository.findById(new ContentId("content-delete")).isPresent());
+        assertFalse(contentRepository.findById(new ContentIdDomainValueObj("content-delete")).isPresent());
     }
 
-    private Content content(String id, String ownerId, String title, List<String> tagIds) {
-        return new Content(new ContentId(id), ownerId, ContentType.ARTICLE, title, "摘要", "MARKDOWN", "正文",
-                ContentStatus.PUBLISHED, Visibility.PUBLIC, null, tagIds);
+    private ContentDomainAggregate content(String id, String ownerId, String title, List<String> tagIds) {
+        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, ContentTypeDomainEnum.ARTICLE, title, "摘要", "MARKDOWN", "正文",
+                ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null, tagIds);
     }
 
 }

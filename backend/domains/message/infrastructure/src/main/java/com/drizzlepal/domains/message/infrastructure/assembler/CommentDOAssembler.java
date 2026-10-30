@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.message.infrastructure.assembler;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
+import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentDO;
 
 /** 评论 DO 与领域模型之间的装配器。 */
@@ -15,7 +15,7 @@ public final class CommentDOAssembler implements InfrastructureAssembler {
      * @param comment 评论领域模型
      * @return 评论数据对象
      */
-    public static CommentDO toDataObject(Comment comment) {
+    public static CommentDO toDataObject(CommentDomainAggregate comment) {
         CommentDO dataObject = new CommentDO();
         dataObject.setId(comment.getId());
         dataObject.setTargetType(comment.getTargetType());
@@ -34,11 +34,11 @@ public final class CommentDOAssembler implements InfrastructureAssembler {
      * @param dataObject 评论数据对象
      * @return 评论领域模型
      */
-    public static Comment toDomain(CommentDO dataObject) {
+    public static CommentDomainAggregate toDomain(CommentDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        Comment comment = new Comment(dataObject.getId(), dataObject.getTargetType(), dataObject.getTargetId(),
+        CommentDomainAggregate comment = new CommentDomainAggregate(dataObject.getId(), dataObject.getTargetType(), dataObject.getTargetId(),
                 dataObject.getAuthorId(), dataObject.getParentId(), dataObject.getContent());
         comment.setLikeCount(dataObject.getLikeCount());
         comment.setStatus(dataObject.getStatus());

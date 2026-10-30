@@ -13,31 +13,31 @@ import com.drizzlepal.domains.auth.application.dto.OrganizationNodeAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateOrganizationAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
-import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
-import com.drizzlepal.domains.auth.domain.port.CategoryInfo;
-import com.drizzlepal.domains.auth.domain.port.TagInfo;
-import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
+import com.drizzlepal.domains.auth.domain.exception.OrganizationNameDuplicateExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.OrganizationDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatusDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.CategoryInfoDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
+import com.drizzlepal.domains.auth.domain.repository.OrganizationRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class OrganizationAppServiceImpl implements OrganizationAppService, ApplicationService {
 
-    private final OrganizationRepository organizationRepository;
+    private final OrganizationRepositoryDomainRepository organizationRepository;
 
     private final AuthorizationAppService authorizationService;
 
     private final DomainLogger domainLogger;
 
-    private final TagQueryPort tagQueryPort;
+    private final TagQueryPortDomainPort tagQueryPort;
 
     private final OrganizationTagAppService organizationTagValidator;
 
-    public OrganizationAppServiceImpl(OrganizationRepository organizationRepository,
-            AuthorizationAppService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort,
+    public OrganizationAppServiceImpl(OrganizationRepositoryDomainRepository organizationRepository,
+            AuthorizationAppService authorizationService, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
             OrganizationTagAppService organizationTagValidator) {
         this.organizationRepository = organizationRepository;
         this.authorizationService = authorizationService;
@@ -50,10 +50,10 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
     public OrganizationAppDto create(CreateOrganizationAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.create");
         ensureNameUnique(null, command.getName());
-        OrganizationId id = new OrganizationId(command.getId());
-        OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
-        Organization organization = new Organization(id, command.getName(), parentId, command.getSort(),
-                OrganizationStatus.ACTIVE, command.getDescription());
+        OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj(command.getId());
+        OrganizationIdDomainValueObj parentId = command.getParentId() != null ? new OrganizationIdDomainValueObj(command.getParentId()) : null;
+        OrganizationDomainAggregate organization = new OrganizationDomainAggregate(id, command.getName(), parentId, command.getSort(),
+                OrganizationStatusDomainEnum.ACTIVE, command.getDescription());
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
@@ -64,12 +64,12 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
     @Override
     public OrganizationAppDto update(UpdateOrganizationAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
-        OrganizationId id = new OrganizationId(command.getId());
-        Organization organization = organizationRepository.findById(id)
+        OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj(command.getId());
+        OrganizationDomainAggregate organization = organizationRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
         ensureNameUnique(id, command.getName());
         organization.setName(command.getName());
-        OrganizationId parentId = command.getParentId() != null ? new OrganizationId(command.getParentId()) : null;
+        OrganizationIdDomainValueObj parentId = command.getParentId() != null ? new OrganizationIdDomainValueObj(command.getParentId()) : null;
         organization.setParentId(parentId);
         organization.setSort(command.getSort());
         organization.setDescription(command.getDescription());
@@ -83,8 +83,8 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
     @Override
     public OrganizationAppDto findById(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.detail");
-        OrganizationId organizationId = new OrganizationId(id);
-        Organization organization = organizationRepository.findById(organizationId)
+        OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
+        OrganizationDomainAggregate organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
         return toResult(organization);
     }
@@ -92,14 +92,14 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
     @Override
     public List<OrganizationNodeAppDto> findTree(String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.tree");
-        List<Organization> all = organizationRepository.findAll();
+        List<OrganizationDomainAggregate> all = organizationRepository.findAll();
         return buildTree(all, null);
     }
 
     @Override
     public PageResult<OrganizationAppDto> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.page");
-        PageResult<Organization> organizationPage = organizationRepository.findPage(pageable.getPage(),
+        PageResult<OrganizationDomainAggregate> organizationPage = organizationRepository.findPage(pageable.getPage(),
                 pageable.getSize(), keyword);
         List<OrganizationAppDto> records = organizationPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, organizationPage.getTotal(), organizationPage.getPage(),
@@ -109,26 +109,26 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
     @Override
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.delete");
-        OrganizationId organizationId = new OrganizationId(id);
+        OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         organizationRepository.deleteById(organizationId);
         domainLogger.operation("删除组织 organizationId={}", organizationId.getValue());
     }
 
     @Override
     public OrganizationAppDto activate(String id, String operatorId) {
-        return applyStatusTransition(id, operatorId, "启用", Organization::activate);
+        return applyStatusTransition(id, operatorId, "启用", OrganizationDomainAggregate::activate);
     }
 
     @Override
     public OrganizationAppDto deactivate(String id, String operatorId) {
-        return applyStatusTransition(id, operatorId, "停用", Organization::deactivate);
+        return applyStatusTransition(id, operatorId, "停用", OrganizationDomainAggregate::deactivate);
     }
 
     private OrganizationAppDto applyStatusTransition(String id, String operatorId, String action,
-            java.util.function.Consumer<Organization> transition) {
+            java.util.function.Consumer<OrganizationDomainAggregate> transition) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
-        OrganizationId organizationId = new OrganizationId(id);
-        Organization organization = organizationRepository.findById(organizationId)
+        OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
+        OrganizationDomainAggregate organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
         transition.accept(organization);
         organizationRepository.save(organization);
@@ -137,11 +137,11 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         return toResult(organization);
     }
 
-    private void validateChildTags(OrganizationId parentId, List<String> childTagIds) {
+    private void validateChildTags(OrganizationIdDomainValueObj parentId, List<String> childTagIds) {
         if (parentId == null || childTagIds == null || childTagIds.isEmpty()) {
             return;
         }
-        Organization parent = organizationRepository.findById(parentId)
+        OrganizationDomainAggregate parent = organizationRepository.findById(parentId)
                 .orElseThrow(() -> new EntityNotFoundAppException("父组织不存在"));
         List<String> parentTagIds = parent.getTagIds();
         if (parentTagIds == null || parentTagIds.isEmpty()) {
@@ -153,8 +153,8 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         if (allTagIds.isEmpty()) {
             return;
         }
-        Map<String, TagInfo> tagInfoMap = tagQueryPort.findByIds(new java.util.ArrayList<>(allTagIds)).stream()
-                .collect(Collectors.toMap(TagInfo::getId, t -> t));
+        Map<String, TagInfoDomainValueObj> tagInfoMap = tagQueryPort.findByIds(new java.util.ArrayList<>(allTagIds)).stream()
+                .collect(Collectors.toMap(TagInfoDomainValueObj::getId, t -> t));
         Set<String> parentCategoryIds = parentTagIds.stream().filter(id -> id != null && !id.isBlank())
                 .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).flatMap(tag -> tag.getCategoryIds().stream())
                 .collect(Collectors.toSet());
@@ -165,25 +165,25 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         if (parentCategoryIds.isEmpty() || childCategoryIds.isEmpty()) {
             return;
         }
-        List<CategoryInfo> categoryTree = tagQueryPort.findCategoryTree();
+        List<CategoryInfoDomainValueObj> categoryTree = tagQueryPort.findCategoryTree();
         organizationTagValidator.validateChildTags(parentCategoryIds, childCategoryIds, categoryTree);
     }
 
-    private void ensureNameUnique(OrganizationId id, String name) {
+    private void ensureNameUnique(OrganizationIdDomainValueObj id, String name) {
         if (organizationRepository.existsByNameAndIdNot(name, id)) {
-            throw new OrganizationNameDuplicateException(name);
+            throw new OrganizationNameDuplicateExceptionDomainException(name);
         }
     }
 
-    private List<OrganizationNodeAppDto> buildTree(List<Organization> all, OrganizationId parentId) {
-        return TreeBuilder.build(all, parentId, Organization::getParentId, Organization::getId,
+    private List<OrganizationNodeAppDto> buildTree(List<OrganizationDomainAggregate> all, OrganizationIdDomainValueObj parentId) {
+        return TreeBuilder.build(all, parentId, OrganizationDomainAggregate::getParentId, OrganizationDomainAggregate::getId,
                 (org, children) -> new OrganizationNodeAppDto(org.getId().getValue(), org.getName(),
                         org.getParentId() != null ? org.getParentId().getValue() : null, org.getSort(), org.getStatus(),
                         org.getDescription(), org.getTagIds(), org.getCreatedAt(), org.getUpdatedAt(),
                         org.getCreatedBy(), org.getUpdatedBy(), children));
     }
 
-    private OrganizationAppDto toResult(Organization organization) {
+    private OrganizationAppDto toResult(OrganizationDomainAggregate organization) {
         return new OrganizationAppDto(organization.getId().getValue(), organization.getName(),
                 organization.getParentId() != null ? organization.getParentId().getValue() : null,
                 organization.getSort(), organization.getStatus(), organization.getDescription(),

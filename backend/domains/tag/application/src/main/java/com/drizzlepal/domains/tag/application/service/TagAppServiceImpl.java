@@ -17,20 +17,20 @@ import com.drizzlepal.domains.tag.application.dto.TagAppDto;
 import com.drizzlepal.domains.tag.application.dto.UpdateTagAppDto;
 import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
 import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
-import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateException;
-import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundException;
-import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotProvidedException;
-import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateException;
-import com.drizzlepal.domains.tag.domain.exception.TagNotFoundException;
-import com.drizzlepal.domains.tag.domain.exception.TagReferencedException;
-import com.drizzlepal.domains.tag.domain.exception.TagSlugDuplicateException;
-import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
-import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
-import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
-import com.drizzlepal.domains.tag.domain.port.TagCachePort;
-import com.drizzlepal.domains.tag.domain.repository.TagRepository;
+import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotProvidedExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagNotFoundExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagReferencedExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagSlugDuplicateExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
+import com.drizzlepal.domains.tag.domain.port.TagCachePortDomainPort;
+import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class TagAppServiceImpl implements TagAppService, ApplicationService {
@@ -49,11 +49,11 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
 
     private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
 
-    private final TagRepository tagRepository;
+    private final TagRepositoryDomainRepository tagRepository;
 
-    private final TagCategoryRepository tagCategoryRepository;
+    private final TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
-    private final TagCachePort tagCachePort;
+    private final TagCachePortDomainPort tagCachePort;
 
     private final DomainLogger domainLogger;
 
@@ -72,8 +72,8 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
      * @param tagAuthorizationPort  标签授权端口
      * @param tagReferencePort      标签跨域引用端口
      */
-    public TagAppServiceImpl(TagRepository tagRepository, TagCategoryRepository tagCategoryRepository,
-            TagCachePort tagCachePort, DomainLogger domainLogger, TagAuthorizationAppPort tagAuthorizationPort,
+    public TagAppServiceImpl(TagRepositoryDomainRepository tagRepository, TagCategoryRepositoryDomainRepository tagCategoryRepository,
+            TagCachePortDomainPort tagCachePort, DomainLogger domainLogger, TagAuthorizationAppPort tagAuthorizationPort,
             TagReferenceAppPort tagReferencePort) {
         this.tagRepository = tagRepository;
         this.tagCategoryRepository = tagCategoryRepository;
@@ -86,16 +86,16 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     @Override
     public TagAppDto create(CreateTagAppDto command, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
-        Set<TagCategoryId> categoryIds = resolveCategoryIds(command.getCategoryIds());
+        Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
         categoryIds.forEach(categoryId -> {
-            TagCategory category = ensureCategoryExists(categoryId);
+            TagCategoryDomainAggregate category = ensureCategoryExists(categoryId);
             tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
                     RESOURCE_CREATE);
         });
         ensureNameUnique(null, command.getName());
         ensureSlugUnique(null, command.getSlug());
         Set<String> aliases = resolveAliases(null, command.getAliases());
-        Tag tag = new Tag(new TagId(UUID.randomUUID().toString()), command.getName(), blankToNull(command.getSlug()),
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(UUID.randomUUID().toString()), command.getName(), blankToNull(command.getSlug()),
                 command.getColor(), command.getDescription(), categoryIds);
         tag.replaceAliases(aliases);
         tag.setCreatedBy(operatorId);
@@ -109,13 +109,13 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     @Override
     public TagAppDto update(UpdateTagAppDto command, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
-        TagId tagId = new TagId(command.getId());
-        Set<TagCategoryId> categoryIds = resolveCategoryIds(command.getCategoryIds());
-        Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(command.getId()));
+        TagIdDomainValueObj tagId = new TagIdDomainValueObj(command.getId());
+        Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
+        TagDomainAggregate tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getId()));
         tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), toCategoryIdValues(tag.getCategoryIds()),
                 tag.getCreatedBy(), RESOURCE_UPDATE);
         categoryIds.forEach(categoryId -> {
-            TagCategory category = ensureCategoryExists(categoryId);
+            TagCategoryDomainAggregate category = ensureCategoryExists(categoryId);
             tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
                     RESOURCE_UPDATE);
         });
@@ -138,7 +138,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     @Override
     public TagAppDto findById(String id, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
-        return tagRepository.findById(new TagId(id)).map(tag -> {
+        return tagRepository.findById(new TagIdDomainValueObj(id)).map(tag -> {
             tagAuthorizationPort.ensureTagInScope(operatorId, tag.getId().getValue(),
                     toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy(), RESOURCE_DETAIL);
             return toResult(tag);
@@ -152,7 +152,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
             return List.of();
         }
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_ALL);
-        return tagRepository.findByIds(ids.stream().map(TagId::new).toList()).stream().filter(tag -> scope
+        return tagRepository.findByIds(ids.stream().map(TagIdDomainValueObj::new).toList()).stream().filter(tag -> scope
                 .allowsTag(tag.getId().getValue(), toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy()))
                 .map(this::toResult).toList();
     }
@@ -166,15 +166,15 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return tagRepository.findByIds(ids.stream().map(TagId::new).toList()).stream().map(this::toResult).toList();
+        return tagRepository.findByIds(ids.stream().map(TagIdDomainValueObj::new).toList()).stream().map(this::toResult).toList();
     }
 
     @Override
     public PageResult<TagAppDto> page(Pageable pageable, String keyword, String categoryId, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
-        TagCategoryId tagCategoryId = categoryId == null || categoryId.isBlank() ? null : new TagCategoryId(categoryId);
-        PageResult<Tag> tagPage;
+        TagCategoryIdDomainValueObj tagCategoryId = categoryId == null || categoryId.isBlank() ? null : new TagCategoryIdDomainValueObj(categoryId);
+        PageResult<TagDomainAggregate> tagPage;
         if (scope == null) {
             tagPage = tagRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId, null, null,
                     null, null, null, null);
@@ -190,14 +190,14 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     @Override
     public void delete(String id, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
-        TagId tagId = new TagId(id);
-        Tag tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundException(id));
+        TagIdDomainValueObj tagId = new TagIdDomainValueObj(id);
+        TagDomainAggregate tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundExceptionDomainException(id));
         tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), toCategoryIdValues(tag.getCategoryIds()),
                 tag.getCreatedBy(), RESOURCE_DELETE);
         tag.assertDeletable(tagAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
         long references = tagReferencePort.count(tagId.getValue());
         if (references > 0) {
-            throw new TagReferencedException(id, references);
+            throw new TagReferencedExceptionDomainException(id, references);
         }
         tagRepository.deleteById(tagId);
         tagCachePort.evictAll();
@@ -207,12 +207,12 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     @Override
     public TagAppDto merge(MergeTagAppDto command, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
-        TagId sourceId = new TagId(command.getSourceId());
-        TagId targetId = new TagId(command.getTargetId());
-        Tag source = tagRepository.findById(sourceId)
-                .orElseThrow(() -> new TagNotFoundException(command.getSourceId()));
-        Tag target = tagRepository.findById(targetId)
-                .orElseThrow(() -> new TagNotFoundException(command.getTargetId()));
+        TagIdDomainValueObj sourceId = new TagIdDomainValueObj(command.getSourceId());
+        TagIdDomainValueObj targetId = new TagIdDomainValueObj(command.getTargetId());
+        TagDomainAggregate source = tagRepository.findById(sourceId)
+                .orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getSourceId()));
+        TagDomainAggregate target = tagRepository.findById(targetId)
+                .orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getTargetId()));
         source.assertMergeableInto(target);
         tagAuthorizationPort.ensureTagInScope(operatorId, sourceId.getValue(),
                 toCategoryIdValues(source.getCategoryIds()), source.getCreatedBy(), RESOURCE_UPDATE);
@@ -229,18 +229,18 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         return toResult(target);
     }
 
-    private void ensureNameUniqueAfterMerge(Tag target, Tag source) {
+    private void ensureNameUniqueAfterMerge(TagDomainAggregate target, TagDomainAggregate source) {
         // 合并时源标签的名称/别名会消失，仅需检查目标名称不会与既有其他标签冲突
         if (tagRepository.existsByNameAndIdNot(target.getName(), target.getId())) {
-            throw new TagNameDuplicateException(target.getName());
+            throw new TagNameDuplicateExceptionDomainException(target.getName());
         }
         if (source.getSlug() != null && !source.getSlug().isBlank()
                 && tagRepository.existsBySlugAndIdNot(source.getSlug(), target.getId())) {
-            throw new TagSlugDuplicateException(source.getSlug());
+            throw new TagSlugDuplicateExceptionDomainException(source.getSlug());
         }
     }
 
-    private Set<String> resolveAliases(TagId tagId, List<String> aliases) {
+    private Set<String> resolveAliases(TagIdDomainValueObj tagId, List<String> aliases) {
         if (aliases == null || aliases.isEmpty()) {
             return Set.of();
         }
@@ -250,58 +250,58 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         if (resolved.size() != trimmed.size()) {
             trimmed.stream().filter(alias -> Collections.frequency(trimmed, alias) > 1).findFirst()
                     .ifPresent(duplicate -> {
-                        throw new TagAliasDuplicateException(duplicate);
+                        throw new TagAliasDuplicateExceptionDomainException(duplicate);
                     });
         }
         resolved.forEach(alias -> {
             if (tagRepository.existsByAliasAndIdNot(alias, tagId)) {
-                throw new TagAliasDuplicateException(alias);
+                throw new TagAliasDuplicateExceptionDomainException(alias);
             }
         });
         return resolved;
     }
 
-    private void ensureNameUnique(TagId id, String name) {
+    private void ensureNameUnique(TagIdDomainValueObj id, String name) {
         if (tagRepository.existsByNameAndIdNot(name, id)) {
-            throw new TagNameDuplicateException(name);
+            throw new TagNameDuplicateExceptionDomainException(name);
         }
     }
 
-    private void ensureSlugUnique(TagId id, String slug) {
+    private void ensureSlugUnique(TagIdDomainValueObj id, String slug) {
         if (slug == null || slug.isBlank()) {
             return;
         }
         if (tagRepository.existsBySlugAndIdNot(slug, id)) {
-            throw new TagSlugDuplicateException(slug);
+            throw new TagSlugDuplicateExceptionDomainException(slug);
         }
     }
 
-    private TagCategory ensureCategoryExists(TagCategoryId categoryId) {
+    private TagCategoryDomainAggregate ensureCategoryExists(TagCategoryIdDomainValueObj categoryId) {
         return tagCategoryRepository.findById(categoryId)
-                .orElseThrow(() -> new TagCategoryNotFoundException(categoryId.getValue()));
+                .orElseThrow(() -> new TagCategoryNotFoundExceptionDomainException(categoryId.getValue()));
     }
 
-    private Set<TagCategoryId> resolveCategoryIds(List<String> categoryIds) {
+    private Set<TagCategoryIdDomainValueObj> resolveCategoryIds(List<String> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) {
-            throw new TagCategoryNotProvidedException();
+            throw new TagCategoryNotProvidedExceptionDomainException();
         }
-        Set<TagCategoryId> resolved = categoryIds.stream().filter(value -> value != null && !value.isBlank())
-                .map(TagCategoryId::new).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+        Set<TagCategoryIdDomainValueObj> resolved = categoryIds.stream().filter(value -> value != null && !value.isBlank())
+                .map(TagCategoryIdDomainValueObj::new).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
         if (resolved.isEmpty()) {
-            throw new TagCategoryNotProvidedException();
+            throw new TagCategoryNotProvidedExceptionDomainException();
         }
         return resolved;
     }
 
-    private List<String> toCategoryIdValues(Set<TagCategoryId> categoryIds) {
-        return categoryIds.stream().map(TagCategoryId::getValue).toList();
+    private List<String> toCategoryIdValues(Set<TagCategoryIdDomainValueObj> categoryIds) {
+        return categoryIds.stream().map(TagCategoryIdDomainValueObj::getValue).toList();
     }
 
     private String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value;
     }
 
-    private TagAppDto toResult(Tag tag) {
+    private TagAppDto toResult(TagDomainAggregate tag) {
         return new TagAppDto(tag.getId().getValue(), tag.getName(), tag.getSlug(),
                 toCategoryIdValues(tag.getCategoryIds()), tag.getColor(), tag.getDescription(),
                 List.copyOf(tag.getAliases()), tag.getUsageCount(), tag.getCreatedBy(), tag.getUpdatedBy(),

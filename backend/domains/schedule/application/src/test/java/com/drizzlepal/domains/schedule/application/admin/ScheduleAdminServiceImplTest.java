@@ -19,14 +19,14 @@ import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationAppPort;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppServiceImpl;
-import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
-import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
-import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
-import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
-import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
+import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
+import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomainValueObj;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNodeDomainValueObj;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.schedule.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -40,16 +40,16 @@ class ScheduleAdminServiceImplTest {
     @BeforeEach
     void setUp() {
         scheduleRepository = new InMemoryScheduleRepository();
-        Map<String, TagInfo> tagStore = new HashMap<>();
-        tagStore.put("tag-1", new TagInfo("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"));
-        TagQueryPort tagQueryPort = new TagQueryPort() {
+        Map<String, TagInfoDomainValueObj> tagStore = new HashMap<>();
+        tagStore.put("tag-1", new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"));
+        TagQueryPortDomainPort tagQueryPort = new TagQueryPortDomainPort() {
             @Override
-            public List<TagInfo> findByIds(List<String> ids) {
+            public List<TagInfoDomainValueObj> findByIds(List<String> ids) {
                 return ids.stream().map(tagStore::get).filter(Objects::nonNull).toList();
             }
 
             @Override
-            public List<TagCategoryNode> findTagTree() {
+            public List<TagCategoryNodeDomainValueObj> findTagTree() {
                 return List.of();
             }
         };
@@ -109,8 +109,8 @@ class ScheduleAdminServiceImplTest {
         service.delete("sch-1", "op-granted");
 
         TestIo.input("scheduleId", "sch-1");
-        TestIo.output("exists", scheduleRepository.findById(new ScheduleId("sch-1")).isPresent());
-        assertTrue(scheduleRepository.findById(new ScheduleId("sch-1")).isEmpty());
+        TestIo.output("exists", scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).isPresent());
+        assertTrue(scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).isEmpty());
     }
 
     @Test
@@ -132,45 +132,45 @@ class ScheduleAdminServiceImplTest {
         assertThrows(AccessDeniedException.class, () -> service.delete("sch-1", "op-denied"));
     }
 
-    private Schedule schedule(String id, String ownerId, String title) {
+    private ScheduleDomainAggregate schedule(String id, String ownerId, String title) {
         return schedule(id, ownerId, title, List.of());
     }
 
-    private Schedule schedule(String id, String ownerId, String title, List<String> tagIds) {
-        return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, 9, 0),
-                LocalDateTime.of(2026, 8, 4, 10, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING,
+    private ScheduleDomainAggregate schedule(String id, String ownerId, String title, List<String> tagIds) {
+        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, 9, 0),
+                LocalDateTime.of(2026, 8, 4, 10, 0), false, null, SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING,
                 tagIds);
     }
 
-    private static class InMemoryScheduleRepository implements ScheduleRepository {
+    private static class InMemoryScheduleRepository implements ScheduleRepositoryDomainRepository {
 
-        private final List<Schedule> store = new ArrayList<>();
+        private final List<ScheduleDomainAggregate> store = new ArrayList<>();
 
         @Override
-        public Schedule save(Schedule schedule) {
+        public ScheduleDomainAggregate save(ScheduleDomainAggregate schedule) {
             store.removeIf(it -> it.getId().equals(schedule.getId()));
             store.add(schedule);
             return schedule;
         }
 
         @Override
-        public Optional<Schedule> findById(ScheduleId id) {
+        public Optional<ScheduleDomainAggregate> findById(ScheduleIdDomainValueObj id) {
             return store.stream().filter(it -> it.getId().equals(id)).findFirst();
         }
 
         @Override
-        public List<Schedule> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
+        public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
                 List<String> tagIds) {
             return List.of();
         }
 
         @Override
-        public void deleteById(ScheduleId id) {
+        public void deleteById(ScheduleIdDomainValueObj id) {
             store.removeIf(it -> it.getId().equals(id));
         }
 
         @Override
-        public PageResult<Schedule> findPage(int page, int size, String keyword, String ownerId,
+        public PageResult<ScheduleDomainAggregate> findPage(int page, int size, String keyword, String ownerId,
                 LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds) {
             // TODO Auto-generated method stub
             throw new UnsupportedOperationException("Unimplemented method 'findPage'");

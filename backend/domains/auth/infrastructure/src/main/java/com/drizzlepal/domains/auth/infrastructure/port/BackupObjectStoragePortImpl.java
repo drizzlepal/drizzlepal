@@ -7,8 +7,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntry;
-import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
+import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntryDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePortDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.exception.BackupObjectStorageException;
 
 import io.minio.BucketExistsArgs;
@@ -27,7 +27,7 @@ import io.minio.messages.Item;
  * 导出打包，导入时按桶回放写入（桶不存在自动创建，存在则覆盖）。
  */
 @Component
-public class BackupObjectStoragePortImpl implements BackupObjectStoragePort {
+public class BackupObjectStoragePortImpl implements BackupObjectStoragePortDomainPort {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
@@ -57,8 +57,8 @@ public class BackupObjectStoragePortImpl implements BackupObjectStoragePort {
     }
 
     @Override
-    public List<BackupObjectEntry> listObjects() {
-        List<BackupObjectEntry> entries = new ArrayList<>();
+    public List<BackupObjectEntryDomainValueObj> listObjects() {
+        List<BackupObjectEntryDomainValueObj> entries = new ArrayList<>();
         try {
             List<Bucket> buckets = minioClient.listBuckets();
             for (Bucket bucket : buckets) {
@@ -73,7 +73,7 @@ public class BackupObjectStoragePortImpl implements BackupObjectStoragePort {
                         continue;
                     }
                     // 内容类型不入清单：导入回放统一 application/octet-stream，对外内容类型以数据库元数据为准
-                    entries.add(new BackupObjectEntry(bucket.name(), item.objectName(), null, item.size()));
+                    entries.add(new BackupObjectEntryDomainValueObj(bucket.name(), item.objectName(), null, item.size()));
                 }
             }
         } catch (Exception e) {

@@ -15,11 +15,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContext;
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicyDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
@@ -45,34 +45,34 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
 
     @Test
     void saveAndFindById_shouldPersistScopeValues() {
-        DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId("test-data-policy-1"),
-                new RoleId(SEEDED_ROLE_ID), new ResourceId(SEEDED_RESOURCE_ID), DataScopeType.TAG_ID_WHITELIST,
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("test-data-policy-1"),
+                new RoleIdDomainValueObj(SEEDED_ROLE_ID), new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID), DataScopeTypeDomainEnum.TAG_ID_WHITELIST,
                 List.of("tag-1", "tag-2"));
         dataPermissionPolicyRepository.save(policy);
 
-        DataPermissionPolicy found = dataPermissionPolicyRepository
-                .findById(new DataPermissionPolicyId("test-data-policy-1")).orElseThrow();
+        DataPermissionPolicyDomainAggregate found = dataPermissionPolicyRepository
+                .findById(new DataPermissionPolicyIdDomainValueObj("test-data-policy-1")).orElseThrow();
 
         TestIo.input("policyId", "test-data-policy-1");
         TestIo.output("scopeType", found.getScopeType().name());
         TestIo.output("scopeValues", found.getScopeValues());
-        assertEquals(DataScopeType.TAG_ID_WHITELIST, found.getScopeType());
+        assertEquals(DataScopeTypeDomainEnum.TAG_ID_WHITELIST, found.getScopeType());
         assertEquals(List.of("tag-1", "tag-2"), found.getScopeValues());
     }
 
     @Test
     void findByRoleIdsAndResourceId_shouldReturnSeededPolicies() {
-        Set<RoleId> roleIds = Set.of(new RoleId(SEEDED_ROLE_ID));
+        Set<RoleIdDomainValueObj> roleIds = Set.of(new RoleIdDomainValueObj(SEEDED_ROLE_ID));
 
-        List<DataPermissionPolicy> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
-                new ResourceId(SEEDED_RESOURCE_ID));
+        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
+                new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID));
 
         TestIo.input("roleId", SEEDED_ROLE_ID);
         TestIo.input("resourceId", SEEDED_RESOURCE_ID);
         TestIo.output("count", policies.size());
         TestIo.output("firstScopeType", policies.get(0).getScopeType().name());
         assertTrue(!policies.isEmpty());
-        assertEquals(DataScopeType.ALL, policies.get(0).getScopeType());
+        assertEquals(DataScopeTypeDomainEnum.ALL, policies.get(0).getScopeType());
     }
 
     @Test
@@ -80,12 +80,12 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
         LocalDateTime now = LocalDateTime.now();
         AccessToken operator = new AccessToken("op-user-1", "session-1", "operator", now, now.plusHours(1));
         TokenContext.withToken(operator, () -> {
-            DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId("test-data-policy-2"),
-                    new RoleId(SEEDED_ROLE_ID), new ResourceId(SEEDED_RESOURCE_ID), DataScopeType.SELF, List.of());
+            DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("test-data-policy-2"),
+                    new RoleIdDomainValueObj(SEEDED_ROLE_ID), new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID), DataScopeTypeDomainEnum.SELF, List.of());
             dataPermissionPolicyRepository.save(policy);
 
-            DataPermissionPolicy found = dataPermissionPolicyRepository
-                    .findById(new DataPermissionPolicyId("test-data-policy-2")).orElseThrow();
+            DataPermissionPolicyDomainAggregate found = dataPermissionPolicyRepository
+                    .findById(new DataPermissionPolicyIdDomainValueObj("test-data-policy-2")).orElseThrow();
             TestIo.input("policyId", "test-data-policy-2");
             TestIo.input("operator", "op-user-1");
             TestIo.output("createdBy", found.getCreatedBy());
@@ -95,7 +95,7 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
             assertEquals("op-user-1", found.getCreatedBy());
             assertEquals("op-user-1", found.getUpdatedBy());
 
-            dataPermissionPolicyRepository.deleteById(new DataPermissionPolicyId("test-data-policy-2"));
+            dataPermissionPolicyRepository.deleteById(new DataPermissionPolicyIdDomainValueObj("test-data-policy-2"));
             DataPermissionPolicyDO deleted = dataPermissionPolicyMapper.selectById("test-data-policy-2");
             TestIo.output("deleted", deleted.getDeleted());
             TestIo.output("deletedBy", deleted.getDeletedBy());

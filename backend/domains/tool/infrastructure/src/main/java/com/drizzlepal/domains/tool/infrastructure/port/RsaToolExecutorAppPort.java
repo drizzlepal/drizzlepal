@@ -16,7 +16,7 @@ import javax.crypto.Cipher;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** RSA 非对称加解密工具执行器（支持密钥生成/加密/解密，填充 PKCS1/OAEP，密钥 Base64）。 */
 @Component
@@ -29,23 +29,23 @@ public class RsaToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String action = ExecutorParams.action(params, "keygen");
+        String action = ExecutorParamsDomainPort.action(params, "keygen");
         Base64.Encoder encoder = Base64.getEncoder();
         Base64.Decoder decoder = Base64.getDecoder();
         try {
             if ("keygen".equals(action)) {
-                int keySize = ExecutorParams.intVal(params, "keySize", 2048);
+                int keySize = ExecutorParamsDomainPort.intVal(params, "keySize", 2048);
                 KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
                 generator.initialize(keySize);
                 KeyPair keyPair = generator.generateKeyPair();
                 return Map.of("publicKey", encoder.encodeToString(keyPair.getPublic().getEncoded()), "privateKey",
                         encoder.encodeToString(keyPair.getPrivate().getEncoded()));
             }
-            String text = ExecutorParams.requireStr(params, "text", "文本");
-            String padding = ExecutorParams.choice(params, "padding", "PKCS1", "PKCS1", "OAEP");
+            String text = ExecutorParamsDomainPort.requireStr(params, "text", "文本");
+            String padding = ExecutorParamsDomainPort.choice(params, "padding", "PKCS1", "PKCS1", "OAEP");
             String transform = "RSA/ECB/" + ("OAEP".equals(padding) ? "OAEPWithSHA-1AndMGF1Padding" : "PKCS1Padding");
             if ("encrypt".equals(action)) {
-                String publicKeyBase64 = ExecutorParams.requireStr(params, "publicKey", "公钥");
+                String publicKeyBase64 = ExecutorParamsDomainPort.requireStr(params, "publicKey", "公钥");
                 PublicKey publicKey = KeyFactory.getInstance("RSA")
                         .generatePublic(new X509EncodedKeySpec(decoder.decode(publicKeyBase64)));
                 Cipher cipher = Cipher.getInstance(transform);
@@ -53,18 +53,18 @@ public class RsaToolExecutorAppPort implements ToolExecutorAppPort {
                 return Map.of("result", encoder.encodeToString(cipher.doFinal(text.getBytes(StandardCharsets.UTF_8))));
             }
             if ("decrypt".equals(action)) {
-                String privateKeyBase64 = ExecutorParams.requireStr(params, "privateKey", "私钥");
+                String privateKeyBase64 = ExecutorParamsDomainPort.requireStr(params, "privateKey", "私钥");
                 PrivateKey privateKey = KeyFactory.getInstance("RSA")
                         .generatePrivate(new PKCS8EncodedKeySpec(decoder.decode(privateKeyBase64)));
                 Cipher cipher = Cipher.getInstance(transform);
                 cipher.init(Cipher.DECRYPT_MODE, privateKey);
                 return Map.of("result", new String(cipher.doFinal(decoder.decode(text)), StandardCharsets.UTF_8));
             }
-            throw new ToolExecutionException("不支持的动作: " + action);
-        } catch (ToolExecutionException ex) {
+            throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
+        } catch (ToolExecutionExceptionDomainException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new ToolExecutionException("RSA 操作失败", ex);
+            throw new ToolExecutionExceptionDomainException("RSA 操作失败", ex);
         }
     }
 

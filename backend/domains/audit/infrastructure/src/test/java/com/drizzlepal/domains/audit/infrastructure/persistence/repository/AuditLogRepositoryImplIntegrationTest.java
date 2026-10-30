@@ -12,16 +12,16 @@ import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.RuntimeLogAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditEventType;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepository;
-import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditEventTypeDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.AbstractAuditIntegrationTest;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogMapper;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogMapper;
@@ -53,13 +53,13 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     private AuditIngestAppService auditIngestService;
 
     @Autowired
-    private OperationAuditRecordRepository operationRepository;
+    private OperationAuditRecordRepositoryDomainRepository operationRepository;
 
     @Autowired
-    private LoginAuditRecordRepository loginRepository;
+    private LoginAuditRecordRepositoryDomainRepository loginRepository;
 
     @Autowired
-    private RuntimeLogRecordRepository runtimeRepository;
+    private RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
 
     @BeforeEach
     void cleanUp() {
@@ -75,14 +75,14 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
                 "create", "POST", "/api/admin/tools", "tool", "tool-1", "{\"name\":\"demo\"}", "SUCCESS", null,
                 "127.0.0.1", "ua", null, 120));
         int flushed = auditIngestService.flushPending();
-        PageResult<OperationAuditRecord> page = operationRepository
-                .page(new OperationLogQuery(1, 20, null, null, "u1", null, null, null, null, null));
+        PageResult<OperationAuditRecordDomainValueObj> page = operationRepository
+                .page(new OperationLogQueryDomainValueObj(1, 20, null, null, "u1", null, null, null, null, null));
 
         TestIo.output("flushed", flushed);
         TestIo.output("page.total", page.getTotal());
         assertEquals(1, flushed);
         assertEquals(1, page.getTotal());
-        OperationAuditRecord saved = page.getRecords().get(0);
+        OperationAuditRecordDomainValueObj saved = page.getRecords().get(0);
         assertEquals("tool", saved.module());
         assertEquals("create", saved.action());
         assertTrue(saved.id() != null && !saved.id().isBlank());
@@ -90,12 +90,12 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
 
     @Test
     void flushPending_shouldPersistLoginEventWithEventType() {
-        TestIo.input("event.eventType", LoginAuditEventType.LOGIN_FAIL);
-        auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-login", NOW, LoginAuditEventType.LOGIN_FAIL, "admin",
+        TestIo.input("event.eventType", LoginAuditEventTypeDomainValueObj.LOGIN_FAIL);
+        auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-login", NOW, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL, "admin",
                 "super.admin.user", "admin", "sess-1", "mobile", "d1", "127.0.0.1", "ua", "账号密码错误"));
         auditIngestService.flushPending();
-        PageResult<LoginAuditRecord> page = loginRepository
-                .page(new LoginLogQuery(1, 20, null, null, LoginAuditEventType.LOGIN_FAIL, null, null, null, null));
+        PageResult<LoginAuditRecordDomainValueObj> page = loginRepository
+                .page(new LoginLogQueryDomainValueObj(1, 20, null, null, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL, null, null, null, null));
 
         TestIo.output("page.total", page.getTotal());
         assertEquals(1, page.getTotal());
@@ -125,8 +125,8 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         auditIngestService.enqueueRuntime(new RuntimeLogAppDto(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2",
                 "main", "careful", null, null));
         auditIngestService.flushPending();
-        PageResult<RuntimeLogRecord> errorPage = runtimeRepository
-                .page(new RuntimeLogQuery(1, 20, null, null, "ERROR", null, null, null, null));
+        PageResult<RuntimeLogRecordDomainValueObj> errorPage = runtimeRepository
+                .page(new RuntimeLogQueryDomainValueObj(1, 20, null, null, "ERROR", null, null, null, null));
         long errorCount = runtimeRepository.countErrorSince(NOW.minusHours(1));
 
         TestIo.output("errorPage.total", errorPage.getTotal());
@@ -145,19 +145,19 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         TestIo.output("deleted", deleted);
         assertEquals(1, deleted);
         assertTrue(operationRepository
-                .page(new OperationLogQuery(1, 20, null, null, null, null, null, null, null, null)).getTotal() == 0);
+                .page(new OperationLogQueryDomainValueObj(1, 20, null, null, null, null, null, null, null, null)).getTotal() == 0);
     }
 
     @Test
     void saveAll_shouldBatchInsertLoginLogs() {
         TestIo.input("batch.size", 250);
         for (int i = 0; i < 250; i++) {
-            auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-batch-" + i, NOW, LoginAuditEventType.LOGIN_SUCCESS,
+            auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-batch-" + i, NOW, LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS,
                     "admin", "super.admin.user", "admin", "s-" + i, "mobile", null, "127.0.0.1", "ua", null));
         }
         auditIngestService.flushPending();
-        PageResult<LoginAuditRecord> page = loginRepository
-                .page(new LoginLogQuery(1, 20, null, null, null, null, null, null, null));
+        PageResult<LoginAuditRecordDomainValueObj> page = loginRepository
+                .page(new LoginLogQueryDomainValueObj(1, 20, null, null, null, null, null, null, null));
 
         TestIo.output("page.total", page.getTotal());
         assertEquals(250, page.getTotal());

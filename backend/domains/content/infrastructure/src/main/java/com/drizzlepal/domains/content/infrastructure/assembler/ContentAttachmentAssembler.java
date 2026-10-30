@@ -2,9 +2,9 @@ package com.drizzlepal.domains.content.infrastructure.assembler;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKind;
+import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKindDomainEnum;
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachmentDomainValueObj;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentAttachmentDO;
 
 @Component
@@ -16,13 +16,13 @@ public class ContentAttachmentAssembler implements InfrastructureAssembler {
      * @param dataObject 内容附件数据对象
      * @return 内容附件领域对象
      */
-    public ContentAttachment toDomain(ContentAttachmentDO dataObject) {
+    public ContentAttachmentDomainValueObj toDomain(ContentAttachmentDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        return new ContentAttachment(dataObject.getId(), dataObject.getContentId(), dataObject.getObjectKey(),
+        return new ContentAttachmentDomainValueObj(dataObject.getId(), dataObject.getContentId(), dataObject.getObjectKey(),
                 dataObject.getFileName(), dataObject.getMimeType(), dataObject.getSizeBytes(),
-                ContentAttachmentKind.valueOf(dataObject.getKind()), dataObject.getWidth(), dataObject.getHeight(),
+                ContentAttachmentKindDomainEnum.valueOf(dataObject.getKind()), dataObject.getWidth(), dataObject.getHeight(),
                 dataObject.getExtractedText(), dataObject.getCreatedAt(), dataObject.getArchived(),
                 dataObject.getArchivedAt(), dataObject.getPurgeAt());
     }
@@ -33,7 +33,7 @@ public class ContentAttachmentAssembler implements InfrastructureAssembler {
      * @param attachment 内容附件领域对象
      * @return 内容附件数据对象
      */
-    public ContentAttachmentDO toDataObject(ContentAttachment attachment) {
+    public ContentAttachmentDO toDataObject(ContentAttachmentDomainValueObj attachment) {
         ContentAttachmentDO dataObject = new ContentAttachmentDO();
         dataObject.setId(attachment.getId());
         dataObject.setContentId(attachment.getContentId());

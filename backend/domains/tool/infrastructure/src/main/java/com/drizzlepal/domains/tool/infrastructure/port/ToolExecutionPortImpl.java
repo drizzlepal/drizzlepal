@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutionAppPort;
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolCodeNotFoundException;
+import com.drizzlepal.domains.tool.domain.exception.ToolCodeNotFoundExceptionDomainException;
 
 /** 工具执行端口实现：按稳定编码路由到具体执行器。 */
 @Component
@@ -31,7 +31,7 @@ public class ToolExecutionPortImpl implements ToolExecutionAppPort {
     public Map<String, Object> execute(String code, Map<String, Object> params) {
         ToolExecutorAppPort executor = executors.get(code);
         if (executor == null) {
-            throw new ToolCodeNotFoundException(code);
+            throw new ToolCodeNotFoundExceptionDomainException(code);
         }
         return executor.execute(params == null ? Map.of() : params);
     }

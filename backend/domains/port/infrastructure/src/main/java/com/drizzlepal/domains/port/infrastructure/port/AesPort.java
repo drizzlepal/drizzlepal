@@ -13,9 +13,9 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
-import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
-import com.drizzlepal.domains.port.domain.model.enums.PortType;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
+import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
+import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 
 /**
  * AES 对称加密端口：支持 CBC/GCM 模式、PKCS5Padding、密钥与 IV 可配置 Base64/Hex/明文。
@@ -57,7 +57,7 @@ public class AesPort extends AbstractCryptoPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config)
-            throws PortExecutionException {
+            throws PortExecutionExceptionDomainException {
         String mode = getStringFromConfig(config, "mode");
         if (mode == null) {
             mode = "GCM";
@@ -92,7 +92,7 @@ public class AesPort extends AbstractCryptoPort {
             } else {
                 return doDecrypt(input, config, mode, key, outputEncoding, keyEncoding);
             }
-        } catch (PortExecutionException e) {
+        } catch (PortExecutionExceptionDomainException e) {
             throw e;
         } catch (Exception e) {
             fail("AES_EXECUTION_FAILED", "AES 执行失败: " + e.getMessage(), e.getClass().getName());
@@ -176,13 +176,13 @@ public class AesPort extends AbstractCryptoPort {
     }
 
     @Override
-    public PortCategory getCategory() {
-        return PortCategory.CRYPTO;
+    public PortCategoryDomainEnum getCategory() {
+        return PortCategoryDomainEnum.CRYPTO;
     }
 
     @Override
-    public PortType getType() {
-        return PortType.INTERNAL;
+    public PortTypeDomainEnum getType() {
+        return PortTypeDomainEnum.INTERNAL;
     }
 
     @Override

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 import com.drizzlepal.domains.tool.infrastructure.port.AesToolExecutorAppPort;
 import com.drizzlepal.domains.tool.infrastructure.port.DesToolExecutorAppPort;
 import com.drizzlepal.domains.tool.infrastructure.port.RsaToolExecutorAppPort;
@@ -115,7 +115,7 @@ class CryptoToolExecutorAppPortTest {
     void invalidMode_isRejected() {
         Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123", "mode", "CFB");
         TestIo.input("mode", "CFB");
-        ToolExecutionException ex = Assertions.assertThrows(ToolExecutionException.class, () -> aes.execute(encrypt));
+        ToolExecutionExceptionDomainException ex = Assertions.assertThrows(ToolExecutionExceptionDomainException.class, () -> aes.execute(encrypt));
         TestIo.output("message", ex.getMessage());
         Assertions.assertTrue(ex.getMessage().contains("mode"));
     }
@@ -124,7 +124,7 @@ class CryptoToolExecutorAppPortTest {
     void invalidIvLength_isRejected() {
         Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123", "iv", "0011");
         TestIo.input("iv", "0011");
-        ToolExecutionException ex = Assertions.assertThrows(ToolExecutionException.class, () -> aes.execute(encrypt));
+        ToolExecutionExceptionDomainException ex = Assertions.assertThrows(ToolExecutionExceptionDomainException.class, () -> aes.execute(encrypt));
         TestIo.output("message", ex.getMessage());
         Assertions.assertTrue(ex.getMessage().contains("16 字节十六进制"));
     }

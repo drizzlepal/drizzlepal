@@ -16,8 +16,8 @@ import com.drizzlepal.domains.schedule.application.dto.CreateScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAppService;
-import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
-import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
+import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
 
 @DubboService
 public class ScheduleApiServiceFacade implements ScheduleRpcApi {
@@ -51,8 +51,8 @@ public class ScheduleApiServiceFacade implements ScheduleRpcApi {
     public ScheduleRpcApiResult createSchedule(CreateScheduleRpcApiCommand command) {
         CreateScheduleAppDto createCommand = new CreateScheduleAppDto(command.getTitle(), command.getDescription(),
                 command.getStartTime(), command.getEndTime(), command.isAllDay(), command.getLocation(),
-                parseEnum(SchedulePriority.class, command.getPriority()),
-                parseEnum(ScheduleStatus.class, command.getStatus()), command.getTagIds());
+                parseEnum(SchedulePriorityDomainEnum.class, command.getPriority()),
+                parseEnum(ScheduleStatusDomainEnum.class, command.getStatus()), command.getTagIds());
         return toApiResult(scheduleService.create(createCommand, command.getOwnerId()));
     }
 

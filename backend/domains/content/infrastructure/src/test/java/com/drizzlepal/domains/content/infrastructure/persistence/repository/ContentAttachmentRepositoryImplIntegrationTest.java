@@ -6,9 +6,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKind;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
-import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
+import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKindDomainEnum;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachmentDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.AbstractIntegrationTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,12 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ContentAttachmentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ContentAttachmentRepository contentAttachmentRepository;
+    private ContentAttachmentRepositoryDomainRepository contentAttachmentRepository;
 
     @Test
     void saveAndFindByContentId_shouldReturnAttachment() {
-        ContentAttachment attachment = new ContentAttachment("att-1", "content-1", "content/content-1/att-1.txt",
-                "demo.txt", "text/plain", 4L, ContentAttachmentKind.OTHER, null, null, null, LocalDateTime.now(),
+        ContentAttachmentDomainValueObj attachment = new ContentAttachmentDomainValueObj("att-1", "content-1", "content/content-1/att-1.txt",
+                "demo.txt", "text/plain", 4L, ContentAttachmentKindDomainEnum.OTHER, null, null, null, LocalDateTime.now(),
                 Boolean.FALSE, null, null);
         contentAttachmentRepository.save(attachment);
 

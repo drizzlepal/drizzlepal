@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
-import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
-import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
+import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -27,9 +27,9 @@ public class ScheduleUpdateRequest implements InfrastructureRequest {
 
     private String location;
 
-    private SchedulePriority priority;
+    private SchedulePriorityDomainEnum priority;
 
-    private ScheduleStatus status;
+    private ScheduleStatusDomainEnum status;
 
     private List<String> tagIds;
 
@@ -81,19 +81,19 @@ public class ScheduleUpdateRequest implements InfrastructureRequest {
         this.location = location;
     }
 
-    public SchedulePriority getPriority() {
+    public SchedulePriorityDomainEnum getPriority() {
         return priority;
     }
 
-    public void setPriority(SchedulePriority priority) {
+    public void setPriority(SchedulePriorityDomainEnum priority) {
         this.priority = priority;
     }
 
-    public ScheduleStatus getStatus() {
+    public ScheduleStatusDomainEnum getStatus() {
         return status;
     }
 
-    public void setStatus(ScheduleStatus status) {
+    public void setStatus(ScheduleStatusDomainEnum status) {
         this.status = status;
     }
 

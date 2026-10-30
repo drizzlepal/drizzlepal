@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.auth.infrastructure.assembler;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SessionDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
@@ -18,7 +18,7 @@ public final class SessionAssembler implements InfrastructureAssembler {
      * @param session 会话
      * @return 会话数据对象
      */
-    public static SessionDO toDO(Session session) {
+    public static SessionDO toDO(SessionDomainAggregate session) {
         SessionDO sessionDO = new SessionDO();
         sessionDO.setId(session.getId().getValue());
         sessionDO.setUserId(session.getUserId().getValue());
@@ -40,10 +40,10 @@ public final class SessionAssembler implements InfrastructureAssembler {
      * @param sessionDO 会话数据对象
      * @return 会话
      */
-    public static Session toDomain(SessionDO sessionDO) {
-        return new Session(new SessionId(sessionDO.getId()), new UserId(sessionDO.getUserId()),
+    public static SessionDomainAggregate toDomain(SessionDO sessionDO) {
+        return new SessionDomainAggregate(new SessionIdDomainValueObj(sessionDO.getId()), new UserIdDomainValueObj(sessionDO.getUserId()),
                 sessionDO.getDeviceType(), sessionDO.getDeviceId(), sessionDO.getClientIp(), sessionDO.getUserAgent(),
-                SessionStatus.valueOf(sessionDO.getStatus()), sessionDO.getIssuedAt(), sessionDO.getLastAccessAt(),
+                SessionStatusDomainValueObj.valueOf(sessionDO.getStatus()), sessionDO.getIssuedAt(), sessionDO.getLastAccessAt(),
                 sessionDO.getExpiresAt(), sessionDO.getRevokedAt());
     }
 

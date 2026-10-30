@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackup;
-import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackupDomainAggregate;
+import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SystemBackupDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SystemBackupMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
@@ -19,7 +19,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 @Repository
 public class SystemBackupRepositoryImpl extends BaseMybatisPlusRepository<SystemBackupMapper, SystemBackupDO>
         implements
-            SystemBackupRepository {
+            SystemBackupRepositoryDomainRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -37,7 +37,7 @@ public class SystemBackupRepositoryImpl extends BaseMybatisPlusRepository<System
     }
 
     @Override
-    public SystemBackup save(SystemBackup backup) {
+    public SystemBackupDomainAggregate save(SystemBackupDomainAggregate backup) {
         SystemBackupDO dataObject = toDO(backup);
         saveOrUpdate(dataObject);
         backup.setCreatedBy(dataObject.getCreatedBy());
@@ -49,12 +49,12 @@ public class SystemBackupRepositoryImpl extends BaseMybatisPlusRepository<System
     }
 
     @Override
-    public Optional<SystemBackup> findById(String id) {
+    public Optional<SystemBackupDomainAggregate> findById(String id) {
         return findActiveById(id).map(this::toDomain);
     }
 
     @Override
-    public List<SystemBackup> findRecent(int limit) {
+    public List<SystemBackupDomainAggregate> findRecent(int limit) {
         LambdaQueryWrapper<SystemBackupDO> wrapper = new LambdaQueryWrapper<SystemBackupDO>()
                 .eq(SystemBackupDO::getDeleted, false).orderByDesc(SystemBackupDO::getCreatedAt);
         Page<SystemBackupDO> page = new Page<>(1, Math.max(limit, 1));
@@ -88,8 +88,8 @@ public class SystemBackupRepositoryImpl extends BaseMybatisPlusRepository<System
         current.setDeletedAt(existed.getDeletedAt());
     }
 
-    private SystemBackup toDomain(SystemBackupDO dataObject) {
-        SystemBackup backup = new SystemBackup(dataObject.getId(), dataObject.getObjectKey(),
+    private SystemBackupDomainAggregate toDomain(SystemBackupDO dataObject) {
+        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(dataObject.getId(), dataObject.getObjectKey(),
                 dataObject.getFileName(), dataObject.getFileSize(), dataObject.getTableCount(),
                 dataObject.getRowCount(), dataObject.getObjectCount(), dataObject.getObjectBytes());
         backup.setCreatedBy(dataObject.getCreatedBy());
@@ -102,7 +102,7 @@ public class SystemBackupRepositoryImpl extends BaseMybatisPlusRepository<System
         return backup;
     }
 
-    private SystemBackupDO toDO(SystemBackup backup) {
+    private SystemBackupDO toDO(SystemBackupDomainAggregate backup) {
         SystemBackupDO dataObject = new SystemBackupDO();
         dataObject.setId(backup.getId());
         dataObject.setObjectKey(backup.getObjectKey());

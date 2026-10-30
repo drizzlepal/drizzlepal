@@ -9,21 +9,21 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
-import com.drizzlepal.domains.resume.domain.repository.ResumeRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ResumeRepositoryDomainRepository;
 
 /** 内存替身简历仓储：供应用层单测使用（不落库）。 */
-public class InMemoryResumeRepository implements ResumeRepository {
+public class InMemoryResumeRepository implements ResumeRepositoryDomainRepository {
 
-    private final Map<String, Resume> resumes = new LinkedHashMap<>();
+    private final Map<String, ResumeDomainAggregate> resumes = new LinkedHashMap<>();
 
     private final Map<String, List<String>> skillIndex = new HashMap<>();
 
     private final Map<String, List<String>> projectIndex = new HashMap<>();
 
     @Override
-    public Resume save(Resume resume) {
+    public ResumeDomainAggregate save(ResumeDomainAggregate resume) {
         LocalDateTime now = LocalDateTime.now();
         if (resume.getCreatedAt() == null) {
             resume.setCreatedAt(now);
@@ -36,25 +36,25 @@ public class InMemoryResumeRepository implements ResumeRepository {
     }
 
     @Override
-    public Optional<Resume> findById(ResumeId id) {
+    public Optional<ResumeDomainAggregate> findById(ResumeIdDomainValueObj id) {
         return Optional.ofNullable(resumes.get(id.getValue()));
     }
 
     @Override
-    public void deleteById(ResumeId id) {
+    public void deleteById(ResumeIdDomainValueObj id) {
         resumes.remove(id.getValue());
     }
 
     @Override
-    public PageResult<Resume> findPage(String ownerId, String keyword, String status, int page, int size) {
-        List<Resume> matched = resumes.values().stream().filter(resume -> resume.getOwnerId().equals(ownerId))
+    public PageResult<ResumeDomainAggregate> findPage(String ownerId, String keyword, String status, int page, int size) {
+        List<ResumeDomainAggregate> matched = resumes.values().stream().filter(resume -> resume.getOwnerId().equals(ownerId))
                 .filter(resume -> keyword == null || keyword.isBlank() || resume.getName().contains(keyword)
                         || (resume.getTargetPosition() != null && resume.getTargetPosition().contains(keyword)))
                 .filter(resume -> status == null || status.isBlank() || resume.getStatus().name().equals(status))
                 .toList();
         int from = Math.max(0, (page - 1) * size);
         int to = Math.min(matched.size(), from + size);
-        List<Resume> records = from >= matched.size() ? List.of() : matched.subList(from, to);
+        List<ResumeDomainAggregate> records = from >= matched.size() ? List.of() : matched.subList(from, to);
         return new PageResult<>(records, matched.size(), page, size);
     }
 
@@ -109,7 +109,7 @@ public class InMemoryResumeRepository implements ResumeRepository {
     }
 
     /** 当前存储的全部简历（测试断言用）。 */
-    public List<Resume> all() {
+    public List<ResumeDomainAggregate> all() {
         return new ArrayList<>(resumes.values());
     }
 

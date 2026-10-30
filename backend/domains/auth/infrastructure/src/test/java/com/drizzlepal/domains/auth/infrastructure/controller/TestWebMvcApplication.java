@@ -24,13 +24,13 @@ import com.drizzlepal.domains.auth.application.service.SettingAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.application.service.SystemBackupAppService;
 import com.drizzlepal.domains.auth.application.service.UserAppService;
-import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
-import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepository;
-import com.drizzlepal.domains.auth.domain.repository.SessionRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingValueRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.config.AdminApplicationConfig;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
@@ -110,23 +110,23 @@ public class TestWebMvcApplication {
     }
 
     @Bean
-    public UserRepository userRepository() {
-        return org.mockito.Mockito.mock(UserRepository.class);
+    public UserRepositoryDomainRepository userRepository() {
+        return org.mockito.Mockito.mock(UserRepositoryDomainRepository.class);
     }
 
     @Bean
-    public SessionRepository sessionRepository() {
-        return org.mockito.Mockito.mock(SessionRepository.class);
+    public SessionRepositoryDomainRepository sessionRepository() {
+        return org.mockito.Mockito.mock(SessionRepositoryDomainRepository.class);
     }
 
     @Bean
-    public RefreshTokenRepository refreshTokenRepository() {
-        return org.mockito.Mockito.mock(RefreshTokenRepository.class);
+    public RefreshTokenRepositoryDomainRepository refreshTokenRepository() {
+        return org.mockito.Mockito.mock(RefreshTokenRepositoryDomainRepository.class);
     }
 
     @Bean
-    public AuthQueryRepository authQueryRepository() {
-        return org.mockito.Mockito.mock(AuthQueryRepository.class);
+    public AuthQueryRepositoryDomainRepository authQueryRepository() {
+        return org.mockito.Mockito.mock(AuthQueryRepositoryDomainRepository.class);
     }
 
     @Bean
@@ -140,18 +140,18 @@ public class TestWebMvcApplication {
     }
 
     @Bean
-    public DataPermissionPolicyRepository dataPermissionPolicyRepository() {
-        return org.mockito.Mockito.mock(DataPermissionPolicyRepository.class);
+    public DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository() {
+        return org.mockito.Mockito.mock(DataPermissionPolicyRepositoryDomainRepository.class);
     }
 
     @Bean
-    public SettingRepository settingRepository() {
-        return org.mockito.Mockito.mock(SettingRepository.class);
+    public SettingRepositoryDomainRepository settingRepository() {
+        return org.mockito.Mockito.mock(SettingRepositoryDomainRepository.class);
     }
 
     @Bean
-    public SettingValueRepository settingValueRepository() {
-        return org.mockito.Mockito.mock(SettingValueRepository.class);
+    public SettingValueRepositoryDomainRepository settingValueRepository() {
+        return org.mockito.Mockito.mock(SettingValueRepositoryDomainRepository.class);
     }
 
     @Bean

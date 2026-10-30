@@ -5,9 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
-import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeDO;
 
 /** 简历装配器：简历数据对象与领域对象互转。 */
@@ -20,7 +20,7 @@ public class ResumeAssembler implements InfrastructureAssembler {
      * @param dataObject 简历数据对象
      * @return 简历领域对象
      */
-    public Resume toDomain(ResumeDO dataObject) {
+    public ResumeDomainAggregate toDomain(ResumeDO dataObject) {
         return toDomain(dataObject, List.of(), List.of());
     }
 
@@ -32,11 +32,11 @@ public class ResumeAssembler implements InfrastructureAssembler {
      * @param projectIds 项目经历标识列表
      * @return 简历领域对象
      */
-    public Resume toDomain(ResumeDO dataObject, List<String> skillIds, List<String> projectIds) {
+    public ResumeDomainAggregate toDomain(ResumeDO dataObject, List<String> skillIds, List<String> projectIds) {
         if (dataObject == null) {
             return null;
         }
-        Resume resume = new Resume(new ResumeId(dataObject.getId()), dataObject.getOwnerId(), dataObject.getName(),
+        ResumeDomainAggregate resume = new ResumeDomainAggregate(new ResumeIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(), dataObject.getName(),
                 dataObject.getTargetPosition(), toStatus(dataObject.getStatus()), dataObject.getTemplateId(),
                 dataObject.getProfileJson(), skillIds, projectIds);
         resume.setCreatedAt(dataObject.getCreatedAt());
@@ -55,7 +55,7 @@ public class ResumeAssembler implements InfrastructureAssembler {
      * @param resume 简历领域对象
      * @return 简历数据对象
      */
-    public ResumeDO toDataObject(Resume resume) {
+    public ResumeDO toDataObject(ResumeDomainAggregate resume) {
         ResumeDO dataObject = new ResumeDO();
         dataObject.setId(resume.getId().getValue());
         dataObject.setOwnerId(resume.getOwnerId());
@@ -67,11 +67,11 @@ public class ResumeAssembler implements InfrastructureAssembler {
         return dataObject;
     }
 
-    private ResumeStatus toStatus(String status) {
+    private ResumeStatusDomainEnum toStatus(String status) {
         if (status == null || status.isBlank()) {
             return null;
         }
-        return ResumeStatus.valueOf(status);
+        return ResumeStatusDomainEnum.valueOf(status);
     }
 
 }

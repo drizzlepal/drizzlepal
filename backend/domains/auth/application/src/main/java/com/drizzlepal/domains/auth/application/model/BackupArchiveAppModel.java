@@ -2,7 +2,7 @@ package com.drizzlepal.domains.auth.application.model;
 
 import java.util.List;
 
-import com.drizzlepal.domains.auth.domain.port.ScriptFile;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValueObj;
 import com.drizzlepal.domains.common.application.model.ApplicationModel;
 
 /**
@@ -12,7 +12,7 @@ import com.drizzlepal.domains.common.application.model.ApplicationModel;
  * @param scripts  脚本文件（按 zip 条目顺序）
  * @param objects  对象存储文件（按 zip 条目顺序；旧格式清单无对象区段时为空列表）
  */
-public record BackupArchiveAppModel(BackupManifestAppModel manifest, List<ScriptFile> scripts, List<BackupObjectFileAppModel> objects) implements ApplicationModel {
+public record BackupArchiveAppModel(BackupManifestAppModel manifest, List<ScriptFileDomainValueObj> scripts, List<BackupObjectFileAppModel> objects) implements ApplicationModel {
 
     /**
      * 构造备份归档并归一化列表。

@@ -9,21 +9,21 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.repository.SessionRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SessionDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.SessionAssembler;
 import com.drizzlepal.domains.auth.infrastructure.config.ConditionalOnAuthTokenStoreProvider;
-import com.drizzlepal.domains.auth.infrastructure.config.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.ProviderDomainAggregate;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapper;
 
 @Repository
-@ConditionalOnAuthTokenStoreProvider(value = Provider.DB, matchIfMissing = true)
+@ConditionalOnAuthTokenStoreProvider(value = ProviderDomainAggregate.DB, matchIfMissing = true)
 public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapper, SessionDO>
-        implements SessionRepository {
+        implements SessionRepositoryDomainRepository {
 
     private final SessionMapper sessionMapper;
 
@@ -33,7 +33,7 @@ public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapp
     }
 
     @Override
-    public Session save(Session session) {
+    public SessionDomainAggregate save(SessionDomainAggregate session) {
         SessionDO sessionDO = SessionAssembler.toDO(session);
         SessionDO existed = sessionMapper.selectById(sessionDO.getId());
         LocalDateTime now = LocalDateTime.now();
@@ -50,7 +50,7 @@ public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapp
     }
 
     @Override
-    public Optional<Session> findById(SessionId sessionId) {
+    public Optional<SessionDomainAggregate> findById(SessionIdDomainValueObj sessionId) {
         SessionDO sessionDO = sessionMapper.selectById(sessionId.getValue());
         if (sessionDO == null) {
             return Optional.empty();
@@ -59,9 +59,9 @@ public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapp
     }
 
     @Override
-    public Optional<Session> findActiveById(SessionId sessionId) {
+    public Optional<SessionDomainAggregate> findActiveById(SessionIdDomainValueObj sessionId) {
         SessionDO sessionDO = sessionMapper.selectOne(new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getId, sessionId.getValue()).eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
+                .eq(SessionDO::getId, sessionId.getValue()).eq(SessionDO::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
                 .gt(SessionDO::getExpiresAt, LocalDateTime.now()));
         if (sessionDO == null) {
             return Optional.empty();
@@ -70,15 +70,15 @@ public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapp
     }
 
     @Override
-    public List<Session> findActiveByUserId(UserId userId) {
+    public List<SessionDomainAggregate> findActiveByUserId(UserIdDomainValueObj userId) {
         List<SessionDO> sessionDOS = sessionMapper.selectList(new LambdaQueryWrapper<SessionDO>()
-                .eq(SessionDO::getUserId, userId.getValue()).eq(SessionDO::getStatus, SessionStatus.ACTIVE.name())
+                .eq(SessionDO::getUserId, userId.getValue()).eq(SessionDO::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
                 .gt(SessionDO::getExpiresAt, LocalDateTime.now()));
         return sessionDOS.stream().map(SessionAssembler::toDomain).toList();
     }
 
     @Override
-    public void revokeById(SessionId sessionId) {
+    public void revokeById(SessionIdDomainValueObj sessionId) {
         findById(sessionId).ifPresent(session -> {
             session.revoke();
             save(session);
@@ -86,7 +86,7 @@ public class SessionRepositoryImpl extends BaseMybatisPlusRepository<SessionMapp
     }
 
     @Override
-    public void revokeByUserId(UserId userId) {
+    public void revokeByUserId(UserIdDomainValueObj userId) {
         findActiveByUserId(userId).forEach(session -> {
             session.revoke();
             save(session);

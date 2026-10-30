@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskEventQueryAppService;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQuery;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQueryDomainValueObj;
 import com.drizzlepal.domains.risk.infrastructure.controller.response.RiskEventPageResponse;
 import com.drizzlepal.domains.risk.infrastructure.controller.response.RiskEventResponse;
 
@@ -46,15 +46,15 @@ public class RiskEventController implements InfrastructureController {
             @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/risk/events page={} size={} scene={} decision={}", page, size, scene,
                 decision);
-        RiskEventQuery query = new RiskEventQuery(page, size, timeFrom, timeTo, scene, riskLevel, decision, userId,
+        RiskEventQueryDomainValueObj query = new RiskEventQueryDomainValueObj(page, size, timeFrom, timeTo, scene, riskLevel, decision, userId,
                 identifier, traceId, keyword);
-        com.drizzlepal.domains.common.domain.repository.PageResult<com.drizzlepal.domains.risk.domain.model.valueobject.RiskEvent> result = eventQueryService
+        com.drizzlepal.domains.common.domain.repository.PageResult<com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj> result = eventQueryService
                 .pageEvents(query);
         return ResponseEntity.ok(new RiskEventPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
 
-    private RiskEventResponse toResponse(com.drizzlepal.domains.risk.domain.model.valueobject.RiskEvent event) {
+    private RiskEventResponse toResponse(com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj event) {
         return new RiskEventResponse(event.id(), event.scene(), event.traceId(), event.userId(), event.identifier(),
                 event.ip(), event.deviceId(), event.riskScore(), event.riskLevel(), event.decision(),
                 event.hitRuleCodesJson(), event.message(), event.occurredAt(), event.createdAt());

@@ -8,7 +8,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** 摘要哈希工具执行器（MD5/SHA-1/SHA-256/SHA-512，输出 Hex）。 */
 @Component
@@ -21,16 +21,16 @@ public class HashToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String text = ExecutorParams.requireStr(params, "text", "文本");
-        String algorithm = ExecutorParams.str(params, "algorithm");
+        String text = ExecutorParamsDomainPort.requireStr(params, "text", "文本");
+        String algorithm = ExecutorParamsDomainPort.str(params, "algorithm");
         String normalized = algorithm == null || algorithm.isBlank() ? "SHA-256" : algorithm.trim().toUpperCase();
         normalized = normalized.replace("_", "-");
         try {
             MessageDigest digest = MessageDigest.getInstance(normalized);
-            byte[] hashed = digest.digest(text.getBytes(ExecutorParams.charset(params)));
+            byte[] hashed = digest.digest(text.getBytes(ExecutorParamsDomainPort.charset(params)));
             return Map.of("result", toHex(hashed), "algorithm", normalized);
         } catch (NoSuchAlgorithmException ex) {
-            throw new ToolExecutionException("不支持的摘要算法: " + normalized, ex);
+            throw new ToolExecutionExceptionDomainException("不支持的摘要算法: " + normalized, ex);
         }
     }
 

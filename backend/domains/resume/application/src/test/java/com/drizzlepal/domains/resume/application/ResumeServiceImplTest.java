@@ -18,15 +18,15 @@ import com.drizzlepal.domains.resume.application.support.InMemoryProjectExperien
 import com.drizzlepal.domains.resume.application.support.InMemoryResumeRepository;
 import com.drizzlepal.domains.resume.application.support.InMemoryResumeTemplateRepository;
 import com.drizzlepal.domains.resume.application.support.InMemorySkillRepository;
-import com.drizzlepal.domains.resume.domain.exception.ResumeNotBelongToUserException;
-import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundException;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperience;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Skill;
-import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
+import com.drizzlepal.domains.resume.domain.exception.ResumeNotBelongToUserExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperienceDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.aggregate.SkillDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -78,8 +78,8 @@ class ResumeServiceImplTest {
         ResumeAppDto created = service.create(new CreateResumeAppDto("共享简历", "Java 工程师", null, null), "user-1");
 
         TestIo.input("ownerId", "user-2");
-        TestIo.output("exception", ResumeNotBelongToUserException.class.getSimpleName());
-        assertThrows(ResumeNotBelongToUserException.class, () -> service.findById(created.getId(), "user-2"));
+        TestIo.output("exception", ResumeNotBelongToUserExceptionDomainException.class.getSimpleName());
+        assertThrows(ResumeNotBelongToUserExceptionDomainException.class, () -> service.findById(created.getId(), "user-2"));
     }
 
     @Test
@@ -87,7 +87,7 @@ class ResumeServiceImplTest {
         ResumeAppDto created = service.create(new CreateResumeAppDto("旧名称", "Java 工程师", null, null), "user-1");
 
         ResumeAppDto updated = service.update(new UpdateResumeAppDto(created.getId(), "新名称", "产品经理", null,
-                "{\"summary\":\"简介\"}", ResumeStatus.COMPLETED), "user-1");
+                "{\"summary\":\"简介\"}", ResumeStatusDomainEnum.COMPLETED), "user-1");
 
         TestIo.input("resumeId", created.getId());
         TestIo.output("status", updated.getStatus());
@@ -101,7 +101,7 @@ class ResumeServiceImplTest {
     void page_shouldFilterByKeywordAndStatus() {
         service.create(new CreateResumeAppDto("Java 简历", "Java 工程师", null, null), "user-1");
         ResumeAppDto second = service.create(new CreateResumeAppDto("产品简历", "产品经理", null, null), "user-1");
-        service.update(new UpdateResumeAppDto(second.getId(), "产品简历", "产品经理", null, null, ResumeStatus.COMPLETED),
+        service.update(new UpdateResumeAppDto(second.getId(), "产品简历", "产品经理", null, null, ResumeStatusDomainEnum.COMPLETED),
                 "user-1");
 
         PageResult<ResumeAppDto> byKeyword = service.page(new ResumeQueryAppModel(1, 10, "Java", null), "user-1");
@@ -120,11 +120,11 @@ class ResumeServiceImplTest {
     void findById_shouldAssembleSkillsProjectsAndTemplateName() {
         ResumeAppDto created = service.create(new CreateResumeAppDto("完整简历", "Java 工程师", "tpl-classic", null),
                 "user-1");
-        skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1")));
-        projectRepository.save(new ProjectExperience(new ProjectExperienceId("project-1"), "user-1", "交易中台", "某公司",
+        skillRepository.save(new SkillDomainAggregate(new SkillIdDomainValueObj("skill-1"), "user-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1")));
+        projectRepository.save(new ProjectExperienceDomainAggregate(new ProjectExperienceIdDomainValueObj("project-1"), "user-1", "交易中台", "某公司",
                 "后端", "2023-01", "2024-06", "Spring", "性能提升30%", "核心服务重构"));
         templateRepository
-                .save(new ResumeTemplate(new ResumeTemplateId("tpl-classic"), null, "经典简历", "单栏排版", "{}", true));
+                .save(new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj("tpl-classic"), null, "经典简历", "单栏排版", "{}", true));
         service.replaceSkills(created.getId(), List.of("skill-1"), "user-1");
         service.replaceProjects(created.getId(), List.of("project-1"), "user-1");
 
@@ -143,7 +143,7 @@ class ResumeServiceImplTest {
     @Test
     void replaceSkills_shouldPersistNormalizedSkillIds() {
         ResumeAppDto created = service.create(new CreateResumeAppDto("技能简历", "Java 工程师", null, null), "user-1");
-        skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, null, List.of()));
+        skillRepository.save(new SkillDomainAggregate(new SkillIdDomainValueObj("skill-1"), "user-1", "Java", "后端", 4, 3, null, List.of()));
 
         service.replaceSkills(created.getId(), List.of("skill-1", "skill-1", " ", ""), "user-1");
 
@@ -157,15 +157,15 @@ class ResumeServiceImplTest {
         ResumeAppDto created = service.create(new CreateResumeAppDto("技能简历", "Java 工程师", null, null), "user-1");
 
         TestIo.input("skillId", "missing-skill");
-        TestIo.output("exception", SkillNotFoundException.class.getSimpleName());
-        assertThrows(SkillNotFoundException.class,
+        TestIo.output("exception", SkillNotFoundExceptionDomainException.class.getSimpleName());
+        assertThrows(SkillNotFoundExceptionDomainException.class,
                 () -> service.replaceSkills(created.getId(), List.of("missing-skill"), "user-1"));
     }
 
     @Test
     void delete_shouldRemoveResumeAndRelations() {
         ResumeAppDto created = service.create(new CreateResumeAppDto("待删简历", "Java 工程师", null, null), "user-1");
-        skillRepository.save(new Skill(new SkillId("skill-1"), "user-1", "Java", "后端", 4, 3, null, List.of()));
+        skillRepository.save(new SkillDomainAggregate(new SkillIdDomainValueObj("skill-1"), "user-1", "Java", "后端", 4, 3, null, List.of()));
         service.replaceSkills(created.getId(), List.of("skill-1"), "user-1");
 
         service.delete(created.getId(), "user-1");

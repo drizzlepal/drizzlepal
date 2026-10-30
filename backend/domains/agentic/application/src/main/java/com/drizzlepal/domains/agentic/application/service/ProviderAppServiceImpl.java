@@ -4,11 +4,11 @@ import com.drizzlepal.domains.agentic.application.dto.CreateProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.ProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.UpdateProviderAppDto;
 import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
-import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateException;
-import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundException;
-import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
-import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
+import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateExceptionDomainException;
+import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundExceptionDomainException;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.ProviderDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.repository.ProviderRepositoryDomainRepository;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -20,7 +20,7 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 提供商管理服务实现。 */
 public class ProviderAppServiceImpl implements ProviderAppService, ApplicationService {
 
-    private final ProviderRepository providerRepository;
+    private final ProviderRepositoryDomainRepository providerRepository;
     private final AgenticAuthorizationAppPort authorizationPort;
     private final DomainLogger domainLogger;
 
@@ -31,7 +31,7 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
      * @param authorizationPort  授权端口
      * @param domainLogger       领域日志
      */
-    public ProviderAppServiceImpl(ProviderRepository providerRepository, AgenticAuthorizationAppPort authorizationPort,
+    public ProviderAppServiceImpl(ProviderRepositoryDomainRepository providerRepository, AgenticAuthorizationAppPort authorizationPort,
             DomainLogger domainLogger) {
         this.providerRepository = providerRepository;
         this.authorizationPort = authorizationPort;
@@ -42,7 +42,7 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     public ProviderAppDto create(CreateProviderAppDto command, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.create");
         ensureProviderNameUnique(null, command.getName());
-        Provider provider = Provider.create(command.getName(), command.getBaseUrl(), command.getApiKey(),
+        ProviderDomainAggregate provider = ProviderDomainAggregate.create(command.getName(), command.getBaseUrl(), command.getApiKey(),
                 command.getDefaultModel());
         providerRepository.save(provider);
         domainLogger.operation("创建提供商 providerId={} name={}", provider.getId().getValue(), command.getName());
@@ -52,8 +52,8 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     @Override
     public ProviderAppDto update(UpdateProviderAppDto command, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.update");
-        ProviderId id = new ProviderId(java.util.UUID.fromString(command.getId()));
-        Provider provider = providerRepository.findById(id).orElseThrow(() -> new ProviderNotFoundException(id));
+        ProviderIdDomainValueObj id = new ProviderIdDomainValueObj(java.util.UUID.fromString(command.getId()));
+        ProviderDomainAggregate provider = providerRepository.findById(id).orElseThrow(() -> new ProviderNotFoundExceptionDomainException(id));
         ensureProviderNameUnique(id, command.getName());
         provider.update(command.getName(), command.getBaseUrl(), command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
@@ -64,9 +64,9 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     @Override
     public ProviderAppDto findById(String id, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.detail");
-        ProviderId providerId = new ProviderId(java.util.UUID.fromString(id));
-        Provider provider = providerRepository.findById(providerId)
-                .orElseThrow(() -> new ProviderNotFoundException(providerId));
+        ProviderIdDomainValueObj providerId = new ProviderIdDomainValueObj(java.util.UUID.fromString(id));
+        ProviderDomainAggregate provider = providerRepository.findById(providerId)
+                .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId));
         return toResult(provider);
     }
 
@@ -93,21 +93,21 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     @Override
     public void deleteById(String id, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.delete");
-        ProviderId providerId = new ProviderId(java.util.UUID.fromString(id));
-        providerRepository.findById(providerId).orElseThrow(() -> new ProviderNotFoundException(providerId)).delete();
+        ProviderIdDomainValueObj providerId = new ProviderIdDomainValueObj(java.util.UUID.fromString(id));
+        providerRepository.findById(providerId).orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId)).delete();
         providerRepository.deleteById(providerId);
         domainLogger.operation("删除提供商 providerId={}", id);
     }
 
-    private ProviderAppDto toResult(Provider provider) {
+    private ProviderAppDto toResult(ProviderDomainAggregate provider) {
         return new ProviderAppDto(provider.getId().getValue(), provider.getName(), provider.getBaseUrl(),
                 provider.getDefaultModel(), provider.getEnabled(), provider.getCreatedBy(), provider.getCreatedAt(),
                 provider.getUpdatedBy(), provider.getUpdatedAt());
     }
 
-    private void ensureProviderNameUnique(ProviderId excludeId, String name) {
+    private void ensureProviderNameUnique(ProviderIdDomainValueObj excludeId, String name) {
         if (providerRepository.existsByNameAndIdNot(name, excludeId)) {
-            throw new ProviderNameDuplicateException(name);
+            throw new ProviderNameDuplicateExceptionDomainException(name);
         }
     }
 }

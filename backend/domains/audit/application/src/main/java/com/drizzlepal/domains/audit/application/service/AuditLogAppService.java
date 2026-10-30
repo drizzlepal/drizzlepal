@@ -2,12 +2,12 @@ package com.drizzlepal.domains.audit.application.service;
 
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
@@ -27,7 +27,7 @@ public interface AuditLogAppService extends ApplicationService {
      * @param userId 当前用户编码
      * @return 操作日志分页结果
      */
-    PageResult<OperationAuditRecord> pageOperations(OperationLogQuery query, String userId);
+    PageResult<OperationAuditRecordDomainValueObj> pageOperations(OperationLogQueryDomainValueObj query, String userId);
 
     /**
      * 查询操作日志详情。
@@ -36,7 +36,7 @@ public interface AuditLogAppService extends ApplicationService {
      * @param userId 当前用户编码
      * @return 操作日志记录
      */
-    OperationAuditRecord operationDetail(String id, String userId);
+    OperationAuditRecordDomainValueObj operationDetail(String id, String userId);
 
     /**
      * 分页查询登录日志。
@@ -45,7 +45,7 @@ public interface AuditLogAppService extends ApplicationService {
      * @param userId 当前用户编码
      * @return 登录日志分页结果
      */
-    PageResult<LoginAuditRecord> pageLogins(LoginLogQuery query, String userId);
+    PageResult<LoginAuditRecordDomainValueObj> pageLogins(LoginLogQueryDomainValueObj query, String userId);
 
     /**
      * 分页查询运行日志。
@@ -54,7 +54,7 @@ public interface AuditLogAppService extends ApplicationService {
      * @param userId 当前用户编码
      * @return 运行日志分页结果
      */
-    PageResult<RuntimeLogRecord> pageRuntime(RuntimeLogQuery query, String userId);
+    PageResult<RuntimeLogRecordDomainValueObj> pageRuntime(RuntimeLogQueryDomainValueObj query, String userId);
 
     /**
      * 按 traceId 聚合操作/认证/运行日志，构建链路视图（时间正序）。

@@ -4,9 +4,9 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Resource;
 
-import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPort;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
-import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.ShiftBookingInfo;
+import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPortDomainPort;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
+import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.ShiftBookingInfoDomainValueObj;
 import com.drizzlepal.domains.medgo.shift.api.ShiftRpcApi;
 import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResult;
 
@@ -14,13 +14,13 @@ import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResul
  * 号源预约端口实现：经 shift 子域 Dubbo 门面占号/释放（单体注入本地门面实现，微服务经注册中心）。
  */
 @Component
-public class ShiftBookingPortImpl implements ShiftBookingPort {
+public class ShiftBookingPortImpl implements ShiftBookingPortDomainPort {
 
     @Resource
     private ShiftRpcApi shiftApiService;
 
     @Override
-    public ShiftBookingInfo findByShiftId(String shiftId) {
+    public ShiftBookingInfoDomainValueObj findByShiftId(String shiftId) {
         return toVO(shiftApiService.findByShiftId(shiftId));
     }
 
@@ -34,10 +34,10 @@ public class ShiftBookingPortImpl implements ShiftBookingPort {
         shiftApiService.release(shiftId);
     }
 
-    private ShiftBookingInfo toVO(ShiftBookingInfoRpcApiResult result) {
-        return new ShiftBookingInfo(result.getShiftId(), result.getDoctorId(), result.getDoctorName(),
+    private ShiftBookingInfoDomainValueObj toVO(ShiftBookingInfoRpcApiResult result) {
+        return new ShiftBookingInfoDomainValueObj(result.getShiftId(), result.getDoctorId(), result.getDoctorName(),
                 result.getDoctorTitle(), result.getDeptId(), result.getDeptName(), result.getDate(),
-                SlotPeriod.valueOf(result.getPeriod()), result.getTimeRange(), result.getFee(), result.getTotalQuota(),
+                SlotPeriodDomainEnum.valueOf(result.getPeriod()), result.getTimeRange(), result.getFee(), result.getTotalQuota(),
                 result.getBookedQuota(), result.getStatus());
     }
 

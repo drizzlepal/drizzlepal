@@ -15,15 +15,15 @@ import com.drizzlepal.domains.tool.application.dto.CreateToolAppDto;
 import com.drizzlepal.domains.tool.application.dto.ToolAppDto;
 import com.drizzlepal.domains.tool.application.dto.UpdateToolAppDto;
 import com.drizzlepal.domains.tool.application.port.ToolAuthorizationAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolCodeDuplicateException;
-import com.drizzlepal.domains.tool.domain.exception.ToolNotFoundException;
-import com.drizzlepal.domains.tool.domain.exception.ToolTagNotFoundException;
-import com.drizzlepal.domains.tool.domain.model.aggregate.Tool;
-import com.drizzlepal.domains.tool.domain.model.enums.ToolCategory;
-import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfo;
-import com.drizzlepal.domains.tool.domain.model.valueobject.ToolId;
-import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
-import com.drizzlepal.domains.tool.domain.repository.ToolRepository;
+import com.drizzlepal.domains.tool.domain.exception.ToolCodeDuplicateExceptionDomainException;
+import com.drizzlepal.domains.tool.domain.exception.ToolNotFoundExceptionDomainException;
+import com.drizzlepal.domains.tool.domain.exception.ToolTagNotFoundExceptionDomainException;
+import com.drizzlepal.domains.tool.domain.model.aggregate.ToolDomainAggregate;
+import com.drizzlepal.domains.tool.domain.model.enums.ToolCategoryDomainEnum;
+import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj;
+import com.drizzlepal.domains.tool.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 工具管理应用服务实现。 */
@@ -41,15 +41,15 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
 
     private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
 
-    private final ToolRepository toolRepository;
+    private final ToolRepositoryDomainRepository toolRepository;
 
     private final DomainLogger domainLogger;
 
-    private final TagQueryPort tagQueryPort;
+    private final TagQueryPortDomainPort tagQueryPort;
 
     private final ToolAuthorizationAppPort toolAuthorizationPort;
 
-    public ToolAdminAppServiceImpl(ToolRepository toolRepository, DomainLogger domainLogger, TagQueryPort tagQueryPort,
+    public ToolAdminAppServiceImpl(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
             ToolAuthorizationAppPort toolAuthorizationPort) {
         this.toolRepository = toolRepository;
         this.domainLogger = domainLogger;
@@ -61,8 +61,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     public ToolAppDto create(CreateToolAppDto command, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         ensureCodeUnique(null, command.getCode());
-        List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
-        Tool tool = new Tool(new ToolId(UUID.randomUUID().toString()), command.getCode(), command.getName(),
+        List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
+        ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj(UUID.randomUUID().toString()), command.getCode(), command.getName(),
                 command.getDescription(), parseCategory(command.getCategory()), command.getIcon(),
                 command.getEnabled() == null || command.getEnabled(),
                 command.getSortOrder() == null ? 0 : command.getSortOrder(), false, command.getTagIds());
@@ -75,8 +75,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     @Override
     public ToolAppDto update(UpdateToolAppDto command, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
-        Tool tool = requireTool(command.getId());
-        List<TagInfo> tags = resolveRequiredTags(command.getTagIds());
+        ToolDomainAggregate tool = requireTool(command.getId());
+        List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         if (command.getName() != null && !command.getName().isBlank()) {
             tool.setName(command.getName());
         }
@@ -108,9 +108,9 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     public PageResult<ToolAppDto> page(Pageable pageable, String keyword, String category, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         String normalizedCategory = category == null || category.isBlank() ? null : category.toUpperCase();
-        PageResult<Tool> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
+        PageResult<ToolDomainAggregate> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
                 normalizedCategory, false, null);
-        Map<String, TagInfo> tagIndex = loadTagIndex(
+        Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(
                 toolPage.getRecords().stream().flatMap(tool -> tool.getTagIds().stream()).distinct().toList());
         return new PageResult<>(toolPage.getRecords().stream().map(tool -> toResult(tool, tagIndex)).toList(),
                 toolPage.getTotal(), toolPage.getPage(), toolPage.getSize());
@@ -119,59 +119,59 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     @Override
     public void delete(String id, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
-        Tool tool = requireTool(id);
+        ToolDomainAggregate tool = requireTool(id);
         tool.assertDeletable(toolAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
         toolRepository.deleteById(tool.getId());
         domainLogger.operation("删除工具 toolId={} code={}", tool.getId().getValue(), tool.getCode());
     }
 
-    private Tool requireTool(String id) {
-        return toolRepository.findById(new ToolId(id)).orElseThrow(() -> new ToolNotFoundException(id));
+    private ToolDomainAggregate requireTool(String id) {
+        return toolRepository.findById(new ToolIdDomainValueObj(id)).orElseThrow(() -> new ToolNotFoundExceptionDomainException(id));
     }
 
     private void ensureCodeUnique(String excludeId, String code) {
         if (toolRepository.existsByCode(code, excludeId)) {
-            throw new ToolCodeDuplicateException(code);
+            throw new ToolCodeDuplicateExceptionDomainException(code);
         }
     }
 
-    private ToolCategory parseCategory(String category) {
+    private ToolCategoryDomainEnum parseCategory(String category) {
         if (category == null || category.isBlank()) {
-            return ToolCategory.ENCODING;
+            return ToolCategoryDomainEnum.ENCODING;
         }
-        return ToolCategory.valueOf(category.toUpperCase());
+        return ToolCategoryDomainEnum.valueOf(category.toUpperCase());
     }
 
-    private List<TagInfo> resolveRequiredTags(List<String> tagIds) {
+    private List<TagInfoDomainValueObj> resolveRequiredTags(List<String> tagIds) {
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        List<TagInfo> tags = tagQueryPort.findByIds(tagIds);
-        Set<String> found = tags.stream().map(TagInfo::getId).collect(Collectors.toSet());
+        List<TagInfoDomainValueObj> tags = tagQueryPort.findByIds(tagIds);
+        Set<String> found = tags.stream().map(TagInfoDomainValueObj::getId).collect(Collectors.toSet());
         tagIds.stream().filter(tagId -> !found.contains(tagId)).findFirst().ifPresent(tagId -> {
-            throw new ToolTagNotFoundException(tagId);
+            throw new ToolTagNotFoundExceptionDomainException(tagId);
         });
         return tags;
     }
 
-    private Map<String, TagInfo> loadTagIndex(List<String> tagIds) {
+    private Map<String, TagInfoDomainValueObj> loadTagIndex(List<String> tagIds) {
         if (tagIds == null || tagIds.isEmpty()) {
             return Map.of();
         }
         return toTagIndex(tagQueryPort.findByIds(tagIds));
     }
 
-    private Map<String, TagInfo> toTagIndex(List<TagInfo> tags) {
+    private Map<String, TagInfoDomainValueObj> toTagIndex(List<TagInfoDomainValueObj> tags) {
         // 标签可在多个工具间共享，索引遇到重复 id 时保留首个，避免 toMap 抛错。
-        return tags.stream().collect(Collectors.toMap(TagInfo::getId, Function.identity(), (first, second) -> first));
+        return tags.stream().collect(Collectors.toMap(TagInfoDomainValueObj::getId, Function.identity(), (first, second) -> first));
     }
 
-    private ToolAppDto toResult(Tool tool) {
+    private ToolAppDto toResult(ToolDomainAggregate tool) {
         return toResult(tool, loadTagIndex(tool.getTagIds()));
     }
 
-    private ToolAppDto toResult(Tool tool, Map<String, TagInfo> tagIndex) {
-        List<TagInfo> tags = tool.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
+    private ToolAppDto toResult(ToolDomainAggregate tool, Map<String, TagInfoDomainValueObj> tagIndex) {
+        List<TagInfoDomainValueObj> tags = tool.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
         return new ToolAppDto(tool.getId().getValue(), tool.getCode(), tool.getName(), tool.getDescription(),
                 tool.getCategory().name(), tool.getIcon(), tool.isEnabled(), tool.getSortOrder(), tool.isBuiltIn(),
                 tags);

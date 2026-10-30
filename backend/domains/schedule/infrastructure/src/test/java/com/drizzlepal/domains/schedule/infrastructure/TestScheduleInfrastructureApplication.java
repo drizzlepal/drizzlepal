@@ -13,7 +13,7 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.schedule.domain.port.TagQueryPort;
+import com.drizzlepal.domains.schedule.domain.port.TagQueryPortDomainPort;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.mockito.Mockito.mock;
@@ -48,8 +48,8 @@ public class TestScheduleInfrastructureApplication {
     }
 
     @Bean
-    public TagQueryPort tagQueryPort() {
-        return mock(TagQueryPort.class);
+    public TagQueryPortDomainPort tagQueryPort() {
+        return mock(TagQueryPortDomainPort.class);
     }
 
     @Bean

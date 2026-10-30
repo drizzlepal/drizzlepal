@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelist;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistQuery;
-import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepository;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistQueryDomainValueObj;
+import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepositoryDomainRepository;
 import com.drizzlepal.domains.risk.infrastructure.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskWhitelistDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskWhitelistMapper;
@@ -21,7 +21,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 白名单仓储实现：MyBatis-Plus 直查，查询结果按 created_at 降序。
  */
 @Repository
-public class RiskWhitelistRepositoryImpl implements RiskWhitelistRepository {
+public class RiskWhitelistRepositoryImpl implements RiskWhitelistRepositoryDomainRepository {
 
     private final RiskWhitelistMapper mapper;
 
@@ -30,12 +30,12 @@ public class RiskWhitelistRepositoryImpl implements RiskWhitelistRepository {
     }
 
     @Override
-    public void save(RiskWhitelist whitelist) {
+    public void save(RiskWhitelistDomainValueObj whitelist) {
         mapper.insert(RiskRecordAssembler.toDo(whitelist));
     }
 
     @Override
-    public Optional<RiskWhitelist> findById(String id) {
+    public Optional<RiskWhitelistDomainValueObj> findById(String id) {
         return Optional.ofNullable(mapper.selectById(id)).map(RiskRecordAssembler::toRecord);
     }
 
@@ -49,7 +49,7 @@ public class RiskWhitelistRepositoryImpl implements RiskWhitelistRepository {
     }
 
     @Override
-    public PageResult<RiskWhitelist> page(RiskWhitelistQuery query) {
+    public PageResult<RiskWhitelistDomainValueObj> page(RiskWhitelistQueryDomainValueObj query) {
         Page<RiskWhitelistDO> page = new Page<>(query.page(), query.size());
         LambdaQueryWrapper<RiskWhitelistDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskWhitelistDO::getDeleted, false);
@@ -71,7 +71,7 @@ public class RiskWhitelistRepositoryImpl implements RiskWhitelistRepository {
         }
         wrapper.orderByDesc(RiskWhitelistDO::getCreatedAt);
         IPage<RiskWhitelistDO> iPage = mapper.selectPage(page, wrapper);
-        List<RiskWhitelist> records = RiskRecordAssembler.toWhitelistRecords(iPage.getRecords());
+        List<RiskWhitelistDomainValueObj> records = RiskRecordAssembler.toWhitelistRecords(iPage.getRecords());
         return new PageResult<>(records, iPage.getTotal(), (int) iPage.getCurrent(), (int) iPage.getSize());
     }
 

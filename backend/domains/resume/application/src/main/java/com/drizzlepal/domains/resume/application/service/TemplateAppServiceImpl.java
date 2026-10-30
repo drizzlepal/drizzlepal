@@ -8,17 +8,17 @@ import com.drizzlepal.domains.resume.application.dto.CreateTemplateAppDto;
 import com.drizzlepal.domains.resume.application.assembler.ResultMapperAppAssembler;
 import com.drizzlepal.domains.resume.application.dto.TemplateAppDto;
 import com.drizzlepal.domains.resume.application.dto.UpdateTemplateAppDto;
-import com.drizzlepal.domains.resume.domain.exception.BuiltinTemplateOperationException;
-import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundException;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
-import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepository;
+import com.drizzlepal.domains.resume.domain.exception.BuiltinTemplateOperationExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 简历模板应用服务实现：内置 + 自定义模板列表，自定义模板 CRUD，内置模板只读。 */
 public class TemplateAppServiceImpl implements TemplateAppService, ApplicationService {
 
-    private final ResumeTemplateRepository templateRepository;
+    private final ResumeTemplateRepositoryDomainRepository templateRepository;
 
     private final DomainLogger domainLogger;
 
@@ -28,7 +28,7 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
      * @param templateRepository 模板仓储
      * @param domainLogger       领域日志
      */
-    public TemplateAppServiceImpl(ResumeTemplateRepository templateRepository, DomainLogger domainLogger) {
+    public TemplateAppServiceImpl(ResumeTemplateRepositoryDomainRepository templateRepository, DomainLogger domainLogger) {
         this.templateRepository = templateRepository;
         this.domainLogger = domainLogger;
     }
@@ -40,7 +40,7 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
 
     @Override
     public TemplateAppDto create(CreateTemplateAppDto command, String ownerId) {
-        ResumeTemplate template = new ResumeTemplate(new ResumeTemplateId(UUID.randomUUID().toString()), ownerId,
+        ResumeTemplateDomainAggregate template = new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj(UUID.randomUUID().toString()), ownerId,
                 command.getName(), command.getDescription(), command.getLayout(), false);
         template = templateRepository.save(template);
         domainLogger.operation("创建自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
@@ -50,7 +50,7 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
 
     @Override
     public TemplateAppDto update(UpdateTemplateAppDto command, String ownerId) {
-        ResumeTemplate template = requireOwnedTemplate(command.getId(), ownerId);
+        ResumeTemplateDomainAggregate template = requireOwnedTemplate(command.getId(), ownerId);
         template.setName(command.getName());
         template.setDescription(command.getDescription());
         template.setLayoutJson(command.getLayout());
@@ -62,19 +62,19 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
 
     @Override
     public void delete(String id, String ownerId) {
-        ResumeTemplate template = requireOwnedTemplate(id, ownerId);
+        ResumeTemplateDomainAggregate template = requireOwnedTemplate(id, ownerId);
         templateRepository.deleteById(template.getId());
         domainLogger.operation("删除自定义模板 templateId={} ownerId={}", template.getId().getValue(), ownerId);
     }
 
-    private ResumeTemplate requireOwnedTemplate(String id, String ownerId) {
-        ResumeTemplate template = templateRepository.findById(new ResumeTemplateId(id))
-                .orElseThrow(() -> new ResumeTemplateNotFoundException(id));
+    private ResumeTemplateDomainAggregate requireOwnedTemplate(String id, String ownerId) {
+        ResumeTemplateDomainAggregate template = templateRepository.findById(new ResumeTemplateIdDomainValueObj(id))
+                .orElseThrow(() -> new ResumeTemplateNotFoundExceptionDomainException(id));
         if (template.isBuiltin()) {
-            throw new BuiltinTemplateOperationException(id);
+            throw new BuiltinTemplateOperationExceptionDomainException(id);
         }
         if (template.getOwnerId() == null || !template.getOwnerId().equals(ownerId)) {
-            throw new ResumeTemplateNotFoundException(id);
+            throw new ResumeTemplateNotFoundExceptionDomainException(id);
         }
         return template;
     }

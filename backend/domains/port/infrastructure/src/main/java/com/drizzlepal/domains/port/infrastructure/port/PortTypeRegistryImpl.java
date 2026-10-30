@@ -10,38 +10,38 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.port.application.port.PortTypeRegistryAppPort;
 import com.drizzlepal.domains.port.application.service.PortAppService;
-import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
-import com.drizzlepal.domains.port.domain.port.Port;
+import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
+import com.drizzlepal.domains.port.domain.port.PortDomainPort;
 
 import jakarta.annotation.PostConstruct;
 
 /**
- * 端口类型注册表：扫描 Spring 容器中所有 {@link Port} 实现并按分类注册。
+ * 端口类型注册表：扫描 Spring 容器中所有 {@link PortDomainPort} 实现并按分类注册。
  *
  * <p>
- * 启动时通过 {@link ApplicationContext} 自动发现所有标注 {@code @Component} 的 {@link Port}
- * Bean， 按 {@link PortCategory} 分组缓存，供 {@link PortAppService} 调用时按分类/代码查找。
+ * 启动时通过 {@link ApplicationContext} 自动发现所有标注 {@code @Component} 的 {@link PortDomainPort}
+ * Bean， 按 {@link PortCategoryDomainEnum} 分组缓存，供 {@link PortAppService} 调用时按分类/代码查找。
  * </p>
  */
 @Component
 public class PortTypeRegistryImpl implements PortTypeRegistryAppPort {
 
-    private final Map<PortCategory, List<Port>> portsByCategory = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<PortCategoryDomainEnum, List<PortDomainPort>> portsByCategory = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private final Map<String, Port> portsByCode = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, PortDomainPort> portsByCode = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Autowired
     private ApplicationContext applicationContext;
 
     /**
-     * 启动后扫描并注册所有 Port Bean。
+     * 启动后扫描并注册所有 PortDomainPort Bean。
      */
     @PostConstruct
     public void registerPorts() {
-        Map<String, Port> portBeans = applicationContext.getBeansOfType(Port.class);
-        for (Port port : portBeans.values()) {
+        Map<String, PortDomainPort> portBeans = applicationContext.getBeansOfType(PortDomainPort.class);
+        for (PortDomainPort port : portBeans.values()) {
             String code = port.getCode();
-            PortCategory category = port.getCategory();
+            PortCategoryDomainEnum category = port.getCategory();
 
             // 注册到分类映射
             portsByCategory.computeIfAbsent(category, k -> new java.util.ArrayList<>()).add(port);
@@ -58,28 +58,28 @@ public class PortTypeRegistryImpl implements PortTypeRegistryAppPort {
      * 按代码查找端口。
      */
     @Override
-    public Optional<Port> findByCode(String code) {
+    public Optional<PortDomainPort> findByCode(String code) {
         return Optional.ofNullable(portsByCode.get(code));
     }
 
     /**
      * 按代码获取端口（别名方法）。
      */
-    public Optional<Port> getByCode(String code) {
+    public Optional<PortDomainPort> getByCode(String code) {
         return findByCode(code);
     }
 
     /**
      * 获取指定分类下的所有端口。
      */
-    public List<Port> getByCategory(PortCategory category) {
+    public List<PortDomainPort> getByCategory(PortCategoryDomainEnum category) {
         return portsByCategory.getOrDefault(category, List.of());
     }
 
     /**
      * 获取所有已注册端口。
      */
-    public List<Port> getAll() {
+    public List<PortDomainPort> getAll() {
         return List.copyOf(portsByCode.values());
     }
 

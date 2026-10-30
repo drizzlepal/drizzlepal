@@ -14,12 +14,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
-import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShift;
-import com.drizzlepal.domains.medgo.shift.domain.model.enums.ShiftStatus;
-import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftId;
-import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPort;
-import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepository;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
+import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShiftDomainAggregate;
+import com.drizzlepal.domains.medgo.shift.domain.model.enums.ShiftStatusDomainEnum;
+import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftIdDomainValueObj;
+import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPortDomainPort;
+import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.shift.infrastructure.assembler.DoctorShiftAssembler;
 import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.dataobject.DoctorShiftDO;
 import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.mapper.DoctorShiftMapper;
@@ -27,16 +27,16 @@ import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.mapper.Doct
 /** 号源排班仓储实现。 */
 @Component
 public class DoctorShiftRepositoryImpl extends BaseMybatisPlusRepository<DoctorShiftMapper, DoctorShiftDO>
-        implements DoctorShiftRepository {
+        implements DoctorShiftRepositoryDomainRepository {
 
     private final DoctorShiftAssembler assembler;
 
     private final TokenContextProvider tokenContextProvider;
 
-    private final StaffingQueryPort staffingQueryPort;
+    private final StaffingQueryPortDomainPort staffingQueryPort;
 
     public DoctorShiftRepositoryImpl(DoctorShiftMapper mapper, DoctorShiftAssembler assembler,
-            TokenContextProvider tokenContextProvider, StaffingQueryPort staffingQueryPort) {
+            TokenContextProvider tokenContextProvider, StaffingQueryPortDomainPort staffingQueryPort) {
         super(mapper);
         this.assembler = assembler;
         this.tokenContextProvider = tokenContextProvider;
@@ -44,24 +44,24 @@ public class DoctorShiftRepositoryImpl extends BaseMybatisPlusRepository<DoctorS
     }
 
     @Override
-    public DoctorShift save(DoctorShift shift) {
+    public DoctorShiftDomainAggregate save(DoctorShiftDomainAggregate shift) {
         DoctorShiftDO dataObject = assembler.toDataObject(shift);
         saveOrUpdate(dataObject);
         return assembler.toDomain(dataObject);
     }
 
     @Override
-    public Optional<DoctorShift> findById(DoctorShiftId id) {
+    public Optional<DoctorShiftDomainAggregate> findById(DoctorShiftIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(assembler::toDomain);
     }
 
     @Override
-    public void deleteById(DoctorShiftId id) {
+    public void deleteById(DoctorShiftIdDomainValueObj id) {
         findActiveById(id.getValue()).ifPresent(this::softDeleteById);
     }
 
     @Override
-    public List<DoctorShift> findByDoctorIdAndDate(String doctorId, LocalDate date) {
+    public List<DoctorShiftDomainAggregate> findByDoctorIdAndDate(String doctorId, LocalDate date) {
         QueryWrapper<DoctorShiftDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("doctor_id", doctorId);
@@ -70,7 +70,7 @@ public class DoctorShiftRepositoryImpl extends BaseMybatisPlusRepository<DoctorS
     }
 
     @Override
-    public boolean existsByDoctorIdAndDateAndPeriod(String doctorId, LocalDate date, SlotPeriod period) {
+    public boolean existsByDoctorIdAndDateAndPeriod(String doctorId, LocalDate date, SlotPeriodDomainEnum period) {
         QueryWrapper<DoctorShiftDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("doctor_id", doctorId);
@@ -85,7 +85,7 @@ public class DoctorShiftRepositoryImpl extends BaseMybatisPlusRepository<DoctorS
         wrapper.setSql("booked_quota = booked_quota + 1");
         wrapper.eq("id", shiftId);
         wrapper.eq("deleted", Boolean.FALSE);
-        wrapper.eq("status", ShiftStatus.OPEN.name());
+        wrapper.eq("status", ShiftStatusDomainEnum.OPEN.name());
         wrapper.apply("booked_quota < total_quota");
         return mapper.update(null, wrapper) == 1;
     }
@@ -114,7 +114,7 @@ public class DoctorShiftRepositoryImpl extends BaseMybatisPlusRepository<DoctorS
     }
 
     @Override
-    public PageResult<DoctorShift> page(String doctorId, String deptId, LocalDate dateFrom, LocalDate dateTo, int page,
+    public PageResult<DoctorShiftDomainAggregate> page(String doctorId, String deptId, LocalDate dateFrom, LocalDate dateTo, int page,
             int size) {
         Page<DoctorShiftDO> mpPage = new Page<>(page, size);
         QueryWrapper<DoctorShiftDO> wrapper = new QueryWrapper<>();
@@ -134,10 +134,10 @@ public class DoctorShiftRepositoryImpl extends BaseMybatisPlusRepository<DoctorS
         wrapper.orderByAsc("shift_date");
         wrapper.orderByAsc("period");
         Page<DoctorShiftDO> result = mapper.selectPage(mpPage, wrapper);
-        return new PageResult<DoctorShift>(toDomains(result.getRecords()), result.getTotal(), page, size);
+        return new PageResult<DoctorShiftDomainAggregate>(toDomains(result.getRecords()), result.getTotal(), page, size);
     }
 
-    private List<DoctorShift> toDomains(List<DoctorShiftDO> records) {
+    private List<DoctorShiftDomainAggregate> toDomains(List<DoctorShiftDO> records) {
         Map<String, String> doctorIndex = new LinkedHashMap<>();
         Map<String, String> deptIndex = new LinkedHashMap<>();
         for (DoctorShiftDO record : records) {
@@ -155,13 +155,13 @@ public class DoctorShiftRepositoryImpl extends BaseMybatisPlusRepository<DoctorS
                 .toList();
     }
 
-    private DoctorShift toDomain(DoctorShiftDO record, String doctorName, String deptName) {
-        DoctorShift res = new DoctorShift(new DoctorShiftId(record.getId()), record.getDoctorId(), record.getDeptId(),
-                record.getShiftDate(), SlotPeriod.valueOf(record.getPeriod()), record.getTimeRange(), record.getFee(),
+    private DoctorShiftDomainAggregate toDomain(DoctorShiftDO record, String doctorName, String deptName) {
+        DoctorShiftDomainAggregate res = new DoctorShiftDomainAggregate(new DoctorShiftIdDomainValueObj(record.getId()), record.getDoctorId(), record.getDeptId(),
+                record.getShiftDate(), SlotPeriodDomainEnum.valueOf(record.getPeriod()), record.getTimeRange(), record.getFee(),
                 record.getTotalQuota());
         if (record.getBookedQuota() != null) {
             int booked = record.getBookedQuota();
-            res.restore(booked, ShiftStatus.valueOf(record.getStatus()));
+            res.restore(booked, ShiftStatusDomainEnum.valueOf(record.getStatus()));
         }
         return res;
     }

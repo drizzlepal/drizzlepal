@@ -21,14 +21,14 @@ import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
 import com.drizzlepal.domains.auth.application.model.TableSqlFileAppModel;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
-import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackup;
-import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntry;
-import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentity;
-import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadata;
-import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
-import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
-import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
-import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackupDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntryDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentityDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadataDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.BackupDatabasePortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.BackupStoragePortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepositoryDomainRepository;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
@@ -44,13 +44,13 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     private static final String ZIP_CONTENT_TYPE = "application/zip";
 
-    private final SystemBackupRepository systemBackupRepository;
+    private final SystemBackupRepositoryDomainRepository systemBackupRepository;
 
-    private final BackupDatabasePort backupDatabasePort;
+    private final BackupDatabasePortDomainPort backupDatabasePort;
 
-    private final BackupStoragePort backupStoragePort;
+    private final BackupStoragePortDomainPort backupStoragePort;
 
-    private final BackupObjectStoragePort backupObjectStoragePort;
+    private final BackupObjectStoragePortDomainPort backupObjectStoragePort;
 
     private final BackupArchiveReaderAppPort backupArchiveReader;
 
@@ -58,8 +58,8 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     private final DomainLogger domainLogger;
 
-    public SystemBackupAppServiceImpl(SystemBackupRepository systemBackupRepository, BackupDatabasePort backupDatabasePort,
-            BackupStoragePort backupStoragePort, BackupObjectStoragePort backupObjectStoragePort,
+    public SystemBackupAppServiceImpl(SystemBackupRepositoryDomainRepository systemBackupRepository, BackupDatabasePortDomainPort backupDatabasePort,
+            BackupStoragePortDomainPort backupStoragePort, BackupObjectStoragePortDomainPort backupObjectStoragePort,
             DomainLogger domainLogger, BackupArchiveReaderAppPort backupArchiveReader,
             BackupArchiveWriterAppPort backupArchiveWriter) {
         this.systemBackupRepository = systemBackupRepository;
@@ -73,12 +73,12 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     @Override
     public SystemBackupAppDto exportBackup(String operatorId) {
-        List<TableIdentity> tables = backupDatabasePort.listTables();
+        List<TableIdentityDomainValueObj> tables = backupDatabasePort.listTables();
         List<BackupManifestAppModel.TableEntryAppModel> manifestTables = new ArrayList<>(tables.size());
         List<TableSqlFileAppModel> sqlFiles = new ArrayList<>(tables.size());
         long totalRows = 0;
-        for (TableIdentity table : tables) {
-            TableMetadata metadata = backupDatabasePort.describeTable(table);
+        for (TableIdentityDomainValueObj table : tables) {
+            TableMetadataDomainValueObj metadata = backupDatabasePort.describeTable(table);
             List<Object[]> rows = new ArrayList<>();
             long readRows = backupDatabasePort.readTableRows(table, metadata, rows::add);
             String content = String.join("\n", metadata.generateInserts(rows));
@@ -86,11 +86,11 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
             manifestTables.add(new BackupManifestAppModel.TableEntryAppModel(table.schema(), table.table(), readRows));
             totalRows += readRows;
         }
-        List<BackupObjectEntry> objectEntries = backupObjectStoragePort.listObjects();
+        List<BackupObjectEntryDomainValueObj> objectEntries = backupObjectStoragePort.listObjects();
         List<BackupManifestAppModel.ObjectEntryAppModel> manifestObjects = new ArrayList<>(objectEntries.size());
         List<BackupObjectFileAppModel> objectFiles = new ArrayList<>(objectEntries.size());
         long objectBytes = 0;
-        for (BackupObjectEntry entry : objectEntries) {
+        for (BackupObjectEntryDomainValueObj entry : objectEntries) {
             byte[] content = backupObjectStoragePort.getObject(entry.bucket(), entry.objectKey());
             if (content.length != entry.size()) {
                 throw new BackupExportFailedAppException("备份对象实际大小与枚举不一致 objectKey=" + entry.objectKey());
@@ -107,7 +107,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         String objectKey = OBJECT_KEY_PREFIX + id + ".zip";
         backupStoragePort.putObject(objectKey, new ByteArrayInputStream(zipBytes), zipBytes.length, ZIP_CONTENT_TYPE);
         String fileName = "backup-" + FILE_NAME_TIME_FORMATTER.format(LocalDateTime.now()) + ".zip";
-        SystemBackup saved = systemBackupRepository.save(new SystemBackup(id, objectKey, fileName, zipBytes.length,
+        SystemBackupDomainAggregate saved = systemBackupRepository.save(new SystemBackupDomainAggregate(id, objectKey, fileName, zipBytes.length,
                 sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes));
         domainLogger.operation("导出系统备份 operatorId={} id={} tableCount={} rowCount={} objectCount={} objectBytes={}",
                 operatorId, id, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes);
@@ -121,7 +121,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     @Override
     public SystemBackupDownloadAppDto resolveDownload(String id, String operatorId) {
-        SystemBackup backup = requireActive(id);
+        SystemBackupDomainAggregate backup = requireActive(id);
         String url = backupStoragePort.presignedGetUrl(backup.getObjectKey());
         domainLogger.info("解析系统备份下载 operatorId={} id={}", operatorId, id);
         return new SystemBackupDownloadAppDto(url, backup.getFileName());
@@ -129,7 +129,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     @Override
     public SystemBackupImportAppDto importFromStored(String id, String operatorId) {
-        SystemBackup backup = requireActive(id);
+        SystemBackupDomainAggregate backup = requireActive(id);
         domainLogger.operation("导入系统备份（存量备份）operatorId={} id={}", operatorId, id);
         return doImport(backupStoragePort.getObject(backup.getObjectKey()), operatorId);
     }
@@ -151,7 +151,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     @Override
     public void deleteBackup(String id, String operatorId) {
-        SystemBackup backup = requireActive(id);
+        SystemBackupDomainAggregate backup = requireActive(id);
         backupStoragePort.deleteObject(backup.getObjectKey());
         systemBackupRepository.deleteById(id, operatorId);
         domainLogger.operation("删除系统备份 operatorId={} id={}", operatorId, id);
@@ -174,11 +174,11 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         return new SystemBackupImportAppDto(archive.scripts().size(), statementCount, (int) objectCount, durationMs);
     }
 
-    private SystemBackup requireActive(String id) {
+    private SystemBackupDomainAggregate requireActive(String id) {
         return systemBackupRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("系统备份不存在: " + id));
     }
 
-    private SystemBackupAppDto toResult(SystemBackup backup) {
+    private SystemBackupAppDto toResult(SystemBackupDomainAggregate backup) {
         return new SystemBackupAppDto(backup.getId(), backup.getFileName(), backup.getFileSize(),
                 backup.getTableCount(), backup.getRowCount(), backup.getObjectCount(), backup.getObjectBytes(),
                 backup.getCreatedAt());

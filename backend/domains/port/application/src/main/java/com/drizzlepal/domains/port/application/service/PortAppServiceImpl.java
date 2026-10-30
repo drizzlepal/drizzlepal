@@ -7,25 +7,25 @@ import com.drizzlepal.domains.common.application.port.TransactionPort;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.port.application.port.PortTypeRegistryAppPort;
-import com.drizzlepal.domains.port.domain.model.aggregate.Port;
-import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
-import com.drizzlepal.domains.port.domain.model.enums.PortType;
-import com.drizzlepal.domains.port.domain.repository.PortRepository;
-import com.drizzlepal.domains.port.domain.model.valueobject.PortId;
+import com.drizzlepal.domains.port.domain.model.aggregate.PortDomainAggregate;
+import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
+import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
+import com.drizzlepal.domains.port.domain.repository.PortRepositoryDomainRepository;
+import com.drizzlepal.domains.port.domain.model.valueobject.PortIdDomainValueObj;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
- * Port 应用服务实现。
+ * PortDomainAggregate 应用服务实现。
  */
 public class PortAppServiceImpl implements PortAppService, ApplicationService {
 
-    private final PortRepository portRepository;
+    private final PortRepositoryDomainRepository portRepository;
 
     private final PortTypeRegistryAppPort portTypeRegistry;
 
     private final TransactionPort transactionPort;
 
-    public PortAppServiceImpl(PortRepository portRepository, PortTypeRegistryAppPort portTypeRegistry,
+    public PortAppServiceImpl(PortRepositoryDomainRepository portRepository, PortTypeRegistryAppPort portTypeRegistry,
             TransactionPort transactionPort) {
         this.portRepository = portRepository;
         this.portTypeRegistry = portTypeRegistry;
@@ -33,39 +33,39 @@ public class PortAppServiceImpl implements PortAppService, ApplicationService {
     }
 
     @Override
-    public Port createPort(Port port) {
+    public PortDomainAggregate createPort(PortDomainAggregate port) {
         return transactionPort.execute(() -> {
             return portRepository.save(port);
         });
     }
 
     @Override
-    public Port getPortById(String id) {
-        return portRepository.findById(PortId.of(id)).orElse(null);
+    public PortDomainAggregate getPortById(String id) {
+        return portRepository.findById(PortIdDomainValueObj.of(id)).orElse(null);
     }
 
     @Override
-    public PageResult<Port> pagePorts(Pageable pageable, String keyword, String type, String category,
+    public PageResult<PortDomainAggregate> pagePorts(Pageable pageable, String keyword, String type, String category,
             Boolean enabled) {
-        PortType portType = (type != null && !type.isBlank()) ? PortType.valueOf(type.toUpperCase()) : null;
-        PortCategory portCategory = (category != null && !category.isBlank())
-                ? PortCategory.valueOf(category.toUpperCase())
+        PortTypeDomainEnum portType = (type != null && !type.isBlank()) ? PortTypeDomainEnum.valueOf(type.toUpperCase()) : null;
+        PortCategoryDomainEnum portCategory = (category != null && !category.isBlank())
+                ? PortCategoryDomainEnum.valueOf(category.toUpperCase())
                 : null;
         return portRepository.page(pageable, keyword, portType, portCategory, enabled);
     }
 
     @Override
-    public List<Port> getAllPorts() {
+    public List<PortDomainAggregate> getAllPorts() {
         return portRepository.findAll();
     }
 
     @Override
-    public List<Port> getPortsByCategory(String category) {
-        return portRepository.findByCategory(PortCategory.valueOf(category.toUpperCase()));
+    public List<PortDomainAggregate> getPortsByCategory(String category) {
+        return portRepository.findByCategory(PortCategoryDomainEnum.valueOf(category.toUpperCase()));
     }
 
     @Override
-    public Port updatePort(Port port) {
+    public PortDomainAggregate updatePort(PortDomainAggregate port) {
         return transactionPort.execute(() -> {
             return portRepository.save(port);
         });
@@ -74,22 +74,22 @@ public class PortAppServiceImpl implements PortAppService, ApplicationService {
     @Override
     public void deletePort(String id) {
         transactionPort.execute(() -> {
-            portRepository.deleteById(PortId.of(id));
+            portRepository.deleteById(PortIdDomainValueObj.of(id));
         });
     }
 
     @Override
     public Map<String, Object> invokePort(String id, Map<String, Object> input) {
-        Port port = getPortById(id);
+        PortDomainAggregate port = getPortById(id);
         if (port == null) {
-            throw new IllegalArgumentException("Port not found: " + id);
+            throw new IllegalArgumentException("PortDomainAggregate not found: " + id);
         }
         if (!port.getEnabled()) {
-            throw new IllegalStateException("Port is disabled: " + id);
+            throw new IllegalStateException("PortDomainAggregate is disabled: " + id);
         }
 
-        com.drizzlepal.domains.port.domain.port.Port portBean = portTypeRegistry.findByCode(port.getCode()).orElseThrow(
-                () -> new IllegalStateException("Port implementation not found for code: " + port.getCode()));
+        com.drizzlepal.domains.port.domain.port.PortDomainPort portBean = portTypeRegistry.findByCode(port.getCode()).orElseThrow(
+                () -> new IllegalStateException("PortDomainAggregate implementation not found for code: " + port.getCode()));
 
         return portBean.execute(input, port.getConfig());
     }

@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessage;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageId;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessageDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepositoryDomainRepository;
 import com.drizzlepal.domains.agentic.infrastructure.assembler.ChatMessageAppAssembler;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ChatMessageDO;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.mapper.ChatMessageMapper;
@@ -21,14 +21,14 @@ import java.util.stream.Collectors;
 /** 消息仓储实现。 */
 @Repository
 public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMessageMapper, ChatMessageDO>
-        implements ChatMessageRepository {
+        implements ChatMessageRepositoryDomainRepository {
 
     public ChatMessageRepositoryImpl(ChatMessageMapper mapper) {
         super(mapper);
     }
 
     @Override
-    public ChatMessage save(ChatMessage message) {
+    public ChatMessageDomainAggregate save(ChatMessageDomainAggregate message) {
         ChatMessageDO messageDO = ChatMessageAppAssembler.toDO(message);
         if (messageDO.getId() == null || messageDO.getId().isEmpty()) {
             messageDO.setId(java.util.UUID.randomUUID().toString());
@@ -38,13 +38,13 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
     }
 
     @Override
-    public Optional<ChatMessage> findById(MessageId messageId) {
+    public Optional<ChatMessageDomainAggregate> findById(MessageIdDomainValueObj messageId) {
         return Optional.ofNullable(mapper.selectById(messageId.getValue().toString()))
                 .map(ChatMessageAppAssembler::toDomain);
     }
 
     @Override
-    public List<ChatMessage> findBySessionId(SessionId sessionId) {
+    public List<ChatMessageDomainAggregate> findBySessionId(SessionIdDomainValueObj sessionId) {
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString())
                 .orderByAsc(ChatMessageDO::getCreatedAt);
@@ -52,7 +52,7 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
     }
 
     @Override
-    public List<ChatMessage> findRecentBySessionId(SessionId sessionId, int limit) {
+    public List<ChatMessageDomainAggregate> findRecentBySessionId(SessionIdDomainValueObj sessionId, int limit) {
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString())
                 .orderByDesc(ChatMessageDO::getCreatedAt).last("LIMIT " + limit);
@@ -63,7 +63,7 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
     }
 
     @Override
-    public PageResult<ChatMessage> findPageBySessionId(SessionId sessionId, int page, int size) {
+    public PageResult<ChatMessageDomainAggregate> findPageBySessionId(SessionIdDomainValueObj sessionId, int page, int size) {
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString())
                 .orderByDesc(ChatMessageDO::getCreatedAt);
@@ -71,21 +71,21 @@ public class ChatMessageRepositoryImpl extends BaseMybatisPlusRepository<ChatMes
         com.baomidou.mybatisplus.core.metadata.IPage<ChatMessageDO> pageResult = mapper
                 .selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size), wrapper);
 
-        List<ChatMessage> records = pageResult.getRecords().stream().map(ChatMessageAppAssembler::toDomain)
+        List<ChatMessageDomainAggregate> records = pageResult.getRecords().stream().map(ChatMessageAppAssembler::toDomain)
                 .collect(Collectors.toList());
 
         return new PageResult<>(records, pageResult.getTotal(), page, size);
     }
 
     @Override
-    public long countBySessionId(SessionId sessionId) {
+    public long countBySessionId(SessionIdDomainValueObj sessionId) {
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString());
         return mapper.selectCount(wrapper);
     }
 
     @Override
-    public void deleteBySessionId(SessionId sessionId) {
+    public void deleteBySessionId(SessionIdDomainValueObj sessionId) {
         LambdaQueryWrapper<ChatMessageDO> wrapper = new LambdaQueryWrapper<ChatMessageDO>()
                 .eq(ChatMessageDO::getSessionId, sessionId.getValue().toString());
         mapper.delete(wrapper);

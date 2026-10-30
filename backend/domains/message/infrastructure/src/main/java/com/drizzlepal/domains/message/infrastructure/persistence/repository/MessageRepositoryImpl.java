@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.message.domain.model.aggregate.Message;
-import com.drizzlepal.domains.message.domain.repository.MessageRepository;
+import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
 import com.drizzlepal.domains.message.infrastructure.assembler.MessageDOAssembler;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageDO;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageMapper;
@@ -19,7 +19,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 站内消息仓储实现。 */
 @Repository
 public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapper, MessageDO>
-        implements MessageRepository {
+        implements MessageRepositoryDomainRepository {
 
     private final MessageDOAssembler messageDOAssembler;
 
@@ -41,7 +41,7 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
 
     @Override
     @Transactional
-    public Message save(Message message) {
+    public MessageDomainAggregate save(MessageDomainAggregate message) {
         MessageDO dataObject = messageDOAssembler.toDataObject(message);
         saveOrUpdate(dataObject);
         message.setCreatedAt(dataObject.getCreatedAt());
@@ -53,12 +53,12 @@ public class MessageRepositoryImpl extends BaseMybatisPlusRepository<MessageMapp
     }
 
     @Override
-    public Optional<Message> findById(String id) {
+    public Optional<MessageDomainAggregate> findById(String id) {
         return findActiveById(id).map(dataObject -> MessageDOAssembler.toDomain(dataObject));
     }
 
     @Override
-    public List<Message> findByReceiverId(String receiverId, Boolean readStatus, String relatedId, int offset,
+    public List<MessageDomainAggregate> findByReceiverId(String receiverId, Boolean readStatus, String relatedId, int offset,
             int limit) {
         LambdaQueryWrapper<MessageDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MessageDO::getReceiverId, receiverId);

@@ -13,8 +13,8 @@ public class MessageApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public MessageAppService messageService(
-            com.drizzlepal.domains.message.domain.repository.MessageRepository messageRepository,
-            com.drizzlepal.domains.message.domain.repository.CommentRepository commentRepository) {
+            com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository messageRepository,
+            com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository commentRepository) {
         return new MessageAppServiceImpl(messageRepository, commentRepository);
     }
 

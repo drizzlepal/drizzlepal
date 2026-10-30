@@ -8,11 +8,11 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Setting;
-import com.drizzlepal.domains.auth.domain.model.enums.SettingType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SettingCode;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SettingId;
-import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SettingDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.SettingTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SettingCodeDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SettingIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SettingDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingTagMapper;
@@ -22,7 +22,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 @Repository
 public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapper, SettingDO>
         implements
-            SettingRepository {
+            SettingRepositoryDomainRepository {
 
     private final SettingTagMapper settingTagMapper;
 
@@ -32,7 +32,7 @@ public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapp
     }
 
     @Override
-    public Setting save(Setting setting) {
+    public SettingDomainAggregate save(SettingDomainAggregate setting) {
         SettingDO existing = mapper.selectById(setting.getId().getValue());
         SettingDO toSave = toDO(setting);
         if (existing == null) {
@@ -51,7 +51,7 @@ public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapp
     }
 
     @Override
-    public Optional<Setting> findById(SettingId id) {
+    public Optional<SettingDomainAggregate> findById(SettingIdDomainValueObj id) {
         SettingDO settingDO = mapper.selectById(id.getValue());
         if (settingDO == null) {
             return Optional.empty();
@@ -60,12 +60,12 @@ public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapp
     }
 
     @Override
-    public Optional<Setting> findByCode(SettingCode code) {
+    public Optional<SettingDomainAggregate> findByCode(SettingCodeDomainValueObj code) {
         return findByCode(code.getValue());
     }
 
     @Override
-    public Optional<Setting> findByCode(String code) {
+    public Optional<SettingDomainAggregate> findByCode(String code) {
         LambdaQueryWrapper<SettingDO> wrapper = new LambdaQueryWrapper<SettingDO>().eq(SettingDO::getCode, code)
                 .eq(SettingDO::getDeleted, false);
         SettingDO settingDO = mapper.selectOne(wrapper);
@@ -86,14 +86,14 @@ public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapp
     }
 
     @Override
-    public List<Setting> findAll() {
+    public List<SettingDomainAggregate> findAll() {
         LambdaQueryWrapper<SettingDO> wrapper = new LambdaQueryWrapper<SettingDO>().eq(SettingDO::getDeleted, false)
                 .orderByAsc(SettingDO::getSort).orderByAsc(SettingDO::getCode);
         return mapper.selectList(wrapper).stream().map(this::toDomain).toList();
     }
 
     @Override
-    public List<Setting> findByTagId(String tagId) {
+    public List<SettingDomainAggregate> findByTagId(String tagId) {
         List<String> settingIds = settingTagMapper.selectSettingIdsByTagId(tagId);
         if (settingIds.isEmpty()) {
             return List.of();
@@ -104,7 +104,7 @@ public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapp
     }
 
     @Override
-    public void deleteById(SettingId id, String operatorId) {
+    public void deleteById(SettingIdDomainValueObj id, String operatorId) {
         SettingDO settingDO = mapper.selectById(id.getValue());
         if (settingDO != null) {
             settingDO.setDeleted(true);
@@ -115,9 +115,9 @@ public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapp
         }
     }
 
-    private Setting toDomain(SettingDO settingDO) {
-        Setting setting = new Setting(new SettingId(settingDO.getId()), new SettingCode(settingDO.getCode()),
-                settingDO.getName(), settingDO.getDescription(), SettingType.valueOf(settingDO.getSettingType()),
+    private SettingDomainAggregate toDomain(SettingDO settingDO) {
+        SettingDomainAggregate setting = new SettingDomainAggregate(new SettingIdDomainValueObj(settingDO.getId()), new SettingCodeDomainValueObj(settingDO.getCode()),
+                settingDO.getName(), settingDO.getDescription(), SettingTypeDomainEnum.valueOf(settingDO.getSettingType()),
                 settingDO.getOptions(), settingDO.getPlaceholder(), settingDO.isRequired(), settingDO.getSort());
         setting.setCreatedBy(settingDO.getCreatedBy());
         setting.setUpdatedBy(settingDO.getUpdatedBy());
@@ -132,7 +132,7 @@ public class SettingRepositoryImpl extends BaseMybatisPlusRepository<SettingMapp
         return setting;
     }
 
-    private SettingDO toDO(Setting setting) {
+    private SettingDO toDO(SettingDomainAggregate setting) {
         SettingDO settingDO = new SettingDO();
         settingDO.setId(setting.getId().getValue());
         settingDO.setCode(setting.getCode().getValue());

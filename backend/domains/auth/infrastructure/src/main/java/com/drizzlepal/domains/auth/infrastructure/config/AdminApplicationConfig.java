@@ -25,51 +25,51 @@ import com.drizzlepal.domains.auth.application.service.SystemBackupAppService;
 import com.drizzlepal.domains.auth.application.service.SystemBackupAppServiceImpl;
 import com.drizzlepal.domains.auth.application.service.UserAppService;
 import com.drizzlepal.domains.auth.application.service.UserAppServiceImpl;
-import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
-import com.drizzlepal.domains.auth.domain.port.BackupDatabasePort;
-import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePort;
-import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
-import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
-import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
-import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
-import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
-import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
-import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
-import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepository;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
+import com.drizzlepal.domains.auth.domain.port.BackupDatabasePortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.BackupStoragePortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
+import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.OrganizationRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.RoleRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 @Configuration
 public class AdminApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public UserAppService userAdminService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-            AuthorizationAppService authorizationService, PermissionCachePort permissionCachePort,
+    public UserAppService userAdminService(UserRepositoryDomainRepository userRepository, PasswordEncoderDomainPort passwordEncoder,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger) {
         return new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService, permissionCachePort,
                 domainLogger);
     }
 
     @Bean
-    public RoleAppService roleAdminService(RoleRepository roleRepository, AuthorizationAppService authorizationService,
-            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
+    public RoleAppService roleAdminService(RoleRepositoryDomainRepository roleRepository, AuthorizationAppService authorizationService,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         return new RoleAppServiceImpl(roleRepository, authorizationService, permissionCachePort, domainLogger);
     }
 
     @Bean
-    public PermissionAppService permissionAdminService(PermissionRepository permissionRepository,
-            AuthorizationAppService authorizationService, PermissionCachePort permissionCachePort,
+    public PermissionAppService permissionAdminService(PermissionRepositoryDomainRepository permissionRepository,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger) {
         return new PermissionAppServiceImpl(permissionRepository, authorizationService, permissionCachePort,
                 domainLogger);
     }
 
     @Bean
-    public ResourceAppService resourceAdminService(ResourceRepository resourceRepository,
-            AuthorizationAppService authorizationService, PermissionCachePort permissionCachePort,
-            DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+    public ResourceAppService resourceAdminService(ResourceRepositoryDomainRepository resourceRepository,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
+            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {
         return new ResourceAppServiceImpl(resourceRepository, authorizationService, permissionCachePort, domainLogger,
                 tagQueryPort);
     }
@@ -80,8 +80,8 @@ public class AdminApplicationConfig implements InfrastructureConfig {
     }
 
     @Bean
-    public OrganizationAppService organizationAdminService(OrganizationRepository organizationRepository,
-            AuthorizationAppService authorizationService, DomainLogger domainLogger, TagQueryPort tagQueryPort,
+    public OrganizationAppService organizationAdminService(OrganizationRepositoryDomainRepository organizationRepository,
+            AuthorizationAppService authorizationService, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
             OrganizationTagAppService organizationTagValidator) {
         return new OrganizationAppServiceImpl(organizationRepository, authorizationService, domainLogger,
                 tagQueryPort, organizationTagValidator);
@@ -89,22 +89,22 @@ public class AdminApplicationConfig implements InfrastructureConfig {
 
     @Bean
     public DataPermissionPolicyAppService dataPermissionPolicyAdminService(
-            DataPermissionPolicyRepository dataPermissionPolicyRepository, AuthorizationAppService authorizationService,
-            PermissionCachePort permissionCachePort, DomainLogger domainLogger) {
+            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository, AuthorizationAppService authorizationService,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         return new DataPermissionPolicyAppServiceImpl(dataPermissionPolicyRepository, authorizationService,
                 permissionCachePort, domainLogger);
     }
 
     @Bean
-    public SettingAppService settingAdminService(SettingRepository settingRepository,
+    public SettingAppService settingAdminService(SettingRepositoryDomainRepository settingRepository,
             AuthorizationAppService authorizationService, DomainLogger domainLogger) {
         return new SettingAppServiceImpl(settingRepository, authorizationService, domainLogger);
     }
 
     @Bean
-    public SystemBackupAppService systemBackupService(SystemBackupRepository systemBackupRepository,
-            BackupDatabasePort backupDatabasePort, BackupStoragePort backupStoragePort,
-            BackupObjectStoragePort backupObjectStoragePort, DomainLogger domainLogger,
+    public SystemBackupAppService systemBackupService(SystemBackupRepositoryDomainRepository systemBackupRepository,
+            BackupDatabasePortDomainPort backupDatabasePort, BackupStoragePortDomainPort backupStoragePort,
+            BackupObjectStoragePortDomainPort backupObjectStoragePort, DomainLogger domainLogger,
             BackupArchiveReaderAppPort backupArchiveReader, BackupArchiveWriterAppPort backupArchiveWriter) {
         return new SystemBackupAppServiceImpl(systemBackupRepository, backupDatabasePort, backupStoragePort,
                 backupObjectStoragePort, domainLogger, backupArchiveReader, backupArchiveWriter);

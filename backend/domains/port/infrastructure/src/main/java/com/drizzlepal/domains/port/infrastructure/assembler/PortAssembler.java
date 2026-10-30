@@ -3,8 +3,8 @@ package com.drizzlepal.domains.port.infrastructure.assembler;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.port.domain.model.aggregate.Port;
-import com.drizzlepal.domains.port.domain.model.valueobject.PortId;
+import com.drizzlepal.domains.port.domain.model.aggregate.PortDomainAggregate;
+import com.drizzlepal.domains.port.domain.model.valueobject.PortIdDomainValueObj;
 import com.drizzlepal.domains.port.infrastructure.persistence.dataobject.PortDO;
 
 /** 端口装配器：领域对象与数据对象互转。 */
@@ -17,13 +17,13 @@ public class PortAssembler implements InfrastructureAssembler {
      * @param dataObject 端口数据对象
      * @return 端口领域聚合，入参为空时返回 null
      */
-    public Port toDomain(PortDO dataObject) {
+    public PortDomainAggregate toDomain(PortDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        Port port = new Port(new PortId(dataObject.getId()), dataObject.getName(), dataObject.getCode(),
-                com.drizzlepal.domains.port.domain.model.enums.PortType.valueOf(dataObject.getType()),
-                com.drizzlepal.domains.port.domain.model.enums.PortCategory.valueOf(dataObject.getCategory()),
+        PortDomainAggregate port = new PortDomainAggregate(new PortIdDomainValueObj(dataObject.getId()), dataObject.getName(), dataObject.getCode(),
+                com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum.valueOf(dataObject.getType()),
+                com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum.valueOf(dataObject.getCategory()),
                 dataObject.getConfigJson(), dataObject.getEnabled());
         port.setCreatedBy(dataObject.getCreatedBy());
         port.setUpdatedBy(dataObject.getUpdatedBy());
@@ -41,7 +41,7 @@ public class PortAssembler implements InfrastructureAssembler {
      * @param port 端口领域聚合
      * @return 端口数据对象
      */
-    public PortDO toDataObject(Port port) {
+    public PortDO toDataObject(PortDomainAggregate port) {
         PortDO dataObject = new PortDO();
         dataObject.setId(port.getId().getValue());
         dataObject.setName(port.getName());

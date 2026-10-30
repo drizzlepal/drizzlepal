@@ -10,9 +10,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
-import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
-import com.drizzlepal.domains.auth.domain.repository.OrganizationRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.OrganizationDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.OrganizationRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.OrganizationAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationTagRelationDO;
@@ -23,7 +23,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<OrganizationMapper, OrganizationDO>
-        implements OrganizationRepository {
+        implements OrganizationRepositoryDomainRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -44,7 +44,7 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     }
 
     @Override
-    public Organization save(Organization organization) {
+    public OrganizationDomainAggregate save(OrganizationDomainAggregate organization) {
         OrganizationDO organizationDO = OrganizationAssembler.toDO(organization);
         saveOrUpdate(organizationDO);
         organization.setCreatedAt(organizationDO.getCreatedAt());
@@ -56,13 +56,13 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     }
 
     @Override
-    public Optional<Organization> findById(OrganizationId organizationId) {
+    public Optional<OrganizationDomainAggregate> findById(OrganizationIdDomainValueObj organizationId) {
         return findActiveById(organizationId.getValue()).map(dataObject -> OrganizationAssembler.toDomain(dataObject,
                 organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId())));
     }
 
     @Override
-    public List<Organization> findAll() {
+    public List<OrganizationDomainAggregate> findAll() {
         QueryWrapper<OrganizationDO> wrapper = new QueryWrapper<OrganizationDO>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
@@ -71,7 +71,7 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     }
 
     @Override
-    public List<Organization> findByParentId(OrganizationId parentId) {
+    public List<OrganizationDomainAggregate> findByParentId(OrganizationIdDomainValueObj parentId) {
         QueryWrapper<OrganizationDO> wrapper = new QueryWrapper<OrganizationDO>();
         wrapper.eq("parent_id", parentId.getValue());
         wrapper.eq("deleted", Boolean.FALSE);
@@ -81,12 +81,12 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     }
 
     @Override
-    public boolean existsById(OrganizationId organizationId) {
+    public boolean existsById(OrganizationIdDomainValueObj organizationId) {
         return mapper.selectById(organizationId.getValue()) != null;
     }
 
     @Override
-    public boolean existsByNameAndIdNot(String name, OrganizationId id) {
+    public boolean existsByNameAndIdNot(String name, OrganizationIdDomainValueObj id) {
         LambdaQueryWrapper<OrganizationDO> wrapper = new LambdaQueryWrapper<OrganizationDO>()
                 .eq(OrganizationDO::getName, name).eq(OrganizationDO::getDeleted, Boolean.FALSE);
         if (id != null) {
@@ -96,7 +96,7 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     }
 
     @Override
-    public void deleteById(OrganizationId organizationId) {
+    public void deleteById(OrganizationIdDomainValueObj organizationId) {
         findById(organizationId).ifPresent(organization -> {
             organization.markDeleted(tokenContextProvider.getUserId().orElse(null));
             OrganizationDO organizationDO = new OrganizationDO();
@@ -138,7 +138,7 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
     }
 
     @Override
-    public PageResult<Organization> findPage(int page, int size, String keyword) {
+    public PageResult<OrganizationDomainAggregate> findPage(int page, int size, String keyword) {
         Page<OrganizationDO> mpPage = new Page<>(page, size);
         QueryWrapper<OrganizationDO> wrapper = new QueryWrapper<OrganizationDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -147,7 +147,7 @@ public class OrganizationRepositoryImpl extends BaseMybatisPlusRepository<Organi
         }
         wrapper.orderByAsc("sort");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Organization> records = mpPage.getRecords().stream().map(dataObject -> OrganizationAssembler
+        List<OrganizationDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> OrganizationAssembler
                 .toDomain(dataObject, organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }

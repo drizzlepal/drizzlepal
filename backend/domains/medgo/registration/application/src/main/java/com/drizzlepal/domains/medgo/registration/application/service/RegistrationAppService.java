@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.medgo.registration.application.dto.CreateRegistrationAppDto;
 import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationAppDto;
-import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatusDomainEnum;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 挂号服务（小程序端）。 */
@@ -24,7 +24,7 @@ public interface RegistrationAppService extends ApplicationService {
     RegistrationAppDto findById(String orderId, String sessionId);
 
     /** 分页查询用户挂号单。 */
-    PageResult<RegistrationAppDto> listBySession(String sessionId, java.util.Set<RegistrationStatus> statuses,
+    PageResult<RegistrationAppDto> listBySession(String sessionId, java.util.Set<RegistrationStatusDomainEnum> statuses,
             LocalDate dateFrom, int page, int size);
 
 }

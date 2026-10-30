@@ -3,10 +3,10 @@ package com.drizzlepal.domains.port.application.port;
 import java.util.Optional;
 
 import com.drizzlepal.domains.common.application.port.ApplicationPort;
-import com.drizzlepal.domains.port.domain.port.Port;
+import com.drizzlepal.domains.port.domain.port.PortDomainPort;
 
 public interface PortTypeRegistryAppPort extends ApplicationPort {
 
-    Optional<Port> findByCode(String code);
+    Optional<PortDomainPort> findByCode(String code);
 
 }

@@ -1,0 +1,62 @@
+package com.drizzlepal.domains.schedule.domain.model.valueobject;
+
+import java.util.List;
+
+import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValueObject;
+
+/** 标签信息（数据来自标签领域）。标签可同时属于多个类别。 */
+public final class TagInfoDomainValueObj extends AbstractDomainValueObject {
+
+    private final String id;
+
+    private final String name;
+
+    private final List<String> categoryIds;
+
+    private final String color;
+
+    private final String description;
+
+    /**
+     * 构造标签信息。
+     *
+     * @param id
+     *        标识
+     * @param name
+     *        名称
+     * @param categoryIds
+     *        所属类别标识列表（可同时属于多个类别）
+     * @param color
+     *        颜色
+     * @param description
+     *        描述
+     */
+    public TagInfoDomainValueObj(String id, String name, List<String> categoryIds, String color, String description) {
+        this.id = id;
+        this.name = name;
+        this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);
+        this.color = color;
+        this.description = description;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<String> getCategoryIds() {
+        return categoryIds;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+}

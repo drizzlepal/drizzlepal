@@ -21,7 +21,7 @@ import com.drizzlepal.domains.medgo.staffing.application.dto.CreateDoctorAppDto;
 import com.drizzlepal.domains.medgo.staffing.application.dto.UpdateDoctorAppDto;
 import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
 import com.drizzlepal.domains.medgo.staffing.application.service.StaffingAdminAppService;
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.request.DoctorCreateRequest;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.request.DoctorUpdateRequest;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DoctorResponse;
@@ -64,7 +64,7 @@ public class DoctorAdminController implements InfrastructureController {
     @Operation(summary = "分页查询医生")
     @GetMapping
     public ResponseEntity<PageResponse<DoctorResponse>> page(@RequestParam(required = false) String deptId,
-            @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitle title,
+            @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitleDomainEnum title,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/medgo/doctors page page={} size={} deptId={} keyword={} title={}",
                 page, size, deptId, keyword, title);

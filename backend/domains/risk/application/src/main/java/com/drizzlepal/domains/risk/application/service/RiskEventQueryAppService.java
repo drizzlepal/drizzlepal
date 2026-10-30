@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.risk.application.service;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEvent;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQuery;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQueryDomainValueObj;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
@@ -16,5 +16,5 @@ public interface RiskEventQueryAppService extends ApplicationService {
      * @param query 查询条件
      * @return 分页结果
      */
-    PageResult<RiskEvent> pageEvents(RiskEventQuery query);
+    PageResult<RiskEventDomainValueObj> pageEvents(RiskEventQueryDomainValueObj query);
 }

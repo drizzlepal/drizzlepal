@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.agentic.infrastructure.assembler;
 
-import com.drizzlepal.domains.agentic.domain.model.aggregate.Provider;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.ProviderDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderIdDomainValueObj;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.ProviderDO;
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
@@ -16,7 +16,7 @@ public final class ProviderAssembler implements InfrastructureAssembler {
      * @param provider 提供商聚合
      * @return 提供商数据对象
      */
-    public static ProviderDO toDO(Provider provider) {
+    public static ProviderDO toDO(ProviderDomainAggregate provider) {
         ProviderDO providerDO = new ProviderDO();
         providerDO.setId(provider.getId().getValue().toString());
         providerDO.setName(provider.getName());
@@ -40,8 +40,8 @@ public final class ProviderAssembler implements InfrastructureAssembler {
      * @param providerDO 提供商数据对象
      * @return 提供商聚合
      */
-    public static Provider toDomain(ProviderDO providerDO) {
-        Provider provider = new Provider(new ProviderId(java.util.UUID.fromString(providerDO.getId())),
+    public static ProviderDomainAggregate toDomain(ProviderDO providerDO) {
+        ProviderDomainAggregate provider = new ProviderDomainAggregate(new ProviderIdDomainValueObj(java.util.UUID.fromString(providerDO.getId())),
                 providerDO.getName(), providerDO.getBaseUrl(), providerDO.getApiKeyEncrypted(),
                 providerDO.getDefaultModel(), providerDO.getEnabled());
         provider.setCreatedBy(providerDO.getCreatedBy());

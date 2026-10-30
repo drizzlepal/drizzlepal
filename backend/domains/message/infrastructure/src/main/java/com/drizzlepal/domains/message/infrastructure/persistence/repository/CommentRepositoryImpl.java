@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.message.domain.model.aggregate.Comment;
-import com.drizzlepal.domains.message.domain.repository.CommentRepository;
+import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
 import com.drizzlepal.domains.message.infrastructure.assembler.CommentDOAssembler;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentDO;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.CommentMapper;
@@ -19,7 +19,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 评论仓储实现。 */
 @Repository
 public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapper, CommentDO>
-        implements CommentRepository {
+        implements CommentRepositoryDomainRepository {
 
     private final CommentDOAssembler commentDOAssembler;
 
@@ -41,7 +41,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
 
     @Override
     @Transactional
-    public Comment save(Comment comment) {
+    public CommentDomainAggregate save(CommentDomainAggregate comment) {
         CommentDO dataObject = commentDOAssembler.toDataObject(comment);
         saveOrUpdate(dataObject);
         comment.setCreatedAt(dataObject.getCreatedAt());
@@ -53,12 +53,12 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
     }
 
     @Override
-    public Optional<Comment> findById(String id) {
+    public Optional<CommentDomainAggregate> findById(String id) {
         return findActiveById(id).map(dataObject -> CommentDOAssembler.toDomain(dataObject));
     }
 
     @Override
-    public List<Comment> findByTarget(String targetType, String targetId, int offset, int limit) {
+    public List<CommentDomainAggregate> findByTarget(String targetType, String targetId, int offset, int limit) {
         LambdaQueryWrapper<CommentDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CommentDO::getTargetType, targetType);
         wrapper.eq(CommentDO::getTargetId, targetId);
@@ -78,7 +78,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
     }
 
     @Override
-    public List<Comment> findTopLevelByTarget(String targetType, String targetId, int offset, int limit) {
+    public List<CommentDomainAggregate> findTopLevelByTarget(String targetType, String targetId, int offset, int limit) {
         LambdaQueryWrapper<CommentDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CommentDO::getTargetType, targetType);
         wrapper.eq(CommentDO::getTargetId, targetId);
@@ -100,7 +100,7 @@ public class CommentRepositoryImpl extends BaseMybatisPlusRepository<CommentMapp
     }
 
     @Override
-    public List<Comment> findChildrenByParentId(String parentId) {
+    public List<CommentDomainAggregate> findChildrenByParentId(String parentId) {
         LambdaQueryWrapper<CommentDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CommentDO::getParentId, parentId);
         wrapper.eq(CommentDO::getDeleted, Boolean.FALSE);

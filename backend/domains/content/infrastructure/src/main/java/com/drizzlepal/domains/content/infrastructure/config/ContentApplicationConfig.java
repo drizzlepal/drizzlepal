@@ -7,26 +7,26 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
 import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.application.service.ContentAppServiceImpl;
-import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
-import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
-import com.drizzlepal.domains.content.domain.port.ObjectStoragePort;
-import com.drizzlepal.domains.content.domain.port.TagQueryPort;
-import com.drizzlepal.domains.content.domain.port.TextExtractionPort;
-import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
-import com.drizzlepal.domains.content.domain.repository.ContentRepository;
-import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
-import com.drizzlepal.domains.content.domain.repository.ContentShareRepository;
+import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ContentIndexPortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
+import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
+import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepositoryDomainRepository;
+import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
+import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepositoryDomainRepository;
+import com.drizzlepal.domains.content.domain.repository.ContentShareRepositoryDomainRepository;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
 public class ContentApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public ContentAppService contentService(ContentRepository contentRepository,
-            ContentRevisionRepository revisionRepository, ContentAttachmentRepository attachmentRepository,
-            ContentShareRepository shareRepository, TagQueryPort tagQueryPort, ObjectStoragePort objectStoragePort,
-            ContentIndexPort contentIndexPort, TextExtractionPort textExtractionPort,
-            ContentAuthorizationAppPort authorizationPort, ContentAuthorPort contentAuthorPort,
+    public ContentAppService contentService(ContentRepositoryDomainRepository contentRepository,
+            ContentRevisionRepositoryDomainRepository revisionRepository, ContentAttachmentRepositoryDomainRepository attachmentRepository,
+            ContentShareRepositoryDomainRepository shareRepository, TagQueryPortDomainPort tagQueryPort, ObjectStoragePortDomainPort objectStoragePort,
+            ContentIndexPortDomainPort contentIndexPort, TextExtractionPortDomainPort textExtractionPort,
+            ContentAuthorizationAppPort authorizationPort, ContentAuthorPortDomainPort contentAuthorPort,
             DomainLogger domainLogger) {
         return new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
                 tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort, authorizationPort,

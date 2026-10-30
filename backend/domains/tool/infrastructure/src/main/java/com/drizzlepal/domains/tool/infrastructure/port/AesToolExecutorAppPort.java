@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /**
  * AES 对称加解密工具执行器（支持 CBC/GCM/ECB 模式、CBC/ECB 填充切换、可选自定义 IV，密钥不足自动派生）。
@@ -37,11 +37,11 @@ public class AesToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String action = ExecutorParams.action(params, "encrypt");
-        String text = ExecutorParams.requireStr(params, "text", "文本");
-        String key = ExecutorParams.requireStr(params, "key", "密钥");
-        String mode = ExecutorParams.choice(params, "mode", "CBC", "CBC", "GCM", "ECB");
-        String padding = ExecutorParams.choice(params, "padding", "PKCS5Padding", "PKCS5Padding", "NoPadding");
+        String action = ExecutorParamsDomainPort.action(params, "encrypt");
+        String text = ExecutorParamsDomainPort.requireStr(params, "text", "文本");
+        String key = ExecutorParamsDomainPort.requireStr(params, "key", "密钥");
+        String mode = ExecutorParamsDomainPort.choice(params, "mode", "CBC", "CBC", "GCM", "ECB");
+        String padding = ExecutorParamsDomainPort.choice(params, "padding", "PKCS5Padding", "PKCS5Padding", "NoPadding");
         Base64.Encoder encoder = Base64.getEncoder();
         Base64.Decoder decoder = Base64.getDecoder();
         try {
@@ -52,10 +52,10 @@ public class AesToolExecutorAppPort implements ToolExecutorAppPort {
                 return executeEcb(action, text, key, decoder, encoder, padding, mode);
             }
             return executeCbc(action, text, key, decoder, encoder, padding, mode, params);
-        } catch (ToolExecutionException ex) {
+        } catch (ToolExecutionExceptionDomainException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new ToolExecutionException("AES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败", ex);
+            throw new ToolExecutionExceptionDomainException("AES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败", ex);
         }
     }
 
@@ -64,7 +64,7 @@ public class AesToolExecutorAppPort implements ToolExecutorAppPort {
         SecretKeySpec secretKey = deriveKey(key, AES_BLOCK);
         Cipher cipher = Cipher.getInstance("AES/CBC/" + padding);
         if ("encrypt".equals(action)) {
-            byte[] iv = ExecutorParams.hexOrNull(params, "iv", AES_BLOCK, "IV");
+            byte[] iv = ExecutorParamsDomainPort.hexOrNull(params, "iv", AES_BLOCK, "IV");
             if (iv == null) {
                 iv = new byte[AES_BLOCK];
                 new SecureRandom().nextBytes(iv);
@@ -74,7 +74,7 @@ public class AesToolExecutorAppPort implements ToolExecutorAppPort {
             byte[] payload = new byte[iv.length + encrypted.length];
             System.arraycopy(iv, 0, payload, 0, iv.length);
             System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParams.toHex(iv), "mode", mode);
+            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainPort.toHex(iv), "mode", mode);
         }
         byte[] payload = decoder.decode(text);
         byte[] iv = new byte[AES_BLOCK];
@@ -89,7 +89,7 @@ public class AesToolExecutorAppPort implements ToolExecutorAppPort {
         SecretKeySpec secretKey = deriveKey(key, AES_BLOCK);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         if ("encrypt".equals(action)) {
-            byte[] iv = ExecutorParams.hexOrNull(params, "iv", GCM_IV, "IV");
+            byte[] iv = ExecutorParamsDomainPort.hexOrNull(params, "iv", GCM_IV, "IV");
             if (iv == null) {
                 iv = new byte[GCM_IV];
                 new SecureRandom().nextBytes(iv);
@@ -99,7 +99,7 @@ public class AesToolExecutorAppPort implements ToolExecutorAppPort {
             byte[] payload = new byte[iv.length + encrypted.length];
             System.arraycopy(iv, 0, payload, 0, iv.length);
             System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParams.toHex(iv), "mode", "GCM");
+            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainPort.toHex(iv), "mode", "GCM");
         }
         byte[] payload = decoder.decode(text);
         byte[] iv = new byte[GCM_IV];

@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
-import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
-import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
-import com.drizzlepal.domains.tag.domain.repository.TagRepository;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
+import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper;
@@ -26,10 +26,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private TagRepository tagRepository;
+    private TagRepositoryDomainRepository tagRepository;
 
     @Autowired
-    private TagCategoryRepository tagCategoryRepository;
+    private TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
     @Autowired
     private TagMapper tagMapper;
@@ -45,23 +45,23 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         tagCategoryRelMapper.delete(null);
         tagMapper.delete(null);
         tagCategoryMapper.delete(null);
-        tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-tag"), "Backend", null, 1, null));
+        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-tag"), "Backend", null, 1, null));
     }
 
     @Test
     void saveAndFindById_shouldReturnSavedTag() {
-        Tag tag = new Tag(new TagId("tag-java"), "Java", null, "#fff000", "desc",
-                Set.of(new TagCategoryId("cat-tag")));
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-java"), "Java", null, "#fff000", "desc",
+                Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
         tag = tagRepository.save(tag);
 
-        Optional<Tag> found = tagRepository.findById(new TagId("tag-java"));
+        Optional<TagDomainAggregate> found = tagRepository.findById(new TagIdDomainValueObj("tag-java"));
 
         TestIo.input("tagId", "tag-java");
         TestIo.output("found", found.isPresent());
         assertTrue(found.isPresent());
         assertEquals("Java", found.get().getName());
         assertEquals(1, found.get().getCategoryIds().size());
-        assertTrue(found.get().getCategoryIds().contains(new TagCategoryId("cat-tag")));
+        assertTrue(found.get().getCategoryIds().contains(new TagCategoryIdDomainValueObj("cat-tag")));
         assertNotNull(tag.getCreatedAt());
         assertNotNull(tag.getUpdatedAt());
         assertEquals("operator-1", tag.getCreatedBy());
@@ -70,8 +70,8 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldPersistOperatorAuditFields() {
-        Tag tag = new Tag(new TagId("tag-audit"), "Audit", null, "#00ff00", null,
-                Set.of(new TagCategoryId("cat-tag")));
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-audit"), "Audit", null, "#00ff00", null,
+                Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
         tagRepository.save(tag);
 
         TagDO dataObject = tagMapper.selectById("tag-audit");
@@ -86,10 +86,10 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void deleteById_shouldPersistDeletedByAndClearCategoryRelations() {
-        Tag tag = new Tag(new TagId("tag-delete"), "ToDelete", null, "#ff0000", null,
-                Set.of(new TagCategoryId("cat-tag")));
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-delete"), "ToDelete", null, "#ff0000", null,
+                Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
         tagRepository.save(tag);
-        tagRepository.deleteById(new TagId("tag-delete"));
+        tagRepository.deleteById(new TagIdDomainValueObj("tag-delete"));
 
         TagDO dataObject = tagMapper.selectById("tag-delete");
 
@@ -98,17 +98,17 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         assertEquals(Boolean.TRUE, dataObject.getDeleted());
         assertEquals("operator-1", dataObject.getDeletedBy());
         assertNotNull(dataObject.getDeletedAt());
-        assertTrue(tagRepository.findCategoryIdsByTagId(new TagId("tag-delete")).isEmpty());
+        assertTrue(tagRepository.findCategoryIdsByTagId(new TagIdDomainValueObj("tag-delete")).isEmpty());
     }
 
     @Test
     void findByCategoryId_shouldReturnCategoryTags() {
-        tagRepository.save(new Tag(new TagId("tag-java"), "Java", null, "#fff000", null,
-                Set.of(new TagCategoryId("cat-tag"))));
-        tagRepository.save(new Tag(new TagId("tag-go"), "Go", null, "#00ff00", null,
-                Set.of(new TagCategoryId("cat-tag"))));
+        tagRepository.save(new TagDomainAggregate(new TagIdDomainValueObj("tag-java"), "Java", null, "#fff000", null,
+                Set.of(new TagCategoryIdDomainValueObj("cat-tag"))));
+        tagRepository.save(new TagDomainAggregate(new TagIdDomainValueObj("tag-go"), "Go", null, "#00ff00", null,
+                Set.of(new TagCategoryIdDomainValueObj("cat-tag"))));
 
-        List<Tag> found = tagRepository.findByCategoryId(new TagCategoryId("cat-tag"));
+        List<TagDomainAggregate> found = tagRepository.findByCategoryId(new TagCategoryIdDomainValueObj("cat-tag"));
 
         TestIo.input("categoryId", "cat-tag");
         TestIo.output("count", found.size());
@@ -117,16 +117,16 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldSupportMultipleCategories() {
-        tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-tag-2"), "Frontend", null, 2, null));
-        tagRepository.save(new Tag(new TagId("tag-multi"), "Multi", null, "#0000ff", null,
-                Set.of(new TagCategoryId("cat-tag"), new TagCategoryId("cat-tag-2"))));
+        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-tag-2"), "Frontend", null, 2, null));
+        tagRepository.save(new TagDomainAggregate(new TagIdDomainValueObj("tag-multi"), "Multi", null, "#0000ff", null,
+                Set.of(new TagCategoryIdDomainValueObj("cat-tag"), new TagCategoryIdDomainValueObj("cat-tag-2"))));
 
-        Optional<Tag> found = tagRepository.findById(new TagId("tag-multi"));
+        Optional<TagDomainAggregate> found = tagRepository.findById(new TagIdDomainValueObj("tag-multi"));
 
         TestIo.input("tagId", "tag-multi");
         TestIo.output("categoryCount", found.get().getCategoryIds().size());
         assertEquals(2, found.get().getCategoryIds().size());
-        assertTrue(tagRepository.existsByAnyCategoryId(new TagCategoryId("cat-tag-2")));
+        assertTrue(tagRepository.existsByAnyCategoryId(new TagCategoryIdDomainValueObj("cat-tag-2")));
     }
 
 }

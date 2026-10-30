@@ -21,14 +21,14 @@ import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenAppDto;
 import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
 import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
-import com.drizzlepal.domains.auth.domain.exception.AccountLockedException;
-import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.User;
-import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.exception.AccountLockedExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.UserDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.UserStatusDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PasswordDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.TestAuthInfrastructureApplication;
 import com.drizzlepal.commons.test.TestIo;
@@ -50,12 +50,12 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
     private TokenCodec tokenCodec;
 
     @Autowired
-    private UserRepository userRepository;
+    private UserRepositoryDomainRepository userRepository;
 
     @Autowired
-    private PasswordEncoder passwordEncoder;
+    private PasswordEncoderDomainPort passwordEncoder;
 
-    private User testUser;
+    private UserDomainAggregate testUser;
     private String rawPassword = "Pass123!";
     private String username;
 
@@ -63,8 +63,8 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
     void setUp() {
         long now = System.nanoTime();
         username = "testuser-" + now;
-        testUser = new User(new UserId("user-" + now), username, Password.fromPlainText(rawPassword, passwordEncoder),
-                "test@example.com", "13800138000", new LinkedHashSet<>(), UserStatus.ACTIVE);
+        testUser = new UserDomainAggregate(new UserIdDomainValueObj("user-" + now), username, PasswordDomainValueObj.fromPlainText(rawPassword, passwordEncoder),
+                "test@example.com", "13800138000", new LinkedHashSet<>(), UserStatusDomainEnum.ACTIVE);
         userRepository.save(testUser);
     }
 
@@ -147,14 +147,14 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
             assertThrows(RuntimeException.class, () -> authApplicationService.login(bad));
         }
 
-        User persisted = userRepository.findById(testUser.getId()).orElseThrow();
+        UserDomainAggregate persisted = userRepository.findById(testUser.getId()).orElseThrow();
         TestIo.output("failedLoginCountAfterAttempts", persisted.getFailedLoginCount());
         TestIo.output("lockedAfterAttempts", persisted.isLocked(LocalDateTime.now()));
 
         LoginAppDto correct = new LoginAppDto(username, rawPassword, "WEB", null, "127.0.0.1", "test-agent");
         TestIo.input("correctPasswordAfterLock", rawPassword);
-        TestIo.output("exceptionAfterLock", AccountLockedException.class.getSimpleName());
-        assertThrows(AccountLockedException.class, () -> authApplicationService.login(correct));
+        TestIo.output("exceptionAfterLock", AccountLockedExceptionDomainException.class.getSimpleName());
+        assertThrows(AccountLockedExceptionDomainException.class, () -> authApplicationService.login(correct));
     }
 
     @Test
@@ -191,8 +191,8 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
         RefreshAccessTokenAppDto refreshCommand = new RefreshAccessTokenAppDto(loginResult.getRefreshToken());
         TestIo.input("sessionId", loginResult.getSessionId());
         TestIo.input("refreshToken", loginResult.getRefreshToken());
-        TestIo.output("exception", InvalidRefreshTokenException.class.getSimpleName());
-        assertThrows(InvalidRefreshTokenException.class, () -> authApplicationService.refresh(refreshCommand));
+        TestIo.output("exception", InvalidRefreshTokenExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidRefreshTokenExceptionDomainException.class, () -> authApplicationService.refresh(refreshCommand));
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.medgo.registration.application.dto;
 
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.Gender;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.GenderDomainEnum;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 创建挂号单命令。 */
@@ -16,7 +16,7 @@ public class CreateRegistrationAppDto  implements ApplicationDto{
 
     private final String patientIdCard;
 
-    private final Gender gender;
+    private final GenderDomainEnum gender;
 
     private final String remark;
 
@@ -32,7 +32,7 @@ public class CreateRegistrationAppDto  implements ApplicationDto{
      * @param remark        备注
      */
     public CreateRegistrationAppDto(String sessionId, String shiftId, String patientName, String patientPhone,
-            String patientIdCard, Gender gender, String remark) {
+            String patientIdCard, GenderDomainEnum gender, String remark) {
         this.sessionId = sessionId;
         this.shiftId = shiftId;
         this.patientName = patientName;
@@ -62,7 +62,7 @@ public class CreateRegistrationAppDto  implements ApplicationDto{
         return patientIdCard;
     }
 
-    public Gender getGender() {
+    public GenderDomainEnum getGender() {
         return gender;
     }
 

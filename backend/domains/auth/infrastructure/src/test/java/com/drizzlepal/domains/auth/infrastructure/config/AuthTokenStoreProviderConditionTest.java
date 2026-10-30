@@ -13,7 +13,7 @@ import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.env.Environment;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
-import com.drizzlepal.domains.auth.infrastructure.config.Provider;
+import com.drizzlepal.domains.auth.infrastructure.config.ProviderDomainAggregate;
 import com.drizzlepal.commons.test.TestIo;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,7 +37,7 @@ class AuthTokenStoreProviderConditionTest {
 
     @Test
     void matches_shouldReturnTrueWhenProviderIsDbAndPropertyIsDb() {
-        Map<String, Object> attributes = Map.of("value", Provider.DB, "matchIfMissing", false);
+        Map<String, Object> attributes = Map.of("value", ProviderDomainAggregate.DB, "matchIfMissing", false);
         org.mockito.Mockito.lenient()
                 .when(metadata.getAnnotationAttributes(ConditionalOnAuthTokenStoreProvider.class.getName()))
                 .thenReturn(attributes);
@@ -52,7 +52,7 @@ class AuthTokenStoreProviderConditionTest {
 
     @Test
     void matches_shouldReturnFalseWhenProviderIsDbAndPropertyIsRedis() {
-        Map<String, Object> attributes = Map.of("value", Provider.DB, "matchIfMissing", false);
+        Map<String, Object> attributes = Map.of("value", ProviderDomainAggregate.DB, "matchIfMissing", false);
         org.mockito.Mockito.lenient()
                 .when(metadata.getAnnotationAttributes(ConditionalOnAuthTokenStoreProvider.class.getName()))
                 .thenReturn(attributes);
@@ -67,7 +67,7 @@ class AuthTokenStoreProviderConditionTest {
 
     @Test
     void matches_shouldReturnTrueWhenMatchIfMissingAndPropertyIsNotSet() {
-        Map<String, Object> attributes = Map.of("value", Provider.DB, "matchIfMissing", true);
+        Map<String, Object> attributes = Map.of("value", ProviderDomainAggregate.DB, "matchIfMissing", true);
         org.mockito.Mockito.lenient()
                 .when(metadata.getAnnotationAttributes(ConditionalOnAuthTokenStoreProvider.class.getName()))
                 .thenReturn(attributes);
@@ -82,7 +82,7 @@ class AuthTokenStoreProviderConditionTest {
 
     @Test
     void matches_shouldReturnFalseWhenMatchIfMissingAndPropertyIsRedis() {
-        Map<String, Object> attributes = Map.of("value", Provider.DB, "matchIfMissing", true);
+        Map<String, Object> attributes = Map.of("value", ProviderDomainAggregate.DB, "matchIfMissing", true);
         org.mockito.Mockito.lenient()
                 .when(metadata.getAnnotationAttributes(ConditionalOnAuthTokenStoreProvider.class.getName()))
                 .thenReturn(attributes);

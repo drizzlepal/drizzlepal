@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.risk.application.service;
 
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskDecisionResult;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskDecisionResultDomainValueObj;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
@@ -20,6 +20,6 @@ public interface RiskJudgeAppService extends ApplicationService {
      * @param extraParams 扩展参数JSON
      * @return 判定结果
      */
-    RiskDecisionResult judge(String scene, String userId, String identifier, String ip, String deviceId, String traceId,
+    RiskDecisionResultDomainValueObj judge(String scene, String userId, String identifier, String ip, String deviceId, String traceId,
             String extraParams);
 }

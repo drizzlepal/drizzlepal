@@ -3,8 +3,8 @@ package com.drizzlepal.domains.content.infrastructure.controller.request;
 import java.util.List;
 
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
-import com.drizzlepal.domains.content.domain.model.enums.ContentType;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
+import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 public class ContentCreateRequest implements InfrastructureRequest {
 
     @NotNull
-    private ContentType type;
+    private ContentTypeDomainEnum type;
 
     @NotBlank
     private String title;
@@ -23,17 +23,17 @@ public class ContentCreateRequest implements InfrastructureRequest {
 
     private String body;
 
-    private Visibility visibility;
+    private VisibilityDomainEnum visibility;
 
     private String coverObjectKey;
 
     private List<String> tagIds;
 
-    public ContentType getType() {
+    public ContentTypeDomainEnum getType() {
         return type;
     }
 
-    public void setType(ContentType type) {
+    public void setType(ContentTypeDomainEnum type) {
         this.type = type;
     }
 
@@ -69,11 +69,11 @@ public class ContentCreateRequest implements InfrastructureRequest {
         this.body = body;
     }
 
-    public Visibility getVisibility() {
+    public VisibilityDomainEnum getVisibility() {
         return visibility;
     }
 
-    public void setVisibility(Visibility visibility) {
+    public void setVisibility(VisibilityDomainEnum visibility) {
         this.visibility = visibility;
     }
 

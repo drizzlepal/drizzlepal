@@ -9,14 +9,14 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppServiceImpl;
-import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicyDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -28,24 +28,24 @@ class AuthorizationServiceImplTest {
 
     private static final String RESOURCE_ID = "api.admin.tags.page";
 
-    private AuthQueryRepository authQueryRepository;
+    private AuthQueryRepositoryDomainRepository authQueryRepository;
 
-    private DataPermissionPolicyRepository dataPermissionPolicyRepository;
+    private DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
     private AuthorizationAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        authQueryRepository = mock(AuthQueryRepository.class);
-        dataPermissionPolicyRepository = mock(DataPermissionPolicyRepository.class);
+        authQueryRepository = mock(AuthQueryRepositoryDomainRepository.class);
+        dataPermissionPolicyRepository = mock(DataPermissionPolicyRepositoryDomainRepository.class);
         service = new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository);
-        when(authQueryRepository.findRoleIdsByUserId(new UserId(USER_ID))).thenReturn(Set.of(new RoleId("role-1")));
+        when(authQueryRepository.findRoleIdsByUserId(new UserIdDomainValueObj(USER_ID))).thenReturn(Set.of(new RoleIdDomainValueObj("role-1")));
     }
 
     @Test
     void resolveResourceAccess_shouldReturnNotGrantedWhenResourceMissing() {
-        when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
-                .thenReturn(Set.of(new ResourceId("api.admin.others.page")));
+        when(authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(USER_ID)))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj("api.admin.others.page")));
 
         ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
@@ -58,10 +58,10 @@ class AuthorizationServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldReturnAllScopeWhenAllPolicyConfigured() {
-        when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
-                .thenReturn(Set.of(new ResourceId(RESOURCE_ID)));
-        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
-                .thenReturn(List.of(policy("policy-1", DataScopeType.ALL, List.of())));
+        when(authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(USER_ID)))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj(RESOURCE_ID)));
+        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceIdDomainValueObj(RESOURCE_ID)))
+                .thenReturn(List.of(policy("policy-1", DataScopeTypeDomainEnum.ALL, List.of())));
 
         ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
@@ -76,10 +76,10 @@ class AuthorizationServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldReturnSelfScopeWhenSelfPolicyConfigured() {
-        when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
-                .thenReturn(Set.of(new ResourceId(RESOURCE_ID)));
-        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
-                .thenReturn(List.of(policy("policy-1", DataScopeType.SELF, List.of())));
+        when(authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(USER_ID)))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj(RESOURCE_ID)));
+        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceIdDomainValueObj(RESOURCE_ID)))
+                .thenReturn(List.of(policy("policy-1", DataScopeTypeDomainEnum.SELF, List.of())));
 
         ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
@@ -93,10 +93,10 @@ class AuthorizationServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldAggregateCategoryWhitelist() {
-        when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
-                .thenReturn(Set.of(new ResourceId(RESOURCE_ID)));
-        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
-                .thenReturn(List.of(policy("policy-1", DataScopeType.TAG_CATEGORY_ID_WHITELIST, List.of("c1", "c2"))));
+        when(authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(USER_ID)))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj(RESOURCE_ID)));
+        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceIdDomainValueObj(RESOURCE_ID)))
+                .thenReturn(List.of(policy("policy-1", DataScopeTypeDomainEnum.TAG_CATEGORY_ID_WHITELIST, List.of("c1", "c2"))));
 
         ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
@@ -108,10 +108,10 @@ class AuthorizationServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldAggregateTagBlacklist() {
-        when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
-                .thenReturn(Set.of(new ResourceId(RESOURCE_ID)));
-        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
-                .thenReturn(List.of(policy("policy-1", DataScopeType.TAG_ID_BLACKLIST, List.of("t1"))));
+        when(authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(USER_ID)))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj(RESOURCE_ID)));
+        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceIdDomainValueObj(RESOURCE_ID)))
+                .thenReturn(List.of(policy("policy-1", DataScopeTypeDomainEnum.TAG_ID_BLACKLIST, List.of("t1"))));
 
         ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
@@ -123,13 +123,13 @@ class AuthorizationServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldMergeAllFourStrategiesFromMultiplePolicies() {
-        when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
-                .thenReturn(Set.of(new ResourceId(RESOURCE_ID)));
-        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
-                .thenReturn(List.of(policy("p1", DataScopeType.TAG_CATEGORY_ID_WHITELIST, List.of("c1")),
-                        policy("p2", DataScopeType.TAG_CATEGORY_ID_BLACKLIST, List.of("c2")),
-                        policy("p3", DataScopeType.TAG_ID_WHITELIST, List.of("t1")),
-                        policy("p4", DataScopeType.TAG_ID_BLACKLIST, List.of("t2"))));
+        when(authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(USER_ID)))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj(RESOURCE_ID)));
+        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceIdDomainValueObj(RESOURCE_ID)))
+                .thenReturn(List.of(policy("p1", DataScopeTypeDomainEnum.TAG_CATEGORY_ID_WHITELIST, List.of("c1")),
+                        policy("p2", DataScopeTypeDomainEnum.TAG_CATEGORY_ID_BLACKLIST, List.of("c2")),
+                        policy("p3", DataScopeTypeDomainEnum.TAG_ID_WHITELIST, List.of("t1")),
+                        policy("p4", DataScopeTypeDomainEnum.TAG_ID_BLACKLIST, List.of("t2"))));
 
         ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
 
@@ -145,9 +145,9 @@ class AuthorizationServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldReturnNullScopeWhenGrantedButNoPolicy() {
-        when(authQueryRepository.findResourceIdsByUserId(new UserId(USER_ID)))
-                .thenReturn(Set.of(new ResourceId(RESOURCE_ID)));
-        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceId(RESOURCE_ID)))
+        when(authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(USER_ID)))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj(RESOURCE_ID)));
+        when(dataPermissionPolicyRepository.findByRoleIdsAndResourceId(anyRoleIds(), new ResourceIdDomainValueObj(RESOURCE_ID)))
                 .thenReturn(List.of());
 
         ResourceAccessAppDto result = service.resolveResourceAccess(USER_ID, RESOURCE_ID);
@@ -159,13 +159,13 @@ class AuthorizationServiceImplTest {
         assertNull(result.getDataScope());
     }
 
-    private DataPermissionPolicy policy(String id, DataScopeType scopeType, List<String> scopeValues) {
-        return new DataPermissionPolicy(new DataPermissionPolicyId(id), new RoleId("role-1"),
-                new ResourceId(RESOURCE_ID), scopeType, scopeValues);
+    private DataPermissionPolicyDomainAggregate policy(String id, DataScopeTypeDomainEnum scopeType, List<String> scopeValues) {
+        return new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj(id), new RoleIdDomainValueObj("role-1"),
+                new ResourceIdDomainValueObj(RESOURCE_ID), scopeType, scopeValues);
     }
 
-    private Set<RoleId> anyRoleIds() {
-        return Set.of(new RoleId("role-1"));
+    private Set<RoleIdDomainValueObj> anyRoleIds() {
+        return Set.of(new RoleIdDomainValueObj("role-1"));
     }
 
 }

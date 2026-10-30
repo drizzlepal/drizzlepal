@@ -4,8 +4,8 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.medgo.staffing.application.dto.DepartmentAppDto;
-import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Department;
-import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentId;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.DepartmentDomainAggregate;
+import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentIdDomainValueObj;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DepartmentResponse;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DepartmentDO;
 
@@ -19,11 +19,11 @@ public class DepartmentAssembler implements InfrastructureAssembler {
      * @param dataObject 科室数据对象
      * @return 科室领域聚合，入参为空时返回 null
      */
-    public Department toDomain(DepartmentDO dataObject) {
+    public DepartmentDomainAggregate toDomain(DepartmentDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        Department department = new Department(new DepartmentId(dataObject.getId()), dataObject.getName(),
+        DepartmentDomainAggregate department = new DepartmentDomainAggregate(new DepartmentIdDomainValueObj(dataObject.getId()), dataObject.getName(),
                 dataObject.getAlias(), dataObject.getDescription(),
                 dataObject.getSort() == null ? 0 : dataObject.getSort());
         department.setCreatedBy(dataObject.getCreatedBy());
@@ -42,7 +42,7 @@ public class DepartmentAssembler implements InfrastructureAssembler {
      * @param department 科室领域聚合
      * @return 科室数据对象
      */
-    public DepartmentDO toDataObject(Department department) {
+    public DepartmentDO toDataObject(DepartmentDomainAggregate department) {
         DepartmentDO dataObject = new DepartmentDO();
         dataObject.setId(department.getId().getValue());
         dataObject.setName(department.getName());
@@ -58,7 +58,7 @@ public class DepartmentAssembler implements InfrastructureAssembler {
      * @param department 科室领域聚合
      * @return 科室查询结果
      */
-    public DepartmentAppDto toResult(Department department) {
+    public DepartmentAppDto toResult(DepartmentDomainAggregate department) {
         return new DepartmentAppDto(department.getId().getValue(), department.getName(), department.getAlias(),
                 department.getDescription(), department.getSort());
     }

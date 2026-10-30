@@ -13,10 +13,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Permission;
-import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.repository.PermissionRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.PermissionDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.PermissionAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionResourceRelationDO;
@@ -27,7 +27,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<PermissionMapper, PermissionDO>
-        implements PermissionRepository {
+        implements PermissionRepositoryDomainRepository {
 
     private final PermissionResourceMapper permissionResourceMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -47,14 +47,14 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     }
 
     @Override
-    public Permission save(Permission permission) {
+    public PermissionDomainAggregate save(PermissionDomainAggregate permission) {
         PermissionDO permissionDO = PermissionAssembler.toDO(permission);
         saveOrUpdate(permissionDO);
         permissionResourceMapper.deleteByPermissionId(permissionDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<ResourceId> resourceIds = permission.getResourceIds() == null ? new LinkedHashSet<>()
+        Set<ResourceIdDomainValueObj> resourceIds = permission.getResourceIds() == null ? new LinkedHashSet<>()
                 : permission.getResourceIds();
-        for (ResourceId resourceId : resourceIds) {
+        for (ResourceIdDomainValueObj resourceId : resourceIds) {
             PermissionResourceRelationDO relationDO = new PermissionResourceRelationDO();
             relationDO.setPermissionId(permissionDO.getId());
             relationDO.setResourceId(resourceId.getValue());
@@ -69,16 +69,16 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     }
 
     @Override
-    public Optional<Permission> findById(PermissionId permissionId) {
+    public Optional<PermissionDomainAggregate> findById(PermissionIdDomainValueObj permissionId) {
         return findActiveById(permissionId.getValue()).map(permissionDO -> PermissionAssembler.toDomain(permissionDO,
                 permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId())));
     }
 
     @Override
-    public List<Permission> findAll() {
+    public List<PermissionDomainAggregate> findAll() {
         List<PermissionDO> permissionDOs = mapper
                 .selectList(new QueryWrapper<PermissionDO>().eq("deleted", Boolean.FALSE));
-        List<Permission> permissions = new ArrayList<>();
+        List<PermissionDomainAggregate> permissions = new ArrayList<>();
         for (PermissionDO permissionDO : permissionDOs) {
             List<String> resourceIds = permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId());
             permissions.add(PermissionAssembler.toDomain(permissionDO, resourceIds));
@@ -87,7 +87,7 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     }
 
     @Override
-    public boolean existsByNameAndIdNot(String name, PermissionId id) {
+    public boolean existsByNameAndIdNot(String name, PermissionIdDomainValueObj id) {
         LambdaQueryWrapper<PermissionDO> wrapper = new LambdaQueryWrapper<PermissionDO>()
                 .eq(PermissionDO::getName, name).eq(PermissionDO::getDeleted, Boolean.FALSE);
         if (id != null) {
@@ -97,7 +97,7 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     }
 
     @Override
-    public void deleteById(PermissionId permissionId) {
+    public void deleteById(PermissionIdDomainValueObj permissionId) {
         findById(permissionId).ifPresent(permission -> {
             permission.markDeleted(tokenContextProvider.getUserId().orElse(null));
             PermissionDO permissionDO = new PermissionDO();
@@ -125,7 +125,7 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
     }
 
     @Override
-    public PageResult<Permission> findPage(int page, int size, String keyword) {
+    public PageResult<PermissionDomainAggregate> findPage(int page, int size, String keyword) {
         Page<PermissionDO> mpPage = new Page<>(page, size);
         QueryWrapper<PermissionDO> wrapper = new QueryWrapper<PermissionDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -134,7 +134,7 @@ public class PermissionRepositoryImpl extends BaseMybatisPlusRepository<Permissi
         }
         wrapper.orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Permission> records = new ArrayList<>();
+        List<PermissionDomainAggregate> records = new ArrayList<>();
         for (PermissionDO permissionDO : mpPage.getRecords()) {
             List<String> resourceIds = permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId());
             records.add(PermissionAssembler.toDomain(permissionDO, resourceIds));

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.config;
 /** 令牌存储配置。 */
 public class TokenStore {
 
-    private Provider provider = Provider.DB;
+    private ProviderDomainAggregate provider = ProviderDomainAggregate.DB;
 
     private String sessionKeyPrefix = "auth:session:";
 
@@ -15,11 +15,11 @@ public class TokenStore {
 
     private String refreshTokenSessionSetPrefix = "auth:refresh-token:session:";
 
-    public Provider getProvider() {
+    public ProviderDomainAggregate getProvider() {
         return provider;
     }
 
-    public void setProvider(Provider provider) {
+    public void setProvider(ProviderDomainAggregate provider) {
         this.provider = provider;
     }
 

@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperience;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceId;
-import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperienceDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.assembler.ProjectExperienceAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ProjectExperienceDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ProjectExperienceMapper;
@@ -19,7 +19,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ProjectEx
 /** 项目经历仓储实现：项目经历 CRUD 与属主查询。 */
 @Repository
 public class ProjectExperienceRepositoryImpl extends
-        BaseMybatisPlusRepository<ProjectExperienceMapper, ProjectExperienceDO> implements ProjectExperienceRepository {
+        BaseMybatisPlusRepository<ProjectExperienceMapper, ProjectExperienceDO> implements ProjectExperienceRepositoryDomainRepository {
 
     private final ProjectExperienceAssembler projectAssembler;
 
@@ -40,7 +40,7 @@ public class ProjectExperienceRepositoryImpl extends
     }
 
     @Override
-    public ProjectExperience save(ProjectExperience project) {
+    public ProjectExperienceDomainAggregate save(ProjectExperienceDomainAggregate project) {
         ProjectExperienceDO dataObject = projectAssembler.toDataObject(project);
         saveOrUpdate(dataObject);
         project.setCreatedAt(dataObject.getCreatedAt());
@@ -51,24 +51,24 @@ public class ProjectExperienceRepositoryImpl extends
     }
 
     @Override
-    public Optional<ProjectExperience> findById(ProjectExperienceId id) {
+    public Optional<ProjectExperienceDomainAggregate> findById(ProjectExperienceIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(projectAssembler::toDomain);
     }
 
     @Override
-    public List<ProjectExperience> findByIds(List<ProjectExperienceId> ids) {
+    public List<ProjectExperienceDomainAggregate> findByIds(List<ProjectExperienceIdDomainValueObj> ids) {
         if (ids.isEmpty()) {
             return List.of();
         }
         QueryWrapper<ProjectExperienceDO> wrapper = new QueryWrapper<>();
-        wrapper.in("id", ids.stream().map(ProjectExperienceId::getValue).toList());
+        wrapper.in("id", ids.stream().map(ProjectExperienceIdDomainValueObj::getValue).toList());
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByDesc("updated_at");
         return mapper.selectList(wrapper).stream().map(projectAssembler::toDomain).toList();
     }
 
     @Override
-    public List<ProjectExperience> findByOwner(String ownerId) {
+    public List<ProjectExperienceDomainAggregate> findByOwner(String ownerId) {
         QueryWrapper<ProjectExperienceDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("owner_id", ownerId);
@@ -77,7 +77,7 @@ public class ProjectExperienceRepositoryImpl extends
     }
 
     @Override
-    public void deleteById(ProjectExperienceId id) {
+    public void deleteById(ProjectExperienceIdDomainValueObj id) {
         findById(id).ifPresent(project -> {
             project.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ProjectExperienceDO dataObject = new ProjectExperienceDO();

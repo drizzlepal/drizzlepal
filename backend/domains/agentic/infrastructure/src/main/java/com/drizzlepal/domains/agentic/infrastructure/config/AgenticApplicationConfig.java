@@ -3,9 +3,9 @@ package com.drizzlepal.domains.agentic.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepository;
-import com.drizzlepal.domains.agentic.domain.repository.ProviderRepository;
-import com.drizzlepal.domains.agentic.domain.repository.SessionRepository;
+import com.drizzlepal.domains.agentic.domain.repository.ChatMessageRepositoryDomainRepository;
+import com.drizzlepal.domains.agentic.domain.repository.ProviderRepositoryDomainRepository;
+import com.drizzlepal.domains.agentic.domain.repository.SessionRepositoryDomainRepository;
 import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
 import com.drizzlepal.domains.agentic.application.service.ProviderAppService;
 import com.drizzlepal.domains.agentic.application.service.ProviderAppServiceImpl;
@@ -27,7 +27,7 @@ public class AgenticApplicationConfig implements InfrastructureConfig {
      * @return 提供商管理服务
      */
     @Bean
-    public ProviderAppService providerAdminService(ProviderRepository providerRepository,
+    public ProviderAppService providerAdminService(ProviderRepositoryDomainRepository providerRepository,
             AgenticAuthorizationAppPort authorizationPort, DomainLogger domainLogger) {
         return new ProviderAppServiceImpl(providerRepository, authorizationPort, domainLogger);
     }
@@ -42,8 +42,8 @@ public class AgenticApplicationConfig implements InfrastructureConfig {
      * @return 会话管理服务
      */
     @Bean
-    public SessionAppService sessionAdminService(SessionRepository sessionRepository,
-            ChatMessageRepository messageRepository, AgenticAuthorizationAppPort authorizationPort,
+    public SessionAppService sessionAdminService(SessionRepositoryDomainRepository sessionRepository,
+            ChatMessageRepositoryDomainRepository messageRepository, AgenticAuthorizationAppPort authorizationPort,
             DomainLogger domainLogger) {
         return new SessionAppServiceImpl(sessionRepository, messageRepository, authorizationPort, domainLogger);
     }

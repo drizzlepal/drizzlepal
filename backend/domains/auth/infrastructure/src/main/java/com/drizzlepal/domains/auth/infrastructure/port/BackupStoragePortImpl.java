@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.auth.domain.port.BackupStoragePort;
+import com.drizzlepal.domains.auth.domain.port.BackupStoragePortDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.exception.BackupStorageException;
 
 import io.minio.BucketExistsArgs;
@@ -22,7 +22,7 @@ import io.minio.http.Method;
 
 /** 备份对象存储端口 MinIO 实现（桶首次使用时自动创建，配置缺失时回退内置默认值）。 */
 @Component
-public class BackupStoragePortImpl implements BackupStoragePort {
+public class BackupStoragePortImpl implements BackupStoragePortDomainPort {
 
     private final MinioClient minioClient;
 

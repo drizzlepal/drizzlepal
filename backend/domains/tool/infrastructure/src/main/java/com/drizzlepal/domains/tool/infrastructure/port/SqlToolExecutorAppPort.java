@@ -9,7 +9,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** SQL 语句格式化工具执行器（关键字大写 + 主子句换行缩进，轻量实现）。 */
 @Component
@@ -38,11 +38,11 @@ public class SqlToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String text = ExecutorParams.requireStr(params, "text", "SQL 语句");
+        String text = ExecutorParamsDomainPort.requireStr(params, "text", "SQL 语句");
         try {
             return Map.of("result", format(text));
         } catch (Exception ex) {
-            throw new ToolExecutionException("SQL 格式化失败: " + ex.getMessage(), ex);
+            throw new ToolExecutionExceptionDomainException("SQL 格式化失败: " + ex.getMessage(), ex);
         }
     }
 

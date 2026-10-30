@@ -8,12 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
-import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
-import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
-import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
-import com.drizzlepal.domains.tag.domain.repository.TagRepository;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
+import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.infrastructure.AbstractIntegrationTest;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private TagRepository tagRepository;
+    private TagRepositoryDomainRepository tagRepository;
 
     @Autowired
-    private TagCategoryRepository tagCategoryRepository;
+    private TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
     @Autowired
     private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagMapper tagMapper;
@@ -40,17 +40,17 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
         tagCategoryRelMapper.delete(null);
         tagMapper.delete(null);
         tagCategoryMapper.delete(null);
-        tagCategoryRepository.save(new TagCategory(new TagCategoryId("cat-query"), "Backend", null, 1, null));
+        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-query"), "Backend", null, 1, null));
         tagRepository.save(
-                new Tag(new TagId("tag-java"), "Java", null, "#fff000", null, Set.of(new TagCategoryId("cat-query"))));
+                new TagDomainAggregate(new TagIdDomainValueObj("tag-java"), "Java", null, "#fff000", null, Set.of(new TagCategoryIdDomainValueObj("cat-query"))));
         tagRepository.save(
-                new Tag(new TagId("tag-go"), "Go", null, "#00ff00", null, Set.of(new TagCategoryId("cat-query"))));
+                new TagDomainAggregate(new TagIdDomainValueObj("tag-go"), "Go", null, "#00ff00", null, Set.of(new TagCategoryIdDomainValueObj("cat-query"))));
     }
 
     @Test
     void findPage_shouldFilterByKeyword() {
         TagDataScopeAppDto all = TagDataScopeAppDto.all("query-user");
-        var page = tagRepository.findPage(1, 10, "Ja", new TagCategoryId("cat-query"), all.isSelfOnly(),
+        var page = tagRepository.findPage(1, 10, "Ja", new TagCategoryIdDomainValueObj("cat-query"), all.isSelfOnly(),
                 all.getOperatorId(), all.getCategoryWhitelist(), all.getCategoryBlacklist(), all.getTagBlacklist(),
                 all.getTagWhitelist());
 
@@ -62,7 +62,7 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findById_shouldReturnTag() {
-        Tag found = tagRepository.findById(new TagId("tag-go")).get();
+        TagDomainAggregate found = tagRepository.findById(new TagIdDomainValueObj("tag-go")).get();
 
         TestIo.input("tagId", "tag-go");
         TestIo.output("name", found.getName());

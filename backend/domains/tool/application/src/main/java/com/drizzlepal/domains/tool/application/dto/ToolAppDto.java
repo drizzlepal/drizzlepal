@@ -2,7 +2,7 @@ package com.drizzlepal.domains.tool.application.dto;
 
 import java.util.List;
 
-import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 工具结果（供控制器/API 装配跨域标签）。 */
@@ -26,7 +26,7 @@ public class ToolAppDto  implements ApplicationDto{
 
     private final boolean builtIn;
 
-    private final List<TagInfo> tags;
+    private final List<TagInfoDomainValueObj> tags;
 
     /**
      * 构造工具结果。
@@ -43,7 +43,7 @@ public class ToolAppDto  implements ApplicationDto{
      * @param tags        标签列表
      */
     public ToolAppDto(String id, String code, String name, String description, String category, String icon,
-            boolean enabled, int sortOrder, boolean builtIn, List<TagInfo> tags) {
+            boolean enabled, int sortOrder, boolean builtIn, List<TagInfoDomainValueObj> tags) {
         this.id = id;
         this.code = code;
         this.name = name;
@@ -92,7 +92,7 @@ public class ToolAppDto  implements ApplicationDto{
         return builtIn;
     }
 
-    public List<TagInfo> getTags() {
+    public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }
 

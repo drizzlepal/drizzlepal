@@ -21,8 +21,8 @@ import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.commons.test.TestIo;
 
 @ExtendWith(MockitoExtension.class)
@@ -35,7 +35,7 @@ class AuthApiServiceImplTest {
     private AuthorizationAppService authorizationService;
 
     @Mock
-    private UserRepository userRepository;
+    private UserRepositoryDomainRepository userRepository;
 
     private AuthApiServiceImpl impl;
 
@@ -77,7 +77,7 @@ class AuthApiServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldDelegateAndMapGrantedWithScope() {
-        DataAccessScope scope = new DataAccessScope(true, Set.of("c1"), Set.of(), Set.of(), Set.of());
+        DataAccessScopeDomainValueObj scope = new DataAccessScopeDomainValueObj(true, Set.of("c1"), Set.of(), Set.of(), Set.of());
         when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
                 .thenReturn(new ResourceAccessAppDto(true, scope));
 

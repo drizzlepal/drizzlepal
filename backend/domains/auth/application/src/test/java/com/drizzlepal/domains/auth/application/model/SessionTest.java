@@ -2,11 +2,11 @@ package com.drizzlepal.domains.auth.application.model;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.auth.domain.exception.InvalidSessionException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.exception.InvalidSessionExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SessionDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 
 import org.junit.jupiter.api.Test;
 
@@ -14,16 +14,16 @@ import com.drizzlepal.commons.test.TestIo;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class SessionTest {
+class SessionTestDomainAggregate {
 
-    private final SessionId sessionId = new SessionId("s1");
-    private final UserId userId = new UserId("u1");
+    private final SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj("s1");
+    private final UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
 
     @Test
     void constructorAndGetters() {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime expiresAt = now.plusDays(30);
-        Session session = new Session(sessionId, userId, "mobile", "d1", "127.0.0.1", "Mozilla", SessionStatus.ACTIVE,
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "127.0.0.1", "Mozilla", SessionStatusDomainValueObj.ACTIVE,
                 now, now, expiresAt, null);
         TestIo.input("deviceType", "mobile");
         TestIo.input("clientIp", "127.0.0.1");
@@ -42,7 +42,7 @@ class SessionTest {
         assertEquals("d1", session.getDeviceId());
         assertEquals("127.0.0.1", session.getClientIp());
         assertEquals("Mozilla", session.getUserAgent());
-        assertEquals(SessionStatus.ACTIVE, session.getStatus());
+        assertEquals(SessionStatusDomainValueObj.ACTIVE, session.getStatus());
         assertEquals(now, session.getIssuedAt());
         assertEquals(now, session.getLastAccessAt());
         assertEquals(expiresAt, session.getExpiresAt());
@@ -51,7 +51,7 @@ class SessionTest {
 
     @Test
     void ensureSessionValidPassesWhenActiveNotRevokedAndNotExpired() {
-        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.ACTIVE,
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.ACTIVE,
                 LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
         TestIo.input("status", session.getStatus());
         TestIo.input("revokedAt", (Object) null);
@@ -61,75 +61,75 @@ class SessionTest {
 
     @Test
     void ensureSessionValidThrowsWhenStatusNotActive() {
-        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.REVOKED,
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.REVOKED,
                 LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
         TestIo.input("status", session.getStatus());
-        TestIo.output("exception", InvalidSessionException.class.getSimpleName());
-        assertThrows(InvalidSessionException.class, () -> session.ensureSessionValid(LocalDateTime.now()));
+        TestIo.output("exception", InvalidSessionExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidSessionExceptionDomainException.class, () -> session.ensureSessionValid(LocalDateTime.now()));
     }
 
     @Test
     void ensureSessionValidThrowsWhenRevokedNotNull() {
-        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.ACTIVE,
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.ACTIVE,
                 LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1),
                 LocalDateTime.now());
         TestIo.input("status", session.getStatus());
         TestIo.input("revokedAt", session.getRevokedAt());
-        TestIo.output("exception", InvalidSessionException.class.getSimpleName());
-        assertThrows(InvalidSessionException.class, () -> session.ensureSessionValid(LocalDateTime.now()));
+        TestIo.output("exception", InvalidSessionExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidSessionExceptionDomainException.class, () -> session.ensureSessionValid(LocalDateTime.now()));
     }
 
     @Test
     void ensureSessionValidThrowsWhenExpired() {
-        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.ACTIVE,
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.ACTIVE,
                 LocalDateTime.now().minusDays(2), LocalDateTime.now(), LocalDateTime.now().minusDays(1), null);
         TestIo.input("status", session.getStatus());
         TestIo.input("expiresAt", session.getExpiresAt());
-        TestIo.output("exception", InvalidSessionException.class.getSimpleName());
-        assertThrows(InvalidSessionException.class, () -> session.ensureSessionValid(LocalDateTime.now()));
+        TestIo.output("exception", InvalidSessionExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidSessionExceptionDomainException.class, () -> session.ensureSessionValid(LocalDateTime.now()));
     }
 
     @Test
     void revokeTransitionsActiveToRevoked() {
-        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.ACTIVE,
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.ACTIVE,
                 LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
-        TestIo.input("fromStatus", SessionStatus.ACTIVE);
+        TestIo.input("fromStatus", SessionStatusDomainValueObj.ACTIVE);
         session.revoke();
         TestIo.output("status", session.getStatus());
         TestIo.output("revokedAt", session.getRevokedAt());
-        assertEquals(SessionStatus.REVOKED, session.getStatus());
+        assertEquals(SessionStatusDomainValueObj.REVOKED, session.getStatus());
         assertNotNull(session.getRevokedAt());
     }
 
     @Test
     void revokeIsIdempotentOnTerminalStates() {
-        Session revoked = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.REVOKED,
+        SessionDomainAggregate revoked = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.REVOKED,
                 LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1),
                 LocalDateTime.now());
-        TestIo.input("fromStatus", SessionStatus.REVOKED);
+        TestIo.input("fromStatus", SessionStatusDomainValueObj.REVOKED);
         revoked.revoke();
         TestIo.output("status", revoked.getStatus());
-        assertEquals(SessionStatus.REVOKED, revoked.getStatus());
+        assertEquals(SessionStatusDomainValueObj.REVOKED, revoked.getStatus());
 
-        Session expired = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.EXPIRED,
+        SessionDomainAggregate expired = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.EXPIRED,
                 LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
         expired.revoke();
         TestIo.output("expiredStatus", expired.getStatus());
-        assertEquals(SessionStatus.EXPIRED, expired.getStatus());
+        assertEquals(SessionStatusDomainValueObj.EXPIRED, expired.getStatus());
     }
 
     @Test
     void expireTransitionsActiveToExpired() {
-        Session session = new Session(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatus.ACTIVE,
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.ACTIVE,
                 LocalDateTime.now().minusDays(1), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
-        TestIo.input("fromStatus", SessionStatus.ACTIVE);
+        TestIo.input("fromStatus", SessionStatusDomainValueObj.ACTIVE);
         session.expire();
         TestIo.output("status", session.getStatus());
-        assertEquals(SessionStatus.EXPIRED, session.getStatus());
+        assertEquals(SessionStatusDomainValueObj.EXPIRED, session.getStatus());
 
         session.expire();
         TestIo.output("expireIdempotent", session.getStatus());
-        assertEquals(SessionStatus.EXPIRED, session.getStatus());
+        assertEquals(SessionStatusDomainValueObj.EXPIRED, session.getStatus());
     }
 
 }

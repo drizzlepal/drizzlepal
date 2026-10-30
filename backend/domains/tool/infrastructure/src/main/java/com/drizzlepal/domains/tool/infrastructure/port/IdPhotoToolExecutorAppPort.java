@@ -10,7 +10,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /**
  * 证件照工具执行器：标准尺寸套版 + 背景色替换 + 格式转换（纯 JDK）。
@@ -39,31 +39,31 @@ public class IdPhotoToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String imageBase64 = ExecutorParams.requireStr(params, "imageBase64", "图片");
-        BufferedImage source = ImageIo.decode(imageBase64);
+        String imageBase64 = ExecutorParamsDomainPort.requireStr(params, "imageBase64", "图片");
+        BufferedImage source = ImageIoDomainPort.decode(imageBase64);
         int[] size = resolveSize(params);
         int width = size[0];
         int height = size[1];
-        Color background = parseColor(ExecutorParams.str(params, "backgroundColor"), Color.WHITE);
+        Color background = parseColor(ExecutorParamsDomainPort.str(params, "backgroundColor"), Color.WHITE);
         BufferedImage framed = frame(source, width, height, background);
-        String format = ImageIo.normalizeFormat(ExecutorParams.str(params, "format"));
-        float quality = (float) ExecutorParams.intVal(params, "quality", 90) / 100.0f;
-        String output = ImageIo.encode(framed, format, quality);
+        String format = ImageIoDomainPort.normalizeFormat(ExecutorParamsDomainPort.str(params, "format"));
+        float quality = (float) ExecutorParamsDomainPort.intVal(params, "quality", 90) / 100.0f;
+        String output = ImageIoDomainPort.encode(framed, format, quality);
         return Map.of("imageBase64", output, "width", width, "height", height, "format", format, "pixels",
                 width + "x" + height);
     }
 
     private int[] resolveSize(Map<String, Object> params) {
-        String preset = ExecutorParams.str(params, "preset");
-        int width = ExecutorParams.intVal(params, "width", 0);
-        int height = ExecutorParams.intVal(params, "height", 0);
+        String preset = ExecutorParamsDomainPort.str(params, "preset");
+        int width = ExecutorParamsDomainPort.intVal(params, "width", 0);
+        int height = ExecutorParamsDomainPort.intVal(params, "height", 0);
         if (width > 0 && height > 0) {
             return new int[] { width, height };
         }
         if (preset != null && !preset.isBlank()) {
             int[] size = PRESETS.get(preset.trim());
             if (size == null) {
-                throw new ToolExecutionException("未知证件照规格: " + preset + "（可用: " + String.join("/", PRESET_NAMES) + "）");
+                throw new ToolExecutionExceptionDomainException("未知证件照规格: " + preset + "（可用: " + String.join("/", PRESET_NAMES) + "）");
             }
             return size;
         }
@@ -100,7 +100,7 @@ public class IdPhotoToolExecutorAppPort implements ToolExecutorAppPort {
             }
             return new Color(Integer.parseInt(hex, 16));
         } catch (NumberFormatException ex) {
-            throw new ToolExecutionException("背景色格式错误: " + value + "（应为 #RRGGBB）");
+            throw new ToolExecutionExceptionDomainException("背景色格式错误: " + value + "（应为 #RRGGBB）");
         }
     }
 

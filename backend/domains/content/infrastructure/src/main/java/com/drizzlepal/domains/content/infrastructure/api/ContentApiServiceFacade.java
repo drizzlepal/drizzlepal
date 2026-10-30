@@ -8,26 +8,26 @@ import com.drizzlepal.domains.content.api.ContentRpcApi;
 import com.drizzlepal.domains.content.api.command.GetContentByIdRpcApiCommand;
 import com.drizzlepal.domains.content.api.result.ContentRpcApiResult;
 import com.drizzlepal.domains.content.api.result.ContentTagRpcApiResult;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
-import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
-import com.drizzlepal.domains.content.domain.port.TagQueryPort;
-import com.drizzlepal.domains.content.domain.repository.ContentRepository;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 
 @DubboService
 public class ContentApiServiceFacade implements ContentRpcApi {
 
-    private final ContentRepository contentRepository;
+    private final ContentRepositoryDomainRepository contentRepository;
 
-    private final TagQueryPort tagQueryPort;
+    private final TagQueryPortDomainPort tagQueryPort;
 
-    public ContentApiServiceFacade(ContentRepository contentRepository, TagQueryPort tagQueryPort) {
+    public ContentApiServiceFacade(ContentRepositoryDomainRepository contentRepository, TagQueryPortDomainPort tagQueryPort) {
         this.contentRepository = contentRepository;
         this.tagQueryPort = tagQueryPort;
     }
 
     @Override
     public ContentRpcApiResult getContentById(GetContentByIdRpcApiCommand command) {
-        return contentRepository.findById(new ContentId(command.getId())).map(content -> {
+        return contentRepository.findById(new ContentIdDomainValueObj(command.getId())).map(content -> {
             List<ContentTagRpcApiResult> tags = tagQueryPort.findByIds(content.getTagIds()).stream()
                     .map(this::toApiTagResult).toList();
             return new ContentRpcApiResult(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
@@ -36,7 +36,7 @@ public class ContentApiServiceFacade implements ContentRpcApi {
         }).get();
     }
 
-    private ContentTagRpcApiResult toApiTagResult(TagInfo tagInfo) {
+    private ContentTagRpcApiResult toApiTagResult(TagInfoDomainValueObj tagInfo) {
         return new ContentTagRpcApiResult(tagInfo.getId(), tagInfo.getName(), tagInfo.getCategoryIds(),
                 tagInfo.getColor());
     }

@@ -6,9 +6,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper;
@@ -18,17 +18,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class TagCategoryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private TagCategoryRepository tagCategoryRepository;
+    private TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
     @Autowired
     private TagCategoryMapper tagCategoryMapper;
 
     @Test
     void saveAndFindById_shouldReturnSavedCategory() {
-        TagCategory category = new TagCategory(new TagCategoryId("cat-root"), "Backend", null, 1, "desc");
+        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-root"), "Backend", null, 1, "desc");
         tagCategoryRepository.save(category);
 
-        Optional<TagCategory> found = tagCategoryRepository.findById(new TagCategoryId("cat-root"));
+        Optional<TagCategoryDomainAggregate> found = tagCategoryRepository.findById(new TagCategoryIdDomainValueObj("cat-root"));
 
         TestIo.input("categoryId", "cat-root");
         TestIo.output("found", found.isPresent());
@@ -38,7 +38,7 @@ class TagCategoryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldPersistOperatorAuditFields() {
-        TagCategory category = new TagCategory(new TagCategoryId("cat-audit"), "Audit", null, 3, null);
+        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-audit"), "Audit", null, 3, null);
         tagCategoryRepository.save(category);
 
         TagCategoryDO dataObject = tagCategoryMapper.selectById("cat-audit");
@@ -53,11 +53,11 @@ class TagCategoryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void deleteById_shouldHideCategoryFromReadsAndPersistDeletedBy() {
-        TagCategory category = new TagCategory(new TagCategoryId("cat-delete"), "ToDelete", null, 2, null);
+        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-delete"), "ToDelete", null, 2, null);
         tagCategoryRepository.save(category);
-        tagCategoryRepository.deleteById(new TagCategoryId("cat-delete"));
+        tagCategoryRepository.deleteById(new TagCategoryIdDomainValueObj("cat-delete"));
 
-        Optional<TagCategory> found = tagCategoryRepository.findById(new TagCategoryId("cat-delete"));
+        Optional<TagCategoryDomainAggregate> found = tagCategoryRepository.findById(new TagCategoryIdDomainValueObj("cat-delete"));
         TagCategoryDO dataObject = tagCategoryMapper.selectById("cat-delete");
 
         TestIo.input("categoryId", "cat-delete");

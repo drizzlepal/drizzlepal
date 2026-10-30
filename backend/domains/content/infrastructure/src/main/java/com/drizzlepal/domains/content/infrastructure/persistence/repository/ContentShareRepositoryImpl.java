@@ -4,13 +4,13 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentShare;
-import com.drizzlepal.domains.content.domain.repository.ContentShareRepository;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentShareDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentShareRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.assembler.ContentShareAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentShareMapper;
 
 @Repository
-public class ContentShareRepositoryImpl implements ContentShareRepository {
+public class ContentShareRepositoryImpl implements ContentShareRepositoryDomainRepository {
 
     private final ContentShareMapper contentShareMapper;
 
@@ -23,13 +23,13 @@ public class ContentShareRepositoryImpl implements ContentShareRepository {
     }
 
     @Override
-    public ContentShare save(ContentShare share) {
+    public ContentShareDomainValueObj save(ContentShareDomainValueObj share) {
         contentShareMapper.insert(contentShareAssembler.toDataObject(share));
         return share;
     }
 
     @Override
-    public Optional<ContentShare> findByToken(String token) {
+    public Optional<ContentShareDomainValueObj> findByToken(String token) {
         return Optional.ofNullable(contentShareMapper.selectById(token)).map(contentShareAssembler::toDomain);
     }
 

@@ -13,10 +13,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.domain.model.aggregate.User;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.UserDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.UserAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserRoleRelationDO;
@@ -26,7 +26,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, UserDO> implements UserRepository {
+public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, UserDO> implements UserRepositoryDomainRepository {
 
     private final UserRoleMapper userRoleMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -46,13 +46,13 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     }
 
     @Override
-    public User save(User user) {
+    public UserDomainAggregate save(UserDomainAggregate user) {
         UserDO userDO = UserAssembler.toDO(user);
         saveOrUpdate(userDO);
         userRoleMapper.deleteByUserId(userDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<RoleId> roleIds = user.getRoleIds() == null ? new LinkedHashSet<>() : user.getRoleIds();
-        for (RoleId roleId : roleIds) {
+        Set<RoleIdDomainValueObj> roleIds = user.getRoleIds() == null ? new LinkedHashSet<>() : user.getRoleIds();
+        for (RoleIdDomainValueObj roleId : roleIds) {
             UserRoleRelationDO relationDO = new UserRoleRelationDO();
             relationDO.setUserId(userDO.getId());
             relationDO.setRoleId(roleId.getValue());
@@ -67,13 +67,13 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     }
 
     @Override
-    public Optional<User> findById(UserId userId) {
+    public Optional<UserDomainAggregate> findById(UserIdDomainValueObj userId) {
         return findActiveById(userId.getValue())
                 .map(userDO -> UserAssembler.toDomain(userDO, userRoleMapper.selectRoleIdsByUserId(userDO.getId())));
     }
 
     @Override
-    public Optional<User> findByUsernameOrId(String identifier) {
+    public Optional<UserDomainAggregate> findByUsernameOrId(String identifier) {
         UserDO userDO = mapper.selectByUsernameOrId(identifier);
         if (userDO == null || Boolean.TRUE.equals(userDO.getDeleted())) {
             return Optional.empty();
@@ -89,7 +89,7 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     }
 
     @Override
-    public void deleteById(UserId userId) {
+    public void deleteById(UserIdDomainValueObj userId) {
         findById(userId).ifPresent(user -> {
             user.markDeleted(tokenContextProvider.getUserId().orElse(null));
             UserDO userDO = new UserDO();
@@ -117,12 +117,12 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     }
 
     @Override
-    public PageResult<User> findPage(int page, int size, String keyword) {
+    public PageResult<UserDomainAggregate> findPage(int page, int size, String keyword) {
         return findPage(page, size, keyword, null);
     }
 
     @Override
-    public PageResult<User> findPage(int page, int size, String keyword, String ownerUserId) {
+    public PageResult<UserDomainAggregate> findPage(int page, int size, String keyword, String ownerUserId) {
         Page<UserDO> mpPage = new Page<>(page, size);
         QueryWrapper<UserDO> wrapper = new QueryWrapper<UserDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -134,7 +134,7 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
         }
         wrapper.orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<User> records = new ArrayList<>();
+        List<UserDomainAggregate> records = new ArrayList<>();
         for (UserDO userDO : mpPage.getRecords()) {
             List<String> roleIds = userRoleMapper.selectRoleIdsByUserId(userDO.getId());
             records.add(UserAssembler.toDomain(userDO, roleIds));
@@ -143,14 +143,14 @@ public class UserRepositoryImpl extends BaseMybatisPlusRepository<UserMapper, Us
     }
 
     @Override
-    public List<User> findByIds(List<String> ids) {
+    public List<UserDomainAggregate> findByIds(List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
         QueryWrapper<UserDO> wrapper = new QueryWrapper<UserDO>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.in("id", ids);
-        List<User> records = new ArrayList<>();
+        List<UserDomainAggregate> records = new ArrayList<>();
         for (UserDO userDO : mapper.selectList(wrapper)) {
             records.add(UserAssembler.toDomain(userDO, List.of()));
         }

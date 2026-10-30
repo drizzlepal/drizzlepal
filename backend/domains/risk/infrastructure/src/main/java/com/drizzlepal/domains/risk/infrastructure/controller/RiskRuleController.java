@@ -48,7 +48,7 @@ public class RiskRuleController implements InfrastructureController {
             @RequestParam(required = false) String status) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules page={} size={} scene={} status={}", page, size, scene,
                 status);
-        PageResult<com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule> result = riskAdminService.page(code,
+        PageResult<com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj> result = riskAdminService.page(code,
                 name, scene, status, page, size);
         return ResponseEntity.ok(new RiskRulePageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -63,7 +63,7 @@ public class RiskRuleController implements InfrastructureController {
             @RequestParam String action, @RequestParam(required = false) String message,
             @RequestParam String operatorId) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/risk/rules code={} scene={} priority={}", code, scene, priority);
-        com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule rule = riskAdminService.create(code, name, scene,
+        com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj rule = riskAdminService.create(code, name, scene,
                 priority, conditionsJson, action, message, operatorId);
         return ResponseEntity.ok(toResponse(rule));
     }
@@ -97,11 +97,11 @@ public class RiskRuleController implements InfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<RiskRuleResponse> ruleDetail(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules/{id} id={}", id);
-        com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule rule = riskAdminService.detail(id);
+        com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj rule = riskAdminService.detail(id);
         return ResponseEntity.ok(toResponse(rule));
     }
 
-    private RiskRuleResponse toResponse(com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule rule) {
+    private RiskRuleResponse toResponse(com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj rule) {
         return new RiskRuleResponse(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
                 rule.conditionsJson(), rule.action(), rule.message(), rule.status(), rule.createdAt(), rule.updatedAt(),
                 rule.createdBy(), rule.updatedBy());

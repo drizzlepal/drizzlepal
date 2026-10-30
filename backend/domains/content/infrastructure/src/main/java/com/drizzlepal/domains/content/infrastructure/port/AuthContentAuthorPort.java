@@ -12,14 +12,14 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.GetUsersByIdsRpcApiCommand;
 import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
-import com.drizzlepal.domains.content.domain.port.ContentAuthorPort;
+import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
 
 /**
  * 基于 auth 域 AuthRpcApi 门面的内容作者展示名端口实现（单体形态同进程注入本地 bean； 微服务形态可参照
  * {@link AuthContentAuthorizationPort} 补 Profile 化 Dubbo Reference）。
  */
 @Component
-public class AuthContentAuthorPort implements ContentAuthorPort {
+public class AuthContentAuthorPort implements ContentAuthorPortDomainPort {
 
     @Resource
     private AuthRpcApi authApiService;

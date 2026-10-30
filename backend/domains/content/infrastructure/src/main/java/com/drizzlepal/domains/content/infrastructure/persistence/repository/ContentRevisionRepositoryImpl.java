@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevision;
-import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepository;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevisionDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.assembler.ContentRevisionAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentRevisionDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentRevisionMapper;
@@ -14,7 +14,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class ContentRevisionRepositoryImpl extends BaseMybatisPlusRepository<ContentRevisionMapper, ContentRevisionDO>
-        implements ContentRevisionRepository {
+        implements ContentRevisionRepositoryDomainRepository {
 
     private final ContentRevisionMapper contentRevisionMapper;
 
@@ -44,12 +44,12 @@ public class ContentRevisionRepositoryImpl extends BaseMybatisPlusRepository<Con
     }
 
     @Override
-    public void append(ContentRevision revision) {
+    public void append(ContentRevisionDomainValueObj revision) {
         contentRevisionMapper.insert(contentRevisionAssembler.toDataObject(revision));
     }
 
     @Override
-    public List<ContentRevision> findByContentId(String contentId) {
+    public List<ContentRevisionDomainValueObj> findByContentId(String contentId) {
         QueryWrapper<ContentRevisionDO> wrapper = new QueryWrapper<>();
         wrapper.eq("content_id", contentId);
         wrapper.orderByAsc("rev_no");
@@ -57,7 +57,7 @@ public class ContentRevisionRepositoryImpl extends BaseMybatisPlusRepository<Con
     }
 
     @Override
-    public ContentRevision findByIdAndRevNo(String contentId, int revNo) {
+    public ContentRevisionDomainValueObj findByIdAndRevNo(String contentId, int revNo) {
         QueryWrapper<ContentRevisionDO> wrapper = new QueryWrapper<>();
         wrapper.eq("content_id", contentId);
         wrapper.eq("rev_no", revNo);

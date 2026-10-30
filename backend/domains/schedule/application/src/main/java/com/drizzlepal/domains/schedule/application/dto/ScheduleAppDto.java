@@ -3,7 +3,7 @@ package com.drizzlepal.domains.schedule.application.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class ScheduleAppDto  implements ApplicationDto{
@@ -18,7 +18,7 @@ public class ScheduleAppDto  implements ApplicationDto{
     private final String location;
     private final String priority;
     private final String status;
-    private final List<TagInfo> tags;
+    private final List<TagInfoDomainValueObj> tags;
 
     /**
      * 构造日程结果。
@@ -37,7 +37,7 @@ public class ScheduleAppDto  implements ApplicationDto{
      */
     public ScheduleAppDto(String id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, String priority, String status,
-            List<TagInfo> tags) {
+            List<TagInfoDomainValueObj> tags) {
         this.id = id;
         this.ownerId = ownerId;
         this.title = title;
@@ -91,7 +91,7 @@ public class ScheduleAppDto  implements ApplicationDto{
         return status;
     }
 
-    public List<TagInfo> getTags() {
+    public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }
 

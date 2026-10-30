@@ -11,10 +11,10 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.RegistrationOrder;
-import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
-import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderId;
-import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepository;
+import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.RegistrationOrderDomainAggregate;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatusDomainEnum;
+import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderIdDomainValueObj;
+import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.registration.infrastructure.assembler.RegistrationOrderAssembler;
 import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.dataobject.RegistrationOrderDO;
 import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.mapper.RegistrationOrderMapper;
@@ -22,7 +22,7 @@ import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.mapp
 /** 挂号单仓储实现。 */
 @Component
 public class RegistrationOrderRepositoryImpl extends
-        BaseMybatisPlusRepository<RegistrationOrderMapper, RegistrationOrderDO> implements RegistrationOrderRepository {
+        BaseMybatisPlusRepository<RegistrationOrderMapper, RegistrationOrderDO> implements RegistrationOrderRepositoryDomainRepository {
 
     private final RegistrationOrderAssembler assembler;
 
@@ -38,19 +38,19 @@ public class RegistrationOrderRepositoryImpl extends
     }
 
     @Override
-    public RegistrationOrder save(RegistrationOrder order) {
+    public RegistrationOrderDomainAggregate save(RegistrationOrderDomainAggregate order) {
         RegistrationOrderDO dataObject = assembler.toDataObject(order);
         saveOrUpdate(dataObject);
         return assembler.toDomain(dataObject);
     }
 
     @Override
-    public Optional<RegistrationOrder> findById(RegistrationOrderId id) {
+    public Optional<RegistrationOrderDomainAggregate> findById(RegistrationOrderIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(assembler::toDomain);
     }
 
     @Override
-    public List<RegistrationOrder> findByShiftIdAndStatusIn(String shiftId, List<RegistrationStatus> statuses) {
+    public List<RegistrationOrderDomainAggregate> findByShiftIdAndStatusIn(String shiftId, List<RegistrationStatusDomainEnum> statuses) {
         QueryWrapper<RegistrationOrderDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("shift_id", shiftId);
@@ -59,7 +59,7 @@ public class RegistrationOrderRepositoryImpl extends
     }
 
     @Override
-    public PageResult<RegistrationOrder> listBySession(String sessionId, Set<RegistrationStatus> statuses,
+    public PageResult<RegistrationOrderDomainAggregate> listBySession(String sessionId, Set<RegistrationStatusDomainEnum> statuses,
             LocalDate dateFrom, int page, int size) {
         Page<RegistrationOrderDO> mpPage = new Page<>(page, size);
         QueryWrapper<RegistrationOrderDO> wrapper = new QueryWrapper<>();
@@ -78,7 +78,7 @@ public class RegistrationOrderRepositoryImpl extends
     }
 
     @Override
-    public PageResult<RegistrationOrder> page(String keyword, RegistrationStatus status, String deptId,
+    public PageResult<RegistrationOrderDomainAggregate> page(String keyword, RegistrationStatusDomainEnum status, String deptId,
             LocalDate dateFrom, int page, int size) {
         Page<RegistrationOrderDO> mpPage = new Page<>(page, size);
         QueryWrapper<RegistrationOrderDO> wrapper = new QueryWrapper<>();
@@ -102,7 +102,7 @@ public class RegistrationOrderRepositoryImpl extends
                 size);
     }
 
-    private RegistrationOrder toDomain(RegistrationOrderDO dataObject) {
+    private RegistrationOrderDomainAggregate toDomain(RegistrationOrderDO dataObject) {
         return assembler.toDomain(dataObject);
     }
 

@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.auth.infrastructure.assembler;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
+import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.enums.ResourceTypeDomainEnum;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceDO;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
@@ -17,7 +17,7 @@ public final class ResourceAssembler implements InfrastructureAssembler {
      * @param resource 资源聚合
      * @return 资源数据对象
      */
-    public static ResourceDO toDO(Resource resource) {
+    public static ResourceDO toDO(ResourceDomainAggregate resource) {
         ResourceDO resourceDO = new ResourceDO();
         resourceDO.setId(resource.getId().getValue());
         resourceDO.setType(resource.getType().name());
@@ -33,8 +33,8 @@ public final class ResourceAssembler implements InfrastructureAssembler {
      * @param resourceDO 资源数据对象
      * @return 资源聚合
      */
-    public static Resource toDomain(ResourceDO resourceDO) {
-        Resource resource = new Resource(new ResourceId(resourceDO.getId()), ResourceType.valueOf(resourceDO.getType()),
+    public static ResourceDomainAggregate toDomain(ResourceDO resourceDO) {
+        ResourceDomainAggregate resource = new ResourceDomainAggregate(new ResourceIdDomainValueObj(resourceDO.getId()), ResourceTypeDomainEnum.valueOf(resourceDO.getType()),
                 resourceDO.getName());
         resource.setCreatedAt(resourceDO.getCreatedAt());
         resource.setUpdatedAt(resourceDO.getUpdatedAt());

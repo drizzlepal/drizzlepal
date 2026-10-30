@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 import com.drizzlepal.domains.schedule.application.dto.CreateScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.dto.UpdateScheduleAppDto;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.TagCategoryNodeDomainValueObj;
 
 public interface ScheduleAppService extends ApplicationService {
 
@@ -21,6 +21,6 @@ public interface ScheduleAppService extends ApplicationService {
 
     void delete(String id, String ownerId);
 
-    List<TagCategoryNode> getTagTree();
+    List<TagCategoryNodeDomainValueObj> getTagTree();
 
 }

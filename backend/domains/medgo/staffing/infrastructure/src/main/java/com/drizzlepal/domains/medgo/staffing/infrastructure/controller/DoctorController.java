@@ -12,8 +12,8 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
 import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryAppService;
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
-import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepository;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
+import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DoctorResponse;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.PageResponse;
 
@@ -49,7 +49,7 @@ public class DoctorController implements InfrastructureController {
     @Operation(summary = "分页查询医生列表")
     @GetMapping
     public ResponseEntity<PageResponse<DoctorResponse>> page(@RequestParam(required = false) String deptId,
-            @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitle title,
+            @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitleDomainEnum title,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size) {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/doctors page page={} size={} deptId={} keyword={} title={}", page,
                 size, deptId, keyword, title);

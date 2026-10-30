@@ -6,9 +6,9 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.SettingValue;
-import com.drizzlepal.domains.auth.domain.model.enums.SettingScopeType;
-import com.drizzlepal.domains.auth.domain.repository.SettingValueRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SettingValueDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.SettingScopeTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.repository.SettingValueRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SettingValueDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingValueMapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
@@ -17,14 +17,14 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 @Repository
 public class SettingValueRepositoryImpl extends BaseMybatisPlusRepository<SettingValueMapper, SettingValueDO>
         implements
-            SettingValueRepository {
+            SettingValueRepositoryDomainRepository {
 
     public SettingValueRepositoryImpl(SettingValueMapper mapper) {
         super(mapper);
     }
 
     @Override
-    public SettingValue save(SettingValue settingValue) {
+    public SettingValueDomainAggregate save(SettingValueDomainAggregate settingValue) {
         SettingValueDO existing = mapper.selectById(settingValue.getId());
         SettingValueDO toSave = toDO(settingValue);
         if (existing == null) {
@@ -36,7 +36,7 @@ public class SettingValueRepositoryImpl extends BaseMybatisPlusRepository<Settin
     }
 
     @Override
-    public Optional<SettingValue> findBySettingIdAndScope(String settingId, SettingScopeType scopeType,
+    public Optional<SettingValueDomainAggregate> findBySettingIdAndScope(String settingId, SettingScopeTypeDomainEnum scopeType,
             String scopeId) {
         SettingValueDO settingValueDO = mapper.selectBySettingIdAndScope(settingId, scopeType.name(), scopeId);
         if (settingValueDO == null) {
@@ -46,7 +46,7 @@ public class SettingValueRepositoryImpl extends BaseMybatisPlusRepository<Settin
     }
 
     @Override
-    public Optional<SettingValue> findSystemValue(String settingId) {
+    public Optional<SettingValueDomainAggregate> findSystemValue(String settingId) {
         SettingValueDO settingValueDO = mapper.selectSystemValue(settingId);
         if (settingValueDO == null) {
             return Optional.empty();
@@ -55,7 +55,7 @@ public class SettingValueRepositoryImpl extends BaseMybatisPlusRepository<Settin
     }
 
     @Override
-    public Optional<SettingValue> findUserValue(String settingId, String userId) {
+    public Optional<SettingValueDomainAggregate> findUserValue(String settingId, String userId) {
         SettingValueDO settingValueDO = mapper.selectUserValue(settingId, userId);
         if (settingValueDO == null) {
             return Optional.empty();
@@ -64,12 +64,12 @@ public class SettingValueRepositoryImpl extends BaseMybatisPlusRepository<Settin
     }
 
     @Override
-    public List<SettingValue> findAllSystemValues() {
+    public List<SettingValueDomainAggregate> findAllSystemValues() {
         return mapper.selectAllSystemValues().stream().map(this::toDomain).toList();
     }
 
     @Override
-    public List<SettingValue> findAllByUserId(String userId) {
+    public List<SettingValueDomainAggregate> findAllByUserId(String userId) {
         return mapper.selectAllByUserId(userId).stream().map(this::toDomain).toList();
     }
 
@@ -85,9 +85,9 @@ public class SettingValueRepositoryImpl extends BaseMybatisPlusRepository<Settin
         }
     }
 
-    private SettingValue toDomain(SettingValueDO settingValueDO) {
-        SettingValue settingValue = new SettingValue(settingValueDO.getId(), settingValueDO.getSettingId(),
-                SettingScopeType.valueOf(settingValueDO.getScopeType()), settingValueDO.getScopeId(),
+    private SettingValueDomainAggregate toDomain(SettingValueDO settingValueDO) {
+        SettingValueDomainAggregate settingValue = new SettingValueDomainAggregate(settingValueDO.getId(), settingValueDO.getSettingId(),
+                SettingScopeTypeDomainEnum.valueOf(settingValueDO.getScopeType()), settingValueDO.getScopeId(),
                 settingValueDO.getValue());
         settingValue.setCreatedBy(settingValueDO.getCreatedBy());
         settingValue.setUpdatedBy(settingValueDO.getUpdatedBy());
@@ -99,7 +99,7 @@ public class SettingValueRepositoryImpl extends BaseMybatisPlusRepository<Settin
         return settingValue;
     }
 
-    private SettingValueDO toDO(SettingValue settingValue) {
+    private SettingValueDO toDO(SettingValueDomainAggregate settingValue) {
         SettingValueDO settingValueDO = new SettingValueDO();
         settingValueDO.setId(settingValue.getId());
         settingValueDO.setSettingId(settingValue.getSettingId());

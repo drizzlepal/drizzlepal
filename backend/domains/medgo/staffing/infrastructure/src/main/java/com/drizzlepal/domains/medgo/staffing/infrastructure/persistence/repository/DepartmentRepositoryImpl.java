@@ -11,9 +11,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Department;
-import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentId;
-import com.drizzlepal.domains.medgo.staffing.domain.repository.DepartmentRepository;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.DepartmentDomainAggregate;
+import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DepartmentIdDomainValueObj;
+import com.drizzlepal.domains.medgo.staffing.domain.repository.DepartmentRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DepartmentAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DepartmentDO;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.DepartmentMapper;
@@ -21,7 +21,7 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 /** 科室仓储实现。 */
 @Component
 public class DepartmentRepositoryImpl extends BaseMybatisPlusRepository<DepartmentMapper, DepartmentDO>
-        implements DepartmentRepository {
+        implements DepartmentRepositoryDomainRepository {
 
     private final DepartmentAssembler assembler;
 
@@ -42,19 +42,19 @@ public class DepartmentRepositoryImpl extends BaseMybatisPlusRepository<Departme
     }
 
     @Override
-    public Department save(Department department) {
+    public DepartmentDomainAggregate save(DepartmentDomainAggregate department) {
         DepartmentDO dataObject = assembler.toDataObject(department);
         saveOrUpdate(dataObject);
         return assembler.toDomain(dataObject);
     }
 
     @Override
-    public Optional<Department> findById(DepartmentId id) {
+    public Optional<DepartmentDomainAggregate> findById(DepartmentIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(assembler::toDomain);
     }
 
     @Override
-    public void deleteById(DepartmentId id) {
+    public void deleteById(DepartmentIdDomainValueObj id) {
         findActiveById(id.getValue()).ifPresent(this::softDeleteById);
     }
 
@@ -84,7 +84,7 @@ public class DepartmentRepositoryImpl extends BaseMybatisPlusRepository<Departme
     }
 
     @Override
-    public List<Department> listByIds(Set<String> deptIds) {
+    public List<DepartmentDomainAggregate> listByIds(Set<String> deptIds) {
         return mapper.selectList(Wrappers.query(DepartmentDO.class).in("id", deptIds).eq("deleted", Boolean.FALSE))
                 .stream().map(assembler::toDomain).toList();
     }

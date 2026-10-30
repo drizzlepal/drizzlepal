@@ -3,13 +3,13 @@ package com.drizzlepal.domains.auth.infrastructure.port;
 import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.domains.auth.application.model.AuthCacheNamesAppModel;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.persistence.repository.CachingAuthQueryRepository;
 
 /**
  * 权限缓存失效端口实现：按用户失效集合类缓存，全局变更时清空全部权限缓存。
  */
-public class PermissionCachePortImpl implements PermissionCachePort {
+public class PermissionCachePortImpl implements PermissionCachePortDomainPort {
 
     private final CachingAuthQueryRepository cachingAuthQueryRepository;
 

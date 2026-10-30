@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Skill;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
+import com.drizzlepal.domains.resume.domain.model.aggregate.SkillDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillDO;
 
 /** 技能装配器：技能数据对象与领域对象互转。 */
@@ -19,7 +19,7 @@ public class SkillAssembler implements InfrastructureAssembler {
      * @param dataObject 技能数据对象
      * @return 技能领域对象
      */
-    public Skill toDomain(SkillDO dataObject) {
+    public SkillDomainAggregate toDomain(SkillDO dataObject) {
         return toDomain(dataObject, List.of());
     }
 
@@ -30,11 +30,11 @@ public class SkillAssembler implements InfrastructureAssembler {
      * @param knowledgeIds 知识条目标识列表
      * @return 技能领域对象
      */
-    public Skill toDomain(SkillDO dataObject, List<String> knowledgeIds) {
+    public SkillDomainAggregate toDomain(SkillDO dataObject, List<String> knowledgeIds) {
         if (dataObject == null) {
             return null;
         }
-        Skill skill = new Skill(new SkillId(dataObject.getId()), dataObject.getOwnerId(), dataObject.getName(),
+        SkillDomainAggregate skill = new SkillDomainAggregate(new SkillIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(), dataObject.getName(),
                 dataObject.getCategory(), dataObject.getProficiency(), dataObject.getYears(),
                 dataObject.getDescription(), knowledgeIds);
         skill.setCreatedAt(dataObject.getCreatedAt());
@@ -53,7 +53,7 @@ public class SkillAssembler implements InfrastructureAssembler {
      * @param skill 技能领域对象
      * @return 技能数据对象
      */
-    public SkillDO toDataObject(Skill skill) {
+    public SkillDO toDataObject(SkillDomainAggregate skill) {
         SkillDO dataObject = new SkillDO();
         dataObject.setId(skill.getId().getValue());
         dataObject.setOwnerId(skill.getOwnerId());

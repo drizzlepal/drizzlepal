@@ -3,9 +3,9 @@ package com.drizzlepal.domains.audit.infrastructure.assembler;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.RuntimeLogDO;
@@ -18,7 +18,7 @@ public final class AuditRecordAssembler {
     private AuditRecordAssembler() {}
 
     /** 领域记录转 DO（入库用）。 */
-    public static OperationLogDO toDo(OperationAuditRecord record) {
+    public static OperationLogDO toDo(OperationAuditRecordDomainValueObj record) {
         OperationLogDO dataObject = new OperationLogDO();
         dataObject.setId(record.id());
         dataObject.setTraceId(record.traceId());
@@ -43,8 +43,8 @@ public final class AuditRecordAssembler {
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static OperationAuditRecord toRecord(OperationLogDO dataObject) {
-        return new OperationAuditRecord(dataObject.getId(), dataObject.getTraceId(), dataObject.getOccurredAt(),
+    public static OperationAuditRecordDomainValueObj toRecord(OperationLogDO dataObject) {
+        return new OperationAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(), dataObject.getOccurredAt(),
                 dataObject.getUserId(), dataObject.getUsername(), dataObject.getModule(), dataObject.getAction(),
                 dataObject.getMethod(), dataObject.getPath(), dataObject.getTargetType(), dataObject.getTargetId(),
                 dataObject.getParamsDigest(), dataObject.getResult(), dataObject.getErrorCode(),
@@ -52,12 +52,12 @@ public final class AuditRecordAssembler {
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<OperationAuditRecord> toOperationRecords(List<OperationLogDO> dataObjects) {
+    public static List<OperationAuditRecordDomainValueObj> toOperationRecords(List<OperationLogDO> dataObjects) {
         return dataObjects.stream().map(AuditRecordAssembler::toRecord).toList();
     }
 
     /** 领域记录转 DO（入库用）。 */
-    public static LoginLogDO toDo(LoginAuditRecord record) {
+    public static LoginLogDO toDo(LoginAuditRecordDomainValueObj record) {
         LoginLogDO dataObject = new LoginLogDO();
         dataObject.setId(record.id());
         dataObject.setTraceId(record.traceId());
@@ -77,20 +77,20 @@ public final class AuditRecordAssembler {
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static LoginAuditRecord toRecord(LoginLogDO dataObject) {
-        return new LoginAuditRecord(dataObject.getId(), dataObject.getTraceId(), dataObject.getOccurredAt(),
+    public static LoginAuditRecordDomainValueObj toRecord(LoginLogDO dataObject) {
+        return new LoginAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(), dataObject.getOccurredAt(),
                 dataObject.getEvent(), dataObject.getIdentifier(), dataObject.getUserId(), dataObject.getUsername(),
                 dataObject.getSessionId(), dataObject.getTerminal(), dataObject.getDeviceId(), dataObject.getClientIp(),
                 dataObject.getUserAgent(), dataObject.getFailReason());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<LoginAuditRecord> toLoginRecords(List<LoginLogDO> dataObjects) {
+    public static List<LoginAuditRecordDomainValueObj> toLoginRecords(List<LoginLogDO> dataObjects) {
         return dataObjects.stream().map(AuditRecordAssembler::toRecord).toList();
     }
 
     /** 领域记录转 DO（入库用）。 */
-    public static RuntimeLogDO toDo(RuntimeLogRecord record) {
+    public static RuntimeLogDO toDo(RuntimeLogRecordDomainValueObj record) {
         RuntimeLogDO dataObject = new RuntimeLogDO();
         dataObject.setId(record.id());
         dataObject.setOccurredAt(record.occurredAt());
@@ -107,14 +107,14 @@ public final class AuditRecordAssembler {
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static RuntimeLogRecord toRecord(RuntimeLogDO dataObject) {
-        return new RuntimeLogRecord(dataObject.getId(), dataObject.getOccurredAt(), dataObject.getLevel(),
+    public static RuntimeLogRecordDomainValueObj toRecord(RuntimeLogDO dataObject) {
+        return new RuntimeLogRecordDomainValueObj(dataObject.getId(), dataObject.getOccurredAt(), dataObject.getLevel(),
                 dataObject.getTraceId(), dataObject.getService(), dataObject.getLogger(), dataObject.getThread(),
                 dataObject.getMessage(), dataObject.getException(), dataObject.getDeviceId());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<RuntimeLogRecord> toRuntimeRecords(List<RuntimeLogDO> dataObjects) {
+    public static List<RuntimeLogRecordDomainValueObj> toRuntimeRecords(List<RuntimeLogDO> dataObjects) {
         return dataObjects.stream().map(AuditRecordAssembler::toRecord).toList();
     }
 }

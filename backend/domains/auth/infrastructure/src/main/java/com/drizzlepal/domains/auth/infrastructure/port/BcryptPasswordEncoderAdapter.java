@@ -2,9 +2,9 @@ package com.drizzlepal.domains.auth.infrastructure.port;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 
-public class BcryptPasswordEncoderAdapter implements PasswordEncoder {
+public class BcryptPasswordEncoderAdapter implements PasswordEncoderDomainPort {
 
     private final BCryptPasswordEncoder delegate;
 

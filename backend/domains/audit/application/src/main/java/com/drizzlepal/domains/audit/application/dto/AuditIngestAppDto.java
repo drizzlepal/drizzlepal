@@ -7,9 +7,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /**
@@ -54,12 +54,12 @@ public class AuditIngestAppDto  implements ApplicationDto{
     }
 
     /** 出队全部待落库操作事件（转领域记录并补主键）。 */
-    public List<OperationAuditRecord> drainOperations() {
-        List<OperationAuditRecord> drained = new ArrayList<>();
+    public List<OperationAuditRecordDomainValueObj> drainOperations() {
+        List<OperationAuditRecordDomainValueObj> drained = new ArrayList<>();
         OperationAuditAppDto event;
         while ((event = operations.poll()) != null) {
             String id = event.id() == null ? generateId() : event.id();
-            drained.add(new OperationAuditRecord(id, event.traceId(), event.occurredAt(), event.userId(),
+            drained.add(new OperationAuditRecordDomainValueObj(id, event.traceId(), event.occurredAt(), event.userId(),
                     event.username(), event.module(), event.action(), event.method(), event.path(), event.targetType(),
                     event.targetId(), event.paramsDigest(), event.result(), event.errorCode(), event.clientIp(),
                     event.userAgent(), event.deviceId(), event.costMs()));
@@ -68,11 +68,11 @@ public class AuditIngestAppDto  implements ApplicationDto{
     }
 
     /** 出队全部待落库认证事件（转领域记录并补主键）。 */
-    public List<LoginAuditRecord> drainLogins() {
-        List<LoginAuditRecord> drained = new ArrayList<>();
+    public List<LoginAuditRecordDomainValueObj> drainLogins() {
+        List<LoginAuditRecordDomainValueObj> drained = new ArrayList<>();
         LoginAuditAppDto event;
         while ((event = logins.poll()) != null) {
-            drained.add(new LoginAuditRecord(generateId(), event.traceId(), event.occurredAt(), event.eventType(),
+            drained.add(new LoginAuditRecordDomainValueObj(generateId(), event.traceId(), event.occurredAt(), event.eventType(),
                     event.identifier(), event.userId(), event.username(), event.sessionId(), event.terminal(),
                     event.deviceId(), event.clientIp(), event.userAgent(), event.failReason()));
         }
@@ -80,11 +80,11 @@ public class AuditIngestAppDto  implements ApplicationDto{
     }
 
     /** 出队全部待落库运行日志事件（主键传 null 由数据库生成）。 */
-    public List<RuntimeLogRecord> drainRuntimes() {
-        List<RuntimeLogRecord> drained = new ArrayList<>();
+    public List<RuntimeLogRecordDomainValueObj> drainRuntimes() {
+        List<RuntimeLogRecordDomainValueObj> drained = new ArrayList<>();
         RuntimeLogAppDto event;
         while ((event = runtimes.poll()) != null) {
-            drained.add(new RuntimeLogRecord(null, event.occurredAt(), event.level(), event.traceId(), event.service(),
+            drained.add(new RuntimeLogRecordDomainValueObj(null, event.occurredAt(), event.level(), event.traceId(), event.service(),
                     event.logger(), event.thread(), event.message(), event.exception(), event.deviceId()));
         }
         return drained;

@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicyDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyMapper;
 
@@ -26,7 +26,7 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
     private static final String RESOURCE_ID = "api.admin.tags.page";
 
     @Autowired
-    private DataPermissionPolicyRepository dataPermissionPolicyRepository;
+    private DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
     @Autowired
     private DataPermissionPolicyMapper dataPermissionPolicyMapper;
@@ -43,14 +43,14 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
             dataPermissionPolicyMapper.deleteById(id);
         }
 
-        dataPermissionPolicyRepository.save(new DataPermissionPolicy(new DataPermissionPolicyId("query-policy-1"),
-                new RoleId(ROLE_ID), new ResourceId(RESOURCE_ID), DataScopeType.SELF, List.of()));
+        dataPermissionPolicyRepository.save(new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("query-policy-1"),
+                new RoleIdDomainValueObj(ROLE_ID), new ResourceIdDomainValueObj(RESOURCE_ID), DataScopeTypeDomainEnum.SELF, List.of()));
         dataPermissionPolicyRepository
-                .save(new DataPermissionPolicy(new DataPermissionPolicyId("query-policy-2"), new RoleId(ROLE_ID),
-                        new ResourceId("api.admin.tags.detail"), DataScopeType.TAG_ID_WHITELIST, List.of("tag-1")));
+                .save(new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("query-policy-2"), new RoleIdDomainValueObj(ROLE_ID),
+                        new ResourceIdDomainValueObj("api.admin.tags.detail"), DataScopeTypeDomainEnum.TAG_ID_WHITELIST, List.of("tag-1")));
         dataPermissionPolicyRepository
-                .save(new DataPermissionPolicy(new DataPermissionPolicyId("query-policy-3"), new RoleId("role.other"),
-                        new ResourceId(RESOURCE_ID), DataScopeType.TAG_ID_BLACKLIST, List.of("tag-2")));
+                .save(new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("query-policy-3"), new RoleIdDomainValueObj("role.other"),
+                        new ResourceIdDomainValueObj(RESOURCE_ID), DataScopeTypeDomainEnum.TAG_ID_BLACKLIST, List.of("tag-2")));
     }
 
     @Test

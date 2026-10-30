@@ -20,7 +20,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.registration.application.dto.RegistrationAppDto;
 import com.drizzlepal.domains.medgo.registration.application.service.RegistrationAdminAppService;
-import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatusDomainEnum;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.PageResponse;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.RegistrationRefundResponse;
 import com.drizzlepal.domains.medgo.registration.infrastructure.controller.response.RegistrationResponse;
@@ -63,7 +63,7 @@ public class RegistrationAdminController implements InfrastructureController {
     @Operation(summary = "分页查询挂号单")
     @GetMapping
     public ResponseEntity<PageResponse<RegistrationResponse>> page(@RequestParam(required = false) String keyword,
-            @RequestParam(required = false) RegistrationStatus status, @RequestParam(required = false) String deptId,
+            @RequestParam(required = false) RegistrationStatusDomainEnum status, @RequestParam(required = false) String deptId,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate dateFrom,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
         requireOperator();

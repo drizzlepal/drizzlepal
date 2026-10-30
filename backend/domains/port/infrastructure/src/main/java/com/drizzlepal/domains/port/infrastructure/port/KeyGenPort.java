@@ -13,9 +13,9 @@ import javax.crypto.SecretKey;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
-import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
-import com.drizzlepal.domains.port.domain.model.enums.PortType;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
+import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
+import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 
 /**
  * 密钥生成端口：支持对称密钥、RSA 密钥对、ECDSA 密钥对生成，可选 Base64/Hex 输出。
@@ -54,7 +54,7 @@ public class KeyGenPort extends AbstractCryptoPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config)
-            throws PortExecutionException {
+            throws PortExecutionExceptionDomainException {
         String algorithm = getStringFromConfig(config, "algorithm");
         if (algorithm == null) {
             algorithm = "AES";
@@ -84,7 +84,7 @@ public class KeyGenPort extends AbstractCryptoPort {
                     fail("KEYGEN_ALGORITHM_INVALID", "不支持的算法: " + algorithm, "支持: AES, DESede, HmacSHA256, RSA, EC");
                     return Collections.emptyMap();
             }
-        } catch (PortExecutionException e) {
+        } catch (PortExecutionExceptionDomainException e) {
             throw e;
         } catch (Exception e) {
             fail("KEYGEN_EXECUTION_FAILED", "密钥生成失败: " + e.getMessage(), e.getClass().getName());
@@ -211,13 +211,13 @@ public class KeyGenPort extends AbstractCryptoPort {
     }
 
     @Override
-    public PortCategory getCategory() {
-        return PortCategory.CRYPTO;
+    public PortCategoryDomainEnum getCategory() {
+        return PortCategoryDomainEnum.CRYPTO;
     }
 
     @Override
-    public PortType getType() {
-        return PortType.INTERNAL;
+    public PortTypeDomainEnum getType() {
+        return PortTypeDomainEnum.INTERNAL;
     }
 
     @Override

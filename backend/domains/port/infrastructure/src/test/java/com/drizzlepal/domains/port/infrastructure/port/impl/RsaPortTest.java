@@ -2,7 +2,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.RsaPort;
 
 import java.util.Map;
@@ -86,7 +86,7 @@ class RsaPortTest {
         Map<String, Object> config = Map.of("encoding", "base64");
         Map<String, Object> input = Map.of("data", TEST_DATA, "operation", "encrypt");
 
-        assertThrows(PortExecutionException.class, () -> port.execute(input, config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
     }
 
     @Test
@@ -95,7 +95,7 @@ class RsaPortTest {
         Map<String, Object> config = Map.of("encoding", "base64");
         Map<String, Object> input = Map.of("data", TEST_DATA, "operation", "sign");
 
-        assertThrows(PortExecutionException.class, () -> port.execute(input, config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
     }
 
     @Test

@@ -8,19 +8,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.drizzlepal.domains.resume.domain.model.aggregate.Skill;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
-import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.SkillDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.SkillRepositoryDomainRepository;
 
 /** 内存替身技能仓储：供应用层单测使用（不落库）。 */
-public class InMemorySkillRepository implements SkillRepository {
+public class InMemorySkillRepository implements SkillRepositoryDomainRepository {
 
-    private final Map<String, Skill> skills = new LinkedHashMap<>();
+    private final Map<String, SkillDomainAggregate> skills = new LinkedHashMap<>();
 
     private final Map<String, List<String>> knowledgeIndex = new HashMap<>();
 
     @Override
-    public Skill save(Skill skill) {
+    public SkillDomainAggregate save(SkillDomainAggregate skill) {
         LocalDateTime now = LocalDateTime.now();
         if (skill.getCreatedAt() == null) {
             skill.setCreatedAt(now);
@@ -32,18 +32,18 @@ public class InMemorySkillRepository implements SkillRepository {
     }
 
     @Override
-    public Optional<Skill> findById(SkillId id) {
+    public Optional<SkillDomainAggregate> findById(SkillIdDomainValueObj id) {
         return Optional.ofNullable(skills.get(id.getValue()));
     }
 
     @Override
-    public List<Skill> findByIds(List<SkillId> ids) {
-        List<String> values = ids.stream().map(SkillId::getValue).toList();
+    public List<SkillDomainAggregate> findByIds(List<SkillIdDomainValueObj> ids) {
+        List<String> values = ids.stream().map(SkillIdDomainValueObj::getValue).toList();
         return skills.values().stream().filter(skill -> values.contains(skill.getId().getValue())).toList();
     }
 
     @Override
-    public List<Skill> findByOwner(String ownerId, String keyword, String category) {
+    public List<SkillDomainAggregate> findByOwner(String ownerId, String keyword, String category) {
         return skills.values().stream().filter(skill -> skill.getOwnerId().equals(ownerId))
                 .filter(skill -> keyword == null || keyword.isBlank() || skill.getName().contains(keyword))
                 .filter(skill -> category == null || category.isBlank() || category.equals(skill.getCategory()))
@@ -51,7 +51,7 @@ public class InMemorySkillRepository implements SkillRepository {
     }
 
     @Override
-    public void deleteById(SkillId id) {
+    public void deleteById(SkillIdDomainValueObj id) {
         skills.remove(id.getValue());
     }
 

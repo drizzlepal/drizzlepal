@@ -13,9 +13,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.utils.CollectionUtils;
-import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.infrastructure.assembler.TagCategoryAssembler;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryDO;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryMapper;
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCategoryMapper, TagCategoryDO>
-        implements TagCategoryRepository {
+        implements TagCategoryRepositoryDomainRepository {
 
     private final TagCategoryAssembler tagCategoryAssembler;
     private final TokenContextProvider tokenContextProvider;
@@ -44,7 +44,7 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
     }
 
     @Override
-    public TagCategory save(TagCategory category) {
+    public TagCategoryDomainAggregate save(TagCategoryDomainAggregate category) {
         TagCategoryDO categoryDO = tagCategoryAssembler.toDataObject(category);
         saveOrUpdate(categoryDO);
         category.setCreatedAt(categoryDO.getCreatedAt());
@@ -55,12 +55,12 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
     }
 
     @Override
-    public Optional<TagCategory> findById(TagCategoryId id) {
+    public Optional<TagCategoryDomainAggregate> findById(TagCategoryIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(tagCategoryAssembler::toDomain);
     }
 
     @Override
-    public List<TagCategory> findAll() {
+    public List<TagCategoryDomainAggregate> findAll() {
         QueryWrapper<TagCategoryDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
@@ -68,7 +68,7 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
     }
 
     @Override
-    public boolean existsByNameAndIdNot(String name, TagCategoryId id) {
+    public boolean existsByNameAndIdNot(String name, TagCategoryIdDomainValueObj id) {
         LambdaQueryWrapper<TagCategoryDO> wrapper = new LambdaQueryWrapper<TagCategoryDO>()
                 .eq(TagCategoryDO::getName, name).eq(TagCategoryDO::getDeleted, Boolean.FALSE);
         if (id != null) {
@@ -78,7 +78,7 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
     }
 
     @Override
-    public void deleteById(TagCategoryId id) {
+    public void deleteById(TagCategoryIdDomainValueObj id) {
         findById(id).ifPresent(category -> {
             category.markDeleted(tokenContextProvider.getUserId().orElse(null));
             TagCategoryDO dataObject = new TagCategoryDO();
@@ -106,7 +106,7 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
     }
 
     @Override
-    public PageResult<TagCategory> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
+    public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
             Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
         Page<TagCategoryDO> mpPage = new Page<>(page, size);
         QueryWrapper<TagCategoryDO> wrapper = new QueryWrapper<>();
@@ -117,8 +117,8 @@ public class TagCategoryRepositoryImpl extends BaseMybatisPlusRepository<TagCate
         applyScope(wrapper, selfOnly, operatorId, blackCategoryIds, whiteCategoryIds);
         wrapper.orderByAsc("sort");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<TagCategory> records = mpPage.getRecords().stream().map(tagCategoryAssembler::toDomain)
-                .sorted(Comparator.comparingInt(TagCategory::getSort).thenComparing(TagCategory::getName)).toList();
+        List<TagCategoryDomainAggregate> records = mpPage.getRecords().stream().map(tagCategoryAssembler::toDomain)
+                .sorted(Comparator.comparingInt(TagCategoryDomainAggregate::getSort).thenComparing(TagCategoryDomainAggregate::getName)).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

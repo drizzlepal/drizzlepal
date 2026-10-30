@@ -9,11 +9,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.User;
-import com.drizzlepal.domains.auth.domain.model.enums.UserStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.Password;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.port.PasswordEncoder;
+import com.drizzlepal.domains.auth.domain.model.aggregate.UserDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.UserStatusDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PasswordDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserMapper;
@@ -40,7 +40,7 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
     private UserRoleMapper userRoleMapper;
 
     @Autowired
-    private PasswordEncoder passwordEncoder;
+    private PasswordEncoderDomainPort passwordEncoder;
 
     @BeforeEach
     void setUp() {
@@ -58,9 +58,9 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
         }
     }
 
-    private User createUser(String id, String username) {
-        return new User(new UserId(id), username, Password.fromPlainText("pass", passwordEncoder),
-                username + "@example.com", null, Set.of(), UserStatus.ACTIVE);
+    private UserDomainAggregate createUser(String id, String username) {
+        return new UserDomainAggregate(new UserIdDomainValueObj(id), username, PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
+                username + "@example.com", null, Set.of(), UserStatusDomainEnum.ACTIVE);
     }
 
     @Test

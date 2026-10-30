@@ -2,7 +2,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.EncodingPort;
 
 import java.util.Map;
@@ -77,7 +77,7 @@ class EncodingPortTest {
         Map<String, Object> config = Map.of("inputEncoding", "plain", "outputEncoding", "base64");
         Map<String, Object> input = Map.of("operation", "encode");
 
-        assertThrows(PortExecutionException.class, () -> port.execute(input, config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
     }
 
     @Test
@@ -85,7 +85,7 @@ class EncodingPortTest {
         EncodingPort port = port();
         Map<String, Object> config = Map.of("inputEncoding", "unknown", "outputEncoding", "base64");
 
-        assertThrows(PortExecutionException.class,
+        assertThrows(PortExecutionExceptionDomainException.class,
                 () -> port.execute(Map.of("data", "x", "operation", "encode"), config));
     }
 

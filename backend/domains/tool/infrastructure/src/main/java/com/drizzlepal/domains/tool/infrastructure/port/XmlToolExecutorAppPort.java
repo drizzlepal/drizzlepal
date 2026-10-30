@@ -17,7 +17,7 @@ import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** XML 格式化/压缩/校验工具执行器。 */
 @Component
@@ -30,8 +30,8 @@ public class XmlToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String action = ExecutorParams.action(params, "format");
-        String text = ExecutorParams.requireStr(params, "text", "XML 内容");
+        String action = ExecutorParamsDomainPort.action(params, "format");
+        String text = ExecutorParamsDomainPort.requireStr(params, "text", "XML 内容");
         Document document = parse(text);
         switch (action) {
             case "format":
@@ -42,7 +42,7 @@ public class XmlToolExecutorAppPort implements ToolExecutorAppPort {
             case "validate":
                 return Map.of("valid", true, "root", document.getDocumentElement().getTagName());
             default:
-                throw new ToolExecutionException("不支持的动作: " + action);
+                throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
     }
 
@@ -55,7 +55,7 @@ public class XmlToolExecutorAppPort implements ToolExecutorAppPort {
             factory.setExpandEntityReferences(false);
             return factory.newDocumentBuilder().parse(new InputSource(new StringReader(text)));
         } catch (Exception ex) {
-            throw new ToolExecutionException("XML 解析失败: " + ex.getMessage(), ex);
+            throw new ToolExecutionExceptionDomainException("XML 解析失败: " + ex.getMessage(), ex);
         }
     }
 
@@ -74,7 +74,7 @@ public class XmlToolExecutorAppPort implements ToolExecutorAppPort {
             transformer.transform(new DOMSource(document), new StreamResult(writer));
             return writer.toString();
         } catch (Exception ex) {
-            throw new ToolExecutionException("XML 格式化失败", ex);
+            throw new ToolExecutionExceptionDomainException("XML 格式化失败", ex);
         }
     }
 

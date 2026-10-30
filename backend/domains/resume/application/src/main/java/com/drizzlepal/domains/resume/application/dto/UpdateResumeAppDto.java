@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.resume.application.dto;
 
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
-import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
+import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
 
 /** 更新简历命令。 */
 public class UpdateResumeAppDto implements ApplicationDto {
@@ -16,7 +16,7 @@ public class UpdateResumeAppDto implements ApplicationDto {
 
     private final String profile;
 
-    private final ResumeStatus status;
+    private final ResumeStatusDomainEnum status;
 
     /**
      * 构造更新简历命令。
@@ -29,7 +29,7 @@ public class UpdateResumeAppDto implements ApplicationDto {
      * @param status         简历状态，可空表示不变更
      */
     public UpdateResumeAppDto(String id, String name, String targetPosition, String templateId, String profile,
-            ResumeStatus status) {
+            ResumeStatusDomainEnum status) {
         this.id = id;
         this.name = name;
         this.targetPosition = targetPosition;
@@ -58,7 +58,7 @@ public class UpdateResumeAppDto implements ApplicationDto {
         return profile;
     }
 
-    public ResumeStatus getStatus() {
+    public ResumeStatusDomainEnum getStatus() {
         return status;
     }
 

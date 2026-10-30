@@ -10,10 +10,10 @@ import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditId;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQuery;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditIdDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogDO;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogMapper;
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Repository;
  * 认证审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
  */
 @Repository
-public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepository {
+public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepositoryDomainRepository {
 
     private static final int BATCH_INSERT_SIZE = 200;
 
@@ -41,7 +41,7 @@ public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepositor
     }
 
     @Override
-    public void saveAll(List<LoginAuditRecord> records) {
+    public void saveAll(List<LoginAuditRecordDomainValueObj> records) {
         for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
             records.subList(from, Math.min(from + BATCH_INSERT_SIZE, records.size()))
                     .forEach(record -> mapper.insert(AuditRecordAssembler.toDo(record)));
@@ -49,12 +49,12 @@ public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepositor
     }
 
     @Override
-    public Optional<LoginAuditRecord> findById(LoginAuditId id) {
+    public Optional<LoginAuditRecordDomainValueObj> findById(LoginAuditIdDomainValueObj id) {
         return Optional.ofNullable(mapper.selectById(id.getValue())).map(AuditRecordAssembler::toRecord);
     }
 
     @Override
-    public PageResult<LoginAuditRecord> page(LoginLogQuery query) {
+    public PageResult<LoginAuditRecordDomainValueObj> page(LoginLogQueryDomainValueObj query) {
         Page<LoginLogDO> page = new Page<>(query.page(), query.size());
         mapper.selectPage(page, toWrapper(query));
         return new PageResult<>(AuditRecordAssembler.toLoginRecords(page.getRecords()), page.getTotal(), query.page(),
@@ -62,7 +62,7 @@ public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepositor
     }
 
     @Override
-    public List<LoginAuditRecord> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
+    public List<LoginAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
         LambdaQueryWrapper<LoginLogDO> wrapper = new LambdaQueryWrapper<LoginLogDO>()
                 .eq(LoginLogDO::getTraceId, traceId).ge(from != null, LoginLogDO::getOccurredAt, from)
                 .le(to != null, LoginLogDO::getOccurredAt, to).orderByAsc(LoginLogDO::getOccurredAt);
@@ -83,7 +83,7 @@ public class LoginAuditRecordRepositoryImpl implements LoginAuditRecordRepositor
         return mapper.delete(new LambdaQueryWrapper<LoginLogDO>().lt(LoginLogDO::getOccurredAt, threshold));
     }
 
-    private LambdaQueryWrapper<LoginLogDO> toWrapper(LoginLogQuery query) {
+    private LambdaQueryWrapper<LoginLogDO> toWrapper(LoginLogQueryDomainValueObj query) {
         LambdaQueryWrapper<LoginLogDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.ge(query.timeFrom() != null, LoginLogDO::getOccurredAt, query.timeFrom());
         wrapper.le(query.timeTo() != null, LoginLogDO::getOccurredAt, query.timeTo());

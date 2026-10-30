@@ -13,10 +13,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Role;
-import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.repository.RoleRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RoleDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.RoleRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.RoleAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RolePermissionRelationDO;
@@ -26,7 +26,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, RoleDO> implements RoleRepository {
+public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, RoleDO> implements RoleRepositoryDomainRepository {
 
     private final RolePermissionMapper rolePermissionMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -46,14 +46,14 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     }
 
     @Override
-    public Role save(Role role) {
+    public RoleDomainAggregate save(RoleDomainAggregate role) {
         RoleDO roleDO = RoleAssembler.toDO(role);
         saveOrUpdate(roleDO);
         rolePermissionMapper.deleteByRoleId(roleDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<PermissionId> permissionIds = role.getPermissionIds() == null ? new LinkedHashSet<>()
+        Set<PermissionIdDomainValueObj> permissionIds = role.getPermissionIds() == null ? new LinkedHashSet<>()
                 : role.getPermissionIds();
-        for (PermissionId permissionId : permissionIds) {
+        for (PermissionIdDomainValueObj permissionId : permissionIds) {
             RolePermissionRelationDO relationDO = new RolePermissionRelationDO();
             relationDO.setRoleId(roleDO.getId());
             relationDO.setPermissionId(permissionId.getValue());
@@ -68,15 +68,15 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     }
 
     @Override
-    public Optional<Role> findById(RoleId roleId) {
+    public Optional<RoleDomainAggregate> findById(RoleIdDomainValueObj roleId) {
         return findActiveById(roleId.getValue()).map(roleDO -> RoleAssembler.toDomain(roleDO,
                 rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId())));
     }
 
     @Override
-    public List<Role> findAll() {
+    public List<RoleDomainAggregate> findAll() {
         List<RoleDO> roleDOs = mapper.selectList(new QueryWrapper<RoleDO>().eq("deleted", Boolean.FALSE));
-        List<Role> roles = new ArrayList<>();
+        List<RoleDomainAggregate> roles = new ArrayList<>();
         for (RoleDO roleDO : roleDOs) {
             List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
             roles.add(RoleAssembler.toDomain(roleDO, permissionIds));
@@ -85,7 +85,7 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     }
 
     @Override
-    public boolean existsByNameAndIdNot(String name, RoleId id) {
+    public boolean existsByNameAndIdNot(String name, RoleIdDomainValueObj id) {
         LambdaQueryWrapper<RoleDO> wrapper = new LambdaQueryWrapper<RoleDO>().eq(RoleDO::getName, name)
                 .eq(RoleDO::getDeleted, Boolean.FALSE);
         if (id != null) {
@@ -95,7 +95,7 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     }
 
     @Override
-    public void deleteById(RoleId roleId) {
+    public void deleteById(RoleIdDomainValueObj roleId) {
         findById(roleId).ifPresent(role -> {
             role.markDeleted(tokenContextProvider.getUserId().orElse(null));
             RoleDO roleDO = new RoleDO();
@@ -123,7 +123,7 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
     }
 
     @Override
-    public PageResult<Role> findPage(int page, int size, String keyword) {
+    public PageResult<RoleDomainAggregate> findPage(int page, int size, String keyword) {
         Page<RoleDO> mpPage = new Page<>(page, size);
         QueryWrapper<RoleDO> wrapper = new QueryWrapper<RoleDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -132,7 +132,7 @@ public class RoleRepositoryImpl extends BaseMybatisPlusRepository<RoleMapper, Ro
         }
         wrapper.orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Role> records = new ArrayList<>();
+        List<RoleDomainAggregate> records = new ArrayList<>();
         for (RoleDO roleDO : mpPage.getRecords()) {
             List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
             records.add(RoleAssembler.toDomain(roleDO, permissionIds));

@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.agentic.infrastructure.assembler;
 
-import com.drizzlepal.domains.agentic.domain.model.aggregate.Session;
-import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionStatus;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderId;
-import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionStatusDomainAggregate;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderIdDomainValueObj;
+import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionIdDomainValueObj;
 import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.SessionDO;
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
@@ -15,7 +15,7 @@ public final class SessionAssembler implements InfrastructureAssembler {
     /**
      * 将会话聚合转换为数据对象。
      */
-    public static SessionDO toDO(Session session) {
+    public static SessionDO toDO(SessionDomainAggregate session) {
         SessionDO sessionDO = new SessionDO();
         sessionDO.setId(session.getId().getValue().toString());
         sessionDO.setTitle(session.getTitle());
@@ -37,10 +37,10 @@ public final class SessionAssembler implements InfrastructureAssembler {
     /**
      * 将会话数据对象转换为聚合（不含消息列表）。
      */
-    public static Session toDomain(SessionDO sessionDO) {
-        Session session = new Session(new SessionId(java.util.UUID.fromString(sessionDO.getId())), sessionDO.getTitle(),
-                new ProviderId(java.util.UUID.fromString(sessionDO.getProviderId())), sessionDO.getModel(),
-                sessionDO.getUserId(), SessionStatus.valueOf(sessionDO.getStatus()),
+    public static SessionDomainAggregate toDomain(SessionDO sessionDO) {
+        SessionDomainAggregate session = new SessionDomainAggregate(new SessionIdDomainValueObj(java.util.UUID.fromString(sessionDO.getId())), sessionDO.getTitle(),
+                new ProviderIdDomainValueObj(java.util.UUID.fromString(sessionDO.getProviderId())), sessionDO.getModel(),
+                sessionDO.getUserId(), SessionStatusDomainAggregate.valueOf(sessionDO.getStatus()),
                 sessionDO.getMessageCount() != null ? sessionDO.getMessageCount() : 0);
         session.setCreatedBy(sessionDO.getCreatedBy());
         session.setCreatedAt(sessionDO.getCreatedAt());

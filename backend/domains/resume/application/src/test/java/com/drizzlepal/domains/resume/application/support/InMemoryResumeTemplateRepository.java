@@ -7,17 +7,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
-import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
 
 /** 内存替身简历模板仓储：供应用层单测使用（不落库）。 */
-public class InMemoryResumeTemplateRepository implements ResumeTemplateRepository {
+public class InMemoryResumeTemplateRepository implements ResumeTemplateRepositoryDomainRepository {
 
-    private final Map<String, ResumeTemplate> templates = new LinkedHashMap<>();
+    private final Map<String, ResumeTemplateDomainAggregate> templates = new LinkedHashMap<>();
 
     @Override
-    public ResumeTemplate save(ResumeTemplate template) {
+    public ResumeTemplateDomainAggregate save(ResumeTemplateDomainAggregate template) {
         LocalDateTime now = LocalDateTime.now();
         if (template.getCreatedAt() == null) {
             template.setCreatedAt(now);
@@ -28,28 +28,28 @@ public class InMemoryResumeTemplateRepository implements ResumeTemplateRepositor
     }
 
     @Override
-    public Optional<ResumeTemplate> findById(ResumeTemplateId id) {
+    public Optional<ResumeTemplateDomainAggregate> findById(ResumeTemplateIdDomainValueObj id) {
         return Optional.ofNullable(templates.get(id.getValue()));
     }
 
     @Override
-    public List<ResumeTemplate> findByIds(List<ResumeTemplateId> ids) {
-        List<String> values = ids.stream().map(ResumeTemplateId::getValue).toList();
+    public List<ResumeTemplateDomainAggregate> findByIds(List<ResumeTemplateIdDomainValueObj> ids) {
+        List<String> values = ids.stream().map(ResumeTemplateIdDomainValueObj::getValue).toList();
         return templates.values().stream().filter(template -> values.contains(template.getId().getValue())).toList();
     }
 
     @Override
-    public List<ResumeTemplate> findAll(String ownerId) {
-        List<ResumeTemplate> builtin = templates.values().stream().filter(ResumeTemplate::isBuiltin).toList();
-        List<ResumeTemplate> owned = templates.values().stream().filter(template -> !template.isBuiltin())
+    public List<ResumeTemplateDomainAggregate> findAll(String ownerId) {
+        List<ResumeTemplateDomainAggregate> builtin = templates.values().stream().filter(ResumeTemplateDomainAggregate::isBuiltin).toList();
+        List<ResumeTemplateDomainAggregate> owned = templates.values().stream().filter(template -> !template.isBuiltin())
                 .filter(template -> ownerId == null || ownerId.equals(template.getOwnerId())).toList();
-        List<ResumeTemplate> result = new ArrayList<>(builtin);
+        List<ResumeTemplateDomainAggregate> result = new ArrayList<>(builtin);
         result.addAll(owned);
         return result;
     }
 
     @Override
-    public void deleteById(ResumeTemplateId id) {
+    public void deleteById(ResumeTemplateIdDomainValueObj id) {
         templates.remove(id.getValue());
     }
 

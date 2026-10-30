@@ -5,9 +5,9 @@ import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
-import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
-import com.drizzlepal.domains.port.domain.model.enums.PortType;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
+import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
+import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 
 /**
  * 编码转换端口：Base64 / Hex / URL 编解码互转。
@@ -41,7 +41,7 @@ public class EncodingPort extends AbstractCryptoPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config)
-            throws PortExecutionException {
+            throws PortExecutionExceptionDomainException {
         String operation = getStringFromConfig(input, "operation");
         if (operation == null) {
             operation = "encode";
@@ -73,7 +73,7 @@ public class EncodingPort extends AbstractCryptoPort {
             String result = encodeOutput(bytes, outputEncoding, charset);
 
             return success(Collections.singletonMap("data", result));
-        } catch (PortExecutionException e) {
+        } catch (PortExecutionExceptionDomainException e) {
             throw e;
         } catch (Exception e) {
             fail("ENCODING_EXECUTION_FAILED", "编码转换失败: " + e.getMessage(), e.getClass().getName());
@@ -87,7 +87,7 @@ public class EncodingPort extends AbstractCryptoPort {
             case "hex" -> decodeHex(data);
             case "url" -> java.net.URLDecoder.decode(data, charset).getBytes(charset);
             case "plain" -> data.getBytes(charset);
-            default -> throw new PortExecutionException("ENCODING_INPUT_INVALID", "不支持的输入编码: " + encoding,
+            default -> throw new PortExecutionExceptionDomainException("ENCODING_INPUT_INVALID", "不支持的输入编码: " + encoding,
                     "支持: base64, hex, url, plain");
         };
     }
@@ -98,19 +98,19 @@ public class EncodingPort extends AbstractCryptoPort {
             case "hex" -> encodeHex(bytes);
             case "url" -> java.net.URLEncoder.encode(new String(bytes, charset), charset);
             case "plain" -> new String(bytes, charset);
-            default -> throw new PortExecutionException("ENCODING_OUTPUT_INVALID", "不支持的输出编码: " + encoding,
+            default -> throw new PortExecutionExceptionDomainException("ENCODING_OUTPUT_INVALID", "不支持的输出编码: " + encoding,
                     "支持: base64, hex, url, plain");
         };
     }
 
     @Override
-    public PortCategory getCategory() {
-        return PortCategory.ENCODING;
+    public PortCategoryDomainEnum getCategory() {
+        return PortCategoryDomainEnum.ENCODING;
     }
 
     @Override
-    public PortType getType() {
-        return PortType.INTERNAL;
+    public PortTypeDomainEnum getType() {
+        return PortTypeDomainEnum.INTERNAL;
     }
 
     @Override

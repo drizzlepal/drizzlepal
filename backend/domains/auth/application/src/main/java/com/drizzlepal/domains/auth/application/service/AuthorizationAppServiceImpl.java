@@ -6,25 +6,25 @@ import java.util.Set;
 
 import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
 import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
-import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
-import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepository;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicyDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class AuthorizationAppServiceImpl implements AuthorizationAppService, ApplicationService {
 
-    private final AuthQueryRepository authQueryRepository;
+    private final AuthQueryRepositoryDomainRepository authQueryRepository;
 
-    private final DataPermissionPolicyRepository dataPermissionPolicyRepository;
+    private final DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
-    public AuthorizationAppServiceImpl(AuthQueryRepository authQueryRepository,
-            DataPermissionPolicyRepository dataPermissionPolicyRepository) {
+    public AuthorizationAppServiceImpl(AuthQueryRepositoryDomainRepository authQueryRepository,
+            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository) {
         this.authQueryRepository = authQueryRepository;
         this.dataPermissionPolicyRepository = dataPermissionPolicyRepository;
     }
@@ -38,26 +38,26 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService, App
 
     @Override
     public boolean isResourceGranted(String userId, String resourceId) {
-        Set<ResourceId> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserId(userId));
-        return resourceIds.contains(new ResourceId(resourceId));
+        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(userId));
+        return resourceIds.contains(new ResourceIdDomainValueObj(resourceId));
     }
 
     @Override
-    public DataScopeType resolveDataScope(String userId, String resourceId) {
-        Set<RoleId> roleIds = new LinkedHashSet<>(authQueryRepository.findRoleIdsByUserId(new UserId(userId)));
+    public DataScopeTypeDomainEnum resolveDataScope(String userId, String resourceId) {
+        Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>(authQueryRepository.findRoleIdsByUserId(new UserIdDomainValueObj(userId)));
         if (roleIds.isEmpty()) {
             throw new AccessDeniedException("当前用户未分配角色，无法解析数据权限");
         }
-        List<DataPermissionPolicy> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
-                new ResourceId(resourceId));
-        for (DataPermissionPolicy policy : policies) {
-            if (policy.getScopeType() == DataScopeType.ALL) {
-                return DataScopeType.ALL;
+        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
+                new ResourceIdDomainValueObj(resourceId));
+        for (DataPermissionPolicyDomainAggregate policy : policies) {
+            if (policy.getScopeType() == DataScopeTypeDomainEnum.ALL) {
+                return DataScopeTypeDomainEnum.ALL;
             }
         }
-        for (DataPermissionPolicy policy : policies) {
-            if (policy.getScopeType() == DataScopeType.SELF) {
-                return DataScopeType.SELF;
+        for (DataPermissionPolicyDomainAggregate policy : policies) {
+            if (policy.getScopeType() == DataScopeTypeDomainEnum.SELF) {
+                return DataScopeTypeDomainEnum.SELF;
             }
         }
         throw new AccessDeniedException("未配置数据权限策略: " + resourceId);
@@ -65,12 +65,12 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService, App
 
     @Override
     public DataScopeFilterAppDto resolveDataScopeFilter(String userId, String resourceId) {
-        Set<RoleId> roleIds = new LinkedHashSet<>(authQueryRepository.findRoleIdsByUserId(new UserId(userId)));
+        Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>(authQueryRepository.findRoleIdsByUserId(new UserIdDomainValueObj(userId)));
         if (roleIds.isEmpty()) {
             throw new AccessDeniedException("当前用户未分配角色，无法解析数据权限");
         }
-        List<DataPermissionPolicy> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
-                new ResourceId(resourceId));
+        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
+                new ResourceIdDomainValueObj(resourceId));
         if (policies.isEmpty()) {
             return DataScopeFilterAppDto.allowAll();
         }
@@ -88,14 +88,14 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService, App
 
     @Override
     public ResourceAccessAppDto resolveResourceAccess(String userId, String resourceId) {
-        Set<ResourceId> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserId(userId));
-        boolean granted = resourceIds.contains(new ResourceId(resourceId));
+        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(userId));
+        boolean granted = resourceIds.contains(new ResourceIdDomainValueObj(resourceId));
         if (!granted) {
             return new ResourceAccessAppDto(false, null);
         }
-        Set<RoleId> roleIds = new LinkedHashSet<>(authQueryRepository.findRoleIdsByUserId(new UserId(userId)));
-        List<DataPermissionPolicy> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
-                new ResourceId(resourceId));
+        Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>(authQueryRepository.findRoleIdsByUserId(new UserIdDomainValueObj(userId)));
+        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
+                new ResourceIdDomainValueObj(resourceId));
         if (policies.isEmpty()) {
             return new ResourceAccessAppDto(true, null);
         }
@@ -103,12 +103,12 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService, App
     }
 
     /**
-     * 把多角色策略归一化为统一 {@link DataAccessScope}（黑名单优先，类别与标签两级 AND）。
+     * 把多角色策略归一化为统一 {@link DataAccessScopeDomainValueObj}（黑名单优先，类别与标签两级 AND）。
      *
      * @param policies 角色数据权限策略列表
      * @return 归一化后的数据访问范围
      */
-    private DataAccessScope normalizeScope(List<DataPermissionPolicy> policies) {
+    private DataAccessScopeDomainValueObj normalizeScope(List<DataPermissionPolicyDomainAggregate> policies) {
         Set<String> categoryWhitelist = new LinkedHashSet<>();
         Set<String> categoryBlacklist = new LinkedHashSet<>();
         Set<String> tagWhitelist = new LinkedHashSet<>();
@@ -121,45 +121,45 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService, App
         Set<String> resourceTypeBlacklist = new LinkedHashSet<>();
         boolean selfOnly = false;
         boolean hasAll = false;
-        for (DataPermissionPolicy policy : policies) {
-            DataScopeType scopeType = policy.getScopeType();
-            if (scopeType == DataScopeType.ALL) {
+        for (DataPermissionPolicyDomainAggregate policy : policies) {
+            DataScopeTypeDomainEnum scopeType = policy.getScopeType();
+            if (scopeType == DataScopeTypeDomainEnum.ALL) {
                 hasAll = true;
-            } else if (scopeType == DataScopeType.SELF) {
+            } else if (scopeType == DataScopeTypeDomainEnum.SELF) {
                 selfOnly = true;
-            } else if (scopeType == DataScopeType.TAG_CATEGORY_ID_WHITELIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.TAG_CATEGORY_ID_WHITELIST) {
                 categoryWhitelist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.TAG_CATEGORY_ID_BLACKLIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.TAG_CATEGORY_ID_BLACKLIST) {
                 categoryBlacklist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.TAG_ID_WHITELIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.TAG_ID_WHITELIST) {
                 tagWhitelist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.TAG_ID_BLACKLIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.TAG_ID_BLACKLIST) {
                 tagBlacklist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.ORGANIZATION_ID_WHITELIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.ORGANIZATION_ID_WHITELIST) {
                 organizationWhitelist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.ORGANIZATION_ID_BLACKLIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.ORGANIZATION_ID_BLACKLIST) {
                 organizationBlacklist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.OWNER_ID_WHITELIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.OWNER_ID_WHITELIST) {
                 ownerWhitelist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.OWNER_ID_BLACKLIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.OWNER_ID_BLACKLIST) {
                 ownerBlacklist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.RESOURCE_TYPE_WHITELIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.RESOURCE_TYPE_WHITELIST) {
                 resourceTypeWhitelist.addAll(policy.getScopeValues());
-            } else if (scopeType == DataScopeType.RESOURCE_TYPE_BLACKLIST) {
+            } else if (scopeType == DataScopeTypeDomainEnum.RESOURCE_TYPE_BLACKLIST) {
                 resourceTypeBlacklist.addAll(policy.getScopeValues());
             }
         }
         if (hasAll) {
             // ALL 只清空对应维度的白/黑名单限制，不短路放行整条 scope。
-            return new DataAccessScope(selfOnly, Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(),
+            return new DataAccessScopeDomainValueObj(selfOnly, Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(),
                     Set.of(), Set.of(), Set.of());
         }
-        return new DataAccessScope(selfOnly, categoryWhitelist, categoryBlacklist, tagWhitelist, tagBlacklist,
+        return new DataAccessScopeDomainValueObj(selfOnly, categoryWhitelist, categoryBlacklist, tagWhitelist, tagBlacklist,
                 organizationWhitelist, organizationBlacklist, ownerWhitelist, ownerBlacklist, resourceTypeWhitelist,
                 resourceTypeBlacklist);
     }
 
-    private static DataScopeFilterAppDto toFilter(DataAccessScope scope) {
+    private static DataScopeFilterAppDto toFilter(DataAccessScopeDomainValueObj scope) {
         if (scope == null) {
             return DataScopeFilterAppDto.allowAll();
         }

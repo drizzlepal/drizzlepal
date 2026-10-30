@@ -11,21 +11,21 @@ import com.drizzlepal.domains.resume.application.dto.CreateSkillAppDto;
 import com.drizzlepal.domains.resume.application.assembler.ResultMapperAppAssembler;
 import com.drizzlepal.domains.resume.application.dto.SkillAppDto;
 import com.drizzlepal.domains.resume.application.dto.UpdateSkillAppDto;
-import com.drizzlepal.domains.resume.domain.exception.KnowledgeEntryNotFoundException;
-import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundException;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Skill;
-import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
-import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepository;
-import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
+import com.drizzlepal.domains.resume.domain.exception.KnowledgeEntryNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.SkillDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepositoryDomainRepository;
+import com.drizzlepal.domains.resume.domain.repository.SkillRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 技能应用服务实现：技能 CRUD、列表/详情与知识关联替换。 */
 public class SkillAppServiceImpl implements SkillAppService, ApplicationService {
 
-    private final SkillRepository skillRepository;
+    private final SkillRepositoryDomainRepository skillRepository;
 
-    private final KnowledgeEntryRepository knowledgeEntryRepository;
+    private final KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository;
 
     private final DomainLogger domainLogger;
 
@@ -36,7 +36,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
      * @param knowledgeEntryRepository 知识条目仓储
      * @param domainLogger             领域日志
      */
-    public SkillAppServiceImpl(SkillRepository skillRepository, KnowledgeEntryRepository knowledgeEntryRepository,
+    public SkillAppServiceImpl(SkillRepositoryDomainRepository skillRepository, KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository,
             DomainLogger domainLogger) {
         this.skillRepository = skillRepository;
         this.knowledgeEntryRepository = knowledgeEntryRepository;
@@ -45,7 +45,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public SkillAppDto create(CreateSkillAppDto command, String ownerId) {
-        Skill skill = new Skill(new SkillId(UUID.randomUUID().toString()), ownerId, command.getName(),
+        SkillDomainAggregate skill = new SkillDomainAggregate(new SkillIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getCategory(), command.getProficiency(), command.getYears(), command.getDescription(),
                 List.of());
         skill = skillRepository.save(skill);
@@ -56,7 +56,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public SkillAppDto update(UpdateSkillAppDto command, String ownerId) {
-        Skill skill = requireOwnedSkill(command.getId(), ownerId);
+        SkillDomainAggregate skill = requireOwnedSkill(command.getId(), ownerId);
         skill.setName(command.getName());
         skill.setCategory(command.getCategory());
         skill.setProficiency(command.getProficiency());
@@ -70,7 +70,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public void delete(String id, String ownerId) {
-        Skill skill = requireOwnedSkill(id, ownerId);
+        SkillDomainAggregate skill = requireOwnedSkill(id, ownerId);
         skillRepository.deleteRelationsBySkillId(skill.getId().getValue());
         skillRepository.deleteById(skill.getId());
         domainLogger.operation("删除技能 skillId={} ownerId={}", skill.getId().getValue(), ownerId);
@@ -78,7 +78,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public List<SkillAppDto> list(String keyword, String category, String ownerId) {
-        List<Skill> skills = skillRepository.findByOwner(ownerId, keyword, category);
+        List<SkillDomainAggregate> skills = skillRepository.findByOwner(ownerId, keyword, category);
         List<String> skillIds = skills.stream().map(skill -> skill.getId().getValue()).toList();
         Map<String, List<String>> knowledgeIndex = skillRepository.knowledgeIdsBySkillIds(skillIds);
         return skills.stream().map(skill -> ResultMapperAppAssembler.toSkillResult(skill,
@@ -87,13 +87,13 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public SkillAppDto findById(String id, String ownerId) {
-        Skill skill = requireOwnedSkill(id, ownerId);
+        SkillDomainAggregate skill = requireOwnedSkill(id, ownerId);
         return ResultMapperAppAssembler.toSkillResult(skill, skillRepository.skillKnowledgeIds(id));
     }
 
     @Override
     public void replaceKnowledge(String skillId, List<String> knowledgeIds, String ownerId) {
-        Skill skill = requireOwnedSkill(skillId, ownerId);
+        SkillDomainAggregate skill = requireOwnedSkill(skillId, ownerId);
         skill.setKnowledgeIds(knowledgeIds);
         List<String> normalized = skill.getKnowledgeIds();
         requireKnowledgeExist(normalized);
@@ -101,10 +101,10 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
         domainLogger.operation("替换技能知识关联 skillId={} knowledgeCount={}", skillId, normalized.size());
     }
 
-    private Skill requireOwnedSkill(String id, String ownerId) {
-        Skill skill = skillRepository.findById(new SkillId(id)).orElseThrow(() -> new SkillNotFoundException(id));
+    private SkillDomainAggregate requireOwnedSkill(String id, String ownerId) {
+        SkillDomainAggregate skill = skillRepository.findById(new SkillIdDomainValueObj(id)).orElseThrow(() -> new SkillNotFoundExceptionDomainException(id));
         if (!skill.getOwnerId().equals(ownerId)) {
-            throw new SkillNotFoundException(id);
+            throw new SkillNotFoundExceptionDomainException(id);
         }
         return skill;
     }
@@ -114,11 +114,11 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
             return;
         }
         Set<String> found = knowledgeEntryRepository
-                .findByIds(knowledgeIds.stream().map(KnowledgeEntryId::new).toList()).stream()
+                .findByIds(knowledgeIds.stream().map(KnowledgeEntryIdDomainValueObj::new).toList()).stream()
                 .map(entry -> entry.getId().getValue()).collect(Collectors.toSet());
         for (String knowledgeId : knowledgeIds) {
             if (!found.contains(knowledgeId)) {
-                throw new KnowledgeEntryNotFoundException(knowledgeId);
+                throw new KnowledgeEntryNotFoundExceptionDomainException(knowledgeId);
             }
         }
     }

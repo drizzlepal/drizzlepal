@@ -6,12 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.content.domain.model.aggregate.Content;
-import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
-import com.drizzlepal.domains.content.domain.model.enums.ContentType;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
-import com.drizzlepal.domains.content.domain.repository.ContentRepository;
+import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.AbstractIntegrationTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ContentRepository contentRepository;
+    private ContentRepositoryDomainRepository contentRepository;
 
     @Autowired
     private com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentMapper contentMapper;
@@ -31,9 +31,9 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findPage_shouldFilterByOwnerIdAndType() {
-        contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE));
-        contentRepository.save(content("content-2", "user-1", "技术笔记", ContentType.NOTE));
-        contentRepository.save(content("content-3", "user-2", "别人的文章", ContentType.ARTICLE));
+        contentRepository.save(content("content-1", "user-1", "评审记录", ContentTypeDomainEnum.ARTICLE));
+        contentRepository.save(content("content-2", "user-1", "技术笔记", ContentTypeDomainEnum.NOTE));
+        contentRepository.save(content("content-3", "user-2", "别人的文章", ContentTypeDomainEnum.ARTICLE));
 
         var page = contentRepository.findPage(1, 10, null, "ARTICLE", null, "user-1");
 
@@ -45,8 +45,8 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findPage_shouldFilterByTagIds() {
-        contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE, List.of("tag-1")));
-        contentRepository.save(content("content-2", "user-1", "技术笔记", ContentType.NOTE, List.of("tag-2")));
+        contentRepository.save(content("content-1", "user-1", "评审记录", ContentTypeDomainEnum.ARTICLE, List.of("tag-1")));
+        contentRepository.save(content("content-2", "user-1", "技术笔记", ContentTypeDomainEnum.NOTE, List.of("tag-2")));
 
         var page = contentRepository.findPage(1, 10, null, null, List.of("tag-1"), "user-1");
 
@@ -58,9 +58,9 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findById_shouldReturnContent() {
-        contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE));
+        contentRepository.save(content("content-1", "user-1", "评审记录", ContentTypeDomainEnum.ARTICLE));
 
-        Content found = contentRepository.findById(new ContentId("content-1")).get();
+        ContentDomainAggregate found = contentRepository.findById(new ContentIdDomainValueObj("content-1")).get();
 
         TestIo.input("contentId", "content-1");
         TestIo.output("title", found.getTitle());
@@ -69,23 +69,23 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findByIds_shouldReturnMatchedContents() {
-        contentRepository.save(content("content-1", "user-1", "评审记录", ContentType.ARTICLE));
-        contentRepository.save(content("content-2", "user-1", "技术笔记", ContentType.NOTE));
+        contentRepository.save(content("content-1", "user-1", "评审记录", ContentTypeDomainEnum.ARTICLE));
+        contentRepository.save(content("content-2", "user-1", "技术笔记", ContentTypeDomainEnum.NOTE));
 
-        List<Content> found = contentRepository
-                .findByIds(List.of(new ContentId("content-1"), new ContentId("content-2")));
+        List<ContentDomainAggregate> found = contentRepository
+                .findByIds(List.of(new ContentIdDomainValueObj("content-1"), new ContentIdDomainValueObj("content-2")));
 
         TestIo.output("count", found.size());
         assertEquals(2, found.size());
     }
 
-    private Content content(String id, String ownerId, String title, ContentType type) {
+    private ContentDomainAggregate content(String id, String ownerId, String title, ContentTypeDomainEnum type) {
         return content(id, ownerId, title, type, List.of());
     }
 
-    private Content content(String id, String ownerId, String title, ContentType type, List<String> tagIds) {
-        return new Content(new ContentId(id), ownerId, type, title, "摘要", "MARKDOWN", "正文", ContentStatus.PUBLISHED,
-                Visibility.PUBLIC, null, tagIds);
+    private ContentDomainAggregate content(String id, String ownerId, String title, ContentTypeDomainEnum type, List<String> tagIds) {
+        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, type, title, "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.PUBLISHED,
+                VisibilityDomainEnum.PUBLIC, null, tagIds);
     }
 
 }

@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.schedule.domain.model.aggregate.Schedule;
-import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriority;
-import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatus;
-import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleId;
-import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepository;
+import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
+import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
+import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomainValueObj;
+import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 import com.drizzlepal.domains.schedule.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleDO;
 import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleMapper;
@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ScheduleRepository scheduleRepository;
+    private ScheduleRepositoryDomainRepository scheduleRepository;
 
     @Autowired
     private ScheduleMapper scheduleMapper;
@@ -31,7 +31,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     void saveAndFindById_shouldReturnSavedSchedule() {
         scheduleRepository.save(schedule("sch-1", "user-1", "评审会议", 9, 10));
 
-        Optional<Schedule> found = scheduleRepository.findById(new ScheduleId("sch-1"));
+        Optional<ScheduleDomainAggregate> found = scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1"));
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("found", found.isPresent());
@@ -57,7 +57,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.save(schedule("sch-2", "user-1", "午会", 13, 14));
         scheduleRepository.save(schedule("sch-3", "user-2", "别人的会", 9, 10));
 
-        List<Schedule> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1",
+        List<ScheduleDomainAggregate> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1",
                 LocalDateTime.of(2026, 8, 4, 8, 0), LocalDateTime.of(2026, 8, 4, 11, 0), null);
 
         TestIo.input("ownerId", "user-1");
@@ -71,7 +71,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.save(schedule("sch-1", "user-1", "早会", 9, 10, List.of("tag-1")));
         scheduleRepository.save(schedule("sch-2", "user-1", "午会", 13, 14, List.of("tag-2")));
 
-        List<Schedule> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1", null, null, List.of("tag-1"));
+        List<ScheduleDomainAggregate> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1", null, null, List.of("tag-1"));
 
         TestIo.input("tagId", "tag-1");
         TestIo.output("count", found.size());
@@ -83,7 +83,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     void saveWithTags_shouldPersistAndReadTagRelations() {
         scheduleRepository.save(schedule("sch-tag", "user-1", "带标签的日程", 9, 10, List.of("tag-1", "tag-2")));
 
-        Optional<Schedule> found = scheduleRepository.findById(new ScheduleId("sch-tag"));
+        Optional<ScheduleDomainAggregate> found = scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-tag"));
 
         TestIo.input("scheduleId", "sch-tag");
         TestIo.output("tagCount", found.map(schedule -> schedule.getTagIds().size()).orElse(0));
@@ -95,27 +95,27 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     void deleteById_shouldSoftDeleteViaAggregate() {
         scheduleRepository.save(schedule("sch-del", "user-1", "待删日程", 9, 10));
 
-        scheduleRepository.deleteById(new ScheduleId("sch-del"));
+        scheduleRepository.deleteById(new ScheduleIdDomainValueObj("sch-del"));
 
         TestIo.input("scheduleId", "sch-del");
-        TestIo.output("foundAfterDelete", scheduleRepository.findById(new ScheduleId("sch-del")).isPresent());
+        TestIo.output("foundAfterDelete", scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-del")).isPresent());
         ScheduleDO dataObject = scheduleMapper.selectById("sch-del");
         TestIo.output("deleted", dataObject.getDeleted());
         TestIo.output("deletedBy", dataObject.getDeletedBy());
-        assertTrue(scheduleRepository.findById(new ScheduleId("sch-del")).isEmpty());
+        assertTrue(scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-del")).isEmpty());
         assertTrue(Boolean.TRUE.equals(dataObject.getDeleted()));
         assertEquals("operator-1", dataObject.getDeletedBy());
         assertNotNull(dataObject.getDeletedAt());
     }
 
-    private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour) {
+    private ScheduleDomainAggregate schedule(String id, String ownerId, String title, int startHour, int endHour) {
         return schedule(id, ownerId, title, startHour, endHour, List.of());
     }
 
-    private Schedule schedule(String id, String ownerId, String title, int startHour, int endHour,
+    private ScheduleDomainAggregate schedule(String id, String ownerId, String title, int startHour, int endHour,
             List<String> tagIds) {
-        return new Schedule(new ScheduleId(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriority.MEDIUM, ScheduleStatus.PENDING,
+        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
+                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING,
                 tagIds);
     }
 

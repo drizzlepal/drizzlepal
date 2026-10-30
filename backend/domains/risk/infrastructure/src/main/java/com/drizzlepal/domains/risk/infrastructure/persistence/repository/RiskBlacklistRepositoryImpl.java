@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklist;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistQuery;
-import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepository;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistQueryDomainValueObj;
+import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepositoryDomainRepository;
 import com.drizzlepal.domains.risk.infrastructure.assembler.RiskRecordAssembler;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskBlacklistDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.mapper.RiskBlacklistMapper;
@@ -21,7 +21,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 黑名单仓储实现：MyBatis-Plus 直查，查询结果按 created_at 降序。
  */
 @Repository
-public class RiskBlacklistRepositoryImpl implements RiskBlacklistRepository {
+public class RiskBlacklistRepositoryImpl implements RiskBlacklistRepositoryDomainRepository {
 
     private final RiskBlacklistMapper mapper;
 
@@ -30,12 +30,12 @@ public class RiskBlacklistRepositoryImpl implements RiskBlacklistRepository {
     }
 
     @Override
-    public void save(RiskBlacklist blacklist) {
+    public void save(RiskBlacklistDomainValueObj blacklist) {
         mapper.insert(RiskRecordAssembler.toDo(blacklist));
     }
 
     @Override
-    public Optional<RiskBlacklist> findById(String id) {
+    public Optional<RiskBlacklistDomainValueObj> findById(String id) {
         return Optional.ofNullable(mapper.selectById(id)).map(RiskRecordAssembler::toRecord);
     }
 
@@ -49,7 +49,7 @@ public class RiskBlacklistRepositoryImpl implements RiskBlacklistRepository {
     }
 
     @Override
-    public PageResult<RiskBlacklist> page(RiskBlacklistQuery query) {
+    public PageResult<RiskBlacklistDomainValueObj> page(RiskBlacklistQueryDomainValueObj query) {
         Page<RiskBlacklistDO> page = new Page<>(query.page(), query.size());
         LambdaQueryWrapper<RiskBlacklistDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskBlacklistDO::getDeleted, false);
@@ -71,7 +71,7 @@ public class RiskBlacklistRepositoryImpl implements RiskBlacklistRepository {
         }
         wrapper.orderByDesc(RiskBlacklistDO::getCreatedAt);
         IPage<RiskBlacklistDO> iPage = mapper.selectPage(page, wrapper);
-        List<RiskBlacklist> records = RiskRecordAssembler.toBlacklistRecords(iPage.getRecords());
+        List<RiskBlacklistDomainValueObj> records = RiskRecordAssembler.toBlacklistRecords(iPage.getRecords());
         return new PageResult<>(records, iPage.getTotal(), (int) iPage.getCurrent(), (int) iPage.getSize());
     }
 

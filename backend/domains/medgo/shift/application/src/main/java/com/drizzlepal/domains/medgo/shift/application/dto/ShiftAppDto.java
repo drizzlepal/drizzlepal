@@ -3,7 +3,7 @@ package com.drizzlepal.domains.medgo.shift.application.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 号源排班查询结果。 */
@@ -21,7 +21,7 @@ public class ShiftAppDto  implements ApplicationDto{
 
     private final LocalDate date;
 
-    private final SlotPeriod period;
+    private final SlotPeriodDomainEnum period;
 
     private final String timeRange;
 
@@ -53,7 +53,7 @@ public class ShiftAppDto  implements ApplicationDto{
      * @param status         排班状态
      */
     public ShiftAppDto(String id, String doctorId, String doctorName, String deptId, String deptName, LocalDate date,
-            SlotPeriod period, String timeRange, BigDecimal fee, int totalQuota, int bookedQuota, int availableQuota,
+            SlotPeriodDomainEnum period, String timeRange, BigDecimal fee, int totalQuota, int bookedQuota, int availableQuota,
             String status) {
         this.id = id;
         this.doctorId = doctorId;
@@ -94,7 +94,7 @@ public class ShiftAppDto  implements ApplicationDto{
         return date;
     }
 
-    public SlotPeriod getPeriod() {
+    public SlotPeriodDomainEnum getPeriod() {
         return period;
     }
 

@@ -4,10 +4,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
-import com.drizzlepal.domains.auth.domain.model.enums.SettingType;
+import com.drizzlepal.domains.auth.domain.model.enums.SettingTypeDomainEnum;
 
 /** 设置项管理响应。 */
-public record SettingResponse(String id, String code, String name, String description, SettingType settingType,
+public record SettingResponse(String id, String code, String name, String description, SettingTypeDomainEnum settingType,
         String options, String placeholder, boolean required, int sort, List<String> tagIds, String createdBy,
         String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
 

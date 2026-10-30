@@ -6,7 +6,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
-import com.drizzlepal.domains.tool.domain.exception.ToolExecutionException;
+import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** 颜色格式转换工具执行器（HEX/RGB/HSL/HSV 互转）。 */
 @Component
@@ -19,7 +19,7 @@ public class ColorToolExecutorAppPort implements ToolExecutorAppPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> params) {
-        String color = ExecutorParams.requireStr(params, "color", "颜色值");
+        String color = ExecutorParamsDomainPort.requireStr(params, "color", "颜色值");
         int[] rgb = parseToRgb(color.trim());
         int r = rgb[0];
         int g = rgb[1];
@@ -55,7 +55,7 @@ public class ColorToolExecutorAppPort implements ToolExecutorAppPort {
                 return new int[] { clamp(parts[0]), clamp(parts[1]), clamp(parts[2]) };
             }
         }
-        throw new ToolExecutionException("无法解析颜色值: " + color + "（支持 #RGB/#RRGGBB/rgb(r,g,b)）");
+        throw new ToolExecutionExceptionDomainException("无法解析颜色值: " + color + "（支持 #RGB/#RRGGBB/rgb(r,g,b)）");
     }
 
     private int clamp(String part) {

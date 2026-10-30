@@ -17,34 +17,34 @@ import com.drizzlepal.domains.resume.application.dto.ResumeAppDto;
 import com.drizzlepal.domains.resume.application.dto.SkillAppDto;
 import com.drizzlepal.domains.resume.application.dto.UpdateResumeAppDto;
 import com.drizzlepal.domains.resume.application.model.ResumeQueryAppModel;
-import com.drizzlepal.domains.resume.domain.exception.ProjectExperienceNotFoundException;
-import com.drizzlepal.domains.resume.domain.exception.ResumeNotBelongToUserException;
-import com.drizzlepal.domains.resume.domain.exception.ResumeNotFoundException;
-import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundException;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperience;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Skill;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
-import com.drizzlepal.domains.resume.domain.model.valueobject.SkillId;
-import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceRepository;
-import com.drizzlepal.domains.resume.domain.repository.ResumeRepository;
-import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepository;
-import com.drizzlepal.domains.resume.domain.repository.SkillRepository;
+import com.drizzlepal.domains.resume.domain.exception.ProjectExperienceNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.ResumeNotBelongToUserExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.ResumeNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperienceDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.aggregate.SkillDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceRepositoryDomainRepository;
+import com.drizzlepal.domains.resume.domain.repository.ResumeRepositoryDomainRepository;
+import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
+import com.drizzlepal.domains.resume.domain.repository.SkillRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 简历应用服务实现：主档 CRUD、分页与技能/项目关联替换，装配全程批量取数。 */
 public class ResumeAppServiceImpl implements ResumeAppService, ApplicationService {
 
-    private final ResumeRepository resumeRepository;
+    private final ResumeRepositoryDomainRepository resumeRepository;
 
-    private final SkillRepository skillRepository;
+    private final SkillRepositoryDomainRepository skillRepository;
 
-    private final ProjectExperienceRepository projectRepository;
+    private final ProjectExperienceRepositoryDomainRepository projectRepository;
 
-    private final ResumeTemplateRepository templateRepository;
+    private final ResumeTemplateRepositoryDomainRepository templateRepository;
 
     private final DomainLogger domainLogger;
 
@@ -57,8 +57,8 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
      * @param templateRepository 模板仓储
      * @param domainLogger       领域日志
      */
-    public ResumeAppServiceImpl(ResumeRepository resumeRepository, SkillRepository skillRepository,
-            ProjectExperienceRepository projectRepository, ResumeTemplateRepository templateRepository,
+    public ResumeAppServiceImpl(ResumeRepositoryDomainRepository resumeRepository, SkillRepositoryDomainRepository skillRepository,
+            ProjectExperienceRepositoryDomainRepository projectRepository, ResumeTemplateRepositoryDomainRepository templateRepository,
             DomainLogger domainLogger) {
         this.resumeRepository = resumeRepository;
         this.skillRepository = skillRepository;
@@ -69,7 +69,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public ResumeAppDto create(CreateResumeAppDto command, String ownerId) {
-        Resume resume = new Resume(new ResumeId(UUID.randomUUID().toString()), ownerId, command.getName(),
+        ResumeDomainAggregate resume = new ResumeDomainAggregate(new ResumeIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getTargetPosition(), null, command.getTemplateId(), command.getProfile(), List.of(), List.of());
         resume = resumeRepository.save(resume);
         domainLogger.operation("创建简历 resumeId={} ownerId={} name={}", resume.getId().getValue(), ownerId,
@@ -79,7 +79,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public ResumeAppDto update(UpdateResumeAppDto command, String ownerId) {
-        Resume resume = requireOwnedResume(command.getId(), ownerId);
+        ResumeDomainAggregate resume = requireOwnedResume(command.getId(), ownerId);
         resume.setName(command.getName());
         resume.setTargetPosition(command.getTargetPosition());
         resume.setTemplateId(command.getTemplateId());
@@ -100,7 +100,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public PageResult<ResumeAppDto> page(ResumeQueryAppModel query, String ownerId) {
-        PageResult<Resume> pageResult = resumeRepository.findPage(ownerId, query.getKeyword(), query.getStatus(),
+        PageResult<ResumeDomainAggregate> pageResult = resumeRepository.findPage(ownerId, query.getKeyword(), query.getStatus(),
                 query.getPage(), query.getSize());
         return new PageResult<>(toResults(pageResult.getRecords()), pageResult.getTotal(), pageResult.getPage(),
                 pageResult.getSize());
@@ -108,7 +108,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public void delete(String id, String ownerId) {
-        Resume resume = requireOwnedResume(id, ownerId);
+        ResumeDomainAggregate resume = requireOwnedResume(id, ownerId);
         resumeRepository.deleteRelationsByResumeId(resume.getId().getValue());
         resumeRepository.deleteById(resume.getId());
         domainLogger.operation("删除简历 resumeId={} ownerId={}", resume.getId().getValue(), ownerId);
@@ -116,7 +116,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public void replaceSkills(String resumeId, List<String> skillIds, String ownerId) {
-        Resume resume = requireOwnedResume(resumeId, ownerId);
+        ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
         resume.setSkillIds(skillIds);
         List<String> normalized = resume.getSkillIds();
         requireSkillsExist(normalized);
@@ -126,7 +126,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public void replaceProjects(String resumeId, List<String> projectIds, String ownerId) {
-        Resume resume = requireOwnedResume(resumeId, ownerId);
+        ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
         resume.setProjectIds(projectIds);
         List<String> normalized = resume.getProjectIds();
         requireProjectsExist(normalized);
@@ -134,10 +134,10 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
         domainLogger.operation("替换简历项目经历 resumeId={} projectCount={}", resumeId, normalized.size());
     }
 
-    private Resume requireOwnedResume(String id, String ownerId) {
-        Resume resume = resumeRepository.findById(new ResumeId(id)).orElseThrow(() -> new ResumeNotFoundException(id));
+    private ResumeDomainAggregate requireOwnedResume(String id, String ownerId) {
+        ResumeDomainAggregate resume = resumeRepository.findById(new ResumeIdDomainValueObj(id)).orElseThrow(() -> new ResumeNotFoundExceptionDomainException(id));
         if (!resume.getOwnerId().equals(ownerId)) {
-            throw new ResumeNotBelongToUserException(id);
+            throw new ResumeNotBelongToUserExceptionDomainException(id);
         }
         return resume;
     }
@@ -146,11 +146,11 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
         if (skillIds.isEmpty()) {
             return;
         }
-        Set<String> found = skillRepository.findByIds(skillIds.stream().map(SkillId::new).toList()).stream()
+        Set<String> found = skillRepository.findByIds(skillIds.stream().map(SkillIdDomainValueObj::new).toList()).stream()
                 .map(skill -> skill.getId().getValue()).collect(Collectors.toSet());
         for (String skillId : skillIds) {
             if (!found.contains(skillId)) {
-                throw new SkillNotFoundException(skillId);
+                throw new SkillNotFoundExceptionDomainException(skillId);
             }
         }
     }
@@ -159,20 +159,20 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
         if (projectIds.isEmpty()) {
             return;
         }
-        Set<String> found = projectRepository.findByIds(projectIds.stream().map(ProjectExperienceId::new).toList())
+        Set<String> found = projectRepository.findByIds(projectIds.stream().map(ProjectExperienceIdDomainValueObj::new).toList())
                 .stream().map(project -> project.getId().getValue()).collect(Collectors.toSet());
         for (String projectId : projectIds) {
             if (!found.contains(projectId)) {
-                throw new ProjectExperienceNotFoundException(projectId);
+                throw new ProjectExperienceNotFoundExceptionDomainException(projectId);
             }
         }
     }
 
-    private ResumeAppDto detailResult(Resume resume) {
+    private ResumeAppDto detailResult(ResumeDomainAggregate resume) {
         return toResults(List.of(resume)).get(0);
     }
 
-    private List<ResumeAppDto> toResults(List<Resume> resumes) {
+    private List<ResumeAppDto> toResults(List<ResumeDomainAggregate> resumes) {
         if (resumes.isEmpty()) {
             return List.of();
         }
@@ -181,9 +181,9 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
         Map<String, List<String>> projectIdIndex = resumeRepository.projectIdsByResumeIds(resumeIds);
         List<String> allSkillIds = skillIdIndex.values().stream().flatMap(List::stream).distinct().toList();
         List<String> allProjectIds = projectIdIndex.values().stream().flatMap(List::stream).distinct().toList();
-        Map<String, Skill> skillIndex = toSkillIndex(allSkillIds);
+        Map<String, SkillDomainAggregate> skillIndex = toSkillIndex(allSkillIds);
         Map<String, List<String>> knowledgeIndex = skillRepository.knowledgeIdsBySkillIds(allSkillIds);
-        Map<String, ProjectExperience> projectIndex = toProjectIndex(allProjectIds);
+        Map<String, ProjectExperienceDomainAggregate> projectIndex = toProjectIndex(allProjectIds);
         Map<String, String> templateIndex = toTemplateNameIndex(resumes);
         return resumes.stream()
                 .map(resume -> toResult(resume, skillIdIndex.getOrDefault(resume.getId().getValue(), List.of()),
@@ -192,9 +192,9 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
                 .toList();
     }
 
-    private ResumeAppDto toResult(Resume resume, List<String> skillIds, List<String> projectIds,
-            Map<String, Skill> skillIndex, Map<String, List<String>> knowledgeIndex,
-            Map<String, ProjectExperience> projectIndex, Map<String, String> templateIndex) {
+    private ResumeAppDto toResult(ResumeDomainAggregate resume, List<String> skillIds, List<String> projectIds,
+            Map<String, SkillDomainAggregate> skillIndex, Map<String, List<String>> knowledgeIndex,
+            Map<String, ProjectExperienceDomainAggregate> projectIndex, Map<String, String> templateIndex) {
         List<SkillAppDto> skills = skillIds.stream().map(skillIndex::get).filter(Objects::nonNull)
                 .map(skill -> ResultMapperAppAssembler.toSkillResult(skill,
                         knowledgeIndex.getOrDefault(skill.getId().getValue(), List.of())))
@@ -207,31 +207,31 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
                 projects, resume.getCreatedAt());
     }
 
-    private Map<String, Skill> toSkillIndex(List<String> skillIds) {
+    private Map<String, SkillDomainAggregate> toSkillIndex(List<String> skillIds) {
         if (skillIds.isEmpty()) {
             return Map.of();
         }
-        return skillRepository.findByIds(skillIds.stream().map(SkillId::new).toList()).stream()
+        return skillRepository.findByIds(skillIds.stream().map(SkillIdDomainValueObj::new).toList()).stream()
                 .collect(Collectors.toMap(skill -> skill.getId().getValue(), Function.identity()));
     }
 
-    private Map<String, ProjectExperience> toProjectIndex(List<String> projectIds) {
+    private Map<String, ProjectExperienceDomainAggregate> toProjectIndex(List<String> projectIds) {
         if (projectIds.isEmpty()) {
             return Map.of();
         }
-        return projectRepository.findByIds(projectIds.stream().map(ProjectExperienceId::new).toList()).stream()
+        return projectRepository.findByIds(projectIds.stream().map(ProjectExperienceIdDomainValueObj::new).toList()).stream()
                 .collect(Collectors.toMap(project -> project.getId().getValue(), Function.identity()));
     }
 
-    private Map<String, String> toTemplateNameIndex(List<Resume> resumes) {
-        List<String> templateIds = resumes.stream().map(Resume::getTemplateId).filter(Objects::nonNull).distinct()
+    private Map<String, String> toTemplateNameIndex(List<ResumeDomainAggregate> resumes) {
+        List<String> templateIds = resumes.stream().map(ResumeDomainAggregate::getTemplateId).filter(Objects::nonNull).distinct()
                 .toList();
         if (templateIds.isEmpty()) {
             return Map.of();
         }
-        List<ResumeTemplateId> ids = templateIds.stream().map(ResumeTemplateId::new).toList();
+        List<ResumeTemplateIdDomainValueObj> ids = templateIds.stream().map(ResumeTemplateIdDomainValueObj::new).toList();
         return templateRepository.findByIds(ids).stream().collect(Collectors
-                .toMap(template -> template.getId().getValue(), ResumeTemplate::getName, (first, second) -> first));
+                .toMap(template -> template.getId().getValue(), ResumeTemplateDomainAggregate::getName, (first, second) -> first));
     }
 
 }

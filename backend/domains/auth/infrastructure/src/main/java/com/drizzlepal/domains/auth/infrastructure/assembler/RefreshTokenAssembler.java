@@ -1,8 +1,8 @@
 package com.drizzlepal.domains.auth.infrastructure.assembler;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshTokenDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenDO;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
@@ -17,7 +17,7 @@ public final class RefreshTokenAssembler implements InfrastructureAssembler {
      * @param refreshToken 刷新令牌
      * @return 刷新令牌数据对象
      */
-    public static RefreshTokenDO toDO(RefreshToken refreshToken) {
+    public static RefreshTokenDO toDO(RefreshTokenDomainAggregate refreshToken) {
         RefreshTokenDO refreshTokenDO = new RefreshTokenDO();
         refreshTokenDO.setId(refreshToken.getId().getValue());
         refreshTokenDO.setSessionId(refreshToken.getSessionId().getValue());
@@ -35,11 +35,11 @@ public final class RefreshTokenAssembler implements InfrastructureAssembler {
      * @param refreshTokenDO 刷新令牌数据对象
      * @return 刷新令牌
      */
-    public static RefreshToken toDomain(RefreshTokenDO refreshTokenDO) {
-        return new RefreshToken(new RefreshTokenId(refreshTokenDO.getId()),
-                new SessionId(refreshTokenDO.getSessionId()), refreshTokenDO.getTokenHash(),
+    public static RefreshTokenDomainAggregate toDomain(RefreshTokenDO refreshTokenDO) {
+        return new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId()),
+                new SessionIdDomainValueObj(refreshTokenDO.getSessionId()), refreshTokenDO.getTokenHash(),
                 refreshTokenDO.getExpiresAt(), refreshTokenDO.getRotatedFromId() == null ? null
-                        : new RefreshTokenId(refreshTokenDO.getRotatedFromId()),
+                        : new RefreshTokenIdDomainValueObj(refreshTokenDO.getRotatedFromId()),
                 refreshTokenDO.getRevokedAt());
     }
 

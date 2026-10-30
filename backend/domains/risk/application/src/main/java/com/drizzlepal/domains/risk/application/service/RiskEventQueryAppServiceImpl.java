@@ -1,9 +1,9 @@
 package com.drizzlepal.domains.risk.application.service;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEvent;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQuery;
-import com.drizzlepal.domains.risk.domain.repository.RiskEventRepository;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQueryDomainValueObj;
+import com.drizzlepal.domains.risk.domain.repository.RiskEventRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
@@ -11,14 +11,14 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class RiskEventQueryAppServiceImpl implements RiskEventQueryAppService, ApplicationService {
 
-    private final RiskEventRepository eventRepository;
+    private final RiskEventRepositoryDomainRepository eventRepository;
 
-    public RiskEventQueryAppServiceImpl(RiskEventRepository eventRepository) {
+    public RiskEventQueryAppServiceImpl(RiskEventRepositoryDomainRepository eventRepository) {
         this.eventRepository = eventRepository;
     }
 
     @Override
-    public PageResult<RiskEvent> pageEvents(RiskEventQuery query) {
+    public PageResult<RiskEventDomainValueObj> pageEvents(RiskEventQueryDomainValueObj query) {
         return eventRepository.page(query);
     }
 }

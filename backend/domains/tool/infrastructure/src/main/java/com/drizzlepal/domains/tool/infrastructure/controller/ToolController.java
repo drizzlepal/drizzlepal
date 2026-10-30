@@ -20,7 +20,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureCon
 import com.drizzlepal.domains.tool.application.dto.ToolAppDto;
 import com.drizzlepal.domains.tool.application.exception.CurrentUserNotFoundAppException;
 import com.drizzlepal.domains.tool.application.service.ToolAppService;
-import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNode;
+import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNodeDomainValueObj;
 import com.drizzlepal.domains.tool.infrastructure.controller.request.ToolExecuteRequest;
 import com.drizzlepal.domains.tool.infrastructure.controller.response.ToolExecuteResponse;
 import com.drizzlepal.domains.tool.infrastructure.controller.response.ToolPageResponse;
@@ -104,7 +104,7 @@ public class ToolController implements InfrastructureController {
                 tags);
     }
 
-    private ToolTagTreeResponse toTagTreeResponse(TagCategoryNode node) {
+    private ToolTagTreeResponse toTagTreeResponse(TagCategoryNodeDomainValueObj node) {
         List<ToolTagResponse> tags = node.getTags().stream().map(tag -> new ToolTagResponse(tag.getId(), tag.getName(),
                 tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ToolTagTreeResponse(node.getId(), node.getName(), node.getParentId(), node.getSort(),

@@ -8,11 +8,11 @@ import org.elasticsearch.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.content.domain.port.ContentIndexEntry;
-import com.drizzlepal.domains.content.domain.port.ContentIndexPort;
-import com.drizzlepal.domains.content.domain.port.ContentSearchCriteria;
-import com.drizzlepal.domains.content.domain.port.ContentSearchHighlight;
-import com.drizzlepal.domains.content.domain.port.ContentSearchOutcome;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentIndexEntryDomainValueObj;
+import com.drizzlepal.domains.content.domain.port.ContentIndexPortDomainPort;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchCriteriaDomainValueObj;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchHighlightDomainValueObj;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchOutcomeDomainValueObj;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.IndexRequest;
@@ -24,7 +24,7 @@ import co.elastic.clients.transport.rest_client.RestClientTransport;
 
 /** 内容全文索引端口 Elasticsearch 实现。 */
 @Component
-public class ContentIndexPortImpl implements ContentIndexPort {
+public class ContentIndexPortImpl implements ContentIndexPortDomainPort {
 
     private final ElasticsearchClient elasticsearchClient;
 
@@ -38,9 +38,9 @@ public class ContentIndexPortImpl implements ContentIndexPort {
     }
 
     @Override
-    public void index(ContentIndexEntry entry) {
+    public void index(ContentIndexEntryDomainValueObj entry) {
         try {
-            IndexRequest<ContentIndexEntry> request = IndexRequest
+            IndexRequest<ContentIndexEntryDomainValueObj> request = IndexRequest
                     .of(builder -> builder.index(index).id(entry.getContentId()).document(entry));
             elasticsearchClient.index(request);
         } catch (Exception e) {
@@ -58,7 +58,7 @@ public class ContentIndexPortImpl implements ContentIndexPort {
     }
 
     @Override
-    public ContentSearchOutcome search(ContentSearchCriteria criteria) {
+    public ContentSearchOutcomeDomainValueObj search(ContentSearchCriteriaDomainValueObj criteria) {
         try {
             String keyword = criteria.getKeyword() == null ? "" : criteria.getKeyword();
             SearchResponse<Map> response = elasticsearchClient
@@ -89,14 +89,14 @@ public class ContentIndexPortImpl implements ContentIndexPort {
                                     .fields("attachmentText", field -> field.fragmentSize(120).numberOfFragments(1))),
                             Map.class);
             List<String> contentIds = response.hits().hits().stream().map(Hit::id).toList();
-            Map<String, ContentSearchHighlight> highlights = response.hits().hits().stream()
+            Map<String, ContentSearchHighlightDomainValueObj> highlights = response.hits().hits().stream()
                     .filter(hit -> hit.highlight() != null && !hit.highlight().isEmpty())
                     .collect(java.util.stream.Collectors.toMap(Hit::id,
-                            hit -> new ContentSearchHighlight(firstFragment(hit.highlight(), "title"),
+                            hit -> new ContentSearchHighlightDomainValueObj(firstFragment(hit.highlight(), "title"),
                                     firstFragment(hit.highlight(), "summary"), firstFragment(hit.highlight(), "body"),
                                     firstFragment(hit.highlight(), "attachmentText"))));
             long total = response.hits().total() == null ? 0 : response.hits().total().value();
-            return new ContentSearchOutcome(contentIds, total, highlights);
+            return new ContentSearchOutcomeDomainValueObj(contentIds, total, highlights);
         } catch (Exception e) {
             throw new RuntimeException("内容全文检索失败 keyword=" + criteria.getKeyword(), e);
         }

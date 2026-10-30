@@ -11,21 +11,21 @@ import com.drizzlepal.domains.tool.application.service.ToolAdminAppService;
 import com.drizzlepal.domains.tool.application.service.ToolAdminAppServiceImpl;
 import com.drizzlepal.domains.tool.application.service.ToolAppService;
 import com.drizzlepal.domains.tool.application.service.ToolAppServiceImpl;
-import com.drizzlepal.domains.tool.domain.port.TagQueryPort;
-import com.drizzlepal.domains.tool.domain.repository.ToolRepository;
+import com.drizzlepal.domains.tool.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainRepository;
 
 @Configuration
 public class ToolApplicationConfig implements InfrastructureConfig {
 
     @Bean
-    public ToolAppService toolService(ToolRepository toolRepository, ToolExecutionAppPort toolExecutionPort,
-            TagQueryPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
+    public ToolAppService toolService(ToolRepositoryDomainRepository toolRepository, ToolExecutionAppPort toolExecutionPort,
+            TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
         return new ToolAppServiceImpl(toolRepository, toolExecutionPort, tagQueryPort, toolAuthorizationPort);
     }
 
     @Bean
-    public ToolAdminAppService toolAdminService(ToolRepository toolRepository, DomainLogger domainLogger,
-            TagQueryPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
+    public ToolAdminAppService toolAdminService(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
         return new ToolAdminAppServiceImpl(toolRepository, domainLogger, tagQueryPort, toolAuthorizationPort);
     }
 

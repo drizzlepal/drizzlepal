@@ -3,7 +3,7 @@ package com.drizzlepal.domains.medgo.staffing.infrastructure.controller.request;
 import java.util.List;
 
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
 
 import jakarta.validation.constraints.NotBlank;
 
@@ -16,7 +16,7 @@ public class DoctorCreateRequest implements InfrastructureRequest {
     @NotBlank(message = "医生姓名不能为空")
     private String name;
 
-    private DoctorTitle title;
+    private DoctorTitleDomainEnum title;
 
     private List<String> skills;
 
@@ -44,11 +44,11 @@ public class DoctorCreateRequest implements InfrastructureRequest {
         this.name = name;
     }
 
-    public DoctorTitle getTitle() {
+    public DoctorTitleDomainEnum getTitle() {
         return title;
     }
 
-    public void setTitle(DoctorTitle title) {
+    public void setTitle(DoctorTitleDomainEnum title) {
         this.title = title;
     }
 

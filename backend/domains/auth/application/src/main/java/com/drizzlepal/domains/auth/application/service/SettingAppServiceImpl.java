@@ -7,19 +7,19 @@ import com.drizzlepal.domains.auth.application.dto.CreateSettingAppDto;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateSettingAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateSettingTagsAppDto;
-import com.drizzlepal.domains.auth.domain.exception.SettingCodeDuplicateException;
-import com.drizzlepal.domains.auth.domain.exception.SettingNotFoundException;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Setting;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SettingCode;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SettingId;
-import com.drizzlepal.domains.auth.domain.repository.SettingRepository;
+import com.drizzlepal.domains.auth.domain.exception.SettingCodeDuplicateExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.exception.SettingNotFoundExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SettingDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SettingCodeDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SettingIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 设置项管理服务实现。 */
 public class SettingAppServiceImpl implements SettingAppService, ApplicationService {
 
-    private final SettingRepository settingRepository;
+    private final SettingRepositoryDomainRepository settingRepository;
 
     private final AuthorizationAppService authorizationService;
 
@@ -32,7 +32,7 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
      * @param authorizationService 授权服务
      * @param domainLogger         领域日志
      */
-    public SettingAppServiceImpl(SettingRepository settingRepository, AuthorizationAppService authorizationService,
+    public SettingAppServiceImpl(SettingRepositoryDomainRepository settingRepository, AuthorizationAppService authorizationService,
             DomainLogger domainLogger) {
         this.settingRepository = settingRepository;
         this.authorizationService = authorizationService;
@@ -44,16 +44,16 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.create");
 
         if (settingRepository.existsByCodeExcludeId(command.code(), null)) {
-            throw new SettingCodeDuplicateException(command.code());
+            throw new SettingCodeDuplicateExceptionDomainException(command.code());
         }
 
-        Setting setting = new Setting(new SettingId(java.util.UUID.randomUUID().toString()),
-                new SettingCode(command.code()), command.name(), command.description(), command.settingType(),
+        SettingDomainAggregate setting = new SettingDomainAggregate(new SettingIdDomainValueObj(java.util.UUID.randomUUID().toString()),
+                new SettingCodeDomainValueObj(command.code()), command.name(), command.description(), command.settingType(),
                 command.options(), command.placeholder(), command.required(), command.sort());
         setting.markCreated(operatorId);
         setting.markUpdated(operatorId);
 
-        Setting saved = settingRepository.save(setting);
+        SettingDomainAggregate saved = settingRepository.save(setting);
         domainLogger.operation("创建设置项 operatorId={} code={}", operatorId, command.code());
         return toResult(saved);
     }
@@ -62,8 +62,8 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     public SettingAppDto update(UpdateSettingAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.update");
 
-        Setting setting = settingRepository.findById(new SettingId(command.id()))
-                .orElseThrow(() -> new SettingNotFoundException(command.id()));
+        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.id()))
+                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.id()));
 
         if (command.name() != null) {
             setting.setName(command.name());
@@ -84,7 +84,7 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         setting.setSort(command.sort());
         setting.markUpdated(operatorId);
 
-        Setting saved = settingRepository.save(setting);
+        SettingDomainAggregate saved = settingRepository.save(setting);
         domainLogger.operation("更新设置项 operatorId={} id={}", operatorId, command.id());
         return toResult(saved);
     }
@@ -92,22 +92,22 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     @Override
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.delete");
-        settingRepository.deleteById(new SettingId(id), operatorId);
+        settingRepository.deleteById(new SettingIdDomainValueObj(id), operatorId);
         domainLogger.operation("删除设置项 operatorId={} id={}", operatorId, id);
     }
 
     @Override
     public SettingAppDto findById(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.detail");
-        Setting setting = settingRepository.findById(new SettingId(id))
-                .orElseThrow(() -> new SettingNotFoundException(id));
+        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(id))
+                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(id));
         return toResult(setting);
     }
 
     @Override
     public SettingAppDto findByCode(String code, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.detail");
-        Setting setting = settingRepository.findByCode(code).orElseThrow(() -> new SettingNotFoundException(code));
+        SettingDomainAggregate setting = settingRepository.findByCode(code).orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         return toResult(setting);
     }
 
@@ -126,8 +126,8 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     @Override
     public void updateTags(UpdateSettingTagsAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.tags");
-        Setting setting = settingRepository.findById(new SettingId(command.settingId()))
-                .orElseThrow(() -> new SettingNotFoundException(command.settingId()));
+        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.settingId()))
+                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.settingId()));
         setting.setTagIds(command.tagIds());
         settingRepository.save(setting);
         domainLogger.operation("更新设置项标签 operatorId={} settingId={}", operatorId, command.settingId());
@@ -136,12 +136,12 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     @Override
     public List<String> getTagIds(String settingId, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.tags");
-        Setting setting = settingRepository.findById(new SettingId(settingId))
-                .orElseThrow(() -> new SettingNotFoundException(settingId));
+        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(settingId))
+                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(settingId));
         return new ArrayList<>(setting.getTagIds());
     }
 
-    private SettingAppDto toResult(Setting setting) {
+    private SettingAppDto toResult(SettingDomainAggregate setting) {
         return new SettingAppDto(setting.getId().getValue(), setting.getCode().getValue(), setting.getName(),
                 setting.getDescription(), setting.getSettingType(), setting.getOptions(), setting.getPlaceholder(),
                 setting.isRequired(), setting.getSort(), setting.getTagIds(), setting.getCreatedBy(),

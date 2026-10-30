@@ -15,12 +15,12 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditLogAppService;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecord;
-import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQuery;
-import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecord;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditStatsResponse;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditTraceResponse;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.LoginLogPageResponse;
@@ -88,9 +88,9 @@ public class AuditLogAdminController implements InfrastructureController {
             @RequestParam(required = false) String traceId, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/operations page={} size={} userId={} module={}", page, size,
                 userId, module);
-        OperationLogQuery query = new OperationLogQuery(page, size, timeFrom, timeTo, userId, module, action, result,
+        OperationLogQueryDomainValueObj query = new OperationLogQueryDomainValueObj(page, size, timeFrom, timeTo, userId, module, action, result,
                 traceId, keyword);
-        PageResult<OperationAuditRecord> pageResult = auditLogAdminService.pageOperations(query, currentUserId());
+        PageResult<OperationAuditRecordDomainValueObj> pageResult = auditLogAdminService.pageOperations(query, currentUserId());
         return ResponseEntity
                 .ok(new OperationLogPageResponse(pageResult.getRecords().stream().map(this::toResponse).toList(),
                         pageResult.getTotal(), pageResult.getPage(), pageResult.getSize()));
@@ -106,7 +106,7 @@ public class AuditLogAdminController implements InfrastructureController {
     @GetMapping("/operations/{id}")
     public ResponseEntity<OperationLogResponse> operationDetail(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/operations/{id} id={}", id);
-        OperationAuditRecord record = auditLogAdminService.operationDetail(id, currentUserId());
+        OperationAuditRecordDomainValueObj record = auditLogAdminService.operationDetail(id, currentUserId());
         return ResponseEntity.ok(toResponse(record));
     }
 
@@ -134,9 +134,9 @@ public class AuditLogAdminController implements InfrastructureController {
             @RequestParam(required = false) String terminal, @RequestParam(required = false) String traceId,
             @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/logins page={} size={} eventType={}", page, size, eventType);
-        LoginLogQuery query = new LoginLogQuery(page, size, timeFrom, timeTo, eventType, identifier, terminal, traceId,
+        LoginLogQueryDomainValueObj query = new LoginLogQueryDomainValueObj(page, size, timeFrom, timeTo, eventType, identifier, terminal, traceId,
                 keyword);
-        PageResult<LoginAuditRecord> result = auditLogAdminService.pageLogins(query, currentUserId());
+        PageResult<LoginAuditRecordDomainValueObj> result = auditLogAdminService.pageLogins(query, currentUserId());
         return ResponseEntity.ok(new LoginLogPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -165,9 +165,9 @@ public class AuditLogAdminController implements InfrastructureController {
             @RequestParam(required = false) String traceId, @RequestParam(required = false) String loggerKeyword,
             @RequestParam(required = false) String messageKeyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/runtime page={} size={} level={}", page, size, level);
-        RuntimeLogQuery query = new RuntimeLogQuery(page, size, timeFrom, timeTo, level, service, traceId,
+        RuntimeLogQueryDomainValueObj query = new RuntimeLogQueryDomainValueObj(page, size, timeFrom, timeTo, level, service, traceId,
                 loggerKeyword, messageKeyword);
-        PageResult<RuntimeLogRecord> result = auditLogAdminService.pageRuntime(query, currentUserId());
+        PageResult<RuntimeLogRecordDomainValueObj> result = auditLogAdminService.pageRuntime(query, currentUserId());
         return ResponseEntity.ok(new RuntimeLogPageResponse(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
@@ -204,20 +204,20 @@ public class AuditLogAdminController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
-    private OperationLogResponse toResponse(OperationAuditRecord record) {
+    private OperationLogResponse toResponse(OperationAuditRecordDomainValueObj record) {
         return new OperationLogResponse(record.id(), record.traceId(), record.occurredAt(), record.userId(),
                 record.username(), record.module(), record.action(), record.method(), record.path(),
                 record.targetType(), record.targetId(), record.paramsDigest(), record.result(), record.errorCode(),
                 record.clientIp(), record.userAgent(), record.deviceId(), record.costMs());
     }
 
-    private LoginLogResponse toResponse(LoginAuditRecord record) {
+    private LoginLogResponse toResponse(LoginAuditRecordDomainValueObj record) {
         return new LoginLogResponse(record.id(), record.traceId(), record.occurredAt(), record.eventType(),
                 record.identifier(), record.userId(), record.username(), record.sessionId(), record.terminal(),
                 record.deviceId(), record.clientIp(), record.userAgent(), record.failReason());
     }
 
-    private RuntimeLogResponse toResponse(RuntimeLogRecord record) {
+    private RuntimeLogResponse toResponse(RuntimeLogRecordDomainValueObj record) {
         return new RuntimeLogResponse(record.id(), record.occurredAt(), record.level(), record.traceId(),
                 record.service(), record.logger(), record.thread(), record.message(), record.exception(),
                 record.deviceId());

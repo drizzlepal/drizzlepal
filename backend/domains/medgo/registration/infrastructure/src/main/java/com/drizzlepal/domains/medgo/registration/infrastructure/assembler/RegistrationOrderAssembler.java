@@ -3,11 +3,11 @@ package com.drizzlepal.domains.medgo.registration.infrastructure.assembler;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.RegistrationOrder;
-import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatus;
-import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderId;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.Gender;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
+import com.drizzlepal.domains.medgo.registration.domain.model.aggregate.RegistrationOrderDomainAggregate;
+import com.drizzlepal.domains.medgo.registration.domain.model.enums.RegistrationStatusDomainEnum;
+import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderIdDomainValueObj;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.GenderDomainEnum;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
 import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.dataobject.RegistrationOrderDO;
 
 /** 挂号单装配器。 */
@@ -20,11 +20,11 @@ public class RegistrationOrderAssembler implements InfrastructureAssembler {
      * @param dataObject 挂号单数据对象
      * @return 挂号单领域聚合，入参为空时返回 null
      */
-    public RegistrationOrder toDomain(RegistrationOrderDO dataObject) {
+    public RegistrationOrderDomainAggregate toDomain(RegistrationOrderDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        RegistrationOrder order = new RegistrationOrder(new RegistrationOrderId(dataObject.getId()),
+        RegistrationOrderDomainAggregate order = new RegistrationOrderDomainAggregate(new RegistrationOrderIdDomainValueObj(dataObject.getId()),
                 dataObject.getSerialNo(), dataObject.getSessionId(), dataObject.getPatientName(),
                 dataObject.getPatientPhone(), dataObject.getPatientIdCard(), parseGender(dataObject.getGender()),
                 dataObject.getDeptId(), dataObject.getDeptName(), dataObject.getDoctorId(), dataObject.getDoctorName(),
@@ -48,7 +48,7 @@ public class RegistrationOrderAssembler implements InfrastructureAssembler {
      * @param order 挂号单领域聚合
      * @return 挂号单数据对象
      */
-    public RegistrationOrderDO toDataObject(RegistrationOrder order) {
+    public RegistrationOrderDO toDataObject(RegistrationOrderDomainAggregate order) {
         RegistrationOrderDO dataObject = new RegistrationOrderDO();
         dataObject.setId(order.getId().getValue());
         dataObject.setSerialNo(order.getSerialNo());
@@ -74,36 +74,36 @@ public class RegistrationOrderAssembler implements InfrastructureAssembler {
         return dataObject;
     }
 
-    private Gender parseGender(String value) {
+    private GenderDomainEnum parseGender(String value) {
         if (value == null || value.isBlank()) {
-            return Gender.UNKNOWN;
+            return GenderDomainEnum.UNKNOWN;
         }
         try {
-            return Gender.valueOf(value);
+            return GenderDomainEnum.valueOf(value);
         } catch (IllegalArgumentException ex) {
-            return Gender.UNKNOWN;
+            return GenderDomainEnum.UNKNOWN;
         }
     }
 
-    private SlotPeriod parsePeriod(String value) {
+    private SlotPeriodDomainEnum parsePeriod(String value) {
         if (value == null || value.isBlank()) {
-            return SlotPeriod.MORNING;
+            return SlotPeriodDomainEnum.MORNING;
         }
         try {
-            return SlotPeriod.valueOf(value);
+            return SlotPeriodDomainEnum.valueOf(value);
         } catch (IllegalArgumentException ex) {
-            return SlotPeriod.MORNING;
+            return SlotPeriodDomainEnum.MORNING;
         }
     }
 
-    private RegistrationStatus parseStatus(String value) {
+    private RegistrationStatusDomainEnum parseStatus(String value) {
         if (value == null || value.isBlank()) {
-            return RegistrationStatus.PENDING;
+            return RegistrationStatusDomainEnum.PENDING;
         }
         try {
-            return RegistrationStatus.valueOf(value);
+            return RegistrationStatusDomainEnum.valueOf(value);
         } catch (IllegalArgumentException ex) {
-            return RegistrationStatus.PENDING;
+            return RegistrationStatusDomainEnum.PENDING;
         }
     }
 

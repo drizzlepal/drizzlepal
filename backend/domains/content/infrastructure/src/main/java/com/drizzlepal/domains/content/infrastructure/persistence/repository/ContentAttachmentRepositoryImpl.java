@@ -8,8 +8,8 @@ import org.springframework.stereotype.Repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachment;
-import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepository;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentAttachmentDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.assembler.ContentAttachmentAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentAttachmentDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentAttachmentMapper;
@@ -17,7 +17,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class ContentAttachmentRepositoryImpl extends
-        BaseMybatisPlusRepository<ContentAttachmentMapper, ContentAttachmentDO> implements ContentAttachmentRepository {
+        BaseMybatisPlusRepository<ContentAttachmentMapper, ContentAttachmentDO> implements ContentAttachmentRepositoryDomainRepository {
 
     private final ContentAttachmentMapper contentAttachmentMapper;
 
@@ -38,18 +38,18 @@ public class ContentAttachmentRepositoryImpl extends
     }
 
     @Override
-    public ContentAttachment save(ContentAttachment attachment) {
+    public ContentAttachmentDomainValueObj save(ContentAttachmentDomainValueObj attachment) {
         contentAttachmentMapper.insert(contentAttachmentAssembler.toDataObject(attachment));
         return attachment;
     }
 
     @Override
-    public Optional<ContentAttachment> findById(String id) {
+    public Optional<ContentAttachmentDomainValueObj> findById(String id) {
         return Optional.ofNullable(contentAttachmentMapper.selectById(id)).map(contentAttachmentAssembler::toDomain);
     }
 
     @Override
-    public List<ContentAttachment> findByContentId(String contentId) {
+    public List<ContentAttachmentDomainValueObj> findByContentId(String contentId) {
         QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("content_id", contentId);
         wrapper.orderByAsc("created_at");
@@ -86,7 +86,7 @@ public class ContentAttachmentRepositoryImpl extends
     }
 
     @Override
-    public List<ContentAttachment> findArchived() {
+    public List<ContentAttachmentDomainValueObj> findArchived() {
         QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("archived", true);
         wrapper.orderByAsc("archived_at");
@@ -94,7 +94,7 @@ public class ContentAttachmentRepositoryImpl extends
     }
 
     @Override
-    public List<ContentAttachment> findPurgeDue(LocalDateTime before) {
+    public List<ContentAttachmentDomainValueObj> findPurgeDue(LocalDateTime before) {
         QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("archived", true);
         wrapper.le("purge_at", before);
@@ -103,14 +103,14 @@ public class ContentAttachmentRepositoryImpl extends
     }
 
     @Override
-    public List<ContentAttachment> findAll() {
+    public List<ContentAttachmentDomainValueObj> findAll() {
         QueryWrapper<ContentAttachmentDO> wrapper = new QueryWrapper<>();
         wrapper.orderByDesc("created_at");
         return contentAttachmentMapper.selectList(wrapper).stream().map(contentAttachmentAssembler::toDomain).toList();
     }
 
     @Override
-    public PageResult<ContentAttachment> findPage(int page, int size, String keyword, String kind, Boolean archived,
+    public PageResult<ContentAttachmentDomainValueObj> findPage(int page, int size, String keyword, String kind, Boolean archived,
             List<String> contentIds, String sortBy, boolean asc) {
         com.baomidou.mybatisplus.extension.plugins.pagination.Page<ContentAttachmentDO> mpPage = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(
                 page, size);
@@ -139,7 +139,7 @@ public class ContentAttachmentRepositoryImpl extends
             wrapper.orderByDesc("created_at");
         }
         mpPage = contentAttachmentMapper.selectPage(mpPage, wrapper);
-        List<ContentAttachment> records = mpPage.getRecords().stream().map(contentAttachmentAssembler::toDomain)
+        List<ContentAttachmentDomainValueObj> records = mpPage.getRecords().stream().map(contentAttachmentAssembler::toDomain)
                 .toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }

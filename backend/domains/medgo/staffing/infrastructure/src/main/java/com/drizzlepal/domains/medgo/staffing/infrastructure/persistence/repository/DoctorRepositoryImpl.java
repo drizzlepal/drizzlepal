@@ -6,9 +6,9 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Doctor;
-import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorId;
-import com.drizzlepal.domains.medgo.staffing.domain.repository.DoctorRepository;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.DoctorDomainAggregate;
+import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorIdDomainValueObj;
+import com.drizzlepal.domains.medgo.staffing.domain.repository.DoctorRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DoctorAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DoctorDO;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.DoctorMapper;
@@ -16,7 +16,7 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 /** 医生仓储实现。 */
 @Component
 public class DoctorRepositoryImpl extends BaseMybatisPlusRepository<DoctorMapper, DoctorDO>
-        implements DoctorRepository {
+        implements DoctorRepositoryDomainRepository {
 
     private final DoctorAssembler assembler;
 
@@ -37,19 +37,19 @@ public class DoctorRepositoryImpl extends BaseMybatisPlusRepository<DoctorMapper
     }
 
     @Override
-    public Doctor save(Doctor doctor) {
+    public DoctorDomainAggregate save(DoctorDomainAggregate doctor) {
         DoctorDO dataObject = assembler.toDataObject(doctor);
         saveOrUpdate(dataObject);
         return assembler.toDomain(dataObject);
     }
 
     @Override
-    public Optional<Doctor> findById(DoctorId id) {
+    public Optional<DoctorDomainAggregate> findById(DoctorIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(assembler::toDomain);
     }
 
     @Override
-    public void deleteById(DoctorId id) {
+    public void deleteById(DoctorIdDomainValueObj id) {
         findActiveById(id.getValue()).ifPresent(this::softDeleteById);
     }
 

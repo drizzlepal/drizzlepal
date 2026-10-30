@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskJudgeAppService;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskDecisionResult;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskDecisionResultDomainValueObj;
 import com.drizzlepal.domains.risk.infrastructure.controller.response.RiskJudgeResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -38,7 +38,7 @@ public class RiskJudgeController implements InfrastructureController {
             @RequestParam(required = false) String ip, @RequestParam(required = false) String deviceId,
             @RequestParam(required = false) String traceId, @RequestParam(required = false) String extraParams) {
         LogUtils.interfaceLog("接口调用 GET /api/risk/judge scene={} userId={} identifier={}", scene, userId, identifier);
-        RiskDecisionResult result = riskJudgeService.judge(scene, userId, identifier, ip, deviceId, traceId,
+        RiskDecisionResultDomainValueObj result = riskJudgeService.judge(scene, userId, identifier, ip, deviceId, traceId,
                 extraParams);
         String hitRuleCodesJson;
         try {

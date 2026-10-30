@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.application.model;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,7 +11,7 @@ class SessionIdTest {
 
     @Test
     void createsWithValidValue() {
-        SessionId id = new SessionId("session-123");
+        SessionIdDomainValueObj id = new SessionIdDomainValueObj("session-123");
         TestIo.input("value", "session-123");
         TestIo.output("id", id.getValue());
         assertEquals("session-123", id.getValue());
@@ -21,21 +21,21 @@ class SessionIdTest {
     void rejectsNull() {
         TestIo.input("value", (Object) null);
         TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
-        assertThrows(IllegalArgumentException.class, () -> new SessionId(null));
+        assertThrows(IllegalArgumentException.class, () -> new SessionIdDomainValueObj(null));
     }
 
     @Test
     void rejectsBlank() {
         TestIo.input("value", "  ");
         TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
-        assertThrows(IllegalArgumentException.class, () -> new SessionId("  "));
+        assertThrows(IllegalArgumentException.class, () -> new SessionIdDomainValueObj("  "));
     }
 
     @Test
     void equalsAndHashCode() {
-        SessionId id1 = new SessionId("s1");
-        SessionId id2 = new SessionId("s1");
-        SessionId id3 = new SessionId("s2");
+        SessionIdDomainValueObj id1 = new SessionIdDomainValueObj("s1");
+        SessionIdDomainValueObj id2 = new SessionIdDomainValueObj("s1");
+        SessionIdDomainValueObj id3 = new SessionIdDomainValueObj("s2");
         TestIo.input("value", "s1");
         TestIo.output("equalsSame", id1.equals(id2));
         TestIo.output("sameHashCode", id1.hashCode() == id2.hashCode());

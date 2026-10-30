@@ -15,9 +15,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
-import com.drizzlepal.domains.resume.domain.repository.ResumeRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ResumeRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.assembler.ResumeAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeProjectRelDO;
@@ -29,7 +29,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeSki
 /** 简历仓储实现：主档 CRUD、属主分页与技能/项目关联表读写。 */
 @Repository
 public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper, ResumeDO>
-        implements ResumeRepository {
+        implements ResumeRepositoryDomainRepository {
 
     private final ResumeAssembler resumeAssembler;
 
@@ -59,7 +59,7 @@ public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper
     }
 
     @Override
-    public Resume save(Resume resume) {
+    public ResumeDomainAggregate save(ResumeDomainAggregate resume) {
         ResumeDO dataObject = resumeAssembler.toDataObject(resume);
         saveOrUpdate(dataObject);
         resume.setCreatedAt(dataObject.getCreatedAt());
@@ -70,14 +70,14 @@ public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper
     }
 
     @Override
-    public Optional<Resume> findById(ResumeId id) {
+    public Optional<ResumeDomainAggregate> findById(ResumeIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> resumeAssembler.toDomain(dataObject,
                 skillRelMapper.selectSkillIdsByResumeId(dataObject.getId()),
                 projectRelMapper.selectProjectIdsByResumeId(dataObject.getId())));
     }
 
     @Override
-    public void deleteById(ResumeId id) {
+    public void deleteById(ResumeIdDomainValueObj id) {
         findById(id).ifPresent(resume -> {
             resume.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ResumeDO dataObject = new ResumeDO();
@@ -89,7 +89,7 @@ public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper
     }
 
     @Override
-    public PageResult<Resume> findPage(String ownerId, String keyword, String status, int page, int size) {
+    public PageResult<ResumeDomainAggregate> findPage(String ownerId, String keyword, String status, int page, int size) {
         QueryWrapper<ResumeDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("owner_id", ownerId);
@@ -101,7 +101,7 @@ public class ResumeRepositoryImpl extends BaseMybatisPlusRepository<ResumeMapper
         }
         wrapper.orderByDesc("updated_at");
         IPage<ResumeDO> result = mapper.selectPage(new Page<>(page, size), wrapper);
-        List<Resume> records = result.getRecords().stream().map(resumeAssembler::toDomain).toList();
+        List<ResumeDomainAggregate> records = result.getRecords().stream().map(resumeAssembler::toDomain).toList();
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 

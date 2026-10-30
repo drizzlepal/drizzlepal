@@ -17,9 +17,9 @@ import javax.crypto.Cipher;
 
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
-import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
-import com.drizzlepal.domains.port.domain.model.enums.PortType;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
+import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
+import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 
 /**
  * RSA 非对称加密/签名端口：支持加密/解密、签名/验签，密钥对生成。
@@ -63,7 +63,7 @@ public class RsaPort extends AbstractCryptoPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config)
-            throws PortExecutionException {
+            throws PortExecutionExceptionDomainException {
         String operation = getStringFromConfig(input, "operation");
         if (operation == null) {
             operation = "encrypt";
@@ -94,7 +94,7 @@ public class RsaPort extends AbstractCryptoPort {
                             "支持: encrypt, decrypt, sign, verify, generateKeyPair");
                     return Collections.emptyMap();
             }
-        } catch (PortExecutionException e) {
+        } catch (PortExecutionExceptionDomainException e) {
             throw e;
         } catch (Exception e) {
             fail("RSA_EXECUTION_FAILED", "RSA 执行失败: " + e.getMessage(), e.getClass().getName());
@@ -234,13 +234,13 @@ public class RsaPort extends AbstractCryptoPort {
     }
 
     @Override
-    public PortCategory getCategory() {
-        return PortCategory.CRYPTO;
+    public PortCategoryDomainEnum getCategory() {
+        return PortCategoryDomainEnum.CRYPTO;
     }
 
     @Override
-    public PortType getType() {
-        return PortType.INTERNAL;
+    public PortTypeDomainEnum getType() {
+        return PortTypeDomainEnum.INTERNAL;
     }
 
     @Override

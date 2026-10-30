@@ -11,11 +11,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.content.domain.model.aggregate.Content;
-import com.drizzlepal.domains.content.domain.model.enums.ContentStatus;
-import com.drizzlepal.domains.content.domain.model.enums.Visibility;
-import com.drizzlepal.domains.content.domain.model.valueobject.ContentId;
-import com.drizzlepal.domains.content.domain.repository.ContentRepository;
+import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
+import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
+import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 import com.drizzlepal.domains.content.infrastructure.assembler.ContentAssembler;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentDO;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentTagRelationDO;
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentT
 
 @Repository
 public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapper, ContentDO>
-        implements ContentRepository {
+        implements ContentRepositoryDomainRepository {
 
     private final ContentAssembler contentAssembler;
 
@@ -49,7 +49,7 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
     }
 
     @Override
-    public Content save(Content content) {
+    public ContentDomainAggregate save(ContentDomainAggregate content) {
         ContentDO contentDO = contentAssembler.toDataObject(content);
         saveOrUpdate(contentDO);
         replaceTags(content.getId().getValue(), content.getTagIds());
@@ -61,13 +61,13 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
     }
 
     @Override
-    public Optional<Content> findById(ContentId id) {
+    public Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> contentAssembler.toDomain(dataObject,
                 contentTagMapper.selectTagIdsByContentId(dataObject.getId())));
     }
 
     @Override
-    public void deleteById(ContentId id) {
+    public void deleteById(ContentIdDomainValueObj id) {
         findById(id).ifPresent(content -> {
             content.markDeleted(tokenContextProvider.getUserId().orElse(null));
             ContentDO dataObject = new ContentDO();
@@ -79,7 +79,7 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
     }
 
     /** 内容所属：按属主与关键字查询活跃记录。 */
-    public List<Content> findByOwnerAndKeyword(String ownerId, String keyword) {
+    public List<ContentDomainAggregate> findByOwnerAndKeyword(String ownerId, String keyword) {
         QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("owner_id", ownerId);
         wrapper.eq("deleted", Boolean.FALSE);
@@ -119,11 +119,11 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
     }
 
     @Override
-    public List<Content> findByIds(List<ContentId> ids) {
+    public List<ContentDomainAggregate> findByIds(List<ContentIdDomainValueObj> ids) {
         if (ids.isEmpty()) {
             return List.of();
         }
-        List<String> idValues = ids.stream().map(ContentId::getValue).toList();
+        List<String> idValues = ids.stream().map(ContentIdDomainValueObj::getValue).toList();
         QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
         wrapper.in("id", idValues);
         wrapper.eq("deleted", Boolean.FALSE);
@@ -132,7 +132,7 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
     }
 
     @Override
-    public PageResult<Content> findPage(int page, int size, String keyword, String type, List<String> tagIds,
+    public PageResult<ContentDomainAggregate> findPage(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId) {
         Page<ContentDO> mpPage = new Page<>(page, size);
         QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
@@ -157,13 +157,13 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
         }
         wrapper.orderByDesc("updated_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Content> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
+        List<ContentDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
                 contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
     @Override
-    public List<Content> findByTitleLike(String keyword) {
+    public List<ContentDomainAggregate> findByTitleLike(String keyword) {
         if (keyword == null || keyword.isBlank()) {
             return List.of();
         }
@@ -177,13 +177,13 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
     }
 
     @Override
-    public PageResult<Content> findPublicPage(int page, int size, String keyword, String type, List<String> tagIds) {
+    public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type, List<String> tagIds) {
         Page<ContentDO> mpPage = new Page<>(page, size);
         QueryWrapper<ContentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         // 匿名公开只读语义：仅已发布且公开可见
-        wrapper.eq("status", ContentStatus.PUBLISHED.name());
-        wrapper.eq("visibility", Visibility.PUBLIC.name());
+        wrapper.eq("status", ContentStatusDomainEnum.PUBLISHED.name());
+        wrapper.eq("visibility", VisibilityDomainEnum.PUBLIC.name());
         if (type != null && !type.isBlank()) {
             wrapper.eq("type", type);
         }
@@ -203,7 +203,7 @@ public class ContentRepositoryImpl extends BaseMybatisPlusRepository<ContentMapp
         // 公开口径按热度优先，同热度则按更新时间倒序
         wrapper.orderByDesc("heat_score", "updated_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<Content> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
+        List<ContentDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
                 contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }

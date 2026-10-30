@@ -3,8 +3,8 @@ package com.drizzlepal.domains.resume.infrastructure.assembler;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateId;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeTemplateDO;
 
 /** 简历模板装配器：模板数据对象与领域对象互转。 */
@@ -17,11 +17,11 @@ public class ResumeTemplateAssembler implements InfrastructureAssembler {
      * @param dataObject 模板数据对象
      * @return 模板领域对象
      */
-    public ResumeTemplate toDomain(ResumeTemplateDO dataObject) {
+    public ResumeTemplateDomainAggregate toDomain(ResumeTemplateDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        ResumeTemplate template = new ResumeTemplate(new ResumeTemplateId(dataObject.getId()), dataObject.getOwnerId(),
+        ResumeTemplateDomainAggregate template = new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(),
                 dataObject.getName(), dataObject.getDescription(), dataObject.getLayoutJson(),
                 Boolean.TRUE.equals(dataObject.getBuiltin()));
         template.setCreatedAt(dataObject.getCreatedAt());
@@ -40,7 +40,7 @@ public class ResumeTemplateAssembler implements InfrastructureAssembler {
      * @param template 模板领域对象
      * @return 模板数据对象
      */
-    public ResumeTemplateDO toDataObject(ResumeTemplate template) {
+    public ResumeTemplateDO toDataObject(ResumeTemplateDomainAggregate template) {
         ResumeTemplateDO dataObject = new ResumeTemplateDO();
         dataObject.setId(template.getId().getValue());
         dataObject.setOwnerId(template.getOwnerId());

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.content.application.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.content.domain.model.valueobject.TagInfo;
+import com.drizzlepal.domains.content.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 内容结果（含已装配的标签与附件信息）。 */
@@ -21,7 +21,7 @@ public class ContentAppDto  implements ApplicationDto{
     private final String coverObjectKey;
     /** 阅读热度（GET /api/contents/{id} 命中时自增）。 */
     private final Integer heatScore;
-    private final List<TagInfo> tags;
+    private final List<TagInfoDomainValueObj> tags;
     private final List<AttachmentAppDto> attachments;
     private final ContentHighlightAppDto highlight;
     private final String createdBy;
@@ -54,7 +54,7 @@ public class ContentAppDto  implements ApplicationDto{
      * @param authorName     作者展示名（可为 null）
      */
     public ContentAppDto(String id, String ownerId, String type, String title, String summary, String bodyFormat,
-            String body, String status, String visibility, String coverObjectKey, Integer heatScore, List<TagInfo> tags,
+            String body, String status, String visibility, String coverObjectKey, Integer heatScore, List<TagInfoDomainValueObj> tags,
             List<AttachmentAppDto> attachments, ContentHighlightAppDto highlight, String createdBy, String updatedBy,
             LocalDateTime createdAt, LocalDateTime updatedAt, String authorName) {
         this.id = id;
@@ -103,7 +103,7 @@ public class ContentAppDto  implements ApplicationDto{
      */
     @Deprecated
     public ContentAppDto(String id, String ownerId, String type, String title, String summary, String bodyFormat,
-            String body, String status, String visibility, String coverObjectKey, Integer heatScore, List<TagInfo> tags,
+            String body, String status, String visibility, String coverObjectKey, Integer heatScore, List<TagInfoDomainValueObj> tags,
             List<AttachmentAppDto> attachments, ContentHighlightAppDto highlight, String createdBy, String updatedBy,
             LocalDateTime createdAt, LocalDateTime updatedAt) {
         this(id, ownerId, type, title, summary, bodyFormat, body, status, visibility, coverObjectKey, heatScore, tags,
@@ -166,7 +166,7 @@ public class ContentAppDto  implements ApplicationDto{
         return heatScore;
     }
 
-    public List<TagInfo> getTags() {
+    public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }
 

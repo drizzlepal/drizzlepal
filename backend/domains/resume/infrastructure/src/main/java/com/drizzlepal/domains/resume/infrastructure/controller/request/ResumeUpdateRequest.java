@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.resume.infrastructure.controller.request;
 
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
-import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
+import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
 
 import jakarta.validation.constraints.NotBlank;
 
@@ -17,7 +17,7 @@ public class ResumeUpdateRequest implements InfrastructureRequest {
 
     private String profile;
 
-    private ResumeStatus status;
+    private ResumeStatusDomainEnum status;
 
     public String getName() {
         return name;
@@ -51,11 +51,11 @@ public class ResumeUpdateRequest implements InfrastructureRequest {
         this.profile = profile;
     }
 
-    public ResumeStatus getStatus() {
+    public ResumeStatusDomainEnum getStatus() {
         return status;
     }
 
-    public void setStatus(ResumeStatus status) {
+    public void setStatus(ResumeStatusDomainEnum status) {
         this.status = status;
     }
 

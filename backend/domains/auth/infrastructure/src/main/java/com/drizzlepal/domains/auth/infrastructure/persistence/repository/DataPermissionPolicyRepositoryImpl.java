@@ -11,11 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepository;
+import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicyDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.DataPermissionPolicyAssembler;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyScopeValueDO;
@@ -27,7 +27,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 @Repository
 public class DataPermissionPolicyRepositoryImpl
         extends BaseMybatisPlusRepository<DataPermissionPolicyMapper, DataPermissionPolicyDO>
-        implements DataPermissionPolicyRepository {
+        implements DataPermissionPolicyRepositoryDomainRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -49,7 +49,7 @@ public class DataPermissionPolicyRepositoryImpl
 
     @Override
     @Transactional
-    public DataPermissionPolicy save(DataPermissionPolicy policy) {
+    public DataPermissionPolicyDomainAggregate save(DataPermissionPolicyDomainAggregate policy) {
         DataPermissionPolicyDO dataObject = DataPermissionPolicyAssembler.toDO(policy);
         saveOrUpdate(dataObject);
         policy.setCreatedAt(dataObject.getCreatedAt());
@@ -62,18 +62,18 @@ public class DataPermissionPolicyRepositoryImpl
 
     @Override
     @Transactional
-    public List<DataPermissionPolicy> saveAll(List<DataPermissionPolicy> policies) {
-        List<DataPermissionPolicy> saved = new java.util.ArrayList<>(policies.size());
-        for (DataPermissionPolicy policy : policies) {
+    public List<DataPermissionPolicyDomainAggregate> saveAll(List<DataPermissionPolicyDomainAggregate> policies) {
+        List<DataPermissionPolicyDomainAggregate> saved = new java.util.ArrayList<>(policies.size());
+        for (DataPermissionPolicyDomainAggregate policy : policies) {
             saved.add(save(policy));
         }
         return saved;
     }
 
     @Override
-    public Optional<DataPermissionPolicy> findById(DataPermissionPolicyId policyId) {
+    public Optional<DataPermissionPolicyDomainAggregate> findById(DataPermissionPolicyIdDomainValueObj policyId) {
         return findActiveById(policyId.getValue()).map(dataObject -> {
-            DataPermissionPolicy policy = DataPermissionPolicyAssembler.toDomain(dataObject);
+            DataPermissionPolicyDomainAggregate policy = DataPermissionPolicyAssembler.toDomain(dataObject);
             List<DataPermissionPolicyScopeValueDO> values = scopeValueMapper.selectByPolicyId(policyId.getValue());
             policy.setScopeValues(values.stream().map(DataPermissionPolicyScopeValueDO::getValue).toList());
             return policy;
@@ -81,8 +81,8 @@ public class DataPermissionPolicyRepositoryImpl
     }
 
     @Override
-    public List<DataPermissionPolicy> findByRoleIdsAndResourceId(Set<RoleId> roleIds, ResourceId resourceId) {
-        List<String> roleIdValues = roleIds.stream().map(RoleId::getValue).toList();
+    public List<DataPermissionPolicyDomainAggregate> findByRoleIdsAndResourceId(Set<RoleIdDomainValueObj> roleIds, ResourceIdDomainValueObj resourceId) {
+        List<String> roleIdValues = roleIds.stream().map(RoleIdDomainValueObj::getValue).toList();
         List<DataPermissionPolicyDO> policyObjects = mapper.selectByRoleIdsAndResourceId(roleIdValues,
                 resourceId.getValue());
         if (policyObjects.isEmpty()) {
@@ -91,7 +91,7 @@ public class DataPermissionPolicyRepositoryImpl
         List<String> policyIds = policyObjects.stream().map(DataPermissionPolicyDO::getId).toList();
         List<DataPermissionPolicyScopeValueDO> valueObjects = scopeValueMapper.selectByPolicyIds(policyIds);
         return policyObjects.stream().map(dataObject -> {
-            DataPermissionPolicy policy = DataPermissionPolicyAssembler.toDomain(dataObject);
+            DataPermissionPolicyDomainAggregate policy = DataPermissionPolicyAssembler.toDomain(dataObject);
             policy.setScopeValues(valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
                     .map(DataPermissionPolicyScopeValueDO::getValue).toList());
             return policy;
@@ -99,7 +99,7 @@ public class DataPermissionPolicyRepositoryImpl
     }
 
     @Override
-    public List<DataPermissionPolicy> findByScopeTypeAndValue(String scopeType, String scopeValue) {
+    public List<DataPermissionPolicyDomainAggregate> findByScopeTypeAndValue(String scopeType, String scopeValue) {
         List<DataPermissionPolicyDO> policyObjects = mapper.selectByScopeTypeAndValue(scopeType, scopeValue);
         if (policyObjects.isEmpty()) {
             return List.of();
@@ -107,7 +107,7 @@ public class DataPermissionPolicyRepositoryImpl
         List<String> policyIds = policyObjects.stream().map(DataPermissionPolicyDO::getId).toList();
         List<DataPermissionPolicyScopeValueDO> valueObjects = scopeValueMapper.selectByPolicyIds(policyIds);
         return policyObjects.stream().map(dataObject -> {
-            DataPermissionPolicy policy = DataPermissionPolicyAssembler.toDomain(dataObject);
+            DataPermissionPolicyDomainAggregate policy = DataPermissionPolicyAssembler.toDomain(dataObject);
             policy.setScopeValues(valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
                     .map(DataPermissionPolicyScopeValueDO::getValue).toList());
             return policy;
@@ -116,7 +116,7 @@ public class DataPermissionPolicyRepositoryImpl
 
     @Override
     @Transactional
-    public void deleteById(DataPermissionPolicyId policyId) {
+    public void deleteById(DataPermissionPolicyIdDomainValueObj policyId) {
         findById(policyId).ifPresent(policy -> {
             policy.markDeleted(tokenContextProvider.getUserId().orElse(null));
             DataPermissionPolicyDO dataObject = new DataPermissionPolicyDO();
@@ -142,7 +142,7 @@ public class DataPermissionPolicyRepositoryImpl
         current.setDeletedAt(existed.getDeletedAt());
     }
 
-    private void replaceScopeValues(DataPermissionPolicy policy) {
+    private void replaceScopeValues(DataPermissionPolicyDomainAggregate policy) {
         QueryWrapper<DataPermissionPolicyScopeValueDO> wrapper = new QueryWrapper<>();
         wrapper.eq("policy_id", policy.getId().getValue());
         scopeValueMapper.delete(wrapper);
@@ -164,7 +164,7 @@ public class DataPermissionPolicyRepositoryImpl
     }
 
     @Override
-    public PageResult<DataPermissionPolicy> findPage(int page, int size, String roleId, String resourceId) {
+    public PageResult<DataPermissionPolicyDomainAggregate> findPage(int page, int size, String roleId, String resourceId) {
         Page<DataPermissionPolicyDO> mpPage = new Page<>(page, size);
         QueryWrapper<DataPermissionPolicyDO> wrapper = new QueryWrapper<DataPermissionPolicyDO>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -176,7 +176,7 @@ public class DataPermissionPolicyRepositoryImpl
         }
         wrapper.orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<DataPermissionPolicy> records = mpPage.getRecords().stream().map(DataPermissionPolicyAssembler::toDomain)
+        List<DataPermissionPolicyDomainAggregate> records = mpPage.getRecords().stream().map(DataPermissionPolicyAssembler::toDomain)
                 .toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }

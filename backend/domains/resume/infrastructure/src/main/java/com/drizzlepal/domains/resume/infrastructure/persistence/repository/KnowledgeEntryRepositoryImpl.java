@@ -12,9 +12,9 @@ import org.springframework.stereotype.Repository;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntry;
-import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryId;
-import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.KnowledgeEntryDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.assembler.KnowledgeEntryAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.KnowledgeEntryDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillKnowledgeRelDO;
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillKnow
 /** 知识条目仓储实现：知识 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
 public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<KnowledgeEntryMapper, KnowledgeEntryDO>
-        implements KnowledgeEntryRepository {
+        implements KnowledgeEntryRepositoryDomainRepository {
 
     private final KnowledgeEntryAssembler knowledgeAssembler;
 
@@ -50,7 +50,7 @@ public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<Know
     }
 
     @Override
-    public KnowledgeEntry save(KnowledgeEntry entry) {
+    public KnowledgeEntryDomainAggregate save(KnowledgeEntryDomainAggregate entry) {
         KnowledgeEntryDO dataObject = knowledgeAssembler.toDataObject(entry);
         saveOrUpdate(dataObject);
         entry.setCreatedAt(dataObject.getCreatedAt());
@@ -61,18 +61,18 @@ public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<Know
     }
 
     @Override
-    public Optional<KnowledgeEntry> findById(KnowledgeEntryId id) {
+    public Optional<KnowledgeEntryDomainAggregate> findById(KnowledgeEntryIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> knowledgeAssembler.toDomain(dataObject,
                 knowledgeRelMapper.selectSkillIdsByKnowledgeId(dataObject.getId())));
     }
 
     @Override
-    public List<KnowledgeEntry> findByIds(List<KnowledgeEntryId> ids) {
+    public List<KnowledgeEntryDomainAggregate> findByIds(List<KnowledgeEntryIdDomainValueObj> ids) {
         if (ids.isEmpty()) {
             return List.of();
         }
         QueryWrapper<KnowledgeEntryDO> wrapper = new QueryWrapper<>();
-        wrapper.in("id", ids.stream().map(KnowledgeEntryId::getValue).toList());
+        wrapper.in("id", ids.stream().map(KnowledgeEntryIdDomainValueObj::getValue).toList());
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByDesc("updated_at");
         List<KnowledgeEntryDO> dataObjects = mapper.selectList(wrapper);
@@ -86,7 +86,7 @@ public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<Know
     }
 
     @Override
-    public List<KnowledgeEntry> findByOwner(String ownerId, String keyword, String skillId) {
+    public List<KnowledgeEntryDomainAggregate> findByOwner(String ownerId, String keyword, String skillId) {
         QueryWrapper<KnowledgeEntryDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("owner_id", ownerId);
@@ -112,7 +112,7 @@ public class KnowledgeEntryRepositoryImpl extends BaseMybatisPlusRepository<Know
     }
 
     @Override
-    public void deleteById(KnowledgeEntryId id) {
+    public void deleteById(KnowledgeEntryIdDomainValueObj id) {
         findById(id).ifPresent(entry -> {
             entry.markDeleted(tokenContextProvider.getUserId().orElse(null));
             KnowledgeEntryDO dataObject = new KnowledgeEntryDO();

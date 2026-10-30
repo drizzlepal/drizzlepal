@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.application.dto.RuleStatsAppDto;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
@@ -12,10 +12,10 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public interface RiskAppService extends ApplicationService {
 
-    RiskRule create(String code, String name, String scene, int priority, String conditionsJson, String action,
+    RiskRuleDomainValueObj create(String code, String name, String scene, int priority, String conditionsJson, String action,
             String message, String operatorId);
 
-    RiskRule update(String id, String name, String scene, int priority, String conditionsJson, String action,
+    RiskRuleDomainValueObj update(String id, String name, String scene, int priority, String conditionsJson, String action,
             String message, String operatorId);
 
     void enable(String id, String operatorId);
@@ -24,11 +24,11 @@ public interface RiskAppService extends ApplicationService {
 
     void delete(String id);
 
-    PageResult<RiskRule> page(String code, String name, String scene, String status, int page, int size);
+    PageResult<RiskRuleDomainValueObj> page(String code, String name, String scene, String status, int page, int size);
 
-    RiskRule detail(String id);
+    RiskRuleDomainValueObj detail(String id);
 
-    List<RiskRule> listEnabledByScene(String scene);
+    List<RiskRuleDomainValueObj> listEnabledByScene(String scene);
 
     RuleStatsAppDto stats();
 }

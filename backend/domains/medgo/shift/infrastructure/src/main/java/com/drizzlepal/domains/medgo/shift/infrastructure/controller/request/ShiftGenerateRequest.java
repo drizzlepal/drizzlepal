@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,7 +23,7 @@ public class ShiftGenerateRequest implements InfrastructureRequest {
     private Integer days;
 
     @NotNull(message = "出诊午别不能为空")
-    private List<SlotPeriod> periods;
+    private List<SlotPeriodDomainEnum> periods;
 
     private String timeRange;
 
@@ -57,11 +57,11 @@ public class ShiftGenerateRequest implements InfrastructureRequest {
         this.days = days;
     }
 
-    public List<SlotPeriod> getPeriods() {
+    public List<SlotPeriodDomainEnum> getPeriods() {
         return periods;
     }
 
-    public void setPeriods(List<SlotPeriod> periods) {
+    public void setPeriods(List<SlotPeriodDomainEnum> periods) {
         this.periods = periods;
     }
 

@@ -3,10 +3,10 @@ package com.drizzlepal.domains.risk.infrastructure.assembler;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklist;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEvent;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRule;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelist;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj;
+import com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistDomainValueObj;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskBlacklistDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskEventDO;
 import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskRuleDO;
@@ -20,7 +20,7 @@ public final class RiskRecordAssembler {
     private RiskRecordAssembler() {}
 
     /** 领域记录转 DO（入库用）。 */
-    public static RiskRuleDO toDo(RiskRule record) {
+    public static RiskRuleDO toDo(RiskRuleDomainValueObj record) {
         RiskRuleDO dataObject = new RiskRuleDO();
         dataObject.setId(record.id());
         dataObject.setCode(record.code());
@@ -40,8 +40,8 @@ public final class RiskRecordAssembler {
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static RiskRule toRecord(RiskRuleDO dataObject) {
-        return new RiskRule(dataObject.getId(), dataObject.getCode(), dataObject.getName(), dataObject.getScene(),
+    public static RiskRuleDomainValueObj toRecord(RiskRuleDO dataObject) {
+        return new RiskRuleDomainValueObj(dataObject.getId(), dataObject.getCode(), dataObject.getName(), dataObject.getScene(),
                 dataObject.getPriority(), dataObject.getConditionsJson(), dataObject.getAction(),
                 dataObject.getMessage(), dataObject.getStatus(), dataObject.getCreatedAt(), dataObject.getUpdatedAt(),
                 dataObject.getCreatedBy(), dataObject.getUpdatedBy(),
@@ -49,7 +49,7 @@ public final class RiskRecordAssembler {
     }
 
     /** 领域记录转 DO（入库用）。 */
-    public static RiskEventDO toDo(RiskEvent record) {
+    public static RiskEventDO toDo(RiskEventDomainValueObj record) {
         RiskEventDO dataObject = new RiskEventDO();
         dataObject.setId(record.id());
         dataObject.setScene(record.scene());
@@ -70,8 +70,8 @@ public final class RiskRecordAssembler {
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static RiskEvent toRecord(RiskEventDO dataObject) {
-        return new RiskEvent(dataObject.getId(), dataObject.getScene(), dataObject.getTraceId(), dataObject.getUserId(),
+    public static RiskEventDomainValueObj toRecord(RiskEventDO dataObject) {
+        return new RiskEventDomainValueObj(dataObject.getId(), dataObject.getScene(), dataObject.getTraceId(), dataObject.getUserId(),
                 dataObject.getIdentifier(), dataObject.getIp(), dataObject.getDeviceId(), dataObject.getRiskScore(),
                 dataObject.getRiskLevel(), dataObject.getDecision(), dataObject.getHitRuleCodesJson(),
                 dataObject.getMessage(), dataObject.getOccurredAt(), dataObject.getCreatedAt(),
@@ -79,7 +79,7 @@ public final class RiskRecordAssembler {
     }
 
     /** 领域记录转 DO（入库用）。 */
-    public static RiskBlacklistDO toDo(RiskBlacklist record) {
+    public static RiskBlacklistDO toDo(RiskBlacklistDomainValueObj record) {
         RiskBlacklistDO dataObject = new RiskBlacklistDO();
         dataObject.setId(record.id());
         dataObject.setType(record.type());
@@ -93,14 +93,14 @@ public final class RiskRecordAssembler {
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static RiskBlacklist toRecord(RiskBlacklistDO dataObject) {
-        return new RiskBlacklist(dataObject.getId(), dataObject.getType(), dataObject.getValue(),
+    public static RiskBlacklistDomainValueObj toRecord(RiskBlacklistDO dataObject) {
+        return new RiskBlacklistDomainValueObj(dataObject.getId(), dataObject.getType(), dataObject.getValue(),
                 dataObject.getReason(), dataObject.getExpiredAt(), dataObject.getCreatedAt(), dataObject.getCreatedBy(),
                 dataObject.getDeleted() != null && dataObject.getDeleted());
     }
 
     /** 领域记录转 DO（入库用）。 */
-    public static RiskWhitelistDO toDo(RiskWhitelist record) {
+    public static RiskWhitelistDO toDo(RiskWhitelistDomainValueObj record) {
         RiskWhitelistDO dataObject = new RiskWhitelistDO();
         dataObject.setId(record.id());
         dataObject.setType(record.type());
@@ -114,29 +114,29 @@ public final class RiskRecordAssembler {
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static RiskWhitelist toRecord(RiskWhitelistDO dataObject) {
-        return new RiskWhitelist(dataObject.getId(), dataObject.getType(), dataObject.getValue(),
+    public static RiskWhitelistDomainValueObj toRecord(RiskWhitelistDO dataObject) {
+        return new RiskWhitelistDomainValueObj(dataObject.getId(), dataObject.getType(), dataObject.getValue(),
                 dataObject.getReason(), dataObject.getExpiredAt(), dataObject.getCreatedAt(), dataObject.getCreatedBy(),
                 dataObject.getDeleted() != null && dataObject.getDeleted());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<RiskRule> toRuleRecords(List<RiskRuleDO> dataObjects) {
+    public static List<RiskRuleDomainValueObj> toRuleRecords(List<RiskRuleDO> dataObjects) {
         return dataObjects.stream().map(RiskRecordAssembler::toRecord).collect(Collectors.toList());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<RiskEvent> toEventRecords(List<RiskEventDO> dataObjects) {
+    public static List<RiskEventDomainValueObj> toEventRecords(List<RiskEventDO> dataObjects) {
         return dataObjects.stream().map(RiskRecordAssembler::toRecord).collect(Collectors.toList());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<RiskBlacklist> toBlacklistRecords(List<RiskBlacklistDO> dataObjects) {
+    public static List<RiskBlacklistDomainValueObj> toBlacklistRecords(List<RiskBlacklistDO> dataObjects) {
         return dataObjects.stream().map(RiskRecordAssembler::toRecord).collect(Collectors.toList());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<RiskWhitelist> toWhitelistRecords(List<RiskWhitelistDO> dataObjects) {
+    public static List<RiskWhitelistDomainValueObj> toWhitelistRecords(List<RiskWhitelistDO> dataObjects) {
         return dataObjects.stream().map(RiskRecordAssembler::toRecord).collect(Collectors.toList());
     }
 }

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.application.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
+import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatusDomainEnum;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class OrganizationNodeAppDto  implements ApplicationDto{
@@ -16,7 +16,7 @@ public class OrganizationNodeAppDto  implements ApplicationDto{
 
     private final Integer sort;
 
-    private final OrganizationStatus status;
+    private final OrganizationStatusDomainEnum status;
 
     private final String description;
 
@@ -48,7 +48,7 @@ public class OrganizationNodeAppDto  implements ApplicationDto{
      * @param updatedBy   更新人
      * @param children    子节点列表
      */
-    public OrganizationNodeAppDto(String id, String name, String parentId, Integer sort, OrganizationStatus status,
+    public OrganizationNodeAppDto(String id, String name, String parentId, Integer sort, OrganizationStatusDomainEnum status,
             String description, List<String> tagIds, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy,
             String updatedBy, List<OrganizationNodeAppDto> children) {
         this.id = id;
@@ -81,7 +81,7 @@ public class OrganizationNodeAppDto  implements ApplicationDto{
         return sort;
     }
 
-    public OrganizationStatus getStatus() {
+    public OrganizationStatusDomainEnum getStatus() {
         return status;
     }
 

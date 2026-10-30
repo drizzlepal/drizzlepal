@@ -7,7 +7,7 @@ import com.drizzlepal.domains.medgo.staffing.application.dto.UpdateDepartmentApp
 import com.drizzlepal.domains.medgo.staffing.application.dto.UpdateDoctorAppDto;
 import com.drizzlepal.domains.medgo.staffing.application.dto.DepartmentAppDto;
 import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 科室与医生管理服务（后台管理端）。 */
@@ -21,7 +21,7 @@ public interface StaffingAdminAppService extends ApplicationService {
 
     void deleteDepartment(String departmentId);
 
-    PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitle title, int page, int size);
+    PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page, int size);
 
     DoctorAppDto createDoctor(CreateDoctorAppDto command);
 

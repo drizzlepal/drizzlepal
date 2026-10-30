@@ -15,8 +15,8 @@ import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepository;
-import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepository;
+import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepositoryDomainRepository;
+import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepositoryDomainRepository;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,14 +29,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/risk/lists")
 public class RiskListController implements InfrastructureController {
 
-    private final RiskBlacklistRepository blacklistRepository;
+    private final RiskBlacklistRepositoryDomainRepository blacklistRepository;
 
-    private final RiskWhitelistRepository whitelistRepository;
+    private final RiskWhitelistRepositoryDomainRepository whitelistRepository;
 
     private final TokenContextProvider tokenContextProvider;
 
     /** 构造黑白名单列表控制器。 */
-    public RiskListController(RiskBlacklistRepository blacklistRepository, RiskWhitelistRepository whitelistRepository,
+    public RiskListController(RiskBlacklistRepositoryDomainRepository blacklistRepository, RiskWhitelistRepositoryDomainRepository whitelistRepository,
             TokenContextProvider tokenContextProvider) {
         this.blacklistRepository = blacklistRepository;
         this.whitelistRepository = whitelistRepository;
@@ -55,7 +55,7 @@ public class RiskListController implements InfrastructureController {
             throw new IllegalArgumentException("黑名单已存在: " + type + ":" + value);
         }
         String operatorId = tokenContextProvider.getUserId().orElse("system");
-        com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklist blacklist = new com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklist(
+        com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistDomainValueObj blacklist = new com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistDomainValueObj(
                 java.util.UUID.randomUUID().toString().replace("-", ""), type, value, reason, expiredAt,
                 LocalDateTime.now(), operatorId, false);
         blacklistRepository.save(blacklist);
@@ -82,7 +82,7 @@ public class RiskListController implements InfrastructureController {
             throw new IllegalArgumentException("白名单已存在: " + type + ":" + value);
         }
         String operatorId = tokenContextProvider.getUserId().orElse("system");
-        com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelist whitelist = new com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelist(
+        com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistDomainValueObj whitelist = new com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistDomainValueObj(
                 java.util.UUID.randomUUID().toString().replace("-", ""), type, value, reason, expiredAt,
                 LocalDateTime.now(), operatorId, false);
         whitelistRepository.save(whitelist);

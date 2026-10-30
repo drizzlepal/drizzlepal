@@ -1,10 +1,10 @@
 package com.drizzlepal.domains.auth.infrastructure.assembler;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicy;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RoleId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.DataPermissionPolicyDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataPermissionPolicyIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyDO;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
@@ -19,10 +19,10 @@ public final class DataPermissionPolicyAssembler implements InfrastructureAssemb
      * @param dataObject 数据权限策略数据对象
      * @return 数据权限策略聚合
      */
-    public static DataPermissionPolicy toDomain(DataPermissionPolicyDO dataObject) {
-        DataPermissionPolicy policy = new DataPermissionPolicy(new DataPermissionPolicyId(dataObject.getId()),
-                new RoleId(dataObject.getRoleId()), new ResourceId(dataObject.getResourceId()),
-                DataScopeType.valueOf(dataObject.getScopeType()));
+    public static DataPermissionPolicyDomainAggregate toDomain(DataPermissionPolicyDO dataObject) {
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj(dataObject.getId()),
+                new RoleIdDomainValueObj(dataObject.getRoleId()), new ResourceIdDomainValueObj(dataObject.getResourceId()),
+                DataScopeTypeDomainEnum.valueOf(dataObject.getScopeType()));
         policy.setCreatedAt(dataObject.getCreatedAt());
         policy.setUpdatedAt(dataObject.getUpdatedAt());
         policy.setCreatedBy(dataObject.getCreatedBy());
@@ -39,7 +39,7 @@ public final class DataPermissionPolicyAssembler implements InfrastructureAssemb
      * @param policy 数据权限策略聚合
      * @return 数据权限策略数据对象
      */
-    public static DataPermissionPolicyDO toDO(DataPermissionPolicy policy) {
+    public static DataPermissionPolicyDO toDO(DataPermissionPolicyDomainAggregate policy) {
         DataPermissionPolicyDO dataObject = new DataPermissionPolicyDO();
         dataObject.setId(policy.getId().getValue());
         dataObject.setRoleId(policy.getRoleId().getValue());

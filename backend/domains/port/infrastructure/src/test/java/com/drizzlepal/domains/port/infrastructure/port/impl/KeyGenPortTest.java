@@ -2,7 +2,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
-import com.drizzlepal.domains.port.domain.exception.PortExecutionException;
+import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.KeyGenPort;
 
 import java.util.Map;
@@ -81,7 +81,7 @@ class KeyGenPortTest {
         KeyGenPort port = port();
         Map<String, Object> config = Map.of("algorithm", "DES");
 
-        assertThrows(PortExecutionException.class, () -> port.execute(Map.of("operation", "generateKey"), config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(Map.of("operation", "generateKey"), config));
     }
 
     @Test
@@ -89,7 +89,7 @@ class KeyGenPortTest {
         KeyGenPort port = port();
         Map<String, Object> config = Map.of("algorithm", "AES", "keySize", 512);
 
-        assertThrows(PortExecutionException.class, () -> port.execute(Map.of("operation", "generateKey"), config));
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(Map.of("operation", "generateKey"), config));
     }
 
     @Test

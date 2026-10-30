@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.resume.domain.model.aggregate.Resume;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplate;
-import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatus;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeId;
-import com.drizzlepal.domains.resume.domain.repository.ResumeRepository;
-import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepository;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ResumeRepositoryDomainRepository;
+import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeDO;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeMapper;
@@ -25,27 +25,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private ResumeRepository resumeRepository;
+    private ResumeRepositoryDomainRepository resumeRepository;
 
     @Autowired
-    private ResumeTemplateRepository templateRepository;
+    private ResumeTemplateRepositoryDomainRepository templateRepository;
 
     @Autowired
     private ResumeMapper resumeMapper;
 
     @Test
     void saveAndFindById_shouldReturnResumeWithRelations() {
-        Resume saved = resumeRepository.save(resume("resume-1", "user-1", "后端简历", ResumeStatus.DRAFT));
+        ResumeDomainAggregate saved = resumeRepository.save(resume("resume-1", "user-1", "后端简历", ResumeStatusDomainEnum.DRAFT));
         resumeRepository.replaceSkills("resume-1", List.of("skill-1", "skill-2"));
         resumeRepository.replaceProjects("resume-1", List.of("project-1"));
 
-        Optional<Resume> found = resumeRepository.findById(new ResumeId("resume-1"));
+        Optional<ResumeDomainAggregate> found = resumeRepository.findById(new ResumeIdDomainValueObj("resume-1"));
 
         TestIo.input("resumeId", "resume-1");
         TestIo.output("found", found.isPresent());
         assertTrue(found.isPresent());
         assertEquals("后端简历", found.get().getName());
-        assertEquals(ResumeStatus.DRAFT, found.get().getStatus());
+        assertEquals(ResumeStatusDomainEnum.DRAFT, found.get().getStatus());
         assertEquals(List.of("skill-1", "skill-2"), found.get().getSkillIds());
         assertEquals(List.of("project-1"), found.get().getProjectIds());
         assertEquals("operator-1", saved.getCreatedBy());
@@ -54,7 +54,7 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldPersistOperatorAuditFields() {
-        resumeRepository.save(resume("resume-audit", "user-1", "审计简历", ResumeStatus.DRAFT));
+        resumeRepository.save(resume("resume-audit", "user-1", "审计简历", ResumeStatusDomainEnum.DRAFT));
 
         ResumeDO dataObject = resumeMapper.selectById("resume-audit");
 
@@ -66,25 +66,25 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void deleteById_shouldSoftDeleteResume() {
-        resumeRepository.save(resume("resume-delete", "user-1", "待删简历", ResumeStatus.DRAFT));
+        resumeRepository.save(resume("resume-delete", "user-1", "待删简历", ResumeStatusDomainEnum.DRAFT));
         resumeRepository.deleteRelationsByResumeId("resume-delete");
 
-        resumeRepository.deleteById(new ResumeId("resume-delete"));
+        resumeRepository.deleteById(new ResumeIdDomainValueObj("resume-delete"));
 
         ResumeDO dataObject = resumeMapper.selectById("resume-delete");
 
         TestIo.input("resumeId", "resume-delete");
         TestIo.output("deleted", dataObject.getDeleted());
         assertTrue(dataObject.getDeleted());
-        assertFalse(resumeRepository.findById(new ResumeId("resume-delete")).isPresent());
+        assertFalse(resumeRepository.findById(new ResumeIdDomainValueObj("resume-delete")).isPresent());
         assertTrue(resumeRepository.resumeSkillIds("resume-delete").isEmpty());
     }
 
     @Test
     void findPage_shouldFilterByOwnerKeywordAndStatus() {
-        resumeRepository.save(resume("resume-page-1", "user-1", "Alpha 简历", ResumeStatus.DRAFT));
-        resumeRepository.save(resume("resume-page-2", "user-1", "Beta 简历", ResumeStatus.COMPLETED));
-        resumeRepository.save(resume("resume-page-3", "user-2", "Alpha 简历", ResumeStatus.DRAFT));
+        resumeRepository.save(resume("resume-page-1", "user-1", "Alpha 简历", ResumeStatusDomainEnum.DRAFT));
+        resumeRepository.save(resume("resume-page-2", "user-1", "Beta 简历", ResumeStatusDomainEnum.COMPLETED));
+        resumeRepository.save(resume("resume-page-3", "user-2", "Alpha 简历", ResumeStatusDomainEnum.DRAFT));
 
         var byKeyword = resumeRepository.findPage("user-1", "Alpha", null, 1, 10);
         var byStatus = resumeRepository.findPage("user-1", null, "COMPLETED", 1, 10);
@@ -103,7 +103,7 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void replaceSkillsAndProjects_shouldRebuildRelationsInOrder() {
-        resumeRepository.save(resume("resume-rel", "user-1", "关联简历", ResumeStatus.DRAFT));
+        resumeRepository.save(resume("resume-rel", "user-1", "关联简历", ResumeStatusDomainEnum.DRAFT));
         resumeRepository.replaceSkills("resume-rel", List.of("skill-1", "skill-2"));
         resumeRepository.replaceProjects("resume-rel", List.of("project-2"));
 
@@ -121,17 +121,17 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void seed_shouldProvideThreeBuiltinTemplates() {
-        List<ResumeTemplate> templates = templateRepository.findAll("user-1");
+        List<ResumeTemplateDomainAggregate> templates = templateRepository.findAll("user-1");
 
         TestIo.input("ownerId", "user-1");
-        TestIo.output("builtinCount", templates.stream().filter(ResumeTemplate::isBuiltin).count());
-        assertEquals(3, templates.stream().filter(ResumeTemplate::isBuiltin).count());
+        TestIo.output("builtinCount", templates.stream().filter(ResumeTemplateDomainAggregate::isBuiltin).count());
+        assertEquals(3, templates.stream().filter(ResumeTemplateDomainAggregate::isBuiltin).count());
         assertTrue(templates.stream().allMatch(template -> template.getOwnerId() == null));
-        assertTrue(templates.stream().map(ResumeTemplate::getId).map(id -> id.getValue()).distinct().count() == 3);
+        assertTrue(templates.stream().map(ResumeTemplateDomainAggregate::getId).map(id -> id.getValue()).distinct().count() == 3);
     }
 
-    private Resume resume(String id, String ownerId, String name, ResumeStatus status) {
-        return new Resume(new ResumeId(id), ownerId, name, "Java 工程师", status, null, "{\"summary\":\"简介\"}",
+    private ResumeDomainAggregate resume(String id, String ownerId, String name, ResumeStatusDomainEnum status) {
+        return new ResumeDomainAggregate(new ResumeIdDomainValueObj(id), ownerId, name, "Java 工程师", status, null, "{\"summary\":\"简介\"}",
                 List.of(), List.of());
     }
 

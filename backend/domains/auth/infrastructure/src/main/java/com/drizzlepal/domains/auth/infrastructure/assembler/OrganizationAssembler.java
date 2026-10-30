@@ -2,9 +2,9 @@ package com.drizzlepal.domains.auth.infrastructure.assembler;
 
 import java.util.List;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.Organization;
-import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationId;
-import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatus;
+import com.drizzlepal.domains.auth.domain.model.aggregate.OrganizationDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.OrganizationIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.enums.OrganizationStatusDomainEnum;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationDO;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
@@ -19,7 +19,7 @@ public class OrganizationAssembler implements InfrastructureAssembler {
      * @param organization 组织聚合
      * @return 组织数据对象
      */
-    public static OrganizationDO toDO(Organization organization) {
+    public static OrganizationDO toDO(OrganizationDomainAggregate organization) {
         if (organization == null) {
             return null;
         }
@@ -40,14 +40,14 @@ public class OrganizationAssembler implements InfrastructureAssembler {
      * @param organizationDO 组织数据对象
      * @return 组织聚合
      */
-    public static Organization toDomain(OrganizationDO organizationDO) {
+    public static OrganizationDomainAggregate toDomain(OrganizationDO organizationDO) {
         if (organizationDO == null) {
             return null;
         }
-        Organization organization = new Organization(new OrganizationId(organizationDO.getId()),
+        OrganizationDomainAggregate organization = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj(organizationDO.getId()),
                 organizationDO.getName(),
-                organizationDO.getParentId() == null ? null : new OrganizationId(organizationDO.getParentId()),
-                organizationDO.getSort(), OrganizationStatus.valueOf(organizationDO.getStatus()),
+                organizationDO.getParentId() == null ? null : new OrganizationIdDomainValueObj(organizationDO.getParentId()),
+                organizationDO.getSort(), OrganizationStatusDomainEnum.valueOf(organizationDO.getStatus()),
                 organizationDO.getDescription());
         organization.setCreatedAt(organizationDO.getCreatedAt());
         organization.setUpdatedAt(organizationDO.getUpdatedAt());
@@ -66,8 +66,8 @@ public class OrganizationAssembler implements InfrastructureAssembler {
      * @param tagIds         标签 ID 列表
      * @return 组织聚合
      */
-    public static Organization toDomain(OrganizationDO organizationDO, List<String> tagIds) {
-        Organization organization = toDomain(organizationDO);
+    public static OrganizationDomainAggregate toDomain(OrganizationDO organizationDO, List<String> tagIds) {
+        OrganizationDomainAggregate organization = toDomain(organizationDO);
         if (organization != null) {
             organization.setTagIds(tagIds);
         }

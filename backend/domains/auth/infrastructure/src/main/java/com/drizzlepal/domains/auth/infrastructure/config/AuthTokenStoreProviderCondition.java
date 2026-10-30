@@ -17,12 +17,12 @@ public class AuthTokenStoreProviderCondition implements Condition {
         if (attributes == null) {
             return false;
         }
-        Provider expected = (Provider) attributes.get("value");
+        ProviderDomainAggregate expected = (ProviderDomainAggregate) attributes.get("value");
         boolean matchIfMissing = (boolean) attributes.get("matchIfMissing");
         String configured = context.getEnvironment().getProperty(PROVIDER_KEY);
         if (configured == null || configured.isBlank()) {
-            return matchIfMissing && expected == Provider.DB;
+            return matchIfMissing && expected == ProviderDomainAggregate.DB;
         }
-        return expected == Provider.valueOf(configured.trim().toUpperCase());
+        return expected == ProviderDomainAggregate.valueOf(configured.trim().toUpperCase());
     }
 }

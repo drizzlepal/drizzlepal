@@ -6,9 +6,9 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.tag.domain.model.aggregate.Tag;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagId;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagDO;
 
 @Component
@@ -20,7 +20,7 @@ public class TagAssembler implements InfrastructureAssembler {
      * @param dataObject 标签数据对象
      * @return 标签领域模型
      */
-    public Tag toDomain(TagDO dataObject) {
+    public TagDomainAggregate toDomain(TagDO dataObject) {
         return toDomain(dataObject, Set.of());
     }
 
@@ -31,7 +31,7 @@ public class TagAssembler implements InfrastructureAssembler {
      * @param categoryIds 类别标识集合
      * @return 标签领域模型
      */
-    public Tag toDomain(TagDO dataObject, Set<TagCategoryId> categoryIds) {
+    public TagDomainAggregate toDomain(TagDO dataObject, Set<TagCategoryIdDomainValueObj> categoryIds) {
         return toDomain(dataObject, categoryIds, Set.of(), 0);
     }
 
@@ -44,12 +44,12 @@ public class TagAssembler implements InfrastructureAssembler {
      * @param usageCount  使用次数
      * @return 标签领域模型
      */
-    public Tag toDomain(TagDO dataObject, Set<TagCategoryId> categoryIds, java.util.Set<String> aliases,
+    public TagDomainAggregate toDomain(TagDO dataObject, Set<TagCategoryIdDomainValueObj> categoryIds, java.util.Set<String> aliases,
             int usageCount) {
         if (dataObject == null) {
             return null;
         }
-        Tag tag = new Tag(new TagId(dataObject.getId()), dataObject.getName(), dataObject.getSlug(),
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(dataObject.getId()), dataObject.getName(), dataObject.getSlug(),
                 dataObject.getColor(), dataObject.getDescription(), categoryIds);
         if (aliases != null) {
             tag.replaceAliases(aliases);
@@ -72,7 +72,7 @@ public class TagAssembler implements InfrastructureAssembler {
      * @param tag 标签领域模型
      * @return 标签数据对象
      */
-    public TagDO toDataObject(Tag tag) {
+    public TagDO toDataObject(TagDomainAggregate tag) {
         TagDO dataObject = new TagDO();
         dataObject.setId(tag.getId().getValue());
         dataObject.setName(tag.getName());
@@ -90,8 +90,8 @@ public class TagAssembler implements InfrastructureAssembler {
      * @param categoryIds 类别标识集合
      * @return 类别标识值集合
      */
-    public Set<String> toCategoryIdValues(Set<TagCategoryId> categoryIds) {
-        return categoryIds.stream().map(TagCategoryId::getValue).collect(Collectors.toSet());
+    public Set<String> toCategoryIdValues(Set<TagCategoryIdDomainValueObj> categoryIds) {
+        return categoryIds.stream().map(TagCategoryIdDomainValueObj::getValue).collect(Collectors.toSet());
     }
 
 }

@@ -5,9 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.tool.domain.model.aggregate.Tool;
-import com.drizzlepal.domains.tool.domain.model.enums.ToolCategory;
-import com.drizzlepal.domains.tool.domain.model.valueobject.ToolId;
+import com.drizzlepal.domains.tool.domain.model.aggregate.ToolDomainAggregate;
+import com.drizzlepal.domains.tool.domain.model.enums.ToolCategoryDomainEnum;
+import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj;
 import com.drizzlepal.domains.tool.infrastructure.persistence.dataobject.ToolDO;
 
 @Component
@@ -19,12 +19,12 @@ public class ToolAssembler implements InfrastructureAssembler {
      * @param dataObject 工具数据对象
      * @return 工具领域聚合，入参为空时返回 null
      */
-    public Tool toDomain(ToolDO dataObject) {
+    public ToolDomainAggregate toDomain(ToolDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        Tool tool = new Tool(new ToolId(dataObject.getId()), dataObject.getCode(), dataObject.getName(),
-                dataObject.getDescription(), ToolCategory.valueOf(dataObject.getCategory()), dataObject.getIcon(),
+        ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj(dataObject.getId()), dataObject.getCode(), dataObject.getName(),
+                dataObject.getDescription(), ToolCategoryDomainEnum.valueOf(dataObject.getCategory()), dataObject.getIcon(),
                 Boolean.TRUE.equals(dataObject.getEnabled()),
                 dataObject.getSortOrder() == null ? 0 : dataObject.getSortOrder(),
                 Boolean.TRUE.equals(dataObject.getBuiltIn()), List.of());
@@ -45,8 +45,8 @@ public class ToolAssembler implements InfrastructureAssembler {
      * @param tagIds     标签标识列表
      * @return 工具领域聚合
      */
-    public Tool toDomain(ToolDO dataObject, List<String> tagIds) {
-        Tool tool = toDomain(dataObject);
+    public ToolDomainAggregate toDomain(ToolDO dataObject, List<String> tagIds) {
+        ToolDomainAggregate tool = toDomain(dataObject);
         if (tool != null) {
             tool.setTagIds(tagIds);
         }
@@ -59,7 +59,7 @@ public class ToolAssembler implements InfrastructureAssembler {
      * @param tool 工具领域聚合
      * @return 工具数据对象
      */
-    public ToolDO toDataObject(Tool tool) {
+    public ToolDO toDataObject(ToolDomainAggregate tool) {
         ToolDO dataObject = new ToolDO();
         dataObject.setId(tool.getId().getValue());
         dataObject.setCode(tool.getCode());

@@ -3,10 +3,10 @@ package com.drizzlepal.domains.medgo.shift.infrastructure.assembler;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
-import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShift;
-import com.drizzlepal.domains.medgo.shift.domain.model.enums.ShiftStatus;
-import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftId;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
+import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShiftDomainAggregate;
+import com.drizzlepal.domains.medgo.shift.domain.model.enums.ShiftStatusDomainEnum;
+import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftIdDomainValueObj;
 import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.dataobject.DoctorShiftDO;
 
 /** 号源排班装配器。 */
@@ -19,11 +19,11 @@ public class DoctorShiftAssembler implements InfrastructureAssembler {
      * @param dataObject 号源排班数据对象
      * @return 号源排班领域聚合，入参为空时返回 null
      */
-    public DoctorShift toDomain(DoctorShiftDO dataObject) {
+    public DoctorShiftDomainAggregate toDomain(DoctorShiftDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        DoctorShift shift = new DoctorShift(new DoctorShiftId(dataObject.getId()), dataObject.getDoctorId(),
+        DoctorShiftDomainAggregate shift = new DoctorShiftDomainAggregate(new DoctorShiftIdDomainValueObj(dataObject.getId()), dataObject.getDoctorId(),
                 dataObject.getDeptId(), dataObject.getShiftDate(), parsePeriod(dataObject.getPeriod()),
                 dataObject.getTimeRange(), dataObject.getFee(),
                 dataObject.getTotalQuota() == null ? 0 : dataObject.getTotalQuota());
@@ -45,7 +45,7 @@ public class DoctorShiftAssembler implements InfrastructureAssembler {
      * @param shift 号源排班领域聚合
      * @return 号源排班数据对象
      */
-    public DoctorShiftDO toDataObject(DoctorShift shift) {
+    public DoctorShiftDO toDataObject(DoctorShiftDomainAggregate shift) {
         DoctorShiftDO dataObject = new DoctorShiftDO();
         dataObject.setId(shift.getId().getValue());
         dataObject.setDoctorId(shift.getDoctorId());
@@ -60,25 +60,25 @@ public class DoctorShiftAssembler implements InfrastructureAssembler {
         return dataObject;
     }
 
-    private SlotPeriod parsePeriod(String value) {
+    private SlotPeriodDomainEnum parsePeriod(String value) {
         if (value == null || value.isBlank()) {
-            return SlotPeriod.MORNING;
+            return SlotPeriodDomainEnum.MORNING;
         }
         try {
-            return SlotPeriod.valueOf(value);
+            return SlotPeriodDomainEnum.valueOf(value);
         } catch (IllegalArgumentException ex) {
-            return SlotPeriod.MORNING;
+            return SlotPeriodDomainEnum.MORNING;
         }
     }
 
-    private ShiftStatus parseStatus(String value) {
+    private ShiftStatusDomainEnum parseStatus(String value) {
         if (value == null || value.isBlank()) {
-            return ShiftStatus.OPEN;
+            return ShiftStatusDomainEnum.OPEN;
         }
         try {
-            return ShiftStatus.valueOf(value);
+            return ShiftStatusDomainEnum.valueOf(value);
         } catch (IllegalArgumentException ex) {
-            return ShiftStatus.OPEN;
+            return ShiftStatusDomainEnum.OPEN;
         }
     }
 

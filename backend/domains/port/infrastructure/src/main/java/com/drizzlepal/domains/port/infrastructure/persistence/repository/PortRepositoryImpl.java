@@ -12,18 +12,18 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
-import com.drizzlepal.domains.port.domain.model.aggregate.Port;
-import com.drizzlepal.domains.port.domain.model.enums.PortCategory;
-import com.drizzlepal.domains.port.domain.model.enums.PortType;
-import com.drizzlepal.domains.port.domain.model.valueobject.PortId;
-import com.drizzlepal.domains.port.domain.repository.PortRepository;
+import com.drizzlepal.domains.port.domain.model.aggregate.PortDomainAggregate;
+import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
+import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
+import com.drizzlepal.domains.port.domain.model.valueobject.PortIdDomainValueObj;
+import com.drizzlepal.domains.port.domain.repository.PortRepositoryDomainRepository;
 import com.drizzlepal.domains.port.infrastructure.assembler.PortAssembler;
 import com.drizzlepal.domains.port.infrastructure.persistence.dataobject.PortDO;
 import com.drizzlepal.domains.port.infrastructure.persistence.mapper.PortMapper;
 
 /** 端口仓储实现。 */
 @Repository
-public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, PortDO> implements PortRepository {
+public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, PortDO> implements PortRepositoryDomainRepository {
 
     private final PortAssembler assembler;
 
@@ -43,7 +43,7 @@ public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, Po
     }
 
     @Override
-    public Port save(Port port) {
+    public PortDomainAggregate save(PortDomainAggregate port) {
         PortDO dataObject = assembler.toDataObject(port);
         saveOrUpdate(dataObject);
         port.setCreatedBy(dataObject.getCreatedBy());
@@ -54,12 +54,12 @@ public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, Po
     }
 
     @Override
-    public Optional<Port> findById(PortId id) {
+    public Optional<PortDomainAggregate> findById(PortIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(assembler::toDomain);
     }
 
     @Override
-    public PageResult<Port> page(Pageable pageable, String keyword, PortType type, PortCategory category,
+    public PageResult<PortDomainAggregate> page(Pageable pageable, String keyword, PortTypeDomainEnum type, PortCategoryDomainEnum category,
             Boolean enabled) {
         Page<PortDO> page = new Page<>(pageable.getPage(), pageable.getSize());
         LambdaQueryWrapper<PortDO> wrapper = new LambdaQueryWrapper<>();
@@ -82,7 +82,7 @@ public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, Po
     }
 
     @Override
-    public boolean existsByNameAndIdNot(String name, PortId id) {
+    public boolean existsByNameAndIdNot(String name, PortIdDomainValueObj id) {
         LambdaQueryWrapper<PortDO> wrapper = new LambdaQueryWrapper<PortDO>().eq(PortDO::getName, name)
                 .eq(PortDO::getDeleted, Boolean.FALSE);
         if (id != null) {
@@ -95,7 +95,7 @@ public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, Po
      * 软删除端口。
      */
     @Override
-    public void deleteById(PortId id) {
+    public void deleteById(PortIdDomainValueObj id) {
         findById(id).ifPresent(port -> {
             port.disable();
             PortDO dataObject = new PortDO();
@@ -129,21 +129,21 @@ public class PortRepositoryImpl extends BaseMybatisPlusRepository<PortMapper, Po
     }
 
     @Override
-    public List<Port> findByCategory(PortCategory category) {
+    public List<PortDomainAggregate> findByCategory(PortCategoryDomainEnum category) {
         LambdaQueryWrapper<PortDO> wrapper = new LambdaQueryWrapper<PortDO>().eq(PortDO::getCategory, category.name())
                 .eq(PortDO::getDeleted, Boolean.FALSE);
         return mapper.selectList(wrapper).stream().map(assembler::toDomain).toList();
     }
 
     @Override
-    public Optional<Port> findByCode(String code) {
+    public Optional<PortDomainAggregate> findByCode(String code) {
         LambdaQueryWrapper<PortDO> wrapper = new LambdaQueryWrapper<PortDO>().eq(PortDO::getCode, code)
                 .eq(PortDO::getDeleted, Boolean.FALSE);
         return Optional.ofNullable(mapper.selectOne(wrapper)).map(assembler::toDomain);
     }
 
     @Override
-    public List<Port> findAll() {
+    public List<PortDomainAggregate> findAll() {
         LambdaQueryWrapper<PortDO> wrapper = new LambdaQueryWrapper<PortDO>().eq(PortDO::getDeleted, Boolean.FALSE)
                 .orderByDesc(PortDO::getCreatedAt);
         return mapper.selectList(wrapper).stream().map(assembler::toDomain).toList();

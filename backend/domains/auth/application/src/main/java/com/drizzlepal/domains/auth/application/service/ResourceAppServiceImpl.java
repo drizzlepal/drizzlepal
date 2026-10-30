@@ -8,31 +8,31 @@ import com.drizzlepal.domains.auth.application.dto.ResourceAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateResourceAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Resource;
-import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceId;
-import com.drizzlepal.domains.auth.domain.model.enums.ResourceType;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedException;
+import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.enums.ResourceTypeDomainEnum;
+import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.auth.domain.port.PermissionCachePort;
-import com.drizzlepal.domains.auth.domain.repository.ResourceRepository;
-import com.drizzlepal.domains.auth.domain.port.TagInfo;
-import com.drizzlepal.domains.auth.domain.port.TagQueryPort;
+import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
+import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.model.valueobject.TagInfoDomainValueObj;
+import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class ResourceAppServiceImpl implements ResourceAppService, ApplicationService {
 
-    private final ResourceRepository resourceRepository;
+    private final ResourceRepositoryDomainRepository resourceRepository;
 
     private final AuthorizationAppService authorizationService;
 
-    private final PermissionCachePort permissionCachePort;
+    private final PermissionCachePortDomainPort permissionCachePort;
 
     private final DomainLogger domainLogger;
 
-    private final TagQueryPort tagQueryPort;
+    private final TagQueryPortDomainPort tagQueryPort;
 
-    public ResourceAppServiceImpl(ResourceRepository resourceRepository, AuthorizationAppService authorizationService,
-            PermissionCachePort permissionCachePort, DomainLogger domainLogger, TagQueryPort tagQueryPort) {
+    public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository, AuthorizationAppService authorizationService,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {
         this.resourceRepository = resourceRepository;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
@@ -44,8 +44,8 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
     public ResourceAppDto create(CreateResourceAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.create");
         ensureTagExists(command.getTagId());
-        ResourceId id = new ResourceId(command.getId());
-        Resource resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
+        ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
+        ResourceDomainAggregate resource = new ResourceDomainAggregate(id, ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
@@ -58,10 +58,10 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
     public ResourceAppDto update(UpdateResourceAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.update");
         ensureTagExists(command.getTagId());
-        ResourceId id = new ResourceId(command.getId());
-        Resource existed = resourceRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
+        ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
+        ResourceDomainAggregate existed = resourceRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
         boolean builtIn = existed.isBuiltIn();
-        Resource resource = new Resource(id, ResourceType.valueOf(command.getType()), command.getName());
+        ResourceDomainAggregate resource = new ResourceDomainAggregate(id, ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
         resource.setBuiltIn(builtIn);
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
@@ -74,8 +74,8 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
     @Override
     public ResourceAppDto findById(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.detail");
-        ResourceId resourceId = new ResourceId(id);
-        Resource resource = resourceRepository.findById(resourceId)
+        ResourceIdDomainValueObj resourceId = new ResourceIdDomainValueObj(id);
+        ResourceDomainAggregate resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
         return toResult(resource);
     }
@@ -89,7 +89,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
     @Override
     public PageResult<ResourceAppDto> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.page");
-        PageResult<Resource> resourcePage = resourceRepository.findPage(pageable.getPage(), pageable.getSize(),
+        PageResult<ResourceDomainAggregate> resourcePage = resourceRepository.findPage(pageable.getPage(), pageable.getSize(),
                 keyword);
         List<ResourceAppDto> records = resourcePage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, resourcePage.getTotal(), resourcePage.getPage(), resourcePage.getSize());
@@ -98,19 +98,19 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
     @Override
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.delete");
-        ResourceId resourceId = new ResourceId(id);
-        Resource resource = resourceRepository.findById(resourceId)
+        ResourceIdDomainValueObj resourceId = new ResourceIdDomainValueObj(id);
+        ResourceDomainAggregate resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
         if (resource.isBuiltIn()
                 && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
-            throw new BuiltInEntityProtectedException("资源", id);
+            throw new BuiltInEntityProtectedExceptionDomainException("资源", id);
         }
         resourceRepository.deleteById(resourceId);
         permissionCachePort.evictAll();
         domainLogger.operation("删除资源 resourceId={}", resourceId.getValue());
     }
 
-    private ResourceAppDto toResult(Resource resource) {
+    private ResourceAppDto toResult(ResourceDomainAggregate resource) {
         return new ResourceAppDto(resource.getId().getValue(), resource.getType().name(), resource.getName(),
                 resource.getCreatedAt(), resource.getUpdatedAt(), resource.getCreatedBy(), resource.getUpdatedBy(),
                 resource.isBuiltIn(), resource.getTagId());
@@ -120,7 +120,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         if (tagId == null || tagId.isBlank()) {
             return;
         }
-        List<TagInfo> tags = tagQueryPort.findByIds(List.of(tagId));
+        List<TagInfoDomainValueObj> tags = tagQueryPort.findByIds(List.of(tagId));
         if (tags.isEmpty()) {
             throw new EntityNotFoundAppException("标签不存在");
         }

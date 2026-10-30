@@ -8,12 +8,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshToken;
-import com.drizzlepal.domains.auth.domain.model.aggregate.Session;
-import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionId;
-import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatus;
-import com.drizzlepal.domains.auth.domain.model.valueobject.UserId;
+import com.drizzlepal.domains.auth.domain.model.aggregate.RefreshTokenDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.aggregate.SessionDomainAggregate;
+import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.infrastructure.AbstractIntegrationTest;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshTokenMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionMapper;
@@ -39,10 +39,10 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
         sessionMapper.delete(null);
     }
 
-    private Session createSession(String sessionIdStr) {
+    private SessionDomainAggregate createSession(String sessionIdStr) {
         LocalDateTime now = LocalDateTime.now();
-        Session session = new Session(new SessionId(sessionIdStr), new UserId("rt-test-user"), "web", "device-rt",
-                "10.0.0.1", "Firefox", SessionStatus.ACTIVE, now, now, now.plusDays(30), null);
+        SessionDomainAggregate session = new SessionDomainAggregate(new SessionIdDomainValueObj(sessionIdStr), new UserIdDomainValueObj("rt-test-user"), "web", "device-rt",
+                "10.0.0.1", "Firefox", SessionStatusDomainValueObj.ACTIVE, now, now, now.plusDays(30), null);
         sessionRepository.save(session);
         return session;
     }
@@ -50,11 +50,11 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
     @Test
     void saveAndFindById() {
         createSession("rt-session-1");
-        RefreshToken rt = new RefreshToken(new RefreshTokenId("rt-1"), new SessionId("rt-session-1"), "hash-abc-123",
+        RefreshTokenDomainAggregate rt = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-1"), new SessionIdDomainValueObj("rt-session-1"), "hash-abc-123",
                 LocalDateTime.now().plusDays(30), null, null);
         refreshTokenRepository.save(rt);
 
-        RefreshToken found = refreshTokenRepository.findById(new RefreshTokenId("rt-1")).orElseThrow();
+        RefreshTokenDomainAggregate found = refreshTokenRepository.findById(new RefreshTokenIdDomainValueObj("rt-1")).orElseThrow();
         TestIo.input("refreshTokenId", "rt-1");
         TestIo.output("tokenHash", found.getTokenHash());
         TestIo.output("sessionId", found.getSessionId().getValue());
@@ -65,11 +65,11 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
     @Test
     void findActiveByTokenHash() {
         createSession("rt-session-2");
-        RefreshToken rt = new RefreshToken(new RefreshTokenId("rt-2"), new SessionId("rt-session-2"),
+        RefreshTokenDomainAggregate rt = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-2"), new SessionIdDomainValueObj("rt-session-2"),
                 "hash-find-by-token-hash", LocalDateTime.now().plusDays(30), null, null);
         refreshTokenRepository.save(rt);
 
-        RefreshToken found = refreshTokenRepository.findActiveByTokenHash("hash-find-by-token-hash").orElseThrow();
+        RefreshTokenDomainAggregate found = refreshTokenRepository.findActiveByTokenHash("hash-find-by-token-hash").orElseThrow();
         TestIo.input("tokenHash", "hash-find-by-token-hash");
         TestIo.output("refreshTokenId", found.getId().getValue());
         assertEquals("rt-2", found.getId().getValue());
@@ -78,7 +78,7 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
     @Test
     void findActiveByTokenHash_shouldReturnEmptyForRevoked() {
         createSession("rt-session-expired");
-        RefreshToken rt = new RefreshToken(new RefreshTokenId("rt-revoked"), new SessionId("rt-session-expired"),
+        RefreshTokenDomainAggregate rt = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-revoked"), new SessionIdDomainValueObj("rt-session-expired"),
                 "hash-revoked-token", LocalDateTime.now().plusDays(30), null, LocalDateTime.now());
         refreshTokenRepository.save(rt);
 
@@ -90,11 +90,11 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
     @Test
     void findActiveBySessionId() {
         createSession("rt-session-3");
-        RefreshToken rt = new RefreshToken(new RefreshTokenId("rt-3"), new SessionId("rt-session-3"), "hash-by-session",
+        RefreshTokenDomainAggregate rt = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-3"), new SessionIdDomainValueObj("rt-session-3"), "hash-by-session",
                 LocalDateTime.now().plusDays(30), null, null);
         refreshTokenRepository.save(rt);
 
-        RefreshToken found = refreshTokenRepository.findActiveBySessionId(new SessionId("rt-session-3")).orElseThrow();
+        RefreshTokenDomainAggregate found = refreshTokenRepository.findActiveBySessionId(new SessionIdDomainValueObj("rt-session-3")).orElseThrow();
         TestIo.input("sessionId", "rt-session-3");
         TestIo.output("refreshTokenId", found.getId().getValue());
         assertEquals("rt-3", found.getId().getValue());
@@ -103,12 +103,12 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
     @Test
     void revokeById() {
         createSession("rt-session-revoke-by-id");
-        RefreshToken rt = new RefreshToken(new RefreshTokenId("rt-revoke-by-id"),
-                new SessionId("rt-session-revoke-by-id"), "hash-revoke-by-id", LocalDateTime.now().plusDays(30), null,
+        RefreshTokenDomainAggregate rt = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-revoke-by-id"),
+                new SessionIdDomainValueObj("rt-session-revoke-by-id"), "hash-revoke-by-id", LocalDateTime.now().plusDays(30), null,
                 null);
         refreshTokenRepository.save(rt);
 
-        refreshTokenRepository.revokeById(new RefreshTokenId("rt-revoke-by-id"));
+        refreshTokenRepository.revokeById(new RefreshTokenIdDomainValueObj("rt-revoke-by-id"));
 
         TestIo.input("refreshTokenId", "rt-revoke-by-id");
         TestIo.output("isEmpty", refreshTokenRepository.findActiveByTokenHash("hash-revoke-by-id").isEmpty());
@@ -118,12 +118,12 @@ class RefreshTokenRepositoryImplIntegrationTest extends AbstractIntegrationTest 
     @Test
     void revokeBySessionId() {
         createSession("rt-session-bulk");
-        refreshTokenRepository.save(new RefreshToken(new RefreshTokenId("rt-bulk-1"), new SessionId("rt-session-bulk"),
+        refreshTokenRepository.save(new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-bulk-1"), new SessionIdDomainValueObj("rt-session-bulk"),
                 "hash-bulk-1", LocalDateTime.now().plusDays(30), null, null));
-        refreshTokenRepository.save(new RefreshToken(new RefreshTokenId("rt-bulk-2"), new SessionId("rt-session-bulk"),
+        refreshTokenRepository.save(new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-bulk-2"), new SessionIdDomainValueObj("rt-session-bulk"),
                 "hash-bulk-2", LocalDateTime.now().plusDays(30), null, null));
 
-        refreshTokenRepository.revokeBySessionId(new SessionId("rt-session-bulk"));
+        refreshTokenRepository.revokeBySessionId(new SessionIdDomainValueObj("rt-session-bulk"));
 
         TestIo.input("sessionId", "rt-session-bulk");
         TestIo.output("bulk1Empty", refreshTokenRepository.findActiveByTokenHash("hash-bulk-1").isEmpty());

@@ -4,26 +4,26 @@ import java.util.List;
 import java.util.Map;
 
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.port.domain.model.aggregate.Port;
+import com.drizzlepal.domains.port.domain.model.aggregate.PortDomainAggregate;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
- * Port 应用服务接口：CRUD + 调用端口。
+ * PortDomainAggregate 应用服务接口：CRUD + 调用端口。
  */
 public interface PortAppService extends ApplicationService {
 
-    Port createPort(Port port);
+    PortDomainAggregate createPort(PortDomainAggregate port);
 
-    Port getPortById(String id);
+    PortDomainAggregate getPortById(String id);
 
-    PageResult<Port> pagePorts(Pageable pageable, String keyword, String type, String category, Boolean enabled);
+    PageResult<PortDomainAggregate> pagePorts(Pageable pageable, String keyword, String type, String category, Boolean enabled);
 
-    List<Port> getAllPorts();
+    List<PortDomainAggregate> getAllPorts();
 
-    List<Port> getPortsByCategory(String category);
+    List<PortDomainAggregate> getPortsByCategory(String category);
 
-    Port updatePort(Port port);
+    PortDomainAggregate updatePort(PortDomainAggregate port);
 
     void deletePort(String id);
 

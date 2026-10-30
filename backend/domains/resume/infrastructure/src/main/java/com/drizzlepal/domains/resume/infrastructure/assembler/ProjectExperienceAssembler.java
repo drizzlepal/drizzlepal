@@ -3,8 +3,8 @@ package com.drizzlepal.domains.resume.infrastructure.assembler;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
-import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperience;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceId;
+import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperienceDomainAggregate;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceIdDomainValueObj;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ProjectExperienceDO;
 
 /** 项目经历装配器：项目经历数据对象与领域对象互转。 */
@@ -17,11 +17,11 @@ public class ProjectExperienceAssembler implements InfrastructureAssembler {
      * @param dataObject 项目经历数据对象
      * @return 项目经历领域对象
      */
-    public ProjectExperience toDomain(ProjectExperienceDO dataObject) {
+    public ProjectExperienceDomainAggregate toDomain(ProjectExperienceDO dataObject) {
         if (dataObject == null) {
             return null;
         }
-        ProjectExperience project = new ProjectExperience(new ProjectExperienceId(dataObject.getId()),
+        ProjectExperienceDomainAggregate project = new ProjectExperienceDomainAggregate(new ProjectExperienceIdDomainValueObj(dataObject.getId()),
                 dataObject.getOwnerId(), dataObject.getName(), dataObject.getOrganization(), dataObject.getRole(),
                 dataObject.getStartDate(), dataObject.getEndDate(), dataObject.getTechStack(),
                 dataObject.getHighlights(), dataObject.getDescription());
@@ -41,7 +41,7 @@ public class ProjectExperienceAssembler implements InfrastructureAssembler {
      * @param project 项目经历领域对象
      * @return 项目经历数据对象
      */
-    public ProjectExperienceDO toDataObject(ProjectExperience project) {
+    public ProjectExperienceDO toDataObject(ProjectExperienceDomainAggregate project) {
         ProjectExperienceDO dataObject = new ProjectExperienceDO();
         dataObject.setId(project.getId().getValue());
         dataObject.setOwnerId(project.getOwnerId());

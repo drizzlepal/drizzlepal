@@ -17,8 +17,8 @@ import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScope;
-import com.drizzlepal.domains.auth.domain.repository.UserRepository;
+import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 
 @Component
 @DubboService
@@ -26,12 +26,12 @@ public class AuthApiServiceImpl implements AuthRpcApi {
 
     private final AuthAppService authApplicationService;
 
-    private final UserRepository userRepository;
+    private final UserRepositoryDomainRepository userRepository;
 
     private final AuthorizationAppService authorizationService;
 
     public AuthApiServiceImpl(AuthAppService authApplicationService, AuthorizationAppService authorizationService,
-            UserRepository userRepository) {
+            UserRepositoryDomainRepository userRepository) {
         this.authApplicationService = authApplicationService;
         this.authorizationService = authorizationService;
         this.userRepository = userRepository;
@@ -53,7 +53,7 @@ public class AuthApiServiceImpl implements AuthRpcApi {
             return new ResourceAccessRpcApiResult(result.isGranted(), false, false, List.of(), List.of(), List.of(),
                     List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
-        DataAccessScope scope = result.getDataScope();
+        DataAccessScopeDomainValueObj scope = result.getDataScope();
         return new ResourceAccessRpcApiResult(true, true, scope.isSelfOnly(), List.copyOf(scope.getCategoryWhitelist()),
                 List.copyOf(scope.getCategoryBlacklist()), List.copyOf(scope.getTagWhitelist()),
                 List.copyOf(scope.getTagBlacklist()), List.copyOf(scope.getOrganizationWhitelist()),

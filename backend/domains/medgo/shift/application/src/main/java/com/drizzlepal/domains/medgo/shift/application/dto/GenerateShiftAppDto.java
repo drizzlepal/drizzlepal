@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriod;
+import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEnum;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 生成排班命令。 */
@@ -16,7 +16,7 @@ public class GenerateShiftAppDto  implements ApplicationDto{
 
     private final int days;
 
-    private final List<SlotPeriod> periods;
+    private final List<SlotPeriodDomainEnum> periods;
 
     private final String timeRange;
 
@@ -35,7 +35,7 @@ public class GenerateShiftAppDto  implements ApplicationDto{
      * @param fee        挂号费用
      * @param totalQuota 总号源数
      */
-    public GenerateShiftAppDto(String doctorId, LocalDate startDate, int days, List<SlotPeriod> periods,
+    public GenerateShiftAppDto(String doctorId, LocalDate startDate, int days, List<SlotPeriodDomainEnum> periods,
             String timeRange, BigDecimal fee, int totalQuota) {
         this.doctorId = doctorId;
         this.startDate = startDate;
@@ -58,7 +58,7 @@ public class GenerateShiftAppDto  implements ApplicationDto{
         return days;
     }
 
-    public List<SlotPeriod> getPeriods() {
+    public List<SlotPeriodDomainEnum> getPeriods() {
         return periods;
     }
 

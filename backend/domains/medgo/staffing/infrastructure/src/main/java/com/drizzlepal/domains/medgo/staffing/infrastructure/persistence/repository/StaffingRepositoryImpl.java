@@ -8,11 +8,11 @@ import org.springframework.stereotype.Component;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.medgo.shared.domain.exception.DoctorNotFoundException;
-import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Department;
-import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.Doctor;
-import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitle;
-import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepository;
+import com.drizzlepal.domains.medgo.shared.domain.exception.DoctorNotFoundDomainException;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.DepartmentDomainAggregate;
+import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.DoctorDomainAggregate;
+import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
+import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DepartmentAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DoctorAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject.DepartmentDO;
@@ -24,7 +24,7 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
  * 科室与医生查询实现。
  */
 @Component
-public class StaffingRepositoryImpl implements StaffingRepository {
+public class StaffingRepositoryImpl implements StaffingRepositoryDomainRepository {
 
     private final DepartmentMapper departmentMapper;
 
@@ -51,19 +51,19 @@ public class StaffingRepositoryImpl implements StaffingRepository {
     }
 
     @Override
-    public PageResult<Department> listDepartments(int page, int size) {
+    public PageResult<DepartmentDomainAggregate> listDepartments(int page, int size) {
         Page<DepartmentDO> mpPage = new Page<>(page, size);
         QueryWrapper<DepartmentDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.orderByAsc("sort");
         wrapper.orderByAsc("created_at");
         Page<DepartmentDO> result = departmentMapper.selectPage(mpPage, wrapper);
-        List<Department> records = result.getRecords().stream().map(departmentAssembler::toDomain).toList();
+        List<DepartmentDomainAggregate> records = result.getRecords().stream().map(departmentAssembler::toDomain).toList();
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
     @Override
-    public PageResult<Doctor> listDoctors(String deptId, String keyword, DoctorTitle title, int page, int size) {
+    public PageResult<DoctorDomainAggregate> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page, int size) {
         Page<DoctorDO> mpPage = new Page<>(page, size);
         QueryWrapper<DoctorDO> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -82,10 +82,10 @@ public class StaffingRepositoryImpl implements StaffingRepository {
     }
 
     @Override
-    public Doctor getDoctor(String doctorId) {
+    public DoctorDomainAggregate getDoctor(String doctorId) {
         DoctorDO dataObject = findActiveDoctor(doctorId);
         if (dataObject == null) {
-            throw new DoctorNotFoundException(doctorId);
+            throw new DoctorNotFoundDomainException(doctorId);
         }
         return doctorAssembler.toDomain(dataObject);
     }
@@ -95,7 +95,7 @@ public class StaffingRepositoryImpl implements StaffingRepository {
         return departmentName(deptId);
     }
 
-    private List<Doctor> toDomains(List<DoctorDO> records) {
+    private List<DoctorDomainAggregate> toDomains(List<DoctorDO> records) {
         return records.stream().map(dataObject -> doctorAssembler.toDomain(dataObject)).toList();
     }
 

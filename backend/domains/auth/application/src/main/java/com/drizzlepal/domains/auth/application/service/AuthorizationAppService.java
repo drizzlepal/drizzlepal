@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.application.service;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
 import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
-import com.drizzlepal.domains.auth.domain.model.enums.DataScopeType;
+import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
 
 public interface AuthorizationAppService extends ApplicationService {
 
@@ -15,7 +15,7 @@ public interface AuthorizationAppService extends ApplicationService {
      * 解析数据范围类型（deprecated：多策略合成后无法用单枚举表达，新代码用 {@link #resolveDataScopeFilter}）。
      */
     @Deprecated
-    DataScopeType resolveDataScope(String userId, String resourceId);
+    DataScopeTypeDomainEnum resolveDataScope(String userId, String resourceId);
 
     /**
      * 解析归一化数据范围过滤器（selfOnly + 各黑名单集合）。

@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.tag.application.service.TagCategoryDomainAppService;
-import com.drizzlepal.domains.tag.domain.exception.InvalidTagCategoryTreeException;
-import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategory;
-import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryId;
-import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepository;
+import com.drizzlepal.domains.tag.domain.exception.InvalidTagCategoryTreeExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,70 +26,70 @@ class TagCategoryDomainServiceTest {
 
         TestIo.input("categoryId", "c1");
         TestIo.input("parentId", "c1");
-        TestIo.output("exception", InvalidTagCategoryTreeException.class.getSimpleName());
-        assertThrows(InvalidTagCategoryTreeException.class,
-                () -> service.validateParent(new TagCategoryId("c1"), new TagCategoryId("c1")));
+        TestIo.output("exception", InvalidTagCategoryTreeExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidTagCategoryTreeExceptionDomainException.class,
+                () -> service.validateParent(new TagCategoryIdDomainValueObj("c1"), new TagCategoryIdDomainValueObj("c1")));
     }
 
     @Test
     void validateParent_shouldRejectCycle() {
         InMemoryTagCategoryRepository repository = new InMemoryTagCategoryRepository();
-        repository.save(new TagCategory(new TagCategoryId("root"), "Root", null, 1, null));
-        repository.save(new TagCategory(new TagCategoryId("child"), "Child", new TagCategoryId("root"), 1, null));
+        repository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "Root", null, 1, null));
+        repository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("child"), "Child", new TagCategoryIdDomainValueObj("root"), 1, null));
         TagCategoryDomainAppService service = new TagCategoryDomainAppService(repository);
 
         TestIo.input("categoryId", "root");
         TestIo.input("parentId", "child");
-        TestIo.output("exception", InvalidTagCategoryTreeException.class.getSimpleName());
-        assertThrows(InvalidTagCategoryTreeException.class,
-                () -> service.validateParent(new TagCategoryId("root"), new TagCategoryId("child")));
+        TestIo.output("exception", InvalidTagCategoryTreeExceptionDomainException.class.getSimpleName());
+        assertThrows(InvalidTagCategoryTreeExceptionDomainException.class,
+                () -> service.validateParent(new TagCategoryIdDomainValueObj("root"), new TagCategoryIdDomainValueObj("child")));
     }
 
     @Test
     void validateParent_shouldAllowValidParent() {
         InMemoryTagCategoryRepository repository = new InMemoryTagCategoryRepository();
-        repository.save(new TagCategory(new TagCategoryId("root"), "Root", null, 1, null));
+        repository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "Root", null, 1, null));
         TagCategoryDomainAppService service = new TagCategoryDomainAppService(repository);
 
         TestIo.input("categoryId", "child");
         TestIo.input("parentId", "root");
         TestIo.output("result", "ok");
-        assertDoesNotThrow(() -> service.validateParent(new TagCategoryId("child"), new TagCategoryId("root")));
+        assertDoesNotThrow(() -> service.validateParent(new TagCategoryIdDomainValueObj("child"), new TagCategoryIdDomainValueObj("root")));
     }
 
-    private static class InMemoryTagCategoryRepository implements TagCategoryRepository {
+    private static class InMemoryTagCategoryRepository implements TagCategoryRepositoryDomainRepository {
 
-        private final Map<TagCategoryId, TagCategory> store = new HashMap<>();
+        private final Map<TagCategoryIdDomainValueObj, TagCategoryDomainAggregate> store = new HashMap<>();
 
         @Override
-        public TagCategory save(TagCategory category) {
+        public TagCategoryDomainAggregate save(TagCategoryDomainAggregate category) {
             store.put(category.getId(), category);
             return category;
         }
 
         @Override
-        public Optional<TagCategory> findById(TagCategoryId id) {
+        public Optional<TagCategoryDomainAggregate> findById(TagCategoryIdDomainValueObj id) {
             return Optional.ofNullable(store.get(id));
         }
 
         @Override
-        public List<TagCategory> findAll() {
+        public List<TagCategoryDomainAggregate> findAll() {
             return store.values().stream().toList();
         }
 
         @Override
-        public boolean existsByNameAndIdNot(String name, TagCategoryId id) {
+        public boolean existsByNameAndIdNot(String name, TagCategoryIdDomainValueObj id) {
             return store.values().stream().anyMatch(
                     category -> name.equals(category.getName()) && (id == null || !id.equals(category.getId())));
         }
 
         @Override
-        public void deleteById(TagCategoryId id) {
+        public void deleteById(TagCategoryIdDomainValueObj id) {
             store.remove(id);
         }
 
         @Override
-        public PageResult<TagCategory> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
+        public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
                 Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
             // TODO Auto-generated method stub
             throw new UnsupportedOperationException("Unimplemented method 'findPage'");
