@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
-import com.drizzlepal.domains.message.infrastructure.assembler.MessageInfraAssembler;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageInfraDataObj;
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageInfraMapper;
 
@@ -26,7 +25,6 @@ import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageI
 class MessageInfraRepositoryTest {
 
     private MessageInfraMapper messageMapper;
-    private MessageInfraAssembler messageAssembler;
     private TokenContextProvider tokenContextProvider;
     private MessageInfraRepository repository;
 
@@ -40,9 +38,8 @@ class MessageInfraRepositoryTest {
     @BeforeEach
     void setUp() {
         messageMapper = mock(MessageInfraMapper.class);
-        messageAssembler = mock(MessageInfraAssembler.class);
         tokenContextProvider = mock(TokenContextProvider.class);
-        repository = new MessageInfraRepository(messageMapper, messageAssembler, tokenContextProvider);
+        repository = new MessageInfraRepository(messageMapper, null, tokenContextProvider);
     }
 
     @Test
@@ -51,7 +48,6 @@ class MessageInfraRepositoryTest {
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
         when(messageMapper.selectById(ID)).thenReturn(null);
-        when(messageAssembler.toDataObject(message)).thenReturn(new MessageInfraDataObj());
 
         TestIo.input("messageId", message.getId());
         TestIo.input("receiverId", message.getReceiverId());
@@ -73,8 +69,6 @@ class MessageInfraRepositoryTest {
         dataObject.setReadStatus(false);
         dataObject.setDeleted(false);
         when(messageMapper.selectById(ID)).thenReturn(dataObject);
-        when(messageAssembler.toDomain(dataObject))
-                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
 
         TestIo.input("id", ID);
         Optional<MessageDomainAggregate> result = repository.findById(ID);
@@ -106,8 +100,6 @@ class MessageInfraRepositoryTest {
         dataObject.setReadStatus(false);
         dataObject.setDeleted(false);
         when(messageMapper.selectList(any())).thenReturn(List.of(dataObject));
-        when(messageAssembler.toDomain(dataObject))
-                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
 
         TestIo.input("receiverId", RECEIVER_ID);
         List<MessageDomainAggregate> result = repository.findByReceiverId(RECEIVER_ID, false, null, 0, 10);
@@ -137,8 +129,6 @@ class MessageInfraRepositoryTest {
         existed.setReadStatus(false);
         existed.setDeleted(false);
         when(messageMapper.selectById(ID)).thenReturn(existed);
-        when(messageAssembler.toDomain(existed))
-                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
         when(messageMapper.updateById(any(MessageInfraDataObj.class))).thenReturn(1);
 
         TestIo.input("messageId", ID);
@@ -158,8 +148,6 @@ class MessageInfraRepositoryTest {
         existed.setReadStatus(false);
         existed.setDeleted(false);
         when(messageMapper.selectList(any())).thenReturn(List.of(existed));
-        when(messageAssembler.toDomain(existed))
-                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
         when(messageMapper.updateById(any(MessageInfraDataObj.class))).thenReturn(1);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
 
