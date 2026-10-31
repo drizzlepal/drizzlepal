@@ -74,6 +74,7 @@
             <column name="change_note" type="varchar(256)"/>
             <column name="updated_by" type="varchar(64)"/>
             <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="deleted_at" type="timestamp"/>
             <column name="updated_at" type="timestamp"/>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
