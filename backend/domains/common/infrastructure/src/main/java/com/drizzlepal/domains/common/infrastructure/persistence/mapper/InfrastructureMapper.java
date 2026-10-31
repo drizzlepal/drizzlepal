@@ -1,5 +1,4 @@
 package com.drizzlepal.domains.common.infrastructure.persistence.mapper;
-import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 

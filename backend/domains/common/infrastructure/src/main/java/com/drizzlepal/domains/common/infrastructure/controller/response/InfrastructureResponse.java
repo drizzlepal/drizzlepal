@@ -1,5 +1,4 @@
 package com.drizzlepal.domains.common.infrastructure.controller.response;
-import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /**
  * 基础设施层 HTTP 响应体特征接口。
