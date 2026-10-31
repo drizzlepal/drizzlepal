@@ -17,7 +17,7 @@ export function Providers({
 }: ProvidersProps) {
   const content = (
     <ThemeProvider
-      defaultTheme="dark"
+      defaultTheme="system"
       enableSystem
       disableTransitionOnChange
       enableColorScheme
