@@ -150,6 +150,7 @@ pipeline {
                             "org.opencontainers.image.ref.name=${env.RELEASE_TAG}",
                         ].collect { "--label ${it}" }.join(' ')
                         sh 'echo "${NEXUS_PASS}" | docker login ${NEXUS_DOCKER} -u "${NEXUS_USER}" --password-stdin'
+                        sh "docker system prune -f 2>/dev/null || true"
                         sh "docker build -f ${env.SVC_DF} ${env.SVC_CTX} ${labels} -t ${base}:${env.APP_VERSION}"
                         sh "docker tag ${base}:${env.APP_VERSION} ${base}:sha-${env.GIT_SHORT_SHA}"
                         // 同步推 latest：compose 默认 ${BACKEND_IMAGE_TAG:-latest} 与 deploy 的 IMAGE_TAG=latest
