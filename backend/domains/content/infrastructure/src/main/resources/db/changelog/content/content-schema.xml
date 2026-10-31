@@ -57,6 +57,7 @@
             <column name="height" type="integer"/>
             <column name="extracted_text" type="text"/>
             <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="deleted_at" type="timestamp"/>
             <column name="updated_at" type="timestamp"/>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
@@ -90,6 +91,8 @@
             <column name="token" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="content_id" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="expires_at" type="timestamp"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="deleted_at" type="timestamp"/>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
         <createIndex tableName="content_share" indexName="idx_content_share_content_id">
