@@ -63,7 +63,7 @@
          正文中一律用中文弯引号/反引号，避免 ASCII 撇号转义。
          updated_at 按 001 > 002 > 003 递减，保持首页列表排序不变。 -->
 
-    <changeSet id="content-0003-enrich-seed" author="codex" validCheckSum="ANY">
+    <changeSet id="content-0003-enrich-seed" author="codex">
         <sql dbms="postgresql"><![CDATA[
             UPDATE content SET
                 summary = '审计域 P0 交付复盘：三张日志流水表、三条采集链路、查询 API 与保留期治理，RBAC 全链接入，含异步批量落库与 traceId 链路聚合的设计取舍。',
@@ -430,7 +430,7 @@ utils → {jdbc,test,logging,security,cache} → domains/common/domain（commons
         ]]></sql>
     </changeSet>
 
-    <changeSet id="content-0004-tech-architecture-03" author="codex" validCheckSum="ANY" failOnError="true">
+    <changeSet id="content-0004-tech-architecture-03" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-006', 'super.admin.user', 'ARTICLE', '认证与令牌上下文：JWT 无状态主体与线程级缓存的越权事故复盘',
             'JWT HS256 无状态主体、TokenContext 线程级懒加载、refresh token 轮换与 Redis 存储的设计，含 Tomcat 线程复用幽灵越权事故复盘。',
@@ -1288,7 +1288,7 @@ utils → {jdbc, test, logging, security, cache} → domains/common/domain（com
         ]]></sql>
     </changeSet>
 
-    <changeSet id="content-0006-essay-06" author="codex" validCheckSum="ANY" failOnError="true">
+    <changeSet id="content-0006-essay-06" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
             UPDATE content SET
                 summary = '一篇关于身份的立论文：身份的难题不在认出谁，而在让每一行代码在同一时刻得到同一个答案——线程缓存与清理协议是同一回事的两面。',
