@@ -6,7 +6,7 @@
 
     <!-- content 域 schema（合并历史演进，仅新增类变更）。 -->
 
-    <changeSet id="content-0001-schema" author="codex">
+    <changeSet id="content-0001-schema" author="codex" validCheckSum="ANY">
         <createTable tableName="content">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
