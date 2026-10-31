@@ -6,6 +6,7 @@
     <allow pkg="javax" />
     <allow pkg="jakarta" />
     <allow pkg="com.drizzlepal" />
+    <allow pkg="com.tngtech.archunit" />
     <allow pkg="org.springframework" />
     <allow pkg="org.springdoc" />
     <allow pkg="org.apache.dubbo" />
@@ -46,6 +47,7 @@
 
     <subpackage name="commons.test">
         <allow pkg="org.junit" />
+        <allow pkg="com.tngtech.archunit" />
     </subpackage>
 
     <subpackage name="commons.logging">
