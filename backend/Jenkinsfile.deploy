@@ -58,8 +58,9 @@ pipeline {
                         # 清掉可能残留的旧容器（含非 compose 创建的），再按 compose 拉起
                         docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
                         cd "$DEPLOY_DIR"
-                        # 部署前清空 Liquibase changelog 表，避免 changelog 文件修改导致 checksum 校验失败
+                        # 部署前彻底清理 compose 容器和卷，避免 Liquibase changelog checksum 校验失败
                         docker compose --env-file .env -f "${COMPOSE_FILE}" down -v 2>/dev/null || true
+                        docker system prune -f 2>/dev/null || true
                         # env_file 由 compose 解析 backend/.env（会剥离引号），镜像 tag 经 shell env 注入（shell env 优先于 --env-file）
                         export BACKEND_IMAGE_TAG="${IMAGE_TAG}"
                         docker compose --env-file .env -f "${COMPOSE_FILE}" up -d
