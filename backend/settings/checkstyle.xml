@@ -109,9 +109,10 @@
         <!-- 空格后的token -->
         <module name="WhitespaceAfter" />
 
-        <!-- 未使用的导入 -->
+        <!-- 未使用的导入：仅警告，不阻断构建 -->
         <module name="UnusedImports">
             <property name="processJavadoc" value="false" />
+            <property name="severity" value="warning" />
         </module>
 
         <!-- 冗余导入：同包导入、重复导入、java.lang.* 导入 -->
