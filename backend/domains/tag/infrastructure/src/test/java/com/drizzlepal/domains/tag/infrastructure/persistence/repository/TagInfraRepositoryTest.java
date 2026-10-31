@@ -1,0 +1,258 @@
+package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.tag.domain.model.aggregate.TagDomainAggregate;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
+import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
+import com.drizzlepal.domains.tag.infrastructure.assembler.TagInfraAssembler;
+import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagInfraDataObj;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagAliasInfraMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelInfraMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagInfraMapper;
+
+/** 标签仓储单元测试（Mockito，不依赖数据库）。 */
+class TagInfraRepositoryTest {
+
+    private TagInfraMapper tagMapper;
+    private TagInfraAssembler tagAssembler;
+    private TokenContextProvider tokenContextProvider;
+    private TagCategoryRelInfraMapper tagCategoryRelMapper;
+    private TagAliasInfraMapper tagAliasMapper;
+    private TagInfraRepository repository;
+
+    private static final String ID = "tag-1";
+    private static final String NAME = "标签名";
+    private static final String SLUG = "tag-slug";
+    private static final String COLOR = "#FF0000";
+    private static final String DESCRIPTION = "描述";
+    private static final LocalDateTime NOW = LocalDateTime.of(2026, 8, 12, 10, 0, 0);
+
+    @BeforeEach
+    void setUp() {
+        tagMapper = mock(TagInfraMapper.class);
+        tagAssembler = new TagInfraAssembler();
+        tokenContextProvider = mock(TokenContextProvider.class);
+        tagCategoryRelMapper = mock(TagCategoryRelInfraMapper.class);
+        tagAliasMapper = mock(TagAliasInfraMapper.class);
+        repository = new TagInfraRepository(tagMapper, tagAssembler, tokenContextProvider, tagCategoryRelMapper, tagAliasMapper);
+    }
+
+    @Test
+    void save_shouldSaveTagAndReplaceCategoryAndAliases() {
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(ID), NAME, SLUG, COLOR, DESCRIPTION, Set.of());
+        tag.replaceAliases(Set.of("alias1"));
+        tag.setUsageCount(0);
+
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
+        when(tagMapper.selectById(ID)).thenReturn(null);
+
+        TestIo.input("tagId", tag.getId().getValue());
+        TestIo.input("tagName", tag.getName());
+        repository.save(tag);
+
+        verify(tagMapper).insert(any(TagInfraDataObj.class));
+        verify(tagCategoryRelMapper).deleteByTagId(ID);
+        verify(tagAliasMapper).deleteByTagId(ID);
+        TestIo.output("insertCalled", true);
+        TestIo.output("categoryAndAliasReplaced", true);
+        assertTrue(true);
+    }
+
+    @Test
+    void findById_shouldReturnTagWhenExists() {
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setSlug(SLUG);
+        dataObject.setColor(COLOR);
+        dataObject.setDescription(DESCRIPTION);
+        dataObject.setDeleted(false);
+        when(tagMapper.selectById(ID)).thenReturn(dataObject);
+        when(tagCategoryRelMapper.selectCategoryIdsByTagId(ID)).thenReturn(List.of());
+        when(tagAliasMapper.selectAliasesByTagId(ID)).thenReturn(List.of());
+
+        TestIo.input("id", ID);
+        Optional<TagDomainAggregate> result = repository.findById(new TagIdDomainValueObj(ID));
+
+        assertTrue(result.isPresent());
+        assertEquals(ID, result.get().getId().getValue());
+        assertEquals(NAME, result.get().getName());
+        TestIo.output("found", true);
+        TestIo.output("tagName", result.get().getName());
+    }
+
+    @Test
+    void findById_shouldReturnEmptyWhenNotExists() {
+        when(tagMapper.selectById(ID)).thenReturn(null);
+
+        TestIo.input("id", ID);
+        Optional<TagDomainAggregate> result = repository.findById(new TagIdDomainValueObj(ID));
+
+        assertFalse(result.isPresent());
+        TestIo.output("found", false);
+    }
+
+    @Test
+    void findAll_shouldReturnAllTags() {
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setSlug(SLUG);
+        dataObject.setDeleted(false);
+        when(tagMapper.selectList(any())).thenReturn(List.of(dataObject));
+        when(tagCategoryRelMapper.selectCategoryIdsByTagId(ID)).thenReturn(List.of());
+        when(tagAliasMapper.selectAliasesByTagId(ID)).thenReturn(List.of());
+
+        List<TagDomainAggregate> result = repository.findAll();
+
+        assertEquals(1, result.size());
+        TestIo.output("total", result.size());
+    }
+
+    @Test
+    void findByCategoryId_shouldReturnTagsByCategory() {
+        String categoryId = "cat-1";
+        List<String> tagIds = List.of(ID);
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setDeleted(false);
+        when(tagCategoryRelMapper.selectTagIdsByCategoryId(categoryId)).thenReturn(tagIds);
+        when(tagMapper.selectList(any())).thenReturn(List.of(dataObject));
+        when(tagCategoryRelMapper.selectCategoryIdsByTagId(ID)).thenReturn(List.of(categoryId));
+        when(tagAliasMapper.selectAliasesByTagId(ID)).thenReturn(List.of());
+
+        TestIo.input("categoryId", categoryId);
+        List<TagDomainAggregate> result = repository.findByCategoryId(new TagCategoryIdDomainValueObj(categoryId));
+
+        assertEquals(1, result.size());
+        TestIo.output("total", result.size());
+    }
+
+    @Test
+    void existsByNameAndIdNot_shouldReturnTrueWhenExists() {
+        when(tagMapper.selectCount(any())).thenReturn(1L);
+
+        TestIo.input("name", NAME);
+        boolean exists = repository.existsByNameAndIdNot(NAME, null);
+
+        assertTrue(exists);
+        TestIo.output("exists", true);
+    }
+
+    @Test
+    void existsByNameAndIdNot_shouldReturnFalseWhenNotExists() {
+        when(tagMapper.selectCount(any())).thenReturn(0L);
+
+        TestIo.input("name", NAME);
+        boolean exists = repository.existsByNameAndIdNot(NAME, null);
+
+        assertFalse(exists);
+        TestIo.output("exists", false);
+    }
+
+    @Test
+    void existsBySlugAndIdNot_shouldReturnFalseWhenBlank() {
+        TestIo.input("slug", "");
+        boolean exists = repository.existsBySlugAndIdNot("", null);
+
+        assertFalse(exists);
+        TestIo.output("exists", false);
+    }
+
+    @Test
+    void existsByAliasAndIdNot_shouldReturnFalseWhenBlank() {
+        TestIo.input("alias", "  ");
+        boolean exists = repository.existsByAliasAndIdNot("  ", null);
+
+        assertFalse(exists);
+        TestIo.output("exists", false);
+    }
+
+    @Test
+    void findByAlias_shouldReturnTagWhenExists() {
+        String alias = "my-alias";
+        when(tagAliasMapper.selectTagIdByAlias(alias)).thenReturn(ID);
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setSlug(SLUG);
+        dataObject.setDeleted(false);
+        when(tagMapper.selectById(ID)).thenReturn(dataObject);
+        when(tagCategoryRelMapper.selectCategoryIdsByTagId(ID)).thenReturn(List.of());
+        when(tagAliasMapper.selectAliasesByTagId(ID)).thenReturn(List.of());
+
+        TestIo.input("alias", alias);
+        Optional<TagDomainAggregate> result = repository.findByAlias(alias);
+
+        assertTrue(result.isPresent());
+        TestIo.output("found", true);
+    }
+
+    @Test
+    void deleteById_shouldSoftDelete() {
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setDeleted(false);
+        when(tagMapper.selectById(ID)).thenReturn(dataObject);
+        when(tagCategoryRelMapper.selectCategoryIdsByTagId(ID)).thenReturn(List.of());
+        when(tagAliasMapper.selectAliasesByTagId(ID)).thenReturn(List.of());
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
+
+        TestIo.input("id", ID);
+        repository.deleteById(new TagIdDomainValueObj(ID));
+
+        verify(tagMapper).updateById(any(TagInfraDataObj.class));
+        verify(tagCategoryRelMapper).deleteByTagId(ID);
+        verify(tagAliasMapper).deleteByTagId(ID);
+        TestIo.output("softDeleteCalled", true);
+        assertTrue(true);
+    }
+
+    @Test
+    void findPage_shouldReturnPagedResult() {
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setSlug(SLUG);
+        dataObject.setDeleted(false);
+
+        Page<TagInfraDataObj> pageResult = new Page<>(1, 10);
+        pageResult.setRecords(List.of(dataObject));
+        pageResult.setTotal(1L);
+        when(tagMapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
+        when(tagCategoryRelMapper.selectCategoryIdsByTagId(ID)).thenReturn(List.of());
+        when(tagAliasMapper.selectAliasesByTagId(ID)).thenReturn(List.of());
+
+        TestIo.input("page", 1);
+        TestIo.input("size", 10);
+        PageResult<TagDomainAggregate> result = repository.findPage(1, 10, null, null, null, null, null, null, null, null);
+
+        assertEquals(1, result.getTotal());
+        assertEquals(1, result.getRecords().size());
+        TestIo.output("total", result.getTotal());
+        TestIo.output("recordsSize", result.getRecords().size());
+    }
+
+}

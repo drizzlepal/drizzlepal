@@ -6,6 +6,8 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.ComponentScan.Filter;
+import org.springframework.context.annotation.FilterType;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
@@ -14,7 +16,9 @@ import com.drizzlepal.commons.security.TokenCodec;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SpringBootConfiguration
-@ComponentScan(basePackages = "com.drizzlepal.domains.resume.infrastructure")
+@ComponentScan(basePackages = "com.drizzlepal.domains.resume.infrastructure",
+        excludeFilters = { @Filter(type = FilterType.REGEX,
+                pattern = ".*controller\\.TestWebMvcApplication.*") })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

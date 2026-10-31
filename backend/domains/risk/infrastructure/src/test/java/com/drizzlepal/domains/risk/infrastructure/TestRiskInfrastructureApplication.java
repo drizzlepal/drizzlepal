@@ -6,6 +6,8 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.ComponentScan.Filter;
+import org.springframework.context.annotation.FilterType;
 
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.GetAuthenticationInfoRpcApiCommand;
@@ -22,8 +24,9 @@ import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@ComponentScan(
-        basePackages = { "com.drizzlepal.domains.risk.infrastructure", "com.drizzlepal.domains.risk.application" })
+@ComponentScan(basePackages = { "com.drizzlepal.domains.risk.infrastructure",
+        "com.drizzlepal.domains.risk.application" }, excludeFilters = {
+                @Filter(type = FilterType.REGEX, pattern = ".*controller\\.TestWebMvcApplication.*") })
 public class TestRiskInfrastructureApplication {
 
     /**

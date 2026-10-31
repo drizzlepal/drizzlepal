@@ -278,28 +278,48 @@ class ContentServiceImplTest {
 
         @Override
         public List<ContentDomainAggregate> findByIds(List<ContentIdDomainValueObj> ids) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'findByIds'");
+            return ids.stream()
+                    .map(id -> store.get(id.getValue()))
+                    .filter(Objects::nonNull)
+                    .toList();
         }
 
         @Override
         public PageResult<ContentDomainAggregate> findPage(int page, int size, String keyword, String type, List<String> tagIds,
                 String ownerId) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
+            List<ContentDomainAggregate> filtered = store.values().stream()
+                    .filter(it -> keyword == null || it.getTitle().contains(keyword))
+                    .filter(it -> type == null || it.getType().name().equals(type))
+                    .filter(it -> tagIds == null || tagIds.isEmpty() ||
+                            it.getTagIds().stream().anyMatch(tagIds::contains))
+                    .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId))
+                    .toList();
+            int from = Math.min((page - 1) * size, filtered.size());
+            int to = Math.min(from + size, filtered.size());
+            return new PageResult<>(filtered.subList(from, to), filtered.size(), page, size);
         }
 
         @Override
         public List<ContentDomainAggregate> findByTitleLike(String keyword) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'findByTitleLike'");
+            return store.values().stream()
+                    .filter(it -> it.getTitle().contains(keyword))
+                    .toList();
         }
 
         @Override
         public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type,
                 List<String> tagIds) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'findPublicPage'");
+            List<ContentDomainAggregate> filtered = store.values().stream()
+                    .filter(it -> it.getVisibility() == VisibilityDomainEnum.PUBLIC)
+                    .filter(it -> it.getStatus() == ContentStatusDomainEnum.PUBLISHED)
+                    .filter(it -> keyword == null || it.getTitle().contains(keyword))
+                    .filter(it -> type == null || it.getType().name().equals(type))
+                    .filter(it -> tagIds == null || tagIds.isEmpty() ||
+                            it.getTagIds().stream().anyMatch(tagIds::contains))
+                    .toList();
+            int from = Math.min((page - 1) * size, filtered.size());
+            int to = Math.min(from + size, filtered.size());
+            return new PageResult<>(filtered.subList(from, to), filtered.size(), page, size);
         }
     }
 

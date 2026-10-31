@@ -31,7 +31,7 @@ public final  class BackupArchiveReaderImplInfraPort implements BackupArchiveRea
 
     private static final String OBJECT_PREFIX = "objects/";
 
-    private BackupArchiveReaderImplInfraPort () {}
+    public BackupArchiveReaderImplInfraPort() {}
 
     @Override
     public BackupArchiveAppModel read(byte[] zipBytes) {

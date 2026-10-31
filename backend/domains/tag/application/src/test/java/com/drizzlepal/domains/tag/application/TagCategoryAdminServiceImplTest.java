@@ -350,8 +350,14 @@ class TagCategoryAdminServiceImplTest {
         @Override
         public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
                 Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
+            List<TagCategoryDomainAggregate> filtered = store.stream()
+                    .filter(it -> keyword == null || it.getName().contains(keyword))
+                    .filter(it -> blackCategoryIds == null || !blackCategoryIds.contains(it.getId().getValue()))
+                    .filter(it -> whiteCategoryIds == null || whiteCategoryIds.isEmpty() || whiteCategoryIds.contains(it.getId().getValue()))
+                    .toList();
+            int from = Math.min((page - 1) * size, filtered.size());
+            int to = Math.min(from + size, filtered.size());
+            return new PageResult<>(filtered.subList(from, to), filtered.size(), page, size);
         }
     }
 
@@ -418,10 +424,22 @@ class TagCategoryAdminServiceImplTest {
 
         @Override
         public PageResult<TagDomainAggregate> findPage(int page, int size, String keyword, TagCategoryIdDomainValueObj categoryId, Boolean selfOnly,
-                String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds, Set<String> blackTagIds,
-                Set<String> whiteTagIds) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
+                String operatorId, Set<String> categoryWhitelist, Set<String> categoryBlacklist, Set<String> tagWhitelist,
+                Set<String> tagBlacklist) {
+            List<TagDomainAggregate> filtered = store.stream()
+                    .filter(it -> keyword == null || it.getName().contains(keyword))
+                    .filter(it -> categoryId == null || it.belongsToCategory(categoryId))
+                    .filter(it -> !selfOnly || operatorId.equals(it.getCreatedBy()))
+                    .filter(it -> categoryBlacklist == null || it.getCategoryIds().stream()
+                            .noneMatch(cid -> categoryBlacklist.contains(cid.getValue())))
+                    .filter(it -> categoryWhitelist == null || categoryWhitelist.isEmpty() ||
+                            it.getCategoryIds().stream().anyMatch(cid -> categoryWhitelist.contains(cid.getValue())))
+                    .filter(it -> tagBlacklist == null || !tagBlacklist.contains(it.getId().getValue()))
+                    .filter(it -> tagWhitelist == null || tagWhitelist.isEmpty() || tagWhitelist.contains(it.getId().getValue()))
+                    .toList();
+            int from = Math.min((page - 1) * size, filtered.size());
+            int to = Math.min(from + size, filtered.size());
+            return new PageResult<>(filtered.subList(from, to), filtered.size(), page, size);
         }
 
         @Override

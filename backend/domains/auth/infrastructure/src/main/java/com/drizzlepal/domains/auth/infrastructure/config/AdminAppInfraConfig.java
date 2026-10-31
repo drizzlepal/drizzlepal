@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
+import com.drizzlepal.domains.auth.infrastructure.port.BackupArchiveReaderImplInfraPort;
+import com.drizzlepal.domains.auth.infrastructure.port.BackupArchiveWriterImplInfraPort;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
 import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppServiceImpl;
@@ -108,6 +110,26 @@ public  class AdminAppInfraConfig implements InfrastructureConfig {
             BackupArchiveReaderAppPort backupArchiveReader, BackupArchiveWriterAppPort backupArchiveWriter) {
         return new SystemBackupAppServiceImpl(systemBackupRepository, backupDatabasePort, backupStoragePort,
                 backupObjectStoragePort, domainLogger, backupArchiveReader, backupArchiveWriter);
+    }
+
+    /**
+     * 备份 zip 解析器。
+     *
+     * @return 备份存档读取端口
+     */
+    @Bean
+    public BackupArchiveReaderAppPort backupArchiveReader() {
+        return new BackupArchiveReaderImplInfraPort();
+    }
+
+    /**
+     * 备份 zip 写出器。
+     *
+     * @return 备份存档写出端口
+     */
+    @Bean
+    public BackupArchiveWriterAppPort backupArchiveWriter() {
+        return new BackupArchiveWriterImplInfraPort();
     }
 
 }

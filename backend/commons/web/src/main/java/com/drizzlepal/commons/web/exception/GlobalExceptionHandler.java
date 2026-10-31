@@ -58,10 +58,10 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "AUTHORIZATION", ex.getErrorCode(), ex.getMessage());
     }
 
-    @ExceptionHandler(InfrastructureException.class)
-    public ResponseEntity<ErrorResponse> handleInfrastructureException(InfrastructureException ex) {
-        LogUtils.error(ex, "基础设施异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "INFRASTRUCTURE", ex.getErrorCode(), ex.getMessage());
+    public ResponseEntity<ErrorResponse> handleInfrastructureException(Throwable ex) {
+        InfrastructureException infraEx = (InfrastructureException) ex;
+        LogUtils.error(ex, "基础设施异常 code={} message={}", infraEx.getErrorCode(), ex.getMessage());
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "INFRASTRUCTURE", infraEx.getErrorCode(), ex.getMessage());
     }
 
     /**
@@ -160,8 +160,8 @@ public class GlobalExceptionHandler {
         if (cause instanceof ApplicationException applicationException) {
             return handleApplicationException(applicationException);
         }
-        if (cause instanceof InfrastructureException infrastructureException) {
-            return handleInfrastructureException(infrastructureException);
+        if (cause instanceof InfrastructureException) {
+            return handleInfrastructureException((Throwable) cause);
         }
         LogUtils.error(ex, "未预期异常");
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "SYSTEM", "INTERNAL_ERROR", "服务器内部错误");

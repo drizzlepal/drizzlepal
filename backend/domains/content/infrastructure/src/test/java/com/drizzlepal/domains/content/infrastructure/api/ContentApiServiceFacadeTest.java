@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.content.infrastructure.api;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +30,7 @@ class ContentApiServiceFacadeTest {
         TagQueryPortDomainPort tagQueryPort = mock(TagQueryPortDomainPort.class);
         ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj("content-1"), "user-1", ContentTypeDomainEnum.ARTICLE, "标题", "摘要", "MARKDOWN",
                 "正文", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null, List.of("tag-1"));
-        when(contentRepository.findById(any()).get()).thenReturn(content);
+        when(contentRepository.findById(any())).thenReturn(Optional.of(content));
         when(tagQueryPort.findByIds(List.of("tag-1")))
                 .thenReturn(List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));
         ContentApiServiceFacadeInfraApi facade = new ContentApiServiceFacadeInfraApi(contentRepository, tagQueryPort);

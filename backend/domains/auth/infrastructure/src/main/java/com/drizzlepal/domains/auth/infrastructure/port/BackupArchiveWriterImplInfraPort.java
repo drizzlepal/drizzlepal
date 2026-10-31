@@ -25,7 +25,7 @@ public final  class BackupArchiveWriterImplInfraPort implements BackupArchiveWri
 
     private static final String OBJECT_ENTRY_PREFIX = "objects/";
 
-    private BackupArchiveWriterImplInfraPort () {}
+    public BackupArchiveWriterImplInfraPort() {}
 
     @Override
     public byte[] write(BackupManifestAppModel manifest, List<TableSqlFileAppModel> files, List<BackupObjectFileAppModel> objectFiles) {

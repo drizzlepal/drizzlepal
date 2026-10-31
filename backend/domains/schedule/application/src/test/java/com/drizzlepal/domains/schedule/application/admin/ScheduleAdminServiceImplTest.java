@@ -172,8 +172,17 @@ class ScheduleAdminServiceImplTest {
         @Override
         public PageResult<ScheduleDomainAggregate> findPage(int page, int size, String keyword, String ownerId,
                 LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'findPage'");
+            List<ScheduleDomainAggregate> filtered = store.stream()
+                    .filter(it -> keyword == null || it.getTitle().contains(keyword))
+                    .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId))
+                    .filter(it -> startTime == null || !it.getStartTime().isBefore(startTime))
+                    .filter(it -> endTime == null || !it.getEndTime().isAfter(endTime))
+                    .filter(it -> tagIds == null || tagIds.isEmpty() ||
+                            it.getTagIds().stream().anyMatch(tagIds::contains))
+                    .toList();
+            int from = Math.min((page - 1) * size, filtered.size());
+            int to = Math.min(from + size, filtered.size());
+            return new PageResult<>(filtered.subList(from, to), filtered.size(), page, size);
         }
 
     }

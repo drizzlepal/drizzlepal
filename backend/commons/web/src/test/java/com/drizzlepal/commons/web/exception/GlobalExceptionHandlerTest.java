@@ -47,7 +47,7 @@ class GlobalExceptionHandlerTest {
 
     }
 
-    private static final class TestInfrastructureException extends InfrastructureException {
+    private static final class TestInfrastructureException extends RuntimeException implements InfrastructureException {
 
         private TestInfrastructureException(String message) {
             super(message);

@@ -374,4 +374,14 @@
             </column>
         </addColumn>
     </changeSet>
+
+    <!-- auth-0006：sessions/refresh_tokens 补齐 BaseDO 软删除时间列 deleted_at（DO 基类统一映射该列） -->
+    <changeSet id="auth-0006-session-refresh-deleted-at" author="codex">
+        <addColumn tableName="sessions">
+            <column name="deleted_at" type="timestamp"/>
+        </addColumn>
+        <addColumn tableName="refresh_tokens">
+            <column name="deleted_at" type="timestamp"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

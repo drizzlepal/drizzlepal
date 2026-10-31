@@ -37,6 +37,13 @@
             <artifactId>drizzlepal-domains-auth-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- Controller 切片测试（WebMvcTest/MockMvc）依赖，test scope 与其他域一致 -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-springtest</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- 操作审计注解 -->
         <dependency>
             <groupId>com.drizzlepal.domains.audit</groupId>
