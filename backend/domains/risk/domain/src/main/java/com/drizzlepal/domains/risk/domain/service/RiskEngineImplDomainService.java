@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.risk.domain.service;
 
-import com.drizzlepal.domains.common.domain.service.DomainService;
-
 import java.util.ArrayList;
 import java.util.List;
 

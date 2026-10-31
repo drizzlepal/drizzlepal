@@ -8,7 +8,6 @@ import java.util.Optional;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventIdDomainValueObj;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQueryDomainValueObj;
 
 /**

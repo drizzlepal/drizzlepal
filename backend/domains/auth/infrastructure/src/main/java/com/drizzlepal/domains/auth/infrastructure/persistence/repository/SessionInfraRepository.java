@@ -18,7 +18,6 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.SessionStatusDomainV
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.SessionInfraAssembler;
-import com.drizzlepal.domains.auth.infrastructure.config.ProviderInfraConfig;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionInfraDataObj;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionInfraMapper;
 

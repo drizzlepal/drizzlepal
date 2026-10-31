@@ -22,7 +22,6 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValue
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.RefreshTokenInfraAssembler;
 import com.drizzlepal.domains.auth.infrastructure.config.AuthPropertiesInfraConfig;
-import com.drizzlepal.domains.auth.infrastructure.config.ProviderInfraConfig;
 import com.drizzlepal.domains.auth.infrastructure.exception.RedisAccessInfraException;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenInfraDataObj;
 

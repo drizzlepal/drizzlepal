@@ -17,7 +17,6 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenIdDomain
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.infrastructure.assembler.RefreshTokenInfraAssembler;
-import com.drizzlepal.domains.auth.infrastructure.config.ProviderInfraConfig;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenInfraDataObj;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshTokenInfraMapper;
 

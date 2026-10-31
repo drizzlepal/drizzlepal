@@ -5,7 +5,6 @@ import java.util.Optional;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistDomainValueObj;
-import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistIdDomainValueObj;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistQueryDomainValueObj;
 
 /**

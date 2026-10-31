@@ -14,7 +14,6 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj
 import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
-import com.drizzlepal.domains.auth.infrastructure.port.PermissionCacheInfraPort;
 
 /**
  * 权限查询仓储缓存装饰器：缓存用户角色/权限/资源集合（两次读之间免 N+1 查库）， 未命中时委托真实仓储并回填。失效由
