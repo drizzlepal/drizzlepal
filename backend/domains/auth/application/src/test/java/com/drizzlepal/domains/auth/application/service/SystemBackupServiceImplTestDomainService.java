@@ -23,6 +23,7 @@ import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
 import com.drizzlepal.domains.auth.domain.model.aggregate.SystemBackupDomainAggregate;
 import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntryDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentityDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TableMetadataDomainValueObj;
 import com.drizzlepal.domains.auth.domain.port.BackupDatabasePortDomainPort;
@@ -99,6 +100,7 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
                 "content/c1/a.png", "image/png", 4L);
         when(objects.listObjects()).thenReturn(List.of(entry));
         when(objects.getObject("drizzlepal-content", "content/c1/a.png")).thenReturn(new byte[]{ 1, 2, 3, 4 });
+        when(backupArchiveWriter.write(any(), any(), any())).thenReturn(new byte[]{ 1, 2, 3, 4, 5, 6, 7, 8 });
 
         SystemBackupDomainAggregate saved = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY,
                 "backup-20261020-000000.zip", 1234L, 1, 1L, 1, 4L);
@@ -180,6 +182,12 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
                 "content/c1/a.png", "image/png", new byte[]{ 1, 2, 3, 4 }));
         when(backupArchiveWriter.write(manifest, sqlFiles, objectFiles)).thenReturn(new byte[]{ 1, 2, 3, 4 });
         byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
+        when(backupArchiveReader.read(zipBytes)).thenReturn(
+            new BackupArchiveAppModel(manifest,
+                List.of(new ScriptFileDomainValueObj("p1",
+                    List.of("INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"))),
+                objectFiles)
+        );
 
         SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip",
                 zipBytes.length, 1, 1L, 1, 4L);
