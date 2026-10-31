@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatcher;
 
@@ -64,6 +65,17 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
     private final SystemBackupAppServiceImpl service = new SystemBackupAppServiceImpl(repository, database, storage,
             objects, logger, backupArchiveReader, backupArchiveWriter);
+
+    @BeforeEach
+    void stubArchiveReader() {
+        when(backupArchiveReader.read(any())).thenReturn(
+            new BackupArchiveAppModel(
+                new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-01T00:00:00", List.of(), 0, 0L,
+                    List.of(), 0, 0L),
+                List.of(), List.of()
+            )
+        );
+    }
 
     private TableIdentityDomainValueObj parent() {
         return new TableIdentityDomainValueObj("auth", "parent_item");
@@ -166,6 +178,7 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
                 "INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"));
         List<BackupObjectFileAppModel> objectFiles = List.of(new BackupObjectFileAppModel("drizzlepal-content",
                 "content/c1/a.png", "image/png", new byte[]{ 1, 2, 3, 4 }));
+        when(backupArchiveWriter.write(manifest, sqlFiles, objectFiles)).thenReturn(new byte[]{ 1, 2, 3, 4 });
         byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
 
         SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip",
@@ -188,6 +201,7 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
     void shouldImportUploadedBackupFile() throws Exception {
         BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
                 "2026-01-01T00:00:00", List.of(), 0, 0L, List.of(), 0, 0L);
+        when(backupArchiveWriter.write(manifest, List.of(), null)).thenReturn(new byte[]{ 1, 2, 3 });
         byte[] zipBytes = backupArchiveWriter.write(manifest, List.of(), null);
 
         SystemBackupImportAppDto result = service.importFromUpload(new java.io.ByteArrayInputStream(zipBytes),
