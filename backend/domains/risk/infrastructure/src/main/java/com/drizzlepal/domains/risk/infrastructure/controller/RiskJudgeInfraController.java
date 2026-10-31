@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风险判定")
 @RestController
 @RequestMapping("/api/risk")
-public  class RiskJudgeInfraController implements InfrastructureController {
+public class RiskJudgeInfraController implements InfrastructureController {
 
     private final RiskJudgeAppService riskJudgeService;
 
-    public RiskJudgeInfraController (RiskJudgeAppService riskJudgeService) {
+    public RiskJudgeInfraController(RiskJudgeAppService riskJudgeService) {
         this.riskJudgeService = riskJudgeService;
     }
 
@@ -38,8 +38,8 @@ public  class RiskJudgeInfraController implements InfrastructureController {
             @RequestParam(required = false) String ip, @RequestParam(required = false) String deviceId,
             @RequestParam(required = false) String traceId, @RequestParam(required = false) String extraParams) {
         LogUtils.interfaceLog("接口调用 GET /api/risk/judge scene={} userId={} identifier={}", scene, userId, identifier);
-        RiskDecisionResultDomainValueObj result = riskJudgeService.judge(scene, userId, identifier, ip, deviceId, traceId,
-                extraParams);
+        RiskDecisionResultDomainValueObj result = riskJudgeService.judge(scene, userId, identifier, ip, deviceId,
+                traceId, extraParams);
         String hitRuleCodesJson;
         try {
             hitRuleCodesJson = new ObjectMapper().writeValueAsString(result.hitRuleCodes());

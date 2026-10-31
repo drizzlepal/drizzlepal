@@ -137,9 +137,9 @@ class ScheduleAdminServiceImplTest {
     }
 
     private ScheduleDomainAggregate schedule(String id, String ownerId, String title, List<String> tagIds) {
-        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, 9, 0),
-                LocalDateTime.of(2026, 8, 4, 10, 0), false, null, SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING,
-                tagIds);
+        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null,
+                LocalDateTime.of(2026, 8, 4, 9, 0), LocalDateTime.of(2026, 8, 4, 10, 0), false, null,
+                SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING, tagIds);
     }
 
     private static class InMemoryScheduleRepository implements ScheduleRepositoryDomainRepository {
@@ -159,8 +159,8 @@ class ScheduleAdminServiceImplTest {
         }
 
         @Override
-        public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
-                List<String> tagIds) {
+        public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime,
+                LocalDateTime endTime, List<String> tagIds) {
             return List.of();
         }
 
@@ -176,9 +176,8 @@ class ScheduleAdminServiceImplTest {
                     .filter(it -> keyword == null || it.getTitle().contains(keyword))
                     .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId))
                     .filter(it -> startTime == null || !it.getStartTime().isBefore(startTime))
-                    .filter(it -> endTime == null || !it.getEndTime().isAfter(endTime))
-                    .filter(it -> tagIds == null || tagIds.isEmpty() ||
-                            it.getTagIds().stream().anyMatch(tagIds::contains))
+                    .filter(it -> endTime == null || !it.getEndTime().isAfter(endTime)).filter(it -> tagIds == null
+                            || tagIds.isEmpty() || it.getTagIds().stream().anyMatch(tagIds::contains))
                     .toList();
             int from = Math.min((page - 1) * size, filtered.size());
             int to = Math.min(from + size, filtered.size());

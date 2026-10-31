@@ -21,12 +21,18 @@ public class CreateUserAppDto implements ApplicationDto {
     /**
      * 构造创建用户命令。
      *
-     * @param id       用户ID
-     * @param username 用户名
-     * @param password 密码
-     * @param email    邮箱
-     * @param mobile   手机号
-     * @param roleIds  角色ID集合
+     * @param id
+     *        用户ID
+     * @param username
+     *        用户名
+     * @param password
+     *        密码
+     * @param email
+     *        邮箱
+     * @param mobile
+     *        手机号
+     * @param roleIds
+     *        角色ID集合
      */
     public CreateUserAppDto(String id, String username, String password, String email, String mobile,
             Set<String> roleIds) {

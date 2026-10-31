@@ -10,8 +10,8 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 挂号管理服务（后台管理端）。 */
 public interface RegistrationAdminAppService extends ApplicationService {
 
-    PageResult<RegistrationAppDto> page(String keyword, RegistrationStatusDomainEnum status, String deptId, LocalDate dateFrom,
-            int page, int size);
+    PageResult<RegistrationAppDto> page(String keyword, RegistrationStatusDomainEnum status, String deptId,
+            LocalDate dateFrom, int page, int size);
 
     RegistrationAppDto complete(String orderId);
 

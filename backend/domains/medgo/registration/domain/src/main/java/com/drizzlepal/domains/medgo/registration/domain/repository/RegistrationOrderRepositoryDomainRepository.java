@@ -18,14 +18,15 @@ public interface RegistrationOrderRepositoryDomainRepository extends DomainRepos
     Optional<RegistrationOrderDomainAggregate> findById(RegistrationOrderIdDomainValueObj id);
 
     /** 按排班标识查询指定状态的挂号单列表。 */
-    List<RegistrationOrderDomainAggregate> findByShiftIdAndStatusIn(String shiftId, List<RegistrationStatusDomainEnum> statuses);
+    List<RegistrationOrderDomainAggregate> findByShiftIdAndStatusIn(String shiftId,
+            List<RegistrationStatusDomainEnum> statuses);
 
     /** 分页查询用户挂号单。 */
-    PageResult<RegistrationOrderDomainAggregate> listBySession(String sessionId, Set<RegistrationStatusDomainEnum> statuses, LocalDate dateFrom,
-            int page, int size);
+    PageResult<RegistrationOrderDomainAggregate> listBySession(String sessionId,
+            Set<RegistrationStatusDomainEnum> statuses, LocalDate dateFrom, int page, int size);
 
     /** 管理端分页查询挂号单。 */
-    PageResult<RegistrationOrderDomainAggregate> page(String keyword, RegistrationStatusDomainEnum status, String deptId, LocalDate dateFrom,
-            int page, int size);
+    PageResult<RegistrationOrderDomainAggregate> page(String keyword, RegistrationStatusDomainEnum status,
+            String deptId, LocalDate dateFrom, int page, int size);
 
 }

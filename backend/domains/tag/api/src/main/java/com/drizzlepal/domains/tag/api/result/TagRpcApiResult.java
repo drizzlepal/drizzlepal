@@ -19,12 +19,18 @@ public class TagRpcApiResult implements RpcApiResult {
     /**
      * 构造标签结果。
      *
-     * @param id          标识
-     * @param name        名称
-     * @param slug        URL 友好标识
-     * @param categoryIds 所属类别标识列表
-     * @param color       颜色
-     * @param description 描述
+     * @param id
+     *        标识
+     * @param name
+     *        名称
+     * @param slug
+     *        URL 友好标识
+     * @param categoryIds
+     *        所属类别标识列表
+     * @param color
+     *        颜色
+     * @param description
+     *        描述
      */
     public TagRpcApiResult(String id, String name, String slug, List<String> categoryIds, String color,
             String description) {

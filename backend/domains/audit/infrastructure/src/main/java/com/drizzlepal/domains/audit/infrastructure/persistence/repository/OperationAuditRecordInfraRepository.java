@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -26,7 +27,10 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 操作审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
  */
 @Repository
-public  class OperationAuditRecordInfraRepository implements OperationAuditRecordRepositoryDomainRepository, InfrastructureRepository {
+public class OperationAuditRecordInfraRepository
+        implements
+            OperationAuditRecordRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private static final int BATCH_INSERT_SIZE = 200;
 
@@ -35,9 +39,10 @@ public  class OperationAuditRecordInfraRepository implements OperationAuditRecor
     /**
      * 构造仓储实现。
      *
-     * @param mapper 操作日志 Mapper
+     * @param mapper
+     *        操作日志 Mapper
      */
-    public OperationAuditRecordInfraRepository (OperationLogInfraMapper mapper) {
+    public OperationAuditRecordInfraRepository(OperationLogInfraMapper mapper) {
         this.mapper = mapper;
     }
 
@@ -63,10 +68,13 @@ public  class OperationAuditRecordInfraRepository implements OperationAuditRecor
     }
 
     @Override
-    public List<OperationAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
+    public List<OperationAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from,
+            LocalDateTime to) {
         LambdaQueryWrapper<OperationLogInfraDataObj> wrapper = new LambdaQueryWrapper<OperationLogInfraDataObj>()
-                .eq(OperationLogInfraDataObj::getTraceId, traceId).ge(from != null, OperationLogInfraDataObj::getOccurredAt, from)
-                .le(to != null, OperationLogInfraDataObj::getOccurredAt, to).orderByAsc(OperationLogInfraDataObj::getOccurredAt);
+                .eq(OperationLogInfraDataObj::getTraceId, traceId)
+                .ge(from != null, OperationLogInfraDataObj::getOccurredAt, from)
+                .le(to != null, OperationLogInfraDataObj::getOccurredAt, to)
+                .orderByAsc(OperationLogInfraDataObj::getOccurredAt);
         return AuditRecordInfraAssembler.toOperationRecords(mapper.selectList(wrapper));
     }
 
@@ -81,7 +89,8 @@ public  class OperationAuditRecordInfraRepository implements OperationAuditRecor
 
     @Override
     public long deleteOccurredBefore(LocalDateTime threshold) {
-        return mapper.delete(new LambdaQueryWrapper<OperationLogInfraDataObj>().lt(OperationLogInfraDataObj::getOccurredAt, threshold));
+        return mapper.delete(new LambdaQueryWrapper<OperationLogInfraDataObj>()
+                .lt(OperationLogInfraDataObj::getOccurredAt, threshold));
     }
 
     private LambdaQueryWrapper<OperationLogInfraDataObj> toWrapper(OperationLogQueryDomainValueObj query) {
@@ -106,7 +115,9 @@ public  class OperationAuditRecordInfraRepository implements OperationAuditRecor
     }
 
     private Consumer<LambdaQueryWrapper<OperationLogInfraDataObj>> likeAny(String keyword) {
-        return wrapper -> wrapper.like(OperationLogInfraDataObj::getPath, keyword).or().like(OperationLogInfraDataObj::getUsername, keyword)
-                .or().like(OperationLogInfraDataObj::getModule, keyword).or().like(OperationLogInfraDataObj::getAction, keyword);
+        return wrapper -> wrapper.like(OperationLogInfraDataObj::getPath, keyword).or()
+                .like(OperationLogInfraDataObj::getUsername, keyword).or()
+                .like(OperationLogInfraDataObj::getModule, keyword).or()
+                .like(OperationLogInfraDataObj::getAction, keyword);
     }
 }

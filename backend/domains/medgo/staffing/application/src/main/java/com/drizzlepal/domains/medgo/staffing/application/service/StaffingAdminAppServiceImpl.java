@@ -43,9 +43,9 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
 
     private final DoctorAppAssembler doctorAssembler;
 
-    public StaffingAdminAppServiceImpl(DepartmentRepositoryDomainRepository departmentRepository, DoctorRepositoryDomainRepository doctorRepository,
-            StaffingRepositoryDomainRepository staffingQueryService, DepartmentAppAssembler departmentAssembler,
-            DoctorAppAssembler doctorAssembler, DomainLogger domainLogger) {
+    public StaffingAdminAppServiceImpl(DepartmentRepositoryDomainRepository departmentRepository,
+            DoctorRepositoryDomainRepository doctorRepository, StaffingRepositoryDomainRepository staffingQueryService,
+            DepartmentAppAssembler departmentAssembler, DoctorAppAssembler doctorAssembler, DomainLogger domainLogger) {
         this.departmentRepository = departmentRepository;
         this.doctorRepository = doctorRepository;
         this.staffingQueryService = staffingQueryService;
@@ -64,8 +64,9 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
     @Override
     public DepartmentAppDto createDepartment(CreateDepartmentAppDto command) {
         ensureDepartmentNameAvailable(command.getName(), null);
-        DepartmentDomainAggregate department = new DepartmentDomainAggregate(new DepartmentIdDomainValueObj(UUID.randomUUID().toString()), command.getName(),
-                command.getAlias(), command.getDescription(), command.getSort());
+        DepartmentDomainAggregate department = new DepartmentDomainAggregate(
+                new DepartmentIdDomainValueObj(UUID.randomUUID().toString()), command.getName(), command.getAlias(),
+                command.getDescription(), command.getSort());
         DepartmentDomainAggregate saved = departmentRepository.save(department);
         domainLogger.operation("创建科室 departmentId={} name={}", saved.getId().getValue(), saved.getName());
         return toResult(saved);
@@ -89,9 +90,12 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
     }
 
     @Override
-    public PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page, int size) {
-        PageResult<DoctorDomainAggregate> listDoctors = staffingQueryService.listDoctors(deptId, keyword, title, page, size);
-        Set<String> deptIds = listDoctors.getRecords().stream().map(DoctorDomainAggregate::getDeptId).collect(Collectors.toSet());
+    public PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page,
+            int size) {
+        PageResult<DoctorDomainAggregate> listDoctors = staffingQueryService.listDoctors(deptId, keyword, title, page,
+                size);
+        Set<String> deptIds = listDoctors.getRecords().stream().map(DoctorDomainAggregate::getDeptId)
+                .collect(Collectors.toSet());
         Map<String, String> deptIdNameMap = departmentRepository.listByIds(deptIds).stream()
                 .collect(Collectors.toMap(i -> i.getId().getValue(), DepartmentDomainAggregate::getName));
         return new PageResult<>(listDoctors.getRecords().stream().map(i -> {
@@ -102,7 +106,8 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
     @Override
     public DoctorAppDto createDoctor(CreateDoctorAppDto command) {
         requireDeptName(command.getDeptId());
-        DoctorDomainAggregate doctor = new DoctorDomainAggregate(new DoctorIdDomainValueObj(UUID.randomUUID().toString()), command.getDeptId(), command.getName(),
+        DoctorDomainAggregate doctor = new DoctorDomainAggregate(
+                new DoctorIdDomainValueObj(UUID.randomUUID().toString()), command.getDeptId(), command.getName(),
                 command.getTitle(), command.getSkills(), command.getIntro(), command.getAvatar(), command.isAccepting(),
                 command.getStudioId());
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
@@ -155,7 +160,8 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
     }
 
     private String requireDeptName(String deptId) {
-        return departmentRepository.findById(new DepartmentIdDomainValueObj(deptId)).map(DepartmentDomainAggregate::getName)
+        return departmentRepository.findById(new DepartmentIdDomainValueObj(deptId))
+                .map(DepartmentDomainAggregate::getName)
                 .orElseThrow(() -> new DepartmentNotFoundExceptionDomainException(deptId));
     }
 
@@ -165,8 +171,8 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
     }
 
     private DoctorAppDto toResult(DoctorDomainAggregate doctor) {
-        String deptName = departmentRepository.findById(new DepartmentIdDomainValueObj(doctor.getDeptId())).map(DepartmentDomainAggregate::getName)
-                .orElse(null);
+        String deptName = departmentRepository.findById(new DepartmentIdDomainValueObj(doctor.getDeptId()))
+                .map(DepartmentDomainAggregate::getName).orElse(null);
         return new DoctorAppDto(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
                 doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(), doctor.getAvatar(),
                 doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(), doctor.getStudioId());

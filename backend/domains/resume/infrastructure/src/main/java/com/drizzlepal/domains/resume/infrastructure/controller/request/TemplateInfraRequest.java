@@ -5,7 +5,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 import jakarta.validation.constraints.NotBlank;
 
 /** 创建/更新简历模板请求（create 与 update 字段一致）。 */
-public  class TemplateInfraRequest implements InfrastructureRequest {
+public class TemplateInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String name;

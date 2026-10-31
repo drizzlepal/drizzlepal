@@ -30,7 +30,8 @@ public abstract class AbstractDataSourceExceptionTranslator implements DataSourc
     /**
      * 判断异常是否为唯一键冲突。
      *
-     * @param ex 数据库异常
+     * @param ex
+     *        数据库异常
      * @return 是唯一键冲突返回 {@code true}
      */
     protected boolean isDuplicateKey(SQLException ex) {

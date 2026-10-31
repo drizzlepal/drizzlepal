@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Map;
@@ -10,7 +11,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** 十六进制编解码工具执行器。 */
 @Component
-public  class HexToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class HexToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {
@@ -22,9 +23,9 @@ public  class HexToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         String action = ExecutorParamsDomainInfraPort.action(params, "encode");
         String text = ExecutorParamsDomainInfraPort.requireStr(params, "text", "文本");
         switch (action) {
-            case "encode":
+            case "encode" :
                 return Map.of("result", toHex(text.getBytes(ExecutorParamsDomainInfraPort.charset(params))));
-            case "decode":
+            case "decode" :
                 String cleaned = text.trim().replaceAll("[\\s,:]", "").toLowerCase();
                 if (cleaned.startsWith("0x")) {
                     cleaned = cleaned.substring(2);
@@ -37,7 +38,7 @@ public  class HexToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
                     bytes[i] = (byte) Integer.parseInt(cleaned.substring(i * 2, i * 2 + 2), 16);
                 }
                 return Map.of("result", new String(bytes, ExecutorParamsDomainInfraPort.charset(params)));
-            default:
+            default :
                 throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
     }

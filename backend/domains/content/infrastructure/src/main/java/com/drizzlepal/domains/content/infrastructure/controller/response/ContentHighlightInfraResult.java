@@ -3,7 +3,7 @@ package com.drizzlepal.domains.content.infrastructure.controller.response;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容搜索高亮响应。 */
-public  class ContentHighlightInfraResult implements InfrastructureResponse {
+public class ContentHighlightInfraResult implements InfrastructureResponse {
 
     private final String title;
 
@@ -16,12 +16,16 @@ public  class ContentHighlightInfraResult implements InfrastructureResponse {
     /**
      * 构造 ContentHighlightInfraResult。
      *
-     * @param title          标题高亮片段
-     * @param summary        摘要高亮片段
-     * @param body           正文高亮片段
-     * @param attachmentText 附件文本高亮片段
+     * @param title
+     *        标题高亮片段
+     * @param summary
+     *        摘要高亮片段
+     * @param body
+     *        正文高亮片段
+     * @param attachmentText
+     *        附件文本高亮片段
      */
-    public ContentHighlightInfraResult (String title, String summary, String body, String attachmentText) {
+    public ContentHighlightInfraResult(String title, String summary, String body, String attachmentText) {
         this.title = title;
         this.summary = summary;
         this.body = body;

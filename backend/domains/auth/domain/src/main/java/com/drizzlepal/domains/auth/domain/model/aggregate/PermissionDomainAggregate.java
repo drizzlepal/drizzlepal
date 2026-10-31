@@ -29,7 +29,8 @@ public class PermissionDomainAggregate extends AbstractAuditableAggregate {
      * @param resourceIds
      *        关联资源ID集合
      */
-    public PermissionDomainAggregate(PermissionIdDomainValueObj id, String name, Set<ResourceIdDomainValueObj> resourceIds) {
+    public PermissionDomainAggregate(PermissionIdDomainValueObj id, String name,
+            Set<ResourceIdDomainValueObj> resourceIds) {
         this.id = id;
         this.name = name;
         this.resourceIds = resourceIds;

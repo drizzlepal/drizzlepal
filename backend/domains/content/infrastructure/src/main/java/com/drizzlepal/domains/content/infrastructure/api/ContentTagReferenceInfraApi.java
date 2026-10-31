@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -12,11 +13,11 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentT
  */
 @Component
 @DubboService
-public  class ContentTagReferenceInfraApi implements ContentTagReferenceRpcApi, InfrastructureApi {
+public class ContentTagReferenceInfraApi implements ContentTagReferenceRpcApi, InfrastructureApi {
 
     private final ContentTagInfraMapper contentTagMapper;
 
-    public ContentTagReferenceInfraApi (ContentTagInfraMapper contentTagMapper) {
+    public ContentTagReferenceInfraApi(ContentTagInfraMapper contentTagMapper) {
         this.contentTagMapper = contentTagMapper;
     }
 

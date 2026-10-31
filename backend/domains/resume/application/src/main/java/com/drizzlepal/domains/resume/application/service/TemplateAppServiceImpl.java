@@ -25,10 +25,13 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
     /**
      * 构造模板应用服务。
      *
-     * @param templateRepository 模板仓储
-     * @param domainLogger       领域日志
+     * @param templateRepository
+     *        模板仓储
+     * @param domainLogger
+     *        领域日志
      */
-    public TemplateAppServiceImpl(ResumeTemplateRepositoryDomainRepository templateRepository, DomainLogger domainLogger) {
+    public TemplateAppServiceImpl(ResumeTemplateRepositoryDomainRepository templateRepository,
+            DomainLogger domainLogger) {
         this.templateRepository = templateRepository;
         this.domainLogger = domainLogger;
     }
@@ -40,8 +43,9 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
 
     @Override
     public TemplateAppDto create(CreateTemplateAppDto command, String ownerId) {
-        ResumeTemplateDomainAggregate template = new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj(UUID.randomUUID().toString()), ownerId,
-                command.getName(), command.getDescription(), command.getLayout(), false);
+        ResumeTemplateDomainAggregate template = new ResumeTemplateDomainAggregate(
+                new ResumeTemplateIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
+                command.getDescription(), command.getLayout(), false);
         template = templateRepository.save(template);
         domainLogger.operation("创建自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
                 template.getName());

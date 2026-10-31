@@ -13,7 +13,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleTagRelationInfraDataObj;
 
 @Mapper
-public  interface ScheduleTagInfraMapper extends InfrastructureMapper<Object> {
+public interface ScheduleTagInfraMapper extends InfrastructureMapper<Object> {
 
     @Insert("""
             insert into schedule_tag(schedule_id, tag_id, created_at)

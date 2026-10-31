@@ -6,7 +6,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容详情响应。 */
-public  class ContentInfraResult implements InfrastructureResponse {
+public class ContentInfraResult implements InfrastructureResponse {
 
     private final String id;
     private final String ownerId;
@@ -32,30 +32,50 @@ public  class ContentInfraResult implements InfrastructureResponse {
     /**
      * 构造 ContentInfraResult。
      *
-     * @param id             内容 ID
-     * @param ownerId        属主 ID
-     * @param authorName     作者展示名（可为 null）
-     * @param type           内容类型
-     * @param title          标题
-     * @param summary        摘要
-     * @param bodyFormat     正文格式
-     * @param body           正文
-     * @param status         状态
-     * @param visibility     可见性
-     * @param coverObjectKey 封面对象键
-     * @param heatScore      阅读热度
-     * @param tags           标签列表
-     * @param attachments    附件列表
-     * @param highlight      搜索高亮
-     * @param createdBy      创建人
-     * @param updatedBy      更新人
-     * @param createdAt      创建时间
-     * @param updatedAt      更新时间
+     * @param id
+     *        内容 ID
+     * @param ownerId
+     *        属主 ID
+     * @param authorName
+     *        作者展示名（可为 null）
+     * @param type
+     *        内容类型
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param bodyFormat
+     *        正文格式
+     * @param body
+     *        正文
+     * @param status
+     *        状态
+     * @param visibility
+     *        可见性
+     * @param coverObjectKey
+     *        封面对象键
+     * @param heatScore
+     *        阅读热度
+     * @param tags
+     *        标签列表
+     * @param attachments
+     *        附件列表
+     * @param highlight
+     *        搜索高亮
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
      */
-    public ContentInfraResult (String id, String ownerId, String authorName, String type, String title, String summary,
+    public ContentInfraResult(String id, String ownerId, String authorName, String type, String title, String summary,
             String bodyFormat, String body, String status, String visibility, String coverObjectKey, Integer heatScore,
-            List<ContentTagInfraResult> tags, List<AttachmentInfraResult> attachments, ContentHighlightInfraResult highlight,
-            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt) {
+            List<ContentTagInfraResult> tags, List<AttachmentInfraResult> attachments,
+            ContentHighlightInfraResult highlight, String createdBy, String updatedBy, LocalDateTime createdAt,
+            LocalDateTime updatedAt) {
         this.id = id;
         this.ownerId = ownerId;
         this.authorName = authorName;

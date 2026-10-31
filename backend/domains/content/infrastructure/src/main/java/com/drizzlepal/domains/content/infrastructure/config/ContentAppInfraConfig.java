@@ -19,15 +19,16 @@ import com.drizzlepal.domains.content.domain.repository.ContentShareRepositoryDo
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
-public  class ContentAppInfraConfig implements InfrastructureConfig {
+public class ContentAppInfraConfig implements InfrastructureConfig {
 
     @Bean
     public ContentAppService contentService(ContentRepositoryDomainRepository contentRepository,
-            ContentRevisionRepositoryDomainRepository revisionRepository, ContentAttachmentRepositoryDomainRepository attachmentRepository,
-            ContentShareRepositoryDomainRepository shareRepository, TagQueryPortDomainPort tagQueryPort, ObjectStoragePortDomainPort objectStoragePort,
-            ContentIndexPortDomainPort contentIndexPort, TextExtractionPortDomainPort textExtractionPort,
-            ContentAuthorizationAppPort authorizationPort, ContentAuthorPortDomainPort contentAuthorPort,
-            DomainLogger domainLogger) {
+            ContentRevisionRepositoryDomainRepository revisionRepository,
+            ContentAttachmentRepositoryDomainRepository attachmentRepository,
+            ContentShareRepositoryDomainRepository shareRepository, TagQueryPortDomainPort tagQueryPort,
+            ObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
+            TextExtractionPortDomainPort textExtractionPort, ContentAuthorizationAppPort authorizationPort,
+            ContentAuthorPortDomainPort contentAuthorPort, DomainLogger domainLogger) {
         return new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
                 tagQueryPort, objectStoragePort, contentIndexPort, textExtractionPort, authorizationPort,
                 contentAuthorPort, domainLogger);

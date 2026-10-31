@@ -64,17 +64,16 @@ class SystemSettingAdminControllerTest {
         TestIo.output("key", result.code());
         TestIo.output("value", result.valueJson());
         mockMvc.perform(get("/api/admin/system-settings/ui.theme")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.key").value("ui.theme"))
-                .andExpect(jsonPath("$.value.color").value("light"));
+                .andExpect(jsonPath("$.key").value("ui.theme")).andExpect(jsonPath("$.value.color").value("light"));
 
         verify(authorizationService).ensureResourceGranted("admin-1", "api.admin.system-settings.detail");
     }
 
     @Test
     void update_shouldReturn200() throws Exception {
-        when(settingValueService.updateSystemSetting(eq("ui.theme"), any(), eq("admin-1"))).thenReturn(new SettingAppDto(
-                "setting-1", "ui.theme", "界面主题", null, SettingTypeDomainEnum.STRING, null, null, false, 10, null,
-                "admin-1", "admin-1", CREATED_AT, UPDATED_AT, "{\"color\":\"dark\"}"));
+        when(settingValueService.updateSystemSetting(eq("ui.theme"), any(), eq("admin-1")))
+                .thenReturn(new SettingAppDto("setting-1", "ui.theme", "界面主题", null, SettingTypeDomainEnum.STRING, null,
+                        null, false, 10, null, "admin-1", "admin-1", CREATED_AT, UPDATED_AT, "{\"color\":\"dark\"}"));
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("admin-1"));
 
         String body = objectMapper.writeValueAsString(Map.of("value", Map.of("color", "dark")));
@@ -82,9 +81,8 @@ class SystemSettingAdminControllerTest {
         TestIo.input("key", "ui.theme");
         TestIo.input("body", body);
         TestIo.output("status", 200);
-        mockMvc
-                .perform(put("/api/admin/system-settings/ui.theme").contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+        mockMvc.perform(
+                put("/api/admin/system-settings/ui.theme").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.key").value("ui.theme"))
                 .andExpect(jsonPath("$.value.color").value("dark"));
 

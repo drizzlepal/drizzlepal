@@ -18,8 +18,7 @@ import com.drizzlepal.commons.cache.redis.RedisCache;
 import com.drizzlepal.commons.cache.redis.RedisCacheManager;
 
 /**
- * 二级缓存管理器：L1 按本地规格（短 TTL）创建，L2 复用远程缓存管理器；
- * 注册 Pub/Sub 监听实现跨实例 L1 失效传播。
+ * 二级缓存管理器：L1 按本地规格（短 TTL）创建，L2 复用远程缓存管理器； 注册 Pub/Sub 监听实现跨实例 L1 失效传播。
  */
 public class TwoLevelCacheManager implements CacheManager {
 
@@ -70,17 +69,16 @@ public class TwoLevelCacheManager implements CacheManager {
                 twoLevelCache.onInvalidation(message);
             }
         });
-        listenerContainer.addMessageListener(listener, new org.springframework.data.redis.listener.ChannelTopic(
-                channel));
+        listenerContainer.addMessageListener(listener,
+                new org.springframework.data.redis.listener.ChannelTopic(channel));
     }
 
     @Override
     public Cache getCache(String name) {
         return caches.computeIfAbsent(name, cacheName -> {
             LocalCacheConfig localConfig = level1Specs.getOrDefault(cacheName, level1DefaultConfig);
-            LocalCache level1 = new LocalCache(
-                    new LocalCacheConfig(cacheName, localConfig.capacity(), localConfig.expireAfterWrite(),
-                            localConfig.expireAfterAccess(), localConfig.policy()));
+            LocalCache level1 = new LocalCache(new LocalCacheConfig(cacheName, localConfig.capacity(),
+                    localConfig.expireAfterWrite(), localConfig.expireAfterAccess(), localConfig.policy()));
             RedisCache level2 = (RedisCache) level2Manager.getCache(cacheName);
             return new TwoLevelCache(cacheName, level1, level2, publisher, selfId);
         });

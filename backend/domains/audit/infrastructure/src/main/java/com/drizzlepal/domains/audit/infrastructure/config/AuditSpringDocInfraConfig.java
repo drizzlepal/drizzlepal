@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springdoc.core.models.GroupedOpenApi;
@@ -11,9 +12,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
  * audit 域 OpenAPI 分组配置。
  */
 @Configuration
-public  class AuditSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class AuditSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
-    public AuditSpringDocInfraConfig () {
+    public AuditSpringDocInfraConfig() {
         super("audit", "com.drizzlepal.domains.audit");
     }
 

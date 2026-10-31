@@ -1,10 +1,11 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import java.time.Duration;
 
 /** 认证令牌 TTL 配置。 */
-public  class TokenInfraConfig implements InfrastructureConfig {
+public class TokenInfraConfig implements InfrastructureConfig {
 
     private Duration accessTokenTtl = Duration.ofMinutes(15);
 

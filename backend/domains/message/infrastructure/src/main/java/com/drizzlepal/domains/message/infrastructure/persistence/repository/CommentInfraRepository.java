@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -19,7 +20,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 /** 评论仓储实现。 */
 @Repository
-public  class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInfraMapper, CommentInfraDataObj> implements CommentRepositoryDomainRepository, InfrastructureRepository {
+public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInfraMapper, CommentInfraDataObj>
+        implements
+            CommentRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final CommentInfraAssembler commentDOAssembler;
 
@@ -28,11 +32,14 @@ public  class CommentInfraRepository extends BaseMybatisPlusRepository<CommentIn
     /**
      * 构造评论仓储实现。
      *
-     * @param commentMapper        评论 Mapper
-     * @param commentDOAssembler   评论 DO 装配器
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param commentMapper
+     *        评论 Mapper
+     * @param commentDOAssembler
+     *        评论 DO 装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public CommentInfraRepository (CommentInfraMapper commentMapper, CommentInfraAssembler commentDOAssembler,
+    public CommentInfraRepository(CommentInfraMapper commentMapper, CommentInfraAssembler commentDOAssembler,
             TokenContextProvider tokenContextProvider) {
         super(commentMapper);
         this.commentDOAssembler = commentDOAssembler;
@@ -78,7 +85,8 @@ public  class CommentInfraRepository extends BaseMybatisPlusRepository<CommentIn
     }
 
     @Override
-    public List<CommentDomainAggregate> findTopLevelByTarget(String targetType, String targetId, int offset, int limit) {
+    public List<CommentDomainAggregate> findTopLevelByTarget(String targetType, String targetId, int offset,
+            int limit) {
         LambdaQueryWrapper<CommentInfraDataObj> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CommentInfraDataObj::getTargetType, targetType);
         wrapper.eq(CommentInfraDataObj::getTargetId, targetId);

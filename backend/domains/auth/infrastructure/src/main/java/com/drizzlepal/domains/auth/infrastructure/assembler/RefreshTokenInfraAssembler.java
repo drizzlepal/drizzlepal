@@ -7,14 +7,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Refresh
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
-public final  class RefreshTokenInfraAssembler implements InfrastructureAssembler {
+public final class RefreshTokenInfraAssembler implements InfrastructureAssembler {
 
-    private RefreshTokenInfraAssembler () {}
+    private RefreshTokenInfraAssembler() {}
 
     /**
      * 将刷新令牌转换为数据对象。
      *
-     * @param refreshToken 刷新令牌
+     * @param refreshToken
+     *        刷新令牌
      * @return 刷新令牌数据对象
      */
     public static RefreshTokenInfraDataObj toDO(RefreshTokenDomainAggregate refreshToken) {
@@ -32,13 +33,16 @@ public final  class RefreshTokenInfraAssembler implements InfrastructureAssemble
     /**
      * 将刷新令牌数据对象转换为领域模型。
      *
-     * @param refreshTokenDO 刷新令牌数据对象
+     * @param refreshTokenDO
+     *        刷新令牌数据对象
      * @return 刷新令牌
      */
     public static RefreshTokenDomainAggregate toDomain(RefreshTokenInfraDataObj refreshTokenDO) {
         return new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId()),
                 new SessionIdDomainValueObj(refreshTokenDO.getSessionId()), refreshTokenDO.getTokenHash(),
-                refreshTokenDO.getExpiresAt(), refreshTokenDO.getRotatedFromId() == null ? null
+                refreshTokenDO.getExpiresAt(),
+                refreshTokenDO.getRotatedFromId() == null
+                        ? null
                         : new RefreshTokenIdDomainValueObj(refreshTokenDO.getRotatedFromId()),
                 refreshTokenDO.getRevokedAt());
     }

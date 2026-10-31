@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.application.dto;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
-public class ResourceAccessAppDto  implements ApplicationDto{
+public class ResourceAccessAppDto implements ApplicationDto {
 
     private final boolean granted;
 

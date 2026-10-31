@@ -52,7 +52,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人内容")
 @RestController
 @RequestMapping("/api/contents")
-public  class ContentInfraController implements InfrastructureController {
+public class ContentInfraController implements InfrastructureController {
 
     private final ContentAppService contentService;
 
@@ -61,10 +61,12 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 构造 ContentInfraController。
      *
-     * @param contentService       内容应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param contentService
+     *        内容应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ContentInfraController (ContentAppService contentService, TokenContextProvider tokenContextProvider) {
+    public ContentInfraController(ContentAppService contentService, TokenContextProvider tokenContextProvider) {
         this.contentService = contentService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -72,7 +74,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 创建个人内容。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的内容
      */
     @Operation(summary = "创建个人内容")
@@ -86,8 +89,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 更新个人内容。
      *
-     * @param id      内容 ID
-     * @param request 更新请求
+     * @param id
+     *        内容 ID
+     * @param request
+     *        更新请求
      * @return 更新后的内容
      */
     @Operation(summary = "更新个人内容")
@@ -103,7 +108,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 查询个人内容详情。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 内容详情
      */
     @Operation(summary = "查询个人内容详情")
@@ -116,13 +122,20 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 分页或模糊查询个人内容。
      *
-     * @param page    页码
-     * @param size    每页大小
-     * @param keyword 关键字
-     * @param type    内容类型
-     * @param tagIds  标签 ID 列表
-     * @param search  是否使用全文检索
-     * @param scope   数据范围（public 表示全站公开口径 PUBLISHED+PUBLIC，缺省为个人内容）
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
+     * @param search
+     *        是否使用全文检索
+     * @param scope
+     *        数据范围（public 表示全站公开口径 PUBLISHED+PUBLIC，缺省为个人内容）
      * @return 内容分页结果
      */
     @Operation(summary = "分页/模糊查询个人内容")
@@ -137,10 +150,12 @@ public  class ContentInfraController implements InfrastructureController {
         boolean publicScope = "public".equalsIgnoreCase(scope);
         PageResult<ContentAppDto> result;
         if (publicScope) {
-            result = search ? contentService.publicSearch(page, size, keyword, type, tagIds)
+            result = search
+                    ? contentService.publicSearch(page, size, keyword, type, tagIds)
                     : contentService.publicPage(page, size, keyword, type, tagIds);
         } else {
-            result = search ? contentService.search(page, size, keyword, type, tagIds, currentReaderId())
+            result = search
+                    ? contentService.search(page, size, keyword, type, tagIds, currentReaderId())
                     : contentService.page(page, size, keyword, type, tagIds, currentReaderId());
         }
         return ResponseEntity
@@ -151,7 +166,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 删除个人内容。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人内容")
@@ -166,7 +182,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 发布内容。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 发布后的内容
      */
     @Operation(summary = "发布内容")
@@ -180,7 +197,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 取消发布内容。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 取消发布后的内容
      */
     @Operation(summary = "取消发布内容")
@@ -194,7 +212,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 归档内容。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 归档后的内容
      */
     @Operation(summary = "归档内容")
@@ -208,7 +227,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 取消归档内容。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 取消归档后的内容
      */
     @Operation(summary = "取消归档内容")
@@ -222,7 +242,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 查询内容附件列表。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 附件列表
      */
     @Operation(summary = "查询内容附件列表")
@@ -236,8 +257,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 上传内容附件。
      *
-     * @param id   内容 ID
-     * @param file 上传文件
+     * @param id
+     *        内容 ID
+     * @param file
+     *        上传文件
      * @return 附件信息
      */
     @Operation(summary = "上传内容附件")
@@ -260,8 +283,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 获取附件访问直链。
      *
-     * @param id           内容 ID
-     * @param attachmentId 附件 ID
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
      * @return 附件信息（含访问直链）
      */
     @Operation(summary = "获取附件访问直链")
@@ -282,8 +307,10 @@ public  class ContentInfraController implements InfrastructureController {
      * {@code <img>}、Markdown 图片引用等 均可直接使用本端点的相对地址。
      * </p>
      *
-     * @param id           内容 ID
-     * @param attachmentId 附件 ID
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
      * @return 302，Location 为对象存储预签名直链
      */
     @Operation(summary = "读取附件文件")
@@ -298,8 +325,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 删除内容附件。
      *
-     * @param id           内容 ID
-     * @param attachmentId 附件 ID
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
      * @return 空响应
      */
     @Operation(summary = "删除内容附件")
@@ -315,8 +344,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 归档内容附件（正文解除引用时调用），不物理删除 MinIO 对象，30 天内可恢复。
      *
-     * @param id           内容 ID
-     * @param attachmentId 附件 ID
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
      * @return 空响应
      */
     @Operation(summary = "归档内容附件")
@@ -332,8 +363,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 恢复已归档附件，取消归档标记。
      *
-     * @param id           内容 ID
-     * @param attachmentId 附件 ID
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
      * @return 空响应
      */
     @Operation(summary = "恢复内容附件")
@@ -349,8 +382,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 立即彻底删除附件（物理删除 MinIO 对象并移除数据库记录）。
      *
-     * @param id           内容 ID
-     * @param attachmentId 附件 ID
+     * @param id
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
      * @return 空响应
      */
     @Operation(summary = "彻底删除内容附件")
@@ -366,7 +401,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 查询内容修订历史。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 修订版本列表
      */
     @Operation(summary = "查询内容修订历史")
@@ -380,8 +416,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 查询内容指定修订版本。
      *
-     * @param id    内容 ID
-     * @param revNo 修订版本号
+     * @param id
+     *        内容 ID
+     * @param revNo
+     *        修订版本号
      * @return 指定修订版本
      */
     @Operation(summary = "查询内容指定修订版本")
@@ -394,8 +432,10 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 回滚内容到指定版本。
      *
-     * @param id    内容 ID
-     * @param revNo 修订版本号
+     * @param id
+     *        内容 ID
+     * @param revNo
+     *        修订版本号
      * @return 回滚后的内容
      */
     @Operation(summary = "回滚内容到指定版本")
@@ -435,7 +475,8 @@ public  class ContentInfraController implements InfrastructureController {
     /**
      * 创建内容公开分享链接。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 分享链接
      */
     @Operation(summary = "创建内容公开分享链接")
@@ -476,7 +517,8 @@ public  class ContentInfraController implements InfrastructureController {
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentInfraResult> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
-        ContentHighlightInfraResult highlight = result.getHighlight() == null ? null
+        ContentHighlightInfraResult highlight = result.getHighlight() == null
+                ? null
                 : new ContentHighlightInfraResult(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
                         result.getHighlight().getBody(), result.getHighlight().getAttachmentText());
         return new ContentInfraResult(result.getId(), result.getOwnerId(), result.getAuthorName(), result.getType(),
@@ -493,9 +535,9 @@ public  class ContentInfraController implements InfrastructureController {
     }
 
     private AttachmentInfraResult toAttachmentResponse(AttachmentAppDto result) {
-        return new AttachmentInfraResult(result.getId(), result.getContentId(), result.getFileName(), result.getMimeType(),
-                result.getSizeBytes(), result.getKind(), result.getUrl(), result.getArchived(), result.getArchivedAt(),
-                result.getPurgeAt());
+        return new AttachmentInfraResult(result.getId(), result.getContentId(), result.getFileName(),
+                result.getMimeType(), result.getSizeBytes(), result.getKind(), result.getUrl(), result.getArchived(),
+                result.getArchivedAt(), result.getPurgeAt());
     }
 
     /**
@@ -505,19 +547,20 @@ public  class ContentInfraController implements InfrastructureController {
      */
     @Operation(summary = "管理端：分页列出所有附件")
     @GetMapping("/admin/contents/attachments")
-    public ResponseEntity<PageResult<AttachmentInfraResult>> listAllAttachments(@RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String kind, @RequestParam(required = false) Boolean archived,
-            @RequestParam(required = false) String sortBy, @RequestParam(defaultValue = "false") boolean asc) {
+    public ResponseEntity<PageResult<AttachmentInfraResult>> listAllAttachments(
+            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String keyword, @RequestParam(required = false) String kind,
+            @RequestParam(required = false) Boolean archived, @RequestParam(required = false) String sortBy,
+            @RequestParam(defaultValue = "false") boolean asc) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/contents/attachments");
         String ownerId = currentUserId();
         PageResult<AttachmentAppDto> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
                 sortBy, asc, ownerId);
         PageResult<AttachmentInfraResult> responsePage = new PageResult<>(
                 resultPage.getRecords().stream()
-                        .map(r -> new AttachmentInfraResult(r.getId(), r.getContentId(), r.getFileName(), r.getMimeType(),
-                                r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(), r.getArchivedAt(),
-                                r.getPurgeAt(), r.getCreatedAt(), r.getContentTitle()))
+                        .map(r -> new AttachmentInfraResult(r.getId(), r.getContentId(), r.getFileName(),
+                                r.getMimeType(), r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(),
+                                r.getArchivedAt(), r.getPurgeAt(), r.getCreatedAt(), r.getContentTitle()))
                         .toList(),
                 resultPage.getTotal(), resultPage.getPage(), resultPage.getSize());
         return ResponseEntity.ok(responsePage);
@@ -543,7 +586,8 @@ public  class ContentInfraController implements InfrastructureController {
     }
 
     private ShareInfraResult toShareResponse(ShareAppDto result) {
-        return new ShareInfraResult(result.getToken(), result.getContentId(), result.getExpiresAt(), result.getShareUrl());
+        return new ShareInfraResult(result.getToken(), result.getContentId(), result.getExpiresAt(),
+                result.getShareUrl());
     }
 
 }

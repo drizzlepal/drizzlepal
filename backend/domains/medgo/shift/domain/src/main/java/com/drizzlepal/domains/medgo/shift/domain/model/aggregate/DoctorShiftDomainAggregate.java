@@ -53,8 +53,8 @@ public class DoctorShiftDomainAggregate extends AbstractAuditableAggregate {
      * @param totalQuota
      *        总号源数
      */
-    public DoctorShiftDomainAggregate(DoctorShiftIdDomainValueObj id, String doctorId, String deptId, LocalDate date, SlotPeriodDomainEnum period,
-            String timeRange, BigDecimal fee, int totalQuota) {
+    public DoctorShiftDomainAggregate(DoctorShiftIdDomainValueObj id, String doctorId, String deptId, LocalDate date,
+            SlotPeriodDomainEnum period, String timeRange, BigDecimal fee, int totalQuota) {
         if (doctorId == null || doctorId.isBlank()) {
             throw new IllegalArgumentException("医生标识不能为空");
         }

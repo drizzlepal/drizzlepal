@@ -5,7 +5,7 @@ import java.util.UUID;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 提供商结果。 */
-public class ProviderAppDto  implements ApplicationDto{
+public class ProviderAppDto implements ApplicationDto {
 
     private final UUID id;
     private final String name;
@@ -20,15 +20,24 @@ public class ProviderAppDto  implements ApplicationDto{
     /**
      * 构造提供商查询结果。
      *
-     * @param id           提供商ID
-     * @param name         提供商名称
-     * @param baseUrl      Base URL
-     * @param defaultModel 默认模型
-     * @param enabled      是否启用
-     * @param createdAt    创建时间
-     * @param updatedAt    更新时间
-     * @param createdBy    创建人
-     * @param updatedBy    更新人
+     * @param id
+     *        提供商ID
+     * @param name
+     *        提供商名称
+     * @param baseUrl
+     *        Base URL
+     * @param defaultModel
+     *        默认模型
+     * @param enabled
+     *        是否启用
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
      */
     public ProviderAppDto(UUID id, String name, String baseUrl, String defaultModel, Boolean enabled, String createdBy,
             LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt) {

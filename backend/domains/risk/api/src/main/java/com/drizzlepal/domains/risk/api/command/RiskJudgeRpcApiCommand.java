@@ -9,8 +9,8 @@ import com.drizzlepal.domains.common.api.command.RpcApiCommand;
  * 所有字段均可空，为空即不过滤；scene 为必填，用于匹配对应场景的风控规则。
  * </p>
  */
-public record RiskJudgeRpcApiCommand(String scene, String userId, String identifier,
-        String ip, String deviceId, String traceId, String extraParams) implements RpcApiCommand {
+public record RiskJudgeRpcApiCommand(String scene, String userId, String identifier, String ip, String deviceId,
+        String traceId, String extraParams) implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 }

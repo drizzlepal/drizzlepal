@@ -14,8 +14,10 @@ public class UserBriefRpcApiResult implements RpcApiResult {
     /**
      * 构造用户简要信息。
      *
-     * @param id       用户 ID
-     * @param username 用户名
+     * @param id
+     *        用户 ID
+     * @param username
+     *        用户名
      */
     public UserBriefRpcApiResult(String id, String username) {
         this.id = id;

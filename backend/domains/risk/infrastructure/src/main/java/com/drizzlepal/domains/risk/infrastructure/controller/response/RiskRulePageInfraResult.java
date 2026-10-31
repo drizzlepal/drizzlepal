@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.List;
 /**
  * 风控规则分页响应体。
  */
-public  class RiskRulePageInfraResult implements InfrastructureResponse {
+public class RiskRulePageInfraResult implements InfrastructureResponse {
 
     private List<RiskRuleInfraResult> records;
 
@@ -17,10 +18,10 @@ public  class RiskRulePageInfraResult implements InfrastructureResponse {
     private int size;
 
     /** 无参构造。 */
-    public RiskRulePageInfraResult () {}
+    public RiskRulePageInfraResult() {}
 
     /** 全参构造。 */
-    public RiskRulePageInfraResult (List<RiskRuleInfraResult> records, long total, int page, int size) {
+    public RiskRulePageInfraResult(List<RiskRuleInfraResult> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

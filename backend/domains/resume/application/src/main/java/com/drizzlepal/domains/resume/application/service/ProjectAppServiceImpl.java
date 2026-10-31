@@ -24,19 +24,23 @@ public class ProjectAppServiceImpl implements ProjectAppService, ApplicationServ
     /**
      * 构造项目经历应用服务。
      *
-     * @param projectRepository 项目经历仓储
-     * @param domainLogger      领域日志
+     * @param projectRepository
+     *        项目经历仓储
+     * @param domainLogger
+     *        领域日志
      */
-    public ProjectAppServiceImpl(ProjectExperienceRepositoryDomainRepository projectRepository, DomainLogger domainLogger) {
+    public ProjectAppServiceImpl(ProjectExperienceRepositoryDomainRepository projectRepository,
+            DomainLogger domainLogger) {
         this.projectRepository = projectRepository;
         this.domainLogger = domainLogger;
     }
 
     @Override
     public ProjectAppDto create(CreateProjectAppDto command, String ownerId) {
-        ProjectExperienceDomainAggregate project = new ProjectExperienceDomainAggregate(new ProjectExperienceIdDomainValueObj(UUID.randomUUID().toString()),
-                ownerId, command.getName(), command.getOrganization(), command.getRole(), command.getStartDate(),
-                command.getEndDate(), command.getTechStack(), command.getHighlights(), command.getDescription());
+        ProjectExperienceDomainAggregate project = new ProjectExperienceDomainAggregate(
+                new ProjectExperienceIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
+                command.getOrganization(), command.getRole(), command.getStartDate(), command.getEndDate(),
+                command.getTechStack(), command.getHighlights(), command.getDescription());
         project = projectRepository.save(project);
         domainLogger.operation("创建项目经历 projectId={} ownerId={} name={}", project.getId().getValue(), ownerId,
                 project.getName());

@@ -8,6 +8,6 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 /** 挂号 MyBatis-Plus 配置。 */
 @Configuration
 @MapperScan("com.drizzlepal.domains.medgo.registration.infrastructure.persistence.mapper")
-public  class RegistrationMybatisPlusInfraConfig implements InfrastructureConfig {
+public class RegistrationMybatisPlusInfraConfig implements InfrastructureConfig {
 
 }

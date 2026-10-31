@@ -29,23 +29,26 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /** 构造风险判定引擎：装配规则集与黑白名单数据。 */
-    public RiskEngineImplDomainService(List<RiskRuleDomainValueObj> rules, List<RiskWhitelistDomainValueObj> whitelists, List<RiskBlacklistDomainValueObj> blacklists) {
+    public RiskEngineImplDomainService(List<RiskRuleDomainValueObj> rules, List<RiskWhitelistDomainValueObj> whitelists,
+            List<RiskBlacklistDomainValueObj> blacklists) {
         this.rules = rules;
         this.whitelists = whitelists;
         this.blacklists = blacklists;
     }
 
     @Override
-    public RiskDecisionResultDomainValueObj judge(String scene, String userId, String identifier, String ip, String deviceId,
-            String extraParams) {
+    public RiskDecisionResultDomainValueObj judge(String scene, String userId, String identifier, String ip,
+            String deviceId, String extraParams) {
         // 1. 白名单优先：命中直接放行
         if (matchWhitelist(typeOf(scene), userId, identifier, ip, deviceId)) {
-            return new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.PASS, RiskLevelDomainEnum.LOW, 0, new ArrayList<>(), "命中白名单，直接放行");
+            return new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.PASS, RiskLevelDomainEnum.LOW, 0,
+                    new ArrayList<>(), "命中白名单，直接放行");
         }
 
         // 2. 黑名单次优先：命中直接拒绝
         if (matchBlacklist(typeOf(scene), userId, identifier, ip, deviceId)) {
-            return new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.BLOCK, RiskLevelDomainEnum.CRITICAL, 100, new ArrayList<>(), "命中黑名单，直接拒绝");
+            return new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.BLOCK, RiskLevelDomainEnum.CRITICAL, 100,
+                    new ArrayList<>(), "命中黑名单，直接拒绝");
         }
 
         // 3. 规则逐条匹配（按优先级升序，已在外部排序）
@@ -74,7 +77,8 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
         }
 
         // 4. 未命中任何规则：默认放行
-        return new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.PASS, RiskLevelDomainEnum.LOW, 0, new ArrayList<>(), "未命中任何风控规则，默认放行");
+        return new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.PASS, RiskLevelDomainEnum.LOW, 0,
+                new ArrayList<>(), "未命中任何风控规则，默认放行");
     }
 
     @Override
@@ -112,28 +116,28 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
     private boolean matchTarget(String listType, String sceneType, String userId, String identifier, String ip,
             String deviceId, String listValue) {
         switch (listType) {
-            case "USER":
+            case "USER" :
                 return userId != null && userId.equals(listValue);
-            case "IP":
+            case "IP" :
                 return ip != null && ip.equals(listValue);
-            case "DEVICE":
+            case "DEVICE" :
                 return deviceId != null && deviceId.equals(listValue);
-            case "IDENTIFIER":
+            case "IDENTIFIER" :
                 return identifier != null && identifier.equals(listValue);
-            default:
+            default :
                 return false;
         }
     }
 
     private String typeOf(String scene) {
         switch (scene) {
-            case "LOGIN":
-            case "REGISTER":
+            case "LOGIN" :
+            case "REGISTER" :
                 return "IDENTIFIER";
-            case "TRANSFER":
-            case "WITHDRAW":
+            case "TRANSFER" :
+            case "WITHDRAW" :
                 return "USER";
-            default:
+            default :
                 return "IP";
         }
     }
@@ -144,8 +148,8 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
             return true;
         }
         try {
-            JavaType conditionsType = objectMapper.getTypeFactory()
-                    .constructParametricType(List.class, RuleConditionDomainValueObj.class);
+            JavaType conditionsType = objectMapper.getTypeFactory().constructParametricType(List.class,
+                    RuleConditionDomainValueObj.class);
             List<RuleConditionDomainValueObj> conditions = objectMapper.readValue(conditionsJson, conditionsType);
             for (RuleConditionDomainValueObj condition : conditions) {
                 if (!matchCondition(condition, userId, identifier, ip, deviceId, extraParams)) {
@@ -168,30 +172,30 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
             return "is_not_null".equals(condition.op());
         }
         switch (condition.op()) {
-            case "equals":
+            case "equals" :
                 return condition.value().equals(fieldValue);
-            case "not_equals":
+            case "not_equals" :
                 return !condition.value().equals(fieldValue);
-            case "contains":
+            case "contains" :
                 return fieldValue.contains(condition.value());
-            case "in":
+            case "in" :
                 for (String v : condition.value().split(",")) {
                     if (v.trim().equals(fieldValue)) {
                         return true;
                     }
                 }
                 return false;
-            case "gt":
+            case "gt" :
                 return compareNumber(fieldValue, condition.value()) > 0;
-            case "lt":
+            case "lt" :
                 return compareNumber(fieldValue, condition.value()) < 0;
-            case "gte":
+            case "gte" :
                 return compareNumber(fieldValue, condition.value()) >= 0;
-            case "lte":
+            case "lte" :
                 return compareNumber(fieldValue, condition.value()) <= 0;
-            case "regex":
+            case "regex" :
                 return fieldValue.matches(condition.value());
-            default:
+            default :
                 return false;
         }
     }
@@ -199,15 +203,15 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
     private String resolveField(String field, String userId, String identifier, String ip, String deviceId,
             String extraParams) {
         switch (field) {
-            case "userId":
+            case "userId" :
                 return userId;
-            case "identifier":
+            case "identifier" :
                 return identifier;
-            case "ip":
+            case "ip" :
                 return ip;
-            case "deviceId":
+            case "deviceId" :
                 return deviceId;
-            default:
+            default :
                 return null;
         }
     }
@@ -222,13 +226,13 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
 
     private int scoreOf(String action) {
         switch (action) {
-            case "DENY":
+            case "DENY" :
                 return 100;
-            case "CHALLENGE":
+            case "CHALLENGE" :
                 return 60;
-            case "ALLOW":
+            case "ALLOW" :
                 return 0;
-            default:
+            default :
                 return 0;
         }
     }

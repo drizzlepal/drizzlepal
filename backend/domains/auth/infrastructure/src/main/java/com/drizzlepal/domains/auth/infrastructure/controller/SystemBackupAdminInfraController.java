@@ -36,7 +36,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin/system-backups")
 @Tag(name = "系统数据备份", description = "全库业务数据导出、下载与导入")
-public  class SystemBackupAdminInfraController implements InfrastructureController {
+public class SystemBackupAdminInfraController implements InfrastructureController {
 
     private static final String API_EXPORT = "api.admin.system-backups.export";
     private static final String API_LIST = "api.admin.system-backups.list";
@@ -54,11 +54,14 @@ public  class SystemBackupAdminInfraController implements InfrastructureControll
     /**
      * 构造系统数据备份接口。
      *
-     * @param systemBackupService  系统数据备份应用服务
-     * @param tokenContextProvider 操作者令牌上下文
-     * @param authorizationService 授权校验服务
+     * @param systemBackupService
+     *        系统数据备份应用服务
+     * @param tokenContextProvider
+     *        操作者令牌上下文
+     * @param authorizationService
+     *        授权校验服务
      */
-    public SystemBackupAdminInfraController (SystemBackupAppService systemBackupService,
+    public SystemBackupAdminInfraController(SystemBackupAppService systemBackupService,
             TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService) {
         this.systemBackupService = systemBackupService;
         this.tokenContextProvider = tokenContextProvider;
@@ -91,13 +94,15 @@ public  class SystemBackupAdminInfraController implements InfrastructureControll
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
         LogUtils.interfaceLog("接口调用 GET /api/admin/system-backups list operatorId={}", operatorId);
-        return systemBackupService.listBackups(operatorId).stream().map(SystemBackupAdminInfraController::toDto).toList();
+        return systemBackupService.listBackups(operatorId).stream().map(SystemBackupAdminInfraController::toDto)
+                .toList();
     }
 
     /**
      * 获取指定备份的临时下载地址。
      *
-     * @param id 备份记录标识
+     * @param id
+     *        备份记录标识
      * @return 下载地址
      */
     @GetMapping("/{id}/download")
@@ -113,9 +118,11 @@ public  class SystemBackupAdminInfraController implements InfrastructureControll
     /**
      * 从本地上传的备份压缩包导入数据（纯 upsert，不删除既有数据）。
      *
-     * @param file 备份压缩包
+     * @param file
+     *        备份压缩包
      * @return 导入结果摘要
-     * @throws IOException 读取上传文件失败
+     * @throws IOException
+     *         读取上传文件失败
      */
     @PostMapping("/import")
     @Operation(summary = "上传备份导入", description = "解析上传的备份压缩包并在单事务内执行 upsert 导入")
@@ -134,7 +141,8 @@ public  class SystemBackupAdminInfraController implements InfrastructureControll
     /**
      * 从已存储备份导入数据（纯 upsert，不删除既有数据）。
      *
-     * @param id 备份记录标识
+     * @param id
+     *        备份记录标识
      * @return 导入结果摘要
      */
     @PostMapping("/{id}/import")
@@ -152,7 +160,8 @@ public  class SystemBackupAdminInfraController implements InfrastructureControll
     /**
      * 删除备份记录及其存储对象。
      *
-     * @param id 备份记录标识
+     * @param id
+     *        备份记录标识
      * @return 204 无内容
      */
     @DeleteMapping("/{id}")

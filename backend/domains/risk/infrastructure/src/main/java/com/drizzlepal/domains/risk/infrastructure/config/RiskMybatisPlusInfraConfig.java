@@ -10,6 +10,6 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
  */
 @Configuration
 @MapperScan("com.drizzlepal.domains.risk.infrastructure.persistence.mapper")
-public  class RiskMybatisPlusInfraConfig implements InfrastructureConfig {
+public class RiskMybatisPlusInfraConfig implements InfrastructureConfig {
 
 }

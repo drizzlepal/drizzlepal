@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -6,7 +7,7 @@ import java.util.List;
 
 /** 提供商分页响应。 */
 @Schema(description = "提供商分页响应")
-public  class ProviderPageInfraResult implements InfrastructureResponse {
+public class ProviderPageInfraResult implements InfrastructureResponse {
 
     @Schema(description = "提供商列表")
     private List<ProviderInfraResult> records;

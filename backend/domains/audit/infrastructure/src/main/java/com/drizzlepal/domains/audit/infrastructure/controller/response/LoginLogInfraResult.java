@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -6,7 +7,7 @@ import java.time.LocalDateTime;
 /**
  * 登录日志响应体。
  */
-public  class LoginLogInfraResult implements InfrastructureResponse {
+public class LoginLogInfraResult implements InfrastructureResponse {
 
     private String id;
 
@@ -35,10 +36,10 @@ public  class LoginLogInfraResult implements InfrastructureResponse {
     private String failReason;
 
     /** 无参构造。 */
-    public LoginLogInfraResult () {}
+    public LoginLogInfraResult() {}
 
     /** 全参构造。 */
-    public LoginLogInfraResult (String id, String traceId, LocalDateTime occurredAt, String eventType, String identifier,
+    public LoginLogInfraResult(String id, String traceId, LocalDateTime occurredAt, String eventType, String identifier,
             String userId, String username, String sessionId, String terminal, String deviceId, String clientIp,
             String userAgent, String failReason) {
         this.id = id;

@@ -8,7 +8,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEn
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 生成排班命令。 */
-public class GenerateShiftAppDto  implements ApplicationDto{
+public class GenerateShiftAppDto implements ApplicationDto {
 
     private final String doctorId;
 
@@ -27,13 +27,20 @@ public class GenerateShiftAppDto  implements ApplicationDto{
     /**
      * 构造生成排班命令。
      *
-     * @param doctorId   医生标识
-     * @param startDate  起始日期
-     * @param days       生成天数
-     * @param periods    出诊午别
-     * @param timeRange  时段描述
-     * @param fee        挂号费用
-     * @param totalQuota 总号源数
+     * @param doctorId
+     *        医生标识
+     * @param startDate
+     *        起始日期
+     * @param days
+     *        生成天数
+     * @param periods
+     *        出诊午别
+     * @param timeRange
+     *        时段描述
+     * @param fee
+     *        挂号费用
+     * @param totalQuota
+     *        总号源数
      */
     public GenerateShiftAppDto(String doctorId, LocalDate startDate, int days, List<SlotPeriodDomainEnum> periods,
             String timeRange, BigDecimal fee, int totalQuota) {

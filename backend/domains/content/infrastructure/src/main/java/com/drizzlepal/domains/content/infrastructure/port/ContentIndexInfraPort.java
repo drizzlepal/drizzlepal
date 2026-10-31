@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.List;
@@ -25,13 +26,13 @@ import co.elastic.clients.transport.rest_client.RestClientTransport;
 
 /** 内容全文索引端口 Elasticsearch 实现。 */
 @Component
-public  class ContentIndexInfraPort implements ContentIndexPortDomainPort, InfrastructurePort {
+public class ContentIndexInfraPort implements ContentIndexPortDomainPort, InfrastructurePort {
 
     private final ElasticsearchClient elasticsearchClient;
 
     private final String index;
 
-    public ContentIndexInfraPort (@Value("${drizzlepal.content.search.host}") String host,
+    public ContentIndexInfraPort(@Value("${drizzlepal.content.search.host}") String host,
             @Value("${drizzlepal.content.search.port}") int port,
             @Value("${drizzlepal.content.search.index}") String index) {
         this.index = index;

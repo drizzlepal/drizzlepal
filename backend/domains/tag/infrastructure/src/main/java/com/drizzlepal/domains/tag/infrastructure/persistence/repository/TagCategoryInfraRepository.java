@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -24,7 +25,12 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class TagCategoryInfraRepository extends BaseMybatisPlusRepository<TagCategoryInfraMapper, TagCategoryInfraDataObj> implements TagCategoryRepositoryDomainRepository, InfrastructureRepository {
+public class TagCategoryInfraRepository
+        extends
+            BaseMybatisPlusRepository<TagCategoryInfraMapper, TagCategoryInfraDataObj>
+        implements
+            TagCategoryRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final TagCategoryInfraAssembler tagCategoryAssembler;
     private final TokenContextProvider tokenContextProvider;
@@ -32,12 +38,15 @@ public  class TagCategoryInfraRepository extends BaseMybatisPlusRepository<TagCa
     /**
      * 构造标签类别仓储实现。
      *
-     * @param tagCategoryMapper    标签类别 Mapper
-     * @param tagCategoryAssembler 标签类别装配器
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param tagCategoryMapper
+     *        标签类别 Mapper
+     * @param tagCategoryAssembler
+     *        标签类别装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public TagCategoryInfraRepository (TagCategoryInfraMapper tagCategoryMapper, TagCategoryInfraAssembler tagCategoryAssembler,
-            TokenContextProvider tokenContextProvider) {
+    public TagCategoryInfraRepository(TagCategoryInfraMapper tagCategoryMapper,
+            TagCategoryInfraAssembler tagCategoryAssembler, TokenContextProvider tokenContextProvider) {
         super(tagCategoryMapper);
         this.tagCategoryAssembler = tagCategoryAssembler;
         this.tokenContextProvider = tokenContextProvider;
@@ -106,8 +115,8 @@ public  class TagCategoryInfraRepository extends BaseMybatisPlusRepository<TagCa
     }
 
     @Override
-    public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
-            Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
+    public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly,
+            String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
         Page<TagCategoryInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<TagCategoryInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -118,7 +127,9 @@ public  class TagCategoryInfraRepository extends BaseMybatisPlusRepository<TagCa
         wrapper.orderByAsc("sort");
         mpPage = mapper.selectPage(mpPage, wrapper);
         List<TagCategoryDomainAggregate> records = mpPage.getRecords().stream().map(tagCategoryAssembler::toDomain)
-                .sorted(Comparator.comparingInt(TagCategoryDomainAggregate::getSort).thenComparing(TagCategoryDomainAggregate::getName)).toList();
+                .sorted(Comparator.comparingInt(TagCategoryDomainAggregate::getSort)
+                        .thenComparing(TagCategoryDomainAggregate::getName))
+                .toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

@@ -35,7 +35,7 @@ import jakarta.validation.Valid;
 @Tag(name = "工具")
 @RestController
 @RequestMapping("/api/tools")
-public  class ToolInfraController implements InfrastructureController {
+public class ToolInfraController implements InfrastructureController {
 
     private final ToolAppService toolService;
 
@@ -44,10 +44,12 @@ public  class ToolInfraController implements InfrastructureController {
     /**
      * 构造工具控制器。
      *
-     * @param toolService          工具应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param toolService
+     *        工具应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ToolInfraController (ToolAppService toolService, TokenContextProvider tokenContextProvider) {
+    public ToolInfraController(ToolAppService toolService, TokenContextProvider tokenContextProvider) {
         this.toolService = toolService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -55,11 +57,16 @@ public  class ToolInfraController implements InfrastructureController {
     /**
      * 分页搜索启用工具。
      *
-     * @param page     页码
-     * @param size     每页数量
-     * @param keyword  搜索关键字（名称/编码/描述）
-     * @param category 分类过滤
-     * @param tagIds   标签过滤
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param keyword
+     *        搜索关键字（名称/编码/描述）
+     * @param category
+     *        分类过滤
+     * @param tagIds
+     *        标签过滤
      * @return 工具分页响应
      */
     @Operation(summary = "分页搜索工具")
@@ -105,8 +112,8 @@ public  class ToolInfraController implements InfrastructureController {
     }
 
     private ToolTagTreeInfraResult toTagTreeResponse(TagCategoryNodeDomainValueObj node) {
-        List<ToolTagInfraResult> tags = node.getTags().stream().map(tag -> new ToolTagInfraResult(tag.getId(), tag.getName(),
-                tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
+        List<ToolTagInfraResult> tags = node.getTags().stream().map(tag -> new ToolTagInfraResult(tag.getId(),
+                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         return new ToolTagTreeInfraResult(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagTreeResponse).toList(), tags);
     }

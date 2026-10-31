@@ -1,11 +1,12 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 @Schema(description = "创建资源请求")
-public  class ResourceCreateInfraRequest implements InfrastructureRequest {
+public class ResourceCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "资源编码不能为空")
     @Schema(description = "资源编码", requiredMode = Schema.RequiredMode.REQUIRED)

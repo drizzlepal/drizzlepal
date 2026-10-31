@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.util.List;
@@ -25,7 +26,7 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
  * 科室与医生查询实现。
  */
 @Component
-public  class StaffingInfraRepository implements StaffingRepositoryDomainRepository, InfrastructureRepository {
+public class StaffingInfraRepository implements StaffingRepositoryDomainRepository, InfrastructureRepository {
 
     private final DepartmentInfraMapper departmentMapper;
 
@@ -38,12 +39,16 @@ public  class StaffingInfraRepository implements StaffingRepositoryDomainReposit
     /**
      * 构造科室与医生查询实现。
      *
-     * @param departmentMapper    科室 Mapper
-     * @param doctorMapper        医生 Mapper
-     * @param departmentAssembler 科室装配器
-     * @param doctorAssembler     医生装配器
+     * @param departmentMapper
+     *        科室 Mapper
+     * @param doctorMapper
+     *        医生 Mapper
+     * @param departmentAssembler
+     *        科室装配器
+     * @param doctorAssembler
+     *        医生装配器
      */
-    public StaffingInfraRepository (DepartmentInfraMapper departmentMapper, DoctorInfraMapper doctorMapper,
+    public StaffingInfraRepository(DepartmentInfraMapper departmentMapper, DoctorInfraMapper doctorMapper,
             DepartmentInfraAssembler departmentAssembler, DoctorInfraAssembler doctorAssembler) {
         this.departmentMapper = departmentMapper;
         this.doctorMapper = doctorMapper;
@@ -59,12 +64,14 @@ public  class StaffingInfraRepository implements StaffingRepositoryDomainReposit
         wrapper.orderByAsc("sort");
         wrapper.orderByAsc("created_at");
         Page<DepartmentInfraDataObj> result = departmentMapper.selectPage(mpPage, wrapper);
-        List<DepartmentDomainAggregate> records = result.getRecords().stream().map(departmentAssembler::toDomain).toList();
+        List<DepartmentDomainAggregate> records = result.getRecords().stream().map(departmentAssembler::toDomain)
+                .toList();
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
     @Override
-    public PageResult<DoctorDomainAggregate> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page, int size) {
+    public PageResult<DoctorDomainAggregate> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title,
+            int page, int size) {
         Page<DoctorInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<DoctorInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);

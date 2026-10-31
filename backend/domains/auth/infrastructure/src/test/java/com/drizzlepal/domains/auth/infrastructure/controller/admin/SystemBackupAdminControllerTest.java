@@ -76,8 +76,7 @@ class SystemBackupAdminControllerTest {
         TestIo.output("backupsSize", 1);
         TestIo.output("firstBackupId", "backup-1");
         mockMvc.perform(get("/api/admin/system-backups")).andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value("backup-1"))
-                .andExpect(jsonPath("$[0].tableCount").value(5));
+                .andExpect(jsonPath("$[0].id").value("backup-1")).andExpect(jsonPath("$[0].tableCount").value(5));
     }
 
     @Test

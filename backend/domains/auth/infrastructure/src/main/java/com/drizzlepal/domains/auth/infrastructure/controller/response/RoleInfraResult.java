@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -7,7 +8,7 @@ import java.util.Set;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "角色响应")
-public  class RoleInfraResult implements InfrastructureResponse {
+public class RoleInfraResult implements InfrastructureResponse {
 
     @Schema(description = "角色编码")
     private String id;
@@ -36,22 +37,31 @@ public  class RoleInfraResult implements InfrastructureResponse {
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 
-    public RoleInfraResult () {}
+    public RoleInfraResult() {}
 
     /**
      * 构造 角色响应。
      *
-     * @param id            角色编码
-     * @param name          角色名称
-     * @param status        状态
-     * @param permissionIds 权限编码集合
-     * @param createdBy     创建人
-     * @param updatedBy     更新人
-     * @param createdAt     创建时间
-     * @param updatedAt     更新时间
-     * @param builtIn       是否系统内置
+     * @param id
+     *        角色编码
+     * @param name
+     *        角色名称
+     * @param status
+     *        状态
+     * @param permissionIds
+     *        权限编码集合
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
      */
-    public RoleInfraResult (String id, String name, String status, Set<String> permissionIds, String createdBy,
+    public RoleInfraResult(String id, String name, String status, Set<String> permissionIds, String createdBy,
             String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;

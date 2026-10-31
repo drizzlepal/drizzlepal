@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import java.util.Set;
@@ -7,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 @Schema(description = "创建权限请求")
-public  class PermissionCreateInfraRequest implements InfrastructureRequest {
+public class PermissionCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "权限编码不能为空")
     @Schema(description = "权限编码", requiredMode = Schema.RequiredMode.REQUIRED)

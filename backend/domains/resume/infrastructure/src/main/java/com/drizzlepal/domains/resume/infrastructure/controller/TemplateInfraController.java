@@ -32,7 +32,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人简历模板")
 @RestController
 @RequestMapping("/api/resumes/templates")
-public  class TemplateInfraController implements InfrastructureController {
+public class TemplateInfraController implements InfrastructureController {
 
     private final TemplateAppService templateService;
 
@@ -41,10 +41,12 @@ public  class TemplateInfraController implements InfrastructureController {
     /**
      * 构造 TemplateInfraController。
      *
-     * @param templateService      模板应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param templateService
+     *        模板应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public TemplateInfraController (TemplateAppService templateService, TokenContextProvider tokenContextProvider) {
+    public TemplateInfraController(TemplateAppService templateService, TokenContextProvider tokenContextProvider) {
         this.templateService = templateService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -64,7 +66,8 @@ public  class TemplateInfraController implements InfrastructureController {
     /**
      * 创建自定义简历模板。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的模板
      */
     @Operation(summary = "创建自定义简历模板")
@@ -80,8 +83,10 @@ public  class TemplateInfraController implements InfrastructureController {
     /**
      * 更新自定义简历模板（内置模板不可修改）。
      *
-     * @param id      模板 ID
-     * @param request 更新请求
+     * @param id
+     *        模板 ID
+     * @param request
+     *        更新请求
      * @return 更新后的模板
      */
     @Operation(summary = "更新自定义简历模板")
@@ -98,7 +103,8 @@ public  class TemplateInfraController implements InfrastructureController {
     /**
      * 删除自定义简历模板（内置模板不可删除）。
      *
-     * @param id 模板 ID
+     * @param id
+     *        模板 ID
      * @return 空响应
      */
     @Operation(summary = "删除自定义简历模板")

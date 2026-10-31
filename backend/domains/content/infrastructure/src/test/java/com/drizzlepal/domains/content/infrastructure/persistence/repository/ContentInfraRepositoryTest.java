@@ -51,7 +51,8 @@ class ContentInfraRepositoryTest {
         contentTagMapper = mock(ContentTagInfraMapper.class);
         tokenContextProvider = mock(TokenContextProvider.class);
         contentAssembler = new ContentInfraAssembler();
-        repository = new ContentInfraRepository(contentMapper, contentAssembler, contentTagMapper, tokenContextProvider);
+        repository = new ContentInfraRepository(contentMapper, contentAssembler, contentTagMapper,
+                tokenContextProvider);
     }
 
     @Test

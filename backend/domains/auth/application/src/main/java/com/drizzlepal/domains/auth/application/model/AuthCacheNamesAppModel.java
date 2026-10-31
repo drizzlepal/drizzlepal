@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.application.model;
+
 import com.drizzlepal.domains.common.application.model.ApplicationModel;
 
 /** 权限缓存区域名常量。 */

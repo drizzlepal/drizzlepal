@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.shift.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -23,7 +24,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoct
  */
 @Component
 @DubboService
-public  class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
+public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
 
     private final DoctorShiftRepositoryDomainRepository doctorShiftRepository;
 
@@ -32,10 +33,12 @@ public  class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
     /**
      * 构造号源排班 Dubbo 门面实现。
      *
-     * @param doctorShiftRepository 号源排班仓储
-     * @param staffingQueryPort     科室医生查询端口
+     * @param doctorShiftRepository
+     *        号源排班仓储
+     * @param staffingQueryPort
+     *        科室医生查询端口
      */
-    public ShiftBookingInfraApi (DoctorShiftRepositoryDomainRepository doctorShiftRepository,
+    public ShiftBookingInfraApi(DoctorShiftRepositoryDomainRepository doctorShiftRepository,
             StaffingQueryPortDomainPort staffingQueryPort) {
         this.doctorShiftRepository = doctorShiftRepository;
         this.staffingQueryPort = staffingQueryPort;
@@ -76,9 +79,9 @@ public  class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
         String doctorName = doctorInfo == null ? null : doctorInfo.getName();
         String doctorTitle = doctorInfo == null ? null : doctorInfo.getTitle();
         String deptName = staffingQueryPort.findDepartmentName(shift.getDeptId()).orElse(null);
-        return new ShiftBookingInfoDomainValueObj(shift.getId().getValue(), shift.getDoctorId(), doctorName, doctorTitle,
-                shift.getDeptId(), deptName, shift.getDate(), shift.getPeriod(), shift.getTimeRange(), shift.getFee(),
-                shift.getTotalQuota(), shift.getBookedQuota(), shift.getStatus().name());
+        return new ShiftBookingInfoDomainValueObj(shift.getId().getValue(), shift.getDoctorId(), doctorName,
+                doctorTitle, shift.getDeptId(), deptName, shift.getDate(), shift.getPeriod(), shift.getTimeRange(),
+                shift.getFee(), shift.getTotalQuota(), shift.getBookedQuota(), shift.getStatus().name());
     }
 
     private ShiftBookingInfoRpcApiResult toResult(ShiftBookingInfoDomainValueObj info) {

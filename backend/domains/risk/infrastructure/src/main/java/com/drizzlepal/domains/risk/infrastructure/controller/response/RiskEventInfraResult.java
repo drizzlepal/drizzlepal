@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -6,7 +7,7 @@ import java.time.LocalDateTime;
 /**
  * 风险事件响应体。
  */
-public  class RiskEventInfraResult implements InfrastructureResponse {
+public class RiskEventInfraResult implements InfrastructureResponse {
 
     private String id;
 
@@ -37,10 +38,10 @@ public  class RiskEventInfraResult implements InfrastructureResponse {
     private LocalDateTime createdAt;
 
     /** 无参构造。 */
-    public RiskEventInfraResult () {}
+    public RiskEventInfraResult() {}
 
     /** 全参构造。 */
-    public RiskEventInfraResult (String id, String scene, String traceId, String userId, String identifier, String ip,
+    public RiskEventInfraResult(String id, String scene, String traceId, String userId, String identifier, String ip,
             String deviceId, int riskScore, String riskLevel, String decision, String hitRuleCodesJson, String message,
             LocalDateTime occurredAt, LocalDateTime createdAt) {
         this.id = id;

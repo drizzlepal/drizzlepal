@@ -35,13 +35,13 @@ import jakarta.validation.Valid;
 @Tag(name = "角色管理")
 @RestController
 @RequestMapping("/api/admin/roles")
-public  class RoleAdminInfraController implements InfrastructureController {
+public class RoleAdminInfraController implements InfrastructureController {
 
     private final RoleAppService roleAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public RoleAdminInfraController (RoleAppService roleAdminService, TokenContextProvider tokenContextProvider) {
+    public RoleAdminInfraController(RoleAppService roleAdminService, TokenContextProvider tokenContextProvider) {
         this.roleAdminService = roleAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -49,7 +49,8 @@ public  class RoleAdminInfraController implements InfrastructureController {
     /**
      * 创建角色。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的角色
      */
     @Operation(summary = "创建角色")
@@ -64,13 +65,16 @@ public  class RoleAdminInfraController implements InfrastructureController {
     /**
      * 更新角色。
      *
-     * @param id      角色编码
-     * @param request 更新请求
+     * @param id
+     *        角色编码
+     * @param request
+     *        更新请求
      * @return 更新后的角色
      */
     @Operation(summary = "更新角色")
     @PutMapping("/{id}")
-    public ResponseEntity<RoleInfraResult> update(@PathVariable String id, @Valid @RequestBody RoleUpdateInfraRequest request) {
+    public ResponseEntity<RoleInfraResult> update(@PathVariable String id,
+            @Valid @RequestBody RoleUpdateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/roles/{id} update id={}", id);
         RoleAppDto result = roleAdminService
                 .update(new UpdateRoleAppDto(id, request.getName(), request.getPermissionIds()), currentUserId());
@@ -80,7 +84,8 @@ public  class RoleAdminInfraController implements InfrastructureController {
     /**
      * 查询角色详情。
      *
-     * @param id 角色编码
+     * @param id
+     *        角色编码
      * @return 角色详情
      */
     @Operation(summary = "查询角色详情")
@@ -107,9 +112,12 @@ public  class RoleAdminInfraController implements InfrastructureController {
     /**
      * 分页查询角色。
      *
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 名称关键字
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
      * @return 角色分页结果
      */
     @Operation(summary = "分页查询角色")
@@ -118,15 +126,17 @@ public  class RoleAdminInfraController implements InfrastructureController {
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles page page={} size={} keyword={}", page, size, keyword);
         PageResult<RoleAppDto> resultPage = roleAdminService.page(new Pageable(page, size), keyword, currentUserId());
-        List<RoleInfraResult> records = resultPage.getRecords().stream().map(RoleAdminInfraController::toResponse).toList();
-        return ResponseEntity
-                .ok(new RolePageInfraResult(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
+        List<RoleInfraResult> records = resultPage.getRecords().stream().map(RoleAdminInfraController::toResponse)
+                .toList();
+        return ResponseEntity.ok(
+                new RolePageInfraResult(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
     }
 
     /**
      * 删除角色。
      *
-     * @param id 角色编码
+     * @param id
+     *        角色编码
      * @return 无内容响应
      */
     @Operation(summary = "删除角色")

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -27,7 +28,10 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class PermissionInfraRepository extends BaseMybatisPlusRepository<PermissionInfraMapper, PermissionInfraDataObj> implements PermissionRepositoryDomainRepository, InfrastructureRepository {
+public class PermissionInfraRepository extends BaseMybatisPlusRepository<PermissionInfraMapper, PermissionInfraDataObj>
+        implements
+            PermissionRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final PermissionResourceInfraMapper permissionResourceMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -35,11 +39,14 @@ public  class PermissionInfraRepository extends BaseMybatisPlusRepository<Permis
     /**
      * 构造 权限仓储实现。
      *
-     * @param permissionMapper         权限 Mapper
-     * @param permissionResourceMapper 权限资源关系 Mapper
-     * @param tokenContextProvider     令牌上下文提供者
+     * @param permissionMapper
+     *        权限 Mapper
+     * @param permissionResourceMapper
+     *        权限资源关系 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public PermissionInfraRepository (PermissionInfraMapper permissionMapper,
+    public PermissionInfraRepository(PermissionInfraMapper permissionMapper,
             PermissionResourceInfraMapper permissionResourceMapper, TokenContextProvider tokenContextProvider) {
         super(permissionMapper);
         this.permissionResourceMapper = permissionResourceMapper;
@@ -52,7 +59,8 @@ public  class PermissionInfraRepository extends BaseMybatisPlusRepository<Permis
         saveOrUpdate(permissionDO);
         permissionResourceMapper.deleteByPermissionId(permissionDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<ResourceIdDomainValueObj> resourceIds = permission.getResourceIds() == null ? new LinkedHashSet<>()
+        Set<ResourceIdDomainValueObj> resourceIds = permission.getResourceIds() == null
+                ? new LinkedHashSet<>()
                 : permission.getResourceIds();
         for (ResourceIdDomainValueObj resourceId : resourceIds) {
             PermissionResourceRelationInfraDataObj relationDO = new PermissionResourceRelationInfraDataObj();
@@ -70,8 +78,9 @@ public  class PermissionInfraRepository extends BaseMybatisPlusRepository<Permis
 
     @Override
     public Optional<PermissionDomainAggregate> findById(PermissionIdDomainValueObj permissionId) {
-        return findActiveById(permissionId.getValue()).map(permissionDO -> PermissionInfraAssembler.toDomain(permissionDO,
-                permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId())));
+        return findActiveById(permissionId.getValue())
+                .map(permissionDO -> PermissionInfraAssembler.toDomain(permissionDO,
+                        permissionResourceMapper.selectResourceIdsByPermissionId(permissionDO.getId())));
     }
 
     @Override

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -24,7 +25,10 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentI
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentTagInfraMapper;
 
 @Repository
-public  class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInfraMapper, ContentInfraDataObj> implements ContentRepositoryDomainRepository, InfrastructureRepository {
+public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInfraMapper, ContentInfraDataObj>
+        implements
+            ContentRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ContentInfraAssembler contentAssembler;
 
@@ -35,12 +39,16 @@ public  class ContentInfraRepository extends BaseMybatisPlusRepository<ContentIn
     /**
      * 构造 ContentInfraRepository。
      *
-     * @param contentMapper        内容 Mapper
-     * @param contentAssembler     内容装配器
-     * @param contentTagMapper     内容标签关联 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param contentMapper
+     *        内容 Mapper
+     * @param contentAssembler
+     *        内容装配器
+     * @param contentTagMapper
+     *        内容标签关联 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ContentInfraRepository (ContentInfraMapper contentMapper, ContentInfraAssembler contentAssembler,
+    public ContentInfraRepository(ContentInfraMapper contentMapper, ContentInfraAssembler contentAssembler,
             ContentTagInfraMapper contentTagMapper, TokenContextProvider tokenContextProvider) {
         super(contentMapper);
         this.contentAssembler = contentAssembler;
@@ -132,8 +140,8 @@ public  class ContentInfraRepository extends BaseMybatisPlusRepository<ContentIn
     }
 
     @Override
-    public PageResult<ContentDomainAggregate> findPage(int page, int size, String keyword, String type, List<String> tagIds,
-            String ownerId) {
+    public PageResult<ContentDomainAggregate> findPage(int page, int size, String keyword, String type,
+            List<String> tagIds, String ownerId) {
         Page<ContentInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<ContentInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -157,8 +165,8 @@ public  class ContentInfraRepository extends BaseMybatisPlusRepository<ContentIn
         }
         wrapper.orderByDesc("updated_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<ContentDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
-                contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
+        List<ContentDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler
+                .toDomain(dataObject, contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 
@@ -177,7 +185,8 @@ public  class ContentInfraRepository extends BaseMybatisPlusRepository<ContentIn
     }
 
     @Override
-    public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type, List<String> tagIds) {
+    public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type,
+            List<String> tagIds) {
         Page<ContentInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<ContentInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -203,8 +212,8 @@ public  class ContentInfraRepository extends BaseMybatisPlusRepository<ContentIn
         // 公开口径按热度优先，同热度则按更新时间倒序
         wrapper.orderByDesc("heat_score", "updated_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<ContentDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler.toDomain(dataObject,
-                contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
+        List<ContentDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> contentAssembler
+                .toDomain(dataObject, contentTagMapper.selectTagIdsByContentId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

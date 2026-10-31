@@ -10,8 +10,10 @@ public class BackupImportFailedAppException extends ApplicationException {
     /**
      * 构造备份导入执行失败异常。
      *
-     * @param message 错误描述（含出错文件与语句序号）
-     * @param cause   底层 SQL 执行异常
+     * @param message
+     *        错误描述（含出错文件与语句序号）
+     * @param cause
+     *        底层 SQL 执行异常
      */
     public BackupImportFailedAppException(String message, Throwable cause) {
         super(message, cause);

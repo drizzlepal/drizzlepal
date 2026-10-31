@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -30,7 +31,10 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper, TagInfraDataObj> implements TagRepositoryDomainRepository, InfrastructureRepository {
+public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper, TagInfraDataObj>
+        implements
+            TagRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private static final String REL_TAG_SUBQUERY = "SELECT tag_id FROM tag_category_rel WHERE category_id IN (%s)";
 
@@ -42,14 +46,20 @@ public  class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMappe
     /**
      * 构造标签仓储实现。
      *
-     * @param tagMapper            标签 Mapper
-     * @param tagAssembler         标签装配器
-     * @param tokenContextProvider 令牌上下文提供者
-     * @param tagCategoryRelMapper 标签类别关联 Mapper
-     * @param tagAliasMapper       标签别名 Mapper
+     * @param tagMapper
+     *        标签 Mapper
+     * @param tagAssembler
+     *        标签装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param tagCategoryRelMapper
+     *        标签类别关联 Mapper
+     * @param tagAliasMapper
+     *        标签别名 Mapper
      */
-    public TagInfraRepository (TagInfraMapper tagMapper, TagInfraAssembler tagAssembler, TokenContextProvider tokenContextProvider,
-            TagCategoryRelInfraMapper tagCategoryRelMapper, TagAliasInfraMapper tagAliasMapper) {
+    public TagInfraRepository(TagInfraMapper tagMapper, TagInfraAssembler tagAssembler,
+            TokenContextProvider tokenContextProvider, TagCategoryRelInfraMapper tagCategoryRelMapper,
+            TagAliasInfraMapper tagAliasMapper) {
         super(tagMapper);
         this.tagAssembler = tagAssembler;
         this.tokenContextProvider = tokenContextProvider;
@@ -99,8 +109,8 @@ public  class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMappe
 
     @Override
     public boolean existsByNameAndIdNot(String name, TagIdDomainValueObj id) {
-        LambdaQueryWrapper<TagInfraDataObj> wrapper = new LambdaQueryWrapper<TagInfraDataObj>().eq(TagInfraDataObj::getName, name)
-                .eq(TagInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<TagInfraDataObj> wrapper = new LambdaQueryWrapper<TagInfraDataObj>()
+                .eq(TagInfraDataObj::getName, name).eq(TagInfraDataObj::getDeleted, Boolean.FALSE);
         if (id != null) {
             wrapper.ne(TagInfraDataObj::getId, id.getValue());
         }
@@ -112,8 +122,8 @@ public  class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMappe
         if (slug == null || slug.isBlank()) {
             return false;
         }
-        LambdaQueryWrapper<TagInfraDataObj> wrapper = new LambdaQueryWrapper<TagInfraDataObj>().eq(TagInfraDataObj::getSlug, slug)
-                .eq(TagInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<TagInfraDataObj> wrapper = new LambdaQueryWrapper<TagInfraDataObj>()
+                .eq(TagInfraDataObj::getSlug, slug).eq(TagInfraDataObj::getDeleted, Boolean.FALSE);
         if (id != null) {
             wrapper.ne(TagInfraDataObj::getId, id.getValue());
         }
@@ -145,7 +155,8 @@ public  class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMappe
 
     @Override
     public Set<TagCategoryIdDomainValueObj> findCategoryIdsByTagId(TagIdDomainValueObj id) {
-        return tagCategoryRelMapper.selectCategoryIdsByTagId(id.getValue()).stream().map(TagCategoryIdDomainValueObj::new)
+        return tagCategoryRelMapper.selectCategoryIdsByTagId(id.getValue()).stream()
+                .map(TagCategoryIdDomainValueObj::new)
                 .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
     }
 
@@ -175,8 +186,9 @@ public  class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMappe
     }
 
     private TagDomainAggregate toDomainWithCategories(TagInfraDataObj dataObject) {
-        Set<TagCategoryIdDomainValueObj> categoryIds = tagCategoryRelMapper.selectCategoryIdsByTagId(dataObject.getId()).stream()
-                .map(TagCategoryIdDomainValueObj::new).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+        Set<TagCategoryIdDomainValueObj> categoryIds = tagCategoryRelMapper.selectCategoryIdsByTagId(dataObject.getId())
+                .stream().map(TagCategoryIdDomainValueObj::new)
+                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
         Set<String> aliases = tagAliasMapper.selectAliasesByTagId(dataObject.getId()).stream()
                 .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
         int usageCount = dataObject.getUsageCount() == null ? 0 : dataObject.getUsageCount();
@@ -242,9 +254,9 @@ public  class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMappe
     }
 
     @Override
-    public PageResult<TagDomainAggregate> findPage(int page, int size, String keyword, TagCategoryIdDomainValueObj categoryId, Boolean selfOnly,
-            String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds, Set<String> blackTagIds,
-            Set<String> whiteTagIds) {
+    public PageResult<TagDomainAggregate> findPage(int page, int size, String keyword,
+            TagCategoryIdDomainValueObj categoryId, Boolean selfOnly, String operatorId, Set<String> blackCategoryIds,
+            Set<String> whiteCategoryIds, Set<String> blackTagIds, Set<String> whiteTagIds) {
         Page<TagInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<TagInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);

@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
-public class TagCategoryNodeAppDto  implements ApplicationDto{
+public class TagCategoryNodeAppDto implements ApplicationDto {
 
     private final String id;
     private final String name;
@@ -21,20 +21,31 @@ public class TagCategoryNodeAppDto  implements ApplicationDto{
     /**
      * 构造标签类别树节点。
      *
-     * @param id          类别ID
-     * @param name        类别名称
-     * @param parentId    父类别ID
-     * @param sort        排序
-     * @param description 描述
-     * @param createdBy   创建人
-     * @param updatedBy   更新人
-     * @param createdAt   创建时间
-     * @param updatedAt   更新时间
-     * @param builtIn     是否系统内置
-     * @param children    子节点列表
+     * @param id
+     *        类别ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID
+     * @param sort
+     *        排序
+     * @param description
+     *        描述
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
+     * @param children
+     *        子节点列表
      */
-    public TagCategoryNodeAppDto(String id, String name, String parentId, int sort, String description, String createdBy,
-            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn,
+    public TagCategoryNodeAppDto(String id, String name, String parentId, int sort, String description,
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn,
             List<TagCategoryNodeAppDto> children) {
         this.id = id;
         this.name = name;

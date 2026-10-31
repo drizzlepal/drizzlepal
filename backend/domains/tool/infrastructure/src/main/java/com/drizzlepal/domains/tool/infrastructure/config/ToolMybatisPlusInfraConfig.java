@@ -7,6 +7,6 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
 @MapperScan("com.drizzlepal.domains.tool.infrastructure.persistence.mapper")
-public  class ToolMybatisPlusInfraConfig implements InfrastructureConfig {
+public class ToolMybatisPlusInfraConfig implements InfrastructureConfig {
 
 }

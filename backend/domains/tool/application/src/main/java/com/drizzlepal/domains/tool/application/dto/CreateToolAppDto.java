@@ -4,7 +4,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 创建工具命令。 */
-public final class CreateToolAppDto  implements ApplicationDto{
+public final class CreateToolAppDto implements ApplicationDto {
 
     private final String code;
 
@@ -25,17 +25,25 @@ public final class CreateToolAppDto  implements ApplicationDto{
     /**
      * 构造创建工具命令。
      *
-     * @param code        工具编码
-     * @param name        工具名
-     * @param description 描述
-     * @param category    类别
-     * @param icon        图标引用
-     * @param enabled     是否启用
-     * @param sortOrder   排序值
-     * @param tagIds      标签标识列表
+     * @param code
+     *        工具编码
+     * @param name
+     *        工具名
+     * @param description
+     *        描述
+     * @param category
+     *        类别
+     * @param icon
+     *        图标引用
+     * @param enabled
+     *        是否启用
+     * @param sortOrder
+     *        排序值
+     * @param tagIds
+     *        标签标识列表
      */
-    public CreateToolAppDto(String code, String name, String description, String category, String icon,
-            Boolean enabled, Integer sortOrder, List<String> tagIds) {
+    public CreateToolAppDto(String code, String name, String description, String category, String icon, Boolean enabled,
+            Integer sortOrder, List<String> tagIds) {
         this.code = code;
         this.name = name;
         this.description = description;

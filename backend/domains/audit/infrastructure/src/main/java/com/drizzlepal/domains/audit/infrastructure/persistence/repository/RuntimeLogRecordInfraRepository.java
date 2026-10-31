@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -23,7 +24,10 @@ import org.springframework.stereotype.Repository;
  * 运行日志记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
  */
 @Repository
-public  class RuntimeLogRecordInfraRepository implements RuntimeLogRecordRepositoryDomainRepository, InfrastructureRepository {
+public class RuntimeLogRecordInfraRepository
+        implements
+            RuntimeLogRecordRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private static final int BATCH_INSERT_SIZE = 200;
 
@@ -32,9 +36,10 @@ public  class RuntimeLogRecordInfraRepository implements RuntimeLogRecordReposit
     /**
      * 构造仓储实现。
      *
-     * @param mapper 运行日志 Mapper
+     * @param mapper
+     *        运行日志 Mapper
      */
-    public RuntimeLogRecordInfraRepository (RuntimeLogInfraMapper mapper) {
+    public RuntimeLogRecordInfraRepository(RuntimeLogInfraMapper mapper) {
         this.mapper = mapper;
     }
 
@@ -55,27 +60,30 @@ public  class RuntimeLogRecordInfraRepository implements RuntimeLogRecordReposit
     public PageResult<RuntimeLogRecordDomainValueObj> page(RuntimeLogQueryDomainValueObj query) {
         Page<RuntimeLogInfraDataObj> page = new Page<>(query.page(), query.size());
         mapper.selectPage(page, toWrapper(query));
-        return new PageResult<>(AuditRecordInfraAssembler.toRuntimeRecords(page.getRecords()), page.getTotal(), query.page(),
-                query.size());
+        return new PageResult<>(AuditRecordInfraAssembler.toRuntimeRecords(page.getRecords()), page.getTotal(),
+                query.page(), query.size());
     }
 
     @Override
     public List<RuntimeLogRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
         LambdaQueryWrapper<RuntimeLogInfraDataObj> wrapper = new LambdaQueryWrapper<RuntimeLogInfraDataObj>()
-                .eq(RuntimeLogInfraDataObj::getTraceId, traceId).ge(from != null, RuntimeLogInfraDataObj::getOccurredAt, from)
-                .le(to != null, RuntimeLogInfraDataObj::getOccurredAt, to).orderByAsc(RuntimeLogInfraDataObj::getOccurredAt);
+                .eq(RuntimeLogInfraDataObj::getTraceId, traceId)
+                .ge(from != null, RuntimeLogInfraDataObj::getOccurredAt, from)
+                .le(to != null, RuntimeLogInfraDataObj::getOccurredAt, to)
+                .orderByAsc(RuntimeLogInfraDataObj::getOccurredAt);
         return AuditRecordInfraAssembler.toRuntimeRecords(mapper.selectList(wrapper));
     }
 
     @Override
     public long countErrorSince(LocalDateTime since) {
-        return mapper.selectCount(new LambdaQueryWrapper<RuntimeLogInfraDataObj>().eq(RuntimeLogInfraDataObj::getLevel, "ERROR")
-                .ge(RuntimeLogInfraDataObj::getOccurredAt, since));
+        return mapper.selectCount(new LambdaQueryWrapper<RuntimeLogInfraDataObj>()
+                .eq(RuntimeLogInfraDataObj::getLevel, "ERROR").ge(RuntimeLogInfraDataObj::getOccurredAt, since));
     }
 
     @Override
     public long deleteOccurredBefore(LocalDateTime threshold) {
-        return mapper.delete(new LambdaQueryWrapper<RuntimeLogInfraDataObj>().lt(RuntimeLogInfraDataObj::getOccurredAt, threshold));
+        return mapper.delete(
+                new LambdaQueryWrapper<RuntimeLogInfraDataObj>().lt(RuntimeLogInfraDataObj::getOccurredAt, threshold));
     }
 
     private LambdaQueryWrapper<RuntimeLogInfraDataObj> toWrapper(RuntimeLogQueryDomainValueObj query) {
@@ -98,8 +106,8 @@ public  class RuntimeLogRecordInfraRepository implements RuntimeLogRecordReposit
     }
 
     private Consumer<LambdaQueryWrapper<RuntimeLogInfraDataObj>> likeAnyKeyword(String keyword) {
-        return wrapper -> wrapper.like(RuntimeLogInfraDataObj::getMessage, keyword).or().like(RuntimeLogInfraDataObj::getException,
-                keyword);
+        return wrapper -> wrapper.like(RuntimeLogInfraDataObj::getMessage, keyword).or()
+                .like(RuntimeLogInfraDataObj::getException, keyword);
     }
 
     private static boolean hasText(String value) {

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.schedule.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.List;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.tag.api.command.GetTagCategoryTagTreeRpcApiCommand
 import com.drizzlepal.domains.tag.api.result.TagCategoryTagTreeNodeRpcApiResult;
 
 @Component
-public  class ScheduleTagQueryInfraPort implements TagQueryPortDomainPort, InfrastructurePort {
+public class ScheduleTagQueryInfraPort implements TagQueryPortDomainPort, InfrastructurePort {
 
     /** 日程域标签树只挂日程相关类别（tag seed: cat-schedule），排除系统内置/权限/内容类。 */
     private static final List<String> SCHEDULE_TAG_CATEGORY_IDS = List.of("cat-schedule");
@@ -28,8 +29,8 @@ public  class ScheduleTagQueryInfraPort implements TagQueryPortDomainPort, Infra
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(),
-                tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
+        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(),
+                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
     }
 
     @Override
@@ -41,8 +42,8 @@ public  class ScheduleTagQueryInfraPort implements TagQueryPortDomainPort, Infra
     private TagCategoryNodeDomainValueObj toTagCategoryNode(TagCategoryTagTreeNodeRpcApiResult node) {
         return new TagCategoryNodeDomainValueObj(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagCategoryNode).toList(),
-                node.getTags().stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(), tag.getCategoryIds(),
-                        tag.getColor(), tag.getDescription())).toList());
+                node.getTags().stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(),
+                        tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList());
     }
 
 }

@@ -39,13 +39,13 @@ import jakarta.validation.Valid;
 @Tag(name = "数据权限策略管理")
 @RestController
 @RequestMapping("/api/admin/data-permission-policies")
-public  class DataPermissionPolicyAdminInfraController implements InfrastructureController {
+public class DataPermissionPolicyAdminInfraController implements InfrastructureController {
 
     private final DataPermissionPolicyAppService dataPermissionPolicyAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public DataPermissionPolicyAdminInfraController (DataPermissionPolicyAppService dataPermissionPolicyAdminService,
+    public DataPermissionPolicyAdminInfraController(DataPermissionPolicyAppService dataPermissionPolicyAdminService,
             TokenContextProvider tokenContextProvider) {
         this.dataPermissionPolicyAdminService = dataPermissionPolicyAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -54,7 +54,8 @@ public  class DataPermissionPolicyAdminInfraController implements Infrastructure
     /**
      * 创建数据权限策略。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的数据权限策略
      */
     @Operation(summary = "创建数据权限策略")
@@ -73,8 +74,10 @@ public  class DataPermissionPolicyAdminInfraController implements Infrastructure
     /**
      * 更新数据权限策略。
      *
-     * @param id      策略编码
-     * @param request 更新请求
+     * @param id
+     *        策略编码
+     * @param request
+     *        更新请求
      * @return 更新后的数据权限策略
      */
     @Operation(summary = "更新数据权限策略")
@@ -93,7 +96,8 @@ public  class DataPermissionPolicyAdminInfraController implements Infrastructure
     /**
      * 查询数据权限策略详情。
      *
-     * @param id 策略编码
+     * @param id
+     *        策略编码
      * @return 数据权限策略详情
      */
     @Operation(summary = "查询数据权限策略详情")
@@ -107,10 +111,14 @@ public  class DataPermissionPolicyAdminInfraController implements Infrastructure
     /**
      * 分页查询数据权限策略。
      *
-     * @param page       当前页码
-     * @param size       每页大小
-     * @param roleId     角色编码筛选
-     * @param resourceId 资源编码筛选
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param roleId
+     *        角色编码筛选
+     * @param resourceId
+     *        资源编码筛选
      * @return 数据权限策略分页结果
      */
     @Operation(summary = "分页查询数据权限策略")
@@ -132,7 +140,8 @@ public  class DataPermissionPolicyAdminInfraController implements Infrastructure
     /**
      * 删除数据权限策略。
      *
-     * @param id 策略编码
+     * @param id
+     *        策略编码
      * @return 无内容响应
      */
     @Operation(summary = "删除数据权限策略")
@@ -146,7 +155,8 @@ public  class DataPermissionPolicyAdminInfraController implements Infrastructure
     /**
      * 批量导入数据权限策略。
      *
-     * @param request 批量导入请求
+     * @param request
+     *        批量导入请求
      * @return 导入后的策略列表
      */
     @Operation(summary = "批量导入数据权限策略")
@@ -167,8 +177,10 @@ public  class DataPermissionPolicyAdminInfraController implements Infrastructure
     /**
      * 查询数据权限策略影响面。
      *
-     * @param scopeType  策略类型
-     * @param scopeValue 作用域值
+     * @param scopeType
+     *        策略类型
+     * @param scopeValue
+     *        作用域值
      * @return 影响面预览结果
      */
     @Operation(summary = "查询数据权限策略影响面")

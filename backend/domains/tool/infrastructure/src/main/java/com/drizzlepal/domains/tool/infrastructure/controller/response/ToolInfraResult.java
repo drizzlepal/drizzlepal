@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.tool.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.util.List;
 
-public  class ToolInfraResult implements InfrastructureResponse {
+public class ToolInfraResult implements InfrastructureResponse {
 
     private String id;
 
@@ -25,10 +26,10 @@ public  class ToolInfraResult implements InfrastructureResponse {
 
     private List<ToolTagInfraResult> tags;
 
-    public ToolInfraResult () {}
+    public ToolInfraResult() {}
 
     /** 全参构造。 */
-    public ToolInfraResult (String id, String code, String name, String description, String category, String icon,
+    public ToolInfraResult(String id, String code, String name, String description, String category, String icon,
             boolean enabled, int sortOrder, boolean builtIn, List<ToolTagInfraResult> tags) {
         this.id = id;
         this.code = code;

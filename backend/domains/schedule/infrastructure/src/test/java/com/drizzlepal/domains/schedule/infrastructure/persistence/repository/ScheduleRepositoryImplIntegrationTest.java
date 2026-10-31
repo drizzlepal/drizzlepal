@@ -71,7 +71,8 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.save(schedule("sch-1", "user-1", "早会", 9, 10, List.of("tag-1")));
         scheduleRepository.save(schedule("sch-2", "user-1", "午会", 13, 14, List.of("tag-2")));
 
-        List<ScheduleDomainAggregate> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1", null, null, List.of("tag-1"));
+        List<ScheduleDomainAggregate> found = scheduleRepository.findByOwnerIdAndTimeRange("user-1", null, null,
+                List.of("tag-1"));
 
         TestIo.input("tagId", "tag-1");
         TestIo.output("count", found.size());
@@ -98,7 +99,8 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         scheduleRepository.deleteById(new ScheduleIdDomainValueObj("sch-del"));
 
         TestIo.input("scheduleId", "sch-del");
-        TestIo.output("foundAfterDelete", scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-del")).isPresent());
+        TestIo.output("foundAfterDelete",
+                scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-del")).isPresent());
         ScheduleInfraDataObj dataObject = scheduleMapper.selectById("sch-del");
         TestIo.output("deleted", dataObject.getDeleted());
         TestIo.output("deletedBy", dataObject.getDeletedBy());
@@ -114,9 +116,9 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     private ScheduleDomainAggregate schedule(String id, String ownerId, String title, int startHour, int endHour,
             List<String> tagIds) {
-        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING,
-                tagIds);
+        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null,
+                LocalDateTime.of(2026, 8, 4, startHour, 0), LocalDateTime.of(2026, 8, 4, endHour, 0), false, null,
+                SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING, tagIds);
     }
 
 }

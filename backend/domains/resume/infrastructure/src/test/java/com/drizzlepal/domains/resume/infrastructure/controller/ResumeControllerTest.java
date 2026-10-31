@@ -73,8 +73,8 @@ class ResumeControllerTest {
 
     @Test
     void page_shouldReturnPagedResumeList() throws Exception {
-        when(resumeService.page(any(), anyString()))
-                .thenReturn(new PageResult<>(List.of(resumeResult("resume-1", "后端简历", ResumeStatusDomainEnum.DRAFT)), 1, 1, 20));
+        when(resumeService.page(any(), anyString())).thenReturn(
+                new PageResult<>(List.of(resumeResult("resume-1", "后端简历", ResumeStatusDomainEnum.DRAFT)), 1, 1, 20));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/resumes").param("page", "1").param("size", "20")).andExpect(status().isOk())

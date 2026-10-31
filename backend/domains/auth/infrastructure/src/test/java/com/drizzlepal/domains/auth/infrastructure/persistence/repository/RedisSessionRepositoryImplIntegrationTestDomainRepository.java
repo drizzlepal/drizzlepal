@@ -31,7 +31,7 @@ import com.drizzlepal.commons.test.TestIo;
 @SpringBootTest(classes = RedisSessionRepositoryImplIntegrationTestDomainRepository.TestConfig.class,
         properties = { "drizzlepal.auth.tokenStore.provider=REDIS" })
 @Testcontainers(disabledWithoutDocker = true)
-class RedisSessionRepositoryImplIntegrationTestDomainRepository{
+class RedisSessionRepositoryImplIntegrationTestDomainRepository {
 
     @MockBean
     private TagRpcApi tagApiService;
@@ -45,7 +45,7 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE,
                     classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryInfraPort.class) })
-    static class TestConfig {}
+    static class TestConfig { }
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
@@ -77,8 +77,8 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
         userId = new UserIdDomainValueObj("test-user-" + System.nanoTime());
         sessionId = new SessionIdDomainValueObj("test-session-" + System.nanoTime());
         LocalDateTime now = LocalDateTime.now();
-        session = new SessionDomainAggregate(sessionId, userId, "WEB", null, "127.0.0.1", "test-agent", SessionStatusDomainValueObj.ACTIVE, now, now,
-                now.plusDays(30), null);
+        session = new SessionDomainAggregate(sessionId, userId, "WEB", null, "127.0.0.1", "test-agent",
+                SessionStatusDomainValueObj.ACTIVE, now, now, now.plusDays(30), null);
     }
 
     @Test
@@ -138,8 +138,8 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
     @Test
     void findActiveById_shouldReturnEmptyForExpiredSession() {
         LocalDateTime past = LocalDateTime.now().minusDays(1);
-        SessionDomainAggregate expired = new SessionDomainAggregate(sessionId, userId, "WEB", null, "127.0.0.1", "test-agent", SessionStatusDomainValueObj.ACTIVE,
-                past, past, past, null);
+        SessionDomainAggregate expired = new SessionDomainAggregate(sessionId, userId, "WEB", null, "127.0.0.1",
+                "test-agent", SessionStatusDomainValueObj.ACTIVE, past, past, past, null);
         repository.save(expired);
 
         Optional<SessionDomainAggregate> active = repository.findActiveById(sessionId);
@@ -166,8 +166,9 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
     void findActiveByUserId_shouldReturnUserSessions() {
         repository.save(session);
         SessionIdDomainValueObj sessionId2 = new SessionIdDomainValueObj("test-session-" + System.nanoTime());
-        SessionDomainAggregate session2 = new SessionDomainAggregate(sessionId2, userId, "MOBILE", null, "10.0.0.1", "mobile-agent",
-                SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(30), null);
+        SessionDomainAggregate session2 = new SessionDomainAggregate(sessionId2, userId, "MOBILE", null, "10.0.0.1",
+                "mobile-agent", SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now(), LocalDateTime.now(),
+                LocalDateTime.now().plusDays(30), null);
         repository.save(session2);
 
         List<SessionDomainAggregate> sessions = repository.findActiveByUserId(userId);
@@ -193,8 +194,9 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
     void revokeByUserId_shouldRevokeAllUserSessions() {
         repository.save(session);
         SessionIdDomainValueObj sessionId2 = new SessionIdDomainValueObj("test-session-" + System.nanoTime());
-        SessionDomainAggregate session2 = new SessionDomainAggregate(sessionId2, userId, "MOBILE", null, "10.0.0.1", "mobile-agent",
-                SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(30), null);
+        SessionDomainAggregate session2 = new SessionDomainAggregate(sessionId2, userId, "MOBILE", null, "10.0.0.1",
+                "mobile-agent", SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now(), LocalDateTime.now(),
+                LocalDateTime.now().plusDays(30), null);
         repository.save(session2);
 
         repository.revokeByUserId(userId);
@@ -207,9 +209,9 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository{
     @Test
     void save_shouldUpdateExistingSession() {
         repository.save(session);
-        SessionDomainAggregate updated = new SessionDomainAggregate(sessionId, userId, "UPDATED_DEVICE", null, "192.168.1.1", "updated-agent",
-                SessionStatusDomainValueObj.ACTIVE, session.getIssuedAt(), LocalDateTime.now(), LocalDateTime.now().plusDays(30),
-                null);
+        SessionDomainAggregate updated = new SessionDomainAggregate(sessionId, userId, "UPDATED_DEVICE", null,
+                "192.168.1.1", "updated-agent", SessionStatusDomainValueObj.ACTIVE, session.getIssuedAt(),
+                LocalDateTime.now(), LocalDateTime.now().plusDays(30), null);
         repository.save(updated);
 
         Optional<SessionDomainAggregate> found = repository.findById(sessionId);

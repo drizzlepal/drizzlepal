@@ -14,8 +14,10 @@ import com.drizzlepal.commons.cache.redis.RedisCache;
 
 /**
  * 二级缓存实现：L1=本地缓存（短 TTL），L2=远程 Redis 缓存。
- * <p>读：L1 → L2（命中回填 L1）→ 空；写/删：L2 与 L1 同步操作后广播失效消息，
- * 其它实例收到后仅失效各自 L1，保证最终一致（毫秒级窗口由 L1 短 TTL 兜底）。</p>
+ * <p>
+ * 读：L1 → L2（命中回填 L1）→ 空；写/删：L2 与 L1 同步操作后广播失效消息， 其它实例收到后仅失效各自 L1，保证最终一致（毫秒级窗口由
+ * L1 短 TTL 兜底）。
+ * </p>
  */
 public class TwoLevelCache implements Cache {
 

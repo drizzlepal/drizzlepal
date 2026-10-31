@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import org.springframework.context.annotation.Lazy;
@@ -12,11 +13,11 @@ import com.drizzlepal.domains.tool.api.ToolTagReferenceRpcApi;
 
 /**
  * 标签跨域引用端口实现：聚合 auth（资源/组织/设置/数据权限）、content、schedule、tool 四个引用域的 引用计数与重映射。各域经
- * Dubbo 门面暴露，单体下同进程注入；注入用 @Lazy 避免单体下 auth 的 DataPermissionPolicyInfraMapper 等 bean
- * 初始化顺序问题。
+ * Dubbo 门面暴露，单体下同进程注入；注入用 @Lazy 避免单体下 auth 的 DataPermissionPolicyInfraMapper 等
+ * bean 初始化顺序问题。
  */
 @Component
-public  class TagReferenceInfraPort implements TagReferenceAppPort, InfrastructurePort {
+public class TagReferenceInfraPort implements TagReferenceAppPort, InfrastructurePort {
 
     private final AuthTagReferenceRpcApi authTagReferenceApiService;
 
@@ -29,12 +30,16 @@ public  class TagReferenceInfraPort implements TagReferenceAppPort, Infrastructu
     /**
      * 构造标签跨域引用端口实现。
      *
-     * @param authTagReferenceApiService     auth 域标签引用门面
-     * @param contentTagReferenceApiService  content 域标签引用门面
-     * @param scheduleTagReferenceApiService schedule 域标签引用门面
-     * @param toolTagReferenceApiService     tool 域标签引用门面
+     * @param authTagReferenceApiService
+     *        auth 域标签引用门面
+     * @param contentTagReferenceApiService
+     *        content 域标签引用门面
+     * @param scheduleTagReferenceApiService
+     *        schedule 域标签引用门面
+     * @param toolTagReferenceApiService
+     *        tool 域标签引用门面
      */
-    public TagReferenceInfraPort (@Lazy AuthTagReferenceRpcApi authTagReferenceApiService,
+    public TagReferenceInfraPort(@Lazy AuthTagReferenceRpcApi authTagReferenceApiService,
             @Lazy ContentTagReferenceRpcApi contentTagReferenceApiService,
             @Lazy ScheduleTagReferenceRpcApi scheduleTagReferenceApiService,
             @Lazy ToolTagReferenceRpcApi toolTagReferenceApiService) {

@@ -24,16 +24,23 @@ public class AuthDomainAppService implements ApplicationService {
     /**
      * 认证用户：校验锁定状态、账号状态与密码，并维护连续失败计数与锁定。
      *
-     * @param candidate        候选用户
-     * @param plainPassword    明文密码
-     * @param passwordEncoder  密码编码器
-     * @param maxLoginAttempts 允许的最大失败次数（<=0 不锁定）
-     * @param lockoutDuration  锁定时长
-     * @param now              当前时刻
+     * @param candidate
+     *        候选用户
+     * @param plainPassword
+     *        明文密码
+     * @param passwordEncoder
+     *        密码编码器
+     * @param maxLoginAttempts
+     *        允许的最大失败次数（<=0 不锁定）
+     * @param lockoutDuration
+     *        锁定时长
+     * @param now
+     *        当前时刻
      * @return 认证成功的用户（失败计数/锁定状态已同步到聚合上，由调用方持久化）
      */
-    public UserDomainAggregate authenticate(Optional<UserDomainAggregate> candidate, String plainPassword, PasswordEncoderDomainPort passwordEncoder,
-            int maxLoginAttempts, Duration lockoutDuration, LocalDateTime now) {
+    public UserDomainAggregate authenticate(Optional<UserDomainAggregate> candidate, String plainPassword,
+            PasswordEncoderDomainPort passwordEncoder, int maxLoginAttempts, Duration lockoutDuration,
+            LocalDateTime now) {
         if (candidate.isEmpty()) {
             domainLogger.audit("认证失败：用户不存在");
             throw new AuthenticationFailedExceptionDomainException("用户名或密码错误");
@@ -58,7 +65,8 @@ public class AuthDomainAppService implements ApplicationService {
     /**
      * 校验用户是否处于可用状态，不可用时抛出异常。
      *
-     * @param user 待校验用户
+     * @param user
+     *        待校验用户
      */
     public void ensureUserActive(UserDomainAggregate user) {
         if (user.getStatus() != UserStatusDomainEnum.ACTIVE) {

@@ -30,7 +30,8 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
     @BeforeEach
     void cleanUp() {
         // 通过仓储分页查询后逐条删除，避免直接操作 mapper
-        PageResult<RiskRuleDomainValueObj> page = ruleRepository.page(new RiskRuleQueryDomainValueObj(1, 1000, null, null, null, null, null));
+        PageResult<RiskRuleDomainValueObj> page = ruleRepository
+                .page(new RiskRuleQueryDomainValueObj(1, 1000, null, null, null, null, null));
         for (RiskRuleDomainValueObj rule : page.getRecords()) {
             ruleRepository.delete(rule.id());
         }
@@ -57,8 +58,8 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
     @Test
     void findByCode_shouldMatchExactCode() {
         TestIo.input("rule.code", "RULE-TRANSFER-001");
-        ruleRepository.save(new RiskRuleDomainValueObj("r2", "RULE-TRANSFER-001", "转账风控规则", "TRANSFER", 5, null, "DENY", "拒绝高风险转账",
-                "ACTIVE", NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r2", "RULE-TRANSFER-001", "转账风控规则", "TRANSFER", 5, null, "DENY",
+                "拒绝高风险转账", "ACTIVE", NOW, NOW, "admin", null, false));
 
         RiskRuleDomainValueObj found = ruleRepository.findByCode("RULE-TRANSFER-001").orElseThrow();
 
@@ -70,12 +71,12 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
     @Test
     void page_shouldFilterBySceneAndStatus() {
         TestIo.input("page.scene", "LOGIN");
-        ruleRepository.save(new RiskRuleDomainValueObj("r3", "RULE-LOGIN-002", "登录规则 A", "LOGIN", 1, null, "ALLOW", null, "ACTIVE",
-                NOW, NOW, "admin", null, false));
-        ruleRepository.save(new RiskRuleDomainValueObj("r4", "RULE-LOGIN-003", "登录规则 B", "LOGIN", 2, null, "CHALLENGE", null,
-                "ACTIVE", NOW, NOW, "admin", null, false));
-        ruleRepository.save(new RiskRuleDomainValueObj("r5", "RULE-TRANSFER-002", "转账规则", "TRANSFER", 1, null, "DENY", null, "ACTIVE",
-                NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r3", "RULE-LOGIN-002", "登录规则 A", "LOGIN", 1, null, "ALLOW",
+                null, "ACTIVE", NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r4", "RULE-LOGIN-003", "登录规则 B", "LOGIN", 2, null, "CHALLENGE",
+                null, "ACTIVE", NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r5", "RULE-TRANSFER-002", "转账规则", "TRANSFER", 1, null, "DENY",
+                null, "ACTIVE", NOW, NOW, "admin", null, false));
 
         PageResult<RiskRuleDomainValueObj> loginPage = ruleRepository
                 .page(new RiskRuleQueryDomainValueObj(1, 20, null, null, "LOGIN", "ACTIVE", null));
@@ -93,13 +94,13 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
     @Test
     void update_shouldChangeStatus() {
         TestIo.input("update.status", "DISABLED");
-        ruleRepository.save(new RiskRuleDomainValueObj("r6", "RULE-LOGIN-004", "待禁用规则", "LOGIN", 1, null, "ALLOW", null, "ACTIVE",
-                NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r6", "RULE-LOGIN-004", "待禁用规则", "LOGIN", 1, null, "ALLOW", null,
+                "ACTIVE", NOW, NOW, "admin", null, false));
 
         RiskRuleDomainValueObj rule = ruleRepository.findById("r6").orElseThrow();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
-                rule.conditionsJson(), rule.action(), rule.message(), "DISABLED", rule.createdAt(), NOW,
-                rule.createdBy(), "admin", rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(),
+                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(), "DISABLED", rule.createdAt(),
+                NOW, rule.createdBy(), "admin", rule.deleted());
         ruleRepository.update(updated);
 
         RiskRuleDomainValueObj found = ruleRepository.findById("r6").orElseThrow();
@@ -111,8 +112,8 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
     @Test
     void delete_shouldRemoveRule() {
         TestIo.input("delete.count", 1);
-        ruleRepository.save(new RiskRuleDomainValueObj("r7", "RULE-LOGIN-005", "待删除规则", "LOGIN", 1, null, "ALLOW", null, "ACTIVE",
-                NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r7", "RULE-LOGIN-005", "待删除规则", "LOGIN", 1, null, "ALLOW", null,
+                "ACTIVE", NOW, NOW, "admin", null, false));
 
         ruleRepository.delete("r7");
 
@@ -122,12 +123,12 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
     @Test
     void countByScene_shouldCountActiveRules() {
         TestIo.input("count.scene", "WITHDRAW");
-        ruleRepository.save(new RiskRuleDomainValueObj("r8", "RULE-WITHDRAW-001", "提现规则 A", "WITHDRAW", 1, null, "DENY", null,
-                "ACTIVE", NOW, NOW, "admin", null, false));
-        ruleRepository.save(new RiskRuleDomainValueObj("r9", "RULE-WITHDRAW-002", "提现规则 B", "WITHDRAW", 2, null, "CHALLENGE", null,
-                "ACTIVE", NOW, NOW, "admin", null, false));
-        ruleRepository.save(new RiskRuleDomainValueObj("r10", "RULE-WITHDRAW-003", "提现规则 C（已禁用）", "WITHDRAW", 3, null, "ALLOW", null,
-                "DISABLED", NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r8", "RULE-WITHDRAW-001", "提现规则 A", "WITHDRAW", 1, null, "DENY",
+                null, "ACTIVE", NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r9", "RULE-WITHDRAW-002", "提现规则 B", "WITHDRAW", 2, null,
+                "CHALLENGE", null, "ACTIVE", NOW, NOW, "admin", null, false));
+        ruleRepository.save(new RiskRuleDomainValueObj("r10", "RULE-WITHDRAW-003", "提现规则 C（已禁用）", "WITHDRAW", 3, null,
+                "ALLOW", null, "DISABLED", NOW, NOW, "admin", null, false));
 
         long count = ruleRepository.countByScene("WITHDRAW");
 

@@ -9,7 +9,7 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /** 消息与评论应用层装配配置。 */
 @Configuration
-public  class MessageAppInfraConfig implements InfrastructureConfig {
+public class MessageAppInfraConfig implements InfrastructureConfig {
 
     @Bean
     public MessageAppService messageService(

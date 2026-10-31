@@ -31,14 +31,22 @@ public class TagDetailRpcApiResult implements RpcApiResult {
     /**
      * 构造标签详情结果。
      *
-     * @param id          标识
-     * @param name        名称
-     * @param slug        URL 友好标识
-     * @param categoryIds 所属类别标识列表
-     * @param color       颜色
-     * @param description 描述
-     * @param aliases     别名列表
-     * @param usageCount  使用次数
+     * @param id
+     *        标识
+     * @param name
+     *        名称
+     * @param slug
+     *        URL 友好标识
+     * @param categoryIds
+     *        所属类别标识列表
+     * @param color
+     *        颜色
+     * @param description
+     *        描述
+     * @param aliases
+     *        别名列表
+     * @param usageCount
+     *        使用次数
      */
     public TagDetailRpcApiResult(String id, String name, String slug, List<String> categoryIds, String color,
             String description, List<String> aliases, int usageCount) {

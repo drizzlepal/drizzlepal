@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -7,7 +8,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "数据权限策略响应")
-public  class DataPermissionPolicyInfraResult implements InfrastructureResponse {
+public class DataPermissionPolicyInfraResult implements InfrastructureResponse {
 
     @Schema(description = "策略编码")
     private String id;
@@ -36,22 +37,31 @@ public  class DataPermissionPolicyInfraResult implements InfrastructureResponse 
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
-    public DataPermissionPolicyInfraResult () {}
+    public DataPermissionPolicyInfraResult() {}
 
     /**
      * 构造 数据权限策略响应。
      *
-     * @param id          策略编码
-     * @param roleId      角色ID
-     * @param resourceId  资源ID
-     * @param scopeType   策略类型
-     * @param scopeValues 白/黑名单 ID 集合
-     * @param createdBy   创建人
-     * @param updatedBy   更新人
-     * @param createdAt   创建时间
-     * @param updatedAt   更新时间
+     * @param id
+     *        策略编码
+     * @param roleId
+     *        角色ID
+     * @param resourceId
+     *        资源ID
+     * @param scopeType
+     *        策略类型
+     * @param scopeValues
+     *        白/黑名单 ID 集合
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
      */
-    public DataPermissionPolicyInfraResult (String id, String roleId, String resourceId, String scopeType,
+    public DataPermissionPolicyInfraResult(String id, String roleId, String resourceId, String scopeType,
             List<String> scopeValues, String createdBy, String updatedBy, LocalDateTime createdAt,
             LocalDateTime updatedAt) {
         this.id = id;

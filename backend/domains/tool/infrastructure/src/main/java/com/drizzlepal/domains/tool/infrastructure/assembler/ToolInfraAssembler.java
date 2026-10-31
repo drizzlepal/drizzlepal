@@ -11,20 +11,22 @@ import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj
 import com.drizzlepal.domains.tool.infrastructure.persistence.dataobject.ToolInfraDataObj;
 
 @Component
-public  class ToolInfraAssembler implements InfrastructureAssembler {
+public class ToolInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 数据对象转领域聚合。
      *
-     * @param dataObject 工具数据对象
+     * @param dataObject
+     *        工具数据对象
      * @return 工具领域聚合，入参为空时返回 null
      */
     public ToolDomainAggregate toDomain(ToolInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj(dataObject.getId()), dataObject.getCode(), dataObject.getName(),
-                dataObject.getDescription(), ToolCategoryDomainEnum.valueOf(dataObject.getCategory()), dataObject.getIcon(),
+        ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj(dataObject.getId()),
+                dataObject.getCode(), dataObject.getName(), dataObject.getDescription(),
+                ToolCategoryDomainEnum.valueOf(dataObject.getCategory()), dataObject.getIcon(),
                 Boolean.TRUE.equals(dataObject.getEnabled()),
                 dataObject.getSortOrder() == null ? 0 : dataObject.getSortOrder(),
                 Boolean.TRUE.equals(dataObject.getBuiltIn()), List.of());
@@ -41,8 +43,10 @@ public  class ToolInfraAssembler implements InfrastructureAssembler {
     /**
      * 数据对象转领域聚合，并附加标签标识列表。
      *
-     * @param dataObject 工具数据对象
-     * @param tagIds     标签标识列表
+     * @param dataObject
+     *        工具数据对象
+     * @param tagIds
+     *        标签标识列表
      * @return 工具领域聚合
      */
     public ToolDomainAggregate toDomain(ToolInfraDataObj dataObject, List<String> tagIds) {
@@ -56,7 +60,8 @@ public  class ToolInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转数据对象。
      *
-     * @param tool 工具领域聚合
+     * @param tool
+     *        工具领域聚合
      * @return 工具数据对象
      */
     public ToolInfraDataObj toDataObject(ToolDomainAggregate tool) {

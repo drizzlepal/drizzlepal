@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.List;
@@ -15,13 +16,13 @@ import com.drizzlepal.domains.tag.application.model.TagCacheNamesAppModel;
 import com.drizzlepal.domains.tag.application.port.TagCacheAppPort;
 
 @Component
-public  class TagApplicationCacheInfraPort implements TagCacheAppPort, InfrastructurePort {
+public class TagApplicationCacheInfraPort implements TagCacheAppPort, InfrastructurePort {
 
     private final Cache cache;
     private final Cache categoryTreeCache;
     private final Cache tagTreeCache;
 
-    public TagApplicationCacheInfraPort (CacheManager cacheManager) {
+    public TagApplicationCacheInfraPort(CacheManager cacheManager) {
         this.cache = cacheManager.getCache(TagCacheNamesAppModel.TAG_ITEM);
         this.categoryTreeCache = cacheManager.getCache(TagCacheNamesAppModel.CATEGORY_TREE);
         this.tagTreeCache = cacheManager.getCache(TagCacheNamesAppModel.TAG_TREE);

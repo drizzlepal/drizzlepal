@@ -7,4 +7,4 @@ import org.apache.ibatis.annotations.Mapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.SessionInfraDataObj;
 
 @Mapper
-public  interface SessionInfraMapper extends InfrastructureMapper<SessionInfraDataObj> { }
+public interface SessionInfraMapper extends InfrastructureMapper<SessionInfraDataObj> { }

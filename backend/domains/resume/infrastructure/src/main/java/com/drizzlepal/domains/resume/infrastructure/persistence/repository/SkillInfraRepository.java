@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -25,7 +26,10 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillInfr
 
 /** 技能仓储实现：技能 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
-public  class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMapper, SkillInfraDataObj> implements SkillRepositoryDomainRepository, InfrastructureRepository {
+public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMapper, SkillInfraDataObj>
+        implements
+            SkillRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final SkillInfraAssembler skillAssembler;
 
@@ -38,13 +42,18 @@ public  class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraM
     /**
      * 构造技能仓储实现。
      *
-     * @param skillMapper          技能 Mapper
-     * @param skillAssembler       技能装配器
-     * @param knowledgeRelMapper   技能-知识条目关联 Mapper
-     * @param resumeSkillRelMapper 简历-技能关联 Mapper（技能删除时清理引用）
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param skillMapper
+     *        技能 Mapper
+     * @param skillAssembler
+     *        技能装配器
+     * @param knowledgeRelMapper
+     *        技能-知识条目关联 Mapper
+     * @param resumeSkillRelMapper
+     *        简历-技能关联 Mapper（技能删除时清理引用）
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public SkillInfraRepository (SkillInfraMapper skillMapper, SkillInfraAssembler skillAssembler,
+    public SkillInfraRepository(SkillInfraMapper skillMapper, SkillInfraAssembler skillAssembler,
             SkillKnowledgeRelInfraMapper knowledgeRelMapper, ResumeSkillRelInfraMapper resumeSkillRelMapper,
             TokenContextProvider tokenContextProvider) {
         super(skillMapper);

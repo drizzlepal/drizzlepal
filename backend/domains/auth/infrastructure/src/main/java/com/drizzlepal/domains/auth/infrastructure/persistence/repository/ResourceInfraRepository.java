@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -20,11 +21,14 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceInfraMapper, ResourceInfraDataObj> implements ResourceRepositoryDomainRepository, InfrastructureRepository {
+public class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceInfraMapper, ResourceInfraDataObj>
+        implements
+            ResourceRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
-    public ResourceInfraRepository (ResourceInfraMapper resourceMapper, TokenContextProvider tokenContextProvider) {
+    public ResourceInfraRepository(ResourceInfraMapper resourceMapper, TokenContextProvider tokenContextProvider) {
         super(resourceMapper);
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -89,7 +93,8 @@ public  class ResourceInfraRepository extends BaseMybatisPlusRepository<Resource
         }
         wrapper.orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<ResourceDomainAggregate> records = mpPage.getRecords().stream().map(ResourceInfraAssembler::toDomain).toList();
+        List<ResourceDomainAggregate> records = mpPage.getRecords().stream().map(ResourceInfraAssembler::toDomain)
+                .toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

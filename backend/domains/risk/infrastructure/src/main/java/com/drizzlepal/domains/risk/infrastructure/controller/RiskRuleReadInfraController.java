@@ -18,11 +18,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风控规则管理")
 @RestController
 @RequestMapping("/api/admin/risk")
-public  class RiskRuleReadInfraController implements InfrastructureController {
+public class RiskRuleReadInfraController implements InfrastructureController {
 
     private final RiskAppService riskAdminService;
 
-    public RiskRuleReadInfraController (RiskAppService riskAdminService) {
+    public RiskRuleReadInfraController(RiskAppService riskAdminService) {
         this.riskAdminService = riskAdminService;
     }
 

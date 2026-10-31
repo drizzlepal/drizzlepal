@@ -10,17 +10,22 @@ public interface AgenticAuthorizationAppPort extends ApplicationPort {
     /**
      * 校验用户是否拥有指定资源权限。
      *
-     * @param userId     用户ID
-     * @param resourceId 资源ID（如 {@code api.agentic.providers.create}）
-     * @throws com.drizzlepal.domains.common.application.exception.AccessDeniedException 无权限时抛出
+     * @param userId
+     *        用户ID
+     * @param resourceId
+     *        资源ID（如 {@code api.agentic.providers.create}）
+     * @throws com.drizzlepal.domains.common.application.exception.AccessDeniedException
+     *         无权限时抛出
      */
     void ensureResourceGranted(String userId, String resourceId);
 
     /**
      * 判定用户是否拥有指定资源权限。
      *
-     * @param userId     用户ID
-     * @param resourceId 资源ID
+     * @param userId
+     *        用户ID
+     * @param resourceId
+     *        资源ID
      * @return 是否授权
      */
     boolean isResourceGranted(String userId, String resourceId);

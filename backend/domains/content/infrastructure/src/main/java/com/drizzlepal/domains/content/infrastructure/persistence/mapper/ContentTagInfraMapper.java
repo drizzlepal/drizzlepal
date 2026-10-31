@@ -13,7 +13,7 @@ import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.Cont
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
 @Mapper
-public  interface ContentTagInfraMapper extends InfrastructureMapper<Object> {
+public interface ContentTagInfraMapper extends InfrastructureMapper<Object> {
 
     @Insert("""
             insert into content_tag(content_id, tag_id, created_at)

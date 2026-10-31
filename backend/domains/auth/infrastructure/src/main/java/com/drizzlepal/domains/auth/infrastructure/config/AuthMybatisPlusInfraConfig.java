@@ -11,6 +11,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @MapperScan("com.drizzlepal.domains.auth.infrastructure.persistence.mapper")
-public  class AuthMybatisPlusInfraConfig implements InfrastructureConfig {
+public class AuthMybatisPlusInfraConfig implements InfrastructureConfig {
 
 }

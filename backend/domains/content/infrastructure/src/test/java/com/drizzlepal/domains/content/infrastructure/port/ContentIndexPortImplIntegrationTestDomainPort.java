@@ -11,7 +11,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchCrit
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ContentIndexPortImplIntegrationTestDomainPort{
+class ContentIndexPortImplIntegrationTestDomainPort {
 
     @Test
     void shouldIndexSearchAndDeleteDocument() throws Exception {
@@ -20,8 +20,8 @@ class ContentIndexPortImplIntegrationTestDomainPort{
         String index = requiredEnv("ELASTICSEARCH_CONTENT_INDEX") + "-it-"
                 + UUID.randomUUID().toString().substring(0, 8);
         ContentIndexInfraPort portImpl = new ContentIndexInfraPort(host, port, index);
-        ContentIndexEntryDomainValueObj entry = new ContentIndexEntryDomainValueObj("content-es-1", "user-1", "ARTICLE", "ES 测试标题", "ES 摘要",
-                "ES 正文", null, "PUBLISHED", "PUBLIC", System.currentTimeMillis());
+        ContentIndexEntryDomainValueObj entry = new ContentIndexEntryDomainValueObj("content-es-1", "user-1", "ARTICLE",
+                "ES 测试标题", "ES 摘要", "ES 正文", null, "PUBLISHED", "PUBLIC", System.currentTimeMillis());
 
         portImpl.index(entry);
         waitUntilSearchCount(portImpl, 1);
@@ -42,15 +42,15 @@ class ContentIndexPortImplIntegrationTestDomainPort{
 
     private void waitUntilSearchCount(ContentIndexInfraPort portImpl, int expected) throws Exception {
         for (int i = 0; i < 20; i++) {
-            int actual = portImpl.search(new ContentSearchCriteriaDomainValueObj("测试标题", "user-1", "ARTICLE", 1, 10)).getContentIds()
-                    .size();
+            int actual = portImpl.search(new ContentSearchCriteriaDomainValueObj("测试标题", "user-1", "ARTICLE", 1, 10))
+                    .getContentIds().size();
             if (actual == expected) {
                 return;
             }
             Thread.sleep(250L);
         }
-        int actual = portImpl.search(new ContentSearchCriteriaDomainValueObj("测试标题", "user-1", "ARTICLE", 1, 10)).getContentIds()
-                .size();
+        int actual = portImpl.search(new ContentSearchCriteriaDomainValueObj("测试标题", "user-1", "ARTICLE", 1, 10))
+                .getContentIds().size();
         assertTrue(actual == expected, "expected search count=" + expected + ", actual=" + actual);
     }
 

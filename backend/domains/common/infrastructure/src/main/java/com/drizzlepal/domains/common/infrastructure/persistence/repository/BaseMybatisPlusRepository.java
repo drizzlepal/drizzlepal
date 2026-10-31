@@ -11,11 +11,14 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
  * {@code beforeCreate}/{@code beforeUpdate} 钩子中补充领域特有的审计字段 （如操作人）。软删除统一把
  * {@code deleted} 置为 {@code true} 并刷新 {@code updated_at}。
  *
- * @param <M> MyBatis-Plus Mapper 类型
- * @param <D> 实体表数据对象类型（继承 {@link BaseDO}）
+ * @param <M>
+ *        MyBatis-Plus Mapper 类型
+ * @param <D>
+ *        实体表数据对象类型（继承 {@link BaseDO}）
  */
 public abstract class BaseMybatisPlusRepository<M extends BaseMapper<D>, D extends BaseDO>
-        implements InfrastructureRepository {
+        implements
+            InfrastructureRepository {
 
     /** MyBatis-Plus Mapper 实例。 */
     protected final M mapper;

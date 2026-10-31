@@ -5,7 +5,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 import jakarta.validation.constraints.NotBlank;
 
 /** 创建科室请求。 */
-public  class DepartmentCreateInfraRequest implements InfrastructureRequest {
+public class DepartmentCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "科室名称不能为空")
     private String name;

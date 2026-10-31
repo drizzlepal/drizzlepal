@@ -47,8 +47,8 @@ public class ToolAppServiceImpl implements ToolAppService, ApplicationService {
             String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         String normalizedCategory = normalizeCategory(category);
-        PageResult<ToolDomainAggregate> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
-                normalizedCategory, true, tagIds);
+        PageResult<ToolDomainAggregate> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(),
+                keyword, normalizedCategory, true, tagIds);
         Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(
                 toolPage.getRecords().stream().flatMap(tool -> tool.getTagIds().stream()).distinct().toList());
         return new PageResult<>(toolPage.getRecords().stream().map(tool -> toResult(tool, tagIndex)).toList(),
@@ -96,7 +96,8 @@ public class ToolAppServiceImpl implements ToolAppService, ApplicationService {
     }
 
     private ToolAppDto toResult(ToolDomainAggregate tool, Map<String, TagInfoDomainValueObj> tagIndex) {
-        List<TagInfoDomainValueObj> tags = tool.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
+        List<TagInfoDomainValueObj> tags = tool.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull)
+                .toList();
         return new ToolAppDto(tool.getId().getValue(), tool.getCode(), tool.getName(), tool.getDescription(),
                 tool.getCategory().name(), tool.getIcon(), tool.isEnabled(), tool.getSortOrder(), tool.isBuiltIn(),
                 tags);

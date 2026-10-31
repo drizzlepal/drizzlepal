@@ -34,9 +34,12 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
     /**
      * 构造日程应用服务。
      *
-     * @param scheduleRepository 日程仓储
-     * @param domainLogger       领域日志
-     * @param tagQueryPort       标签查询端口
+     * @param scheduleRepository
+     *        日程仓储
+     * @param domainLogger
+     *        领域日志
+     * @param tagQueryPort
+     *        标签查询端口
      */
     public ScheduleAppServiceImpl(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort) {
@@ -48,7 +51,8 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
     @Override
     public ScheduleAppDto create(CreateScheduleAppDto command, String ownerId) {
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
-        ScheduleDomainAggregate schedule = new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getTitle(),
+        ScheduleDomainAggregate schedule = new ScheduleDomainAggregate(
+                new ScheduleIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getTitle(),
                 command.getDescription(), command.getStartTime(), command.getEndTime(), command.isAllDay(),
                 command.getLocation(), command.getPriority(), command.getStatus(), command.getTagIds());
         schedule = scheduleRepository.save(schedule);
@@ -84,7 +88,8 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
     @Override
     public List<ScheduleAppDto> findRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
             List<String> tagIds) {
-        List<ScheduleDomainAggregate> schedules = scheduleRepository.findByOwnerIdAndTimeRange(ownerId, startTime, endTime, tagIds);
+        List<ScheduleDomainAggregate> schedules = scheduleRepository.findByOwnerIdAndTimeRange(ownerId, startTime,
+                endTime, tagIds);
         Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(
                 schedules.stream().flatMap(schedule -> schedule.getTagIds().stream()).toList());
         return schedules.stream().map(schedule -> toResult(schedule, tagIndex)).toList();
@@ -139,7 +144,8 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
     }
 
     private ScheduleAppDto toResult(ScheduleDomainAggregate schedule, Map<String, TagInfoDomainValueObj> tagIndex) {
-        List<TagInfoDomainValueObj> tags = schedule.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
+        List<TagInfoDomainValueObj> tags = schedule.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull)
+                .toList();
         return new ScheduleAppDto(schedule.getId().getValue(), schedule.getOwnerId(), schedule.getTitle(),
                 schedule.getDescription(), schedule.getStartTime(), schedule.getEndTime(), schedule.isAllDay(),
                 schedule.getLocation(), schedule.getPriority().name(), schedule.getStatus().name(), tags);

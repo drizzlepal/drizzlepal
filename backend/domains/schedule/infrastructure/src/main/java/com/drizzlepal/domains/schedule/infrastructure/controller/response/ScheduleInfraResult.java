@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
-public  class ScheduleInfraResult implements InfrastructureResponse {
+public class ScheduleInfraResult implements InfrastructureResponse {
 
     private final String id;
     private final String ownerId;
@@ -22,19 +22,30 @@ public  class ScheduleInfraResult implements InfrastructureResponse {
     /**
      * 构造日程响应。
      *
-     * @param id          日程标识
-     * @param ownerId     归属人标识
-     * @param title       标题
-     * @param description 描述
-     * @param startTime   起始时间
-     * @param endTime     结束时间
-     * @param allDay      是否全天
-     * @param location    地点
-     * @param priority    优先级
-     * @param status      状态
-     * @param tags        标签列表
+     * @param id
+     *        日程标识
+     * @param ownerId
+     *        归属人标识
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        起始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     * @param tags
+     *        标签列表
      */
-    public ScheduleInfraResult (String id, String ownerId, String title, String description, LocalDateTime startTime,
+    public ScheduleInfraResult(String id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, String priority, String status,
             List<ScheduleTagInfraResult> tags) {
         this.id = id;

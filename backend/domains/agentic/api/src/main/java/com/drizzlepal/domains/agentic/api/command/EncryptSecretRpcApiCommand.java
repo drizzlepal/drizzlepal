@@ -14,7 +14,8 @@ public class EncryptSecretRpcApiCommand implements RpcApiCommand {
     /**
      * 构造加密命令。
      *
-     * @param plaintext 待加密明文
+     * @param plaintext
+     *        待加密明文
      */
     public EncryptSecretRpcApiCommand(String plaintext) {
         this.plaintext = plaintext;

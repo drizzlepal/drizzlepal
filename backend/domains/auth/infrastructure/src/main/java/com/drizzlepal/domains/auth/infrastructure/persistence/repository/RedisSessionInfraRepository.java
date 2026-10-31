@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.io.IOException;
@@ -27,7 +28,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Session
 
 @Repository
 @ConditionalOnProperty(name = "drizzlepal.auth.tokenStore.provider", havingValue = "REDIS", matchIfMissing = false)
-public  class RedisSessionInfraRepository implements SessionRepositoryDomainRepository, InfrastructureRepository {
+public class RedisSessionInfraRepository implements SessionRepositoryDomainRepository, InfrastructureRepository {
 
     private final StringRedisTemplate stringRedisTemplate;
 
@@ -38,11 +39,14 @@ public  class RedisSessionInfraRepository implements SessionRepositoryDomainRepo
     /**
      * 构造 Redis 会话仓储实现。
      *
-     * @param stringRedisTemplate Redis 字符串模板
-     * @param objectMapper        JSON 对象映射器
-     * @param authProperties      认证配置
+     * @param stringRedisTemplate
+     *        Redis 字符串模板
+     * @param objectMapper
+     *        JSON 对象映射器
+     * @param authProperties
+     *        认证配置
      */
-    public RedisSessionInfraRepository (StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
+    public RedisSessionInfraRepository(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthPropertiesInfraConfig authProperties) {
         this.stringRedisTemplate = stringRedisTemplate;
         this.objectMapper = objectMapper;
@@ -61,7 +65,8 @@ public  class RedisSessionInfraRepository implements SessionRepositoryDomainRepo
         }
         sessionDO.setUpdatedAt(now);
         writeSession(sessionDO);
-        stringRedisTemplate.opsForSet().add(userSessionsKey(new UserIdDomainValueObj(sessionDO.getUserId())), sessionDO.getId());
+        stringRedisTemplate.opsForSet().add(userSessionsKey(new UserIdDomainValueObj(sessionDO.getUserId())),
+                sessionDO.getId());
         return session;
     }
 
@@ -123,7 +128,8 @@ public  class RedisSessionInfraRepository implements SessionRepositoryDomainRepo
                 stringRedisTemplate.delete(sessionKey(new SessionIdDomainValueObj(sessionDO.getId())));
                 return;
             }
-            stringRedisTemplate.opsForValue().set(sessionKey(new SessionIdDomainValueObj(sessionDO.getId())), value, ttl);
+            stringRedisTemplate.opsForValue().set(sessionKey(new SessionIdDomainValueObj(sessionDO.getId())), value,
+                    ttl);
         } catch (JsonProcessingException e) {
             throw new RedisAccessInfraException("写入 Redis 会话失败", e);
         }

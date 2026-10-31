@@ -13,21 +13,23 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainVa
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentInfraDataObj;
 
 @Component
-public  class ContentInfraAssembler implements InfrastructureAssembler {
+public class ContentInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 将内容数据对象转换为领域对象。
      *
-     * @param dataObject 内容数据对象
+     * @param dataObject
+     *        内容数据对象
      * @return 内容领域对象
      */
     public ContentDomainAggregate toDomain(ContentInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(),
-                ContentTypeDomainEnum.valueOf(dataObject.getType()), dataObject.getTitle(), dataObject.getSummary(),
-                dataObject.getBodyFormat(), dataObject.getBody(), ContentStatusDomainEnum.valueOf(dataObject.getStatus()),
+        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj(dataObject.getId()),
+                dataObject.getOwnerId(), ContentTypeDomainEnum.valueOf(dataObject.getType()), dataObject.getTitle(),
+                dataObject.getSummary(), dataObject.getBodyFormat(), dataObject.getBody(),
+                ContentStatusDomainEnum.valueOf(dataObject.getStatus()),
                 VisibilityDomainEnum.valueOf(dataObject.getVisibility()), dataObject.getCoverObjectKey());
         content.setHeatScore(dataObject.getHeatScore());
         content.setCreatedAt(dataObject.getCreatedAt());
@@ -43,8 +45,10 @@ public  class ContentInfraAssembler implements InfrastructureAssembler {
     /**
      * 将内容数据对象转换为领域对象并绑定标签。
      *
-     * @param dataObject 内容数据对象
-     * @param tagIds     标签 ID 列表
+     * @param dataObject
+     *        内容数据对象
+     * @param tagIds
+     *        标签 ID 列表
      * @return 内容领域对象
      */
     public ContentDomainAggregate toDomain(ContentInfraDataObj dataObject, List<String> tagIds) {
@@ -58,7 +62,8 @@ public  class ContentInfraAssembler implements InfrastructureAssembler {
     /**
      * 将内容领域对象转换为数据对象。
      *
-     * @param content 内容领域对象
+     * @param content
+     *        内容领域对象
      * @return 内容数据对象
      */
     public ContentInfraDataObj toDataObject(ContentDomainAggregate content) {

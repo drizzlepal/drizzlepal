@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -21,11 +22,14 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 /** 设置项仓储实现。 */
 @Repository
-public  class SettingInfraRepository extends BaseMybatisPlusRepository<SettingInfraMapper, SettingInfraDataObj> implements SettingRepositoryDomainRepository, InfrastructureRepository {
+public class SettingInfraRepository extends BaseMybatisPlusRepository<SettingInfraMapper, SettingInfraDataObj>
+        implements
+            SettingRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final SettingTagInfraMapper settingTagMapper;
 
-    public SettingInfraRepository (SettingInfraMapper mapper, SettingTagInfraMapper settingTagMapper) {
+    public SettingInfraRepository(SettingInfraMapper mapper, SettingTagInfraMapper settingTagMapper) {
         super(mapper);
         this.settingTagMapper = settingTagMapper;
     }
@@ -65,8 +69,8 @@ public  class SettingInfraRepository extends BaseMybatisPlusRepository<SettingIn
 
     @Override
     public Optional<SettingDomainAggregate> findByCode(String code) {
-        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>().eq(SettingInfraDataObj::getCode, code)
-                .eq(SettingInfraDataObj::getDeleted, false);
+        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>()
+                .eq(SettingInfraDataObj::getCode, code).eq(SettingInfraDataObj::getDeleted, false);
         SettingInfraDataObj settingDO = mapper.selectOne(wrapper);
         if (settingDO == null) {
             return Optional.empty();
@@ -76,8 +80,8 @@ public  class SettingInfraRepository extends BaseMybatisPlusRepository<SettingIn
 
     @Override
     public boolean existsByCodeExcludeId(String code, String excludeId) {
-        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>().eq(SettingInfraDataObj::getCode, code)
-                .eq(SettingInfraDataObj::getDeleted, false);
+        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>()
+                .eq(SettingInfraDataObj::getCode, code).eq(SettingInfraDataObj::getDeleted, false);
         if (excludeId != null) {
             wrapper.ne(SettingInfraDataObj::getId, excludeId);
         }
@@ -86,8 +90,9 @@ public  class SettingInfraRepository extends BaseMybatisPlusRepository<SettingIn
 
     @Override
     public List<SettingDomainAggregate> findAll() {
-        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>().eq(SettingInfraDataObj::getDeleted, false)
-                .orderByAsc(SettingInfraDataObj::getSort).orderByAsc(SettingInfraDataObj::getCode);
+        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>()
+                .eq(SettingInfraDataObj::getDeleted, false).orderByAsc(SettingInfraDataObj::getSort)
+                .orderByAsc(SettingInfraDataObj::getCode);
         return mapper.selectList(wrapper).stream().map(this::toDomain).toList();
     }
 
@@ -97,8 +102,9 @@ public  class SettingInfraRepository extends BaseMybatisPlusRepository<SettingIn
         if (settingIds.isEmpty()) {
             return List.of();
         }
-        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>().in(SettingInfraDataObj::getId, settingIds)
-                .eq(SettingInfraDataObj::getDeleted, false).orderByAsc(SettingInfraDataObj::getSort);
+        LambdaQueryWrapper<SettingInfraDataObj> wrapper = new LambdaQueryWrapper<SettingInfraDataObj>()
+                .in(SettingInfraDataObj::getId, settingIds).eq(SettingInfraDataObj::getDeleted, false)
+                .orderByAsc(SettingInfraDataObj::getSort);
         return mapper.selectList(wrapper).stream().map(this::toDomain).toList();
     }
 
@@ -115,9 +121,10 @@ public  class SettingInfraRepository extends BaseMybatisPlusRepository<SettingIn
     }
 
     private SettingDomainAggregate toDomain(SettingInfraDataObj settingDO) {
-        SettingDomainAggregate setting = new SettingDomainAggregate(new SettingIdDomainValueObj(settingDO.getId()), new SettingCodeDomainValueObj(settingDO.getCode()),
-                settingDO.getName(), settingDO.getDescription(), SettingTypeDomainEnum.valueOf(settingDO.getSettingType()),
-                settingDO.getOptions(), settingDO.getPlaceholder(), settingDO.isRequired(), settingDO.getSort());
+        SettingDomainAggregate setting = new SettingDomainAggregate(new SettingIdDomainValueObj(settingDO.getId()),
+                new SettingCodeDomainValueObj(settingDO.getCode()), settingDO.getName(), settingDO.getDescription(),
+                SettingTypeDomainEnum.valueOf(settingDO.getSettingType()), settingDO.getOptions(),
+                settingDO.getPlaceholder(), settingDO.isRequired(), settingDO.getSort());
         setting.setCreatedBy(settingDO.getCreatedBy());
         setting.setUpdatedBy(settingDO.getUpdatedBy());
         setting.setCreatedAt(settingDO.getCreatedAt());

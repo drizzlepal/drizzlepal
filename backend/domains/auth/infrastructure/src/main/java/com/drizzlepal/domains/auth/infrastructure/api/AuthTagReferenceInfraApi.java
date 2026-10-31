@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -17,7 +18,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingTagI
  */
 @Component
 @DubboService
-public  class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, InfrastructureApi {
+public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, InfrastructureApi {
 
     private final ResourceInfraMapper resourceMapper;
 
@@ -30,13 +31,18 @@ public  class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, Infras
     /**
      * 构造标签引用统计服务实现。
      *
-     * @param resourceMapper             资源 Mapper
-     * @param organizationTagMapper      组织标签 Mapper
-     * @param settingTagMapper           配置标签 Mapper
-     * @param dataPermissionPolicyMapper 数据权限策略 Mapper
+     * @param resourceMapper
+     *        资源 Mapper
+     * @param organizationTagMapper
+     *        组织标签 Mapper
+     * @param settingTagMapper
+     *        配置标签 Mapper
+     * @param dataPermissionPolicyMapper
+     *        数据权限策略 Mapper
      */
-    public AuthTagReferenceInfraApi (ResourceInfraMapper resourceMapper, OrganizationTagInfraMapper organizationTagMapper,
-            SettingTagInfraMapper settingTagMapper, DataPermissionPolicyInfraMapper dataPermissionPolicyMapper) {
+    public AuthTagReferenceInfraApi(ResourceInfraMapper resourceMapper,
+            OrganizationTagInfraMapper organizationTagMapper, SettingTagInfraMapper settingTagMapper,
+            DataPermissionPolicyInfraMapper dataPermissionPolicyMapper) {
         this.resourceMapper = resourceMapper;
         this.organizationTagMapper = organizationTagMapper;
         this.settingTagMapper = settingTagMapper;

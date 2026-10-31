@@ -18,7 +18,8 @@ public class TagCategoryDomainAppService implements ApplicationService {
     /**
      * 构造标签类别领域服务。
      *
-     * @param tagCategoryRepository 标签类别仓储
+     * @param tagCategoryRepository
+     *        标签类别仓储
      */
     public TagCategoryDomainAppService(TagCategoryRepositoryDomainRepository tagCategoryRepository) {
         this.tagCategoryRepository = tagCategoryRepository;
@@ -27,8 +28,10 @@ public class TagCategoryDomainAppService implements ApplicationService {
     /**
      * 校验父类别合法性（非自身引用、非循环引用）。
      *
-     * @param categoryId 当前类别标识
-     * @param parentId   候选父类别标识
+     * @param categoryId
+     *        当前类别标识
+     * @param parentId
+     *        候选父类别标识
      */
     public void validateParent(TagCategoryIdDomainValueObj categoryId, TagCategoryIdDomainValueObj parentId) {
         if (parentId == null) {
@@ -52,7 +55,8 @@ public class TagCategoryDomainAppService implements ApplicationService {
             if (current.getId().equals(categoryId)) {
                 throw new InvalidTagCategoryTreeExceptionDomainException("标签类别不能形成循环父子关系");
             }
-            Optional<TagCategoryDomainAggregate> next = current.getParentId() == null ? Optional.empty()
+            Optional<TagCategoryDomainAggregate> next = current.getParentId() == null
+                    ? Optional.empty()
                     : tagCategoryRepository.findById(current.getParentId());
             current = next.orElse(null);
         }

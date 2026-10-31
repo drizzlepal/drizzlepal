@@ -22,7 +22,7 @@ import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.Mess
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.MessageInfraMapper;
 
 /** MessageInfraRepository 测试。 */
-class MessageRepositoryImplTestDomainRepository{
+class MessageRepositoryImplTestDomainRepository {
 
     @Test
     void testSaveSetsIdAndAuditFields() {

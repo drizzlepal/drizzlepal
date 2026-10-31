@@ -77,8 +77,8 @@ class ToolControllerTest {
     void execute_shouldReturnToolResult() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(toolService.execute(eq("bmi"), any(), eq("user-1"))).thenReturn(java.util.Map.of("bmi", 22.9));
-        String body = objectMapper
-                .writeValueAsString(java.util.Map.of("code", "bmi", "params", java.util.Map.of("weight", 70, "height", 175)));
+        String body = objectMapper.writeValueAsString(
+                java.util.Map.of("code", "bmi", "params", java.util.Map.of("weight", 70, "height", 175)));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);

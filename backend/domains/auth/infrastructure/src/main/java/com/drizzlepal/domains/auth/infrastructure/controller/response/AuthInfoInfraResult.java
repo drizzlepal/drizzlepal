@@ -7,7 +7,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 @Schema(description = "用户认证信息响应")
-public  class AuthInfoInfraResult implements InfrastructureResponse {
+public class AuthInfoInfraResult implements InfrastructureResponse {
 
     @Schema(description = "用户 ID")
     private String userId;
@@ -27,19 +27,25 @@ public  class AuthInfoInfraResult implements InfrastructureResponse {
     @Schema(description = "资源 ID 集合（menu.*/button.*/api.* 等动作级资源码）")
     private List<String> resourceIds;
 
-    public AuthInfoInfraResult () {}
+    public AuthInfoInfraResult() {}
 
     /**
      * 构造 用户认证信息响应。
      *
-     * @param userId        用户 ID
-     * @param username      用户名
-     * @param sessionId     会话 ID
-     * @param roleIds       角色 ID 集合
-     * @param permissionIds 权限 ID 集合
-     * @param resourceIds   资源 ID 集合
+     * @param userId
+     *        用户 ID
+     * @param username
+     *        用户名
+     * @param sessionId
+     *        会话 ID
+     * @param roleIds
+     *        角色 ID 集合
+     * @param permissionIds
+     *        权限 ID 集合
+     * @param resourceIds
+     *        资源 ID 集合
      */
-    public AuthInfoInfraResult (String userId, String username, String sessionId, List<String> roleIds,
+    public AuthInfoInfraResult(String userId, String username, String sessionId, List<String> roleIds,
             List<String> permissionIds, List<String> resourceIds) {
         this.userId = userId;
         this.username = username;

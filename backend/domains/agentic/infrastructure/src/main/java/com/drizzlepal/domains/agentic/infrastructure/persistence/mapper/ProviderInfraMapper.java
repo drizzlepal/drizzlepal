@@ -6,5 +6,4 @@ import org.apache.ibatis.annotations.Mapper;
 
 /** 提供商持久化映射器。 */
 @Mapper
-public  interface ProviderInfraMapper extends InfrastructureMapper<ProviderInfraDataObj> {
-}
+public interface ProviderInfraMapper extends InfrastructureMapper<ProviderInfraDataObj> { }

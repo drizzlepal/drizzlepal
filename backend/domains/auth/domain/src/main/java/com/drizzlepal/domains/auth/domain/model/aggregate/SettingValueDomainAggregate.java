@@ -30,7 +30,8 @@ public class SettingValueDomainAggregate extends AbstractAuditableAggregate {
      * @param value
      *        设置值
      */
-    public SettingValueDomainAggregate(String id, String settingId, SettingScopeTypeDomainEnum scopeType, String scopeId, String value) {
+    public SettingValueDomainAggregate(String id, String settingId, SettingScopeTypeDomainEnum scopeType,
+            String scopeId, String value) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("设置值 ID 不能为空");
         }

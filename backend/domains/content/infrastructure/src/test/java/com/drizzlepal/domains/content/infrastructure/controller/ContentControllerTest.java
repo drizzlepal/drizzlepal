@@ -117,8 +117,9 @@ class ContentControllerTest {
 
     @Test
     void getTagTree_shouldReturnTagCategoryTree() throws Exception {
-        when(contentService.getTagTree()).thenReturn(List.of(new TagCategoryNodeDomainValueObj("cat-1", "类别", null, 1, "desc",
-                List.of(), List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")))));
+        when(contentService.getTagTree())
+                .thenReturn(List.of(new TagCategoryNodeDomainValueObj("cat-1", "类别", null, 1, "desc", List.of(),
+                        List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")))));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/contents/tags/tree")).andExpect(status().isOk())
@@ -140,8 +141,8 @@ class ContentControllerTest {
 
     private ContentAppDto contentResult(String id, String title) {
         return new ContentAppDto(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
-                List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(), null, "user-1",
-                "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
+                List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", null)), List.of(), null,
+                "user-1", "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }
 
     private ContentAppDto contentResultWithHighlight(String id, String title, String highlightTitle) {

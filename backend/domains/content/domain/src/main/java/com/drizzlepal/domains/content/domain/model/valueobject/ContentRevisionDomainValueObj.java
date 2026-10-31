@@ -46,8 +46,8 @@ public final class ContentRevisionDomainValueObj extends AbstractDomainValueObje
      * @param createdAt
      *        创建时间
      */
-    public ContentRevisionDomainValueObj(String id, String contentId, int revNo, String title, String summary, String body,
-            String changeNote, String updatedBy, LocalDateTime createdAt) {
+    public ContentRevisionDomainValueObj(String id, String contentId, int revNo, String title, String summary,
+            String body, String changeNote, String updatedBy, LocalDateTime createdAt) {
         this.id = id;
         this.contentId = contentId;
         this.revNo = revNo;

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.io.InputStream;
@@ -10,7 +11,7 @@ import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
 
 /** 文本抽取端口 Apache Tika 实现。 */
 @Component
-public  class TikaTextExtractionInfraPort implements TextExtractionPortDomainPort, InfrastructurePort {
+public class TikaTextExtractionInfraPort implements TextExtractionPortDomainPort, InfrastructurePort {
 
     private final Tika tika = new Tika();
 

@@ -7,8 +7,8 @@ import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
 /**
- * 缓存策略类型条件：按 {@code drizzlepal.cache.type} 显式配置优先，
- * 未配置时按启动形态自动决定——microservice profile 为 TWO_LEVEL，单体为 LOCAL。
+ * 缓存策略类型条件：按 {@code drizzlepal.cache.type} 显式配置优先， 未配置时按启动形态自动决定——microservice
+ * profile 为 TWO_LEVEL，单体为 LOCAL。
  */
 public abstract class CacheTypeCondition implements Condition {
 
@@ -23,9 +23,9 @@ public abstract class CacheTypeCondition implements Condition {
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
         String configured = context.getEnvironment().getProperty("drizzlepal.cache.type");
         boolean microservice = List.of(context.getEnvironment().getActiveProfiles()).contains("microservice");
-        String resolved = configured != null && !configured.isBlank() ? configured
-                : (microservice ? CacheProperties.CacheType.TWO_LEVEL.name()
-                        : CacheProperties.CacheType.LOCAL.name());
+        String resolved = configured != null && !configured.isBlank()
+                ? configured
+                : (microservice ? CacheProperties.CacheType.TWO_LEVEL.name() : CacheProperties.CacheType.LOCAL.name());
         return resolved.equalsIgnoreCase(expectedType);
     }
 

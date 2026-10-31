@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Map;
@@ -10,7 +11,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** Unicode 转义编解码工具执行器。 */
 @Component
-public  class UnicodeToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class UnicodeToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {
@@ -22,11 +23,11 @@ public  class UnicodeToolExecutorAppInfraPort implements ToolExecutorAppPort, In
         String action = ExecutorParamsDomainInfraPort.action(params, "encode");
         String text = ExecutorParamsDomainInfraPort.requireStr(params, "text", "文本");
         switch (action) {
-            case "encode":
+            case "encode" :
                 return Map.of("result", encode(text));
-            case "decode":
+            case "decode" :
                 return Map.of("result", decode(text));
-            default:
+            default :
                 throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
     }

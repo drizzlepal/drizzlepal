@@ -15,9 +15,12 @@ public class UpdatePermissionAppDto implements ApplicationDto {
     /**
      * 构造更新权限命令。
      *
-     * @param id          权限ID
-     * @param name        权限名称
-     * @param resourceIds 资源ID集合
+     * @param id
+     *        权限ID
+     * @param name
+     *        权限名称
+     * @param resourceIds
+     *        资源ID集合
      */
     public UpdatePermissionAppDto(String id, String name, Set<String> resourceIds) {
         this.id = id;

@@ -19,8 +19,8 @@ class ContentRevisionRepositoryImplIntegrationTest extends AbstractIntegrationTe
 
     @Test
     void appendAndFind_shouldReturnRevision() {
-        contentRevisionRepository.append(
-                new ContentRevisionDomainValueObj("rev-1", "content-1", 1, "标题", "摘要", "正文", "初始创建", "user-1", LocalDateTime.now()));
+        contentRevisionRepository.append(new ContentRevisionDomainValueObj("rev-1", "content-1", 1, "标题", "摘要", "正文",
+                "初始创建", "user-1", LocalDateTime.now()));
 
         ContentRevisionDomainValueObj found = contentRevisionRepository.findByIdAndRevNo("content-1", 1);
 

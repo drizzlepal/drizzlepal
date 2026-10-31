@@ -46,8 +46,10 @@ public class InMemoryResumeRepository implements ResumeRepositoryDomainRepositor
     }
 
     @Override
-    public PageResult<ResumeDomainAggregate> findPage(String ownerId, String keyword, String status, int page, int size) {
-        List<ResumeDomainAggregate> matched = resumes.values().stream().filter(resume -> resume.getOwnerId().equals(ownerId))
+    public PageResult<ResumeDomainAggregate> findPage(String ownerId, String keyword, String status, int page,
+            int size) {
+        List<ResumeDomainAggregate> matched = resumes.values().stream()
+                .filter(resume -> resume.getOwnerId().equals(ownerId))
                 .filter(resume -> keyword == null || keyword.isBlank() || resume.getName().contains(keyword)
                         || (resume.getTargetPosition() != null && resume.getTargetPosition().contains(keyword)))
                 .filter(resume -> status == null || status.isBlank() || resume.getStatus().name().equals(status))

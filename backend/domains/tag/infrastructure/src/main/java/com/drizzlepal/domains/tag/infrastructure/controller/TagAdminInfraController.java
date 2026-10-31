@@ -36,13 +36,13 @@ import jakarta.validation.Valid;
 @Tag(name = "标签管理")
 @RestController
 @RequestMapping("/api/admin/tags")
-public  class TagAdminInfraController implements InfrastructureController {
+public class TagAdminInfraController implements InfrastructureController {
 
     private final TagAppService tagAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public TagAdminInfraController (TagAppService tagAdminService, TokenContextProvider tokenContextProvider) {
+    public TagAdminInfraController(TagAppService tagAdminService, TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -50,7 +50,8 @@ public  class TagAdminInfraController implements InfrastructureController {
     /**
      * 创建标签。
      *
-     * @param request 创建标签请求
+     * @param request
+     *        创建标签请求
      * @return 创建后的标签响应
      */
     @Operation(summary = "创建标签")
@@ -70,14 +71,17 @@ public  class TagAdminInfraController implements InfrastructureController {
     /**
      * 更新标签。
      *
-     * @param id      标签ID
-     * @param request 更新标签请求
+     * @param id
+     *        标签ID
+     * @param request
+     *        更新标签请求
      * @return 更新后的标签响应
      */
     @Operation(summary = "更新标签")
     @AuditLog(module = "tag", action = "update", targetType = "tag")
     @PutMapping("/{id}")
-    public ResponseEntity<TagInfraResult> update(@PathVariable String id, @Valid @RequestBody TagUpdateInfraRequest request) {
+    public ResponseEntity<TagInfraResult> update(@PathVariable String id,
+            @Valid @RequestBody TagUpdateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tags/{id} update id={}", id);
         return ResponseEntity
                 .ok(toResponse(
@@ -97,10 +101,14 @@ public  class TagAdminInfraController implements InfrastructureController {
     /**
      * 分页查询标签。
      *
-     * @param page       当前页码
-     * @param size       每页大小
-     * @param keyword    名称关键字
-     * @param categoryId 所属类别ID
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
+     * @param categoryId
+     *        所属类别ID
      * @return 标签分页响应
      */
     @Operation(summary = "分页查询标签")
@@ -119,7 +127,8 @@ public  class TagAdminInfraController implements InfrastructureController {
     /**
      * 删除标签。
      *
-     * @param id 标签ID
+     * @param id
+     *        标签ID
      * @return 无内容响应
      */
     @Operation(summary = "删除标签")
@@ -134,7 +143,8 @@ public  class TagAdminInfraController implements InfrastructureController {
     /**
      * 合并标签。
      *
-     * @param request 合并请求
+     * @param request
+     *        合并请求
      * @return 合并后的标签响应
      */
     @Operation(summary = "合并标签")

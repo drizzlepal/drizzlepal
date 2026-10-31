@@ -40,11 +40,12 @@ class TagQueryImplIntegrationTest extends AbstractIntegrationTest {
         tagCategoryRelMapper.delete(null);
         tagMapper.delete(null);
         tagCategoryMapper.delete(null);
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-query"), "Backend", null, 1, null));
-        tagRepository.save(
-                new TagDomainAggregate(new TagIdDomainValueObj("tag-java"), "Java", null, "#fff000", null, Set.of(new TagCategoryIdDomainValueObj("cat-query"))));
-        tagRepository.save(
-                new TagDomainAggregate(new TagIdDomainValueObj("tag-go"), "Go", null, "#00ff00", null, Set.of(new TagCategoryIdDomainValueObj("cat-query"))));
+        tagCategoryRepository.save(
+                new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-query"), "Backend", null, 1, null));
+        tagRepository.save(new TagDomainAggregate(new TagIdDomainValueObj("tag-java"), "Java", null, "#fff000", null,
+                Set.of(new TagCategoryIdDomainValueObj("cat-query"))));
+        tagRepository.save(new TagDomainAggregate(new TagIdDomainValueObj("tag-go"), "Go", null, "#00ff00", null,
+                Set.of(new TagCategoryIdDomainValueObj("cat-query"))));
     }
 
     @Test

@@ -27,16 +27,23 @@ public class PortDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 构造端口聚合。
      *
-     * @param id         端口标识
-     * @param name       端口名称
-     * @param code       端口代码
-     * @param type       端口类型
-     * @param category   端口分类
-     * @param configJson 配置 JSON
-     * @param enabled    是否启用
+     * @param id
+     *        端口标识
+     * @param name
+     *        端口名称
+     * @param code
+     *        端口代码
+     * @param type
+     *        端口类型
+     * @param category
+     *        端口分类
+     * @param configJson
+     *        配置 JSON
+     * @param enabled
+     *        是否启用
      */
-    public PortDomainAggregate(PortIdDomainValueObj id, String name, String code, PortTypeDomainEnum type, PortCategoryDomainEnum category, String configJson,
-            Boolean enabled) {
+    public PortDomainAggregate(PortIdDomainValueObj id, String name, String code, PortTypeDomainEnum type,
+            PortCategoryDomainEnum category, String configJson, Boolean enabled) {
         this.id = id;
         this.name = requireText(name, "端口名称不能为空");
         this.code = requireText(code, "端口代码不能为空");

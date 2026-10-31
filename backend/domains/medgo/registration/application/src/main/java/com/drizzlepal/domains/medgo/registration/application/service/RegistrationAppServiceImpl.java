@@ -45,11 +45,12 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
         }
         ShiftBookingInfoDomainValueObj info = shiftBookingPort.findByShiftId(command.getShiftId());
         shiftBookingPort.tryOccupy(command.getShiftId());
-        RegistrationOrderDomainAggregate order = new RegistrationOrderDomainAggregate(new RegistrationOrderIdDomainValueObj(UUID.randomUUID().toString()),
-                nextSerialNo(), command.getSessionId(), command.getPatientName(), command.getPatientPhone(),
-                command.getPatientIdCard(), command.getGender(), info.getDeptId(), info.getDeptName(),
-                info.getDoctorId(), info.getDoctorName(), info.getDoctorTitle(), info.getShiftId(), info.getDate(),
-                info.getPeriod(), info.getFee(), command.getRemark());
+        RegistrationOrderDomainAggregate order = new RegistrationOrderDomainAggregate(
+                new RegistrationOrderIdDomainValueObj(UUID.randomUUID().toString()), nextSerialNo(),
+                command.getSessionId(), command.getPatientName(), command.getPatientPhone(), command.getPatientIdCard(),
+                command.getGender(), info.getDeptId(), info.getDeptName(), info.getDoctorId(), info.getDoctorName(),
+                info.getDoctorTitle(), info.getShiftId(), info.getDate(), info.getPeriod(), info.getFee(),
+                command.getRemark());
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
         domainLogger.operation("创建挂号单 orderId={} serialNo={} shiftId={} fee={}", saved.getId().getValue(),
                 saved.getSerialNo(), saved.getShiftId(), saved.getFee());
@@ -84,19 +85,20 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
     }
 
     @Override
-    public PageResult<RegistrationAppDto> listBySession(String sessionId, java.util.Set<RegistrationStatusDomainEnum> statuses,
-            java.time.LocalDate dateFrom, int page, int size) {
+    public PageResult<RegistrationAppDto> listBySession(String sessionId,
+            java.util.Set<RegistrationStatusDomainEnum> statuses, java.time.LocalDate dateFrom, int page, int size) {
         if (sessionId == null || sessionId.isBlank()) {
             throw new RegistrationSessionRequiredAppException();
         }
-        PageResult<RegistrationOrderDomainAggregate> listBySession = registrationOrderRepository.listBySession(sessionId, statuses,
-                dateFrom, page, size);
+        PageResult<RegistrationOrderDomainAggregate> listBySession = registrationOrderRepository
+                .listBySession(sessionId, statuses, dateFrom, page, size);
         return new PageResult<>(listBySession.getRecords().stream().map(this::toResult).toList(),
                 listBySession.getTotal(), listBySession.getPage(), listBySession.getSize());
     }
 
     private RegistrationOrderDomainAggregate requireOwnedOrder(String orderId, String sessionId) {
-        RegistrationOrderDomainAggregate order = registrationOrderRepository.findById(new RegistrationOrderIdDomainValueObj(orderId))
+        RegistrationOrderDomainAggregate order = registrationOrderRepository
+                .findById(new RegistrationOrderIdDomainValueObj(orderId))
                 .orElseThrow(() -> new RegistrationOrderNotFoundExceptionDomainException(orderId));
         if (!order.getSessionId().equals(sessionId)) {
             throw new RegistrationOrderOwnershipExceptionDomainException(orderId);

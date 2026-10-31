@@ -60,8 +60,9 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
 
     private final TagAuthorizationAppPort tagAuthorizationPort;
 
-    public TagCategoryAppServiceImpl(TagCategoryRepositoryDomainRepository tagCategoryRepository, TagRepositoryDomainRepository tagRepository,
-            TagCategoryDomainAppService tagCategoryDomainService, TagCachePortDomainPort tagCachePort, DomainLogger domainLogger,
+    public TagCategoryAppServiceImpl(TagCategoryRepositoryDomainRepository tagCategoryRepository,
+            TagRepositoryDomainRepository tagRepository, TagCategoryDomainAppService tagCategoryDomainService,
+            TagCachePortDomainPort tagCachePort, DomainLogger domainLogger,
             TagAuthorizationAppPort tagAuthorizationPort) {
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagRepository = tagRepository;
@@ -84,8 +85,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
             tagAuthorizationPort.ensureTagCategoryInScope(operatorId, parentId.getValue(), parent.getCreatedBy(),
                     RESOURCE_CREATE);
         }
-        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(id, command.getName(), parentId, command.getSort(),
-                command.getDescription());
+        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(id, command.getName(), parentId,
+                command.getSort(), command.getDescription());
         category.setCreatedBy(operatorId);
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
@@ -155,7 +156,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         Set<String> keptCategoryIds = resolveKeptCategoryIds(allCategories, categoryIds);
         List<TagDomainAggregate> allTags = tagRepository.findAll().stream()
                 .filter(tag -> scope.allowsTag(tag.getId().getValue(),
-                        tag.getCategoryIds().stream().map(TagCategoryIdDomainValueObj::getValue).toList(), tag.getCreatedBy()))
+                        tag.getCategoryIds().stream().map(TagCategoryIdDomainValueObj::getValue).toList(),
+                        tag.getCreatedBy()))
                 .toList();
         // 标签可属于多个类别：在每个所属类别下都挂一份
         Map<String, List<TagAppDto>> tagsByCategory = allTags.stream()
@@ -167,7 +169,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
                 .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
                 .filter(category -> keptCategoryIds == null || keptCategoryIds.contains(category.getId().getValue()))
                 .toList();
-        return TreeBuilder.build(categories, null, TagCategoryDomainAggregate::getParentId, TagCategoryDomainAggregate::getId,
+        return TreeBuilder.build(categories, null, TagCategoryDomainAggregate::getParentId,
+                TagCategoryDomainAggregate::getId,
                 (category, children) -> new TagCategoryTagNodeAppDto(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
                         category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
@@ -178,11 +181,14 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
     /**
      * 计算过滤后需保留的类别 ID 集合：选中类别 + 各自祖先链（保证 TreeBuilder 仍能从根挂接）。
      *
-     * @param allCategories 全部类别
-     * @param categoryIds   选中的类别 ID 集合；为空返回 null 表示不过滤
+     * @param allCategories
+     *        全部类别
+     * @param categoryIds
+     *        选中的类别 ID 集合；为空返回 null 表示不过滤
      * @return 保留集合，不过滤时为 null
      */
-    private Set<String> resolveKeptCategoryIds(List<TagCategoryDomainAggregate> allCategories, List<String> categoryIds) {
+    private Set<String> resolveKeptCategoryIds(List<TagCategoryDomainAggregate> allCategories,
+            List<String> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) {
             return null;
         }
@@ -237,8 +243,10 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         domainLogger.operation("删除标签类别 categoryId={}", categoryId.getValue());
     }
 
-    private List<TagCategoryNodeAppDto> buildTree(List<TagCategoryDomainAggregate> all, TagCategoryIdDomainValueObj parentId) {
-        return TreeBuilder.build(all, parentId, TagCategoryDomainAggregate::getParentId, TagCategoryDomainAggregate::getId,
+    private List<TagCategoryNodeAppDto> buildTree(List<TagCategoryDomainAggregate> all,
+            TagCategoryIdDomainValueObj parentId) {
+        return TreeBuilder.build(all, parentId, TagCategoryDomainAggregate::getParentId,
+                TagCategoryDomainAggregate::getId,
                 (category, children) -> new TagCategoryNodeAppDto(category.getId().getValue(), category.getName(),
                         category.getParentId() == null ? null : category.getParentId().getValue(), category.getSort(),
                         category.getDescription(), category.getCreatedBy(), category.getUpdatedBy(),
@@ -266,8 +274,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
     }
 
     private List<TagCategoryDomainAggregate> sort(List<TagCategoryDomainAggregate> categories) {
-        return categories.stream()
-                .sorted(Comparator.comparingInt(TagCategoryDomainAggregate::getSort).thenComparing(TagCategoryDomainAggregate::getName)).toList();
+        return categories.stream().sorted(Comparator.comparingInt(TagCategoryDomainAggregate::getSort)
+                .thenComparing(TagCategoryDomainAggregate::getName)).toList();
     }
 
     private String blankToNull(String value) {

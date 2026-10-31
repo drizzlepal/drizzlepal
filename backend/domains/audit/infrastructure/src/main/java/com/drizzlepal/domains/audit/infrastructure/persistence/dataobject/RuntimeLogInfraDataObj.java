@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -11,7 +12,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
  * 运行日志持久化对象（不可变事件，主键数据库自增）。
  */
 @TableName("runtime_logs")
-public  class RuntimeLogInfraDataObj implements InfrastructureDataObject {
+public class RuntimeLogInfraDataObj implements InfrastructureDataObject {
 
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;

@@ -45,8 +45,8 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService, App
     public PageResult<ScheduleAppDto> page(Pageable pageable, String keyword, String ownerId, LocalDateTime startTime,
             LocalDateTime endTime, List<String> tagIds, String operatorId) {
         scheduleAuthorizationPort.ensureResourceGranted(operatorId, "api.admin.schedules.page");
-        PageResult<ScheduleDomainAggregate> result = scheduleRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
-                ownerId, startTime, endTime, tagIds);
+        PageResult<ScheduleDomainAggregate> result = scheduleRepository.findPage(pageable.getPage(), pageable.getSize(),
+                keyword, ownerId, startTime, endTime, tagIds);
         List<ScheduleDomainAggregate> records = result.getRecords();
         Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(
                 records.stream().flatMap(schedule -> schedule.getTagIds().stream()).toList());
@@ -65,7 +65,8 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService, App
         if (tagIds.isEmpty()) {
             return Map.of();
         }
-        return tagQueryPort.findByIds(tagIds).stream().collect(Collectors.toMap(TagInfoDomainValueObj::getId, Function.identity()));
+        return tagQueryPort.findByIds(tagIds).stream()
+                .collect(Collectors.toMap(TagInfoDomainValueObj::getId, Function.identity()));
     }
 
     private ScheduleAppDto toResult(ScheduleDomainAggregate schedule) {
@@ -73,7 +74,8 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService, App
     }
 
     private ScheduleAppDto toResult(ScheduleDomainAggregate schedule, Map<String, TagInfoDomainValueObj> tagIndex) {
-        List<TagInfoDomainValueObj> tags = schedule.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
+        List<TagInfoDomainValueObj> tags = schedule.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull)
+                .toList();
         return new ScheduleAppDto(schedule.getId().getValue(), schedule.getOwnerId(), schedule.getTitle(),
                 schedule.getDescription(), schedule.getStartTime(), schedule.getEndTime(), schedule.isAllDay(),
                 schedule.getLocation(), schedule.getPriority().name(), schedule.getStatus().name(), tags);

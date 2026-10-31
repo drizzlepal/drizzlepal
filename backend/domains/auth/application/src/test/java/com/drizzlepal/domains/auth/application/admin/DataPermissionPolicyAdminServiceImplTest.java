@@ -107,8 +107,9 @@ class DataPermissionPolicyAdminServiceImplTest {
     void updateSavesPolicyAndReturnsResult() {
         UpdateDataPermissionPolicyAppDto command = new UpdateDataPermissionPolicyAppDto("policy-1", "role-1",
                 "api.admin.tags.page", "TAG_CATEGORY_ID_BLACKLIST", List.of("c1"));
-        DataPermissionPolicyDomainAggregate existing = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("policy-1"),
-                new RoleIdDomainValueObj("role-1"), new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.SELF, List.of());
+        DataPermissionPolicyDomainAggregate existing = new DataPermissionPolicyDomainAggregate(
+                new DataPermissionPolicyIdDomainValueObj("policy-1"), new RoleIdDomainValueObj("role-1"),
+                new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.SELF, List.of());
         when(dataPermissionPolicyRepository.findById(any(DataPermissionPolicyIdDomainValueObj.class)))
                 .thenReturn(Optional.of(existing));
         when(dataPermissionPolicyRepository.save(any(DataPermissionPolicyDomainAggregate.class)))
@@ -126,8 +127,9 @@ class DataPermissionPolicyAdminServiceImplTest {
 
     @Test
     void findByIdReturnsPolicy() {
-        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("policy-1"),
-                new RoleIdDomainValueObj("role-1"), new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.ALL, List.of());
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(
+                new DataPermissionPolicyIdDomainValueObj("policy-1"), new RoleIdDomainValueObj("role-1"),
+                new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.ALL, List.of());
         when(dataPermissionPolicyRepository.findById(any(DataPermissionPolicyIdDomainValueObj.class)))
                 .thenReturn(Optional.of(policy));
 
@@ -142,8 +144,9 @@ class DataPermissionPolicyAdminServiceImplTest {
     @Test
     void pageDelegatesToQueryAndConverts() {
         Pageable pageable = new Pageable(1, 10);
-        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("policy-1"),
-                new RoleIdDomainValueObj("role-1"), new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.SELF, List.of());
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(
+                new DataPermissionPolicyIdDomainValueObj("policy-1"), new RoleIdDomainValueObj("role-1"),
+                new ResourceIdDomainValueObj("api.admin.tags.page"), DataScopeTypeDomainEnum.SELF, List.of());
         PageResult<DataPermissionPolicyDomainAggregate> policyPage = new PageResult<>(List.of(policy), 1L, 1, 10);
         when(dataPermissionPolicyRepository.findPage(1, 10, "role-1", "api.admin.tags.page")).thenReturn(policyPage);
 

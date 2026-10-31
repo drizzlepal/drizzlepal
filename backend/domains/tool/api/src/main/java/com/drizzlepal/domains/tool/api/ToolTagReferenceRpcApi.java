@@ -15,7 +15,8 @@ public interface ToolTagReferenceRpcApi extends RpcApi {
     /**
      * 统计 tool 域对某标签的引用数（{@code tool_tag}）。
      *
-     * @param tagId 标签标识
+     * @param tagId
+     *        标签标识
      * @return 引用数
      */
     long countTagReferences(String tagId);
@@ -23,8 +24,10 @@ public interface ToolTagReferenceRpcApi extends RpcApi {
     /**
      * 把 tool 域对 {@code fromTagId} 的全部引用重映射到 {@code toTagId}。
      *
-     * @param fromTagId 源标签标识（被合并方）
-     * @param toTagId   目标标签标识（存留方）
+     * @param fromTagId
+     *        源标签标识（被合并方）
+     * @param toTagId
+     *        目标标签标识（存留方）
      * @return 被重映射的引用行数
      */
     long remapTagReferences(String fromTagId, String toTagId);

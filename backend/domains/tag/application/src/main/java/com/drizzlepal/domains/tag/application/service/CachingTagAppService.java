@@ -27,8 +27,10 @@ public class CachingTagAppService implements TagAppService, ApplicationService {
     /**
      * 构造标签管理服务缓存装饰器。
      *
-     * @param delegate     真实标签管理服务
-     * @param cacheManager 缓存管理器
+     * @param delegate
+     *        真实标签管理服务
+     * @param cacheManager
+     *        缓存管理器
      */
     public CachingTagAppService(TagAppService delegate, TagCacheAppPort tagItemCachePort) {
         this.delegate = delegate;

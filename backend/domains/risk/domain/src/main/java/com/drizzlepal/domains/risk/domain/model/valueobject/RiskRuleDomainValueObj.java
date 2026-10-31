@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 字段控制（数字越小优先级越高）。
  * </p>
  */
-public record RiskRuleDomainValueObj(String id, String code, String name, String scene, int priority, String conditionsJson,
-        String action, String message, String status, LocalDateTime createdAt, LocalDateTime updatedAt,
-        String createdBy, String updatedBy, boolean deleted) implements DomainValueObject {
-}
+public record RiskRuleDomainValueObj(String id, String code, String name, String scene, int priority,
+        String conditionsJson, String action, String message, String status, LocalDateTime createdAt,
+        LocalDateTime updatedAt, String createdBy, String updatedBy, boolean deleted) implements DomainValueObject {}

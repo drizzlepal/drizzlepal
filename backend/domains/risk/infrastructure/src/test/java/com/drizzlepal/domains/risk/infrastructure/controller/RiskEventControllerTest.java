@@ -50,8 +50,8 @@ class RiskEventControllerTest {
 
         TestIo.input("params", "?page=1&size=20");
         TestIo.output("status", 200);
-        mockMvc.perform(get("/api/admin/risk/events")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0))
-                .andExpect(jsonPath("$.records").isEmpty());
+        mockMvc.perform(get("/api/admin/risk/events")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.records").isEmpty());
     }
 
     private RiskEventDomainValueObj event(String id) {

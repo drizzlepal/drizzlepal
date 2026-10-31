@@ -32,7 +32,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人项目经历")
 @RestController
 @RequestMapping("/api/resumes/projects")
-public  class ProjectInfraController implements InfrastructureController {
+public class ProjectInfraController implements InfrastructureController {
 
     private final ProjectAppService projectService;
 
@@ -41,10 +41,12 @@ public  class ProjectInfraController implements InfrastructureController {
     /**
      * 构造 ProjectInfraController。
      *
-     * @param projectService       项目经历应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param projectService
+     *        项目经历应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ProjectInfraController (ProjectAppService projectService, TokenContextProvider tokenContextProvider) {
+    public ProjectInfraController(ProjectAppService projectService, TokenContextProvider tokenContextProvider) {
         this.projectService = projectService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -64,7 +66,8 @@ public  class ProjectInfraController implements InfrastructureController {
     /**
      * 创建个人项目经历。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的项目经历
      */
     @Operation(summary = "创建个人项目经历")
@@ -81,14 +84,17 @@ public  class ProjectInfraController implements InfrastructureController {
     /**
      * 更新个人项目经历。
      *
-     * @param id      项目经历 ID
-     * @param request 更新请求
+     * @param id
+     *        项目经历 ID
+     * @param request
+     *        更新请求
      * @return 更新后的项目经历
      */
     @Operation(summary = "更新个人项目经历")
     @AuditLog(module = "resume-project", action = "update", targetType = "project")
     @PutMapping("/{id}")
-    public ResponseEntity<ProjectInfraResult> update(@PathVariable String id, @Valid @RequestBody ProjectInfraRequest request) {
+    public ResponseEntity<ProjectInfraResult> update(@PathVariable String id,
+            @Valid @RequestBody ProjectInfraRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/projects/{id} update id={} name={}", id, request.getName());
         UpdateProjectAppDto command = new UpdateProjectAppDto(id, request.getName(), request.getOrganization(),
                 request.getRole(), request.getStartDate(), request.getEndDate(), request.getTechStack(),
@@ -99,7 +105,8 @@ public  class ProjectInfraController implements InfrastructureController {
     /**
      * 删除个人项目经历。
      *
-     * @param id 项目经历 ID
+     * @param id
+     *        项目经历 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人项目经历")

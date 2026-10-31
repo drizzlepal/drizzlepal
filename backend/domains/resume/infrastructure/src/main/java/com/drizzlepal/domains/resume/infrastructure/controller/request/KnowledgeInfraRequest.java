@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 import jakarta.validation.constraints.NotBlank;
 
 /** 创建/更新知识条目请求（create 与 update 字段一致）。 */
-public  class KnowledgeInfraRequest implements InfrastructureRequest {
+public class KnowledgeInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String title;

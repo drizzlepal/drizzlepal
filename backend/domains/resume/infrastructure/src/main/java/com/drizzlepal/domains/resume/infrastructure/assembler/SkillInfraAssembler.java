@@ -11,12 +11,13 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Skill
 
 /** 技能装配器：技能数据对象与领域对象互转。 */
 @Component
-public  class SkillInfraAssembler implements InfrastructureAssembler {
+public class SkillInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 将技能数据对象转换为领域对象（不带知识关联）。
      *
-     * @param dataObject 技能数据对象
+     * @param dataObject
+     *        技能数据对象
      * @return 技能领域对象
      */
     public SkillDomainAggregate toDomain(SkillInfraDataObj dataObject) {
@@ -26,17 +27,19 @@ public  class SkillInfraAssembler implements InfrastructureAssembler {
     /**
      * 将技能数据对象转换为领域对象并绑定知识条目。
      *
-     * @param dataObject   技能数据对象
-     * @param knowledgeIds 知识条目标识列表
+     * @param dataObject
+     *        技能数据对象
+     * @param knowledgeIds
+     *        知识条目标识列表
      * @return 技能领域对象
      */
     public SkillDomainAggregate toDomain(SkillInfraDataObj dataObject, List<String> knowledgeIds) {
         if (dataObject == null) {
             return null;
         }
-        SkillDomainAggregate skill = new SkillDomainAggregate(new SkillIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(), dataObject.getName(),
-                dataObject.getCategory(), dataObject.getProficiency(), dataObject.getYears(),
-                dataObject.getDescription(), knowledgeIds);
+        SkillDomainAggregate skill = new SkillDomainAggregate(new SkillIdDomainValueObj(dataObject.getId()),
+                dataObject.getOwnerId(), dataObject.getName(), dataObject.getCategory(), dataObject.getProficiency(),
+                dataObject.getYears(), dataObject.getDescription(), knowledgeIds);
         skill.setCreatedAt(dataObject.getCreatedAt());
         skill.setUpdatedAt(dataObject.getUpdatedAt());
         skill.setCreatedBy(dataObject.getCreatedBy());
@@ -50,7 +53,8 @@ public  class SkillInfraAssembler implements InfrastructureAssembler {
     /**
      * 将技能领域对象转换为数据对象。
      *
-     * @param skill 技能领域对象
+     * @param skill
+     *        技能领域对象
      * @return 技能数据对象
      */
     public SkillInfraDataObj toDataObject(SkillDomainAggregate skill) {

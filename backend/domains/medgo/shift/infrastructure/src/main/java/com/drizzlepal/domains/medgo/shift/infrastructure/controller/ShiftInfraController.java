@@ -24,22 +24,27 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "号源排班查询（小程序）")
 @RestController
 @RequestMapping("/api/medgo/shifts")
-public  class ShiftInfraController implements InfrastructureController {
+public class ShiftInfraController implements InfrastructureController {
 
     private final ShiftAdminAppService shiftAdminService;
 
-    public ShiftInfraController (ShiftAdminAppService shiftAdminService) {
+    public ShiftInfraController(ShiftAdminAppService shiftAdminService) {
         this.shiftAdminService = shiftAdminService;
     }
 
     /**
      * 分页查询号源排班。
      *
-     * @param doctorId 医生标识（可为空）
-     * @param deptId   科室标识（可为空）
-     * @param date     指定出诊日期（可为空）
-     * @param page     页码
-     * @param size     每页大小
+     * @param doctorId
+     *        医生标识（可为空）
+     * @param deptId
+     *        科室标识（可为空）
+     * @param date
+     *        指定出诊日期（可为空）
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 号源排班分页响应
      */
     @Operation(summary = "分页查询号源排班")

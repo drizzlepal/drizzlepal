@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
@@ -6,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
 import java.time.LocalDateTime;
 
 /** 组织-标签关联表数据对象。 */
-public  class OrganizationTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
+public class OrganizationTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
     private String organizationId;
 

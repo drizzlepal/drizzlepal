@@ -55,8 +55,8 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
         UserIdDomainValueObj id = new UserIdDomainValueObj(command.getId());
         PasswordDomainValueObj password = PasswordDomainValueObj.fromPlainText(command.getPassword(), passwordEncoder);
         Set<RoleIdDomainValueObj> roleIds = mapRoleIds(command.getRoleIds());
-        UserDomainAggregate user = new UserDomainAggregate(id, command.getUsername(), password, command.getEmail(), command.getMobile(), roleIds,
-                UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(id, command.getUsername(), password, command.getEmail(),
+                command.getMobile(), roleIds, UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
         permissionCachePort.evictUser(id.getValue());
         domainLogger.operation("创建用户 userId={} username={} status={}", id.getValue(), command.getUsername(),
@@ -68,11 +68,13 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
     public UserAppDto update(UpdateUserAppDto command, String operatorId) {
         authorizationService.ensureUserScope(operatorId, command.getId(), "api.admin.users.update");
         UserIdDomainValueObj id = new UserIdDomainValueObj(command.getId());
-        UserDomainAggregate existed = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
+        UserDomainAggregate existed = userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
         boolean builtIn = existed.isBuiltIn();
         Set<RoleIdDomainValueObj> roleIds = mapRoleIds(command.getRoleIds());
-        UserDomainAggregate user = new UserDomainAggregate(id, existed.getUsername(), existed.getPassword(), command.getEmail(), command.getMobile(),
-                roleIds, existed.getStatus(), existed.getFailedLoginCount(), existed.getLockoutUntil());
+        UserDomainAggregate user = new UserDomainAggregate(id, existed.getUsername(), existed.getPassword(),
+                command.getEmail(), command.getMobile(), roleIds, existed.getStatus(), existed.getFailedLoginCount(),
+                existed.getLockoutUntil());
         user.setBuiltIn(builtIn);
         userRepository.save(user);
         permissionCachePort.evictUser(id.getValue());
@@ -84,7 +86,8 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
     public UserAppDto findById(String id, String operatorId) {
         authorizationService.ensureUserScope(operatorId, id, "api.admin.users.detail");
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
-        UserDomainAggregate user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
+        UserDomainAggregate user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
         return toResult(user);
     }
 
@@ -108,7 +111,8 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
     public void delete(String id, String operatorId) {
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
         authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
-        UserDomainAggregate user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
+        UserDomainAggregate user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
         if (user.isBuiltIn() && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedExceptionDomainException("用户", id);
         }
@@ -141,7 +145,8 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
             java.util.function.Consumer<UserDomainAggregate> transition) {
         authorizationService.ensureUserScope(operatorId, id, resource);
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
-        UserDomainAggregate user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
+        UserDomainAggregate user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
         transition.accept(user);
         userRepository.save(user);
         domainLogger.operation("{}用户 userId={} status={}", action, userId.getValue(), user.getStatus().name());

@@ -20,8 +20,10 @@ public interface AuthorizationAppService extends ApplicationService {
     /**
      * 解析归一化数据范围过滤器（selfOnly + 各黑名单集合）。
      *
-     * @param userId     用户ID
-     * @param resourceId 资源ID
+     * @param userId
+     *        用户ID
+     * @param resourceId
+     *        资源ID
      * @return 数据范围过滤器；无策略配置时返回 {@link DataScopeFilterAppDto#allowAll()}
      */
     DataScopeFilterAppDto resolveDataScopeFilter(String userId, String resourceId);

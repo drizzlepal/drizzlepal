@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 import jakarta.validation.constraints.NotNull;
 
 /** 更新排班请求。 */
-public  class ShiftUpdateInfraRequest implements InfrastructureRequest {
+public class ShiftUpdateInfraRequest implements InfrastructureRequest {
 
     private String timeRange;
 

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -24,7 +25,10 @@ import com.drizzlepal.domains.port.infrastructure.persistence.mapper.PortInfraMa
 
 /** 端口仓储实现。 */
 @Repository
-public  class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapper, PortInfraDataObj> implements PortRepositoryDomainRepository, InfrastructureRepository {
+public class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapper, PortInfraDataObj>
+        implements
+            PortRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final PortInfraAssembler assembler;
 
@@ -33,11 +37,15 @@ public  class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMap
     /**
      * 构造端口仓储实现。
      *
-     * @param mapper               端口 Mapper
-     * @param assembler            端口装配器
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param mapper
+     *        端口 Mapper
+     * @param assembler
+     *        端口装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public PortInfraRepository (PortInfraMapper mapper, PortInfraAssembler assembler, TokenContextProvider tokenContextProvider) {
+    public PortInfraRepository(PortInfraMapper mapper, PortInfraAssembler assembler,
+            TokenContextProvider tokenContextProvider) {
         super(mapper);
         this.assembler = assembler;
         this.tokenContextProvider = tokenContextProvider;
@@ -60,8 +68,8 @@ public  class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMap
     }
 
     @Override
-    public PageResult<PortDomainAggregate> page(Pageable pageable, String keyword, PortTypeDomainEnum type, PortCategoryDomainEnum category,
-            Boolean enabled) {
+    public PageResult<PortDomainAggregate> page(Pageable pageable, String keyword, PortTypeDomainEnum type,
+            PortCategoryDomainEnum category, Boolean enabled) {
         Page<PortInfraDataObj> page = new Page<>(pageable.getPage(), pageable.getSize());
         LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
@@ -84,8 +92,8 @@ public  class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMap
 
     @Override
     public boolean existsByNameAndIdNot(String name, PortIdDomainValueObj id) {
-        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>().eq(PortInfraDataObj::getName, name)
-                .eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>()
+                .eq(PortInfraDataObj::getName, name).eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
         if (id != null) {
             wrapper.ne(PortInfraDataObj::getId, id.getValue());
         }
@@ -124,29 +132,29 @@ public  class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMap
 
     @Override
     public boolean existsByCode(String code) {
-        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>().eq(PortInfraDataObj::getCode, code)
-                .eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>()
+                .eq(PortInfraDataObj::getCode, code).eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
         return mapper.selectCount(wrapper) > 0;
     }
 
     @Override
     public List<PortDomainAggregate> findByCategory(PortCategoryDomainEnum category) {
-        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>().eq(PortInfraDataObj::getCategory, category.name())
-                .eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>()
+                .eq(PortInfraDataObj::getCategory, category.name()).eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
         return mapper.selectList(wrapper).stream().map(assembler::toDomain).toList();
     }
 
     @Override
     public Optional<PortDomainAggregate> findByCode(String code) {
-        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>().eq(PortInfraDataObj::getCode, code)
-                .eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>()
+                .eq(PortInfraDataObj::getCode, code).eq(PortInfraDataObj::getDeleted, Boolean.FALSE);
         return Optional.ofNullable(mapper.selectOne(wrapper)).map(assembler::toDomain);
     }
 
     @Override
     public List<PortDomainAggregate> findAll() {
-        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>().eq(PortInfraDataObj::getDeleted, Boolean.FALSE)
-                .orderByDesc(PortInfraDataObj::getCreatedAt);
+        LambdaQueryWrapper<PortInfraDataObj> wrapper = new LambdaQueryWrapper<PortInfraDataObj>()
+                .eq(PortInfraDataObj::getDeleted, Boolean.FALSE).orderByDesc(PortInfraDataObj::getCreatedAt);
         return mapper.selectList(wrapper).stream().map(assembler::toDomain).toList();
     }
 

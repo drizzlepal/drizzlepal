@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.application.service;
+
 import com.drizzlepal.domains.risk.application.dto.RiskCaptchaGenerateAppDto;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 

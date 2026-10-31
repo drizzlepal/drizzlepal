@@ -38,15 +38,18 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("created", empty == null);
         assertNull(empty);
 
-        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A"));
-        ResourceDomainAggregate withTag = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A");
+        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID),
+                ResourceTypeDomainEnum.API, "测试资源A"));
+        ResourceDomainAggregate withTag = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID),
+                ResourceTypeDomainEnum.API, "测试资源A");
         withTag.setTagId("test.tag.001");
         resourceRepository.save(withTag);
 
         TestIo.output("tagIdAfterSet", resourceMapper.selectById(TEST_RESOURCE_ID).getTagId());
         assertEquals("test.tag.001", resourceMapper.selectById(TEST_RESOURCE_ID).getTagId());
 
-        ResourceDomainAggregate cleared = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A");
+        ResourceDomainAggregate cleared = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID),
+                ResourceTypeDomainEnum.API, "测试资源A");
         cleared.setTagId(null);
         resourceRepository.save(cleared);
 
@@ -56,11 +59,13 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void updatePreservesBuiltIn() {
-        ResourceDomainAggregate created = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源A");
+        ResourceDomainAggregate created = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID),
+                ResourceTypeDomainEnum.API, "测试资源A");
         created.setBuiltIn(true);
         resourceRepository.save(created);
 
-        ResourceDomainAggregate updated = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID), ResourceTypeDomainEnum.API, "测试资源B");
+        ResourceDomainAggregate updated = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID),
+                ResourceTypeDomainEnum.API, "测试资源B");
         updated.setBuiltIn(false);
         resourceRepository.save(updated);
 

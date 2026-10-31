@@ -6,7 +6,7 @@ import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfoDomainValueOb
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 工具结果（供控制器/API 装配跨域标签）。 */
-public class ToolAppDto  implements ApplicationDto{
+public class ToolAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -31,16 +31,26 @@ public class ToolAppDto  implements ApplicationDto{
     /**
      * 构造工具结果。
      *
-     * @param id          工具标识
-     * @param code        工具编码
-     * @param name        工具名
-     * @param description 描述
-     * @param category    类别
-     * @param icon        图标引用
-     * @param enabled     是否启用
-     * @param sortOrder   排序值
-     * @param builtIn     是否系统内置
-     * @param tags        标签列表
+     * @param id
+     *        工具标识
+     * @param code
+     *        工具编码
+     * @param name
+     *        工具名
+     * @param description
+     *        描述
+     * @param category
+     *        类别
+     * @param icon
+     *        图标引用
+     * @param enabled
+     *        是否启用
+     * @param sortOrder
+     *        排序值
+     * @param builtIn
+     *        是否系统内置
+     * @param tags
+     *        标签列表
      */
     public ToolAppDto(String id, String code, String name, String description, String category, String icon,
             boolean enabled, int sortOrder, boolean builtIn, List<TagInfoDomainValueObj> tags) {

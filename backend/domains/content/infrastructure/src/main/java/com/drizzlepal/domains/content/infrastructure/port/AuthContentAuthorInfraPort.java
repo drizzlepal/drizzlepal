@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import jakarta.annotation.Resource;
@@ -20,7 +21,7 @@ import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
  * {@link AuthContentAuthorizationInfraPort} 补 Profile 化 Dubbo Reference）。
  */
 @Component
-public  class AuthContentAuthorInfraPort implements ContentAuthorPortDomainPort, InfrastructurePort {
+public class AuthContentAuthorInfraPort implements ContentAuthorPortDomainPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;
@@ -31,8 +32,8 @@ public  class AuthContentAuthorInfraPort implements ContentAuthorPortDomainPort,
             return Map.of();
         }
         try {
-            return authApiService.getUserBriefs(new GetUsersByIdsRpcApiCommand(List.copyOf(userIds))).stream()
-                    .collect(Collectors.toMap(UserBriefRpcApiResult::getId, UserBriefRpcApiResult::getUsername, (a, b) -> a));
+            return authApiService.getUserBriefs(new GetUsersByIdsRpcApiCommand(List.copyOf(userIds))).stream().collect(
+                    Collectors.toMap(UserBriefRpcApiResult::getId, UserBriefRpcApiResult::getUsername, (a, b) -> a));
         } catch (Exception e) {
             return Map.of();
         }

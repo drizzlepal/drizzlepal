@@ -23,27 +23,33 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "医生查询（小程序）")
 @RestController
 @RequestMapping("/api/medgo/doctors")
-public  class DoctorInfraController implements InfrastructureController {
+public class DoctorInfraController implements InfrastructureController {
 
     private final StaffingQueryAppService staffingQueryService;
 
     /**
      * 构造医生查询控制器。
      *
-     * @param staffingQueryService 科室与医生查询服务
+     * @param staffingQueryService
+     *        科室与医生查询服务
      */
-    public DoctorInfraController (StaffingQueryAppService staffingQueryService) {
+    public DoctorInfraController(StaffingQueryAppService staffingQueryService) {
         this.staffingQueryService = staffingQueryService;
     }
 
     /**
      * 分页查询医生列表。
      *
-     * @param deptId  科室标识（可为空）
-     * @param keyword 姓名/职称关键字（可为空）
-     * @param title   职称筛选（可为空）
-     * @param page    页码
-     * @param size    每页大小
+     * @param deptId
+     *        科室标识（可为空）
+     * @param keyword
+     *        姓名/职称关键字（可为空）
+     * @param title
+     *        职称筛选（可为空）
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 医生分页响应
      */
     @Operation(summary = "分页查询医生列表")

@@ -8,7 +8,7 @@ import com.drizzlepal.commons.test.TestIo;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class UserStatusTestDomainEnum implements DomainEnum  {
+class UserStatusTestDomainEnum implements DomainEnum {
 
     @Test
     void shouldHaveFourEnumConstants() {

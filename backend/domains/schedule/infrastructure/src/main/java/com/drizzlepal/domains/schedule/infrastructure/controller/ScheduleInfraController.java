@@ -39,7 +39,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人日程")
 @RestController
 @RequestMapping("/api/schedules")
-public  class ScheduleInfraController implements InfrastructureController {
+public class ScheduleInfraController implements InfrastructureController {
 
     private final ScheduleAppService scheduleService;
 
@@ -48,10 +48,12 @@ public  class ScheduleInfraController implements InfrastructureController {
     /**
      * 构造个人日程控制器。
      *
-     * @param scheduleService      日程应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param scheduleService
+     *        日程应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ScheduleInfraController (ScheduleAppService scheduleService, TokenContextProvider tokenContextProvider) {
+    public ScheduleInfraController(ScheduleAppService scheduleService, TokenContextProvider tokenContextProvider) {
         this.scheduleService = scheduleService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -83,9 +85,12 @@ public  class ScheduleInfraController implements InfrastructureController {
     /**
      * 按时间范围查询个人日程。
      *
-     * @param startTime 起始时间
-     * @param endTime   结束时间
-     * @param tagIds    标签标识列表
+     * @param startTime
+     *        起始时间
+     * @param endTime
+     *        结束时间
+     * @param tagIds
+     *        标签标识列表
      * @return 日程响应列表
      */
     @Operation(summary = "按时间范围查询个人日程")
@@ -103,7 +108,8 @@ public  class ScheduleInfraController implements InfrastructureController {
     /**
      * 删除个人日程。
      *
-     * @param id 日程标识
+     * @param id
+     *        日程标识
      * @return 无内容响应
      */
     @Operation(summary = "删除个人日程")

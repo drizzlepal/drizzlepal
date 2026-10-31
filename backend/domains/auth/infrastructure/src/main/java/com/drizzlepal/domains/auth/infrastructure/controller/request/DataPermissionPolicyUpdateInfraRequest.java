@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import java.util.List;
@@ -7,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 @Schema(description = "更新数据权限策略请求")
-public  class DataPermissionPolicyUpdateInfraRequest implements InfrastructureRequest {
+public class DataPermissionPolicyUpdateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "角色ID不能为空")
     @Schema(description = "角色ID", requiredMode = Schema.RequiredMode.REQUIRED)

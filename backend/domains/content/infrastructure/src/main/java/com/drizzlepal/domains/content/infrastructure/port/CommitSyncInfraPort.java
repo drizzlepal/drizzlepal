@@ -15,12 +15,9 @@ public class CommitSyncInfraPort implements TransactionSynchronization, Infrastr
         action.run();
     }
 
-    public void afterCompletion(int status) {
-    }
+    public void afterCompletion(int status) {}
 
-    public void beforeCommit() {
-    }
+    public void beforeCommit() {}
 
-    public void beforeCompletion() {
-    }
+    public void beforeCompletion() {}
 }

@@ -15,7 +15,7 @@ import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepositor
 
 /** 科室与医生应用装配配置。 */
 @Configuration
-public  class StaffingAppInfraConfig implements InfrastructureConfig {
+public class StaffingAppInfraConfig implements InfrastructureConfig {
 
     @Bean
     public StaffingAdminAppService staffingAdminService(DepartmentRepositoryDomainRepository departmentRepository,

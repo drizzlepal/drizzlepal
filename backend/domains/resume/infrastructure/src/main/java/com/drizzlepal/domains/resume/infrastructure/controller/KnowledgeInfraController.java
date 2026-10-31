@@ -33,7 +33,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人知识条目")
 @RestController
 @RequestMapping("/api/resumes/knowledge")
-public  class KnowledgeInfraController implements InfrastructureController {
+public class KnowledgeInfraController implements InfrastructureController {
 
     private final KnowledgeAppService knowledgeService;
 
@@ -42,10 +42,12 @@ public  class KnowledgeInfraController implements InfrastructureController {
     /**
      * 构造 KnowledgeInfraController。
      *
-     * @param knowledgeService     知识条目应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param knowledgeService
+     *        知识条目应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public KnowledgeInfraController (KnowledgeAppService knowledgeService, TokenContextProvider tokenContextProvider) {
+    public KnowledgeInfraController(KnowledgeAppService knowledgeService, TokenContextProvider tokenContextProvider) {
         this.knowledgeService = knowledgeService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -53,8 +55,10 @@ public  class KnowledgeInfraController implements InfrastructureController {
     /**
      * 查询个人知识条目列表。
      *
-     * @param keyword 关键字（匹配标题）
-     * @param skillId 关联技能 ID
+     * @param keyword
+     *        关键字（匹配标题）
+     * @param skillId
+     *        关联技能 ID
      * @return 知识条目列表
      */
     @Operation(summary = "查询个人知识条目列表")
@@ -69,7 +73,8 @@ public  class KnowledgeInfraController implements InfrastructureController {
     /**
      * 创建个人知识条目。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的知识条目
      */
     @Operation(summary = "创建个人知识条目")
@@ -85,8 +90,10 @@ public  class KnowledgeInfraController implements InfrastructureController {
     /**
      * 更新个人知识条目。
      *
-     * @param id      知识条目 ID
-     * @param request 更新请求
+     * @param id
+     *        知识条目 ID
+     * @param request
+     *        更新请求
      * @return 更新后的知识条目
      */
     @Operation(summary = "更新个人知识条目")
@@ -103,7 +110,8 @@ public  class KnowledgeInfraController implements InfrastructureController {
     /**
      * 删除个人知识条目（含技能关联清理）。
      *
-     * @param id 知识条目 ID
+     * @param id
+     *        知识条目 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人知识条目")

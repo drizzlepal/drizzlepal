@@ -23,8 +23,10 @@ public interface AuditLogAppService extends ApplicationService {
     /**
      * 分页查询操作日志。
      *
-     * @param query  查询条件
-     * @param userId 当前用户编码
+     * @param query
+     *        查询条件
+     * @param userId
+     *        当前用户编码
      * @return 操作日志分页结果
      */
     PageResult<OperationAuditRecordDomainValueObj> pageOperations(OperationLogQueryDomainValueObj query, String userId);
@@ -32,8 +34,10 @@ public interface AuditLogAppService extends ApplicationService {
     /**
      * 查询操作日志详情。
      *
-     * @param id     记录编码
-     * @param userId 当前用户编码
+     * @param id
+     *        记录编码
+     * @param userId
+     *        当前用户编码
      * @return 操作日志记录
      */
     OperationAuditRecordDomainValueObj operationDetail(String id, String userId);
@@ -41,8 +45,10 @@ public interface AuditLogAppService extends ApplicationService {
     /**
      * 分页查询登录日志。
      *
-     * @param query  查询条件
-     * @param userId 当前用户编码
+     * @param query
+     *        查询条件
+     * @param userId
+     *        当前用户编码
      * @return 登录日志分页结果
      */
     PageResult<LoginAuditRecordDomainValueObj> pageLogins(LoginLogQueryDomainValueObj query, String userId);
@@ -50,8 +56,10 @@ public interface AuditLogAppService extends ApplicationService {
     /**
      * 分页查询运行日志。
      *
-     * @param query  查询条件
-     * @param userId 当前用户编码
+     * @param query
+     *        查询条件
+     * @param userId
+     *        当前用户编码
      * @return 运行日志分页结果
      */
     PageResult<RuntimeLogRecordDomainValueObj> pageRuntime(RuntimeLogQueryDomainValueObj query, String userId);
@@ -59,8 +67,10 @@ public interface AuditLogAppService extends ApplicationService {
     /**
      * 按 traceId 聚合操作/认证/运行日志，构建链路视图（时间正序）。
      *
-     * @param traceId 链路追踪标识
-     * @param userId  当前用户编码
+     * @param traceId
+     *        链路追踪标识
+     * @param userId
+     *        当前用户编码
      * @return 链路视图
      */
     AuditTraceViewAppDto trace(String traceId, String userId);
@@ -68,7 +78,8 @@ public interface AuditLogAppService extends ApplicationService {
     /**
      * 当日概览统计。
      *
-     * @param userId 当前用户编码
+     * @param userId
+     *        当前用户编码
      * @return 统计结果
      */
     AuditStatsAppDto stats(String userId);

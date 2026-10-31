@@ -29,8 +29,7 @@ public abstract class AbstractRiskIntegrationTest {
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("spring.liquibase.default-schema", () -> "risk");
-        registry.add("spring.liquibase.change-log",
-                () -> "classpath:/db/changelog/risk/db.changelog-master.xml");
+        registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/risk/db.changelog-master.xml");
         registry.add("liquibase.enabled", () -> "true");
         registry.add("drizzlepal.security.token-secret", () -> "test-risk-token-secret-for-integration-tests");
     }

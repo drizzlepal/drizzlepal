@@ -7,4 +7,4 @@ import org.apache.ibatis.annotations.Mapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RefreshTokenInfraDataObj;
 
 @Mapper
-public  interface RefreshTokenInfraMapper extends InfrastructureMapper<RefreshTokenInfraDataObj> { }
+public interface RefreshTokenInfraMapper extends InfrastructureMapper<RefreshTokenInfraDataObj> { }

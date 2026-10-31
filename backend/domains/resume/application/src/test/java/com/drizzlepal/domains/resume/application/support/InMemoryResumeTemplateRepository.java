@@ -40,8 +40,10 @@ public class InMemoryResumeTemplateRepository implements ResumeTemplateRepositor
 
     @Override
     public List<ResumeTemplateDomainAggregate> findAll(String ownerId) {
-        List<ResumeTemplateDomainAggregate> builtin = templates.values().stream().filter(ResumeTemplateDomainAggregate::isBuiltin).toList();
-        List<ResumeTemplateDomainAggregate> owned = templates.values().stream().filter(template -> !template.isBuiltin())
+        List<ResumeTemplateDomainAggregate> builtin = templates.values().stream()
+                .filter(ResumeTemplateDomainAggregate::isBuiltin).toList();
+        List<ResumeTemplateDomainAggregate> owned = templates.values().stream()
+                .filter(template -> !template.isBuiltin())
                 .filter(template -> ownerId == null || ownerId.equals(template.getOwnerId())).toList();
         List<ResumeTemplateDomainAggregate> result = new ArrayList<>(builtin);
         result.addAll(owned);

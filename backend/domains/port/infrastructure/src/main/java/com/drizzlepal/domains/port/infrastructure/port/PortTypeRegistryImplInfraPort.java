@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.List;
@@ -20,12 +21,13 @@ import jakarta.annotation.PostConstruct;
  * 端口类型注册表：扫描 Spring 容器中所有 {@link PortDomainPort} 实现并按分类注册。
  *
  * <p>
- * 启动时通过 {@link ApplicationContext} 自动发现所有标注 {@code @Component} 的 {@link PortDomainPort}
- * Bean， 按 {@link PortCategoryDomainEnum} 分组缓存，供 {@link PortAppService} 调用时按分类/代码查找。
+ * 启动时通过 {@link ApplicationContext} 自动发现所有标注 {@code @Component} 的
+ * {@link PortDomainPort} Bean， 按 {@link PortCategoryDomainEnum} 分组缓存，供
+ * {@link PortAppService} 调用时按分类/代码查找。
  * </p>
  */
 @Component
-public  class PortTypeRegistryImplInfraPort implements PortTypeRegistryAppPort, InfrastructurePort {
+public class PortTypeRegistryImplInfraPort implements PortTypeRegistryAppPort, InfrastructurePort {
 
     private final Map<PortCategoryDomainEnum, List<PortDomainPort>> portsByCategory = new java.util.concurrent.ConcurrentHashMap<>();
 

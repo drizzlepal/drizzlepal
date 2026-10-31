@@ -4,6 +4,6 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.KnowledgeEntryInfraDataObj;
 
 /** 知识条目 Mapper。 */
-public  interface KnowledgeEntryInfraMapper extends InfrastructureMapper<KnowledgeEntryInfraDataObj> {
+public interface KnowledgeEntryInfraMapper extends InfrastructureMapper<KnowledgeEntryInfraDataObj> {
 
 }

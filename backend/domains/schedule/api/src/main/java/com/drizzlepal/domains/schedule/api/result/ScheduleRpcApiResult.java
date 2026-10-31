@@ -25,17 +25,28 @@ public class ScheduleRpcApiResult implements RpcApiResult {
     /**
      * 构造日程结果。
      *
-     * @param id          标识
-     * @param ownerId     归属用户标识
-     * @param title       标题
-     * @param description 描述
-     * @param startTime   开始时间
-     * @param endTime     结束时间
-     * @param allDay      是否全天
-     * @param location    地点
-     * @param priority    优先级
-     * @param status      状态
-     * @param tags        关联标签结果列表
+     * @param id
+     *        标识
+     * @param ownerId
+     *        归属用户标识
+     * @param title
+     *        标题
+     * @param description
+     *        描述
+     * @param startTime
+     *        开始时间
+     * @param endTime
+     *        结束时间
+     * @param allDay
+     *        是否全天
+     * @param location
+     *        地点
+     * @param priority
+     *        优先级
+     * @param status
+     *        状态
+     * @param tags
+     *        关联标签结果列表
      */
     public ScheduleRpcApiResult(String id, String ownerId, String title, String description, LocalDateTime startTime,
             LocalDateTime endTime, boolean allDay, String location, String priority, String status,

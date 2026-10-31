@@ -9,19 +9,22 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPer
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
-public final  class DataPermissionPolicyInfraAssembler implements InfrastructureAssembler {
+public final class DataPermissionPolicyInfraAssembler implements InfrastructureAssembler {
 
-    private DataPermissionPolicyInfraAssembler () {}
+    private DataPermissionPolicyInfraAssembler() {}
 
     /**
      * 将数据对象转换为领域聚合。
      *
-     * @param dataObject 数据权限策略数据对象
+     * @param dataObject
+     *        数据权限策略数据对象
      * @return 数据权限策略聚合
      */
     public static DataPermissionPolicyDomainAggregate toDomain(DataPermissionPolicyInfraDataObj dataObject) {
-        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj(dataObject.getId()),
-                new RoleIdDomainValueObj(dataObject.getRoleId()), new ResourceIdDomainValueObj(dataObject.getResourceId()),
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(
+                new DataPermissionPolicyIdDomainValueObj(dataObject.getId()),
+                new RoleIdDomainValueObj(dataObject.getRoleId()),
+                new ResourceIdDomainValueObj(dataObject.getResourceId()),
                 DataScopeTypeDomainEnum.valueOf(dataObject.getScopeType()));
         policy.setCreatedAt(dataObject.getCreatedAt());
         policy.setUpdatedAt(dataObject.getUpdatedAt());
@@ -36,7 +39,8 @@ public final  class DataPermissionPolicyInfraAssembler implements Infrastructure
     /**
      * 将领域聚合转换为数据对象。
      *
-     * @param policy 数据权限策略聚合
+     * @param policy
+     *        数据权限策略聚合
      * @return 数据权限策略数据对象
      */
     public static DataPermissionPolicyInfraDataObj toDO(DataPermissionPolicyDomainAggregate policy) {

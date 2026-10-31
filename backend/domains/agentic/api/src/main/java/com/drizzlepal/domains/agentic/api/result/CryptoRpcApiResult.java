@@ -14,7 +14,8 @@ public class CryptoRpcApiResult implements RpcApiResult {
     /**
      * 构造加解密结果。
      *
-     * @param value 加密结果为密文（Base64），解密结果为明文
+     * @param value
+     *        加密结果为密文（Base64），解密结果为明文
      */
     public CryptoRpcApiResult(String value) {
         this.value = value;

@@ -73,9 +73,11 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     private final ContentAuthorPortDomainPort contentAuthorPort;
     private final DomainLogger domainLogger;
 
-    public ContentAppServiceImpl(ContentRepositoryDomainRepository contentRepository, ContentRevisionRepositoryDomainRepository revisionRepository,
-            ContentAttachmentRepositoryDomainRepository attachmentRepository, ContentShareRepositoryDomainRepository shareRepository,
-            TagQueryPortDomainPort tagQueryPort, ObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
+    public ContentAppServiceImpl(ContentRepositoryDomainRepository contentRepository,
+            ContentRevisionRepositoryDomainRepository revisionRepository,
+            ContentAttachmentRepositoryDomainRepository attachmentRepository,
+            ContentShareRepositoryDomainRepository shareRepository, TagQueryPortDomainPort tagQueryPort,
+            ObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
             TextExtractionPortDomainPort textExtractionPort, ContentAuthorizationAppPort authorizationPort,
             ContentAuthorPortDomainPort contentAuthorPort, DomainLogger domainLogger) {
         this.contentRepository = contentRepository;
@@ -95,7 +97,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     public ContentAppDto create(CreateContentAppDto command, String ownerId) {
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
-        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getType(),
+        ContentDomainAggregate content = new ContentDomainAggregate(
+                new ContentIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getType(),
                 command.getTitle(), command.getSummary(), command.getBodyFormat(), command.getBody(), null,
                 command.getVisibility(), command.getCoverObjectKey(), command.getTagIds());
         content = contentRepository.save(content);
@@ -149,18 +152,24 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             ensureAnonymousReadGranted(ownerId);
             return contentDetailPage(contentRepository.findPublicPage(page, size, keyword, type, tagIds));
         }
-        PageResult<ContentDomainAggregate> result = contentRepository.findPage(page, size, keyword, type, tagIds, ownerId);
+        PageResult<ContentDomainAggregate> result = contentRepository.findPage(page, size, keyword, type, tagIds,
+                ownerId);
         return contentDetailPage(result);
     }
 
     /**
      * 全站公开内容分页（PUBLISHED + PUBLIC），登录与匿名口径一致，供博客首页信息流使用。
      *
-     * @param page    页码
-     * @param size    每页大小
-     * @param keyword 关键字
-     * @param type    内容类型
-     * @param tagIds  标签 ID 列表
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
      * @return 公开内容分页结果（含作者展示名）
      */
     @Override
@@ -171,11 +180,16 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 全站公开内容检索（与 {@link #publicPage} 同口径），优先全文索引，带标签时回退数据库连表。
      *
-     * @param page    页码
-     * @param size    每页大小
-     * @param keyword 关键字
-     * @param type    内容类型
-     * @param tagIds  标签 ID 列表
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
      * @return 公开内容检索结果（含作者展示名）
      */
     @Override
@@ -280,8 +294,9 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         if (kind == ContentAttachmentKindDomainEnum.DOCUMENT) {
             extractedText = textExtractionPort.extractText(new java.io.ByteArrayInputStream(fileBytes), contentType);
         }
-        ContentAttachmentDomainValueObj attachment = new ContentAttachmentDomainValueObj(UUID.randomUUID().toString(), contentId, objectKey,
-                fileName, contentType, size, kind, null, null, extractedText, LocalDateTime.now(), false, null, null);
+        ContentAttachmentDomainValueObj attachment = new ContentAttachmentDomainValueObj(UUID.randomUUID().toString(),
+                contentId, objectKey, fileName, contentType, size, kind, null, null, extractedText, LocalDateTime.now(),
+                false, null, null);
         attachment = attachmentRepository.save(attachment);
         reindexContent(content);
         domainLogger.operation("上传内容附件 contentId={} attachmentId={} fileName={} size={}", contentId, attachment.getId(),
@@ -360,13 +375,15 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         if (keyword != null && !keyword.isBlank()) {
             // 查出标题命中的内容 ID，与文件名关键字共同作为 OR 筛选条件
             List<ContentDomainAggregate> titleMatched = contentRepository.findByTitleLike(keyword);
-            contentIds = titleMatched.stream().map(ContentDomainAggregate::getId).map(ContentIdDomainValueObj::getValue).toList();
+            contentIds = titleMatched.stream().map(ContentDomainAggregate::getId).map(ContentIdDomainValueObj::getValue)
+                    .toList();
         }
-        PageResult<ContentAttachmentDomainValueObj> attachmentPage = attachmentRepository.findPage(page, size, keyword, kind,
-                archived, contentIds, sortBy, asc);
+        PageResult<ContentAttachmentDomainValueObj> attachmentPage = attachmentRepository.findPage(page, size, keyword,
+                kind, archived, contentIds, sortBy, asc);
         List<ContentAttachmentDomainValueObj> attachments = attachmentPage.getRecords();
         // 批量查关联内容标题
-        List<String> attachmentContentIds = attachments.stream().map(ContentAttachmentDomainValueObj::getContentId).toList();
+        List<String> attachmentContentIds = attachments.stream().map(ContentAttachmentDomainValueObj::getContentId)
+                .toList();
         List<ContentDomainAggregate> contents = contentRepository
                 .findByIds(attachmentContentIds.stream().map(ContentIdDomainValueObj::new).toList());
         Map<String, String> titleMap = contents.stream()
@@ -458,12 +475,13 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     @Override
     public ShareAppDto createShare(String contentId, String ownerId) {
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
-        if (content.getStatus() != ContentStatusDomainEnum.PUBLISHED || content.getVisibility() != VisibilityDomainEnum.PUBLIC) {
+        if (content.getStatus() != ContentStatusDomainEnum.PUBLISHED
+                || content.getVisibility() != VisibilityDomainEnum.PUBLIC) {
             throw new ContentNotPublishedExceptionDomainException(contentId);
         }
         String token = UUID.randomUUID().toString().replace("-", "");
-        ContentShareDomainValueObj share = shareRepository.save(
-                new ContentShareDomainValueObj(token, contentId, LocalDateTime.now().plusDays(SHARE_DAYS), LocalDateTime.now()));
+        ContentShareDomainValueObj share = shareRepository.save(new ContentShareDomainValueObj(token, contentId,
+                LocalDateTime.now().plusDays(SHARE_DAYS), LocalDateTime.now()));
         domainLogger.operation("创建内容分享 contentId={} token={} expiresAt={}", contentId, token, share.getExpiresAt());
         return new ShareAppDto(share.getToken(), share.getContentId(), share.getExpiresAt(), SHARE_PATH + token);
     }
@@ -497,8 +515,10 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         List<ContentIdDomainValueObj> ids = outcome.getContentIds().stream().map(ContentIdDomainValueObj::new).toList();
         Map<String, ContentDomainAggregate> contentMap = contentRepository.findByIds(ids).stream()
                 .collect(Collectors.toMap(c -> c.getId().getValue(), Function.identity()));
-        List<ContentDomainAggregate> ordered = outcome.getContentIds().stream().map(contentMap::get).filter(Objects::nonNull).toList();
-        Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(ordered.stream().flatMap(c -> c.getTagIds().stream()).toList());
+        List<ContentDomainAggregate> ordered = outcome.getContentIds().stream().map(contentMap::get)
+                .filter(Objects::nonNull).toList();
+        Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(
+                ordered.stream().flatMap(c -> c.getTagIds().stream()).toList());
         List<ContentAppDto> records = ordered.stream().map(c -> toResult(c, tagIndex, List.of(),
                 toHighlightResult(outcome.getHighlights().get(c.getId().getValue())))).toList();
         return new PageResult<>(records, outcome.getTotal(), page, size);
@@ -507,9 +527,12 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 校验正文与类型能力匹配：不支持正文的类型不得携带正文/格式；支持正文的类型格式必须在允许集内； 正文必填的类型正文不能为空。
      *
-     * @param type       内容类型
-     * @param bodyFormat 请求的正文格式
-     * @param body       请求的正文内容
+     * @param type
+     *        内容类型
+     * @param bodyFormat
+     *        请求的正文格式
+     * @param body
+     *        请求的正文内容
      */
     private void validateBodyCapability(com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum type,
             String bodyFormat, String body) {
@@ -543,7 +566,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 匿名公开只读统一校验：经 auth 域 RBAC 判定匿名用户是否仍持有公开只读资源权限。
      *
-     * @param ownerId 当前 ownerId（匿名用户固定 ID）
+     * @param ownerId
+     *        当前 ownerId（匿名用户固定 ID）
      */
     private void ensureAnonymousReadGranted(String ownerId) {
         authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_PUBLIC_READ);
@@ -552,19 +576,22 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 按公开可见语义读取内容（仅 PUBLISHED + PUBLIC，不按归属过滤）。
      *
-     * @param id 内容 ID
+     * @param id
+     *        内容 ID
      * @return 公开可见的内容聚合
      */
     private ContentDomainAggregate requirePublicContent(String id) {
         return contentRepository.findById(new ContentIdDomainValueObj(id))
-                .filter(c -> c.getStatus() == ContentStatusDomainEnum.PUBLISHED && c.getVisibility() == VisibilityDomainEnum.PUBLIC)
+                .filter(c -> c.getStatus() == ContentStatusDomainEnum.PUBLISHED
+                        && c.getVisibility() == VisibilityDomainEnum.PUBLIC)
                 .orElseThrow(() -> new ContentNotFoundExceptionDomainException(id));
     }
 
     /**
      * 把内容分页查询结果映射为详情级结果（统一补标签索引）。
      *
-     * @param result 内容聚合分页
+     * @param result
+     *        内容聚合分页
      * @return 内容结果分页
      */
     private PageResult<ContentAppDto> contentDetailPage(PageResult<ContentDomainAggregate> result) {
@@ -577,7 +604,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 为内容结果分页批量补充作者展示名。
      *
-     * @param result 内容结果分页
+     * @param result
+     *        内容结果分页
      * @return 携带作者展示名的分页
      */
     private PageResult<ContentAppDto> enrichWithAuthor(PageResult<ContentAppDto> result) {
@@ -594,7 +622,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 取内容详情并携带作者展示名。
      *
-     * @param content 内容聚合
+     * @param content
+     *        内容聚合
      * @return 携带作者展示名的详情
      */
     private ContentAppDto detailWithAuthor(ContentDomainAggregate content) {
@@ -605,8 +634,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         return detailResult(content).withAuthor(authorName);
     }
 
-    private ContentAppDto applyTransition(String id, String ownerId, java.util.function.Consumer<ContentDomainAggregate> transition,
-            String action) {
+    private ContentAppDto applyTransition(String id, String ownerId,
+            java.util.function.Consumer<ContentDomainAggregate> transition, String action) {
         ContentDomainAggregate content = requireOwnedContent(id, ownerId);
         transition.accept(content);
         content = contentRepository.save(content);
@@ -658,13 +687,15 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         return toResult(content, loadTagIndex(content.getTagIds()), attachments);
     }
 
-    private ContentAppDto toResult(ContentDomainAggregate content, Map<String, TagInfoDomainValueObj> tagIndex, List<AttachmentAppDto> attachments) {
+    private ContentAppDto toResult(ContentDomainAggregate content, Map<String, TagInfoDomainValueObj> tagIndex,
+            List<AttachmentAppDto> attachments) {
         return toResult(content, tagIndex, attachments, null);
     }
 
-    private ContentAppDto toResult(ContentDomainAggregate content, Map<String, TagInfoDomainValueObj> tagIndex, List<AttachmentAppDto> attachments,
-            ContentHighlightAppDto highlight) {
-        List<TagInfoDomainValueObj> tags = content.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
+    private ContentAppDto toResult(ContentDomainAggregate content, Map<String, TagInfoDomainValueObj> tagIndex,
+            List<AttachmentAppDto> attachments, ContentHighlightAppDto highlight) {
+        List<TagInfoDomainValueObj> tags = content.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull)
+                .toList();
         return new ContentAppDto(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
                 content.getTitle(), content.getSummary(), content.getBodyFormat(), content.getBody(),
                 content.getStatus().name(), content.getVisibility().name(), content.getCoverObjectKey(),
@@ -703,9 +734,9 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     private void snapshotCurrent(ContentDomainAggregate content, String changeNote, String operatorId) {
         int revNo = revisionRepository.nextRevNo(content.getId().getValue());
-        ContentRevisionDomainValueObj revision = new ContentRevisionDomainValueObj(UUID.randomUUID().toString(), content.getId().getValue(), revNo,
-                content.getTitle(), content.getSummary(), content.getBody(), changeNote, operatorId,
-                LocalDateTime.now());
+        ContentRevisionDomainValueObj revision = new ContentRevisionDomainValueObj(UUID.randomUUID().toString(),
+                content.getId().getValue(), revNo, content.getTitle(), content.getSummary(), content.getBody(),
+                changeNote, operatorId, LocalDateTime.now());
         revisionRepository.append(revision);
     }
 
@@ -728,7 +759,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     private String aggregateAttachmentText(String contentId) {
         List<ContentAttachmentDomainValueObj> attachments = attachmentRepository.findByContentId(contentId);
         return attachments.stream().filter(a -> a.getExtractedText() != null && !a.getExtractedText().isBlank())
-                .map(ContentAttachmentDomainValueObj::getExtractedText).collect(java.util.stream.Collectors.joining("\n"));
+                .map(ContentAttachmentDomainValueObj::getExtractedText)
+                .collect(java.util.stream.Collectors.joining("\n"));
     }
 
     private void removeIndex(String contentId) {
@@ -740,12 +772,14 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     }
 
     private ContentIndexEntryDomainValueObj toIndexEntry(ContentDomainAggregate content) {
-        long updatedAt = content.getUpdatedAt() == null ? System.currentTimeMillis()
+        long updatedAt = content.getUpdatedAt() == null
+                ? System.currentTimeMillis()
                 : content.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         String attachmentText = aggregateAttachmentText(content.getId().getValue());
-        return new ContentIndexEntryDomainValueObj(content.getId().getValue(), content.getOwnerId(), content.getType().name(),
-                content.getTitle(), content.getSummary() == null ? "" : content.getSummary(), content.getBody(),
-                attachmentText, content.getStatus().name(), content.getVisibility().name(), updatedAt);
+        return new ContentIndexEntryDomainValueObj(content.getId().getValue(), content.getOwnerId(),
+                content.getType().name(), content.getTitle(), content.getSummary() == null ? "" : content.getSummary(),
+                content.getBody(), attachmentText, content.getStatus().name(), content.getVisibility().name(),
+                updatedAt);
     }
 
     private String objectKey(String contentId, String fileName) {

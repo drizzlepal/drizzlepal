@@ -64,8 +64,9 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Test
     void saveAndFindById() {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("test-user-1");
-        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser1", PasswordDomainValueObj.fromPlainText("password", passwordEncoder),
-                "test1@example.com", "13800138001", Set.of(new RoleIdDomainValueObj("role-1")), UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser1",
+                PasswordDomainValueObj.fromPlainText("password", passwordEncoder), "test1@example.com", "13800138001",
+                Set.of(new RoleIdDomainValueObj("role-1")), UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
 
         UserDomainAggregate found = userRepository.findById(userId).orElseThrow();
@@ -81,8 +82,9 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Test
     void findByUsername() {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("test-findbyusername");
-        UserDomainAggregate user = new UserDomainAggregate(userId, "findbyusername", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                "find@example.com", "13800138002", Set.of(), UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "findbyusername",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "find@example.com", "13800138002",
+                Set.of(), UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
 
         UserDomainAggregate found = userRepository.findByUsernameOrId("findbyusername").orElseThrow();
@@ -94,8 +96,9 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Test
     void findByUserId_shouldReturnUser() {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("test-findbyid");
-        UserDomainAggregate user = new UserDomainAggregate(userId, "findbyid-user", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                "findid@example.com", "13800138003", Set.of(), UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "findbyid-user",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "findid@example.com", "13800138003",
+                Set.of(), UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
 
         UserDomainAggregate found = userRepository.findByUsernameOrId("test-findbyid").orElseThrow();
@@ -120,8 +123,9 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Test
     void existsByUsername_shouldReturnTrueForExisting() {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("test-existsuser");
-        UserDomainAggregate user = new UserDomainAggregate(userId, "existuser", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "exist@example.com",
-                null, Set.of(), UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "existuser",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "exist@example.com", null, Set.of(),
+                UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
 
         TestIo.input("username", "existuser");
@@ -139,8 +143,9 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     @Test
     void deleteById_shouldSoftDelete() {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("test-deletable");
-        UserDomainAggregate user = new UserDomainAggregate(userId, "deletable", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "del@example.com",
-                null, Set.of(), UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "deletable",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "del@example.com", null, Set.of(),
+                UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
 
         TestIo.input("userId", "test-deletable");
@@ -158,8 +163,9 @@ class UserRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         AccessToken operator = new AccessToken("op-user-1", "session-1", "operator", now, now.plusHours(1));
         TokenContext.withToken(operator, () -> {
             UserIdDomainValueObj userId = new UserIdDomainValueObj("test-audit");
-            UserDomainAggregate user = new UserDomainAggregate(userId, "audituser", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                    "audit@example.com", null, Set.of(), UserStatusDomainEnum.ACTIVE);
+            UserDomainAggregate user = new UserDomainAggregate(userId, "audituser",
+                    PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "audit@example.com", null, Set.of(),
+                    UserStatusDomainEnum.ACTIVE);
             userRepository.save(user);
 
             UserDomainAggregate found = userRepository.findById(userId).orElseThrow();

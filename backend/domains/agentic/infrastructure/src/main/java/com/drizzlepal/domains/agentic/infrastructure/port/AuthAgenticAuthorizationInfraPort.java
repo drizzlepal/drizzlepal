@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import jakarta.annotation.Resource;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
  * 基于 Dubbo AuthRpcApi 的 Agentic 域授权端口实现。
  */
 @Component
-public  class AuthAgenticAuthorizationInfraPort implements AgenticAuthorizationAppPort, InfrastructurePort {
+public class AuthAgenticAuthorizationInfraPort implements AgenticAuthorizationAppPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;

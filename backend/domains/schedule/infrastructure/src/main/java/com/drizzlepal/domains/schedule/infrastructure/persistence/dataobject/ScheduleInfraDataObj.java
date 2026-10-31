@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -7,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("schedule")
-public  class ScheduleInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ScheduleInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String ownerId;
 

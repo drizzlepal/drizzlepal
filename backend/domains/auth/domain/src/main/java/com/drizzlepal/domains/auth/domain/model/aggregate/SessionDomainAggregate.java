@@ -36,21 +36,32 @@ public class SessionDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 构造会话。
      *
-     * @param id           会话ID
-     * @param userId       用户ID
-     * @param deviceType   设备类型
-     * @param deviceId     设备标识
-     * @param clientIp     客户端IP
-     * @param userAgent    用户代理
-     * @param status       会话状态
-     * @param issuedAt     签发时间
-     * @param lastAccessAt 最近访问时间
-     * @param expiresAt    过期时间
-     * @param revokedAt    撤销时间
+     * @param id
+     *        会话ID
+     * @param userId
+     *        用户ID
+     * @param deviceType
+     *        设备类型
+     * @param deviceId
+     *        设备标识
+     * @param clientIp
+     *        客户端IP
+     * @param userAgent
+     *        用户代理
+     * @param status
+     *        会话状态
+     * @param issuedAt
+     *        签发时间
+     * @param lastAccessAt
+     *        最近访问时间
+     * @param expiresAt
+     *        过期时间
+     * @param revokedAt
+     *        撤销时间
      */
-    public SessionDomainAggregate(SessionIdDomainValueObj id, UserIdDomainValueObj userId, String deviceType, String deviceId, String clientIp, String userAgent,
-            SessionStatusDomainValueObj status, LocalDateTime issuedAt, LocalDateTime lastAccessAt, LocalDateTime expiresAt,
-            LocalDateTime revokedAt) {
+    public SessionDomainAggregate(SessionIdDomainValueObj id, UserIdDomainValueObj userId, String deviceType,
+            String deviceId, String clientIp, String userAgent, SessionStatusDomainValueObj status,
+            LocalDateTime issuedAt, LocalDateTime lastAccessAt, LocalDateTime expiresAt, LocalDateTime revokedAt) {
         this.id = id;
         this.userId = userId;
         this.deviceType = deviceType;
@@ -132,7 +143,8 @@ public class SessionDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 校验会话有效性，无效时抛出异常。
      *
-     * @param now 当前时间
+     * @param now
+     *        当前时间
      */
     public void ensureSessionValid(LocalDateTime now) {
         if (this.getStatus() != SessionStatusDomainValueObj.ACTIVE) {

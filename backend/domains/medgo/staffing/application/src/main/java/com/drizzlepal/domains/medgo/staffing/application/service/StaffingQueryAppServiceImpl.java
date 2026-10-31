@@ -26,8 +26,9 @@ public class StaffingQueryAppServiceImpl implements StaffingQueryAppService, App
 
     private final DoctorAppAssembler doctorAssember;
 
-    public StaffingQueryAppServiceImpl(StaffingRepositoryDomainRepository staffingRepository, DepartmentAppAssembler departmentAssember,
-            DoctorAppAssembler doctorAssember, DepartmentRepositoryDomainRepository departmentRepository) {
+    public StaffingQueryAppServiceImpl(StaffingRepositoryDomainRepository staffingRepository,
+            DepartmentAppAssembler departmentAssember, DoctorAppAssembler doctorAssember,
+            DepartmentRepositoryDomainRepository departmentRepository) {
         this.staffingRepository = staffingRepository;
         this.departmentAssember = departmentAssember;
         this.doctorAssember = doctorAssember;
@@ -42,10 +43,13 @@ public class StaffingQueryAppServiceImpl implements StaffingQueryAppService, App
     }
 
     @Override
-    public PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page, int size) {
-        PageResult<DoctorDomainAggregate> listDoctors = staffingRepository.listDoctors(deptId, keyword, title, page, size);
+    public PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page,
+            int size) {
+        PageResult<DoctorDomainAggregate> listDoctors = staffingRepository.listDoctors(deptId, keyword, title, page,
+                size);
         Map<String, String> deptIdNameMap = departmentRepository
-                .listByIds(listDoctors.getRecords().stream().map(DoctorDomainAggregate::getDeptId).collect(Collectors.toSet()))
+                .listByIds(listDoctors.getRecords().stream().map(DoctorDomainAggregate::getDeptId)
+                        .collect(Collectors.toSet()))
                 .stream().collect(Collectors.toMap(i -> i.getId().getValue(), i -> i.getName()));
         return new PageResult<>(listDoctors.getRecords().stream().map(i -> {
             return doctorAssember.toResult(i, deptIdNameMap.get(i.getDeptId()));

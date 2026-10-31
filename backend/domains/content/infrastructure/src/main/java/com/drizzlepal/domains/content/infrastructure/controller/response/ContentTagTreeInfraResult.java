@@ -5,7 +5,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容标签类别树响应。 */
-public  class ContentTagTreeInfraResult implements InfrastructureResponse {
+public class ContentTagTreeInfraResult implements InfrastructureResponse {
 
     private final String id;
 
@@ -24,15 +24,22 @@ public  class ContentTagTreeInfraResult implements InfrastructureResponse {
     /**
      * 构造 ContentTagTreeInfraResult。
      *
-     * @param id          类别 ID
-     * @param name        类别名称
-     * @param parentId    父类别 ID
-     * @param sort        排序值
-     * @param description 类别描述
-     * @param children    子类别列表
-     * @param tags        类别下标签列表
+     * @param id
+     *        类别 ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别 ID
+     * @param sort
+     *        排序值
+     * @param description
+     *        类别描述
+     * @param children
+     *        子类别列表
+     * @param tags
+     *        类别下标签列表
      */
-    public ContentTagTreeInfraResult (String id, String name, String parentId, int sort, String description,
+    public ContentTagTreeInfraResult(String id, String name, String parentId, int sort, String description,
             List<ContentTagTreeInfraResult> children, List<ContentTagInfraResult> tags) {
         this.id = id;
         this.name = name;

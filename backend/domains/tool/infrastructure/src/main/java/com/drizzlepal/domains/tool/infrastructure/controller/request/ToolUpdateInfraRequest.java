@@ -1,11 +1,12 @@
 package com.drizzlepal.domains.tool.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import java.util.List;
 
 import jakarta.validation.constraints.Size;
 
-public  class ToolUpdateInfraRequest implements InfrastructureRequest {
+public class ToolUpdateInfraRequest implements InfrastructureRequest {
 
     @Size(max = 128)
     private String name;

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
@@ -10,7 +11,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 @TableName("sessions")
-public  class SessionInfraDataObj extends BaseDO implements InfrastructureDataObject {
+public class SessionInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
     @TableId(value = "id", type = IdType.INPUT)
     private String id;

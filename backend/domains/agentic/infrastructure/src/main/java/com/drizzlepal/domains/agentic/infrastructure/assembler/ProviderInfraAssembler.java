@@ -6,14 +6,15 @@ import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.Prov
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
 /** 提供商聚合与数据对象转换器。 */
-public final  class ProviderInfraAssembler implements InfrastructureAssembler {
+public final class ProviderInfraAssembler implements InfrastructureAssembler {
 
-    private ProviderInfraAssembler () {}
+    private ProviderInfraAssembler() {}
 
     /**
      * 将提供商聚合转换为数据对象。
      *
-     * @param provider 提供商聚合
+     * @param provider
+     *        提供商聚合
      * @return 提供商数据对象
      */
     public static ProviderInfraDataObj toDO(ProviderDomainAggregate provider) {
@@ -37,13 +38,15 @@ public final  class ProviderInfraAssembler implements InfrastructureAssembler {
     /**
      * 将提供商数据对象转换为聚合。
      *
-     * @param providerDO 提供商数据对象
+     * @param providerDO
+     *        提供商数据对象
      * @return 提供商聚合
      */
     public static ProviderDomainAggregate toDomain(ProviderInfraDataObj providerDO) {
-        ProviderDomainAggregate provider = new ProviderDomainAggregate(new ProviderIdDomainValueObj(java.util.UUID.fromString(providerDO.getId())),
-                providerDO.getName(), providerDO.getBaseUrl(), providerDO.getApiKeyEncrypted(),
-                providerDO.getDefaultModel(), providerDO.getEnabled());
+        ProviderDomainAggregate provider = new ProviderDomainAggregate(
+                new ProviderIdDomainValueObj(java.util.UUID.fromString(providerDO.getId())), providerDO.getName(),
+                providerDO.getBaseUrl(), providerDO.getApiKeyEncrypted(), providerDO.getDefaultModel(),
+                providerDO.getEnabled());
         provider.setCreatedBy(providerDO.getCreatedBy());
         provider.setCreatedAt(providerDO.getCreatedAt());
         provider.setUpdatedBy(providerDO.getUpdatedBy());

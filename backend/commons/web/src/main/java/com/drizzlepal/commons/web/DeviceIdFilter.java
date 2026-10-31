@@ -12,8 +12,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.MDC;
 
 /**
- * 前端设备指纹过滤器：读取请求头 {@code X-Device-Id} 并绑定到 MDC 键 {@code deviceId}，
- * 供日志 Appender 输出与审计采集读取，请求结束后在 {@code finally} 中清理。
+ * 前端设备指纹过滤器：读取请求头 {@code X-Device-Id} 并绑定到 MDC 键 {@code deviceId}， 供日志 Appender
+ * 输出与审计采集读取，请求结束后在 {@code finally} 中清理。
  *
  * <p>
  * 与 {@link TraceIdFilter} 并行，两者互不依赖，各自 {@code finally} 清理各自的 MDC 键。

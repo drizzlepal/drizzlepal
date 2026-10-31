@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 
 @Component
-public  class Sha256RefreshTokenHasherInfraPort implements RefreshTokenHasherAppPort, InfrastructurePort {
+public class Sha256RefreshTokenHasherInfraPort implements RefreshTokenHasherAppPort, InfrastructurePort {
 
     @Override
     public String hash(String token) {

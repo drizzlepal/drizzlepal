@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.schedule.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -12,11 +13,11 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
  */
 @Component
 @DubboService
-public  class ScheduleTagReferenceInfraApi implements ScheduleTagReferenceRpcApi, InfrastructureApi {
+public class ScheduleTagReferenceInfraApi implements ScheduleTagReferenceRpcApi, InfrastructureApi {
 
     private final ScheduleTagInfraMapper scheduleTagMapper;
 
-    public ScheduleTagReferenceInfraApi (ScheduleTagInfraMapper scheduleTagMapper) {
+    public ScheduleTagReferenceInfraApi(ScheduleTagInfraMapper scheduleTagMapper) {
         this.scheduleTagMapper = scheduleTagMapper;
     }
 

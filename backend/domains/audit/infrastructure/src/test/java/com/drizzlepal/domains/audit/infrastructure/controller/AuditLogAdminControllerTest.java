@@ -41,11 +41,11 @@ class AuditLogAdminControllerTest {
     @Test
     void operations_shouldReturnPagedOperationLogs() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(auditLogAdminService.pageOperations(any(), eq("user-1")))
-                .thenReturn(new PageResult<>(List.of(new OperationAuditRecordDomainValueObj("op-1", "trace-1",
-                        LocalDateTime.of(2026, 8, 12, 10, 0), "user-1", "tester", "agentic-provider", "create",
-                        "POST", "/api/agentic/providers", "provider", "p-1", "{}", "SUCCESS", null, "127.0.0.1",
-                        "JUnit", null, 12)), 1, 1, 20));
+        when(auditLogAdminService.pageOperations(any(), eq("user-1"))).thenReturn(new PageResult<>(
+                List.of(new OperationAuditRecordDomainValueObj("op-1", "trace-1", LocalDateTime.of(2026, 8, 12, 10, 0),
+                        "user-1", "tester", "agentic-provider", "create", "POST", "/api/agentic/providers", "provider",
+                        "p-1", "{}", "SUCCESS", null, "127.0.0.1", "JUnit", null, 12)),
+                1, 1, 20));
 
         TestIo.input("page", 1);
         TestIo.output("status", 200);
@@ -65,10 +65,8 @@ class AuditLogAdminControllerTest {
         TestIo.output("status", 200);
         TestIo.output("operationTotal", 12);
         mockMvc.perform(get("/api/admin/logs/stats")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.operationTotal").value(12))
-                .andExpect(jsonPath("$.loginSuccessCount").value(5))
-                .andExpect(jsonPath("$.loginFailCount").value(2))
-                .andExpect(jsonPath("$.runtimeErrorCount").value(3));
+                .andExpect(jsonPath("$.operationTotal").value(12)).andExpect(jsonPath("$.loginSuccessCount").value(5))
+                .andExpect(jsonPath("$.loginFailCount").value(2)).andExpect(jsonPath("$.runtimeErrorCount").value(3));
     }
 
 }

@@ -115,8 +115,8 @@ class UserAdminServiceImplTest {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
         Set<RoleIdDomainValueObj> existingRoles = new LinkedHashSet<>();
         existingRoles.add(new RoleIdDomainValueObj("r1"));
-        UserDomainAggregate existingUser = new UserDomainAggregate(userId, "testuser", new PasswordDomainValueObj("old-pwd"), "old@t.com", "111", existingRoles,
-                UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate existingUser = new UserDomainAggregate(userId, "testuser",
+                new PasswordDomainValueObj("old-pwd"), "old@t.com", "111", existingRoles, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(UserDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -147,7 +147,8 @@ class UserAdminServiceImplTest {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
         Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleIdDomainValueObj("r1"));
-        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", new PasswordDomainValueObj("pwd"), "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", new PasswordDomainValueObj("pwd"),
+                "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         UserAppDto result = service.findById("u1", "admin-1");
@@ -175,8 +176,8 @@ class UserAdminServiceImplTest {
         Pageable pageable = new Pageable(1, 10);
         Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleIdDomainValueObj("r1"));
-        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "testuser", new PasswordDomainValueObj("pwd"), "t@t.com", "123", roleIds,
-                UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "testuser",
+                new PasswordDomainValueObj("pwd"), "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         PageResult<UserDomainAggregate> userPage = new PageResult<>(List.of(user), 1L, 1, 10);
         when(userRepository.findPage(1, 10, "test")).thenReturn(userPage);
         when(authorizationService.resolveDataScopeFilter("admin-1", "api.admin.users.page"))
@@ -232,8 +233,8 @@ class UserAdminServiceImplTest {
     }
 
     private UserDomainAggregate buildExistingUser(String id, UserStatusDomainEnum status) {
-        return new UserDomainAggregate(new UserIdDomainValueObj(id), "testuser", new PasswordDomainValueObj("pwd"), "t@t.com", "123", new LinkedHashSet<>(),
-                status);
+        return new UserDomainAggregate(new UserIdDomainValueObj(id), "testuser", new PasswordDomainValueObj("pwd"),
+                "t@t.com", "123", new LinkedHashSet<>(), status);
     }
 
     @Test

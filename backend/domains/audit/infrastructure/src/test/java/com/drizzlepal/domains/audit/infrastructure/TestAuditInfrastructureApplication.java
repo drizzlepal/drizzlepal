@@ -25,8 +25,7 @@ import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
 @SpringBootConfiguration
 @EnableAutoConfiguration
 @ComponentScan(basePackages = "com.drizzlepal.domains.audit.infrastructure",
-        excludeFilters = @Filter(type = FilterType.REGEX,
-                pattern = ".*controller\\.TestWebMvcApplication.*"))
+        excludeFilters = @Filter(type = FilterType.REGEX, pattern = ".*controller\\.TestWebMvcApplication.*"))
 public class TestAuditInfrastructureApplication {
 
     /**
@@ -41,8 +40,8 @@ public class TestAuditInfrastructureApplication {
             @Override
             public ResourceAccessRpcApiResult resolveResourceAccess(ResolveResourceAccessRpcApiCommand command) {
                 List<String> empty = List.of();
-                return new ResourceAccessRpcApiResult(true, false, false, empty, empty, empty, empty, empty, empty, empty,
-                        empty, empty, empty);
+                return new ResourceAccessRpcApiResult(true, false, false, empty, empty, empty, empty, empty, empty,
+                        empty, empty, empty, empty);
             }
 
             @Override

@@ -28,12 +28,15 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     /**
      * 构造设置管理服务。
      *
-     * @param settingRepository    设置仓储
-     * @param authorizationService 授权服务
-     * @param domainLogger         领域日志
+     * @param settingRepository
+     *        设置仓储
+     * @param authorizationService
+     *        授权服务
+     * @param domainLogger
+     *        领域日志
      */
-    public SettingAppServiceImpl(SettingRepositoryDomainRepository settingRepository, AuthorizationAppService authorizationService,
-            DomainLogger domainLogger) {
+    public SettingAppServiceImpl(SettingRepositoryDomainRepository settingRepository,
+            AuthorizationAppService authorizationService, DomainLogger domainLogger) {
         this.settingRepository = settingRepository;
         this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
@@ -47,9 +50,10 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
             throw new SettingCodeDuplicateExceptionDomainException(command.code());
         }
 
-        SettingDomainAggregate setting = new SettingDomainAggregate(new SettingIdDomainValueObj(java.util.UUID.randomUUID().toString()),
-                new SettingCodeDomainValueObj(command.code()), command.name(), command.description(), command.settingType(),
-                command.options(), command.placeholder(), command.required(), command.sort());
+        SettingDomainAggregate setting = new SettingDomainAggregate(
+                new SettingIdDomainValueObj(java.util.UUID.randomUUID().toString()),
+                new SettingCodeDomainValueObj(command.code()), command.name(), command.description(),
+                command.settingType(), command.options(), command.placeholder(), command.required(), command.sort());
         setting.markCreated(operatorId);
         setting.markUpdated(operatorId);
 
@@ -107,7 +111,8 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     @Override
     public SettingAppDto findByCode(String code, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.detail");
-        SettingDomainAggregate setting = settingRepository.findByCode(code).orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
+        SettingDomainAggregate setting = settingRepository.findByCode(code)
+                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         return toResult(setting);
     }
 

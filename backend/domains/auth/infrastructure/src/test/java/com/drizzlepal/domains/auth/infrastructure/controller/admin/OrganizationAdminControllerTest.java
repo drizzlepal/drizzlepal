@@ -55,14 +55,13 @@ class OrganizationAdminControllerTest {
 
     @Test
     void create_shouldReturn200() throws Exception {
-        OrganizationAppDto result = new OrganizationAppDto("org-1", "总部", null, 1,
-                OrganizationStatusDomainEnum.ACTIVE, "集团总部", List.of("tag-1"), CREATED_AT, UPDATED_AT, "admin-1",
-                "admin-1");
+        OrganizationAppDto result = new OrganizationAppDto("org-1", "总部", null, 1, OrganizationStatusDomainEnum.ACTIVE,
+                "集团总部", List.of("tag-1"), CREATED_AT, UPDATED_AT, "admin-1", "admin-1");
         when(organizationAdminService.create(any(), any())).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("admin-1"));
 
-        String body = objectMapper.writeValueAsString(Map.of("id", "org-1", "name", "总部", "sort", 1, "description",
-                "集团总部", "tagIds", List.of("tag-1")));
+        String body = objectMapper.writeValueAsString(
+                Map.of("id", "org-1", "name", "总部", "sort", 1, "description", "集团总部", "tagIds", List.of("tag-1")));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
@@ -72,8 +71,7 @@ class OrganizationAdminControllerTest {
         mockMvc.perform(post("/api/admin/organizations").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("org-1"))
                 .andExpect(jsonPath("$.name").value("总部")).andExpect(jsonPath("$.status").value("ACTIVE"))
-                .andExpect(jsonPath("$.sort").value(1))
-                .andExpect(jsonPath("$.tagIds[0]").value("tag-1"))
+                .andExpect(jsonPath("$.sort").value(1)).andExpect(jsonPath("$.tagIds[0]").value("tag-1"))
                 .andExpect(jsonPath("$.createdAt").value("2026-08-14T10:00:00"));
     }
 

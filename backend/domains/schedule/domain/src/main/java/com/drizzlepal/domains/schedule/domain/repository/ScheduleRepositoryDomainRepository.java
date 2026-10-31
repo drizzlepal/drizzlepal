@@ -15,12 +15,12 @@ public interface ScheduleRepositoryDomainRepository extends DomainRepository {
 
     Optional<ScheduleDomainAggregate> findById(ScheduleIdDomainValueObj id);
 
-    List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
-            List<String> tagIds);
+    List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime,
+            LocalDateTime endTime, List<String> tagIds);
 
     void deleteById(ScheduleIdDomainValueObj id);
 
-    PageResult<ScheduleDomainAggregate> findPage(int page, int size, String keyword, String ownerId, LocalDateTime startTime,
-            LocalDateTime endTime, List<String> tagIds);
+    PageResult<ScheduleDomainAggregate> findPage(int page, int size, String keyword, String ownerId,
+            LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds);
 
 }

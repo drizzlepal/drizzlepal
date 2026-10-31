@@ -88,27 +88,44 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
     /**
      * 构造认证应用服务。
      *
-     * @param userRepository         用户仓储
-     * @param sessionRepository      会话仓储
-     * @param refreshTokenRepository 刷新令牌仓储
-     * @param authQueryRepository    认证查询仓储
-     * @param passwordEncoder        密码编码器
-     * @param identifierGenerator    标识生成器
-     * @param refreshTokenGenerator  刷新令牌生成器
-     * @param refreshTokenHasher     刷新令牌哈希器
-     * @param tokenCodec             令牌编解码器
-     * @param authTokenPolicy        令牌策略
-     * @param authDomainService      认证领域服务
-     * @param settingValueService    设置值服务
-     * @param domainLogger           领域日志
-     * @param loginAuditRecorder     认证审计上报端口
+     * @param userRepository
+     *        用户仓储
+     * @param sessionRepository
+     *        会话仓储
+     * @param refreshTokenRepository
+     *        刷新令牌仓储
+     * @param authQueryRepository
+     *        认证查询仓储
+     * @param passwordEncoder
+     *        密码编码器
+     * @param identifierGenerator
+     *        标识生成器
+     * @param refreshTokenGenerator
+     *        刷新令牌生成器
+     * @param refreshTokenHasher
+     *        刷新令牌哈希器
+     * @param tokenCodec
+     *        令牌编解码器
+     * @param authTokenPolicy
+     *        令牌策略
+     * @param authDomainService
+     *        认证领域服务
+     * @param settingValueService
+     *        设置值服务
+     * @param domainLogger
+     *        领域日志
+     * @param loginAuditRecorder
+     *        认证审计上报端口
      */
-    public AuthAppServiceImpl(UserRepositoryDomainRepository userRepository, SessionRepositoryDomainRepository sessionRepository,
-            RefreshTokenRepositoryDomainRepository refreshTokenRepository, AuthQueryRepositoryDomainRepository authQueryRepository,
-            PasswordEncoderDomainPort passwordEncoder, IdentifierGeneratorDomainPort identifierGenerator,
-            RefreshTokenGeneratorAppPort refreshTokenGenerator, RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec,
+    public AuthAppServiceImpl(UserRepositoryDomainRepository userRepository,
+            SessionRepositoryDomainRepository sessionRepository,
+            RefreshTokenRepositoryDomainRepository refreshTokenRepository,
+            AuthQueryRepositoryDomainRepository authQueryRepository, PasswordEncoderDomainPort passwordEncoder,
+            IdentifierGeneratorDomainPort identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
+            RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec,
             AuthTokenPolicyAppModel authTokenPolicy, AuthDomainAppService authDomainService,
-            SettingValueAppService settingValueService, DomainLogger domainLogger, LoginAuditRecorderAppPort loginAuditRecorder) {
+            SettingValueAppService settingValueService, DomainLogger domainLogger,
+            LoginAuditRecorderAppPort loginAuditRecorder) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -181,9 +198,10 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
     public AuthTokenAppDto refresh(RefreshAccessTokenAppDto command) {
         try {
             return doRefresh(command);
-        } catch (InvalidRefreshTokenExceptionDomainException | InvalidSessionExceptionDomainException | InactiveUserExceptionDomainException e) {
-            loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_REFRESH_REJECT, null, null, null, null, null, null,
-                    null, null, e.getMessage()));
+        } catch (InvalidRefreshTokenExceptionDomainException | InvalidSessionExceptionDomainException
+                | InactiveUserExceptionDomainException e) {
+            loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_REFRESH_REJECT, null, null, null, null,
+                    null, null, null, null, e.getMessage()));
             throw e;
         }
     }
@@ -198,8 +216,8 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
         SessionDomainAggregate updatedSession = touchSession(session, now);
         sessionRepository.save(updatedSession);
         String nextRawRefreshToken = refreshTokenGenerator.generate();
-        RefreshTokenDomainAggregate nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken, refreshToken.getId(),
-                now, updatedSession.getExpiresAt());
+        RefreshTokenDomainAggregate nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken,
+                refreshToken.getId(), now, updatedSession.getExpiresAt());
         refreshTokenRepository.save(nextRefreshToken);
         domainLogger.operation("刷新令牌成功 userId={} sessionId={}", user.getId().getValue(),
                 updatedSession.getId().getValue());
@@ -212,8 +230,8 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
         sessionRepository.revokeById(sessionId);
         refreshTokenRepository.revokeBySessionId(sessionId);
         domainLogger.operation("退出登录 sessionId={}", sessionId.getValue());
-        loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT, null, null, null, sessionId.getValue(), null,
-                null, null, null, null));
+        loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT, null, null, null, sessionId.getValue(),
+                null, null, null, null, null));
     }
 
     @Override
@@ -224,8 +242,8 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
         }
         sessionRepository.revokeByUserId(userId);
         domainLogger.operation("退出全部登录 userId={}", userId.getValue());
-        loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT_ALL, null, command.getUserId(), null, null, null,
-                null, null, null, null));
+        loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT_ALL, null, command.getUserId(), null,
+                null, null, null, null, null, null));
     }
 
     /** 登录成功。 */
@@ -255,22 +273,23 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
                 failReason));
     }
 
-    private SessionDomainAggregate buildSession(UserDomainAggregate user, LoginAppDto command, LocalDateTime now, Duration sessionTtl) {
+    private SessionDomainAggregate buildSession(UserDomainAggregate user, LoginAppDto command, LocalDateTime now,
+            Duration sessionTtl) {
         LocalDateTime expiresAt = now.plus(sessionTtl);
-        return new SessionDomainAggregate(new SessionIdDomainValueObj(identifierGenerator.generate()), user.getId(), command.getDeviceType(),
-                command.getDeviceId(), command.getClientIp(), command.getUserAgent(), SessionStatusDomainValueObj.ACTIVE, now, now,
-                expiresAt, null);
+        return new SessionDomainAggregate(new SessionIdDomainValueObj(identifierGenerator.generate()), user.getId(),
+                command.getDeviceType(), command.getDeviceId(), command.getClientIp(), command.getUserAgent(),
+                SessionStatusDomainValueObj.ACTIVE, now, now, expiresAt, null);
     }
 
-    private RefreshTokenDomainAggregate buildRefreshToken(SessionIdDomainValueObj sessionId, String rawRefreshToken, RefreshTokenIdDomainValueObj rotatedFromId,
-            LocalDateTime now, LocalDateTime sessionExpiresAt) {
+    private RefreshTokenDomainAggregate buildRefreshToken(SessionIdDomainValueObj sessionId, String rawRefreshToken,
+            RefreshTokenIdDomainValueObj rotatedFromId, LocalDateTime now, LocalDateTime sessionExpiresAt) {
         LocalDateTime expiresAt = cap(now.plus(authTokenPolicy.getRefreshTokenTtl()), sessionExpiresAt);
-        return new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj(identifierGenerator.generate()), sessionId,
-                refreshTokenHasher.hash(rawRefreshToken), expiresAt, rotatedFromId, null);
+        return new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj(identifierGenerator.generate()),
+                sessionId, refreshTokenHasher.hash(rawRefreshToken), expiresAt, rotatedFromId, null);
     }
 
-    private AuthTokenAppDto buildTokenResult(UserDomainAggregate user, SessionDomainAggregate session, String rawRefreshToken,
-            LocalDateTime refreshTokenExpiresAt, LocalDateTime now) {
+    private AuthTokenAppDto buildTokenResult(UserDomainAggregate user, SessionDomainAggregate session,
+            String rawRefreshToken, LocalDateTime refreshTokenExpiresAt, LocalDateTime now) {
         LocalDateTime accessTokenExpiresAt = cap(now.plus(authTokenPolicy.getAccessTokenTtl()), session.getExpiresAt());
         AccessToken payload = new AccessToken(user.getId().getValue(), session.getId().getValue(), user.getUsername(),
                 now, accessTokenExpiresAt);
@@ -296,19 +315,21 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
     }
 
     private SessionDomainAggregate loadSession(SessionIdDomainValueObj sessionId, LocalDateTime now) {
-        SessionDomainAggregate session = sessionRepository.findById(sessionId).orElseThrow(() -> new InvalidSessionExceptionDomainException("会话不存在"));
+        SessionDomainAggregate session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new InvalidSessionExceptionDomainException("会话不存在"));
         session.ensureSessionValid(now);
         return session;
     }
 
     private UserDomainAggregate loadUser(UserIdDomainValueObj userId) {
-        return userRepository.findById(userId).orElseThrow(() -> new AuthenticationFailedExceptionDomainException("用户不存在"));
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new AuthenticationFailedExceptionDomainException("用户不存在"));
     }
 
     private SessionDomainAggregate touchSession(SessionDomainAggregate session, LocalDateTime now) {
-        return new SessionDomainAggregate(session.getId(), session.getUserId(), session.getDeviceType(), session.getDeviceId(),
-                session.getClientIp(), session.getUserAgent(), session.getStatus(), session.getIssuedAt(), now,
-                session.getExpiresAt(), session.getRevokedAt());
+        return new SessionDomainAggregate(session.getId(), session.getUserId(), session.getDeviceType(),
+                session.getDeviceId(), session.getClientIp(), session.getUserAgent(), session.getStatus(),
+                session.getIssuedAt(), now, session.getExpiresAt(), session.getRevokedAt());
     }
 
     private Set<String> mapRoleIds(UserDomainAggregate user) {

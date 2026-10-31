@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Set;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
-public class RoleAppDto  implements ApplicationDto{
+public class RoleAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -27,15 +27,24 @@ public class RoleAppDto  implements ApplicationDto{
     /**
      * 构造角色查询结果。
      *
-     * @param id            角色ID
-     * @param name          角色名称
-     * @param status        角色状态
-     * @param permissionIds 权限ID集合
-     * @param createdAt     创建时间
-     * @param updatedAt     更新时间
-     * @param createdBy     创建人
-     * @param updatedBy     更新人
-     * @param builtIn       是否内建
+     * @param id
+     *        角色ID
+     * @param name
+     *        角色名称
+     * @param status
+     *        角色状态
+     * @param permissionIds
+     *        权限ID集合
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param builtIn
+     *        是否内建
      */
     public RoleAppDto(String id, String name, String status, Set<String> permissionIds, LocalDateTime createdAt,
             LocalDateTime updatedAt, String createdBy, String updatedBy, boolean builtIn) {

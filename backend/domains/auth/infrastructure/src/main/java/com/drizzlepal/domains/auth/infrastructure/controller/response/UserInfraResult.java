@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -7,7 +8,7 @@ import java.util.Set;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "用户响应")
-public  class UserInfraResult implements InfrastructureResponse {
+public class UserInfraResult implements InfrastructureResponse {
 
     @Schema(description = "用户编码")
     private String id;
@@ -42,24 +43,35 @@ public  class UserInfraResult implements InfrastructureResponse {
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 
-    public UserInfraResult () {}
+    public UserInfraResult() {}
 
     /**
      * 构造 用户响应。
      *
-     * @param id        用户编码
-     * @param username  用户名
-     * @param email     邮箱
-     * @param mobile    手机号
-     * @param status    状态
-     * @param roleIds   角色编码集合
-     * @param createdBy 创建人
-     * @param updatedBy 更新人
-     * @param createdAt 创建时间
-     * @param updatedAt 更新时间
-     * @param builtIn   是否系统内置
+     * @param id
+     *        用户编码
+     * @param username
+     *        用户名
+     * @param email
+     *        邮箱
+     * @param mobile
+     *        手机号
+     * @param status
+     *        状态
+     * @param roleIds
+     *        角色编码集合
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
      */
-    public UserInfraResult (String id, String username, String email, String mobile, String status, Set<String> roleIds,
+    public UserInfraResult(String id, String username, String email, String mobile, String status, Set<String> roleIds,
             String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.username = username;

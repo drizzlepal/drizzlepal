@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import jakarta.annotation.Resource;
@@ -16,7 +17,7 @@ import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPo
  * AgenticDubboInfraConfig 补 Profile 化 Dubbo Reference）。
  */
 @Component
-public  class AuthContentAuthorizationInfraPort implements ContentAuthorizationAppPort, InfrastructurePort {
+public class AuthContentAuthorizationInfraPort implements ContentAuthorizationAppPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;

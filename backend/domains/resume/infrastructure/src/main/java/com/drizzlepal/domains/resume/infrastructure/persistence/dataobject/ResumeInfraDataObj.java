@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -6,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 
 /** 简历主档数据对象。 */
 @TableName("resume")
-public  class ResumeInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ResumeInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String ownerId;
 

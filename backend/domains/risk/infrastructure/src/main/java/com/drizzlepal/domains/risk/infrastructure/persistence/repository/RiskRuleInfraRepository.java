@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.util.List;
@@ -22,11 +23,11 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 风控规则仓储实现：MyBatis-Plus 直查，查询结果按 priority 升序、created_at 降序。
  */
 @Repository
-public  class RiskRuleInfraRepository implements RiskRuleRepositoryDomainRepository, InfrastructureRepository {
+public class RiskRuleInfraRepository implements RiskRuleRepositoryDomainRepository, InfrastructureRepository {
 
     private final RiskRuleInfraMapper mapper;
 
-    public RiskRuleInfraRepository (RiskRuleInfraMapper mapper) {
+    public RiskRuleInfraRepository(RiskRuleInfraMapper mapper) {
         this.mapper = mapper;
     }
 
@@ -67,8 +68,9 @@ public  class RiskRuleInfraRepository implements RiskRuleRepositoryDomainReposit
         }
         if (query.keyword() != null && !query.keyword().isBlank()) {
             wrapper.and(w -> {
-                    w.like(RiskRuleInfraDataObj::getCode, query.keyword()).or().like(RiskRuleInfraDataObj::getName, query.keyword());
-                });
+                w.like(RiskRuleInfraDataObj::getCode, query.keyword()).or().like(RiskRuleInfraDataObj::getName,
+                        query.keyword());
+            });
         }
         wrapper.orderByAsc(RiskRuleInfraDataObj::getPriority);
         wrapper.orderByDesc(RiskRuleInfraDataObj::getCreatedAt);

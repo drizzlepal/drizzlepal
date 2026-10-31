@@ -18,7 +18,8 @@ public interface PortRepositoryDomainRepository extends DomainRepository {
 
     Optional<PortDomainAggregate> findById(PortIdDomainValueObj id);
 
-    PageResult<PortDomainAggregate> page(Pageable pageable, String keyword, PortTypeDomainEnum type, PortCategoryDomainEnum category, Boolean enabled);
+    PageResult<PortDomainAggregate> page(Pageable pageable, String keyword, PortTypeDomainEnum type,
+            PortCategoryDomainEnum category, Boolean enabled);
 
     boolean existsByNameAndIdNot(String name, PortIdDomainValueObj id);
 

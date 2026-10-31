@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import java.util.List;
@@ -7,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 @Schema(description = "更新组织请求")
-public  class OrganizationUpdateInfraRequest implements InfrastructureRequest {
+public class OrganizationUpdateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "组织名称不能为空")
     @Schema(description = "组织名称", requiredMode = Schema.RequiredMode.REQUIRED)

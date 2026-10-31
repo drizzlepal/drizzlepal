@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.util.LinkedHashSet;
@@ -19,7 +20,10 @@ import com.drizzlepal.domains.auth.infrastructure.port.PermissionCacheInfraPort;
  * 权限查询仓储缓存装饰器：缓存用户角色/权限/资源集合（两次读之间免 N+1 查库）， 未命中时委托真实仓储并回填。失效由
  * {@link PermissionCacheInfraPort} 在写路径触发。
  */
-public  class CachingAuthQueryRepositoryInfraRepository implements AuthQueryRepositoryDomainRepository, InfrastructureRepository {
+public class CachingAuthQueryRepositoryInfraRepository
+        implements
+            AuthQueryRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final AuthQueryRepositoryDomainRepository delegate;
 
@@ -32,10 +36,13 @@ public  class CachingAuthQueryRepositoryInfraRepository implements AuthQueryRepo
     /**
      * 构造权限查询缓存装饰器。
      *
-     * @param delegate     真实权限查询仓储
-     * @param cacheManager 缓存管理器
+     * @param delegate
+     *        真实权限查询仓储
+     * @param cacheManager
+     *        缓存管理器
      */
-    public CachingAuthQueryRepositoryInfraRepository (AuthQueryRepositoryDomainRepository delegate, CacheManager cacheManager) {
+    public CachingAuthQueryRepositoryInfraRepository(AuthQueryRepositoryDomainRepository delegate,
+            CacheManager cacheManager) {
         this.delegate = delegate;
         this.roleIdsCache = cacheManager.getCache(AuthCacheNamesAppModel.ROLE_IDS);
         this.permissionIdsCache = cacheManager.getCache(AuthCacheNamesAppModel.PERMISSION_IDS);

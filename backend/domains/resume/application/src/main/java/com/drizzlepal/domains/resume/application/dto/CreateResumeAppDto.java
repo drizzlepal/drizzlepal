@@ -16,10 +16,14 @@ public class CreateResumeAppDto implements ApplicationDto {
     /**
      * 构造创建简历命令。
      *
-     * @param name           简历名称
-     * @param targetPosition 目标岗位
-     * @param templateId     模板标识
-     * @param profile        个人档案 JSON 字符串
+     * @param name
+     *        简历名称
+     * @param targetPosition
+     *        目标岗位
+     * @param templateId
+     *        模板标识
+     * @param profile
+     *        个人档案 JSON 字符串
      */
     public CreateResumeAppDto(String name, String targetPosition, String templateId, String profile) {
         this.name = name;

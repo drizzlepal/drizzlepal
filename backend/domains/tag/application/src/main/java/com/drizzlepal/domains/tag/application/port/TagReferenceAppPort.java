@@ -6,8 +6,7 @@ import com.drizzlepal.domains.common.application.port.ApplicationPort;
  * 标签跨域引用端口：聚合统计/重映射各引用域（auth/content/schedule）对标签的引用。
  *
  * <p>
- * 删除前引用检查与合并重定向都依赖该端口。实现须幂等：{@link #count} 重复调用返回同值，
- * {@link #remap} 重复调用等价一次。
+ * 删除前引用检查与合并重定向都依赖该端口。实现须幂等：{@link #count} 重复调用返回同值， {@link #remap} 重复调用等价一次。
  * </p>
  */
 public interface TagReferenceAppPort extends ApplicationPort {

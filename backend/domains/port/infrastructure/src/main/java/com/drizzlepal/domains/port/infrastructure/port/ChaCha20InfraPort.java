@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -48,7 +49,7 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
  * </p>
  */
 @Component
-public  class ChaCha20InfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
+public class ChaCha20InfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
     private static final String CHACHA20 = "ChaCha20";
     private static final int KEY_LENGTH = 32;

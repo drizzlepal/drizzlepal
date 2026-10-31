@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.io.ByteArrayOutputStream;
@@ -23,7 +24,7 @@ import io.minio.http.Method;
 
 /** 备份对象存储端口 MinIO 实现（桶首次使用时自动创建，配置缺失时回退内置默认值）。 */
 @Component
-public  class BackupStorageInfraPort implements BackupStoragePortDomainPort, InfrastructurePort {
+public class BackupStorageInfraPort implements BackupStoragePortDomainPort, InfrastructurePort {
 
     private final MinioClient minioClient;
 
@@ -45,7 +46,7 @@ public  class BackupStorageInfraPort implements BackupStoragePortDomainPort, Inf
      * @param presignedExpirySeconds
      *        预签名链接有效期（秒）
      */
-    public BackupStorageInfraPort (
+    public BackupStorageInfraPort(
             @Value("${drizzlepal.backup.storage.endpoint:http://127.0.0.1:19000}") String endpoint,
             @Value("${drizzlepal.backup.storage.access-key:minioadmin}") String accessKey,
             @Value("${drizzlepal.backup.storage.secret-key:minioadmin}") String secretKey,
@@ -63,8 +64,7 @@ public  class BackupStorageInfraPort implements BackupStoragePortDomainPort, Inf
             minioClient.putObject(PutObjectArgs.builder().bucket(bucket).object(objectKey).stream(inputStream, size, -1)
                     .contentType(contentType).build());
         } catch (Exception e) {
-            throw new BackupStorageInfraException("上传备份对象失败 objectKey=" + objectKey + " message=" + e.getMessage(),
-                    e);
+            throw new BackupStorageInfraException("上传备份对象失败 objectKey=" + objectKey + " message=" + e.getMessage(), e);
         }
     }
 
@@ -76,8 +76,7 @@ public  class BackupStorageInfraPort implements BackupStoragePortDomainPort, Inf
             response.transferTo(out);
             return out.toByteArray();
         } catch (Exception e) {
-            throw new BackupStorageInfraException("下载备份对象失败 objectKey=" + objectKey + " message=" + e.getMessage(),
-                    e);
+            throw new BackupStorageInfraException("下载备份对象失败 objectKey=" + objectKey + " message=" + e.getMessage(), e);
         }
     }
 
@@ -88,8 +87,8 @@ public  class BackupStorageInfraPort implements BackupStoragePortDomainPort, Inf
             return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.GET)
                     .bucket(bucket).object(objectKey).expiry(presignedExpirySeconds, TimeUnit.SECONDS).build());
         } catch (Exception e) {
-            throw new BackupStorageInfraException(
-                    "生成备份预签名链接失败 objectKey=" + objectKey + " message=" + e.getMessage(), e);
+            throw new BackupStorageInfraException("生成备份预签名链接失败 objectKey=" + objectKey + " message=" + e.getMessage(),
+                    e);
         }
     }
 
@@ -98,8 +97,7 @@ public  class BackupStorageInfraPort implements BackupStoragePortDomainPort, Inf
         try {
             minioClient.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(objectKey).build());
         } catch (Exception e) {
-            throw new BackupStorageInfraException("删除备份对象失败 objectKey=" + objectKey + " message=" + e.getMessage(),
-                    e);
+            throw new BackupStorageInfraException("删除备份对象失败 objectKey=" + objectKey + " message=" + e.getMessage(), e);
         }
     }
 

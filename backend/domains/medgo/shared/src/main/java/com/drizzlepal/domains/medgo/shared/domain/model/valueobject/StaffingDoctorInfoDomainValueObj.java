@@ -39,8 +39,8 @@ public final class StaffingDoctorInfoDomainValueObj extends AbstractDomainValueO
      * @param accepting
      *        是否接诊
      */
-    public StaffingDoctorInfoDomainValueObj(String id, String deptId, String deptName, String name, String title, String intro,
-            boolean accepting) {
+    public StaffingDoctorInfoDomainValueObj(String id, String deptId, String deptName, String name, String title,
+            String intro, boolean accepting) {
         this.id = id;
         this.deptId = deptId;
         this.deptName = deptName;

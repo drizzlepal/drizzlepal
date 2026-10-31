@@ -15,9 +15,12 @@ public class CreateRoleAppDto implements ApplicationDto {
     /**
      * 构造创建角色命令。
      *
-     * @param id            角色ID
-     * @param name          角色名称
-     * @param permissionIds 权限ID集合
+     * @param id
+     *        角色ID
+     * @param name
+     *        角色名称
+     * @param permissionIds
+     *        权限ID集合
      */
     public CreateRoleAppDto(String id, String name, Set<String> permissionIds) {
         this.id = id;

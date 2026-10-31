@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.function.Supplier;

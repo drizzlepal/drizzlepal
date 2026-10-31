@@ -25,15 +25,22 @@ public class RefreshTokenDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 构造刷新令牌。
      *
-     * @param id            刷新令牌ID
-     * @param sessionId     关联会话ID
-     * @param tokenHash     令牌哈希值
-     * @param expiresAt     过期时间
-     * @param rotatedFromId 上一轮令牌ID
-     * @param revokedAt     撤销时间
+     * @param id
+     *        刷新令牌ID
+     * @param sessionId
+     *        关联会话ID
+     * @param tokenHash
+     *        令牌哈希值
+     * @param expiresAt
+     *        过期时间
+     * @param rotatedFromId
+     *        上一轮令牌ID
+     * @param revokedAt
+     *        撤销时间
      */
-    public RefreshTokenDomainAggregate(RefreshTokenIdDomainValueObj id, SessionIdDomainValueObj sessionId, String tokenHash, LocalDateTime expiresAt,
-            RefreshTokenIdDomainValueObj rotatedFromId, LocalDateTime revokedAt) {
+    public RefreshTokenDomainAggregate(RefreshTokenIdDomainValueObj id, SessionIdDomainValueObj sessionId,
+            String tokenHash, LocalDateTime expiresAt, RefreshTokenIdDomainValueObj rotatedFromId,
+            LocalDateTime revokedAt) {
         this.id = id;
         this.sessionId = sessionId;
         this.tokenHash = tokenHash;
@@ -69,7 +76,8 @@ public class RefreshTokenDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 校验刷新令牌有效性，无效时抛出异常。
      *
-     * @param now 当前时间
+     * @param now
+     *        当前时间
      */
     public void ensureRefreshTokenValid(LocalDateTime now) {
         if (this.getRevokedAt() != null) {

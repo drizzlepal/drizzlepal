@@ -50,9 +50,8 @@ class ProjectControllerTest {
     @Test
     void list_shouldReturnOwnedProjects() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(projectService.list("user-1"))
-                .thenReturn(List.of(new ProjectAppDto("project-1", "交易中台", "某公司", "后端", "2023-01", "2024-06",
-                        "Spring", "性能提升30%", "核心重构", CREATED_AT)));
+        when(projectService.list("user-1")).thenReturn(List.of(new ProjectAppDto("project-1", "交易中台", "某公司", "后端",
+                "2023-01", "2024-06", "Spring", "性能提升30%", "核心重构", CREATED_AT)));
 
         TestIo.input("path", "/api/resumes/projects");
         TestIo.output("status", 200);
@@ -65,12 +64,11 @@ class ProjectControllerTest {
     @Test
     void create_shouldReturnCreatedProject() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(projectService.create(any(), eq("user-1")))
-                .thenReturn(new ProjectAppDto("project-1", "交易中台", "某公司", "后端", "2023-01", "2024-06", "Spring",
-                        "性能提升30%", "核心重构", CREATED_AT));
-        String body = objectMapper.writeValueAsString(java.util.Map.of("name", "交易中台", "organization", "某公司", "role",
-                "后端", "startDate", "2023-01", "endDate", "2024-06", "techStack", "Spring", "highlights", "性能提升30%",
-                "description", "核心重构"));
+        when(projectService.create(any(), eq("user-1"))).thenReturn(new ProjectAppDto("project-1", "交易中台", "某公司", "后端",
+                "2023-01", "2024-06", "Spring", "性能提升30%", "核心重构", CREATED_AT));
+        String body = objectMapper.writeValueAsString(
+                java.util.Map.of("name", "交易中台", "organization", "某公司", "role", "后端", "startDate", "2023-01", "endDate",
+                        "2024-06", "techStack", "Spring", "highlights", "性能提升30%", "description", "核心重构"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);

@@ -10,8 +10,9 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPer
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
 @Mapper
-public  interface DataPermissionPolicyScopeValueInfraMapper
-        extends InfrastructureMapper<DataPermissionPolicyScopeValueInfraDataObj> {
+public interface DataPermissionPolicyScopeValueInfraMapper
+        extends
+            InfrastructureMapper<DataPermissionPolicyScopeValueInfraDataObj> {
 
     @Select("""
             select id, policy_id as policyId, scope_type as scopeType, value

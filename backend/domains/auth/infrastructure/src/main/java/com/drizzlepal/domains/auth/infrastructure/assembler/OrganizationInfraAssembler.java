@@ -9,14 +9,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Organiz
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
-public  class OrganizationInfraAssembler implements InfrastructureAssembler {
+public class OrganizationInfraAssembler implements InfrastructureAssembler {
 
-    private OrganizationInfraAssembler () {}
+    private OrganizationInfraAssembler() {}
 
     /**
      * 将组织聚合转换为数据对象。
      *
-     * @param organization 组织聚合
+     * @param organization
+     *        组织聚合
      * @return 组织数据对象
      */
     public static OrganizationInfraDataObj toDO(OrganizationDomainAggregate organization) {
@@ -37,16 +38,19 @@ public  class OrganizationInfraAssembler implements InfrastructureAssembler {
     /**
      * 将组织数据对象转换为领域聚合。
      *
-     * @param organizationDO 组织数据对象
+     * @param organizationDO
+     *        组织数据对象
      * @return 组织聚合
      */
     public static OrganizationDomainAggregate toDomain(OrganizationInfraDataObj organizationDO) {
         if (organizationDO == null) {
             return null;
         }
-        OrganizationDomainAggregate organization = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj(organizationDO.getId()),
-                organizationDO.getName(),
-                organizationDO.getParentId() == null ? null : new OrganizationIdDomainValueObj(organizationDO.getParentId()),
+        OrganizationDomainAggregate organization = new OrganizationDomainAggregate(
+                new OrganizationIdDomainValueObj(organizationDO.getId()), organizationDO.getName(),
+                organizationDO.getParentId() == null
+                        ? null
+                        : new OrganizationIdDomainValueObj(organizationDO.getParentId()),
                 organizationDO.getSort(), OrganizationStatusDomainEnum.valueOf(organizationDO.getStatus()),
                 organizationDO.getDescription());
         organization.setCreatedAt(organizationDO.getCreatedAt());
@@ -62,8 +66,10 @@ public  class OrganizationInfraAssembler implements InfrastructureAssembler {
     /**
      * 将组织数据对象转换为带标签的领域聚合。
      *
-     * @param organizationDO 组织数据对象
-     * @param tagIds         标签 ID 列表
+     * @param organizationDO
+     *        组织数据对象
+     * @param tagIds
+     *        标签 ID 列表
      * @return 组织聚合
      */
     public static OrganizationDomainAggregate toDomain(OrganizationInfraDataObj organizationDO, List<String> tagIds) {

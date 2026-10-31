@@ -90,16 +90,18 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findPermissionIdsByUserId_shouldReturnPermissions() {
-        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-1"), ResourceTypeDomainEnum.API, "Test API"));
-        permissionRepository.save(new PermissionDomainAggregate(new PermissionIdDomainValueObj("rbac-perm-1"), "Test PermissionDomainAggregate",
-                Set.of(new ResourceIdDomainValueObj("rbac-res-1"))));
-        roleRepository.save(new RoleDomainAggregate(new RoleIdDomainValueObj("rbac-role-1"), "Test RoleDomainAggregate", RoleStatusDomainEnum.ACTIVE,
-                Set.of(new PermissionIdDomainValueObj("rbac-perm-1"))));
-        userRepository
-                .save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacuser1", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                        "rbac@example.com", null, Set.of(new RoleIdDomainValueObj("rbac-role-1")), UserStatusDomainEnum.ACTIVE));
+        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-1"),
+                ResourceTypeDomainEnum.API, "Test API"));
+        permissionRepository.save(new PermissionDomainAggregate(new PermissionIdDomainValueObj("rbac-perm-1"),
+                "Test PermissionDomainAggregate", Set.of(new ResourceIdDomainValueObj("rbac-res-1"))));
+        roleRepository.save(new RoleDomainAggregate(new RoleIdDomainValueObj("rbac-role-1"), "Test RoleDomainAggregate",
+                RoleStatusDomainEnum.ACTIVE, Set.of(new PermissionIdDomainValueObj("rbac-perm-1"))));
+        userRepository.save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacuser1",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "rbac@example.com", null,
+                Set.of(new RoleIdDomainValueObj("rbac-role-1")), UserStatusDomainEnum.ACTIVE));
 
-        Set<PermissionIdDomainValueObj> permissionIds = authQueryRepository.findPermissionIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
+        Set<PermissionIdDomainValueObj> permissionIds = authQueryRepository
+                .findPermissionIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
 
         TestIo.input("userId", "rbac-user-1");
         TestIo.output("permissionCount", permissionIds.size());
@@ -110,17 +112,21 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findResourceIdsByUserId_shouldReturnResources() {
-        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-1"), ResourceTypeDomainEnum.API, "API One"));
-        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-2"), ResourceTypeDomainEnum.API, "API Two"));
-        permissionRepository.save(new PermissionDomainAggregate(new PermissionIdDomainValueObj("rbac-perm-1"), "Multi ResourceDomainAggregate Perm",
+        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-1"),
+                ResourceTypeDomainEnum.API, "API One"));
+        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-2"),
+                ResourceTypeDomainEnum.API, "API Two"));
+        permissionRepository.save(new PermissionDomainAggregate(new PermissionIdDomainValueObj("rbac-perm-1"),
+                "Multi ResourceDomainAggregate Perm",
                 Set.of(new ResourceIdDomainValueObj("rbac-res-1"), new ResourceIdDomainValueObj("rbac-res-2"))));
-        roleRepository.save(new RoleDomainAggregate(new RoleIdDomainValueObj("rbac-role-1"), "Test RoleDomainAggregate", RoleStatusDomainEnum.ACTIVE,
-                Set.of(new PermissionIdDomainValueObj("rbac-perm-1"))));
-        userRepository
-                .save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacuser2", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                        "rbac2@example.com", null, Set.of(new RoleIdDomainValueObj("rbac-role-1")), UserStatusDomainEnum.ACTIVE));
+        roleRepository.save(new RoleDomainAggregate(new RoleIdDomainValueObj("rbac-role-1"), "Test RoleDomainAggregate",
+                RoleStatusDomainEnum.ACTIVE, Set.of(new PermissionIdDomainValueObj("rbac-perm-1"))));
+        userRepository.save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacuser2",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "rbac2@example.com", null,
+                Set.of(new RoleIdDomainValueObj("rbac-role-1")), UserStatusDomainEnum.ACTIVE));
 
-        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
+        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository
+                .findResourceIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
 
         TestIo.input("userId", "rbac-user-1");
         TestIo.output("resourceCount", resourceIds.size());
@@ -133,11 +139,12 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findPermissionIdsByUserId_shouldReturnEmptyForNoRole() {
-        userRepository
-                .save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacnorole", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                        "norole@example.com", null, Set.of(), UserStatusDomainEnum.ACTIVE));
+        userRepository.save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacnorole",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "norole@example.com", null, Set.of(),
+                UserStatusDomainEnum.ACTIVE));
 
-        Set<PermissionIdDomainValueObj> permissionIds = authQueryRepository.findPermissionIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
+        Set<PermissionIdDomainValueObj> permissionIds = authQueryRepository
+                .findPermissionIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
 
         TestIo.input("userId", "rbac-user-1");
         TestIo.output("isEmpty", permissionIds.isEmpty());
@@ -146,15 +153,19 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findResourceIdsByUserId_shouldReturnEmptyForNoPermission() {
-        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-1"), ResourceTypeDomainEnum.API, "Orphan API"));
-        permissionRepository.save(new PermissionDomainAggregate(new PermissionIdDomainValueObj("rbac-perm-1"), "Empty PermissionDomainAggregate", Set.of()));
-        roleRepository.save(new RoleDomainAggregate(new RoleIdDomainValueObj("rbac-role-1"), "Empty RoleDomainAggregate", RoleStatusDomainEnum.ACTIVE,
-                Set.of(new PermissionIdDomainValueObj("rbac-perm-1"))));
-        userRepository
-                .save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacempty", PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                        "empty@example.com", null, Set.of(new RoleIdDomainValueObj("rbac-role-1")), UserStatusDomainEnum.ACTIVE));
+        resourceRepository.save(new ResourceDomainAggregate(new ResourceIdDomainValueObj("rbac-res-1"),
+                ResourceTypeDomainEnum.API, "Orphan API"));
+        permissionRepository.save(new PermissionDomainAggregate(new PermissionIdDomainValueObj("rbac-perm-1"),
+                "Empty PermissionDomainAggregate", Set.of()));
+        roleRepository
+                .save(new RoleDomainAggregate(new RoleIdDomainValueObj("rbac-role-1"), "Empty RoleDomainAggregate",
+                        RoleStatusDomainEnum.ACTIVE, Set.of(new PermissionIdDomainValueObj("rbac-perm-1"))));
+        userRepository.save(new UserDomainAggregate(new UserIdDomainValueObj("rbac-user-1"), "rbacempty",
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), "empty@example.com", null,
+                Set.of(new RoleIdDomainValueObj("rbac-role-1")), UserStatusDomainEnum.ACTIVE));
 
-        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
+        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository
+                .findResourceIdsByUserId(new UserIdDomainValueObj("rbac-user-1"));
 
         TestIo.input("userId", "rbac-user-1");
         TestIo.output("isEmpty", resourceIds.isEmpty());
@@ -163,26 +174,35 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void findPermissionIdsByUserId_shouldReturnSeededSuperAdminPermission() {
-        Set<PermissionIdDomainValueObj> permissionIds = authQueryRepository.findPermissionIdsByUserId(new UserIdDomainValueObj(SEEDED_ADMIN_ID));
+        Set<PermissionIdDomainValueObj> permissionIds = authQueryRepository
+                .findPermissionIdsByUserId(new UserIdDomainValueObj(SEEDED_ADMIN_ID));
 
         TestIo.input("userId", SEEDED_ADMIN_ID);
         TestIo.output("permissionCount", permissionIds.size());
-        TestIo.output("hasSeededPermission", permissionIds.contains(new PermissionIdDomainValueObj(SEEDED_PERMISSION_ID)));
+        TestIo.output("hasSeededPermission",
+                permissionIds.contains(new PermissionIdDomainValueObj(SEEDED_PERMISSION_ID)));
         assertTrue(permissionIds.contains(new PermissionIdDomainValueObj(SEEDED_PERMISSION_ID)));
     }
 
     @Test
     void findResourceIdsByUserId_shouldReturnSeededAdminResources() {
-        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository.findResourceIdsByUserId(new UserIdDomainValueObj(SEEDED_ADMIN_ID));
+        Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository
+                .findResourceIdsByUserId(new UserIdDomainValueObj(SEEDED_ADMIN_ID));
 
         TestIo.input("userId", SEEDED_ADMIN_ID);
         TestIo.output("resourceCount", resourceIds.size());
-        TestIo.output("hasUsersPageResource", resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.page")));
-        TestIo.output("hasUsersDetailResource", resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.detail")));
-        TestIo.output("hasUsersCreateResource", resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.create")));
-        TestIo.output("hasUsersUpdateResource", resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.update")));
-        TestIo.output("hasUsersDeleteResource", resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.delete")));
-        TestIo.output("hasRolesPageResource", resourceIds.contains(new ResourceIdDomainValueObj("api.admin.roles.page")));
+        TestIo.output("hasUsersPageResource",
+                resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.page")));
+        TestIo.output("hasUsersDetailResource",
+                resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.detail")));
+        TestIo.output("hasUsersCreateResource",
+                resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.create")));
+        TestIo.output("hasUsersUpdateResource",
+                resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.update")));
+        TestIo.output("hasUsersDeleteResource",
+                resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.delete")));
+        TestIo.output("hasRolesPageResource",
+                resourceIds.contains(new ResourceIdDomainValueObj("api.admin.roles.page")));
         TestIo.output("hasOrganizationsTreeResource",
                 resourceIds.contains(new ResourceIdDomainValueObj("api.admin.organizations.tree")));
         // 159 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域、audit 日志、

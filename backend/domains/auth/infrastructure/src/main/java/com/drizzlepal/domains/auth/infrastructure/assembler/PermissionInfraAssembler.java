@@ -11,14 +11,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Permiss
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
-public final  class PermissionInfraAssembler implements InfrastructureAssembler {
+public final class PermissionInfraAssembler implements InfrastructureAssembler {
 
-    private PermissionInfraAssembler () {}
+    private PermissionInfraAssembler() {}
 
     /**
      * 将权限聚合转换为数据对象。
      *
-     * @param permission 权限聚合
+     * @param permission
+     *        权限聚合
      * @return 权限数据对象
      */
     public static PermissionInfraDataObj toDO(PermissionDomainAggregate permission) {
@@ -32,14 +33,16 @@ public final  class PermissionInfraAssembler implements InfrastructureAssembler 
     /**
      * 将权限数据对象转换为领域聚合。
      *
-     * @param permissionDO 权限数据对象
-     * @param resourceIds  资源 ID 列表
+     * @param permissionDO
+     *        权限数据对象
+     * @param resourceIds
+     *        资源 ID 列表
      * @return 权限聚合
      */
     public static PermissionDomainAggregate toDomain(PermissionInfraDataObj permissionDO, List<String> resourceIds) {
         Set<ResourceIdDomainValueObj> resources = toResourceIds(resourceIds);
-        PermissionDomainAggregate permission = new PermissionDomainAggregate(new PermissionIdDomainValueObj(permissionDO.getId()), permissionDO.getName(),
-                resources);
+        PermissionDomainAggregate permission = new PermissionDomainAggregate(
+                new PermissionIdDomainValueObj(permissionDO.getId()), permissionDO.getName(), resources);
         permission.setCreatedAt(permissionDO.getCreatedAt());
         permission.setUpdatedAt(permissionDO.getUpdatedAt());
         permission.setCreatedBy(permissionDO.getCreatedBy());

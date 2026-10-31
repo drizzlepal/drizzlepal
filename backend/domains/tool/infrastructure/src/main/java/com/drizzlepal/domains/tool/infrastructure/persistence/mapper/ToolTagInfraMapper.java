@@ -13,7 +13,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 import com.drizzlepal.domains.tool.infrastructure.persistence.dataobject.ToolTagRelationInfraDataObj;
 
 @Mapper
-public  interface ToolTagInfraMapper extends InfrastructureMapper<Object> {
+public interface ToolTagInfraMapper extends InfrastructureMapper<Object> {
 
     @Insert("""
             insert into tool_tag(tool_id, tag_id, created_at)

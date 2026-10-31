@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Profile;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.auth")
-public  class AuthDubboInfraConfig implements InfrastructureConfig {
+public class AuthDubboInfraConfig implements InfrastructureConfig {
 
     @Bean("tagApiService")
     public ReferenceBean<TagRpcApi> tagApiService() {

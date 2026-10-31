@@ -37,16 +37,18 @@ public interface TagRepositoryDomainRepository extends DomainRepository {
     /**
      * 回写标签使用次数（冗余计数，由应用层经引用端口统计后调用）。
      *
-     * @param id         标签标识
-     * @param usageCount 使用次数
+     * @param id
+     *        标签标识
+     * @param usageCount
+     *        使用次数
      */
     void updateUsageCount(TagIdDomainValueObj id, int usageCount);
 
     void deleteById(TagIdDomainValueObj id);
 
-    PageResult<TagDomainAggregate> findPage(int page, int size, String keyword, TagCategoryIdDomainValueObj categoryId, Boolean selfOnly,
-            String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds, Set<String> blackTagIds,
-            Set<String> whiteTagIds);
+    PageResult<TagDomainAggregate> findPage(int page, int size, String keyword, TagCategoryIdDomainValueObj categoryId,
+            Boolean selfOnly, String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds,
+            Set<String> blackTagIds, Set<String> whiteTagIds);
 
     List<TagDomainAggregate> findByIds(List<TagIdDomainValueObj> ids);
 }

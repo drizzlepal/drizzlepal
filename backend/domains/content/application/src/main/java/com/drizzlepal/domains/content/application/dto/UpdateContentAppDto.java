@@ -31,19 +31,30 @@ public class UpdateContentAppDto implements ApplicationDto {
     /**
      * 构造更新内容命令。
      *
-     * @param id             内容ID
-     * @param type           内容类型
-     * @param title          标题
-     * @param summary        摘要
-     * @param bodyFormat     正文格式
-     * @param body           正文
-     * @param visibility     可见性
-     * @param coverObjectKey 封面对象键
-     * @param tagIds         标签ID列表
-     * @param changeNote     变更说明
+     * @param id
+     *        内容ID
+     * @param type
+     *        内容类型
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param bodyFormat
+     *        正文格式
+     * @param body
+     *        正文
+     * @param visibility
+     *        可见性
+     * @param coverObjectKey
+     *        封面对象键
+     * @param tagIds
+     *        标签ID列表
+     * @param changeNote
+     *        变更说明
      */
     public UpdateContentAppDto(String id, ContentTypeDomainEnum type, String title, String summary, String bodyFormat,
-            String body, VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds, String changeNote) {
+            String body, VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds,
+            String changeNote) {
         this.id = id;
         this.type = type;
         this.title = title;

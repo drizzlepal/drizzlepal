@@ -58,16 +58,15 @@ class SettingValueControllerTest {
         TestIo.output("key", result.code());
         TestIo.output("value", result.valueJson());
         mockMvc.perform(get("/api/users/me/settings/ui.theme")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.key").value("ui.theme"))
-                .andExpect(jsonPath("$.value.color").value("blue"))
+                .andExpect(jsonPath("$.key").value("ui.theme")).andExpect(jsonPath("$.value.color").value("blue"))
                 .andExpect(jsonPath("$.updatedAt").value("2026-08-14T11:00:00"));
     }
 
     @Test
     void updateMySetting_shouldReturn200() throws Exception {
-        when(settingValueService.updateUserSetting(any(), any(), any())).thenReturn(new SettingAppDto("setting-1",
-                "ui.theme", "界面主题", null, SettingTypeDomainEnum.STRING, null, null, false, 10, null, "user-1",
-                "user-1", CREATED_AT, UPDATED_AT, "{}"));
+        when(settingValueService.updateUserSetting(any(), any(), any()))
+                .thenReturn(new SettingAppDto("setting-1", "ui.theme", "界面主题", null, SettingTypeDomainEnum.STRING, null,
+                        null, false, 10, null, "user-1", "user-1", CREATED_AT, UPDATED_AT, "{}"));
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
 
         String body = objectMapper.writeValueAsString(Map.of("value", Map.of("color", "dark")));

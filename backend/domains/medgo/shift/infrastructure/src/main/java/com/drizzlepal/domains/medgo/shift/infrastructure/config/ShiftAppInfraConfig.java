@@ -12,7 +12,7 @@ import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPortDomainPor
 
 /** 号源排班应用装配配置。 */
 @Configuration
-public  class ShiftAppInfraConfig implements InfrastructureConfig {
+public class ShiftAppInfraConfig implements InfrastructureConfig {
 
     @Bean
     public ShiftAdminAppService shiftAdminService(DoctorShiftRepositoryDomainRepository doctorShiftRepository,

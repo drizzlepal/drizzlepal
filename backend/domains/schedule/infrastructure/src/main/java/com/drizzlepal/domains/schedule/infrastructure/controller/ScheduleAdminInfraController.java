@@ -32,7 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "日程管理")
 @RestController
 @RequestMapping("/api/admin/schedules")
-public  class ScheduleAdminInfraController implements InfrastructureController {
+public class ScheduleAdminInfraController implements InfrastructureController {
 
     private final ScheduleAdminAppService scheduleAdminService;
 
@@ -41,10 +41,12 @@ public  class ScheduleAdminInfraController implements InfrastructureController {
     /**
      * 构造日程管理控制器。
      *
-     * @param scheduleAdminService 日程管理服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param scheduleAdminService
+     *        日程管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ScheduleAdminInfraController (ScheduleAdminAppService scheduleAdminService,
+    public ScheduleAdminInfraController(ScheduleAdminAppService scheduleAdminService,
             TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -60,13 +62,20 @@ public  class ScheduleAdminInfraController implements InfrastructureController {
     /**
      * 分页查询日程。
      *
-     * @param page      页码
-     * @param size      每页数量
-     * @param keyword   标题关键字
-     * @param ownerId   归属人标识
-     * @param startTime 起始时间
-     * @param endTime   结束时间
-     * @param tagIds    标签标识列表
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param keyword
+     *        标题关键字
+     * @param ownerId
+     *        归属人标识
+     * @param startTime
+     *        起始时间
+     * @param endTime
+     *        结束时间
+     * @param tagIds
+     *        标签标识列表
      * @return 日程分页响应
      */
     @Operation(summary = "分页查询日程")
@@ -83,14 +92,16 @@ public  class ScheduleAdminInfraController implements InfrastructureController {
                 page, size, keyword, ownerId, startTime, endTime, tagIds);
         PageResult<ScheduleAppDto> result = scheduleAdminService.page(new Pageable(page, size), keyword, ownerId,
                 startTime, endTime, tagIds, currentOperatorId());
-        return ResponseEntity.ok(new SchedulePageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
-                result.getTotal(), result.getPage(), result.getSize()));
+        return ResponseEntity
+                .ok(new SchedulePageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
+                        result.getTotal(), result.getPage(), result.getSize()));
     }
 
     /**
      * 删除日程。
      *
-     * @param id 日程标识
+     * @param id
+     *        日程标识
      * @return 无内容响应
      */
     @Operation(summary = "删除日程")

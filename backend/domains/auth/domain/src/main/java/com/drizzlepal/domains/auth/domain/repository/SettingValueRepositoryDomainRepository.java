@@ -14,7 +14,8 @@ public interface SettingValueRepositoryDomainRepository extends DomainRepository
     SettingValueDomainAggregate save(SettingValueDomainAggregate settingValue);
 
     /** 根据设置项 ID 和范围查找。 */
-    Optional<SettingValueDomainAggregate> findBySettingIdAndScope(String settingId, SettingScopeTypeDomainEnum scopeType, String scopeId);
+    Optional<SettingValueDomainAggregate> findBySettingIdAndScope(String settingId,
+            SettingScopeTypeDomainEnum scopeType, String scopeId);
 
     /** 查找系统级设置值。 */
     Optional<SettingValueDomainAggregate> findSystemValue(String settingId);

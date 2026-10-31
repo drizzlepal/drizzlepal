@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.io.InputStream;
@@ -19,7 +20,7 @@ import io.minio.http.Method;
 
 /** 对象存储端口 MinIO 实现。 */
 @Component
-public  class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, InfrastructurePort {
+public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, InfrastructurePort {
 
     private final MinioClient minioClient;
 
@@ -41,7 +42,7 @@ public  class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Inf
      * @param presignedExpirySeconds
      *        预签名链接有效期（秒）
      */
-    public ObjectStorageInfraPort (@Value("${drizzlepal.content.storage.endpoint}") String endpoint,
+    public ObjectStorageInfraPort(@Value("${drizzlepal.content.storage.endpoint}") String endpoint,
             @Value("${drizzlepal.content.storage.access-key}") String accessKey,
             @Value("${drizzlepal.content.storage.secret-key}") String secretKey,
             @Value("${drizzlepal.content.storage.bucket}") String bucket,

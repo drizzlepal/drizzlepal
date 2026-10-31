@@ -16,7 +16,7 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.agentic")
-public  class AgenticDubboInfraConfig implements InfrastructureConfig {
+public class AgenticDubboInfraConfig implements InfrastructureConfig {
 
     /**
      * 引入 AuthRpcApi Dubbo 服务。

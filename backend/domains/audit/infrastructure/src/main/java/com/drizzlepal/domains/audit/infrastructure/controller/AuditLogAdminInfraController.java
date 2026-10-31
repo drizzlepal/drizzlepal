@@ -42,7 +42,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "审计日志管理")
 @RestController
 @RequestMapping("/api/admin/logs")
-public  class AuditLogAdminInfraController implements InfrastructureController {
+public class AuditLogAdminInfraController implements InfrastructureController {
 
     private static final String TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
 
@@ -53,10 +53,12 @@ public  class AuditLogAdminInfraController implements InfrastructureController {
     /**
      * 构造审计日志管理控制器。
      *
-     * @param auditLogAdminService 审计日志查询服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param auditLogAdminService
+     *        审计日志查询服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public AuditLogAdminInfraController (AuditLogAppService auditLogAdminService,
+    public AuditLogAdminInfraController(AuditLogAppService auditLogAdminService,
             TokenContextProvider tokenContextProvider) {
         this.auditLogAdminService = auditLogAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -65,16 +67,26 @@ public  class AuditLogAdminInfraController implements InfrastructureController {
     /**
      * 分页查询操作日志。
      *
-     * @param page     页码
-     * @param size     每页数量
-     * @param timeFrom 起始时间（含）
-     * @param timeTo   截止时间（含）
-     * @param userId   操作人编码
-     * @param module   模块编码
-     * @param action   动作编码
-     * @param result   结果（SUCCESS/FAIL）
-     * @param traceId  链路追踪标识
-     * @param keyword  关键字（路径/操作人/模块/动作模糊匹配）
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param timeFrom
+     *        起始时间（含）
+     * @param timeTo
+     *        截止时间（含）
+     * @param userId
+     *        操作人编码
+     * @param module
+     *        模块编码
+     * @param action
+     *        动作编码
+     * @param result
+     *        结果（SUCCESS/FAIL）
+     * @param traceId
+     *        链路追踪标识
+     * @param keyword
+     *        关键字（路径/操作人/模块/动作模糊匹配）
      * @return 操作日志分页响应
      */
     @Operation(summary = "分页查询操作日志")
@@ -88,9 +100,10 @@ public  class AuditLogAdminInfraController implements InfrastructureController {
             @RequestParam(required = false) String traceId, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/operations page={} size={} userId={} module={}", page, size,
                 userId, module);
-        OperationLogQueryDomainValueObj query = new OperationLogQueryDomainValueObj(page, size, timeFrom, timeTo, userId, module, action, result,
-                traceId, keyword);
-        PageResult<OperationAuditRecordDomainValueObj> pageResult = auditLogAdminService.pageOperations(query, currentUserId());
+        OperationLogQueryDomainValueObj query = new OperationLogQueryDomainValueObj(page, size, timeFrom, timeTo,
+                userId, module, action, result, traceId, keyword);
+        PageResult<OperationAuditRecordDomainValueObj> pageResult = auditLogAdminService.pageOperations(query,
+                currentUserId());
         return ResponseEntity
                 .ok(new OperationLogPageInfraResult(pageResult.getRecords().stream().map(this::toResponse).toList(),
                         pageResult.getTotal(), pageResult.getPage(), pageResult.getSize()));
@@ -99,7 +112,8 @@ public  class AuditLogAdminInfraController implements InfrastructureController {
     /**
      * 查询操作日志详情。
      *
-     * @param id 记录编码
+     * @param id
+     *        记录编码
      * @return 操作日志详情
      */
     @Operation(summary = "查询操作日志详情")
@@ -113,15 +127,24 @@ public  class AuditLogAdminInfraController implements InfrastructureController {
     /**
      * 分页查询登录日志。
      *
-     * @param page       页码
-     * @param size       每页数量
-     * @param timeFrom   起始时间（含）
-     * @param timeTo     截止时间（含）
-     * @param eventType  事件类型
-     * @param identifier 登录标识模糊匹配
-     * @param terminal   终端类型
-     * @param traceId    链路追踪标识
-     * @param keyword    关键字（标识/用户名/失败原因模糊匹配）
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param timeFrom
+     *        起始时间（含）
+     * @param timeTo
+     *        截止时间（含）
+     * @param eventType
+     *        事件类型
+     * @param identifier
+     *        登录标识模糊匹配
+     * @param terminal
+     *        终端类型
+     * @param traceId
+     *        链路追踪标识
+     * @param keyword
+     *        关键字（标识/用户名/失败原因模糊匹配）
      * @return 登录日志分页响应
      */
     @Operation(summary = "分页查询登录日志")
@@ -134,25 +157,35 @@ public  class AuditLogAdminInfraController implements InfrastructureController {
             @RequestParam(required = false) String terminal, @RequestParam(required = false) String traceId,
             @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/logins page={} size={} eventType={}", page, size, eventType);
-        LoginLogQueryDomainValueObj query = new LoginLogQueryDomainValueObj(page, size, timeFrom, timeTo, eventType, identifier, terminal, traceId,
-                keyword);
+        LoginLogQueryDomainValueObj query = new LoginLogQueryDomainValueObj(page, size, timeFrom, timeTo, eventType,
+                identifier, terminal, traceId, keyword);
         PageResult<LoginAuditRecordDomainValueObj> result = auditLogAdminService.pageLogins(query, currentUserId());
-        return ResponseEntity.ok(new LoginLogPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
-                result.getTotal(), result.getPage(), result.getSize()));
+        return ResponseEntity
+                .ok(new LoginLogPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
+                        result.getTotal(), result.getPage(), result.getSize()));
     }
 
     /**
      * 分页查询运行日志。
      *
-     * @param page           页码
-     * @param size           每页数量
-     * @param timeFrom       起始时间（含）
-     * @param timeTo         截止时间（含）
-     * @param level          日志级别（WARN/ERROR）
-     * @param service        服务标识
-     * @param traceId        链路追踪标识
-     * @param loggerKeyword  Logger 名模糊匹配
-     * @param messageKeyword 消息/异常关键字模糊匹配
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param timeFrom
+     *        起始时间（含）
+     * @param timeTo
+     *        截止时间（含）
+     * @param level
+     *        日志级别（WARN/ERROR）
+     * @param service
+     *        服务标识
+     * @param traceId
+     *        链路追踪标识
+     * @param loggerKeyword
+     *        Logger 名模糊匹配
+     * @param messageKeyword
+     *        消息/异常关键字模糊匹配
      * @return 运行日志分页响应
      */
     @Operation(summary = "分页查询运行日志")
@@ -165,17 +198,19 @@ public  class AuditLogAdminInfraController implements InfrastructureController {
             @RequestParam(required = false) String traceId, @RequestParam(required = false) String loggerKeyword,
             @RequestParam(required = false) String messageKeyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/runtime page={} size={} level={}", page, size, level);
-        RuntimeLogQueryDomainValueObj query = new RuntimeLogQueryDomainValueObj(page, size, timeFrom, timeTo, level, service, traceId,
-                loggerKeyword, messageKeyword);
+        RuntimeLogQueryDomainValueObj query = new RuntimeLogQueryDomainValueObj(page, size, timeFrom, timeTo, level,
+                service, traceId, loggerKeyword, messageKeyword);
         PageResult<RuntimeLogRecordDomainValueObj> result = auditLogAdminService.pageRuntime(query, currentUserId());
-        return ResponseEntity.ok(new RuntimeLogPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
-                result.getTotal(), result.getPage(), result.getSize()));
+        return ResponseEntity
+                .ok(new RuntimeLogPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
+                        result.getTotal(), result.getPage(), result.getSize()));
     }
 
     /**
      * 按 traceId 聚合链路视图（24 小时窗口内三类事件混排）。
      *
-     * @param traceId 链路追踪标识
+     * @param traceId
+     *        链路追踪标识
      * @return 链路视图响应
      */
     @Operation(summary = "traceId 链路聚合视图")

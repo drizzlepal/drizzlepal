@@ -36,13 +36,13 @@ import jakarta.validation.Valid;
 @Tag(name = "用户管理")
 @RestController
 @RequestMapping("/api/admin/users")
-public  class UserAdminInfraController implements InfrastructureController {
+public class UserAdminInfraController implements InfrastructureController {
 
     private final UserAppService userAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public UserAdminInfraController (UserAppService userAdminService, TokenContextProvider tokenContextProvider) {
+    public UserAdminInfraController(UserAppService userAdminService, TokenContextProvider tokenContextProvider) {
         this.userAdminService = userAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -50,7 +50,8 @@ public  class UserAdminInfraController implements InfrastructureController {
     /**
      * 创建用户。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的用户
      */
     @Operation(summary = "创建用户")
@@ -66,14 +67,17 @@ public  class UserAdminInfraController implements InfrastructureController {
     /**
      * 更新用户。
      *
-     * @param id      用户编码
-     * @param request 更新请求
+     * @param id
+     *        用户编码
+     * @param request
+     *        更新请求
      * @return 更新后的用户
      */
     @Operation(summary = "更新用户")
     @AuditLog(module = "auth-user", action = "update", targetType = "user")
     @PutMapping("/{id}")
-    public ResponseEntity<UserInfraResult> update(@PathVariable String id, @Valid @RequestBody UserUpdateInfraRequest request) {
+    public ResponseEntity<UserInfraResult> update(@PathVariable String id,
+            @Valid @RequestBody UserUpdateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/users/{id} update id={}", id);
         String operatorId = currentUserId();
         UserAppDto result = userAdminService.update(
@@ -84,7 +88,8 @@ public  class UserAdminInfraController implements InfrastructureController {
     /**
      * 查询用户详情。
      *
-     * @param id 用户编码
+     * @param id
+     *        用户编码
      * @return 用户详情
      */
     @Operation(summary = "查询用户详情")
@@ -98,9 +103,12 @@ public  class UserAdminInfraController implements InfrastructureController {
     /**
      * 分页查询用户。
      *
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 名称关键字
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
      * @return 用户分页结果
      */
     @Operation(summary = "分页查询用户")
@@ -109,15 +117,17 @@ public  class UserAdminInfraController implements InfrastructureController {
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/users page page={} size={} keyword={}", page, size, keyword);
         PageResult<UserAppDto> resultPage = userAdminService.page(new Pageable(page, size), keyword, currentUserId());
-        List<UserInfraResult> records = resultPage.getRecords().stream().map(UserAdminInfraController::toResponse).toList();
-        return ResponseEntity
-                .ok(new UserPageInfraResult(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
+        List<UserInfraResult> records = resultPage.getRecords().stream().map(UserAdminInfraController::toResponse)
+                .toList();
+        return ResponseEntity.ok(
+                new UserPageInfraResult(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
     }
 
     /**
      * 删除用户。
      *
-     * @param id 用户编码
+     * @param id
+     *        用户编码
      * @return 无内容响应
      */
     @Operation(summary = "删除用户")

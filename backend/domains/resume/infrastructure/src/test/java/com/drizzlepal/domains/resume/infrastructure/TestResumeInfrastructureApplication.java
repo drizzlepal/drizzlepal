@@ -17,8 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SpringBootConfiguration
 @ComponentScan(basePackages = "com.drizzlepal.domains.resume.infrastructure",
-        excludeFilters = { @Filter(type = FilterType.REGEX,
-                pattern = ".*controller\\.TestWebMvcApplication.*") })
+        excludeFilters = { @Filter(type = FilterType.REGEX, pattern = ".*controller\\.TestWebMvcApplication.*") })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

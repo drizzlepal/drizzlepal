@@ -47,7 +47,9 @@ public class PortAppServiceImpl implements PortAppService, ApplicationService {
     @Override
     public PageResult<PortDomainAggregate> pagePorts(Pageable pageable, String keyword, String type, String category,
             Boolean enabled) {
-        PortTypeDomainEnum portType = (type != null && !type.isBlank()) ? PortTypeDomainEnum.valueOf(type.toUpperCase()) : null;
+        PortTypeDomainEnum portType = (type != null && !type.isBlank())
+                ? PortTypeDomainEnum.valueOf(type.toUpperCase())
+                : null;
         PortCategoryDomainEnum portCategory = (category != null && !category.isBlank())
                 ? PortCategoryDomainEnum.valueOf(category.toUpperCase())
                 : null;
@@ -88,8 +90,9 @@ public class PortAppServiceImpl implements PortAppService, ApplicationService {
             throw new IllegalStateException("PortDomainAggregate is disabled: " + id);
         }
 
-        com.drizzlepal.domains.port.domain.port.PortDomainPort portBean = portTypeRegistry.findByCode(port.getCode()).orElseThrow(
-                () -> new IllegalStateException("PortDomainAggregate implementation not found for code: " + port.getCode()));
+        com.drizzlepal.domains.port.domain.port.PortDomainPort portBean = portTypeRegistry.findByCode(port.getCode())
+                .orElseThrow(() -> new IllegalStateException(
+                        "PortDomainAggregate implementation not found for code: " + port.getCode()));
 
         return portBean.execute(input, port.getConfig());
     }

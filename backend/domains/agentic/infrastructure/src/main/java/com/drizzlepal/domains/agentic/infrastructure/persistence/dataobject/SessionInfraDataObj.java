@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
@@ -10,7 +11,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("agentic_sessions")
-public  class SessionInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class SessionInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String title;
     private String providerId;

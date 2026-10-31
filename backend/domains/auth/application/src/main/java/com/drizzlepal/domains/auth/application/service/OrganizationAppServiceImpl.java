@@ -37,8 +37,8 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
     private final OrganizationTagAppService organizationTagValidator;
 
     public OrganizationAppServiceImpl(OrganizationRepositoryDomainRepository organizationRepository,
-            AuthorizationAppService authorizationService, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
-            OrganizationTagAppService organizationTagValidator) {
+            AuthorizationAppService authorizationService, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort, OrganizationTagAppService organizationTagValidator) {
         this.organizationRepository = organizationRepository;
         this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
@@ -51,9 +51,11 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.create");
         ensureNameUnique(null, command.getName());
         OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj(command.getId());
-        OrganizationIdDomainValueObj parentId = command.getParentId() != null ? new OrganizationIdDomainValueObj(command.getParentId()) : null;
-        OrganizationDomainAggregate organization = new OrganizationDomainAggregate(id, command.getName(), parentId, command.getSort(),
-                OrganizationStatusDomainEnum.ACTIVE, command.getDescription());
+        OrganizationIdDomainValueObj parentId = command.getParentId() != null
+                ? new OrganizationIdDomainValueObj(command.getParentId())
+                : null;
+        OrganizationDomainAggregate organization = new OrganizationDomainAggregate(id, command.getName(), parentId,
+                command.getSort(), OrganizationStatusDomainEnum.ACTIVE, command.getDescription());
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
@@ -69,7 +71,9 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
         ensureNameUnique(id, command.getName());
         organization.setName(command.getName());
-        OrganizationIdDomainValueObj parentId = command.getParentId() != null ? new OrganizationIdDomainValueObj(command.getParentId()) : null;
+        OrganizationIdDomainValueObj parentId = command.getParentId() != null
+                ? new OrganizationIdDomainValueObj(command.getParentId())
+                : null;
         organization.setParentId(parentId);
         organization.setSort(command.getSort());
         organization.setDescription(command.getDescription());
@@ -153,8 +157,8 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         if (allTagIds.isEmpty()) {
             return;
         }
-        Map<String, TagInfoDomainValueObj> tagInfoMap = tagQueryPort.findByIds(new java.util.ArrayList<>(allTagIds)).stream()
-                .collect(Collectors.toMap(TagInfoDomainValueObj::getId, t -> t));
+        Map<String, TagInfoDomainValueObj> tagInfoMap = tagQueryPort.findByIds(new java.util.ArrayList<>(allTagIds))
+                .stream().collect(Collectors.toMap(TagInfoDomainValueObj::getId, t -> t));
         Set<String> parentCategoryIds = parentTagIds.stream().filter(id -> id != null && !id.isBlank())
                 .map(id -> tagInfoMap.get(id)).filter(tag -> tag != null).flatMap(tag -> tag.getCategoryIds().stream())
                 .collect(Collectors.toSet());
@@ -175,8 +179,10 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         }
     }
 
-    private List<OrganizationNodeAppDto> buildTree(List<OrganizationDomainAggregate> all, OrganizationIdDomainValueObj parentId) {
-        return TreeBuilder.build(all, parentId, OrganizationDomainAggregate::getParentId, OrganizationDomainAggregate::getId,
+    private List<OrganizationNodeAppDto> buildTree(List<OrganizationDomainAggregate> all,
+            OrganizationIdDomainValueObj parentId) {
+        return TreeBuilder.build(all, parentId, OrganizationDomainAggregate::getParentId,
+                OrganizationDomainAggregate::getId,
                 (org, children) -> new OrganizationNodeAppDto(org.getId().getValue(), org.getName(),
                         org.getParentId() != null ? org.getParentId().getValue() : null, org.getSort(), org.getStatus(),
                         org.getDescription(), org.getTagIds(), org.getCreatedAt(), org.getUpdatedAt(),

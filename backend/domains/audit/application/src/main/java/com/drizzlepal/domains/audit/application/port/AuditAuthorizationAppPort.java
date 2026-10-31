@@ -11,16 +11,20 @@ public interface AuditAuthorizationAppPort extends ApplicationPort {
      * 校验用户是否拥有指定资源权限，无权限抛
      * {@link com.drizzlepal.domains.common.application.exception.AccessDeniedException}。
      *
-     * @param userId     用户ID
-     * @param resourceId 资源编码（如 {@code api.admin.logs.operations.page}）
+     * @param userId
+     *        用户ID
+     * @param resourceId
+     *        资源编码（如 {@code api.admin.logs.operations.page}）
      */
     void ensureResourceGranted(String userId, String resourceId);
 
     /**
      * 判定用户是否拥有指定资源权限（不抛异常）。
      *
-     * @param userId     用户ID
-     * @param resourceId 资源编码
+     * @param userId
+     *        用户ID
+     * @param resourceId
+     *        资源编码
      * @return 是否放行
      */
     boolean isResourceGranted(String userId, String resourceId);

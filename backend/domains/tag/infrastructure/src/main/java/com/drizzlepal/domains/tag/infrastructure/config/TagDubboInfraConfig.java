@@ -16,7 +16,7 @@ import com.drizzlepal.domains.schedule.api.ScheduleTagReferenceRpcApi;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.tag")
-public  class TagDubboInfraConfig implements InfrastructureConfig {
+public class TagDubboInfraConfig implements InfrastructureConfig {
 
     @Bean("authApiService")
     public ReferenceBean<AuthRpcApi> authApiService() {

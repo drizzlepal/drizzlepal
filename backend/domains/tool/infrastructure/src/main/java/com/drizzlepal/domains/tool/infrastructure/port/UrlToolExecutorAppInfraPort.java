@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.net.URLDecoder;
@@ -13,7 +14,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** URL 编解码工具执行器。 */
 @Component
-public  class UrlToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class UrlToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {
@@ -25,15 +26,15 @@ public  class UrlToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         String action = ExecutorParamsDomainInfraPort.action(params, "encode");
         String text = ExecutorParamsDomainInfraPort.requireStr(params, "text", "文本");
         switch (action) {
-            case "encode":
+            case "encode" :
                 return Map.of("result", URLEncoder.encode(text, StandardCharsets.UTF_8));
-            case "decode":
+            case "decode" :
                 try {
                     return Map.of("result", URLDecoder.decode(text, StandardCharsets.UTF_8));
                 } catch (IllegalArgumentException ex) {
                     throw new ToolExecutionExceptionDomainException("URL 解码失败：包含非法转义序列", ex);
                 }
-            default:
+            default :
                 throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
     }

@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风控验证码")
 @RestController
 @RequestMapping("/api/risk/captcha")
-public  class RiskCaptchaInfraController implements InfrastructureController {
+public class RiskCaptchaInfraController implements InfrastructureController {
 
     /** 生成图形验证码。 */
     @Operation(summary = "生成图形验证码")

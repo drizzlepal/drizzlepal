@@ -14,8 +14,8 @@ import java.io.Serializable;
  * @param senderId
  *        发送方标识（实例唯一，接收方忽略自身消息）
  */
-public record CacheInvalidationMessage(String cacheName, String key, boolean clearAll, String senderId)
-        implements Serializable {
+public record CacheInvalidationMessage(String cacheName, String key, boolean clearAll,
+        String senderId) implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

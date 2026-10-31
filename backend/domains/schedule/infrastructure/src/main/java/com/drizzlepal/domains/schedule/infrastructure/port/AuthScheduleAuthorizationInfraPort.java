@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.schedule.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import jakarta.annotation.Resource;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationApp
  * 日程域授权端口实现：经 Dubbo 调用 auth 域的授权查询门面做资源级鉴权。
  */
 @Component
-public  class AuthScheduleAuthorizationInfraPort implements ScheduleAuthorizationAppPort, InfrastructurePort {
+public class AuthScheduleAuthorizationInfraPort implements ScheduleAuthorizationAppPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;

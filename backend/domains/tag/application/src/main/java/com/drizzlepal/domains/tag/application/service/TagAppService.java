@@ -32,8 +32,10 @@ public interface TagAppService extends ApplicationService {
     /**
      * 合并标签：把源标签合并进目标标签（类别/别名并入目标，跨域引用重映射，源标签软删除）。
      *
-     * @param command    合并命令
-     * @param operatorId 操作人
+     * @param command
+     *        合并命令
+     * @param operatorId
+     *        操作人
      * @return 合并后的目标标签结果
      */
     TagAppDto merge(MergeTagAppDto command, String operatorId);

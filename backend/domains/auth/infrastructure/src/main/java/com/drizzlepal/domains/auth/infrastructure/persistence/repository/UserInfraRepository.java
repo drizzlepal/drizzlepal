@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -27,7 +28,10 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapper, UserInfraDataObj> implements UserRepositoryDomainRepository, InfrastructureRepository {
+public class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapper, UserInfraDataObj>
+        implements
+            UserRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final UserRoleInfraMapper userRoleMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -35,11 +39,14 @@ public  class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMap
     /**
      * 构造 用户仓储实现。
      *
-     * @param userMapper           用户 Mapper
-     * @param userRoleMapper       用户角色关系 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param userMapper
+     *        用户 Mapper
+     * @param userRoleMapper
+     *        用户角色关系 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public UserInfraRepository (UserInfraMapper userMapper, UserRoleInfraMapper userRoleMapper,
+    public UserInfraRepository(UserInfraMapper userMapper, UserRoleInfraMapper userRoleMapper,
             TokenContextProvider tokenContextProvider) {
         super(userMapper);
         this.userRoleMapper = userRoleMapper;
@@ -69,8 +76,8 @@ public  class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMap
 
     @Override
     public Optional<UserDomainAggregate> findById(UserIdDomainValueObj userId) {
-        return findActiveById(userId.getValue())
-                .map(userDO -> UserInfraAssembler.toDomain(userDO, userRoleMapper.selectRoleIdsByUserId(userDO.getId())));
+        return findActiveById(userId.getValue()).map(
+                userDO -> UserInfraAssembler.toDomain(userDO, userRoleMapper.selectRoleIdsByUserId(userDO.getId())));
     }
 
     @Override

@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 内容修订版本结果。 */
-public class RevisionAppDto  implements ApplicationDto{
+public class RevisionAppDto implements ApplicationDto {
 
     private final int revNo;
     private final String title;
@@ -17,13 +17,20 @@ public class RevisionAppDto  implements ApplicationDto{
     /**
      * 构造内容修订版本结果。
      *
-     * @param revNo      版本号
-     * @param title      标题
-     * @param summary    摘要
-     * @param body       正文
-     * @param changeNote 变更说明
-     * @param updatedBy  更新人
-     * @param createdAt  创建时间
+     * @param revNo
+     *        版本号
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param body
+     *        正文
+     * @param changeNote
+     *        变更说明
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
      */
     public RevisionAppDto(int revNo, String title, String summary, String body, String changeNote, String updatedBy,
             LocalDateTime createdAt) {

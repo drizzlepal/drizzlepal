@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * 能力与基础设施组件身份。
  * </p>
  *
- * @param <D> 数据对象类型
+ * @param <D>
+ *        数据对象类型
  */
-public interface InfrastructureMapper<D> extends BaseMapper<D> {}
+public interface InfrastructureMapper<D> extends BaseMapper<D> { }

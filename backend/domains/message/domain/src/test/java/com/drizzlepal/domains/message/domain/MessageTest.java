@@ -51,7 +51,8 @@ class MessageTest {
         TestIo.input("messageId", "msg-002");
         TestIo.input("content", "updated content");
 
-        MessageDomainAggregate message = new MessageDomainAggregate("msg-002", "user-1", "user-2", "original", "SYSTEM");
+        MessageDomainAggregate message = new MessageDomainAggregate("msg-002", "user-1", "user-2", "original",
+                "SYSTEM");
         message.setContent("updated content");
         message.setRelatedId("rel-100");
 

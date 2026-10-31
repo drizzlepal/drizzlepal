@@ -32,7 +32,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
 
     private final DomainLogger domainLogger;
 
-    public DataPermissionPolicyAppServiceImpl(DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
+    public DataPermissionPolicyAppServiceImpl(
+            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger) {
         this.dataPermissionPolicyRepository = dataPermissionPolicyRepository;
@@ -47,8 +48,9 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         DataScopeTypeDomainEnum scopeType = parseScopeType(command.getScopeType());
         validateScopeValues(scopeType, command.getScopeValues());
         DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(command.getId());
-        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(id, new RoleIdDomainValueObj(command.getRoleId()),
-                new ResourceIdDomainValueObj(command.getResourceId()), scopeType, command.getScopeValues());
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(id,
+                new RoleIdDomainValueObj(command.getRoleId()), new ResourceIdDomainValueObj(command.getResourceId()),
+                scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
         domainLogger.operation("创建数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
@@ -63,8 +65,9 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         dataPermissionPolicyRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("数据权限策略不存在"));
         DataScopeTypeDomainEnum scopeType = parseScopeType(command.getScopeType());
         validateScopeValues(scopeType, command.getScopeValues());
-        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(id, new RoleIdDomainValueObj(command.getRoleId()),
-                new ResourceIdDomainValueObj(command.getResourceId()), scopeType, command.getScopeValues());
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(id,
+                new RoleIdDomainValueObj(command.getRoleId()), new ResourceIdDomainValueObj(command.getResourceId()),
+                scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
         domainLogger.operation("更新数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
@@ -85,8 +88,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     public PageResult<DataPermissionPolicyAppDto> page(Pageable pageable, String roleId, String resourceId,
             String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.page");
-        PageResult<DataPermissionPolicyDomainAggregate> policyPage = dataPermissionPolicyRepository.findPage(pageable.getPage(),
-                pageable.getSize(), roleId, resourceId);
+        PageResult<DataPermissionPolicyDomainAggregate> policyPage = dataPermissionPolicyRepository
+                .findPage(pageable.getPage(), pageable.getSize(), roleId, resourceId);
         List<DataPermissionPolicyAppDto> records = policyPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, policyPage.getTotal(), policyPage.getPage(), policyPage.getSize());
     }
@@ -116,8 +119,10 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
             DataScopeTypeDomainEnum scopeType = parseScopeType(createCommand.getScopeType());
             validateScopeValues(scopeType, createCommand.getScopeValues());
             DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(createCommand.getId());
-            policies.add(new DataPermissionPolicyDomainAggregate(id, new RoleIdDomainValueObj(createCommand.getRoleId()),
-                    new ResourceIdDomainValueObj(createCommand.getResourceId()), scopeType, createCommand.getScopeValues()));
+            policies.add(
+                    new DataPermissionPolicyDomainAggregate(id, new RoleIdDomainValueObj(createCommand.getRoleId()),
+                            new ResourceIdDomainValueObj(createCommand.getResourceId()), scopeType,
+                            createCommand.getScopeValues()));
         }
         List<DataPermissionPolicyDomainAggregate> saved = dataPermissionPolicyRepository.saveAll(policies);
         permissionCachePort.evictAll();
@@ -129,8 +134,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     public DataPermissionPolicyImpactAppDto previewImpact(String scopeType, String scopeValue, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.page");
         DataScopeTypeDomainEnum type = parseScopeType(scopeType);
-        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository.findByScopeTypeAndValue(type.name(),
-                scopeValue);
+        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository
+                .findByScopeTypeAndValue(type.name(), scopeValue);
         List<DataPermissionPolicyAppDto> results = policies.stream().map(this::toResult).toList();
         return new DataPermissionPolicyImpactAppDto(type.name(), scopeValue, results);
     }
@@ -144,7 +149,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     }
 
     private static void validateScopeValues(DataScopeTypeDomainEnum scopeType, List<String> scopeValues) {
-        List<String> normalized = scopeValues == null ? List.of()
+        List<String> normalized = scopeValues == null
+                ? List.of()
                 : scopeValues.stream().filter(value -> value != null && !value.isBlank()).toList();
         if (scopeType.requiresScopeValues() && normalized.isEmpty()) {
             throw new InvalidDataScopeExceptionDomainException("策略类型 " + scopeType.name() + " 必须配置非空的 scopeValues");

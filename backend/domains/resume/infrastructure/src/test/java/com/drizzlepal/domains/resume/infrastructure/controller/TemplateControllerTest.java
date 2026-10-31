@@ -68,8 +68,8 @@ class TemplateControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(templateService.create(any(), eq("user-1")))
                 .thenReturn(new TemplateAppDto("tpl-custom", "我的模板", "自定义描述", "{\"columns\":2}", false, CREATED_AT));
-        String body = objectMapper
-                .writeValueAsString(java.util.Map.of("name", "我的模板", "description", "自定义描述", "layout", "{\"columns\":2}"));
+        String body = objectMapper.writeValueAsString(
+                java.util.Map.of("name", "我的模板", "description", "自定义描述", "layout", "{\"columns\":2}"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);

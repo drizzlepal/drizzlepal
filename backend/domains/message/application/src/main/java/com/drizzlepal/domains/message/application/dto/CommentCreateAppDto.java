@@ -16,10 +16,14 @@ public class CommentCreateAppDto implements ApplicationDto {
     /**
      * 构造发表评论/回复命令。
      *
-     * @param targetType 目标资源类型
-     * @param targetId   目标资源主键 ID
-     * @param parentId   父评论 ID，顶层评论为 null
-     * @param content    评论内容
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param parentId
+     *        父评论 ID，顶层评论为 null
+     * @param content
+     *        评论内容
      */
     public CommentCreateAppDto(String targetType, String targetId, String parentId, String content) {
         this.targetType = targetType;

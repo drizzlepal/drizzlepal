@@ -29,20 +29,22 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         sessionMapper.delete(null);
     }
 
-    private SessionDomainAggregate createSession(String sessionIdStr, String userIdStr, SessionStatusDomainValueObj status, LocalDateTime expiresAt,
-            LocalDateTime revokedAt) {
+    private SessionDomainAggregate createSession(String sessionIdStr, String userIdStr,
+            SessionStatusDomainValueObj status, LocalDateTime expiresAt, LocalDateTime revokedAt) {
         LocalDateTime now = LocalDateTime.now();
-        return new SessionDomainAggregate(new SessionIdDomainValueObj(sessionIdStr), new UserIdDomainValueObj(userIdStr), "web", "device-1", "127.0.0.1", "Chrome",
-                status, now, now, expiresAt, revokedAt);
+        return new SessionDomainAggregate(new SessionIdDomainValueObj(sessionIdStr),
+                new UserIdDomainValueObj(userIdStr), "web", "device-1", "127.0.0.1", "Chrome", status, now, now,
+                expiresAt, revokedAt);
     }
 
     @Test
     void saveAndFindById() {
-        SessionDomainAggregate session = createSession("session-1", "user-1", SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().plusDays(30),
-                null);
+        SessionDomainAggregate session = createSession("session-1", "user-1", SessionStatusDomainValueObj.ACTIVE,
+                LocalDateTime.now().plusDays(30), null);
         sessionRepository.save(session);
 
-        SessionDomainAggregate found = sessionRepository.findById(new SessionIdDomainValueObj("session-1")).orElseThrow();
+        SessionDomainAggregate found = sessionRepository.findById(new SessionIdDomainValueObj("session-1"))
+                .orElseThrow();
         TestIo.input("sessionId", "session-1");
         TestIo.output("userId", found.getUserId().getValue());
         TestIo.output("status", found.getStatus());
@@ -56,7 +58,8 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 LocalDateTime.now().plusDays(30), null);
         sessionRepository.save(session);
 
-        SessionDomainAggregate found = sessionRepository.findActiveById(new SessionIdDomainValueObj("session-active-1")).orElseThrow();
+        SessionDomainAggregate found = sessionRepository.findActiveById(new SessionIdDomainValueObj("session-active-1"))
+                .orElseThrow();
         TestIo.input("sessionId", "session-active-1");
         TestIo.output("userId", found.getUserId().getValue());
         assertEquals("user-2", found.getUserId().getValue());
@@ -69,19 +72,20 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         sessionRepository.save(session);
 
         TestIo.input("sessionId", "session-revoked");
-        TestIo.output("isEmpty", sessionRepository.findActiveById(new SessionIdDomainValueObj("session-revoked")).isEmpty());
+        TestIo.output("isEmpty",
+                sessionRepository.findActiveById(new SessionIdDomainValueObj("session-revoked")).isEmpty());
         assertTrue(sessionRepository.findActiveById(new SessionIdDomainValueObj("session-revoked")).isEmpty());
     }
 
     @Test
     void findActiveByUserId() {
         String userId = "user-active-sessions";
-        sessionRepository
-                .save(createSession("s1", userId, SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().plusDays(30), null));
-        sessionRepository
-                .save(createSession("s2", userId, SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().plusDays(30), null));
-        sessionRepository.save(createSession("s3", userId, SessionStatusDomainValueObj.REVOKED, LocalDateTime.now().plusDays(30),
-                LocalDateTime.now()));
+        sessionRepository.save(createSession("s1", userId, SessionStatusDomainValueObj.ACTIVE,
+                LocalDateTime.now().plusDays(30), null));
+        sessionRepository.save(createSession("s2", userId, SessionStatusDomainValueObj.ACTIVE,
+                LocalDateTime.now().plusDays(30), null));
+        sessionRepository.save(createSession("s3", userId, SessionStatusDomainValueObj.REVOKED,
+                LocalDateTime.now().plusDays(30), LocalDateTime.now()));
 
         var sessions = sessionRepository.findActiveByUserId(new UserIdDomainValueObj(userId));
         TestIo.input("userId", userId);
@@ -91,24 +95,25 @@ class SessionRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void revokeById() {
-        SessionDomainAggregate session = createSession("session-to-revoke", "user-4", SessionStatusDomainValueObj.ACTIVE,
-                LocalDateTime.now().plusDays(30), null);
+        SessionDomainAggregate session = createSession("session-to-revoke", "user-4",
+                SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().plusDays(30), null);
         sessionRepository.save(session);
 
         sessionRepository.revokeById(new SessionIdDomainValueObj("session-to-revoke"));
 
         TestIo.input("sessionId", "session-to-revoke");
-        TestIo.output("isEmpty", sessionRepository.findActiveById(new SessionIdDomainValueObj("session-to-revoke")).isEmpty());
+        TestIo.output("isEmpty",
+                sessionRepository.findActiveById(new SessionIdDomainValueObj("session-to-revoke")).isEmpty());
         assertTrue(sessionRepository.findActiveById(new SessionIdDomainValueObj("session-to-revoke")).isEmpty());
     }
 
     @Test
     void revokeByUserId() {
         String userId = "user-bulk-revoke";
-        sessionRepository
-                .save(createSession("s-bulk-1", userId, SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().plusDays(30), null));
-        sessionRepository
-                .save(createSession("s-bulk-2", userId, SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().plusDays(30), null));
+        sessionRepository.save(createSession("s-bulk-1", userId, SessionStatusDomainValueObj.ACTIVE,
+                LocalDateTime.now().plusDays(30), null));
+        sessionRepository.save(createSession("s-bulk-2", userId, SessionStatusDomainValueObj.ACTIVE,
+                LocalDateTime.now().plusDays(30), null));
 
         sessionRepository.revokeByUserId(new UserIdDomainValueObj(userId));
 

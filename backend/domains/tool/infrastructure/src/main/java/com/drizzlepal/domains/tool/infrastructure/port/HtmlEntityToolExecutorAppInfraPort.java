@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Map;
@@ -10,7 +11,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** HTML 实体编解码工具执行器。 */
 @Component
-public  class HtmlEntityToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class HtmlEntityToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {
@@ -22,11 +23,11 @@ public  class HtmlEntityToolExecutorAppInfraPort implements ToolExecutorAppPort,
         String action = ExecutorParamsDomainInfraPort.action(params, "encode");
         String text = ExecutorParamsDomainInfraPort.requireStr(params, "text", "文本");
         switch (action) {
-            case "encode":
+            case "encode" :
                 return Map.of("result", encode(text));
-            case "decode":
+            case "decode" :
                 return Map.of("result", decode(text));
-            default:
+            default :
                 throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
     }
@@ -67,23 +68,23 @@ public  class HtmlEntityToolExecutorAppInfraPort implements ToolExecutorAppPort,
                 }
                 String entity = text.substring(i + 1, end);
                 switch (entity) {
-                    case "amp":
+                    case "amp" :
                         builder.append('&');
                         break;
-                    case "lt":
+                    case "lt" :
                         builder.append('<');
                         break;
-                    case "gt":
+                    case "gt" :
                         builder.append('>');
                         break;
-                    case "quot":
+                    case "quot" :
                         builder.append('"');
                         break;
-                    case "#39":
-                    case "apos":
+                    case "#39" :
+                    case "apos" :
                         builder.append('\'');
                         break;
-                    default:
+                    default :
                         if (entity.startsWith("#x") || entity.startsWith("#X")) {
                             builder.append((char) Integer.parseInt(entity.substring(2), 16));
                         } else if (entity.startsWith("#")) {

@@ -37,7 +37,7 @@ import jakarta.validation.Valid;
 @Tag(name = "号源排班管理")
 @RestController
 @RequestMapping("/api/admin/medgo/shifts")
-public  class ShiftAdminInfraController implements InfrastructureController {
+public class ShiftAdminInfraController implements InfrastructureController {
 
     private final ShiftAdminAppService shiftAdminService;
 
@@ -46,10 +46,13 @@ public  class ShiftAdminInfraController implements InfrastructureController {
     /**
      * 构造号源排班管理控制器。
      *
-     * @param shiftAdminService    号源排班管理服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param shiftAdminService
+     *        号源排班管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ShiftAdminInfraController (ShiftAdminAppService shiftAdminService, TokenContextProvider tokenContextProvider) {
+    public ShiftAdminInfraController(ShiftAdminAppService shiftAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.shiftAdminService = shiftAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -57,7 +60,8 @@ public  class ShiftAdminInfraController implements InfrastructureController {
     /**
      * 批量生成号源排班（按医生与日期区间）。
      *
-     * @param request 生成排班请求
+     * @param request
+     *        生成排班请求
      * @return 生成数量响应
      */
     @Operation(summary = "生成排班")
@@ -76,12 +80,18 @@ public  class ShiftAdminInfraController implements InfrastructureController {
     /**
      * 分页查询号源排班。
      *
-     * @param doctorId 医生标识（可为空）
-     * @param deptId   科室标识（可为空）
-     * @param dateFrom 起始日期（可为空）
-     * @param dateTo   结束日期（可为空）
-     * @param page     页码
-     * @param size     每页大小
+     * @param doctorId
+     *        医生标识（可为空）
+     * @param deptId
+     *        科室标识（可为空）
+     * @param dateFrom
+     *        起始日期（可为空）
+     * @param dateTo
+     *        结束日期（可为空）
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 号源排班分页响应
      */
     @Operation(summary = "分页查询号源排班")
@@ -103,8 +113,10 @@ public  class ShiftAdminInfraController implements InfrastructureController {
     /**
      * 更新排班信息（时段/费用/号量）。
      *
-     * @param id      号源排班标识
-     * @param request 更新排班请求
+     * @param id
+     *        号源排班标识
+     * @param request
+     *        更新排班请求
      * @return 号源排班响应
      */
     @Operation(summary = "更新排班")
@@ -114,14 +126,15 @@ public  class ShiftAdminInfraController implements InfrastructureController {
             @Valid @RequestBody ShiftUpdateInfraRequest request) {
         requireOperator();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/medgo/shifts/{id} update id={}", id);
-        return ResponseEntity.ok(toResponse(shiftAdminService.update(
-                new UpdateShiftAppDto(id, request.getTimeRange(), request.getFee(), request.getTotalQuota()))));
+        return ResponseEntity.ok(toResponse(shiftAdminService
+                .update(new UpdateShiftAppDto(id, request.getTimeRange(), request.getFee(), request.getTotalQuota()))));
     }
 
     /**
      * 停诊排班（不可再预约）。
      *
-     * @param id 号源排班标识
+     * @param id
+     *        号源排班标识
      * @return 号源排班响应
      */
     @Operation(summary = "停诊排班")
@@ -136,7 +149,8 @@ public  class ShiftAdminInfraController implements InfrastructureController {
     /**
      * 恢复排班为开放。
      *
-     * @param id 号源排班标识
+     * @param id
+     *        号源排班标识
      * @return 号源排班响应
      */
     @Operation(summary = "恢复排班")

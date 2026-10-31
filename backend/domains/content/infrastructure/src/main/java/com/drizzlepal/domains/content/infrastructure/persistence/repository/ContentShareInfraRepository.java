@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.util.Optional;
@@ -11,13 +12,13 @@ import com.drizzlepal.domains.content.infrastructure.assembler.ContentShareInfra
 import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentShareInfraMapper;
 
 @Repository
-public  class ContentShareInfraRepository implements ContentShareRepositoryDomainRepository, InfrastructureRepository {
+public class ContentShareInfraRepository implements ContentShareRepositoryDomainRepository, InfrastructureRepository {
 
     private final ContentShareInfraMapper contentShareMapper;
 
     private final ContentShareInfraAssembler contentShareAssembler;
 
-    public ContentShareInfraRepository (ContentShareInfraMapper contentShareMapper,
+    public ContentShareInfraRepository(ContentShareInfraMapper contentShareMapper,
             ContentShareInfraAssembler contentShareAssembler) {
         this.contentShareMapper = contentShareMapper;
         this.contentShareAssembler = contentShareAssembler;

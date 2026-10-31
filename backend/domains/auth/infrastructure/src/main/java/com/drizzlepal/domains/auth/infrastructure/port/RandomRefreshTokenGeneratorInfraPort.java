@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.security.SecureRandom;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
 
 @Component
-public  class RandomRefreshTokenGeneratorInfraPort implements RefreshTokenGeneratorAppPort, InfrastructurePort {
+public class RandomRefreshTokenGeneratorInfraPort implements RefreshTokenGeneratorAppPort, InfrastructurePort {
 
     private static final int TOKEN_BYTES = 32;
 

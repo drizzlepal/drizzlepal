@@ -12,11 +12,11 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public interface RiskAppService extends ApplicationService {
 
-    RiskRuleDomainValueObj create(String code, String name, String scene, int priority, String conditionsJson, String action,
-            String message, String operatorId);
+    RiskRuleDomainValueObj create(String code, String name, String scene, int priority, String conditionsJson,
+            String action, String message, String operatorId);
 
-    RiskRuleDomainValueObj update(String id, String name, String scene, int priority, String conditionsJson, String action,
-            String message, String operatorId);
+    RiskRuleDomainValueObj update(String id, String name, String scene, int priority, String conditionsJson,
+            String action, String message, String operatorId);
 
     void enable(String id, String operatorId);
 

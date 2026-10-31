@@ -21,7 +21,8 @@ public interface StaffingAdminAppService extends ApplicationService {
 
     void deleteDepartment(String departmentId);
 
-    PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page, int size);
+    PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page,
+            int size);
 
     DoctorAppDto createDoctor(CreateDoctorAppDto command);
 

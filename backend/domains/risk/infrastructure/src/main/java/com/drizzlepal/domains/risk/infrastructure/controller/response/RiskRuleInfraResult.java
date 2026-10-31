@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -6,7 +7,7 @@ import java.time.LocalDateTime;
 /**
  * 风控规则响应体。
  */
-public  class RiskRuleInfraResult implements InfrastructureResponse {
+public class RiskRuleInfraResult implements InfrastructureResponse {
 
     private String id;
 
@@ -35,10 +36,10 @@ public  class RiskRuleInfraResult implements InfrastructureResponse {
     private String updatedBy;
 
     /** 无参构造。 */
-    public RiskRuleInfraResult () {}
+    public RiskRuleInfraResult() {}
 
     /** 全参构造。 */
-    public RiskRuleInfraResult (String id, String code, String name, String scene, int priority, String conditionsJson,
+    public RiskRuleInfraResult(String id, String code, String name, String scene, int priority, String conditionsJson,
             String action, String message, String status, LocalDateTime createdAt, LocalDateTime updatedAt,
             String createdBy, String updatedBy) {
         this.id = id;

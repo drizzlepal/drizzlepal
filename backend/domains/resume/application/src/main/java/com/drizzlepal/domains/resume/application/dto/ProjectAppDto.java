@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 项目经历结果。 */
-public class ProjectAppDto  implements ApplicationDto{
+public class ProjectAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -29,16 +29,26 @@ public class ProjectAppDto  implements ApplicationDto{
     /**
      * 构造项目经历结果。
      *
-     * @param id           项目经历 ID
-     * @param name         项目名称
-     * @param organization 所属组织
-     * @param role         担任角色
-     * @param startDate    开始时间（yyyy-MM）
-     * @param endDate      结束时间（yyyy-MM，可空表示至今）
-     * @param techStack    技术栈
-     * @param highlights   亮点
-     * @param description  描述
-     * @param createdAt    创建时间
+     * @param id
+     *        项目经历 ID
+     * @param name
+     *        项目名称
+     * @param organization
+     *        所属组织
+     * @param role
+     *        担任角色
+     * @param startDate
+     *        开始时间（yyyy-MM）
+     * @param endDate
+     *        结束时间（yyyy-MM，可空表示至今）
+     * @param techStack
+     *        技术栈
+     * @param highlights
+     *        亮点
+     * @param description
+     *        描述
+     * @param createdAt
+     *        创建时间
      */
     public ProjectAppDto(String id, String name, String organization, String role, String startDate, String endDate,
             String techStack, String highlights, String description, LocalDateTime createdAt) {

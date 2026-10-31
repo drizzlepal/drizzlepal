@@ -42,7 +42,8 @@ public interface BackupDatabasePortDomainPort extends DomainPort {
      *        行消费者
      * @return 实际读取的行数
      */
-    long readTableRows(TableIdentityDomainValueObj table, TableMetadataDomainValueObj metadata, RowConsumerDomainPort consumer);
+    long readTableRows(TableIdentityDomainValueObj table, TableMetadataDomainValueObj metadata,
+            RowConsumerDomainPort consumer);
 
     /**
      * 在单事务内执行整批脚本文件（纯 upsert 语义）。执行前尝试关闭外键触发器，

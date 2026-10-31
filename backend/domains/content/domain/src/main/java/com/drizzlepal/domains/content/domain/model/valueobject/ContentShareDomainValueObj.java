@@ -26,7 +26,8 @@ public final class ContentShareDomainValueObj extends AbstractDomainValueObject 
      * @param createdAt
      *        创建时间
      */
-    public ContentShareDomainValueObj(String token, String contentId, LocalDateTime expiresAt, LocalDateTime createdAt) {
+    public ContentShareDomainValueObj(String token, String contentId, LocalDateTime expiresAt,
+            LocalDateTime createdAt) {
         this.token = token;
         this.contentId = contentId;
         this.expiresAt = expiresAt;

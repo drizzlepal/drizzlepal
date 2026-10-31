@@ -1,11 +1,12 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 @Schema(description = "更新资源请求")
-public  class ResourceUpdateInfraRequest implements InfrastructureRequest {
+public class ResourceUpdateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "资源类型不能为空")
     @Schema(description = "资源类型: API, MENU, PAGE, BUTTON", requiredMode = Schema.RequiredMode.REQUIRED)

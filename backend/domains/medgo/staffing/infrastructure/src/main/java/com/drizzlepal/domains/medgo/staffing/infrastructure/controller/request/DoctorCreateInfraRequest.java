@@ -8,7 +8,7 @@ import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomai
 import jakarta.validation.constraints.NotBlank;
 
 /** 创建医生请求。 */
-public  class DoctorCreateInfraRequest implements InfrastructureRequest {
+public class DoctorCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "所属科室不能为空")
     private String deptId;

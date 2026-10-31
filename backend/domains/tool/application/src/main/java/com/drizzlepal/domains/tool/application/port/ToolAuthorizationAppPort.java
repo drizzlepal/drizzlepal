@@ -8,16 +8,20 @@ public interface ToolAuthorizationAppPort extends ApplicationPort {
     /**
      * 校验用户在指定资源下是否有权访问，无权抛 {@code AccessDeniedException}。
      *
-     * @param userId     操作人
-     * @param resourceId 动作级资源码（api.admin.tools.*）
+     * @param userId
+     *        操作人
+     * @param resourceId
+     *        动作级资源码（api.admin.tools.*）
      */
     void ensureResourceGranted(String userId, String resourceId);
 
     /**
      * 判定用户在指定资源下是否有权访问。
      *
-     * @param userId     操作人
-     * @param resourceId 动作级资源码
+     * @param userId
+     *        操作人
+     * @param resourceId
+     *        动作级资源码
      * @return 是否有权
      */
     boolean isResourceGranted(String userId, String resourceId);

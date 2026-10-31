@@ -21,7 +21,7 @@ import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.Comm
 import com.drizzlepal.domains.message.infrastructure.persistence.mapper.CommentInfraMapper;
 
 /** CommentInfraRepository 测试。 */
-class CommentRepositoryImplTestDomainRepository{
+class CommentRepositoryImplTestDomainRepository {
 
     @Test
     void testSaveSetsIdAndAuditFields() {
@@ -42,7 +42,8 @@ class CommentRepositoryImplTestDomainRepository{
 
         CommentInfraRepository repo = new CommentInfraRepository(mapper, null, tokenContextProvider);
 
-        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null, "great post");
+        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
+                "great post");
         CommentDomainAggregate result = repo.save(comment);
 
         assertNotNull(result.getId());
@@ -119,7 +120,8 @@ class CommentRepositoryImplTestDomainRepository{
         CommentInfraMapper mapper = mock(CommentInfraMapper.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
-        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null, "content");
+        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
+                "content");
         CommentInfraDataObj existingDO = new CommentInfraDataObj();
         existingDO.setId("cmt-1");
         existingDO.setDeleted(false);

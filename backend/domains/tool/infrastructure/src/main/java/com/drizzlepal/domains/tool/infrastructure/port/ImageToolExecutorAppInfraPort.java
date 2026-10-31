@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.awt.Color;
@@ -22,7 +23,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
  * </p>
  */
 @Component
-public  class ImageToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class ImageToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {
@@ -36,25 +37,25 @@ public  class ImageToolExecutorAppInfraPort implements ToolExecutorAppPort, Infr
         BufferedImage source = ImageIoDomainInfraPort.decode(imageBase64);
         BufferedImage result;
         switch (action) {
-            case "resize":
+            case "resize" :
                 result = resize(source, params);
                 break;
-            case "crop":
+            case "crop" :
                 result = crop(source, params);
                 break;
-            case "rotate":
+            case "rotate" :
                 result = rotate(source, params);
                 break;
-            case "flip":
+            case "flip" :
                 result = flip(source, params);
                 break;
-            case "grayscale":
+            case "grayscale" :
                 result = grayscale(source);
                 break;
-            case "convert":
+            case "convert" :
                 result = source;
                 break;
-            default:
+            default :
                 throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
         String format = ImageIoDomainInfraPort.normalizeFormat(ExecutorParamsDomainInfraPort.str(params, "format"));

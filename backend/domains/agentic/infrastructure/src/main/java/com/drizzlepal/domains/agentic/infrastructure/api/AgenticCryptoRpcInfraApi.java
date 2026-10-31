@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.nio.charset.StandardCharsets;
@@ -26,7 +27,7 @@ import com.drizzlepal.domains.agentic.infrastructure.exception.AgenticEncryption
  */
 @Component
 @DubboService
-public  class AgenticCryptoRpcInfraApi implements AgenticCryptoRpcApi, InfrastructureApi {
+public class AgenticCryptoRpcInfraApi implements AgenticCryptoRpcApi, InfrastructureApi {
 
     private static final int GCM_IV_LENGTH = 12;
 
@@ -41,9 +42,10 @@ public  class AgenticCryptoRpcInfraApi implements AgenticCryptoRpcApi, Infrastru
     /**
      * 构造跨域加解密门面实现。
      *
-     * @param encryptionKey 域统一加密密钥（{@code drizzlepal.agentic.encryption.key}）
+     * @param encryptionKey
+     *        域统一加密密钥（{@code drizzlepal.agentic.encryption.key}）
      */
-    public AgenticCryptoRpcInfraApi (@Value("${drizzlepal.agentic.encryption.key:}") String encryptionKey) {
+    public AgenticCryptoRpcInfraApi(@Value("${drizzlepal.agentic.encryption.key:}") String encryptionKey) {
         this.encryptionKey = encryptionKey;
     }
 

@@ -1,11 +1,12 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
 /** 内容-标签关联表数据对象。 */
-public  class ContentTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
+public class ContentTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
     private String contentId;
 

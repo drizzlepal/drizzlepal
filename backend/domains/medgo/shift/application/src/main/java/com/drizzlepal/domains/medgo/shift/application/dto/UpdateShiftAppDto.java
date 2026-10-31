@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 更新排班命令。 */
-public class UpdateShiftAppDto  implements ApplicationDto{
+public class UpdateShiftAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -17,10 +17,14 @@ public class UpdateShiftAppDto  implements ApplicationDto{
     /**
      * 构造更新排班命令。
      *
-     * @param id         号源排班标识
-     * @param timeRange  时段描述
-     * @param fee        挂号费用
-     * @param totalQuota 总号源数
+     * @param id
+     *        号源排班标识
+     * @param timeRange
+     *        时段描述
+     * @param fee
+     *        挂号费用
+     * @param totalQuota
+     *        总号源数
      */
     public UpdateShiftAppDto(String id, String timeRange, BigDecimal fee, int totalQuota) {
         this.id = id;

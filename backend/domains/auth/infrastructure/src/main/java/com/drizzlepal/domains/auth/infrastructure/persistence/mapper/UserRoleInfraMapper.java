@@ -13,7 +13,7 @@ import org.apache.ibatis.annotations.Select;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserRoleRelationInfraDataObj;
 
 @Mapper
-public  interface UserRoleInfraMapper extends InfrastructureMapper<UserRoleRelationInfraDataObj> {
+public interface UserRoleInfraMapper extends InfrastructureMapper<UserRoleRelationInfraDataObj> {
 
     @Insert("""
             insert into user_roles(user_id, role_id, created_at)

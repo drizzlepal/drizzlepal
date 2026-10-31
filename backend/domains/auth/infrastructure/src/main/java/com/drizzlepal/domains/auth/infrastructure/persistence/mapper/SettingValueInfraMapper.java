@@ -12,7 +12,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 
 /** 设置值 Mapper。 */
 @Mapper
-public  interface SettingValueInfraMapper extends InfrastructureMapper<SettingValueInfraDataObj> {
+public interface SettingValueInfraMapper extends InfrastructureMapper<SettingValueInfraDataObj> {
 
     @Insert("""
             insert into setting_value (id, setting_id, scope_type, scope_id, value, deleted,
@@ -30,8 +30,8 @@ public  interface SettingValueInfraMapper extends InfrastructureMapper<SettingVa
                 and (scope_id = #{scopeId} or (scope_id is null and #{scopeId} is null))
                 and deleted = false
             """)
-    SettingValueInfraDataObj selectBySettingIdAndScope(@Param("settingId") String settingId, @Param("scopeType") String scopeType,
-            @Param("scopeId") String scopeId);
+    SettingValueInfraDataObj selectBySettingIdAndScope(@Param("settingId") String settingId,
+            @Param("scopeType") String scopeType, @Param("scopeId") String scopeId);
 
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,

@@ -11,7 +11,8 @@ public class SessionIdDomainValueObj extends AbstractDomainValueObject {
     /**
      * 构造会话ID。
      *
-     * @param value 会话标识值
+     * @param value
+     *        会话标识值
      */
     public SessionIdDomainValueObj(String value) {
         if (value == null || value.isBlank()) {

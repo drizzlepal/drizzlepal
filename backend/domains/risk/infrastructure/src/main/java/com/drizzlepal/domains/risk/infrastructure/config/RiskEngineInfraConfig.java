@@ -19,28 +19,34 @@ import java.util.List;
  * 风控域引擎装配：从仓储加载规则/黑白名单，构造 RiskEngineDomainService 单例。
  */
 @Configuration
-public  class RiskEngineInfraConfig implements InfrastructureConfig {
+public class RiskEngineInfraConfig implements InfrastructureConfig {
 
     /**
      * 构造风险判定引擎：从仓储加载全部启用规则与黑白名单。
      *
-     * @param ruleRepository      风控规则仓储
-     * @param whitelistRepository 白名单仓储
-     * @param blacklistRepository 黑名单仓储
+     * @param ruleRepository
+     *        风控规则仓储
+     * @param whitelistRepository
+     *        白名单仓储
+     * @param blacklistRepository
+     *        黑名单仓储
      * @return 风险判定引擎
      */
     @Bean
-    public RiskEngineDomainService riskEngine(RiskRuleRepositoryDomainRepository ruleRepository, RiskWhitelistRepositoryDomainRepository whitelistRepository,
+    public RiskEngineDomainService riskEngine(RiskRuleRepositoryDomainRepository ruleRepository,
+            RiskWhitelistRepositoryDomainRepository whitelistRepository,
             RiskBlacklistRepositoryDomainRepository blacklistRepository) {
         List<RiskRuleDomainValueObj> rules = ruleRepository
-                .page(new com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQueryDomainValueObj(1, 10000, null, null, null,
-                        "ACTIVE", null))
+                .page(new com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQueryDomainValueObj(1, 10000,
+                        null, null, null, "ACTIVE", null))
                 .getRecords();
-        List<RiskWhitelistDomainValueObj> whitelists = whitelistRepository.page(
-                new com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistQueryDomainValueObj(1, 10000, null, null, null))
+        List<RiskWhitelistDomainValueObj> whitelists = whitelistRepository
+                .page(new com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistQueryDomainValueObj(1,
+                        10000, null, null, null))
                 .getRecords();
-        List<RiskBlacklistDomainValueObj> blacklists = blacklistRepository.page(
-                new com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistQueryDomainValueObj(1, 10000, null, null, null))
+        List<RiskBlacklistDomainValueObj> blacklists = blacklistRepository
+                .page(new com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistQueryDomainValueObj(1,
+                        10000, null, null, null))
                 .getRecords();
         return new RiskEngineImplDomainService(rules, whitelists, blacklists);
     }

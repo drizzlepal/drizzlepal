@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ProviderDomainAggregate;
@@ -19,11 +20,14 @@ import java.util.Optional;
 
 /** 提供商仓储实现。 */
 @Repository
-public  class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderInfraMapper, ProviderInfraDataObj> implements ProviderRepositoryDomainRepository, InfrastructureRepository {
+public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderInfraMapper, ProviderInfraDataObj>
+        implements
+            ProviderRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
-    public ProviderInfraRepository (ProviderInfraMapper providerMapper, TokenContextProvider tokenContextProvider) {
+    public ProviderInfraRepository(ProviderInfraMapper providerMapper, TokenContextProvider tokenContextProvider) {
         super(providerMapper);
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -60,8 +64,8 @@ public  class ProviderInfraRepository extends BaseMybatisPlusRepository<Provider
 
     @Override
     public boolean existsByNameAndIdNot(String name, ProviderIdDomainValueObj id) {
-        LambdaQueryWrapper<ProviderInfraDataObj> wrapper = new LambdaQueryWrapper<ProviderInfraDataObj>().eq(ProviderInfraDataObj::getName, name)
-                .eq(ProviderInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<ProviderInfraDataObj> wrapper = new LambdaQueryWrapper<ProviderInfraDataObj>()
+                .eq(ProviderInfraDataObj::getName, name).eq(ProviderInfraDataObj::getDeleted, Boolean.FALSE);
         if (id != null) {
             wrapper.ne(ProviderInfraDataObj::getId, id.getValue().toString());
         }

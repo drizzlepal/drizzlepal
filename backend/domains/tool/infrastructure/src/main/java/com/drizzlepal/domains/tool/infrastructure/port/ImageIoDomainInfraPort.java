@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.awt.image.BufferedImage;
@@ -17,17 +18,18 @@ import javax.imageio.stream.MemoryCacheImageOutputStream;
 import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
 
 /** 图像 IO 工具：Base64 与 BufferedImage 互转、格式探测、质量压缩。 */
-final  class ImageIoDomainInfraPort implements InfrastructurePort {
+final class ImageIoDomainInfraPort implements InfrastructurePort {
 
     /** 支持的输入/输出格式。 */
     static final Set<String> SUPPORTED_FORMATS = Set.of("png", "jpeg", "jpg", "gif", "bmp", "wbmp");
 
-    private ImageIoDomainInfraPort () {}
+    private ImageIoDomainInfraPort() {}
 
     /**
      * 从 Base64 解码图像（支持 data URI 前缀）。
      *
-     * @param base64 Base64 字符串
+     * @param base64
+     *        Base64 字符串
      * @return 缓冲图像
      */
     static BufferedImage decode(String base64) {
@@ -57,9 +59,12 @@ final  class ImageIoDomainInfraPort implements InfrastructurePort {
     /**
      * 编码图像为 Base64（JPEG 带质量压缩，其余默认质量）。
      *
-     * @param image   缓冲图像
-     * @param format  输出格式（png/jpeg/gif/bmp）
-     * @param quality JPEG 质量 0~1（对非 JPEG 无效）
+     * @param image
+     *        缓冲图像
+     * @param format
+     *        输出格式（png/jpeg/gif/bmp）
+     * @param quality
+     *        JPEG 质量 0~1（对非 JPEG 无效）
      * @return Base64 字符串
      */
     static String encode(BufferedImage image, String format, float quality) {
@@ -89,7 +94,8 @@ final  class ImageIoDomainInfraPort implements InfrastructurePort {
     /**
      * 规范化图片格式名（空值回落 png，jpg 归一为 jpeg）。
      *
-     * @param format 原始格式名，可为 null/空白
+     * @param format
+     *        原始格式名，可为 null/空白
      * @return 规范化后的格式名
      */
     static String normalizeFormat(String format) {

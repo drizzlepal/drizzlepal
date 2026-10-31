@@ -13,7 +13,7 @@ import org.apache.ibatis.annotations.Select;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionResourceRelationInfraDataObj;
 
 @Mapper
-public  interface PermissionResourceInfraMapper extends InfrastructureMapper<PermissionResourceRelationInfraDataObj> {
+public interface PermissionResourceInfraMapper extends InfrastructureMapper<PermissionResourceRelationInfraDataObj> {
 
     @Insert("""
             insert into permission_resources(permission_id, resource_id, created_at)

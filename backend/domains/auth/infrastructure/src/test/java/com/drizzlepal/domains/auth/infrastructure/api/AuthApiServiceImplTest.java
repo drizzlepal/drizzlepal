@@ -77,7 +77,8 @@ class AuthApiServiceImplTest {
 
     @Test
     void resolveResourceAccess_shouldDelegateAndMapGrantedWithScope() {
-        DataAccessScopeDomainValueObj scope = new DataAccessScopeDomainValueObj(true, Set.of("c1"), Set.of(), Set.of(), Set.of());
+        DataAccessScopeDomainValueObj scope = new DataAccessScopeDomainValueObj(true, Set.of("c1"), Set.of(), Set.of(),
+                Set.of());
         when(authorizationService.resolveResourceAccess("user-1", "api.admin.tags.page"))
                 .thenReturn(new ResourceAccessAppDto(true, scope));
 

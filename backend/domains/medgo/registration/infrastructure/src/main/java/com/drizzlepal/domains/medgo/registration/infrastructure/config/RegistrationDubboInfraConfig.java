@@ -16,7 +16,7 @@ import com.drizzlepal.domains.medgo.shift.api.ShiftRpcApi;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.medgo.registration")
-public  class RegistrationDubboInfraConfig implements InfrastructureConfig {
+public class RegistrationDubboInfraConfig implements InfrastructureConfig {
 
     @Bean("shiftApiService")
     public ReferenceBean<ShiftRpcApi> shiftApiService() {

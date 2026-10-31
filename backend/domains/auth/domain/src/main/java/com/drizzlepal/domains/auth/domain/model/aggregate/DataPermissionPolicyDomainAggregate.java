@@ -33,8 +33,8 @@ public class DataPermissionPolicyDomainAggregate extends AbstractAuditableAggreg
      * @param scopeType
      *        数据范围类型
      */
-    public DataPermissionPolicyDomainAggregate(DataPermissionPolicyIdDomainValueObj id, RoleIdDomainValueObj roleId, ResourceIdDomainValueObj resourceId,
-            DataScopeTypeDomainEnum scopeType) {
+    public DataPermissionPolicyDomainAggregate(DataPermissionPolicyIdDomainValueObj id, RoleIdDomainValueObj roleId,
+            ResourceIdDomainValueObj resourceId, DataScopeTypeDomainEnum scopeType) {
         this(id, roleId, resourceId, scopeType, List.of());
     }
 
@@ -52,8 +52,8 @@ public class DataPermissionPolicyDomainAggregate extends AbstractAuditableAggreg
      * @param scopeValues
      *        作用域值列表（白/黑名单对应的ID集合）
      */
-    public DataPermissionPolicyDomainAggregate(DataPermissionPolicyIdDomainValueObj id, RoleIdDomainValueObj roleId, ResourceIdDomainValueObj resourceId,
-            DataScopeTypeDomainEnum scopeType, List<String> scopeValues) {
+    public DataPermissionPolicyDomainAggregate(DataPermissionPolicyIdDomainValueObj id, RoleIdDomainValueObj roleId,
+            ResourceIdDomainValueObj resourceId, DataScopeTypeDomainEnum scopeType, List<String> scopeValues) {
         this.id = id;
         this.roleId = roleId;
         this.resourceId = resourceId;

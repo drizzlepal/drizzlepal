@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -25,7 +26,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
  * </p>
  */
 @Component
-public  class AesToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class AesToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     private static final int AES_BLOCK = 16;
 
@@ -42,7 +43,8 @@ public  class AesToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         String text = ExecutorParamsDomainInfraPort.requireStr(params, "text", "文本");
         String key = ExecutorParamsDomainInfraPort.requireStr(params, "key", "密钥");
         String mode = ExecutorParamsDomainInfraPort.choice(params, "mode", "CBC", "CBC", "GCM", "ECB");
-        String padding = ExecutorParamsDomainInfraPort.choice(params, "padding", "PKCS5Padding", "PKCS5Padding", "NoPadding");
+        String padding = ExecutorParamsDomainInfraPort.choice(params, "padding", "PKCS5Padding", "PKCS5Padding",
+                "NoPadding");
         Base64.Encoder encoder = Base64.getEncoder();
         Base64.Decoder decoder = Base64.getDecoder();
         try {
@@ -56,7 +58,8 @@ public  class AesToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         } catch (ToolExecutionExceptionDomainException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new ToolExecutionExceptionDomainException("AES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败", ex);
+            throw new ToolExecutionExceptionDomainException("AES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败",
+                    ex);
         }
     }
 
@@ -75,7 +78,8 @@ public  class AesToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
             byte[] payload = new byte[iv.length + encrypted.length];
             System.arraycopy(iv, 0, payload, 0, iv.length);
             System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainInfraPort.toHex(iv), "mode", mode);
+            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainInfraPort.toHex(iv),
+                    "mode", mode);
         }
         byte[] payload = decoder.decode(text);
         byte[] iv = new byte[AES_BLOCK];
@@ -100,7 +104,8 @@ public  class AesToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
             byte[] payload = new byte[iv.length + encrypted.length];
             System.arraycopy(iv, 0, payload, 0, iv.length);
             System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainInfraPort.toHex(iv), "mode", "GCM");
+            return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainInfraPort.toHex(iv),
+                    "mode", "GCM");
         }
         byte[] payload = decoder.decode(text);
         byte[] iv = new byte[GCM_IV];

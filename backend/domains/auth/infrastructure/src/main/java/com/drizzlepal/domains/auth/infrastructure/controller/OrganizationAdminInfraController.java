@@ -37,13 +37,13 @@ import jakarta.validation.Valid;
 @Tag(name = "组织管理")
 @RestController
 @RequestMapping("/api/admin/organizations")
-public  class OrganizationAdminInfraController implements InfrastructureController {
+public class OrganizationAdminInfraController implements InfrastructureController {
 
     private final OrganizationAppService organizationAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public OrganizationAdminInfraController (OrganizationAppService organizationAdminService,
+    public OrganizationAdminInfraController(OrganizationAppService organizationAdminService,
             TokenContextProvider tokenContextProvider) {
         this.organizationAdminService = organizationAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -52,7 +52,8 @@ public  class OrganizationAdminInfraController implements InfrastructureControll
     /**
      * 创建组织。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的组织
      */
     @Operation(summary = "创建组织")
@@ -68,8 +69,10 @@ public  class OrganizationAdminInfraController implements InfrastructureControll
     /**
      * 更新组织。
      *
-     * @param id      组织编码
-     * @param request 更新请求
+     * @param id
+     *        组织编码
+     * @param request
+     *        更新请求
      * @return 更新后的组织
      */
     @Operation(summary = "更新组织")
@@ -86,7 +89,8 @@ public  class OrganizationAdminInfraController implements InfrastructureControll
     /**
      * 查询组织详情。
      *
-     * @param id 组织编码
+     * @param id
+     *        组织编码
      * @return 组织详情
      */
     @Operation(summary = "查询组织详情")
@@ -113,9 +117,12 @@ public  class OrganizationAdminInfraController implements InfrastructureControll
     /**
      * 分页查询组织。
      *
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 名称关键字
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
      * @return 组织分页结果
      */
     @Operation(summary = "分页查询组织")
@@ -134,7 +141,8 @@ public  class OrganizationAdminInfraController implements InfrastructureControll
     /**
      * 删除组织。
      *
-     * @param id 组织编码
+     * @param id
+     *        组织编码
      * @return 无内容响应
      */
     @Operation(summary = "删除组织")

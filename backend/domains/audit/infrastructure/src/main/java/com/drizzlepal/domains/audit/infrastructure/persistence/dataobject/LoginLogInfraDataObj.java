@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -11,7 +12,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
  * 认证审计日志持久化对象（不可变事件，无软删除/审计列）。
  */
 @TableName("login_logs")
-public  class LoginLogInfraDataObj implements InfrastructureDataObject {
+public class LoginLogInfraDataObj implements InfrastructureDataObject {
 
     @TableId(value = "id", type = IdType.INPUT)
     private String id;

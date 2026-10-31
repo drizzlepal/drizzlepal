@@ -32,8 +32,10 @@ class UserTestDomainAggregate implements DomainAggregate {
     void setUp() {
         password = new PasswordDomainValueObj("encoded-password");
         UserIdDomainValueObj userId = new UserIdDomainValueObj("user-1");
-        Set<RoleIdDomainValueObj> roles = Set.of(new RoleIdDomainValueObj("role-1"), new RoleIdDomainValueObj("role-2"));
-        user = new UserDomainAggregate(userId, "testuser", password, "test@example.com", "13800138000", roles, UserStatusDomainEnum.ACTIVE);
+        Set<RoleIdDomainValueObj> roles = Set.of(new RoleIdDomainValueObj("role-1"),
+                new RoleIdDomainValueObj("role-2"));
+        user = new UserDomainAggregate(userId, "testuser", password, "test@example.com", "13800138000", roles,
+                UserStatusDomainEnum.ACTIVE);
     }
 
     @Test

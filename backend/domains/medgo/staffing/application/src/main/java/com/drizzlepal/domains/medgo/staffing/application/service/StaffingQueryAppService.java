@@ -12,7 +12,8 @@ public interface StaffingQueryAppService extends ApplicationService {
 
     PageResult<DepartmentAppDto> listDepartments(int page, int size);
 
-    PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page, int size);
+    PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page,
+            int size);
 
     DoctorAppDto getDoctor(String id);
 

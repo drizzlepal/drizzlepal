@@ -24,7 +24,8 @@ import com.drizzlepal.commons.test.TestIo;
 @SpringBootTest(classes = SpringDocGroupRouteLogTest.MinimalWebApp.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = { "springdoc.api-docs.path=/docs/tag/v3/api-docs",
-        "springdoc.swagger-ui.path=/docs/tag/swagger-ui.html", "drizzlepal.openapi.group-docs-prefix=/drizzlepal/apidoc" })
+        "springdoc.swagger-ui.path=/docs/tag/swagger-ui.html",
+        "drizzlepal.openapi.group-docs-prefix=/drizzlepal/apidoc" })
 @ExtendWith(OutputCaptureExtension.class)
 class SpringDocGroupRouteLogTest {
 

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -18,7 +19,12 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 /** 系统备份仓储实现（审计操作人统一取令牌上下文中的 userId）。 */
 @Repository
-public  class SystemBackupInfraRepository extends BaseMybatisPlusRepository<SystemBackupInfraMapper, SystemBackupInfraDataObj> implements SystemBackupRepositoryDomainRepository, InfrastructureRepository {
+public class SystemBackupInfraRepository
+        extends
+            BaseMybatisPlusRepository<SystemBackupInfraMapper, SystemBackupInfraDataObj>
+        implements
+            SystemBackupRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -30,7 +36,7 @@ public  class SystemBackupInfraRepository extends BaseMybatisPlusRepository<Syst
      * @param tokenContextProvider
      *        令牌上下文提供者
      */
-    public SystemBackupInfraRepository (SystemBackupInfraMapper mapper, TokenContextProvider tokenContextProvider) {
+    public SystemBackupInfraRepository(SystemBackupInfraMapper mapper, TokenContextProvider tokenContextProvider) {
         super(mapper);
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -88,9 +94,10 @@ public  class SystemBackupInfraRepository extends BaseMybatisPlusRepository<Syst
     }
 
     private SystemBackupDomainAggregate toDomain(SystemBackupInfraDataObj dataObject) {
-        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(dataObject.getId(), dataObject.getObjectKey(),
-                dataObject.getFileName(), dataObject.getFileSize(), dataObject.getTableCount(),
-                dataObject.getRowCount(), dataObject.getObjectCount(), dataObject.getObjectBytes());
+        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(dataObject.getId(),
+                dataObject.getObjectKey(), dataObject.getFileName(), dataObject.getFileSize(),
+                dataObject.getTableCount(), dataObject.getRowCount(), dataObject.getObjectCount(),
+                dataObject.getObjectBytes());
         backup.setCreatedBy(dataObject.getCreatedBy());
         backup.setUpdatedBy(dataObject.getUpdatedBy());
         backup.setCreatedAt(dataObject.getCreatedAt());

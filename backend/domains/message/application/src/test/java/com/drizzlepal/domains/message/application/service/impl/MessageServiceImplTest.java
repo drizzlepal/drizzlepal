@@ -119,7 +119,8 @@ class MessageServiceImplTest {
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
 
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", null, "great post");
-        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null, "great post");
+        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
+                "great post");
         when(commentRepository.save(any(CommentDomainAggregate.class))).thenReturn(comment);
 
         MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
@@ -135,7 +136,8 @@ class MessageServiceImplTest {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
 
-        CommentDomainAggregate parent = new CommentDomainAggregate("parent-1", "POST", "target-1", "user-1", "top-1", "already nested");
+        CommentDomainAggregate parent = new CommentDomainAggregate("parent-1", "POST", "target-1", "user-1", "top-1",
+                "already nested");
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "parent-1", "deep reply");
         when(commentRepository.findById("parent-1")).thenReturn(Optional.of(parent));
 
@@ -162,7 +164,8 @@ class MessageServiceImplTest {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
 
-        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null, "content");
+        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
+                "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
         MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
@@ -175,7 +178,8 @@ class MessageServiceImplTest {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
 
-        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null, "content");
+        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
+                "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
         MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
@@ -200,8 +204,10 @@ class MessageServiceImplTest {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
 
-        CommentDomainAggregate top = new CommentDomainAggregate("top-1", "POST", "target-1", "user-1", null, "top comment");
-        CommentDomainAggregate child = new CommentDomainAggregate("child-1", "POST", "target-1", "user-2", "top-1", "reply");
+        CommentDomainAggregate top = new CommentDomainAggregate("top-1", "POST", "target-1", "user-1", null,
+                "top comment");
+        CommentDomainAggregate child = new CommentDomainAggregate("child-1", "POST", "target-1", "user-2", "top-1",
+                "reply");
         when(commentRepository.findTopLevelByTarget(eq("POST"), eq("target-1"), eq(0), eq(20)))
                 .thenReturn(List.of(top));
         when(commentRepository.countTopLevelByTarget(eq("POST"), eq("target-1"))).thenReturn(1L);
@@ -221,7 +227,8 @@ class MessageServiceImplTest {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
 
-        CommentDomainAggregate top = new CommentDomainAggregate("top-1", "POST", "target-1", "user-1", null, "top comment");
+        CommentDomainAggregate top = new CommentDomainAggregate("top-1", "POST", "target-1", "user-1", null,
+                "top comment");
         when(commentRepository.findTopLevelByTarget(eq("POST"), eq("target-1"), eq(0), eq(20)))
                 .thenReturn(List.of(top));
         // 数据库中有 1 条顶层 + 3 条子回复，total 应为 1（顶层数），而非 4

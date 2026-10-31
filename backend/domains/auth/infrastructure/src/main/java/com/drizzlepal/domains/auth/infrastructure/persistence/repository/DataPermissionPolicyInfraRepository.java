@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -26,8 +27,12 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class DataPermissionPolicyInfraRepository
-        extends BaseMybatisPlusRepository<DataPermissionPolicyInfraMapper, DataPermissionPolicyInfraDataObj> implements DataPermissionPolicyRepositoryDomainRepository, InfrastructureRepository {
+public class DataPermissionPolicyInfraRepository
+        extends
+            BaseMybatisPlusRepository<DataPermissionPolicyInfraMapper, DataPermissionPolicyInfraDataObj>
+        implements
+            DataPermissionPolicyRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -36,11 +41,14 @@ public  class DataPermissionPolicyInfraRepository
     /**
      * 构造数据权限策略仓储实现。
      *
-     * @param mapper               数据权限策略 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
-     * @param scopeValueMapper     数据权限策略范围值 Mapper
+     * @param mapper
+     *        数据权限策略 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param scopeValueMapper
+     *        数据权限策略范围值 Mapper
      */
-    public DataPermissionPolicyInfraRepository (DataPermissionPolicyInfraMapper mapper,
+    public DataPermissionPolicyInfraRepository(DataPermissionPolicyInfraMapper mapper,
             TokenContextProvider tokenContextProvider, DataPermissionPolicyScopeValueInfraMapper scopeValueMapper) {
         super(mapper);
         this.tokenContextProvider = tokenContextProvider;
@@ -74,14 +82,16 @@ public  class DataPermissionPolicyInfraRepository
     public Optional<DataPermissionPolicyDomainAggregate> findById(DataPermissionPolicyIdDomainValueObj policyId) {
         return findActiveById(policyId.getValue()).map(dataObject -> {
             DataPermissionPolicyDomainAggregate policy = DataPermissionPolicyInfraAssembler.toDomain(dataObject);
-            List<DataPermissionPolicyScopeValueInfraDataObj> values = scopeValueMapper.selectByPolicyId(policyId.getValue());
+            List<DataPermissionPolicyScopeValueInfraDataObj> values = scopeValueMapper
+                    .selectByPolicyId(policyId.getValue());
             policy.setScopeValues(values.stream().map(DataPermissionPolicyScopeValueInfraDataObj::getValue).toList());
             return policy;
         });
     }
 
     @Override
-    public List<DataPermissionPolicyDomainAggregate> findByRoleIdsAndResourceId(Set<RoleIdDomainValueObj> roleIds, ResourceIdDomainValueObj resourceId) {
+    public List<DataPermissionPolicyDomainAggregate> findByRoleIdsAndResourceId(Set<RoleIdDomainValueObj> roleIds,
+            ResourceIdDomainValueObj resourceId) {
         List<String> roleIdValues = roleIds.stream().map(RoleIdDomainValueObj::getValue).toList();
         List<DataPermissionPolicyInfraDataObj> policyObjects = mapper.selectByRoleIdsAndResourceId(roleIdValues,
                 resourceId.getValue());
@@ -135,7 +145,8 @@ public  class DataPermissionPolicyInfraRepository
     }
 
     @Override
-    protected void beforeUpdate(DataPermissionPolicyInfraDataObj existed, DataPermissionPolicyInfraDataObj current, LocalDateTime now) {
+    protected void beforeUpdate(DataPermissionPolicyInfraDataObj existed, DataPermissionPolicyInfraDataObj current,
+            LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());
@@ -164,7 +175,8 @@ public  class DataPermissionPolicyInfraRepository
     }
 
     @Override
-    public PageResult<DataPermissionPolicyDomainAggregate> findPage(int page, int size, String roleId, String resourceId) {
+    public PageResult<DataPermissionPolicyDomainAggregate> findPage(int page, int size, String roleId,
+            String resourceId) {
         Page<DataPermissionPolicyInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<DataPermissionPolicyInfraDataObj> wrapper = new QueryWrapper<DataPermissionPolicyInfraDataObj>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -176,8 +188,8 @@ public  class DataPermissionPolicyInfraRepository
         }
         wrapper.orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<DataPermissionPolicyDomainAggregate> records = mpPage.getRecords().stream().map(DataPermissionPolicyInfraAssembler::toDomain)
-                .toList();
+        List<DataPermissionPolicyDomainAggregate> records = mpPage.getRecords().stream()
+                .map(DataPermissionPolicyInfraAssembler::toDomain).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

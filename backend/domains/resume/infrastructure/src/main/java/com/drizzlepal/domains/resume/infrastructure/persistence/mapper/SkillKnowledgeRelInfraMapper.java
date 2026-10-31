@@ -13,7 +13,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Skill
 
 /** 技能-知识条目关联 Mapper（原生 SQL，先删后插）。 */
 @Mapper
-public  interface SkillKnowledgeRelInfraMapper extends InfrastructureMapper<Object> {
+public interface SkillKnowledgeRelInfraMapper extends InfrastructureMapper<Object> {
 
     @Insert("""
             insert into skill_knowledge_rel(skill_id, knowledge_id, created_at)

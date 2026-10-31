@@ -36,8 +36,8 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
 
     @Test
     void shouldExpireAfterTtl() throws InterruptedException {
-        RedisCache cache = new RedisCache(
-                new RedisCacheConfig("ttl", RedisCacheConfig.DEFAULT_KEY_PREFIX, null), cacheRedisTemplate);
+        RedisCache cache = new RedisCache(new RedisCacheConfig("ttl", RedisCacheConfig.DEFAULT_KEY_PREFIX, null),
+                cacheRedisTemplate);
         cache.put("k", "v", Duration.ofMillis(200));
         assertTrue(cache.get("k", String.class).isPresent());
         Thread.sleep(400);
@@ -49,8 +49,7 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
     void shouldAutoRefreshOnMissAndLoadComplexValue() {
         RedisCache cache = new RedisCache(RedisCacheConfig.ofDefault("refresh"), cacheRedisTemplate);
         AtomicInteger loaderCalls = new AtomicInteger();
-        record Point(int x, int y) {
-        }
+        record Point(int x, int y) { }
         Optional<Point> first = cache.get("point", Point.class, () -> {
             loaderCalls.incrementAndGet();
             return new Point(3, 4);

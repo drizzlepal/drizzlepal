@@ -20,11 +20,16 @@ public class CreateKnowledgeAppDto implements ApplicationDto {
     /**
      * 构造创建知识条目命令。
      *
-     * @param title      标题
-     * @param summary    摘要
-     * @param body       正文
-     * @param bodyFormat 正文格式
-     * @param skillIds   关联技能标识列表
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param body
+     *        正文
+     * @param bodyFormat
+     *        正文格式
+     * @param skillIds
+     *        关联技能标识列表
      */
     public CreateKnowledgeAppDto(String title, String summary, String body, String bodyFormat, List<String> skillIds) {
         this.title = title;

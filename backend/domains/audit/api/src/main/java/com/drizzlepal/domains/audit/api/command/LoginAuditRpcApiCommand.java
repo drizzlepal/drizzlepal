@@ -65,9 +65,9 @@ public class LoginAuditRpcApiCommand implements RpcApiCommand {
      * @param failReason
      *        失败原因（成功事件为空）
      */
-    public LoginAuditRpcApiCommand(String traceId, String occurredAt, String eventType, String identifier, String userId,
-            String username, String sessionId, String terminal, String deviceId, String clientIp, String userAgent,
-            String failReason) {
+    public LoginAuditRpcApiCommand(String traceId, String occurredAt, String eventType, String identifier,
+            String userId, String username, String sessionId, String terminal, String deviceId, String clientIp,
+            String userAgent, String failReason) {
         this.traceId = traceId;
         this.occurredAt = occurredAt;
         this.eventType = eventType;

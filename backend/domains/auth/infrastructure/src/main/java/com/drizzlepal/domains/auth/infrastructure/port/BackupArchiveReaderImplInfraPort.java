@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.io.ByteArrayInputStream;
@@ -23,7 +24,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValu
  * 备份 zip 解析器（纯静态工具）：读取 manifest.json 并按条目顺序提取 sql/ 脚本与 objects/ 对象文件；对每个条目做 Zip
  * Slip 路径校验（规范化后必须位于目标目录内， 否则拒绝）；对象条目按清单内对象列表的同序配对并校验字节数一致。
  */
-public final  class BackupArchiveReaderImplInfraPort implements BackupArchiveReaderAppPort, InfrastructurePort {
+public final class BackupArchiveReaderImplInfraPort implements BackupArchiveReaderAppPort, InfrastructurePort {
 
     private static final String MANIFEST_ENTRY = "manifest.json";
 
@@ -74,7 +75,8 @@ public final  class BackupArchiveReaderImplInfraPort implements BackupArchiveRea
     /**
      * 按分号把 SQL 脚本拆分为语句列表（保持原有顺序）。
      *
-     * @param script SQL 脚本全文
+     * @param script
+     *        SQL 脚本全文
      * @return 拆分后的语句列表（不含结尾分号）；脚本为空返回空列表
      */
     public static List<String> split(String script) {
@@ -202,12 +204,16 @@ public final  class BackupArchiveReaderImplInfraPort implements BackupArchiveRea
     /**
      * 把 zip 内对象条目与清单对象列表按同序配对并校验一致性。
      *
-     * @param manifest   备份清单
-     * @param rawObjects zip 内原始对象条目（相对名 + 内容）
+     * @param manifest
+     *        备份清单
+     * @param rawObjects
+     *        zip 内原始对象条目（相对名 + 内容）
      * @return 对象列表
-     * @throws BackupArchiveInvalidAppException 清单与对象条目数量或大小不一致、旧版本清单携带对象区段
+     * @throws BackupArchiveInvalidAppException
+     *         清单与对象条目数量或大小不一致、旧版本清单携带对象区段
      */
-    private static List<BackupObjectFileAppModel> pairObjects(BackupManifestAppModel manifest, List<ObjectEntryBytesInfraPort> rawObjects) {
+    private static List<BackupObjectFileAppModel> pairObjects(BackupManifestAppModel manifest,
+            List<ObjectEntryBytesInfraPort> rawObjects) {
         boolean legacy = manifest.version() == BackupManifestAppModel.LEGACY_VERSION;
         if (legacy && !rawObjects.isEmpty()) {
             throw new BackupArchiveInvalidAppException("旧版本备份包不允许携带对象条目");
@@ -223,7 +229,8 @@ public final  class BackupArchiveReaderImplInfraPort implements BackupArchiveRea
             if (raw.content().length != entry.size()) {
                 throw new BackupArchiveInvalidAppException("备份对象大小与清单不一致: " + entry.objectKey());
             }
-            objects.add(new BackupObjectFileAppModel(entry.bucket(), entry.objectKey(), entry.contentType(), raw.content()));
+            objects.add(new BackupObjectFileAppModel(entry.bucket(), entry.objectKey(), entry.contentType(),
+                    raw.content()));
         }
         return objects;
     }
@@ -231,8 +238,10 @@ public final  class BackupArchiveReaderImplInfraPort implements BackupArchiveRea
     /**
      * 校验 zip 条目路径安全（防 Zip Slip）：相对目标目录解析并规范化后必须仍位于目标目录内。
      *
-     * @param name 条目名
-     * @throws BackupArchiveInvalidAppException 条目名为空、非法路径或越出目标目录
+     * @param name
+     *        条目名
+     * @throws BackupArchiveInvalidAppException
+     *         条目名为空、非法路径或越出目标目录
      */
     static void validateEntryName(String name) {
         if (name == null || name.isBlank()) {
@@ -255,6 +264,6 @@ public final  class BackupArchiveReaderImplInfraPort implements BackupArchiveRea
         }
     }
 
-    private record ObjectEntryBytesInfraPort(String relativeName, byte[] content) implements InfrastructurePort {}
+    private record ObjectEntryBytesInfraPort(String relativeName, byte[] content) implements InfrastructurePort { }
 
 }

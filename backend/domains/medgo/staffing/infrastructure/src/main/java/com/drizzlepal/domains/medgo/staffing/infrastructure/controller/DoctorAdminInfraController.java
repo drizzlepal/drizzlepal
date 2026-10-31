@@ -34,7 +34,7 @@ import jakarta.validation.Valid;
 @Tag(name = "医生管理")
 @RestController
 @RequestMapping("/api/admin/medgo/doctors")
-public  class DoctorAdminInfraController implements InfrastructureController {
+public class DoctorAdminInfraController implements InfrastructureController {
 
     private final StaffingAdminAppService staffingAdminService;
 
@@ -43,10 +43,13 @@ public  class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 构造医生管理控制器。
      *
-     * @param staffingAdminService 科室与医生管理服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param staffingAdminService
+     *        科室与医生管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public DoctorAdminInfraController (StaffingAdminAppService staffingAdminService, TokenContextProvider tokenContextProvider) {
+    public DoctorAdminInfraController(StaffingAdminAppService staffingAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.staffingAdminService = staffingAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -54,11 +57,16 @@ public  class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 分页查询医生。
      *
-     * @param deptId  科室标识（可为空）
-     * @param keyword 姓名/职称关键字（可为空）
-     * @param title   职称筛选（可为空）
-     * @param page    页码
-     * @param size    每页大小
+     * @param deptId
+     *        科室标识（可为空）
+     * @param keyword
+     *        姓名/职称关键字（可为空）
+     * @param title
+     *        职称筛选（可为空）
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 医生分页响应
      */
     @Operation(summary = "分页查询医生")
@@ -76,7 +84,8 @@ public  class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 创建医生。
      *
-     * @param request 创建医生请求
+     * @param request
+     *        创建医生请求
      * @return 医生响应
      */
     @Operation(summary = "创建医生")
@@ -93,8 +102,10 @@ public  class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 更新医生。
      *
-     * @param id      医生标识
-     * @param request 更新医生请求
+     * @param id
+     *        医生标识
+     * @param request
+     *        更新医生请求
      * @return 医生响应
      */
     @Operation(summary = "更新医生")
@@ -112,8 +123,10 @@ public  class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 设置医生接诊状态。
      *
-     * @param id        医生标识
-     * @param accepting 是否接诊
+     * @param id
+     *        医生标识
+     * @param accepting
+     *        是否接诊
      * @return 医生响应
      */
     @Operation(summary = "设置医生接诊状态")
@@ -129,7 +142,8 @@ public  class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 删除医生（软删除）。
      *
-     * @param id 医生标识
+     * @param id
+     *        医生标识
      * @return 空响应
      */
     @Operation(summary = "删除医生")

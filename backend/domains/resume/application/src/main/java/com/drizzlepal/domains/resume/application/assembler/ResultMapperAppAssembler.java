@@ -20,8 +20,10 @@ public final class ResultMapperAppAssembler implements ApplicationAssembler {
     /**
      * 技能领域对象映射为技能结果。
      *
-     * @param skill        技能领域对象
-     * @param knowledgeIds 关联知识条目标识列表
+     * @param skill
+     *        技能领域对象
+     * @param knowledgeIds
+     *        关联知识条目标识列表
      * @return 技能结果
      */
     public static SkillAppDto toSkillResult(SkillDomainAggregate skill, List<String> knowledgeIds) {
@@ -32,8 +34,10 @@ public final class ResultMapperAppAssembler implements ApplicationAssembler {
     /**
      * 知识条目领域对象映射为知识结果。
      *
-     * @param entry    知识条目领域对象
-     * @param skillIds 关联技能标识列表
+     * @param entry
+     *        知识条目领域对象
+     * @param skillIds
+     *        关联技能标识列表
      * @return 知识结果
      */
     public static KnowledgeAppDto toKnowledgeResult(KnowledgeEntryDomainAggregate entry, List<String> skillIds) {
@@ -44,7 +48,8 @@ public final class ResultMapperAppAssembler implements ApplicationAssembler {
     /**
      * 项目经历领域对象映射为项目结果。
      *
-     * @param project 项目经历领域对象
+     * @param project
+     *        项目经历领域对象
      * @return 项目结果
      */
     public static ProjectAppDto toProjectResult(ProjectExperienceDomainAggregate project) {
@@ -56,7 +61,8 @@ public final class ResultMapperAppAssembler implements ApplicationAssembler {
     /**
      * 简历模板领域对象映射为模板结果。
      *
-     * @param template 模板领域对象
+     * @param template
+     *        模板领域对象
      * @return 模板结果
      */
     public static TemplateAppDto toTemplateResult(ResumeTemplateDomainAggregate template) {

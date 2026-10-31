@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.application.dto;
 import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
-public class AuthTokenAppDto  implements ApplicationDto{
+public class AuthTokenAppDto implements ApplicationDto {
 
     private final String userId;
 
@@ -20,12 +20,18 @@ public class AuthTokenAppDto  implements ApplicationDto{
     /**
      * 构造认证令牌结果。
      *
-     * @param userId                用户ID
-     * @param sessionId             会话ID
-     * @param accessToken           访问令牌
-     * @param accessTokenExpiresAt  访问令牌过期时间
-     * @param refreshToken          刷新令牌
-     * @param refreshTokenExpiresAt 刷新令牌过期时间
+     * @param userId
+     *        用户ID
+     * @param sessionId
+     *        会话ID
+     * @param accessToken
+     *        访问令牌
+     * @param accessTokenExpiresAt
+     *        访问令牌过期时间
+     * @param refreshToken
+     *        刷新令牌
+     * @param refreshTokenExpiresAt
+     *        刷新令牌过期时间
      */
     public AuthTokenAppDto(String userId, String sessionId, String accessToken, LocalDateTime accessTokenExpiresAt,
             String refreshToken, LocalDateTime refreshTokenExpiresAt) {

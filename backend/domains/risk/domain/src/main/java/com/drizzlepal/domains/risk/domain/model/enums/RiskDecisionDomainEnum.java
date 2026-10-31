@@ -5,7 +5,7 @@ import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 /**
  * 风控决策结果：PASS 放行、BLOCK 拒绝、CHALLENGE 待核验。
  */
-public enum RiskDecisionDomainEnum implements DomainEnum  {
+public enum RiskDecisionDomainEnum implements DomainEnum {
     /** 放行。 */
     PASS("放行"),
     /** 拒绝。 */

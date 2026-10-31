@@ -42,7 +42,8 @@ public class TagCategoryDomainAggregate extends AbstractAuditableAggregate {
      * @param description
      *        描述
      */
-    public TagCategoryDomainAggregate(TagCategoryIdDomainValueObj id, String name, TagCategoryIdDomainValueObj parentId, int sort, String description) {
+    public TagCategoryDomainAggregate(TagCategoryIdDomainValueObj id, String name, TagCategoryIdDomainValueObj parentId,
+            int sort, String description) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;

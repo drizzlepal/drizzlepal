@@ -27,22 +27,23 @@ class TagCategoryDomainServiceTest {
         TestIo.input("categoryId", "c1");
         TestIo.input("parentId", "c1");
         TestIo.output("exception", InvalidTagCategoryTreeExceptionDomainException.class.getSimpleName());
-        assertThrows(InvalidTagCategoryTreeExceptionDomainException.class,
-                () -> service.validateParent(new TagCategoryIdDomainValueObj("c1"), new TagCategoryIdDomainValueObj("c1")));
+        assertThrows(InvalidTagCategoryTreeExceptionDomainException.class, () -> service
+                .validateParent(new TagCategoryIdDomainValueObj("c1"), new TagCategoryIdDomainValueObj("c1")));
     }
 
     @Test
     void validateParent_shouldRejectCycle() {
         InMemoryTagCategoryRepository repository = new InMemoryTagCategoryRepository();
         repository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "Root", null, 1, null));
-        repository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("child"), "Child", new TagCategoryIdDomainValueObj("root"), 1, null));
+        repository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("child"), "Child",
+                new TagCategoryIdDomainValueObj("root"), 1, null));
         TagCategoryDomainAppService service = new TagCategoryDomainAppService(repository);
 
         TestIo.input("categoryId", "root");
         TestIo.input("parentId", "child");
         TestIo.output("exception", InvalidTagCategoryTreeExceptionDomainException.class.getSimpleName());
-        assertThrows(InvalidTagCategoryTreeExceptionDomainException.class,
-                () -> service.validateParent(new TagCategoryIdDomainValueObj("root"), new TagCategoryIdDomainValueObj("child")));
+        assertThrows(InvalidTagCategoryTreeExceptionDomainException.class, () -> service
+                .validateParent(new TagCategoryIdDomainValueObj("root"), new TagCategoryIdDomainValueObj("child")));
     }
 
     @Test
@@ -54,7 +55,8 @@ class TagCategoryDomainServiceTest {
         TestIo.input("categoryId", "child");
         TestIo.input("parentId", "root");
         TestIo.output("result", "ok");
-        assertDoesNotThrow(() -> service.validateParent(new TagCategoryIdDomainValueObj("child"), new TagCategoryIdDomainValueObj("root")));
+        assertDoesNotThrow(() -> service.validateParent(new TagCategoryIdDomainValueObj("child"),
+                new TagCategoryIdDomainValueObj("root")));
     }
 
     private static class InMemoryTagCategoryRepository implements TagCategoryRepositoryDomainRepository {
@@ -89,8 +91,8 @@ class TagCategoryDomainServiceTest {
         }
 
         @Override
-        public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
-                Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
+        public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly,
+                String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
             // TODO Auto-generated method stub
             throw new UnsupportedOperationException("Unimplemented method 'findPage'");
         }

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -55,7 +56,7 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
  * </p>
  */
 @Component
-public  class EcdsaInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
+public class EcdsaInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
     private static final String EC = "EC";
     private static final String DEFAULT_CURVE = "secp256r1";
@@ -75,13 +76,13 @@ public  class EcdsaInfraPort extends AbstractCryptoInfraPort implements Infrastr
 
         try {
             switch (operation.toLowerCase()) {
-                case "sign":
+                case "sign" :
                     return doSign(input, config, encoding);
-                case "verify":
+                case "verify" :
                     return doVerify(input, config, encoding);
-                case "generatekeypair":
+                case "generatekeypair" :
                     return doGenerateKeyPair(config, encoding);
-                default:
+                default :
                     fail("ECDSA_OPERATION_INVALID", "不支持的操作: " + operation, "支持: sign, verify, generateKeyPair");
                     return Collections.emptyMap();
             }
@@ -104,7 +105,8 @@ public  class EcdsaInfraPort extends AbstractCryptoInfraPort implements Infrastr
             fail("ECDSA_PRIVATE_KEY_MISSING", "签名需要私钥", null);
         }
 
-        byte[] privateKeyBytes = encoding.equalsIgnoreCase("hex") ? decodeHex(privateKeyStr)
+        byte[] privateKeyBytes = encoding.equalsIgnoreCase("hex")
+                ? decodeHex(privateKeyStr)
                 : decodeBase64(privateKeyStr);
         PrivateKey privateKey = KeyFactory.getInstance(EC).generatePrivate(new PKCS8EncodedKeySpec(privateKeyBytes));
 
@@ -157,9 +159,11 @@ public  class EcdsaInfraPort extends AbstractCryptoInfraPort implements Infrastr
         kpg.initialize(new ECGenParameterSpec(curve), new SecureRandom());
         KeyPair kp = kpg.generateKeyPair();
 
-        String pubKey = encoding.equalsIgnoreCase("hex") ? encodeHex(kp.getPublic().getEncoded())
+        String pubKey = encoding.equalsIgnoreCase("hex")
+                ? encodeHex(kp.getPublic().getEncoded())
                 : encodeBase64(kp.getPublic().getEncoded());
-        String priKey = encoding.equalsIgnoreCase("hex") ? encodeHex(kp.getPrivate().getEncoded())
+        String priKey = encoding.equalsIgnoreCase("hex")
+                ? encodeHex(kp.getPrivate().getEncoded())
                 : encodeBase64(kp.getPrivate().getEncoded());
 
         Map<String, Object> result = new HashMap<>();

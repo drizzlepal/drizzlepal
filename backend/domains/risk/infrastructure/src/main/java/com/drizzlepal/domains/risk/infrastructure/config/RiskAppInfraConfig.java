@@ -20,12 +20,13 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
  * 风控域应用装配：风控规则管理服务等。
  */
 @Configuration
-public  class RiskAppInfraConfig implements InfrastructureConfig {
+public class RiskAppInfraConfig implements InfrastructureConfig {
 
     /**
      * 风控规则管理服务。
      *
-     * @param ruleRepository 风控规则仓储
+     * @param ruleRepository
+     *        风控规则仓储
      * @return 规则管理服务
      */
     @Bean
@@ -36,7 +37,8 @@ public  class RiskAppInfraConfig implements InfrastructureConfig {
     /**
      * 风险事件查询服务。
      *
-     * @param eventRepository 风险事件仓储
+     * @param eventRepository
+     *        风险事件仓储
      * @return 事件查询服务
      */
     @Bean
@@ -47,8 +49,10 @@ public  class RiskAppInfraConfig implements InfrastructureConfig {
     /**
      * 风险判定服务。
      *
-     * @param riskEngine      风险判定引擎
-     * @param eventRepository 风险事件仓储
+     * @param riskEngine
+     *        风险判定引擎
+     * @param eventRepository
+     *        风险事件仓储
      * @return 风险判定服务
      */
     @Bean

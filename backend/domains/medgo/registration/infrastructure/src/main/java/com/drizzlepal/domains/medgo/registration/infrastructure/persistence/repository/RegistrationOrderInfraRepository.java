@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDate;
@@ -22,18 +23,25 @@ import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.mapp
 
 /** 挂号单仓储实现。 */
 @Component
-public  class RegistrationOrderInfraRepository extends
-        BaseMybatisPlusRepository<RegistrationOrderInfraMapper, RegistrationOrderInfraDataObj> implements RegistrationOrderRepositoryDomainRepository, InfrastructureRepository {
+public class RegistrationOrderInfraRepository
+        extends
+            BaseMybatisPlusRepository<RegistrationOrderInfraMapper, RegistrationOrderInfraDataObj>
+        implements
+            RegistrationOrderRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final RegistrationOrderInfraAssembler assembler;
 
     /**
      * 构造挂号单仓储实现。
      *
-     * @param mapper    挂号单 Mapper
-     * @param assembler 挂号单装配器
+     * @param mapper
+     *        挂号单 Mapper
+     * @param assembler
+     *        挂号单装配器
      */
-    public RegistrationOrderInfraRepository (RegistrationOrderInfraMapper mapper, RegistrationOrderInfraAssembler assembler) {
+    public RegistrationOrderInfraRepository(RegistrationOrderInfraMapper mapper,
+            RegistrationOrderInfraAssembler assembler) {
         super(mapper);
         this.assembler = assembler;
     }
@@ -51,7 +59,8 @@ public  class RegistrationOrderInfraRepository extends
     }
 
     @Override
-    public List<RegistrationOrderDomainAggregate> findByShiftIdAndStatusIn(String shiftId, List<RegistrationStatusDomainEnum> statuses) {
+    public List<RegistrationOrderDomainAggregate> findByShiftIdAndStatusIn(String shiftId,
+            List<RegistrationStatusDomainEnum> statuses) {
         QueryWrapper<RegistrationOrderInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("shift_id", shiftId);
@@ -60,8 +69,8 @@ public  class RegistrationOrderInfraRepository extends
     }
 
     @Override
-    public PageResult<RegistrationOrderDomainAggregate> listBySession(String sessionId, Set<RegistrationStatusDomainEnum> statuses,
-            LocalDate dateFrom, int page, int size) {
+    public PageResult<RegistrationOrderDomainAggregate> listBySession(String sessionId,
+            Set<RegistrationStatusDomainEnum> statuses, LocalDate dateFrom, int page, int size) {
         Page<RegistrationOrderInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<RegistrationOrderInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -79,8 +88,8 @@ public  class RegistrationOrderInfraRepository extends
     }
 
     @Override
-    public PageResult<RegistrationOrderDomainAggregate> page(String keyword, RegistrationStatusDomainEnum status, String deptId,
-            LocalDate dateFrom, int page, int size) {
+    public PageResult<RegistrationOrderDomainAggregate> page(String keyword, RegistrationStatusDomainEnum status,
+            String deptId, LocalDate dateFrom, int page, int size) {
         Page<RegistrationOrderInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<RegistrationOrderInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);

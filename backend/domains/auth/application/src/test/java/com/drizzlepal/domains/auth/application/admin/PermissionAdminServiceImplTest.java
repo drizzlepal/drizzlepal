@@ -57,7 +57,8 @@ class PermissionAdminServiceImplTest {
 
     @Test
     void updateRejectsNameTakenByAnotherPermission() {
-        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("p1"), "角色管理", new LinkedHashSet<>());
+        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("p1"), "角色管理",
+                new LinkedHashSet<>());
         when(permissionRepository.findById(new PermissionIdDomainValueObj("p1"))).thenReturn(Optional.of(existing));
         when(permissionRepository.existsByNameAndIdNot("用户管理", new PermissionIdDomainValueObj("p1"))).thenReturn(true);
 
@@ -70,10 +71,12 @@ class PermissionAdminServiceImplTest {
 
     @Test
     void updateAllowsKeepingOwnName() {
-        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("p1"), "用户管理", new LinkedHashSet<>());
+        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("p1"), "用户管理",
+                new LinkedHashSet<>());
         when(permissionRepository.findById(new PermissionIdDomainValueObj("p1"))).thenReturn(Optional.of(existing));
         when(permissionRepository.existsByNameAndIdNot("用户管理", new PermissionIdDomainValueObj("p1"))).thenReturn(false);
-        when(permissionRepository.save(any(PermissionDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(permissionRepository.save(any(PermissionDomainAggregate.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.update(new UpdatePermissionAppDto("p1", "用户管理", new LinkedHashSet<>()), "admin-1");
 
@@ -96,7 +99,8 @@ class PermissionAdminServiceImplTest {
 
     @Test
     void deleteByIdDeletesRegularPermission() {
-        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("p1"), "普通权限", new LinkedHashSet<>());
+        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("p1"), "普通权限",
+                new LinkedHashSet<>());
         when(permissionRepository.findById(new PermissionIdDomainValueObj("p1"))).thenReturn(Optional.of(existing));
 
         service.delete("p1", "admin-1");
@@ -108,22 +112,23 @@ class PermissionAdminServiceImplTest {
 
     @Test
     void deleteRejectsBuiltInPermission() {
-        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("super.admin.permission"), "超级管理员权限",
-                new LinkedHashSet<>());
+        PermissionDomainAggregate existing = new PermissionDomainAggregate(
+                new PermissionIdDomainValueObj("super.admin.permission"), "超级管理员权限", new LinkedHashSet<>());
         existing.setBuiltIn(true);
         when(permissionRepository.findById(new PermissionIdDomainValueObj("super.admin.permission")))
                 .thenReturn(Optional.of(existing));
 
         TestIo.input("permissionId", "super.admin.permission");
         TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedExceptionDomainException.class, () -> service.delete("super.admin.permission", "admin-1"));
+        assertThrows(BuiltInEntityProtectedExceptionDomainException.class,
+                () -> service.delete("super.admin.permission", "admin-1"));
         verify(permissionRepository, never()).deleteById(any(PermissionIdDomainValueObj.class));
     }
 
     @Test
     void deleteAllowsBuiltInPermissionWhenBuiltinDeleteGranted() {
-        PermissionDomainAggregate existing = new PermissionDomainAggregate(new PermissionIdDomainValueObj("super.admin.permission"), "超级管理员权限",
-                new LinkedHashSet<>());
+        PermissionDomainAggregate existing = new PermissionDomainAggregate(
+                new PermissionIdDomainValueObj("super.admin.permission"), "超级管理员权限", new LinkedHashSet<>());
         existing.setBuiltIn(true);
         when(permissionRepository.findById(new PermissionIdDomainValueObj("super.admin.permission")))
                 .thenReturn(Optional.of(existing));

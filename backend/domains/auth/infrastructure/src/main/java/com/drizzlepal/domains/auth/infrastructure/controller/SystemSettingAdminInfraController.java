@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "系统设置管理")
 @RestController
 @RequestMapping("/api/admin/system-settings")
-public  class SystemSettingAdminInfraController implements InfrastructureController {
+public class SystemSettingAdminInfraController implements InfrastructureController {
 
     private final SettingValueAppService settingValueService;
 
@@ -37,12 +37,16 @@ public  class SystemSettingAdminInfraController implements InfrastructureControl
     /**
      * 构造 系统设置管理控制器。
      *
-     * @param settingValueService  设置值服务
-     * @param tokenContextProvider 令牌上下文提供者
-     * @param authorizationService 授权服务
-     * @param objectMapper         JSON 对象映射器
+     * @param settingValueService
+     *        设置值服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param authorizationService
+     *        授权服务
+     * @param objectMapper
+     *        JSON 对象映射器
      */
-    public SystemSettingAdminInfraController (SettingValueAppService settingValueService,
+    public SystemSettingAdminInfraController(SettingValueAppService settingValueService,
             TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService,
             ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
@@ -54,7 +58,8 @@ public  class SystemSettingAdminInfraController implements InfrastructureControl
     /**
      * 获取系统级设置值。
      *
-     * @param key 设置项键
+     * @param key
+     *        设置项键
      * @return 系统级设置值
      */
     @Operation(summary = "获取系统级设置值")
@@ -70,13 +75,16 @@ public  class SystemSettingAdminInfraController implements InfrastructureControl
     /**
      * 更新系统级设置值。
      *
-     * @param key     设置项键
-     * @param request 更新请求
+     * @param key
+     *        设置项键
+     * @param request
+     *        更新请求
      * @return 更新后的系统级设置值
      */
     @Operation(summary = "更新系统级设置值")
     @PutMapping("/{key}")
-    public ResponseEntity<SettingValueDto> update(@PathVariable String key, @RequestBody SettingValueInfraRequest request) {
+    public ResponseEntity<SettingValueDto> update(@PathVariable String key,
+            @RequestBody SettingValueInfraRequest request) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.update");
         LogUtils.interfaceLog("接口调用 PUT /api/admin/system-settings/{} operatorId={}", key, operatorId);

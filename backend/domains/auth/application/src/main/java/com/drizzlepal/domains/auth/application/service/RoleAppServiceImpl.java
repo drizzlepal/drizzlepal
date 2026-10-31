@@ -31,8 +31,9 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
 
     private final DomainLogger domainLogger;
 
-    public RoleAppServiceImpl(RoleRepositoryDomainRepository roleRepository, AuthorizationAppService authorizationService,
-            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
+    public RoleAppServiceImpl(RoleRepositoryDomainRepository roleRepository,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
+            DomainLogger domainLogger) {
         this.roleRepository = roleRepository;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
@@ -45,7 +46,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
         ensureNameUnique(null, command.getName());
         RoleIdDomainValueObj id = new RoleIdDomainValueObj(command.getId());
         Set<PermissionIdDomainValueObj> permissionIds = mapPermissionIds(command.getPermissionIds());
-        RoleDomainAggregate role = new RoleDomainAggregate(id, command.getName(), RoleStatusDomainEnum.ACTIVE, permissionIds);
+        RoleDomainAggregate role = new RoleDomainAggregate(id, command.getName(), RoleStatusDomainEnum.ACTIVE,
+                permissionIds);
         roleRepository.save(role);
         permissionCachePort.evictAll();
         domainLogger.operation("创建角色 roleId={} name={} status={}", id.getValue(), command.getName(),
@@ -57,7 +59,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
     public RoleAppDto update(UpdateRoleAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleIdDomainValueObj id = new RoleIdDomainValueObj(command.getId());
-        RoleDomainAggregate existed = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
+        RoleDomainAggregate existed = roleRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
         boolean builtIn = existed.isBuiltIn();
         ensureNameUnique(id, command.getName());
         Set<PermissionIdDomainValueObj> permissionIds = mapPermissionIds(command.getPermissionIds());
@@ -74,7 +77,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
     public RoleAppDto findById(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.detail");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
-        RoleDomainAggregate role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
+        RoleDomainAggregate role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
         return toResult(role);
     }
 
@@ -87,7 +91,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
     @Override
     public PageResult<RoleAppDto> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.page");
-        PageResult<RoleDomainAggregate> rolePage = roleRepository.findPage(pageable.getPage(), pageable.getSize(), keyword);
+        PageResult<RoleDomainAggregate> rolePage = roleRepository.findPage(pageable.getPage(), pageable.getSize(),
+                keyword);
         List<RoleAppDto> records = rolePage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, rolePage.getTotal(), rolePage.getPage(), rolePage.getSize());
     }
@@ -96,7 +101,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.delete");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
-        RoleDomainAggregate role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
+        RoleDomainAggregate role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
         if (role.isBuiltIn() && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
             throw new BuiltInEntityProtectedExceptionDomainException("角色", id);
         }
@@ -119,7 +125,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
             java.util.function.Consumer<RoleDomainAggregate> transition) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
-        RoleDomainAggregate role = roleRepository.findById(roleId).orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
+        RoleDomainAggregate role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
         transition.accept(role);
         roleRepository.save(role);
         permissionCachePort.evictAll();

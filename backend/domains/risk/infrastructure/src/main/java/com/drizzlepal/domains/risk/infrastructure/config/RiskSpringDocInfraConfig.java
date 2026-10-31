@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springdoc.core.models.GroupedOpenApi;
@@ -11,9 +12,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
  * 风控域 OpenAPI 分组配置。
  */
 @Configuration
-public  class RiskSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class RiskSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
-    public RiskSpringDocInfraConfig () {
+    public RiskSpringDocInfraConfig() {
         super("risk", "com.drizzlepal.domains.risk");
     }
 

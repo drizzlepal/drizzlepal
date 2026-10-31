@@ -5,7 +5,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 简历详情结果：含装配好的技能/项目列表与模板名称。 */
-public class ResumeAppDto  implements ApplicationDto{
+public class ResumeAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -30,16 +30,26 @@ public class ResumeAppDto  implements ApplicationDto{
     /**
      * 构造简历结果。
      *
-     * @param id             简历 ID
-     * @param name           简历名称
-     * @param targetPosition 目标岗位
-     * @param status         状态
-     * @param templateId     模板 ID
-     * @param templateName   模板名称
-     * @param profile        个人档案 JSON 字符串
-     * @param skills         技能列表
-     * @param projects       项目经历列表
-     * @param createdAt      创建时间
+     * @param id
+     *        简历 ID
+     * @param name
+     *        简历名称
+     * @param targetPosition
+     *        目标岗位
+     * @param status
+     *        状态
+     * @param templateId
+     *        模板 ID
+     * @param templateName
+     *        模板名称
+     * @param profile
+     *        个人档案 JSON 字符串
+     * @param skills
+     *        技能列表
+     * @param projects
+     *        项目经历列表
+     * @param createdAt
+     *        创建时间
      */
     public ResumeAppDto(String id, String name, String targetPosition, String status, String templateId,
             String templateName, String profile, List<SkillAppDto> skills, List<ProjectAppDto> projects,

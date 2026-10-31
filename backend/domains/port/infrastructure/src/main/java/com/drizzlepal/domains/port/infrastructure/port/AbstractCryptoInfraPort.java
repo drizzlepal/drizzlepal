@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Base64;
@@ -16,7 +17,7 @@ import jakarta.annotation.Nonnull;
  * 加密端口抽象基类：提供通用的编解码工具与结果封装。
  */
 @Component
-public abstract  class AbstractCryptoInfraPort implements PortDomainPort, InfrastructurePort {
+public abstract class AbstractCryptoInfraPort implements PortDomainPort, InfrastructurePort {
 
     /**
      * 成功结果包装。

@@ -34,7 +34,8 @@ class SessionTestDomainAggregate {
 
     @Test
     void updateTitle_andUpdateModel_shouldPersist() {
-        SessionDomainAggregate session = SessionDomainAggregate.create("旧标题", ProviderIdDomainValueObj.newId(), "gpt-3.5", "user-1");
+        SessionDomainAggregate session = SessionDomainAggregate.create("旧标题", ProviderIdDomainValueObj.newId(),
+                "gpt-3.5", "user-1");
         session.updateTitle("新标题");
         session.updateModel("gpt-4");
 
@@ -45,7 +46,8 @@ class SessionTestDomainAggregate {
 
     @Test
     void archiveAndRestore_shouldToggleStatus() {
-        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4", "user-1");
+        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4",
+                "user-1");
 
         session.archive();
         assertTrue(session.isArchived());
@@ -58,7 +60,8 @@ class SessionTestDomainAggregate {
 
     @Test
     void archive_whenAlreadyArchived_shouldBeIdempotent() {
-        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4", "user-1");
+        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4",
+                "user-1");
         session.archive();
         int countBefore = session.getMessageCount();
         session.archive();
@@ -68,7 +71,8 @@ class SessionTestDomainAggregate {
 
     @Test
     void delete_shouldSoftMarkDeleted() {
-        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4", "user-1");
+        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4",
+                "user-1");
         session.delete();
 
         assertTrue(session.isDeleted());
@@ -78,7 +82,8 @@ class SessionTestDomainAggregate {
 
     @Test
     void addUserAndAssistantMessage_shouldTrackCount() {
-        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4", "user-1");
+        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4",
+                "user-1");
 
         session.addUserMessage("你好");
         session.addAssistantMessage("你好！", 10);
@@ -92,7 +97,8 @@ class SessionTestDomainAggregate {
 
     @Test
     void getRecentMessages_shouldLimitCount() {
-        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4", "user-1");
+        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4",
+                "user-1");
         session.addUserMessage("m1");
         session.addUserMessage("m2");
         session.addUserMessage("m3");

@@ -8,14 +8,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Session
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
-public final  class SessionInfraAssembler implements InfrastructureAssembler {
+public final class SessionInfraAssembler implements InfrastructureAssembler {
 
-    private SessionInfraAssembler () {}
+    private SessionInfraAssembler() {}
 
     /**
      * 将会话转换为数据对象。
      *
-     * @param session 会话
+     * @param session
+     *        会话
      * @return 会话数据对象
      */
     public static SessionInfraDataObj toDO(SessionDomainAggregate session) {
@@ -37,14 +38,16 @@ public final  class SessionInfraAssembler implements InfrastructureAssembler {
     /**
      * 将会话数据对象转换为领域模型。
      *
-     * @param sessionDO 会话数据对象
+     * @param sessionDO
+     *        会话数据对象
      * @return 会话
      */
     public static SessionDomainAggregate toDomain(SessionInfraDataObj sessionDO) {
-        return new SessionDomainAggregate(new SessionIdDomainValueObj(sessionDO.getId()), new UserIdDomainValueObj(sessionDO.getUserId()),
-                sessionDO.getDeviceType(), sessionDO.getDeviceId(), sessionDO.getClientIp(), sessionDO.getUserAgent(),
-                SessionStatusDomainValueObj.valueOf(sessionDO.getStatus()), sessionDO.getIssuedAt(), sessionDO.getLastAccessAt(),
-                sessionDO.getExpiresAt(), sessionDO.getRevokedAt());
+        return new SessionDomainAggregate(new SessionIdDomainValueObj(sessionDO.getId()),
+                new UserIdDomainValueObj(sessionDO.getUserId()), sessionDO.getDeviceType(), sessionDO.getDeviceId(),
+                sessionDO.getClientIp(), sessionDO.getUserAgent(),
+                SessionStatusDomainValueObj.valueOf(sessionDO.getStatus()), sessionDO.getIssuedAt(),
+                sessionDO.getLastAccessAt(), sessionDO.getExpiresAt(), sessionDO.getRevokedAt());
     }
 
 }

@@ -23,17 +23,17 @@ class MonolithDocsRouteControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new MonolithDocsRouteController(
-                List.of(GroupedOpenApi.builder().group("auth").packagesToScan("com.drizzlepal").build())))
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
+        mockMvc = MockMvcBuilders
+                .standaloneSetup(new MonolithDocsRouteController(
+                        List.of(GroupedOpenApi.builder().group("auth").packagesToScan("com.drizzlepal").build())))
+                .setControllerAdvice(new GlobalExceptionHandler()).build();
     }
 
     @Test
     void redirectToUiWithPrimaryGroup() throws Exception {
         TestIo.input("group", "auth");
-        MvcResult result = mockMvc.perform(get("/drizzlepal/apidoc/auth/swagger")).andExpect(status().is3xxRedirection())
-                .andReturn();
+        MvcResult result = mockMvc.perform(get("/drizzlepal/apidoc/auth/swagger"))
+                .andExpect(status().is3xxRedirection()).andReturn();
         TestIo.output("status", result.getResponse().getStatus());
         TestIo.output("redirectedUrl", result.getResponse().getRedirectedUrl());
         assertTrue(result.getResponse().getRedirectedUrl().contains("urls.primaryName=auth"));

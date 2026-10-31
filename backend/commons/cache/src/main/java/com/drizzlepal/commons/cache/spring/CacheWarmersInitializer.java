@@ -45,9 +45,7 @@ public class CacheWarmersInitializer implements InitializingBean {
      *        预热实现集合
      */
     static void warm(CacheManager cacheManager, List<CacheWarmer> warmers) {
-        for (CacheWarmer warmer : warmers.stream()
-                .sorted(Comparator.comparingInt(CacheWarmer::order))
-                .toList()) {
+        for (CacheWarmer warmer : warmers.stream().sorted(Comparator.comparingInt(CacheWarmer::order)).toList()) {
             warmer.warm(cacheManager.getCache(warmer.cacheName()));
         }
     }

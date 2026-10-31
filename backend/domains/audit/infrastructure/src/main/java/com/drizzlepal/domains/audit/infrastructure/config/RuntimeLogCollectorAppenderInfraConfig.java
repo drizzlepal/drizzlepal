@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import java.time.LocalDateTime;
@@ -16,7 +17,9 @@ import com.drizzlepal.domains.audit.application.dto.RuntimeLogAppDto;
 /**
  * 运行日志采集 Appender：只捕 WARNING/ERROR 级别事件并带 traceId 入缓冲，由域内调度器批量落库。
  */
-public  class RuntimeLogCollectorAppenderInfraConfig extends UnsynchronizedAppenderBase<ILoggingEvent> implements InfrastructureConfig {
+public class RuntimeLogCollectorAppenderInfraConfig extends UnsynchronizedAppenderBase<ILoggingEvent>
+        implements
+            InfrastructureConfig {
 
     private static final int MAX_EXCEPTION_LENGTH = 8192;
 
@@ -27,10 +30,12 @@ public  class RuntimeLogCollectorAppenderInfraConfig extends UnsynchronizedAppen
     /**
      * 构造运行日志采集 Appender。
      *
-     * @param buffer      采集有界缓冲
-     * @param serviceName 当前服务标识（spring.application.name）
+     * @param buffer
+     *        采集有界缓冲
+     * @param serviceName
+     *        当前服务标识（spring.application.name）
      */
-    public RuntimeLogCollectorAppenderInfraConfig (AuditIngestAppDto buffer, String serviceName) {
+    public RuntimeLogCollectorAppenderInfraConfig(AuditIngestAppDto buffer, String serviceName) {
         this.buffer = buffer;
         this.serviceName = serviceName;
     }
@@ -57,7 +62,8 @@ public  class RuntimeLogCollectorAppenderInfraConfig extends UnsynchronizedAppen
         }
         String stackTrace = ThrowableProxyUtil.asString(throwableProxy);
         // 堆栈畸形超长时截断入库，避免单行超限
-        return stackTrace.length() > MAX_EXCEPTION_LENGTH ? stackTrace.substring(0, MAX_EXCEPTION_LENGTH) + "..."
+        return stackTrace.length() > MAX_EXCEPTION_LENGTH
+                ? stackTrace.substring(0, MAX_EXCEPTION_LENGTH) + "..."
                 : stackTrace;
     }
 }

@@ -51,10 +51,9 @@ class ProviderAdminControllerTest {
     @Test
     void create_shouldReturnProvider() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(providerAdminService.create(any(), eq("user-1")))
-                .thenReturn(new ProviderAppDto(UUID.fromString("11111111-1111-1111-1111-111111111111"), "OpenAI",
-                        "https://api.openai.com", "gpt-4", true, "user-1", LocalDateTime.of(2026, 8, 12, 10, 0),
-                        "user-1", LocalDateTime.of(2026, 8, 12, 10, 0)));
+        when(providerAdminService.create(any(), eq("user-1"))).thenReturn(new ProviderAppDto(
+                UUID.fromString("11111111-1111-1111-1111-111111111111"), "OpenAI", "https://api.openai.com", "gpt-4",
+                true, "user-1", LocalDateTime.of(2026, 8, 12, 10, 0), "user-1", LocalDateTime.of(2026, 8, 12, 10, 0)));
         String body = objectMapper.writeValueAsString(java.util.Map.of("name", "OpenAI", "baseUrl",
                 "https://api.openai.com", "apiKey", "sk-test", "defaultModel", "gpt-4"));
 
@@ -69,14 +68,13 @@ class ProviderAdminControllerTest {
     @Test
     void page_shouldReturnPagedProviders() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(providerAdminService.findAll("user-1")).thenReturn(
-                List.of(new ProviderAppDto(UUID.fromString("11111111-1111-1111-1111-111111111111"), "OpenAI",
+        when(providerAdminService.findAll("user-1")).thenReturn(List.of(
+                new ProviderAppDto(UUID.fromString("11111111-1111-1111-1111-111111111111"), "OpenAI",
                         "https://api.openai.com", "gpt-4", true, "user-1", LocalDateTime.of(2026, 8, 12, 10, 0),
                         "user-1", LocalDateTime.of(2026, 8, 12, 10, 0)),
-                        new ProviderAppDto(UUID.fromString("22222222-2222-2222-2222-222222222222"), "Anthropic",
-                                "https://api.anthropic.com", "claude-4", true, "user-1",
-                                LocalDateTime.of(2026, 8, 12, 10, 0), "user-1",
-                                LocalDateTime.of(2026, 8, 12, 10, 0))));
+                new ProviderAppDto(UUID.fromString("22222222-2222-2222-2222-222222222222"), "Anthropic",
+                        "https://api.anthropic.com", "claude-4", true, "user-1", LocalDateTime.of(2026, 8, 12, 10, 0),
+                        "user-1", LocalDateTime.of(2026, 8, 12, 10, 0))));
 
         TestIo.input("page", 1);
         TestIo.output("status", 200);
@@ -91,9 +89,9 @@ class ProviderAdminControllerTest {
     void findAll_shouldReturnAllProviders() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(providerAdminService.findAll("user-1"))
-                .thenReturn(List.of(new ProviderAppDto(UUID.fromString("33333333-3333-3333-3333-333333333333"),
-                        "Azure", "https://azure.openai.com", "gpt-4", true, "user-1",
-                        LocalDateTime.of(2026, 8, 12, 10, 0), "user-1", LocalDateTime.of(2026, 8, 12, 10, 0))));
+                .thenReturn(List.of(new ProviderAppDto(UUID.fromString("33333333-3333-3333-3333-333333333333"), "Azure",
+                        "https://azure.openai.com", "gpt-4", true, "user-1", LocalDateTime.of(2026, 8, 12, 10, 0),
+                        "user-1", LocalDateTime.of(2026, 8, 12, 10, 0))));
 
         TestIo.input("operatorId", "user-1");
         TestIo.output("status", 200);

@@ -17,7 +17,8 @@ public interface PortAppService extends ApplicationService {
 
     PortDomainAggregate getPortById(String id);
 
-    PageResult<PortDomainAggregate> pagePorts(Pageable pageable, String keyword, String type, String category, Boolean enabled);
+    PageResult<PortDomainAggregate> pagePorts(Pageable pageable, String keyword, String type, String category,
+            Boolean enabled);
 
     List<PortDomainAggregate> getAllPorts();
 

@@ -63,8 +63,9 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
     void setUp() {
         long now = System.nanoTime();
         username = "testuser-" + now;
-        testUser = new UserDomainAggregate(new UserIdDomainValueObj("user-" + now), username, PasswordDomainValueObj.fromPlainText(rawPassword, passwordEncoder),
-                "test@example.com", "13800138000", new LinkedHashSet<>(), UserStatusDomainEnum.ACTIVE);
+        testUser = new UserDomainAggregate(new UserIdDomainValueObj("user-" + now), username,
+                PasswordDomainValueObj.fromPlainText(rawPassword, passwordEncoder), "test@example.com", "13800138000",
+                new LinkedHashSet<>(), UserStatusDomainEnum.ACTIVE);
         userRepository.save(testUser);
     }
 
@@ -192,7 +193,8 @@ class AuthApplicationServiceIntegrationTest extends AbstractIntegrationTest {
         TestIo.input("sessionId", loginResult.getSessionId());
         TestIo.input("refreshToken", loginResult.getRefreshToken());
         TestIo.output("exception", InvalidRefreshTokenExceptionDomainException.class.getSimpleName());
-        assertThrows(InvalidRefreshTokenExceptionDomainException.class, () -> authApplicationService.refresh(refreshCommand));
+        assertThrows(InvalidRefreshTokenExceptionDomainException.class,
+                () -> authApplicationService.refresh(refreshCommand));
     }
 
     @Test

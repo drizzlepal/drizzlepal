@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import com.drizzlepal.domains.tag.api.TagRpcApi;
 import com.drizzlepal.domains.tag.api.result.TagCategoryTreeNodeRpcApiResult;
 
 @Component
-public  class AuthTagQueryInfraPort implements TagQueryPortDomainPort, InfrastructurePort {
+public class AuthTagQueryInfraPort implements TagQueryPortDomainPort, InfrastructurePort {
 
     @Resource
     private TagRpcApi tagApiService;
@@ -24,8 +25,8 @@ public  class AuthTagQueryInfraPort implements TagQueryPortDomainPort, Infrastru
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(),
-                tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
+        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(),
+                tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
     }
 
     @Override

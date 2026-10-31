@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Update;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPermissionPolicyInfraDataObj;
 
 @Mapper
-public  interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<DataPermissionPolicyInfraDataObj> {
+public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<DataPermissionPolicyInfraDataObj> {
 
     @Select("""
             <script>

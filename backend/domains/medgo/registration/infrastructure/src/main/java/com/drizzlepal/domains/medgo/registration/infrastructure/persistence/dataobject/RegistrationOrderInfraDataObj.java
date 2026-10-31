@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.math.BigDecimal;
@@ -10,7 +11,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 
 /** 挂号单表数据对象。 */
 @TableName("medgo_registration_order")
-public  class RegistrationOrderInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class RegistrationOrderInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String serialNo;
 

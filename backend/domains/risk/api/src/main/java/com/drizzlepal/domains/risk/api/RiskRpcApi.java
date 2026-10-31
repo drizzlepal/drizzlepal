@@ -13,7 +13,8 @@ public interface RiskRpcApi extends RpcApi {
     /**
      * 执行一次风险判定。
      *
-     * @param command 风险判定入参（scene/userId/identifier/ip/deviceId/traceId/extraParams）
+     * @param command
+     *        风险判定入参（scene/userId/identifier/ip/deviceId/traceId/extraParams）
      * @return 判定结果（决策/等级/分数/命中规则/原因）
      */
     RiskJudgeRpcApiResult judge(RiskJudgeRpcApiCommand command);

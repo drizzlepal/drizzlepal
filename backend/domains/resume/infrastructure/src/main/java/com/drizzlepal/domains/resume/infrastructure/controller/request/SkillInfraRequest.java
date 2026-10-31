@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 /** 创建/更新技能请求（create 与 update 字段一致）。 */
-public  class SkillInfraRequest implements InfrastructureRequest {
+public class SkillInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String name;

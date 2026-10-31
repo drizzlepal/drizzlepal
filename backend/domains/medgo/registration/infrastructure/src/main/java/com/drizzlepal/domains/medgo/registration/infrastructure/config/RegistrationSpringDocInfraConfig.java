@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springdoc.core.models.GroupedOpenApi;
@@ -9,9 +10,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 
 /** 挂号 OpenAPI 分组配置。 */
 @Configuration
-public  class RegistrationSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class RegistrationSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
-    public RegistrationSpringDocInfraConfig () {
+    public RegistrationSpringDocInfraConfig() {
         super("medgo-registration", "com.drizzlepal.domains.medgo.registration");
     }
 

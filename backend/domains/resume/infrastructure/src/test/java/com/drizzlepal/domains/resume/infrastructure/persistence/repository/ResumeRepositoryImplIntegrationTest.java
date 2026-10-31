@@ -35,7 +35,8 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void saveAndFindById_shouldReturnResumeWithRelations() {
-        ResumeDomainAggregate saved = resumeRepository.save(resume("resume-1", "user-1", "后端简历", ResumeStatusDomainEnum.DRAFT));
+        ResumeDomainAggregate saved = resumeRepository
+                .save(resume("resume-1", "user-1", "后端简历", ResumeStatusDomainEnum.DRAFT));
         resumeRepository.replaceSkills("resume-1", List.of("skill-1", "skill-2"));
         resumeRepository.replaceProjects("resume-1", List.of("project-1"));
 
@@ -113,10 +114,9 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("skillIds", resumeRepository.skillIdsByResumeIds(List.of("resume-rel")));
         assertEquals(List.of("skill-3"), resumeRepository.resumeSkillIds("resume-rel"));
         assertEquals(List.of("project-2"), resumeRepository.resumeProjectIds("resume-rel"));
-        assertEquals(List.of("skill-3"), resumeRepository.skillIdsByResumeIds(List.of("resume-rel"))
-                .get("resume-rel"));
-        assertEquals(List.of("project-2"), resumeRepository.projectIdsByResumeIds(List.of("resume-rel"))
-                .get("resume-rel"));
+        assertEquals(List.of("skill-3"), resumeRepository.skillIdsByResumeIds(List.of("resume-rel")).get("resume-rel"));
+        assertEquals(List.of("project-2"),
+                resumeRepository.projectIdsByResumeIds(List.of("resume-rel")).get("resume-rel"));
     }
 
     @Test
@@ -127,12 +127,13 @@ class ResumeRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("builtinCount", templates.stream().filter(ResumeTemplateDomainAggregate::isBuiltin).count());
         assertEquals(3, templates.stream().filter(ResumeTemplateDomainAggregate::isBuiltin).count());
         assertTrue(templates.stream().allMatch(template -> template.getOwnerId() == null));
-        assertTrue(templates.stream().map(ResumeTemplateDomainAggregate::getId).map(id -> id.getValue()).distinct().count() == 3);
+        assertTrue(templates.stream().map(ResumeTemplateDomainAggregate::getId).map(id -> id.getValue()).distinct()
+                .count() == 3);
     }
 
     private ResumeDomainAggregate resume(String id, String ownerId, String name, ResumeStatusDomainEnum status) {
-        return new ResumeDomainAggregate(new ResumeIdDomainValueObj(id), ownerId, name, "Java 工程师", status, null, "{\"summary\":\"简介\"}",
-                List.of(), List.of());
+        return new ResumeDomainAggregate(new ResumeIdDomainValueObj(id), ownerId, name, "Java 工程师", status, null,
+                "{\"summary\":\"简介\"}", List.of(), List.of());
     }
 
 }

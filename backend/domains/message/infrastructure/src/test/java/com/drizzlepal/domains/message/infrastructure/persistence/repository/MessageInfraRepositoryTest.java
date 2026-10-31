@@ -73,7 +73,8 @@ class MessageInfraRepositoryTest {
         dataObject.setReadStatus(false);
         dataObject.setDeleted(false);
         when(messageMapper.selectById(ID)).thenReturn(dataObject);
-        when(messageAssembler.toDomain(dataObject)).thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
+        when(messageAssembler.toDomain(dataObject))
+                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
 
         TestIo.input("id", ID);
         Optional<MessageDomainAggregate> result = repository.findById(ID);
@@ -105,7 +106,8 @@ class MessageInfraRepositoryTest {
         dataObject.setReadStatus(false);
         dataObject.setDeleted(false);
         when(messageMapper.selectList(any())).thenReturn(List.of(dataObject));
-        when(messageAssembler.toDomain(dataObject)).thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
+        when(messageAssembler.toDomain(dataObject))
+                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
 
         TestIo.input("receiverId", RECEIVER_ID);
         List<MessageDomainAggregate> result = repository.findByReceiverId(RECEIVER_ID, false, null, 0, 10);
@@ -135,7 +137,8 @@ class MessageInfraRepositoryTest {
         existed.setReadStatus(false);
         existed.setDeleted(false);
         when(messageMapper.selectById(ID)).thenReturn(existed);
-        when(messageAssembler.toDomain(existed)).thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
+        when(messageAssembler.toDomain(existed))
+                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
         when(messageMapper.updateById(any(MessageInfraDataObj.class))).thenReturn(1);
 
         TestIo.input("messageId", ID);
@@ -155,7 +158,8 @@ class MessageInfraRepositoryTest {
         existed.setReadStatus(false);
         existed.setDeleted(false);
         when(messageMapper.selectList(any())).thenReturn(List.of(existed));
-        when(messageAssembler.toDomain(existed)).thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
+        when(messageAssembler.toDomain(existed))
+                .thenReturn(new MessageDomainAggregate(ID, RECEIVER_ID, SENDER_ID, CONTENT, TYPE));
         when(messageMapper.updateById(any(MessageInfraDataObj.class))).thenReturn(1);
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
 

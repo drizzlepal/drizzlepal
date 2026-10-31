@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -16,16 +17,17 @@ import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryAp
  */
 @Component
 @DubboService
-public  class StaffingQueryInfraApi implements StaffingRpcApi, InfrastructureApi {
+public class StaffingQueryInfraApi implements StaffingRpcApi, InfrastructureApi {
 
     private final StaffingQueryAppService staffingQueryService;
 
     /**
      * 构造科室医生 Dubbo 门面实现。
      *
-     * @param staffingQueryService 科室与医生查询服务
+     * @param staffingQueryService
+     *        科室与医生查询服务
      */
-    public StaffingQueryInfraApi (StaffingQueryAppService staffingQueryService) {
+    public StaffingQueryInfraApi(StaffingQueryAppService staffingQueryService) {
         this.staffingQueryService = staffingQueryService;
     }
 

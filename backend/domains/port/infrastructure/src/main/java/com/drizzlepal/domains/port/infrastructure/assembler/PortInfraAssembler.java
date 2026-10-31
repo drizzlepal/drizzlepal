@@ -9,19 +9,21 @@ import com.drizzlepal.domains.port.infrastructure.persistence.dataobject.PortInf
 
 /** 端口装配器：领域对象与数据对象互转。 */
 @Component
-public  class PortInfraAssembler implements InfrastructureAssembler {
+public class PortInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 数据对象转领域聚合。
      *
-     * @param dataObject 端口数据对象
+     * @param dataObject
+     *        端口数据对象
      * @return 端口领域聚合，入参为空时返回 null
      */
     public PortDomainAggregate toDomain(PortInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        PortDomainAggregate port = new PortDomainAggregate(new PortIdDomainValueObj(dataObject.getId()), dataObject.getName(), dataObject.getCode(),
+        PortDomainAggregate port = new PortDomainAggregate(new PortIdDomainValueObj(dataObject.getId()),
+                dataObject.getName(), dataObject.getCode(),
                 com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum.valueOf(dataObject.getType()),
                 com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum.valueOf(dataObject.getCategory()),
                 dataObject.getConfigJson(), dataObject.getEnabled());
@@ -38,7 +40,8 @@ public  class PortInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转数据对象。
      *
-     * @param port 端口领域聚合
+     * @param port
+     *        端口领域聚合
      * @return 端口数据对象
      */
     public PortInfraDataObj toDataObject(PortDomainAggregate port) {

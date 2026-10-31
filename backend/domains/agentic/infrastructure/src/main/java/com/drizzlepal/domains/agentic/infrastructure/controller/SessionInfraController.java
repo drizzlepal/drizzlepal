@@ -33,7 +33,7 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "会话管理")
 @RestController
 @RequestMapping("/api/agentic/sessions")
-public  class SessionInfraController implements InfrastructureController {
+public class SessionInfraController implements InfrastructureController {
 
     private final SessionAppService sessionAdminService;
     private final TokenContextProvider tokenContextProvider;
@@ -41,7 +41,7 @@ public  class SessionInfraController implements InfrastructureController {
     /**
      * 构造会话管理控制器。
      */
-    public SessionInfraController (SessionAppService sessionAdminService, TokenContextProvider tokenContextProvider) {
+    public SessionInfraController(SessionAppService sessionAdminService, TokenContextProvider tokenContextProvider) {
         this.sessionAdminService = sessionAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }

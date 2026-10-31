@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -11,7 +12,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
  * 风险事件持久化对象（不可变流水，无软删除）。
  */
 @TableName("risk_event")
-public  class RiskEventInfraDataObj implements InfrastructureDataObject {
+public class RiskEventInfraDataObj implements InfrastructureDataObject {
 
     @TableId(value = "id", type = IdType.INPUT)
     private String id;

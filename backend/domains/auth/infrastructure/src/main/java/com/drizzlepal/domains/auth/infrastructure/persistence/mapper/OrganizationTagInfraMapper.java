@@ -14,7 +14,7 @@ import org.apache.ibatis.annotations.Update;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationTagRelationInfraDataObj;
 
 @Mapper
-public  interface OrganizationTagInfraMapper extends InfrastructureMapper<OrganizationTagRelationInfraDataObj> {
+public interface OrganizationTagInfraMapper extends InfrastructureMapper<OrganizationTagRelationInfraDataObj> {
 
     @Insert("""
             insert into organization_tag(organization_id, tag_id, created_at)

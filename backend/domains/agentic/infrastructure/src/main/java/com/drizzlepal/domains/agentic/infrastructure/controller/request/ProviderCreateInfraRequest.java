@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -6,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 
 /** 创建提供商请求。 */
 @Schema(description = "创建提供商请求")
-public  class ProviderCreateInfraRequest implements InfrastructureRequest {
+public class ProviderCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "提供商名称不能为空")
     @Schema(description = "提供商名称", requiredMode = Schema.RequiredMode.REQUIRED)

@@ -14,16 +14,18 @@ import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPortDom
 
 /** 挂号应用装配配置。 */
 @Configuration
-public  class RegistrationAppInfraConfig implements InfrastructureConfig {
+public class RegistrationAppInfraConfig implements InfrastructureConfig {
 
     @Bean
-    public RegistrationAppService registrationService(RegistrationOrderRepositoryDomainRepository registrationQueryService,
+    public RegistrationAppService registrationService(
+            RegistrationOrderRepositoryDomainRepository registrationQueryService,
             ShiftBookingPortDomainPort shiftBookingPort, DomainLogger domainLogger) {
         return new RegistrationAppServiceImpl(registrationQueryService, shiftBookingPort, domainLogger);
     }
 
     @Bean
-    public RegistrationAdminAppService registrationAdminService(RegistrationOrderRepositoryDomainRepository registrationOrderRepository,
+    public RegistrationAdminAppService registrationAdminService(
+            RegistrationOrderRepositoryDomainRepository registrationOrderRepository,
             ShiftBookingPortDomainPort shiftBookingPort, DomainLogger domainLogger) {
         return new RegistrationAdminAppServiceImpl(registrationOrderRepository, shiftBookingPort, domainLogger);
     }

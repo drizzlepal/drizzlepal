@@ -81,7 +81,8 @@ class KeyGenPortTest {
         KeyGenInfraPort port = port();
         Map<String, Object> config = Map.of("algorithm", "DES");
 
-        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(Map.of("operation", "generateKey"), config));
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("operation", "generateKey"), config));
     }
 
     @Test
@@ -89,7 +90,8 @@ class KeyGenPortTest {
         KeyGenInfraPort port = port();
         Map<String, Object> config = Map.of("algorithm", "AES", "keySize", 512);
 
-        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(Map.of("operation", "generateKey"), config));
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("operation", "generateKey"), config));
     }
 
     @Test

@@ -41,8 +41,8 @@ class OrganizationAdminServiceImplTest {
     void setUp() {
         organizationRepository = mock(OrganizationRepositoryDomainRepository.class);
         authorizationService = mock(AuthorizationAppService.class);
-        service = new OrganizationAppServiceImpl(organizationRepository, authorizationService,
-                mock(DomainLogger.class), mock(com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort.class),
+        service = new OrganizationAppServiceImpl(organizationRepository, authorizationService, mock(DomainLogger.class),
+                mock(com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort.class),
                 mock(OrganizationTagAppService.class));
     }
 
@@ -59,10 +59,11 @@ class OrganizationAdminServiceImplTest {
 
     @Test
     void updateRejectsNameTakenByAnotherOrganization() {
-        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"), "产品部", null, 1, OrganizationStatusDomainEnum.ACTIVE,
-                null);
+        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"),
+                "产品部", null, 1, OrganizationStatusDomainEnum.ACTIVE, null);
         when(organizationRepository.findById(new OrganizationIdDomainValueObj("o1"))).thenReturn(Optional.of(existing));
-        when(organizationRepository.existsByNameAndIdNot("技术部", new OrganizationIdDomainValueObj("o1"))).thenReturn(true);
+        when(organizationRepository.existsByNameAndIdNot("技术部", new OrganizationIdDomainValueObj("o1")))
+                .thenReturn(true);
 
         TestIo.input("organizationId", "o1");
         TestIo.input("name", "技术部");
@@ -73,11 +74,13 @@ class OrganizationAdminServiceImplTest {
 
     @Test
     void updateAllowsKeepingOwnName() {
-        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"), "技术部", null, 1, OrganizationStatusDomainEnum.ACTIVE,
-                null);
+        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"),
+                "技术部", null, 1, OrganizationStatusDomainEnum.ACTIVE, null);
         when(organizationRepository.findById(new OrganizationIdDomainValueObj("o1"))).thenReturn(Optional.of(existing));
-        when(organizationRepository.existsByNameAndIdNot("技术部", new OrganizationIdDomainValueObj("o1"))).thenReturn(false);
-        when(organizationRepository.save(any(OrganizationDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(organizationRepository.existsByNameAndIdNot("技术部", new OrganizationIdDomainValueObj("o1")))
+                .thenReturn(false);
+        when(organizationRepository.save(any(OrganizationDomainAggregate.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.update(new UpdateOrganizationAppDto("o1", "技术部", null, 1, null, List.of()), "admin-1");
 
@@ -89,10 +92,11 @@ class OrganizationAdminServiceImplTest {
 
     @Test
     void activateTransitionsInactiveToActive() {
-        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"), "技术部", null, 1, OrganizationStatusDomainEnum.INACTIVE,
-                null);
+        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"),
+                "技术部", null, 1, OrganizationStatusDomainEnum.INACTIVE, null);
         when(organizationRepository.findById(new OrganizationIdDomainValueObj("o1"))).thenReturn(Optional.of(existing));
-        when(organizationRepository.save(any(OrganizationDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(organizationRepository.save(any(OrganizationDomainAggregate.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.activate("o1", "admin-1");
 
@@ -105,10 +109,11 @@ class OrganizationAdminServiceImplTest {
 
     @Test
     void deactivateTransitionsActiveToInactive() {
-        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"), "技术部", null, 1, OrganizationStatusDomainEnum.ACTIVE,
-                null);
+        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o1"),
+                "技术部", null, 1, OrganizationStatusDomainEnum.ACTIVE, null);
         when(organizationRepository.findById(new OrganizationIdDomainValueObj("o1"))).thenReturn(Optional.of(existing));
-        when(organizationRepository.save(any(OrganizationDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(organizationRepository.save(any(OrganizationDomainAggregate.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         var result = service.deactivate("o1", "admin-1");
 
@@ -120,8 +125,8 @@ class OrganizationAdminServiceImplTest {
 
     @Test
     void deactivateRejectsInactiveOrganization() {
-        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o2"), "产品部", null, 1, OrganizationStatusDomainEnum.INACTIVE,
-                null);
+        OrganizationDomainAggregate existing = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("o2"),
+                "产品部", null, 1, OrganizationStatusDomainEnum.INACTIVE, null);
         when(organizationRepository.findById(new OrganizationIdDomainValueObj("o2"))).thenReturn(Optional.of(existing));
 
         TestIo.input("organizationId", "o2");

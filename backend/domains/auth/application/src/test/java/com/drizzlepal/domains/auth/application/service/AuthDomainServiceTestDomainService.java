@@ -37,15 +37,16 @@ class AuthDomainServiceTestDomainService implements DomainService {
     @BeforeEach
     void setUp() {
         PasswordDomainValueObj password = new PasswordDomainValueObj("encoded-pw");
-        activeUser = new UserDomainAggregate(new UserIdDomainValueObj("user-1"), "testuser", password, "test@example.com", "13800138000",
-                Set.of(new RoleIdDomainValueObj("role-1")), UserStatusDomainEnum.ACTIVE);
+        activeUser = new UserDomainAggregate(new UserIdDomainValueObj("user-1"), "testuser", password,
+                "test@example.com", "13800138000", Set.of(new RoleIdDomainValueObj("role-1")),
+                UserStatusDomainEnum.ACTIVE);
     }
 
     @Test
     void shouldAuthenticateWhenUserPresentActiveAndPasswordMatches() {
         when(encoder.matches("correct-pw", "encoded-pw")).thenReturn(true);
-        UserDomainAggregate result = service.authenticate(Optional.of(activeUser), "correct-pw", encoder, 5, Duration.ofMinutes(30),
-                LocalDateTime.now());
+        UserDomainAggregate result = service.authenticate(Optional.of(activeUser), "correct-pw", encoder, 5,
+                Duration.ofMinutes(30), LocalDateTime.now());
         TestIo.input("username", activeUser.getUsername());
         TestIo.input("rawPassword", "correct-pw");
         TestIo.output("user", result.getId().getValue());
@@ -54,8 +55,9 @@ class AuthDomainServiceTestDomainService implements DomainService {
 
     @Test
     void shouldThrowWhenUserIsAbsent() {
-        AuthenticationFailedExceptionDomainException ex = assertThrows(AuthenticationFailedExceptionDomainException.class, () -> service
-                .authenticate(Optional.empty(), "any-pw", encoder, 5, Duration.ofMinutes(30), LocalDateTime.now()));
+        AuthenticationFailedExceptionDomainException ex = assertThrows(
+                AuthenticationFailedExceptionDomainException.class, () -> service.authenticate(Optional.empty(),
+                        "any-pw", encoder, 5, Duration.ofMinutes(30), LocalDateTime.now()));
         TestIo.input("username", "unknown");
         TestIo.input("rawPassword", "any-pw");
         TestIo.output("errorCode", ex.getErrorCode());
@@ -65,40 +67,40 @@ class AuthDomainServiceTestDomainService implements DomainService {
 
     @Test
     void shouldThrowWhenUserIsInactive() {
-        UserDomainAggregate inactiveUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(),
-                UserStatusDomainEnum.INACTIVE);
+        UserDomainAggregate inactiveUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.INACTIVE);
         TestIo.input("userStatus", inactiveUser.getStatus());
         TestIo.output("exception", InactiveUserExceptionDomainException.class.getSimpleName());
-        assertThrows(InactiveUserExceptionDomainException.class, () -> service.authenticate(Optional.of(inactiveUser), "pw", encoder,
-                5, Duration.ofMinutes(30), LocalDateTime.now()));
+        assertThrows(InactiveUserExceptionDomainException.class, () -> service.authenticate(Optional.of(inactiveUser),
+                "pw", encoder, 5, Duration.ofMinutes(30), LocalDateTime.now()));
     }
 
     @Test
     void shouldThrowWhenUserIsLocked() {
-        UserDomainAggregate lockedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(),
-                UserStatusDomainEnum.LOCKED);
+        UserDomainAggregate lockedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.LOCKED);
         TestIo.input("userStatus", lockedUser.getStatus());
         TestIo.output("exception", InactiveUserExceptionDomainException.class.getSimpleName());
-        assertThrows(InactiveUserExceptionDomainException.class, () -> service.authenticate(Optional.of(lockedUser), "pw", encoder, 5,
-                Duration.ofMinutes(30), LocalDateTime.now()));
+        assertThrows(InactiveUserExceptionDomainException.class, () -> service.authenticate(Optional.of(lockedUser),
+                "pw", encoder, 5, Duration.ofMinutes(30), LocalDateTime.now()));
     }
 
     @Test
     void shouldThrowWhenUserIsDeleted() {
-        UserDomainAggregate deletedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(),
-                UserStatusDomainEnum.DELETED);
+        UserDomainAggregate deletedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.DELETED);
         TestIo.input("userStatus", deletedUser.getStatus());
         TestIo.output("exception", InactiveUserExceptionDomainException.class.getSimpleName());
-        assertThrows(InactiveUserExceptionDomainException.class, () -> service.authenticate(Optional.of(deletedUser), "pw", encoder, 5,
-                Duration.ofMinutes(30), LocalDateTime.now()));
+        assertThrows(InactiveUserExceptionDomainException.class, () -> service.authenticate(Optional.of(deletedUser),
+                "pw", encoder, 5, Duration.ofMinutes(30), LocalDateTime.now()));
     }
 
     @Test
     void shouldThrowWhenPasswordDoesNotMatch() {
         when(encoder.matches("wrong-pw", "encoded-pw")).thenReturn(false);
-        AuthenticationFailedExceptionDomainException ex = assertThrows(AuthenticationFailedExceptionDomainException.class,
-                () -> service.authenticate(Optional.of(activeUser), "wrong-pw", encoder, 5, Duration.ofMinutes(30),
-                        LocalDateTime.now()));
+        AuthenticationFailedExceptionDomainException ex = assertThrows(
+                AuthenticationFailedExceptionDomainException.class, () -> service.authenticate(Optional.of(activeUser),
+                        "wrong-pw", encoder, 5, Duration.ofMinutes(30), LocalDateTime.now()));
         TestIo.input("rawPassword", "wrong-pw");
         TestIo.output("errorCode", ex.getErrorCode());
         TestIo.output("message", ex.getMessage());
@@ -107,10 +109,12 @@ class AuthDomainServiceTestDomainService implements DomainService {
 
     @Test
     void shouldThrowWhenUserIsLockedByLockout() {
-        UserDomainAggregate locked = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.ACTIVE,
-                0, LocalDateTime.now().plusMinutes(30));
-        AccountLockedExceptionDomainException ex = assertThrows(AccountLockedExceptionDomainException.class, () -> service
-                .authenticate(Optional.of(locked), "pw", encoder, 5, Duration.ofMinutes(30), LocalDateTime.now()));
+        UserDomainAggregate locked = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.ACTIVE, 0,
+                LocalDateTime.now().plusMinutes(30));
+        AccountLockedExceptionDomainException ex = assertThrows(AccountLockedExceptionDomainException.class,
+                () -> service.authenticate(Optional.of(locked), "pw", encoder, 5, Duration.ofMinutes(30),
+                        LocalDateTime.now()));
         TestIo.output("exception", AccountLockedExceptionDomainException.class.getSimpleName());
         TestIo.output("message", ex.getMessage());
         assertEquals("密码错误次数过多，账号已被锁定", ex.getMessage());
@@ -119,7 +123,8 @@ class AuthDomainServiceTestDomainService implements DomainService {
     @Test
     void shouldIncrementFailureCountAndLockAfterMaxAttempts() {
         when(encoder.matches("wrong-pw", "e")).thenReturn(false);
-        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.ACTIVE);
         LocalDateTime now = LocalDateTime.now();
         assertThrows(AuthenticationFailedExceptionDomainException.class,
                 () -> service.authenticate(Optional.of(user), "wrong-pw", encoder, 3, Duration.ofMinutes(30), now));
@@ -140,7 +145,8 @@ class AuthDomainServiceTestDomainService implements DomainService {
     @Test
     void shouldResetFailureStateOnSuccessfulLogin() {
         when(encoder.matches("correct-pw", "e")).thenReturn(true);
-        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.ACTIVE, 4,
+        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.ACTIVE, 4,
                 LocalDateTime.now().minusMinutes(1));
         LocalDateTime now = LocalDateTime.now();
         service.authenticate(Optional.of(user), "correct-pw", encoder, 5, Duration.ofMinutes(30), now);
@@ -159,8 +165,8 @@ class AuthDomainServiceTestDomainService implements DomainService {
 
     @Test
     void ensureUserActiveShouldThrowWhenInactive() {
-        UserDomainAggregate inactiveUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(),
-                UserStatusDomainEnum.INACTIVE);
+        UserDomainAggregate inactiveUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.INACTIVE);
         TestIo.input("userStatus", inactiveUser.getStatus());
         TestIo.output("exception", InactiveUserExceptionDomainException.class.getSimpleName());
         assertThrows(InactiveUserExceptionDomainException.class, () -> service.ensureUserActive(inactiveUser));
@@ -168,8 +174,8 @@ class AuthDomainServiceTestDomainService implements DomainService {
 
     @Test
     void ensureUserActiveShouldThrowWhenLocked() {
-        UserDomainAggregate lockedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(),
-                UserStatusDomainEnum.LOCKED);
+        UserDomainAggregate lockedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.LOCKED);
         TestIo.input("userStatus", lockedUser.getStatus());
         TestIo.output("exception", InactiveUserExceptionDomainException.class.getSimpleName());
         assertThrows(InactiveUserExceptionDomainException.class, () -> service.ensureUserActive(lockedUser));
@@ -177,8 +183,8 @@ class AuthDomainServiceTestDomainService implements DomainService {
 
     @Test
     void ensureUserActiveShouldThrowWhenDeleted() {
-        UserDomainAggregate deletedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u", new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(),
-                UserStatusDomainEnum.DELETED);
+        UserDomainAggregate deletedUser = new UserDomainAggregate(new UserIdDomainValueObj("u1"), "u",
+                new PasswordDomainValueObj("e"), "e@m.com", "138", Set.of(), UserStatusDomainEnum.DELETED);
         TestIo.input("userStatus", deletedUser.getStatus());
         TestIo.output("exception", InactiveUserExceptionDomainException.class.getSimpleName());
         assertThrows(InactiveUserExceptionDomainException.class, () -> service.ensureUserActive(deletedUser));

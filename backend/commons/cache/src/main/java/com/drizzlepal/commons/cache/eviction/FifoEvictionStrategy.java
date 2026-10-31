@@ -12,8 +12,7 @@ public class FifoEvictionStrategy implements EvictionStrategy {
     private final Set<String> insertionOrder = new LinkedHashSet<>();
 
     /** 构造 FIFO 策略。 */
-    public FifoEvictionStrategy() {
-    }
+    public FifoEvictionStrategy() {}
 
     @Override
     public synchronized void onPut(String key, long expireAtMillis) {

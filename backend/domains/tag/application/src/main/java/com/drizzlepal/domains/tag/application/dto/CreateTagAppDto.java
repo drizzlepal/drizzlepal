@@ -21,12 +21,18 @@ public class CreateTagAppDto implements ApplicationDto {
     /**
      * 构造创建标签命令。
      *
-     * @param name        标签名称
-     * @param slug        URL 友好标识（可空）
-     * @param categoryIds 所属类别ID列表（至少一个）
-     * @param color       标签颜色
-     * @param description 描述
-     * @param aliases     别名列表（可空，全局唯一）
+     * @param name
+     *        标签名称
+     * @param slug
+     *        URL 友好标识（可空）
+     * @param categoryIds
+     *        所属类别ID列表（至少一个）
+     * @param color
+     *        标签颜色
+     * @param description
+     *        描述
+     * @param aliases
+     *        别名列表（可空，全局唯一）
      */
     public CreateTagAppDto(String name, String slug, List<String> categoryIds, String color, String description,
             List<String> aliases) {

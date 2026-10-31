@@ -4,6 +4,6 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.OrganizationInfraDataObj;
 
-public  interface OrganizationInfraMapper extends InfrastructureMapper<OrganizationInfraDataObj> {
+public interface OrganizationInfraMapper extends InfrastructureMapper<OrganizationInfraDataObj> {
 
 }

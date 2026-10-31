@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.message.application.dto;
+
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 标记全部已读的结果。 */
-public class ReadAllAppDto  implements ApplicationDto{
+public class ReadAllAppDto implements ApplicationDto {
 
     private final boolean success;
 
@@ -11,8 +12,10 @@ public class ReadAllAppDto  implements ApplicationDto{
     /**
      * 构造标记全部已读结果。
      *
-     * @param success        是否成功
-     * @param processedCount 实际标记已读的记录数
+     * @param success
+     *        是否成功
+     * @param processedCount
+     *        实际标记已读的记录数
      */
     public ReadAllAppDto(boolean success, int processedCount) {
         this.success = success;

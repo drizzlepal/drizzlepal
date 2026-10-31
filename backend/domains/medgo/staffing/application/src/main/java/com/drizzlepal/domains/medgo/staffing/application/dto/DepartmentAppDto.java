@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.medgo.staffing.application.dto;
+
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 科室查询结果。 */
-public class DepartmentAppDto  implements ApplicationDto{
+public class DepartmentAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -17,11 +18,16 @@ public class DepartmentAppDto  implements ApplicationDto{
     /**
      * 构造科室查询结果。
      *
-     * @param id          科室标识
-     * @param name        科室名称
-     * @param alias       科室别名
-     * @param description 科室简介
-     * @param sort        排序值
+     * @param id
+     *        科室标识
+     * @param name
+     *        科室名称
+     * @param alias
+     *        科室别名
+     * @param description
+     *        科室简介
+     * @param sort
+     *        排序值
      */
     public DepartmentAppDto(String id, String name, String alias, String description, int sort) {
         this.id = id;

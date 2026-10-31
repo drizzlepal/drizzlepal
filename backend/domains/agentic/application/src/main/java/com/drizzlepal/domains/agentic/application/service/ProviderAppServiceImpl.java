@@ -27,12 +27,15 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     /**
      * 构造提供商管理服务。
      *
-     * @param providerRepository 提供商仓储
-     * @param authorizationPort  授权端口
-     * @param domainLogger       领域日志
+     * @param providerRepository
+     *        提供商仓储
+     * @param authorizationPort
+     *        授权端口
+     * @param domainLogger
+     *        领域日志
      */
-    public ProviderAppServiceImpl(ProviderRepositoryDomainRepository providerRepository, AgenticAuthorizationAppPort authorizationPort,
-            DomainLogger domainLogger) {
+    public ProviderAppServiceImpl(ProviderRepositoryDomainRepository providerRepository,
+            AgenticAuthorizationAppPort authorizationPort, DomainLogger domainLogger) {
         this.providerRepository = providerRepository;
         this.authorizationPort = authorizationPort;
         this.domainLogger = domainLogger;
@@ -42,8 +45,8 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     public ProviderAppDto create(CreateProviderAppDto command, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.create");
         ensureProviderNameUnique(null, command.getName());
-        ProviderDomainAggregate provider = ProviderDomainAggregate.create(command.getName(), command.getBaseUrl(), command.getApiKey(),
-                command.getDefaultModel());
+        ProviderDomainAggregate provider = ProviderDomainAggregate.create(command.getName(), command.getBaseUrl(),
+                command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
         domainLogger.operation("创建提供商 providerId={} name={}", provider.getId().getValue(), command.getName());
         return toResult(provider);
@@ -53,7 +56,8 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     public ProviderAppDto update(UpdateProviderAppDto command, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.update");
         ProviderIdDomainValueObj id = new ProviderIdDomainValueObj(java.util.UUID.fromString(command.getId()));
-        ProviderDomainAggregate provider = providerRepository.findById(id).orElseThrow(() -> new ProviderNotFoundExceptionDomainException(id));
+        ProviderDomainAggregate provider = providerRepository.findById(id)
+                .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(id));
         ensureProviderNameUnique(id, command.getName());
         provider.update(command.getName(), command.getBaseUrl(), command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
@@ -94,7 +98,8 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     public void deleteById(String id, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.delete");
         ProviderIdDomainValueObj providerId = new ProviderIdDomainValueObj(java.util.UUID.fromString(id));
-        providerRepository.findById(providerId).orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId)).delete();
+        providerRepository.findById(providerId)
+                .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId)).delete();
         providerRepository.deleteById(providerId);
         domainLogger.operation("删除提供商 providerId={}", id);
     }

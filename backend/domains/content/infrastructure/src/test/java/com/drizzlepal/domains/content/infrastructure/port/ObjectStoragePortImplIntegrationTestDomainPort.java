@@ -10,7 +10,7 @@ import com.drizzlepal.commons.test.TestIo;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ObjectStoragePortImplIntegrationTestDomainPort{
+class ObjectStoragePortImplIntegrationTestDomainPort {
 
     @Test
     void shouldUploadGenerateUrlAndDeleteObject() {

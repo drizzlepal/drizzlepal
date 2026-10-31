@@ -29,13 +29,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "管理端内容附件")
 @RequestMapping("/api/admin/contents")
 @RestController
-public  class AdminContentAttachmentInfraController implements InfrastructureController {
+public class AdminContentAttachmentInfraController implements InfrastructureController {
 
     private final ContentAppService contentService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public AdminContentAttachmentInfraController (ContentAppService contentService, TokenContextProvider tokenContextProvider) {
+    public AdminContentAttachmentInfraController(ContentAppService contentService,
+            TokenContextProvider tokenContextProvider) {
         this.contentService = contentService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -43,13 +44,20 @@ public  class AdminContentAttachmentInfraController implements InfrastructureCon
     /**
      * 管理端：分页列出所有附件（含归档态），支持关键字（文件名/内容标题）、类型与归档筛选、排序。
      *
-     * @param page     页码（从 1 开始）
-     * @param size     每页大小
-     * @param keyword  关键字（匹配文件名或关联内容标题，大小写不敏感；可为空）
-     * @param kind     附件类型（如 IMAGE/VIDEO/DOC，可为空）
-     * @param archived 是否归档（可为空）
-     * @param sortBy   排序字段（sizeBytes/createdAt，可为空则按 created_at 降序）
-     * @param asc      是否升序
+     * @param page
+     *        页码（从 1 开始）
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字（匹配文件名或关联内容标题，大小写不敏感；可为空）
+     * @param kind
+     *        附件类型（如 IMAGE/VIDEO/DOC，可为空）
+     * @param archived
+     *        是否归档（可为空）
+     * @param sortBy
+     *        排序字段（sizeBytes/createdAt，可为空则按 created_at 降序）
+     * @param asc
+     *        是否升序
      * @return 附件分页结果
      */
     @Operation(summary = "管理端：分页列出所有附件")
@@ -68,9 +76,9 @@ public  class AdminContentAttachmentInfraController implements InfrastructureCon
                 sortBy, asc, ownerId);
         PageResult<AttachmentInfraResult> responsePage = new PageResult<AttachmentInfraResult>(
                 resultPage.getRecords().stream()
-                        .map(r -> new AttachmentInfraResult(r.getId(), r.getContentId(), r.getFileName(), r.getMimeType(),
-                                r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(), r.getArchivedAt(),
-                                r.getPurgeAt(), r.getCreatedAt(), r.getContentTitle()))
+                        .map(r -> new AttachmentInfraResult(r.getId(), r.getContentId(), r.getFileName(),
+                                r.getMimeType(), r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(),
+                                r.getArchivedAt(), r.getPurgeAt(), r.getCreatedAt(), r.getContentTitle()))
                         .toList(),
                 resultPage.getTotal(), resultPage.getPage(), resultPage.getSize());
         return ResponseEntity.ok(responsePage);

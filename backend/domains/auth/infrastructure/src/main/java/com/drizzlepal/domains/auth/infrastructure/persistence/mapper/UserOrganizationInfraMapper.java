@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Select;
 
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserOrganizationRelationInfraDataObj;
 
-public  interface UserOrganizationInfraMapper extends InfrastructureMapper<UserOrganizationRelationInfraDataObj> {
+public interface UserOrganizationInfraMapper extends InfrastructureMapper<UserOrganizationRelationInfraDataObj> {
 
     @Insert("INSERT INTO user_organizations (user_id, organization_id, is_primary, created_at) "
             + "VALUES (#{userId}, #{organizationId}, #{isPrimary}, #{createdAt})")

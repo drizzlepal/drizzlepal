@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -19,8 +20,12 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ProjectEx
 
 /** 项目经历仓储实现：项目经历 CRUD 与属主查询。 */
 @Repository
-public  class ProjectExperienceInfraRepository extends
-        BaseMybatisPlusRepository<ProjectExperienceInfraMapper, ProjectExperienceInfraDataObj> implements ProjectExperienceRepositoryDomainRepository, InfrastructureRepository {
+public class ProjectExperienceInfraRepository
+        extends
+            BaseMybatisPlusRepository<ProjectExperienceInfraMapper, ProjectExperienceInfraDataObj>
+        implements
+            ProjectExperienceRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ProjectExperienceInfraAssembler projectAssembler;
 
@@ -29,11 +34,14 @@ public  class ProjectExperienceInfraRepository extends
     /**
      * 构造项目经历仓储实现。
      *
-     * @param projectExperienceMapper 项目经历 Mapper
-     * @param projectAssembler        项目经历装配器
-     * @param tokenContextProvider    令牌上下文提供者
+     * @param projectExperienceMapper
+     *        项目经历 Mapper
+     * @param projectAssembler
+     *        项目经历装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ProjectExperienceInfraRepository (ProjectExperienceInfraMapper projectExperienceMapper,
+    public ProjectExperienceInfraRepository(ProjectExperienceInfraMapper projectExperienceMapper,
             ProjectExperienceInfraAssembler projectAssembler, TokenContextProvider tokenContextProvider) {
         super(projectExperienceMapper);
         this.projectAssembler = projectAssembler;
@@ -97,7 +105,8 @@ public  class ProjectExperienceInfraRepository extends
     }
 
     @Override
-    protected void beforeUpdate(ProjectExperienceInfraDataObj existed, ProjectExperienceInfraDataObj current, LocalDateTime now) {
+    protected void beforeUpdate(ProjectExperienceInfraDataObj existed, ProjectExperienceInfraDataObj current,
+            LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());

@@ -6,5 +6,4 @@ import org.apache.ibatis.annotations.Mapper;
 
 /** 消息持久化映射器。 */
 @Mapper
-public  interface ChatMessageInfraMapper extends InfrastructureMapper<ChatMessageInfraDataObj> {
-}
+public interface ChatMessageInfraMapper extends InfrastructureMapper<ChatMessageInfraDataObj> { }

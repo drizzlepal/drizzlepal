@@ -30,7 +30,8 @@ class CommentTest {
         TestIo.input("authorId", "user-1");
         TestIo.input("content", "great post");
 
-        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-001", "POST", "target-001", "user-1", null, "great post");
+        CommentDomainAggregate comment = new CommentDomainAggregate("cmt-001", "POST", "target-001", "user-1", null,
+                "great post");
 
         assertNotNull(comment.getId());
         assertEquals("POST", comment.getTargetType());
@@ -47,8 +48,10 @@ class CommentTest {
 
     @Test
     void testCreateReplyComment() {
-        CommentDomainAggregate parent = new CommentDomainAggregate("parent-001", "POST", "target-001", "user-1", null, "parent comment");
-        CommentDomainAggregate reply = new CommentDomainAggregate("cmt-002", "POST", "target-001", "user-2", "parent-001", "reply");
+        CommentDomainAggregate parent = new CommentDomainAggregate("parent-001", "POST", "target-001", "user-1", null,
+                "parent comment");
+        CommentDomainAggregate reply = new CommentDomainAggregate("cmt-002", "POST", "target-001", "user-2",
+                "parent-001", "reply");
 
         assertFalse(reply.isTopLevel());
         assertEquals("parent-001", reply.getParentId());
@@ -58,8 +61,10 @@ class CommentTest {
 
     @Test
     void testParentAlreadyNested() {
-        CommentDomainAggregate topLevel = new CommentDomainAggregate("top-001", "POST", "target-001", "user-1", null, "top");
-        CommentDomainAggregate nestedReply = new CommentDomainAggregate("nested-001", "POST", "target-001", "user-2", "top-001", "nested");
+        CommentDomainAggregate topLevel = new CommentDomainAggregate("top-001", "POST", "target-001", "user-1", null,
+                "top");
+        CommentDomainAggregate nestedReply = new CommentDomainAggregate("nested-001", "POST", "target-001", "user-2",
+                "top-001", "nested");
 
         assertFalse(topLevel.isTopLevel() == false);
         assertFalse(nestedReply.isParentAlreadyNested(topLevel));

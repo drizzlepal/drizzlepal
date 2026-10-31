@@ -17,7 +17,8 @@ public interface ToolExecutorAppPort extends ApplicationPort {
     /**
      * 执行计算。
      *
-     * @param params 输入参数
+     * @param params
+     *        输入参数
      * @return 输出结果
      */
     Map<String, Object> execute(Map<String, Object> params);

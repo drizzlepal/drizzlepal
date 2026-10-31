@@ -1,10 +1,11 @@
 package com.drizzlepal.domains.audit.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /**
  * 审计概览统计响应体。
  */
-public  class AuditStatsInfraResult implements InfrastructureResponse {
+public class AuditStatsInfraResult implements InfrastructureResponse {
 
     private long operationTotal;
 
@@ -15,10 +16,10 @@ public  class AuditStatsInfraResult implements InfrastructureResponse {
     private long runtimeErrorCount;
 
     /** 无参构造。 */
-    public AuditStatsInfraResult () {}
+    public AuditStatsInfraResult() {}
 
     /** 全参构造。 */
-    public AuditStatsInfraResult (long operationTotal, long loginSuccessCount, long loginFailCount,
+    public AuditStatsInfraResult(long operationTotal, long loginSuccessCount, long loginFailCount,
             long runtimeErrorCount) {
         this.operationTotal = operationTotal;
         this.loginSuccessCount = loginSuccessCount;

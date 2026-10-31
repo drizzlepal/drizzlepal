@@ -13,19 +13,29 @@ import java.util.List;
 /**
  * 备份表元数据：表标识 + 列名列表（按物理列顺序） + 主键列列表 + 外键引用的父表列表。
  *
- * @param table             表标识
- * @param columns           列名列表（按 ordinal_position 排序）
- * @param primaryKeyColumns 主键列列表（按主键内顺序；无主键时为空列表）
- * @param referencedTables  外键引用的父表列表（用于导出拓扑排序）
+ * @param table
+ *        表标识
+ * @param columns
+ *        列名列表（按 ordinal_position 排序）
+ * @param primaryKeyColumns
+ *        主键列列表（按主键内顺序；无主键时为空列表）
+ * @param referencedTables
+ *        外键引用的父表列表（用于导出拓扑排序）
  */
-public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, List<String> columns, List<String> primaryKeyColumns,
-        List<TableIdentityDomainValueObj> referencedTables) implements DomainValueObject {    /**
+public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, List<String> columns,
+        List<String> primaryKeyColumns,
+        List<TableIdentityDomainValueObj> referencedTables) implements DomainValueObject {
+    /**
      * 构造表元数据并做空值归一化（空列表归一，防止调用方传入可变列表）。
      *
-     * @param table             表标识
-     * @param columns           列名列表
-     * @param primaryKeyColumns 主键列列表
-     * @param referencedTables  外键引用的父表列表
+     * @param table
+     *        表标识
+     * @param columns
+     *        列名列表
+     * @param primaryKeyColumns
+     *        主键列列表
+     * @param referencedTables
+     *        外键引用的父表列表
      */
     public TableMetadataDomainValueObj {
         if (table == null) {
@@ -96,7 +106,8 @@ public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, Lis
     /**
      * 双引号包裹并转义 SQL 标识符（{@code "} 转 {@code ""}）。
      *
-     * @param identifier 标识符（schema/表/列名）
+     * @param identifier
+     *        标识符（schema/表/列名）
      * @return 双引号包裹后的标识符
      */
     public String quoteIdentifier(String identifier) {
@@ -116,7 +127,8 @@ public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, Lis
      * ISO 文本；其他 → 带引号 toString。
      * </p>
      *
-     * @param value 任意单元格值
+     * @param value
+     *        任意单元格值
      * @return SQL 字面量文本
      */
     public String literal(Object value) {

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -16,9 +17,14 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 /** 设置值仓储实现。 */
 @Repository
-public  class SettingValueInfraRepository extends BaseMybatisPlusRepository<SettingValueInfraMapper, SettingValueInfraDataObj> implements SettingValueRepositoryDomainRepository, InfrastructureRepository {
+public class SettingValueInfraRepository
+        extends
+            BaseMybatisPlusRepository<SettingValueInfraMapper, SettingValueInfraDataObj>
+        implements
+            SettingValueRepositoryDomainRepository,
+            InfrastructureRepository {
 
-    public SettingValueInfraRepository (SettingValueInfraMapper mapper) {
+    public SettingValueInfraRepository(SettingValueInfraMapper mapper) {
         super(mapper);
     }
 
@@ -35,9 +41,10 @@ public  class SettingValueInfraRepository extends BaseMybatisPlusRepository<Sett
     }
 
     @Override
-    public Optional<SettingValueDomainAggregate> findBySettingIdAndScope(String settingId, SettingScopeTypeDomainEnum scopeType,
-            String scopeId) {
-        SettingValueInfraDataObj settingValueDO = mapper.selectBySettingIdAndScope(settingId, scopeType.name(), scopeId);
+    public Optional<SettingValueDomainAggregate> findBySettingIdAndScope(String settingId,
+            SettingScopeTypeDomainEnum scopeType, String scopeId) {
+        SettingValueInfraDataObj settingValueDO = mapper.selectBySettingIdAndScope(settingId, scopeType.name(),
+                scopeId);
         if (settingValueDO == null) {
             return Optional.empty();
         }
@@ -85,9 +92,9 @@ public  class SettingValueInfraRepository extends BaseMybatisPlusRepository<Sett
     }
 
     private SettingValueDomainAggregate toDomain(SettingValueInfraDataObj settingValueDO) {
-        SettingValueDomainAggregate settingValue = new SettingValueDomainAggregate(settingValueDO.getId(), settingValueDO.getSettingId(),
-                SettingScopeTypeDomainEnum.valueOf(settingValueDO.getScopeType()), settingValueDO.getScopeId(),
-                settingValueDO.getValue());
+        SettingValueDomainAggregate settingValue = new SettingValueDomainAggregate(settingValueDO.getId(),
+                settingValueDO.getSettingId(), SettingScopeTypeDomainEnum.valueOf(settingValueDO.getScopeType()),
+                settingValueDO.getScopeId(), settingValueDO.getValue());
         settingValue.setCreatedBy(settingValueDO.getCreatedBy());
         settingValue.setUpdatedBy(settingValueDO.getUpdatedBy());
         settingValue.setCreatedAt(settingValueDO.getCreatedAt());

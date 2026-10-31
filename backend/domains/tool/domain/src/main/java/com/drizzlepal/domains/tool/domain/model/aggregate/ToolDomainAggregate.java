@@ -59,8 +59,9 @@ public class ToolDomainAggregate extends AbstractAuditableAggregate {
      * @param tagIds
      *        标签标识列表
      */
-    public ToolDomainAggregate(ToolIdDomainValueObj id, String code, String name, String description, ToolCategoryDomainEnum category, String icon,
-            boolean enabled, int sortOrder, boolean builtIn, List<String> tagIds) {
+    public ToolDomainAggregate(ToolIdDomainValueObj id, String code, String name, String description,
+            ToolCategoryDomainEnum category, String icon, boolean enabled, int sortOrder, boolean builtIn,
+            List<String> tagIds) {
         this.id = Objects.requireNonNull(id, "工具标识不能为空");
         this.code = requireText(code, "工具编码不能为空");
         this.name = requireText(name, "工具名不能为空");

@@ -27,7 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "黑白名单管理")
 @RestController
 @RequestMapping("/api/admin/risk/lists")
-public  class RiskListInfraController implements InfrastructureController {
+public class RiskListInfraController implements InfrastructureController {
 
     private final RiskBlacklistRepositoryDomainRepository blacklistRepository;
 
@@ -36,8 +36,8 @@ public  class RiskListInfraController implements InfrastructureController {
     private final TokenContextProvider tokenContextProvider;
 
     /** 构造黑白名单列表控制器。 */
-    public RiskListInfraController (RiskBlacklistRepositoryDomainRepository blacklistRepository, RiskWhitelistRepositoryDomainRepository whitelistRepository,
-            TokenContextProvider tokenContextProvider) {
+    public RiskListInfraController(RiskBlacklistRepositoryDomainRepository blacklistRepository,
+            RiskWhitelistRepositoryDomainRepository whitelistRepository, TokenContextProvider tokenContextProvider) {
         this.blacklistRepository = blacklistRepository;
         this.whitelistRepository = whitelistRepository;
         this.tokenContextProvider = tokenContextProvider;

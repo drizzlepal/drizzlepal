@@ -23,9 +23,12 @@ public class AuthTagReferenceCountRpcApiResult implements RpcApiResult {
     /**
      * 构造 auth 域标签引用计数结果。
      *
-     * @param resourceReferences     资源标签引用数
-     * @param organizationReferences 组织标签引用数
-     * @param dataPolicyReferences   数据权限策略引用数
+     * @param resourceReferences
+     *        资源标签引用数
+     * @param organizationReferences
+     *        组织标签引用数
+     * @param dataPolicyReferences
+     *        数据权限策略引用数
      */
     public AuthTagReferenceCountRpcApiResult(long resourceReferences, long organizationReferences,
             long dataPolicyReferences) {

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -15,13 +16,14 @@ import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 
 @DubboService
-public  class ContentApiServiceFacadeInfraApi implements ContentRpcApi, InfrastructureApi {
+public class ContentApiServiceFacadeInfraApi implements ContentRpcApi, InfrastructureApi {
 
     private final ContentRepositoryDomainRepository contentRepository;
 
     private final TagQueryPortDomainPort tagQueryPort;
 
-    public ContentApiServiceFacadeInfraApi (ContentRepositoryDomainRepository contentRepository, TagQueryPortDomainPort tagQueryPort) {
+    public ContentApiServiceFacadeInfraApi(ContentRepositoryDomainRepository contentRepository,
+            TagQueryPortDomainPort tagQueryPort) {
         this.contentRepository = contentRepository;
         this.tagQueryPort = tagQueryPort;
     }

@@ -1,6 +1,5 @@
 package com.drizzlepal.commons.cache;
 
-
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -12,8 +11,8 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 /**
- * Redis 缓存集成测试基类：静态单例容器（JVM 级），所有测试类共享，
- * 避免动态端口与上下文缓存冲突（对齐项目 Testcontainers 容器生命周期规范）。
+ * Redis 缓存集成测试基类：静态单例容器（JVM 级），所有测试类共享， 避免动态端口与上下文缓存冲突（对齐项目 Testcontainers
+ * 容器生命周期规范）。
  */
 public abstract class AbstractRedisCacheIntegrationTest {
 

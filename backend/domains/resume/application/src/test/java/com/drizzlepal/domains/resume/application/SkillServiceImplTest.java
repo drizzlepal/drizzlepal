@@ -75,8 +75,8 @@ class SkillServiceImplTest {
     @Test
     void replaceKnowledge_shouldPersistAndRejectMissingEntry() {
         SkillAppDto created = service.create(new CreateSkillAppDto("Java", "后端", 4, 3, null), "user-1");
-        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
-                "MARKDOWN", List.of()));
+        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"),
+                "user-1", "JVM 调优", "摘要", "正文", "MARKDOWN", List.of()));
 
         service.replaceKnowledge(created.getId(), List.of("kn-1"), "user-1");
 
@@ -95,8 +95,8 @@ class SkillServiceImplTest {
         service.create(new CreateSkillAppDto("Java", "后端", 4, 3, null), "user-1");
         service.create(new CreateSkillAppDto("产品设计", "产品", 3, 2, null), "user-1");
         SkillAppDto second = service.list(null, null, "user-1").get(1);
-        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
-                "MARKDOWN", List.of("skill-1")));
+        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"),
+                "user-1", "JVM 调优", "摘要", "正文", "MARKDOWN", List.of("skill-1")));
         service.replaceKnowledge(second.getId(), List.of("kn-1"), "user-1");
 
         List<SkillAppDto> backend = service.list("Java", "后端", "user-1");
@@ -113,8 +113,8 @@ class SkillServiceImplTest {
     @Test
     void delete_shouldClearKnowledgeRelations() {
         SkillAppDto created = service.create(new CreateSkillAppDto("Java", "后端", 4, 3, null), "user-1");
-        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"), "user-1", "JVM 调优", "摘要", "正文",
-                "MARKDOWN", List.of()));
+        knowledgeEntryRepository.save(new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj("kn-1"),
+                "user-1", "JVM 调优", "摘要", "正文", "MARKDOWN", List.of()));
         service.replaceKnowledge(created.getId(), List.of("kn-1"), "user-1");
 
         service.delete(created.getId(), "user-1");

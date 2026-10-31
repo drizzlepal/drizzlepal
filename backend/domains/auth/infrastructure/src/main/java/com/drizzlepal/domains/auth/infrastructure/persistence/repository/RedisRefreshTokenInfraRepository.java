@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.io.IOException;
@@ -27,7 +28,10 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Refresh
 
 @Repository
 @ConditionalOnProperty(name = "drizzlepal.auth.tokenStore.provider", havingValue = "REDIS", matchIfMissing = false)
-public  class RedisRefreshTokenInfraRepository implements RefreshTokenRepositoryDomainRepository, InfrastructureRepository {
+public class RedisRefreshTokenInfraRepository
+        implements
+            RefreshTokenRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final StringRedisTemplate stringRedisTemplate;
 
@@ -38,11 +42,14 @@ public  class RedisRefreshTokenInfraRepository implements RefreshTokenRepository
     /**
      * 构造 Redis 刷新令牌仓储实现。
      *
-     * @param stringRedisTemplate Redis 字符串模板
-     * @param objectMapper        JSON 对象映射器
-     * @param authProperties      认证配置
+     * @param stringRedisTemplate
+     *        Redis 字符串模板
+     * @param objectMapper
+     *        JSON 对象映射器
+     * @param authProperties
+     *        认证配置
      */
-    public RedisRefreshTokenInfraRepository (StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
+    public RedisRefreshTokenInfraRepository(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthPropertiesInfraConfig authProperties) {
         this.stringRedisTemplate = stringRedisTemplate;
         this.objectMapper = objectMapper;
@@ -52,7 +59,8 @@ public  class RedisRefreshTokenInfraRepository implements RefreshTokenRepository
     @Override
     public RefreshTokenDomainAggregate save(RefreshTokenDomainAggregate refreshToken) {
         RefreshTokenInfraDataObj refreshTokenDO = RefreshTokenInfraAssembler.toDO(refreshToken);
-        RefreshTokenInfraDataObj existed = readRefreshToken(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId())).orElse(null);
+        RefreshTokenInfraDataObj existed = readRefreshToken(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId()))
+                .orElse(null);
         LocalDateTime now = LocalDateTime.now();
         if (existed == null) {
             refreshTokenDO.setCreatedAt(now);
@@ -63,14 +71,16 @@ public  class RedisRefreshTokenInfraRepository implements RefreshTokenRepository
         if (remaining.isZero()) {
             stringRedisTemplate.delete(refreshTokenKey(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId())));
             stringRedisTemplate.delete(refreshTokenHashKey(refreshTokenDO.getTokenHash()));
-            stringRedisTemplate.opsForSet().remove(refreshTokenSessionKey(new SessionIdDomainValueObj(refreshTokenDO.getSessionId())),
+            stringRedisTemplate.opsForSet().remove(
+                    refreshTokenSessionKey(new SessionIdDomainValueObj(refreshTokenDO.getSessionId())),
                     refreshTokenDO.getId());
             return refreshToken;
         }
         writeRefreshToken(refreshTokenDO);
         stringRedisTemplate.opsForValue().set(refreshTokenHashKey(refreshTokenDO.getTokenHash()),
                 refreshTokenDO.getId(), remaining);
-        stringRedisTemplate.opsForSet().add(refreshTokenSessionKey(new SessionIdDomainValueObj(refreshTokenDO.getSessionId())),
+        stringRedisTemplate.opsForSet().add(
+                refreshTokenSessionKey(new SessionIdDomainValueObj(refreshTokenDO.getSessionId())),
                 refreshTokenDO.getId());
         return refreshToken;
     }
@@ -92,7 +102,8 @@ public  class RedisRefreshTokenInfraRepository implements RefreshTokenRepository
     @Override
     public Optional<RefreshTokenDomainAggregate> findActiveBySessionId(SessionIdDomainValueObj sessionId) {
         List<RefreshTokenDomainAggregate> tokens = loadBySessionId(sessionId);
-        return tokens.stream().filter(this::isActive).max(Comparator.comparing(RefreshTokenDomainAggregate::getExpiresAt));
+        return tokens.stream().filter(this::isActive)
+                .max(Comparator.comparing(RefreshTokenDomainAggregate::getExpiresAt));
     }
 
     @Override
@@ -141,8 +152,8 @@ public  class RedisRefreshTokenInfraRepository implements RefreshTokenRepository
                 stringRedisTemplate.delete(refreshTokenKey(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId())));
                 return;
             }
-            stringRedisTemplate.opsForValue().set(refreshTokenKey(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId())), value,
-                    ttl);
+            stringRedisTemplate.opsForValue()
+                    .set(refreshTokenKey(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId())), value, ttl);
         } catch (JsonProcessingException e) {
             throw new RedisAccessInfraException("写入 Redis 刷新令牌失败", e);
         }

@@ -4,7 +4,9 @@ import java.util.Collection;
 
 /**
  * 缓存管理器：按区域名创建/获取缓存实例。
- * <p>同名缓存实例在管理器生命周期内复用；不存在时按配置的默认规格创建。</p>
+ * <p>
+ * 同名缓存实例在管理器生命周期内复用；不存在时按配置的默认规格创建。
+ * </p>
  */
 public interface CacheManager {
 

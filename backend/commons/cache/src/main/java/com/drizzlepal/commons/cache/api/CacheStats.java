@@ -20,8 +20,7 @@ public record CacheStats(long hitCount, long missCount, long evictionCount, long
      * @param loadFailureCount
      *        回源加载失败次数
      */
-    public CacheStats {
-    }
+    public CacheStats {}
 
     /**
      * 命中率（无请求时返回 0）。

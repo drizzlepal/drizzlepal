@@ -54,12 +54,14 @@ class TagInfraRepositoryTest {
         tokenContextProvider = mock(TokenContextProvider.class);
         tagCategoryRelMapper = mock(TagCategoryRelInfraMapper.class);
         tagAliasMapper = mock(TagAliasInfraMapper.class);
-        repository = new TagInfraRepository(tagMapper, tagAssembler, tokenContextProvider, tagCategoryRelMapper, tagAliasMapper);
+        repository = new TagInfraRepository(tagMapper, tagAssembler, tokenContextProvider, tagCategoryRelMapper,
+                tagAliasMapper);
     }
 
     @Test
     void save_shouldSaveTagAndReplaceCategoryAndAliases() {
-        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(ID), NAME, SLUG, COLOR, DESCRIPTION, Set.of());
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(ID), NAME, SLUG, COLOR, DESCRIPTION,
+                Set.of());
         tag.replaceAliases(Set.of("alias1"));
         tag.setUsageCount(0);
 
@@ -247,7 +249,8 @@ class TagInfraRepositoryTest {
 
         TestIo.input("page", 1);
         TestIo.input("size", 10);
-        PageResult<TagDomainAggregate> result = repository.findPage(1, 10, null, null, null, null, null, null, null, null);
+        PageResult<TagDomainAggregate> result = repository.findPage(1, 10, null, null, null, null, null, null, null,
+                null);
 
         assertEquals(1, result.getTotal());
         assertEquals(1, result.getRecords().size());

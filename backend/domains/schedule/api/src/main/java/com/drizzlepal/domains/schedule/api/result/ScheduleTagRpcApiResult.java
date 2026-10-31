@@ -20,10 +20,14 @@ public class ScheduleTagRpcApiResult implements RpcApiResult {
     /**
      * 构造日程标签结果。
      *
-     * @param id          标识
-     * @param name        名称
-     * @param categoryIds 所属类别标识列表（可同时属于多个类别）
-     * @param color       颜色
+     * @param id
+     *        标识
+     * @param name
+     *        名称
+     * @param categoryIds
+     *        所属类别标识列表（可同时属于多个类别）
+     * @param color
+     *        颜色
      */
     public ScheduleTagRpcApiResult(String id, String name, List<String> categoryIds, String color) {
         this.id = id;

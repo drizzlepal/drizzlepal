@@ -50,9 +50,8 @@ class KnowledgeControllerTest {
     @Test
     void list_shouldFilterByKeywordAndSkillId() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(knowledgeService.list("事务", "skill-1", "user-1")).thenReturn(
-                List.of(new KnowledgeAppDto("kn-1", "Spring 事务", "事务摘要", "事务正文", "markdown", List.of("skill-1"),
-                        CREATED_AT)));
+        when(knowledgeService.list("事务", "skill-1", "user-1")).thenReturn(List.of(
+                new KnowledgeAppDto("kn-1", "Spring 事务", "事务摘要", "事务正文", "markdown", List.of("skill-1"), CREATED_AT)));
 
         TestIo.input("path", "/api/resumes/knowledge");
         TestIo.output("result", "kn-1 Spring 事务");
@@ -65,11 +64,10 @@ class KnowledgeControllerTest {
     @Test
     void create_shouldReturnCreatedKnowledge() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(knowledgeService.create(any(), eq("user-1")))
-                .thenReturn(new KnowledgeAppDto("kn-1", "Spring 事务", "事务摘要", "事务正文", "markdown", List.of("skill-1"),
-                        CREATED_AT));
-        String body = objectMapper.writeValueAsString(java.util.Map.of("title", "Spring 事务", "summary", "事务摘要",
-                "body", "事务正文", "bodyFormat", "markdown", "skillIds", List.of("skill-1")));
+        when(knowledgeService.create(any(), eq("user-1"))).thenReturn(
+                new KnowledgeAppDto("kn-1", "Spring 事务", "事务摘要", "事务正文", "markdown", List.of("skill-1"), CREATED_AT));
+        String body = objectMapper.writeValueAsString(java.util.Map.of("title", "Spring 事务", "summary", "事务摘要", "body",
+                "事务正文", "bodyFormat", "markdown", "skillIds", List.of("skill-1")));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);

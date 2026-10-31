@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Select;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserInfraDataObj;
 
 @Mapper
-public  interface UserInfraMapper extends InfrastructureMapper<UserInfraDataObj> {
+public interface UserInfraMapper extends InfrastructureMapper<UserInfraDataObj> {
 
     @Select("""
             select id, username, password_hash as passwordHash, email, mobile, status,

@@ -22,11 +22,16 @@ public class MessageDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 构造消息聚合根。
      *
-     * @param id         消息主键
-     * @param receiverId 接收方用户 ID
-     * @param senderId   发送方用户 ID
-     * @param content    消息内容
-     * @param type       消息类型
+     * @param id
+     *        消息主键
+     * @param receiverId
+     *        接收方用户 ID
+     * @param senderId
+     *        发送方用户 ID
+     * @param content
+     *        消息内容
+     * @param type
+     *        消息类型
      */
     public MessageDomainAggregate(String id, String receiverId, String senderId, String content, String type) {
         this.id = id;

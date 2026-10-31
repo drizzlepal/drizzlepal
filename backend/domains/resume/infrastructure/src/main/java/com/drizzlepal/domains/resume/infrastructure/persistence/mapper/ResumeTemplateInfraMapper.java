@@ -4,6 +4,6 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeTemplateInfraDataObj;
 
 /** 简历模板 Mapper。 */
-public  interface ResumeTemplateInfraMapper extends InfrastructureMapper<ResumeTemplateInfraDataObj> {
+public interface ResumeTemplateInfraMapper extends InfrastructureMapper<ResumeTemplateInfraDataObj> {
 
 }

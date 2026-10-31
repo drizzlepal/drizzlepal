@@ -6,7 +6,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 知识条目响应。 */
-public  class KnowledgeInfraResult implements InfrastructureResponse {
+public class KnowledgeInfraResult implements InfrastructureResponse {
 
     private final String id;
 
@@ -25,15 +25,22 @@ public  class KnowledgeInfraResult implements InfrastructureResponse {
     /**
      * 构造知识条目响应。
      *
-     * @param id         知识条目 ID
-     * @param title      标题
-     * @param summary    摘要
-     * @param body       正文
-     * @param bodyFormat 正文格式
-     * @param skillIds   关联技能 ID 列表
-     * @param createdAt  创建时间
+     * @param id
+     *        知识条目 ID
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param body
+     *        正文
+     * @param bodyFormat
+     *        正文格式
+     * @param skillIds
+     *        关联技能 ID 列表
+     * @param createdAt
+     *        创建时间
      */
-    public KnowledgeInfraResult (String id, String title, String summary, String body, String bodyFormat,
+    public KnowledgeInfraResult(String id, String title, String summary, String body, String bodyFormat,
             List<String> skillIds, LocalDateTime createdAt) {
         this.id = id;
         this.title = title;

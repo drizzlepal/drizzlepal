@@ -11,22 +11,23 @@ import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.dataobject.
 
 /** 号源排班装配器。 */
 @Component
-public  class DoctorShiftInfraAssembler implements InfrastructureAssembler {
+public class DoctorShiftInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 数据对象转领域聚合。
      *
-     * @param dataObject 号源排班数据对象
+     * @param dataObject
+     *        号源排班数据对象
      * @return 号源排班领域聚合，入参为空时返回 null
      */
     public DoctorShiftDomainAggregate toDomain(DoctorShiftInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        DoctorShiftDomainAggregate shift = new DoctorShiftDomainAggregate(new DoctorShiftIdDomainValueObj(dataObject.getId()), dataObject.getDoctorId(),
-                dataObject.getDeptId(), dataObject.getShiftDate(), parsePeriod(dataObject.getPeriod()),
-                dataObject.getTimeRange(), dataObject.getFee(),
-                dataObject.getTotalQuota() == null ? 0 : dataObject.getTotalQuota());
+        DoctorShiftDomainAggregate shift = new DoctorShiftDomainAggregate(
+                new DoctorShiftIdDomainValueObj(dataObject.getId()), dataObject.getDoctorId(), dataObject.getDeptId(),
+                dataObject.getShiftDate(), parsePeriod(dataObject.getPeriod()), dataObject.getTimeRange(),
+                dataObject.getFee(), dataObject.getTotalQuota() == null ? 0 : dataObject.getTotalQuota());
         shift.restore(dataObject.getBookedQuota() == null ? 0 : dataObject.getBookedQuota(),
                 parseStatus(dataObject.getStatus()));
         shift.setCreatedBy(dataObject.getCreatedBy());
@@ -42,7 +43,8 @@ public  class DoctorShiftInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转数据对象。
      *
-     * @param shift 号源排班领域聚合
+     * @param shift
+     *        号源排班领域聚合
      * @return 号源排班数据对象
      */
     public DoctorShiftInfraDataObj toDataObject(DoctorShiftDomainAggregate shift) {

@@ -6,7 +6,7 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 会话详情结果（含消息列表）。 */
 @Data
-public class SessionDetailAppDto  implements ApplicationDto{
+public class SessionDetailAppDto implements ApplicationDto {
 
     private String id;
     private String title;

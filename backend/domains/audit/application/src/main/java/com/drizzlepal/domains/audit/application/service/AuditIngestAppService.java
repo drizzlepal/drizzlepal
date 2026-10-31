@@ -38,13 +38,19 @@ public class AuditIngestAppService implements ApplicationService {
     /**
      * 构造采集服务。
      *
-     * @param buffer              有界入队缓冲
-     * @param operationRepository 操作审计仓储
-     * @param loginRepository     认证审计仓储
-     * @param runtimeRepository   运行日志仓储
+     * @param buffer
+     *        有界入队缓冲
+     * @param operationRepository
+     *        操作审计仓储
+     * @param loginRepository
+     *        认证审计仓储
+     * @param runtimeRepository
+     *        运行日志仓储
      */
-    public AuditIngestAppService(AuditIngestAppDto buffer, OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository, RuntimeLogRecordRepositoryDomainRepository runtimeRepository) {
+    public AuditIngestAppService(AuditIngestAppDto buffer,
+            OperationAuditRecordRepositoryDomainRepository operationRepository,
+            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            RuntimeLogRecordRepositoryDomainRepository runtimeRepository) {
         this.buffer = buffer;
         this.operationRepository = operationRepository;
         this.loginRepository = loginRepository;

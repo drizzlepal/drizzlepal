@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.tool.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.util.List;
 
-public  class ToolPageInfraResult implements InfrastructureResponse {
+public class ToolPageInfraResult implements InfrastructureResponse {
 
     private List<ToolInfraResult> records;
 
@@ -13,10 +14,10 @@ public  class ToolPageInfraResult implements InfrastructureResponse {
 
     private int size;
 
-    public ToolPageInfraResult () {}
+    public ToolPageInfraResult() {}
 
     /** 全参构造。 */
-    public ToolPageInfraResult (List<ToolInfraResult> records, long total, int page, int size) {
+    public ToolPageInfraResult(List<ToolInfraResult> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

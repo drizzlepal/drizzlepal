@@ -90,20 +90,21 @@ class ContentServiceImplTest {
 
             @Override
             public List<TagCategoryNodeDomainValueObj> findTagTree() {
-                return List.of(
-                        new TagCategoryNodeDomainValueObj("cat-1", "工作类别", null, 1, null, List.of(), List.of(tagStore.get("tag-1"))));
+                return List.of(new TagCategoryNodeDomainValueObj("cat-1", "工作类别", null, 1, null, List.of(),
+                        List.of(tagStore.get("tag-1"))));
             }
         };
 
-        service = new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,
-                tagQueryPort, objectStoragePort, contentIndexPort, mock(TextExtractionPortDomainPort.class),
-                mock(ContentAuthorizationAppPort.class), mock(ContentAuthorPortDomainPort.class), mock(DomainLogger.class));
+        service = new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository,
+                shareRepository, tagQueryPort, objectStoragePort, contentIndexPort,
+                mock(TextExtractionPortDomainPort.class), mock(ContentAuthorizationAppPort.class),
+                mock(ContentAuthorPortDomainPort.class), mock(DomainLogger.class));
     }
 
     @Test
     void create_shouldCreateContentAndInitialRevision() {
-        var result = service.create(new CreateContentAppDto(ContentTypeDomainEnum.ARTICLE, "内容标题", "摘要", "MARKDOWN", "正文内容",
-                VisibilityDomainEnum.PUBLIC, null, List.of("tag-1", "tag-2")), "user-1");
+        var result = service.create(new CreateContentAppDto(ContentTypeDomainEnum.ARTICLE, "内容标题", "摘要", "MARKDOWN",
+                "正文内容", VisibilityDomainEnum.PUBLIC, null, List.of("tag-1", "tag-2")), "user-1");
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("title", result.getTitle());
@@ -118,8 +119,9 @@ class ContentServiceImplTest {
     void create_shouldRejectMissingTag() {
         TestIo.input("tagId", "missing-tag");
         TestIo.output("exception", ContentTagNotFoundExceptionDomainException.class.getSimpleName());
-        assertThrows(ContentTagNotFoundExceptionDomainException.class, () -> service.create(new CreateContentAppDto(ContentTypeDomainEnum.NOTE,
-                "标题", null, "MARKDOWN", "正文", VisibilityDomainEnum.PRIVATE, null, List.of("missing-tag")), "user-1"));
+        assertThrows(ContentTagNotFoundExceptionDomainException.class,
+                () -> service.create(new CreateContentAppDto(ContentTypeDomainEnum.NOTE, "标题", null, "MARKDOWN", "正文",
+                        VisibilityDomainEnum.PRIVATE, null, List.of("missing-tag")), "user-1"));
     }
 
     @Test
@@ -127,8 +129,8 @@ class ContentServiceImplTest {
         TestIo.input("type", "MULTIMEDIA");
         TestIo.output("exception", ContentBodyNotAllowedExceptionDomainException.class.getSimpleName());
         assertThrows(ContentBodyNotAllowedExceptionDomainException.class,
-                () -> service.create(new CreateContentAppDto(ContentTypeDomainEnum.MULTIMEDIA, "图标", "附件容器", "MARKDOWN", "不该有正文",
-                        VisibilityDomainEnum.PRIVATE, null, List.of()), "user-1"));
+                () -> service.create(new CreateContentAppDto(ContentTypeDomainEnum.MULTIMEDIA, "图标", "附件容器", "MARKDOWN",
+                        "不该有正文", VisibilityDomainEnum.PRIVATE, null, List.of()), "user-1"));
     }
 
     @Test
@@ -161,10 +163,10 @@ class ContentServiceImplTest {
 
     @Test
     void update_shouldSnapshotAndModifyOwnedContent() {
-        ContentDomainAggregate saved = contentRepository
-                .save(content("content-1", "user-1", "旧标题", ContentStatusDomainEnum.DRAFT, VisibilityDomainEnum.PRIVATE));
-        revisionRepository.append(new ContentRevisionDomainValueObj("rev-1", saved.getId().getValue(), 1, saved.getTitle(),
-                saved.getSummary(), saved.getBody(), "初始创建", "user-1", LocalDateTime.now()));
+        ContentDomainAggregate saved = contentRepository.save(
+                content("content-1", "user-1", "旧标题", ContentStatusDomainEnum.DRAFT, VisibilityDomainEnum.PRIVATE));
+        revisionRepository.append(new ContentRevisionDomainValueObj("rev-1", saved.getId().getValue(), 1,
+                saved.getTitle(), saved.getSummary(), saved.getBody(), "初始创建", "user-1", LocalDateTime.now()));
 
         var result = service.update(new UpdateContentAppDto("content-1", ContentTypeDomainEnum.DOCUMENT, "新标题", "新摘要",
                 "MARKDOWN", "新正文", VisibilityDomainEnum.PUBLIC, null, List.of("tag-1"), "更新内容"), "user-1");
@@ -180,7 +182,8 @@ class ContentServiceImplTest {
 
     @Test
     void addAttachment_shouldUploadAndReturnAttachmentResult() {
-        contentRepository.save(content("content-1", "user-1", "附件内容", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC));
+        contentRepository.save(
+                content("content-1", "user-1", "附件内容", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC));
 
         var result = service.addAttachment("content-1", "user-1", "demo.pdf", "application/pdf", 6,
                 new ByteArrayInputStream("binary".getBytes()));
@@ -195,7 +198,8 @@ class ContentServiceImplTest {
 
     @Test
     void search_shouldFallbackToPageWhenIndexFails() {
-        contentRepository.save(content("content-1", "user-1", "搜索标题", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC));
+        contentRepository.save(
+                content("content-1", "user-1", "搜索标题", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC));
         contentIndexPort.throwOnSearch = true;
 
         var result = service.search(1, 20, "搜索", null, null, "user-1");
@@ -208,9 +212,10 @@ class ContentServiceImplTest {
 
     @Test
     void search_shouldReturnHighlightFromIndex() {
-        contentRepository.save(content("content-1", "user-1", "搜索标题", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC));
-        contentIndexPort.searchOutcome = new ContentSearchOutcomeDomainValueObj(List.of("content-1"), 1,
-                Map.of("content-1", new ContentSearchHighlightDomainValueObj("<em>搜索</em>标题", null, "正文片段<em>搜索</em>", null)));
+        contentRepository.save(
+                content("content-1", "user-1", "搜索标题", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC));
+        contentIndexPort.searchOutcome = new ContentSearchOutcomeDomainValueObj(List.of("content-1"), 1, Map.of(
+                "content-1", new ContentSearchHighlightDomainValueObj("<em>搜索</em>标题", null, "正文片段<em>搜索</em>", null)));
 
         var result = service.search(1, 20, "搜索", null, null, "user-1");
 
@@ -223,11 +228,13 @@ class ContentServiceImplTest {
 
     @Test
     void createShare_shouldRejectUnpublishedContent() {
-        contentRepository.save(content("content-1", "user-1", "未发布", ContentStatusDomainEnum.DRAFT, VisibilityDomainEnum.PRIVATE));
+        contentRepository.save(
+                content("content-1", "user-1", "未发布", ContentStatusDomainEnum.DRAFT, VisibilityDomainEnum.PRIVATE));
 
         TestIo.input("contentId", "content-1");
         TestIo.output("exception", ContentNotPublishedExceptionDomainException.class.getSimpleName());
-        assertThrows(ContentNotPublishedExceptionDomainException.class, () -> service.createShare("content-1", "user-1"));
+        assertThrows(ContentNotPublishedExceptionDomainException.class,
+                () -> service.createShare("content-1", "user-1"));
     }
 
     @Test
@@ -242,9 +249,10 @@ class ContentServiceImplTest {
         assertEquals("工作", tree.get(0).getTags().get(0).getName());
     }
 
-    private ContentDomainAggregate content(String id, String ownerId, String title, ContentStatusDomainEnum status, VisibilityDomainEnum visibility) {
-        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, ContentTypeDomainEnum.NOTE, title, "摘要", "MARKDOWN", "正文", status,
-                visibility, null, List.of("tag-1"));
+    private ContentDomainAggregate content(String id, String ownerId, String title, ContentStatusDomainEnum status,
+            VisibilityDomainEnum visibility) {
+        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, ContentTypeDomainEnum.NOTE, title,
+                "摘要", "MARKDOWN", "正文", status, visibility, null, List.of("tag-1"));
     }
 
     private static class InMemoryContentRepository implements ContentRepositoryDomainRepository {
@@ -278,22 +286,18 @@ class ContentServiceImplTest {
 
         @Override
         public List<ContentDomainAggregate> findByIds(List<ContentIdDomainValueObj> ids) {
-            return ids.stream()
-                    .map(id -> store.get(id.getValue()))
-                    .filter(Objects::nonNull)
-                    .toList();
+            return ids.stream().map(id -> store.get(id.getValue())).filter(Objects::nonNull).toList();
         }
 
         @Override
-        public PageResult<ContentDomainAggregate> findPage(int page, int size, String keyword, String type, List<String> tagIds,
-                String ownerId) {
+        public PageResult<ContentDomainAggregate> findPage(int page, int size, String keyword, String type,
+                List<String> tagIds, String ownerId) {
             List<ContentDomainAggregate> filtered = store.values().stream()
                     .filter(it -> keyword == null || it.getTitle().contains(keyword))
                     .filter(it -> type == null || it.getType().name().equals(type))
-                    .filter(it -> tagIds == null || tagIds.isEmpty() ||
-                            it.getTagIds().stream().anyMatch(tagIds::contains))
-                    .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId))
-                    .toList();
+                    .filter(it -> tagIds == null || tagIds.isEmpty()
+                            || it.getTagIds().stream().anyMatch(tagIds::contains))
+                    .filter(it -> ownerId == null || it.getOwnerId().equals(ownerId)).toList();
             int from = Math.min((page - 1) * size, filtered.size());
             int to = Math.min(from + size, filtered.size());
             return new PageResult<>(filtered.subList(from, to), filtered.size(), page, size);
@@ -301,9 +305,7 @@ class ContentServiceImplTest {
 
         @Override
         public List<ContentDomainAggregate> findByTitleLike(String keyword) {
-            return store.values().stream()
-                    .filter(it -> it.getTitle().contains(keyword))
-                    .toList();
+            return store.values().stream().filter(it -> it.getTitle().contains(keyword)).toList();
         }
 
         @Override
@@ -313,9 +315,8 @@ class ContentServiceImplTest {
                     .filter(it -> it.getVisibility() == VisibilityDomainEnum.PUBLIC)
                     .filter(it -> it.getStatus() == ContentStatusDomainEnum.PUBLISHED)
                     .filter(it -> keyword == null || it.getTitle().contains(keyword))
-                    .filter(it -> type == null || it.getType().name().equals(type))
-                    .filter(it -> tagIds == null || tagIds.isEmpty() ||
-                            it.getTagIds().stream().anyMatch(tagIds::contains))
+                    .filter(it -> type == null || it.getType().name().equals(type)).filter(it -> tagIds == null
+                            || tagIds.isEmpty() || it.getTagIds().stream().anyMatch(tagIds::contains))
                     .toList();
             int from = Math.min((page - 1) * size, filtered.size());
             int to = Math.min(from + size, filtered.size());
@@ -329,8 +330,8 @@ class ContentServiceImplTest {
 
         @Override
         public int nextRevNo(String contentId) {
-            return findByContentId(contentId).stream().map(ContentRevisionDomainValueObj::getRevNo).max(Integer::compareTo).orElse(0)
-                    + 1;
+            return findByContentId(contentId).stream().map(ContentRevisionDomainValueObj::getRevNo)
+                    .max(Integer::compareTo).orElse(0) + 1;
         }
 
         @Override
@@ -376,8 +377,8 @@ class ContentServiceImplTest {
         }
 
         @Override
-        public PageResult<ContentAttachmentDomainValueObj> findPage(int page, int size, String keyword, String kind, Boolean archived,
-                List<String> contentIds, String sortBy, boolean asc) {
+        public PageResult<ContentAttachmentDomainValueObj> findPage(int page, int size, String keyword, String kind,
+                Boolean archived, List<String> contentIds, String sortBy, boolean asc) {
             List<ContentAttachmentDomainValueObj> records = store.values().stream()
                     .filter(it -> keyword == null || keyword.isBlank()
                             || it.getFileName().toLowerCase().contains(keyword.toLowerCase())
@@ -387,10 +388,12 @@ class ContentServiceImplTest {
                             || Boolean.valueOf(archived).equals(Boolean.TRUE.equals(it.getArchived())))
                     .sorted((a, b) -> {
                         if ("sizeBytes".equals(sortBy)) {
-                            return asc ? Long.compare(a.getSizeBytes(), b.getSizeBytes())
+                            return asc
+                                    ? Long.compare(a.getSizeBytes(), b.getSizeBytes())
                                     : Long.compare(b.getSizeBytes(), a.getSizeBytes());
                         }
-                        return asc ? a.getCreatedAt().compareTo(b.getCreatedAt())
+                        return asc
+                                ? a.getCreatedAt().compareTo(b.getCreatedAt())
                                 : b.getCreatedAt().compareTo(a.getCreatedAt());
                     }).toList();
             int total = records.size();

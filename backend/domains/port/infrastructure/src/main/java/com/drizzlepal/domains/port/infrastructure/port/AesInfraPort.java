@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -49,7 +50,7 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
  * </p>
  */
 @Component
-public  class AesInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
+public class AesInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
     private static final String AES = "AES";
     private static final int GCM_TAG_LENGTH = 128;

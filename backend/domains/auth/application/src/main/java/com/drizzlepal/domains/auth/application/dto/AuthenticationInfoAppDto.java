@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.application.dto;
 import java.util.Set;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
-public class AuthenticationInfoAppDto  implements ApplicationDto{
+public class AuthenticationInfoAppDto implements ApplicationDto {
 
     private final String userId;
 
@@ -20,12 +20,18 @@ public class AuthenticationInfoAppDto  implements ApplicationDto{
     /**
      * 构造认证信息结果。
      *
-     * @param userId        用户ID
-     * @param username      用户名
-     * @param sessionId     会话ID
-     * @param roleIds       角色ID集合
-     * @param permissionIds 权限ID集合
-     * @param resourceIds   资源ID集合
+     * @param userId
+     *        用户ID
+     * @param username
+     *        用户名
+     * @param sessionId
+     *        会话ID
+     * @param roleIds
+     *        角色ID集合
+     * @param permissionIds
+     *        权限ID集合
+     * @param resourceIds
+     *        资源ID集合
      */
     public AuthenticationInfoAppDto(String userId, String username, String sessionId, Set<String> roleIds,
             Set<String> permissionIds, Set<String> resourceIds) {

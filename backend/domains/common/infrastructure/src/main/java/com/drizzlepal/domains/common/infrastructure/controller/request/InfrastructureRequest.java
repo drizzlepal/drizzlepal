@@ -7,4 +7,4 @@ package com.drizzlepal.domains.common.infrastructure.controller.request;
  * 各业务域控制器入参 DTO 实现本接口，统一标识其作为对外 HTTP 请求契约的身份。
  * </p>
  */
-public interface InfrastructureRequest {}
+public interface InfrastructureRequest { }

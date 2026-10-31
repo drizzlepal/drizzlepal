@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.application.model;
+
 import com.drizzlepal.domains.common.application.model.ApplicationModel;
 
 /**
@@ -10,5 +11,5 @@ import com.drizzlepal.domains.common.application.model.ApplicationModel;
  * </p>
  */
 public record AuthLoginAuditEventAppModel(String eventType, String identifier, String userId, String username,
-        String sessionId, String terminal, String deviceId, String clientIp, String userAgent, String failReason) implements ApplicationModel {
-}
+        String sessionId, String terminal, String deviceId, String clientIp, String userAgent,
+        String failReason) implements ApplicationModel {}

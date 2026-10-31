@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -22,7 +23,10 @@ import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolInfraMa
 import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolTagInfraMapper;
 
 @Repository
-public  class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapper, ToolInfraDataObj> implements ToolRepositoryDomainRepository, InfrastructureRepository {
+public class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapper, ToolInfraDataObj>
+        implements
+            ToolRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ToolInfraAssembler toolAssembler;
 
@@ -33,13 +37,17 @@ public  class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMap
     /**
      * 构造工具仓储实现。
      *
-     * @param toolMapper           工具 Mapper
-     * @param toolAssembler        工具装配器
-     * @param toolTagMapper        工具标签关联 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param toolMapper
+     *        工具 Mapper
+     * @param toolAssembler
+     *        工具装配器
+     * @param toolTagMapper
+     *        工具标签关联 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ToolInfraRepository (ToolInfraMapper toolMapper, ToolInfraAssembler toolAssembler, ToolTagInfraMapper toolTagMapper,
-            TokenContextProvider tokenContextProvider) {
+    public ToolInfraRepository(ToolInfraMapper toolMapper, ToolInfraAssembler toolAssembler,
+            ToolTagInfraMapper toolTagMapper, TokenContextProvider tokenContextProvider) {
         super(toolMapper);
         this.toolAssembler = toolAssembler;
         this.toolTagMapper = toolTagMapper;
@@ -139,8 +147,8 @@ public  class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMap
     }
 
     @Override
-    public PageResult<ToolDomainAggregate> findPage(int page, int size, String keyword, String category, boolean enabledOnly,
-            List<String> tagIds) {
+    public PageResult<ToolDomainAggregate> findPage(int page, int size, String keyword, String category,
+            boolean enabledOnly, List<String> tagIds) {
         Page<ToolInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<ToolInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -163,8 +171,8 @@ public  class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMap
         }
         wrapper.orderByAsc("sort_order").orderByAsc("created_at");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<ToolDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> toolAssembler.toDomain(dataObject,
-                toolTagMapper.selectTagIdsByToolId(dataObject.getId()))).toList();
+        List<ToolDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> toolAssembler
+                .toDomain(dataObject, toolTagMapper.selectTagIdsByToolId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

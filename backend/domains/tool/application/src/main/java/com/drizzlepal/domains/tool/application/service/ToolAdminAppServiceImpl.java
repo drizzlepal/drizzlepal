@@ -49,8 +49,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
 
     private final ToolAuthorizationAppPort toolAuthorizationPort;
 
-    public ToolAdminAppServiceImpl(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
-            ToolAuthorizationAppPort toolAuthorizationPort) {
+    public ToolAdminAppServiceImpl(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
         this.toolRepository = toolRepository;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
@@ -62,9 +62,9 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         ensureCodeUnique(null, command.getCode());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
-        ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj(UUID.randomUUID().toString()), command.getCode(), command.getName(),
-                command.getDescription(), parseCategory(command.getCategory()), command.getIcon(),
-                command.getEnabled() == null || command.getEnabled(),
+        ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj(UUID.randomUUID().toString()),
+                command.getCode(), command.getName(), command.getDescription(), parseCategory(command.getCategory()),
+                command.getIcon(), command.getEnabled() == null || command.getEnabled(),
                 command.getSortOrder() == null ? 0 : command.getSortOrder(), false, command.getTagIds());
         tool = toolRepository.save(tool);
         domainLogger.operation("创建工具 toolId={} code={} name={} category={}", tool.getId().getValue(), tool.getCode(),
@@ -108,8 +108,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     public PageResult<ToolAppDto> page(Pageable pageable, String keyword, String category, String operatorId) {
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         String normalizedCategory = category == null || category.isBlank() ? null : category.toUpperCase();
-        PageResult<ToolDomainAggregate> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
-                normalizedCategory, false, null);
+        PageResult<ToolDomainAggregate> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(),
+                keyword, normalizedCategory, false, null);
         Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(
                 toolPage.getRecords().stream().flatMap(tool -> tool.getTagIds().stream()).distinct().toList());
         return new PageResult<>(toolPage.getRecords().stream().map(tool -> toResult(tool, tagIndex)).toList(),
@@ -126,7 +126,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     }
 
     private ToolDomainAggregate requireTool(String id) {
-        return toolRepository.findById(new ToolIdDomainValueObj(id)).orElseThrow(() -> new ToolNotFoundExceptionDomainException(id));
+        return toolRepository.findById(new ToolIdDomainValueObj(id))
+                .orElseThrow(() -> new ToolNotFoundExceptionDomainException(id));
     }
 
     private void ensureCodeUnique(String excludeId, String code) {
@@ -163,7 +164,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
 
     private Map<String, TagInfoDomainValueObj> toTagIndex(List<TagInfoDomainValueObj> tags) {
         // 标签可在多个工具间共享，索引遇到重复 id 时保留首个，避免 toMap 抛错。
-        return tags.stream().collect(Collectors.toMap(TagInfoDomainValueObj::getId, Function.identity(), (first, second) -> first));
+        return tags.stream()
+                .collect(Collectors.toMap(TagInfoDomainValueObj::getId, Function.identity(), (first, second) -> first));
     }
 
     private ToolAppDto toResult(ToolDomainAggregate tool) {
@@ -171,7 +173,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     }
 
     private ToolAppDto toResult(ToolDomainAggregate tool, Map<String, TagInfoDomainValueObj> tagIndex) {
-        List<TagInfoDomainValueObj> tags = tool.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull).toList();
+        List<TagInfoDomainValueObj> tags = tool.getTagIds().stream().map(tagIndex::get).filter(Objects::nonNull)
+                .toList();
         return new ToolAppDto(tool.getId().getValue(), tool.getCode(), tool.getName(), tool.getDescription(),
                 tool.getCategory().name(), tool.getIcon(), tool.isEnabled(), tool.getSortOrder(), tool.isBuiltIn(),
                 tags);

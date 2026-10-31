@@ -44,19 +44,20 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainReposit
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 @Configuration
-public  class AdminAppInfraConfig implements InfrastructureConfig {
+public class AdminAppInfraConfig implements InfrastructureConfig {
 
     @Bean
-    public UserAppService userAdminService(UserRepositoryDomainRepository userRepository, PasswordEncoderDomainPort passwordEncoder,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger) {
+    public UserAppService userAdminService(UserRepositoryDomainRepository userRepository,
+            PasswordEncoderDomainPort passwordEncoder, AuthorizationAppService authorizationService,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         return new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService, permissionCachePort,
                 domainLogger);
     }
 
     @Bean
-    public RoleAppService roleAdminService(RoleRepositoryDomainRepository roleRepository, AuthorizationAppService authorizationService,
-            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
+    public RoleAppService roleAdminService(RoleRepositoryDomainRepository roleRepository,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
+            DomainLogger domainLogger) {
         return new RoleAppServiceImpl(roleRepository, authorizationService, permissionCachePort, domainLogger);
     }
 
@@ -82,17 +83,19 @@ public  class AdminAppInfraConfig implements InfrastructureConfig {
     }
 
     @Bean
-    public OrganizationAppService organizationAdminService(OrganizationRepositoryDomainRepository organizationRepository,
-            AuthorizationAppService authorizationService, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
+    public OrganizationAppService organizationAdminService(
+            OrganizationRepositoryDomainRepository organizationRepository, AuthorizationAppService authorizationService,
+            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
             OrganizationTagAppService organizationTagValidator) {
-        return new OrganizationAppServiceImpl(organizationRepository, authorizationService, domainLogger,
-                tagQueryPort, organizationTagValidator);
+        return new OrganizationAppServiceImpl(organizationRepository, authorizationService, domainLogger, tagQueryPort,
+                organizationTagValidator);
     }
 
     @Bean
     public DataPermissionPolicyAppService dataPermissionPolicyAdminService(
-            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository, AuthorizationAppService authorizationService,
-            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
+            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
+            DomainLogger domainLogger) {
         return new DataPermissionPolicyAppServiceImpl(dataPermissionPolicyRepository, authorizationService,
                 permissionCachePort, domainLogger);
     }

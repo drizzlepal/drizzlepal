@@ -18,8 +18,10 @@ public class MergeTagAppDto implements ApplicationDto {
     /**
      * 构造合并标签命令。
      *
-     * @param sourceId 源标签ID（被合并方）
-     * @param targetId 目标标签ID（存留方）
+     * @param sourceId
+     *        源标签ID（被合并方）
+     * @param targetId
+     *        目标标签ID（存留方）
      */
     public MergeTagAppDto(String sourceId, String targetId) {
         this.sourceId = sourceId;

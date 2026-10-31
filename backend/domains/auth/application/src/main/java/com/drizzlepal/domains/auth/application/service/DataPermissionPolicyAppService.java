@@ -26,8 +26,10 @@ public interface DataPermissionPolicyAppService extends ApplicationService {
     /**
      * 批量导入数据权限策略。
      *
-     * @param command    批量导入命令
-     * @param operatorId 操作人ID
+     * @param command
+     *        批量导入命令
+     * @param operatorId
+     *        操作人ID
      * @return 导入结果列表
      */
     List<DataPermissionPolicyAppDto> importPolicies(ImportDataPermissionPoliciesAppDto command, String operatorId);
@@ -35,9 +37,12 @@ public interface DataPermissionPolicyAppService extends ApplicationService {
     /**
      * 查询策略影响面：按 scopeType + scopeValue 反查引用该值的策略列表。
      *
-     * @param scopeType  策略类型
-     * @param scopeValue 作用域值
-     * @param operatorId 操作人ID
+     * @param scopeType
+     *        策略类型
+     * @param scopeValue
+     *        作用域值
+     * @param operatorId
+     *        操作人ID
      * @return 影响面结果
      */
     DataPermissionPolicyImpactAppDto previewImpact(String scopeType, String scopeValue, String operatorId);

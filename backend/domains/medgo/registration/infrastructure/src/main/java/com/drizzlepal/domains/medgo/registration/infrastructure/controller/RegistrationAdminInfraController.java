@@ -31,7 +31,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "挂号管理")
 @RestController
 @RequestMapping("/api/admin/medgo/registrations")
-public  class RegistrationAdminInfraController implements InfrastructureController {
+public class RegistrationAdminInfraController implements InfrastructureController {
 
     private final RegistrationAdminAppService registrationAdminService;
 
@@ -40,10 +40,12 @@ public  class RegistrationAdminInfraController implements InfrastructureControll
     /**
      * 构造挂号管理控制器。
      *
-     * @param registrationAdminService 挂号管理服务
-     * @param tokenContextProvider     令牌上下文提供者
+     * @param registrationAdminService
+     *        挂号管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public RegistrationAdminInfraController (RegistrationAdminAppService registrationAdminService,
+    public RegistrationAdminInfraController(RegistrationAdminAppService registrationAdminService,
             TokenContextProvider tokenContextProvider) {
         this.registrationAdminService = registrationAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -52,18 +54,25 @@ public  class RegistrationAdminInfraController implements InfrastructureControll
     /**
      * 分页查询挂号单。
      *
-     * @param keyword  流水号/患者/医生关键字（可为空）
-     * @param status   状态筛选（可为空）
-     * @param deptId   科室标识（可为空）
-     * @param dateFrom 起始出诊日期（可为空）
-     * @param page     页码
-     * @param size     每页大小
+     * @param keyword
+     *        流水号/患者/医生关键字（可为空）
+     * @param status
+     *        状态筛选（可为空）
+     * @param deptId
+     *        科室标识（可为空）
+     * @param dateFrom
+     *        起始出诊日期（可为空）
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 挂号单分页响应
      */
     @Operation(summary = "分页查询挂号单")
     @GetMapping
     public ResponseEntity<PageInfraResult<RegistrationInfraResult>> page(@RequestParam(required = false) String keyword,
-            @RequestParam(required = false) RegistrationStatusDomainEnum status, @RequestParam(required = false) String deptId,
+            @RequestParam(required = false) RegistrationStatusDomainEnum status,
+            @RequestParam(required = false) String deptId,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate dateFrom,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
         requireOperator();
@@ -80,7 +89,8 @@ public  class RegistrationAdminInfraController implements InfrastructureControll
     /**
      * 完成就诊（PAID → COMPLETED）。
      *
-     * @param id 挂号单标识
+     * @param id
+     *        挂号单标识
      * @return 挂号单响应
      */
     @Operation(summary = "完成就诊")
@@ -95,7 +105,8 @@ public  class RegistrationAdminInfraController implements InfrastructureControll
     /**
      * 停诊退号：批量关闭该号源下的有效挂号单并释放号源。
      *
-     * @param shiftId 号源排班标识
+     * @param shiftId
+     *        号源排班标识
      * @return 退号数量响应
      */
     @Operation(summary = "停诊退号（释放对应号源）")

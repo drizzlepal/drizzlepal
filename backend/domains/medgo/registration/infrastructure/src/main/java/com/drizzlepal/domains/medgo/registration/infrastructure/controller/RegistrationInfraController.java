@@ -36,24 +36,27 @@ import jakarta.validation.Valid;
 @Tag(name = "挂号（小程序）")
 @RestController
 @RequestMapping("/api/medgo/registrations")
-public  class RegistrationInfraController implements InfrastructureController {
+public class RegistrationInfraController implements InfrastructureController {
 
     private final RegistrationAppService registrationService;
 
     /**
      * 构造挂号控制器。
      *
-     * @param registrationService 挂号服务
+     * @param registrationService
+     *        挂号服务
      */
-    public RegistrationInfraController (RegistrationAppService registrationService) {
+    public RegistrationInfraController(RegistrationAppService registrationService) {
         this.registrationService = registrationService;
     }
 
     /**
      * 创建挂号单（校验号源并原子占号）。
      *
-     * @param sessionId 用户会话标识（X-Session-Id 请求头）
-     * @param request   创建挂号单请求
+     * @param sessionId
+     *        用户会话标识（X-Session-Id 请求头）
+     * @param request
+     *        创建挂号单请求
      * @return 挂号单响应
      */
     @Operation(summary = "创建挂号单")
@@ -100,11 +103,16 @@ public  class RegistrationInfraController implements InfrastructureController {
     /**
      * 分页查询用户挂号单。
      *
-     * @param sessionId 用户会话标识
-     * @param status    状态筛选（可为空）
-     * @param dateFrom  起始出诊日期（可为空）
-     * @param page      页码
-     * @param size      每页大小
+     * @param sessionId
+     *        用户会话标识
+     * @param status
+     *        状态筛选（可为空）
+     * @param dateFrom
+     *        起始出诊日期（可为空）
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 挂号单分页响应
      */
     @Operation(summary = "分页查询用户挂号单")

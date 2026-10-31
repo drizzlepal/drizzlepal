@@ -56,7 +56,8 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     public PermissionAppDto update(UpdatePermissionAppDto command, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.update");
         PermissionIdDomainValueObj id = new PermissionIdDomainValueObj(command.getId());
-        PermissionDomainAggregate existed = permissionRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
+        PermissionDomainAggregate existed = permissionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
         boolean builtIn = existed.isBuiltIn();
         ensureNameUnique(id, command.getName());
         Set<ResourceIdDomainValueObj> resourceIds = mapResourceIds(command.getResourceIds());
@@ -86,8 +87,8 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     @Override
     public PageResult<PermissionAppDto> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.page");
-        PageResult<PermissionDomainAggregate> permissionPage = permissionRepository.findPage(pageable.getPage(), pageable.getSize(),
-                keyword);
+        PageResult<PermissionDomainAggregate> permissionPage = permissionRepository.findPage(pageable.getPage(),
+                pageable.getSize(), keyword);
         List<PermissionAppDto> records = permissionPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, permissionPage.getTotal(), permissionPage.getPage(), permissionPage.getSize());
     }

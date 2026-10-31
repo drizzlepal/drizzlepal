@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -6,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 
 /** 设置值数据对象。 */
 @TableName("setting_value")
-public  class SettingValueInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class SettingValueInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String settingId;
 

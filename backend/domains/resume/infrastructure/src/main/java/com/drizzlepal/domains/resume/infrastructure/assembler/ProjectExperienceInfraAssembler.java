@@ -9,22 +9,24 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Proje
 
 /** 项目经历装配器：项目经历数据对象与领域对象互转。 */
 @Component
-public  class ProjectExperienceInfraAssembler implements InfrastructureAssembler {
+public class ProjectExperienceInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 将项目经历数据对象转换为领域对象。
      *
-     * @param dataObject 项目经历数据对象
+     * @param dataObject
+     *        项目经历数据对象
      * @return 项目经历领域对象
      */
     public ProjectExperienceDomainAggregate toDomain(ProjectExperienceInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        ProjectExperienceDomainAggregate project = new ProjectExperienceDomainAggregate(new ProjectExperienceIdDomainValueObj(dataObject.getId()),
-                dataObject.getOwnerId(), dataObject.getName(), dataObject.getOrganization(), dataObject.getRole(),
-                dataObject.getStartDate(), dataObject.getEndDate(), dataObject.getTechStack(),
-                dataObject.getHighlights(), dataObject.getDescription());
+        ProjectExperienceDomainAggregate project = new ProjectExperienceDomainAggregate(
+                new ProjectExperienceIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(),
+                dataObject.getName(), dataObject.getOrganization(), dataObject.getRole(), dataObject.getStartDate(),
+                dataObject.getEndDate(), dataObject.getTechStack(), dataObject.getHighlights(),
+                dataObject.getDescription());
         project.setCreatedAt(dataObject.getCreatedAt());
         project.setUpdatedAt(dataObject.getUpdatedAt());
         project.setCreatedBy(dataObject.getCreatedBy());
@@ -38,7 +40,8 @@ public  class ProjectExperienceInfraAssembler implements InfrastructureAssembler
     /**
      * 将项目经历领域对象转换为数据对象。
      *
-     * @param project 项目经历领域对象
+     * @param project
+     *        项目经历领域对象
      * @return 项目经历数据对象
      */
     public ProjectExperienceInfraDataObj toDataObject(ProjectExperienceDomainAggregate project) {

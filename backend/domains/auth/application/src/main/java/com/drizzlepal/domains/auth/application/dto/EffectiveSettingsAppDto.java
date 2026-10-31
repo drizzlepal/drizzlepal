@@ -4,4 +4,4 @@ import java.util.Map;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 所有生效设置结果。 */
-public record EffectiveSettingsAppDto(Map<String, String> settings)  implements ApplicationDto {}
+public record EffectiveSettingsAppDto(Map<String, String> settings) implements ApplicationDto { }

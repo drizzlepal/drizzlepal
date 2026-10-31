@@ -25,11 +25,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "风险事件查询")
 @RestController
 @RequestMapping("/api/admin/risk/events")
-public  class RiskEventInfraController implements InfrastructureController {
+public class RiskEventInfraController implements InfrastructureController {
 
     private final RiskEventQueryAppService eventQueryService;
 
-    public RiskEventInfraController (RiskEventQueryAppService eventQueryService) {
+    public RiskEventInfraController(RiskEventQueryAppService eventQueryService) {
         this.eventQueryService = eventQueryService;
     }
 
@@ -46,15 +46,17 @@ public  class RiskEventInfraController implements InfrastructureController {
             @RequestParam(required = false) String keyword) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/risk/events page={} size={} scene={} decision={}", page, size, scene,
                 decision);
-        RiskEventQueryDomainValueObj query = new RiskEventQueryDomainValueObj(page, size, timeFrom, timeTo, scene, riskLevel, decision, userId,
-                identifier, traceId, keyword);
+        RiskEventQueryDomainValueObj query = new RiskEventQueryDomainValueObj(page, size, timeFrom, timeTo, scene,
+                riskLevel, decision, userId, identifier, traceId, keyword);
         com.drizzlepal.domains.common.domain.repository.PageResult<com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj> result = eventQueryService
                 .pageEvents(query);
-        return ResponseEntity.ok(new RiskEventPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
-                result.getTotal(), result.getPage(), result.getSize()));
+        return ResponseEntity
+                .ok(new RiskEventPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
+                        result.getTotal(), result.getPage(), result.getSize()));
     }
 
-    private RiskEventInfraResult toResponse(com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj event) {
+    private RiskEventInfraResult toResponse(
+            com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj event) {
         return new RiskEventInfraResult(event.id(), event.scene(), event.traceId(), event.userId(), event.identifier(),
                 event.ip(), event.deviceId(), event.riskScore(), event.riskLevel(), event.decision(),
                 event.hitRuleCodesJson(), event.message(), event.occurredAt(), event.createdAt());

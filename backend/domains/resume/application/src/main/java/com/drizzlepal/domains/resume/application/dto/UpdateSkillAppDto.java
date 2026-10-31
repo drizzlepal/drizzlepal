@@ -20,12 +20,18 @@ public class UpdateSkillAppDto implements ApplicationDto {
     /**
      * 构造更新技能命令。
      *
-     * @param id          技能 ID
-     * @param name        技能名称
-     * @param category    技能类别
-     * @param proficiency 熟练度（1~5）
-     * @param years       使用年限
-     * @param description 描述
+     * @param id
+     *        技能 ID
+     * @param name
+     *        技能名称
+     * @param category
+     *        技能类别
+     * @param proficiency
+     *        熟练度（1~5）
+     * @param years
+     *        使用年限
+     * @param description
+     *        描述
      */
     public UpdateSkillAppDto(String id, String name, String category, int proficiency, Integer years,
             String description) {

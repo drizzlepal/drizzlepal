@@ -16,8 +16,9 @@ import com.drizzlepal.commons.cache.eviction.EvictionStrategyFactory;
 
 /**
  * 本地缓存实现：{@link ConcurrentHashMap} 存储 + 惰性过期 + 容量触发策略化淘汰。
- * <p>读路径无锁（过期判断在读取时进行）；容量淘汰与同 key 回源加载在锁内串行；
- * 访问热度更新（LRU/LFU）在命中时尽力执行。</p>
+ * <p>
+ * 读路径无锁（过期判断在读取时进行）；容量淘汰与同 key 回源加载在锁内串行； 访问热度更新（LRU/LFU）在命中时尽力执行。
+ * </p>
  */
 public class LocalCache implements Cache {
 
@@ -225,8 +226,7 @@ public class LocalCache implements Cache {
         if (type == null || type.isInstance(value)) {
             return (T) value;
         }
-        throw new IllegalArgumentException("缓存值类型不匹配: 期望 " + type.getName() + " 实际 "
-                + value.getClass().getName());
+        throw new IllegalArgumentException("缓存值类型不匹配: 期望 " + type.getName() + " 实际 " + value.getClass().getName());
     }
 
     private static final class Entry {

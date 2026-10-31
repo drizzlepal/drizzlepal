@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "消息与评论")
 @RestController
 @RequestMapping("/api/message")
-public  class MessageInfraController implements InfrastructureController {
+public class MessageInfraController implements InfrastructureController {
 
     private final MessageAppService messageService;
 
@@ -42,10 +42,12 @@ public  class MessageInfraController implements InfrastructureController {
     /**
      * 构造消息与评论 HTTP 控制器。
      *
-     * @param messageService       消息与评论应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param messageService
+     *        消息与评论应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public MessageInfraController (MessageAppService messageService, TokenContextProvider tokenContextProvider) {
+    public MessageInfraController(MessageAppService messageService, TokenContextProvider tokenContextProvider) {
         this.messageService = messageService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -53,10 +55,14 @@ public  class MessageInfraController implements InfrastructureController {
     /**
      * 分页查询我的消息。
      *
-     * @param page       页码
-     * @param size       每页大小
-     * @param readStatus 按已读状态过滤，可选
-     * @param relatedId  按关联业务 ID 过滤，可选
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param readStatus
+     *        按已读状态过滤，可选
+     * @param relatedId
+     *        按关联业务 ID 过滤，可选
      * @return 消息分页结果
      */
     @Operation(summary = "分页查询我的消息")
@@ -80,7 +86,8 @@ public  class MessageInfraController implements InfrastructureController {
     /**
      * 标单条消息已读。
      *
-     * @param messageId 消息 ID
+     * @param messageId
+     *        消息 ID
      * @return 更新后的消息 DTO
      */
     @Operation(summary = "标单条消息已读")
@@ -99,7 +106,8 @@ public  class MessageInfraController implements InfrastructureController {
     /**
      * 标记当前用户全部未读消息为已读，或按指定 ID 列表标记已读。
      *
-     * @param messageIds 可选消息 ID 列表，不传或空数组表示标记全部
+     * @param messageIds
+     *        可选消息 ID 列表，不传或空数组表示标记全部
      * @return 标记结果
      */
     @Operation(summary = "标记全部已读")
@@ -114,10 +122,14 @@ public  class MessageInfraController implements InfrastructureController {
     /**
      * 按目标查询评论列表（已嵌套子评论）。
      *
-     * @param targetType 目标资源类型
-     * @param targetId   目标资源主键 ID
-     * @param page       页码
-     * @param size       每页大小
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 评论分页结果
      */
     @Operation(summary = "按目标查询评论列表")
@@ -146,7 +158,8 @@ public  class MessageInfraController implements InfrastructureController {
     /**
      * 发表评论/回复。
      *
-     * @param request 发表评论请求
+     * @param request
+     *        发表评论请求
      * @return 新创建的评论 DTO
      */
     @Operation(summary = "发表评论/回复")
@@ -166,7 +179,8 @@ public  class MessageInfraController implements InfrastructureController {
     /**
      * 删除自己发布的评论（软删除）。
      *
-     * @param commentId 评论 ID
+     * @param commentId
+     *        评论 ID
      * @return 无内容响应
      */
     @Operation(summary = "删除自己发布的评论")

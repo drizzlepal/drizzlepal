@@ -17,9 +17,8 @@ import com.drizzlepal.commons.cache.local.LocalCacheManager;
 import com.drizzlepal.commons.test.TestIo;
 
 /**
- * 缓存装配形态与按名规格测试（纯 runner，无容器）：
- * 单体自动 LOCAL、显式 type 优先、Redis 缺失兜底、specs 按缓存名绑定（容量/过期/淘汰策略）。
- * microservice/REDIS 形态需要真实 Redis 连接，见集成测试。
+ * 缓存装配形态与按名规格测试（纯 runner，无容器）： 单体自动 LOCAL、显式 type 优先、Redis 缺失兜底、specs
+ * 按缓存名绑定（容量/过期/淘汰策略）。 microservice/REDIS 形态需要真实 Redis 连接，见集成测试。
  */
 class CacheAutoConfigurationProfilesTest {
 
@@ -40,12 +39,9 @@ class CacheAutoConfigurationProfilesTest {
     @Test
     void microserviceProfileWithoutRedisFactoryShouldFallBackToLocal() {
         new ApplicationContextRunner()
-                .withConfiguration(AutoConfigurations.of(RedisSupportConfiguration.class,
-                        CacheAutoConfiguration.class))
-                .withInitializer(context -> context.getEnvironment().setActiveProfiles("microservice"))
-                .run(context -> {
-                    TestIo.output("cacheManager",
-                            context.getBean(CacheManager.class).getClass().getSimpleName());
+                .withConfiguration(AutoConfigurations.of(RedisSupportConfiguration.class, CacheAutoConfiguration.class))
+                .withInitializer(context -> context.getEnvironment().setActiveProfiles("microservice")).run(context -> {
+                    TestIo.output("cacheManager", context.getBean(CacheManager.class).getClass().getSimpleName());
                     assertThat(context.getBean(CacheManager.class)).isInstanceOf(LocalCacheManager.class);
                 });
     }
@@ -53,20 +49,16 @@ class CacheAutoConfigurationProfilesTest {
     @Test
     void explicitLocalShouldOverrideMicroserviceProfile() {
         runner.withPropertyValues("drizzlepal.cache.type=LOCAL")
-                .withInitializer(context -> context.getEnvironment().setActiveProfiles("microservice"))
-                .run(context -> {
-                    TestIo.output("cacheManager",
-                            context.getBean(CacheManager.class).getClass().getSimpleName());
+                .withInitializer(context -> context.getEnvironment().setActiveProfiles("microservice")).run(context -> {
+                    TestIo.output("cacheManager", context.getBean(CacheManager.class).getClass().getSimpleName());
                     assertThat(context.getBean(CacheManager.class)).isInstanceOf(LocalCacheManager.class);
                 });
     }
 
     @Test
     void perCacheNameSpecsShouldBindCapacityAndEvictionPolicy() {
-        runner.withPropertyValues(
-                "drizzlepal.cache.default-spec.expireAfterWrite=60s",
-                "drizzlepal.cache.specs.small.capacity=2",
-                "drizzlepal.cache.specs.small.evictionPolicy=LFU")
+        runner.withPropertyValues("drizzlepal.cache.default-spec.expireAfterWrite=60s",
+                "drizzlepal.cache.specs.small.capacity=2", "drizzlepal.cache.specs.small.evictionPolicy=LFU")
                 .run(context -> {
                     CacheProperties properties = context.getBean(CacheProperties.class);
                     assertThat(properties.normalized().specs()).containsKey("small");
@@ -89,10 +81,8 @@ class CacheAutoConfigurationProfilesTest {
 
     @Test
     void perCacheNameSpecsShouldBindExpireAfterWrite() {
-        runner.withPropertyValues(
-                "drizzlepal.cache.default-spec.expireAfterWrite=60m",
-                "drizzlepal.cache.specs.quick.expireAfterWrite=50ms")
-                .run(context -> {
+        runner.withPropertyValues("drizzlepal.cache.default-spec.expireAfterWrite=60m",
+                "drizzlepal.cache.specs.quick.expireAfterWrite=50ms").run(context -> {
                     LocalCacheManager manager = context.getBean(LocalCacheManager.class);
                     LocalCache quick = (LocalCache) manager.getCache("quick");
                     quick.put("k", "v");

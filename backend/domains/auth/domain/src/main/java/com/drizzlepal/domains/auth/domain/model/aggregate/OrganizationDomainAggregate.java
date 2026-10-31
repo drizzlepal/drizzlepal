@@ -40,8 +40,9 @@ public class OrganizationDomainAggregate extends AbstractAuditableAggregate {
      * @param description
      *        描述
      */
-    public OrganizationDomainAggregate(OrganizationIdDomainValueObj id, String name, OrganizationIdDomainValueObj parentId, Integer sort,
-            OrganizationStatusDomainEnum status, String description) {
+    public OrganizationDomainAggregate(OrganizationIdDomainValueObj id, String name,
+            OrganizationIdDomainValueObj parentId, Integer sort, OrganizationStatusDomainEnum status,
+            String description) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;

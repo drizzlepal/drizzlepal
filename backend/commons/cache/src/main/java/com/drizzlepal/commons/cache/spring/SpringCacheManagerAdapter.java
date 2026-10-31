@@ -54,8 +54,7 @@ public class SpringCacheManagerAdapter implements org.springframework.cache.Cach
 
         @Override
         public ValueWrapper get(Object key) {
-            return delegate.get(String.valueOf(key), null)
-                    .map(value -> (ValueWrapper) () -> value).orElse(null);
+            return delegate.get(String.valueOf(key), null).map(value -> (ValueWrapper) () -> value).orElse(null);
         }
 
         @Override

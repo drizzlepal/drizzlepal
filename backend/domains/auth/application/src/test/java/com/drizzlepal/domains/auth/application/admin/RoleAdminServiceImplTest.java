@@ -42,8 +42,8 @@ class RoleAdminServiceImplTest {
     void setUp() {
         roleRepository = mock(RoleRepositoryDomainRepository.class);
         authorizationService = mock(AuthorizationAppService.class);
-        service = new RoleAppServiceImpl(roleRepository, authorizationService, mock(PermissionCachePortDomainPort.class),
-                mock(DomainLogger.class));
+        service = new RoleAppServiceImpl(roleRepository, authorizationService,
+                mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class));
     }
 
     @Test
@@ -59,7 +59,8 @@ class RoleAdminServiceImplTest {
 
     @Test
     void updateRejectsNameTakenByAnotherRole() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "普通用户", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "普通用户",
+                RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
         when(roleRepository.existsByNameAndIdNot("管理员", new RoleIdDomainValueObj("r1"))).thenReturn(true);
 
@@ -72,7 +73,8 @@ class RoleAdminServiceImplTest {
 
     @Test
     void updateAllowsKeepingOwnName() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员",
+                RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
         when(roleRepository.existsByNameAndIdNot("管理员", new RoleIdDomainValueObj("r1"))).thenReturn(false);
         when(roleRepository.save(any(RoleDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -99,7 +101,8 @@ class RoleAdminServiceImplTest {
 
     @Test
     void activateTransitionsInactiveToActive() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.INACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员",
+                RoleStatusDomainEnum.INACTIVE, new LinkedHashSet<>());
         when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
         when(roleRepository.save(any(RoleDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -114,7 +117,8 @@ class RoleAdminServiceImplTest {
 
     @Test
     void deactivateTransitionsActiveToInactive() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员",
+                RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
         when(roleRepository.save(any(RoleDomainAggregate.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -128,7 +132,8 @@ class RoleAdminServiceImplTest {
 
     @Test
     void activateRejectsActiveRole() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "管理员",
+                RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
 
         TestIo.input("roleId", "r1");
@@ -139,7 +144,8 @@ class RoleAdminServiceImplTest {
 
     @Test
     void deleteByIdDeletesRegularRole() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "普通角色", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("r1"), "普通角色",
+                RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         when(roleRepository.findById(new RoleIdDomainValueObj("r1"))).thenReturn(Optional.of(existing));
 
         service.delete("r1", "admin-1");
@@ -151,19 +157,22 @@ class RoleAdminServiceImplTest {
 
     @Test
     void deleteRejectsBuiltInRole() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("super.admin"), "超级管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("super.admin"), "超级管理员",
+                RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         existing.setBuiltIn(true);
         when(roleRepository.findById(new RoleIdDomainValueObj("super.admin"))).thenReturn(Optional.of(existing));
 
         TestIo.input("roleId", "super.admin");
         TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedExceptionDomainException.class, () -> service.delete("super.admin", "admin-1"));
+        assertThrows(BuiltInEntityProtectedExceptionDomainException.class,
+                () -> service.delete("super.admin", "admin-1"));
         verify(roleRepository, never()).deleteById(any(RoleIdDomainValueObj.class));
     }
 
     @Test
     void deleteAllowsBuiltInRoleWhenBuiltinDeleteGranted() {
-        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("super.admin"), "超级管理员", RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
+        RoleDomainAggregate existing = new RoleDomainAggregate(new RoleIdDomainValueObj("super.admin"), "超级管理员",
+                RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         existing.setBuiltIn(true);
         when(roleRepository.findById(new RoleIdDomainValueObj("super.admin"))).thenReturn(Optional.of(existing));
         when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);

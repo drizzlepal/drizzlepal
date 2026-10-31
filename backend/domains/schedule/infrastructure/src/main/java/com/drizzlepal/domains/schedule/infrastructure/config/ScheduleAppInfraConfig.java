@@ -14,18 +14,20 @@ import com.drizzlepal.domains.schedule.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 
 @Configuration
-public  class ScheduleAppInfraConfig implements InfrastructureConfig {
+public class ScheduleAppInfraConfig implements InfrastructureConfig {
 
     @Bean
-    public ScheduleAppService scheduleService(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
-            TagQueryPortDomainPort tagQueryPort) {
+    public ScheduleAppService scheduleService(ScheduleRepositoryDomainRepository scheduleRepository,
+            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {
         return new ScheduleAppServiceImpl(scheduleRepository, domainLogger, tagQueryPort);
     }
 
     @Bean
-    public ScheduleAdminAppService scheduleAdminService(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
-            TagQueryPortDomainPort tagQueryPort, ScheduleAuthorizationAppPort scheduleAuthorizationPort) {
-        return new ScheduleAdminAppServiceImpl(scheduleRepository, domainLogger, tagQueryPort, scheduleAuthorizationPort);
+    public ScheduleAdminAppService scheduleAdminService(ScheduleRepositoryDomainRepository scheduleRepository,
+            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
+            ScheduleAuthorizationAppPort scheduleAuthorizationPort) {
+        return new ScheduleAdminAppServiceImpl(scheduleRepository, domainLogger, tagQueryPort,
+                scheduleAuthorizationPort);
     }
 
 }

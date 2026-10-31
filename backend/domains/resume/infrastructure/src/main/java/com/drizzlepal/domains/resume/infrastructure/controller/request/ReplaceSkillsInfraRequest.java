@@ -7,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 import jakarta.validation.constraints.NotNull;
 
 /** 替换简历技能请求。 */
-public  class ReplaceSkillsInfraRequest implements InfrastructureRequest {
+public class ReplaceSkillsInfraRequest implements InfrastructureRequest {
 
     @NotNull
     private List<String> skillIds;

@@ -35,13 +35,13 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "认证管理")
 @RestController
 @RequestMapping("/api/auth")
-public  class AuthInfraController implements InfrastructureController {
+public class AuthInfraController implements InfrastructureController {
 
     private final AuthAppService authApplicationService;
 
     private final TokenCodec tokenCodec;
 
-    public AuthInfraController (AuthAppService authApplicationService, TokenCodec tokenCodec) {
+    public AuthInfraController(AuthAppService authApplicationService, TokenCodec tokenCodec) {
         this.authApplicationService = authApplicationService;
         this.tokenCodec = tokenCodec;
     }
@@ -49,8 +49,10 @@ public  class AuthInfraController implements InfrastructureController {
     /**
      * 用户登录。
      *
-     * @param request        登录请求
-     * @param servletRequest Servlet 请求
+     * @param request
+     *        登录请求
+     * @param servletRequest
+     *        Servlet 请求
      * @return 认证令牌响应
      */
     @Operation(summary = "用户登录")
@@ -60,16 +62,17 @@ public  class AuthInfraController implements InfrastructureController {
             HttpServletRequest servletRequest) {
         LogUtils.interfaceLog("接口调用 POST /api/auth/login identifier={} clientIp={}", request.getIdentifier(),
                 servletRequest.getRemoteAddr());
-        AuthTokenAppDto result = authApplicationService
-                .login(new LoginAppDto(request.getIdentifier(), request.getPassword(), request.getDeviceType(),
-                        request.getDeviceId(), servletRequest.getRemoteAddr(), servletRequest.getHeader("UserDomainAggregate-Agent")));
+        AuthTokenAppDto result = authApplicationService.login(new LoginAppDto(request.getIdentifier(),
+                request.getPassword(), request.getDeviceType(), request.getDeviceId(), servletRequest.getRemoteAddr(),
+                servletRequest.getHeader("UserDomainAggregate-Agent")));
         return ResponseEntity.ok(toResponse(result));
     }
 
     /**
      * 获取当前用户认证信息。
      *
-     * @param servletRequest Servlet 请求
+     * @param servletRequest
+     *        Servlet 请求
      * @return 用户认证信息响应
      */
     @Operation(summary = "获取当前用户认证信息", description = "从 Authorization header（Bearer token）解析会话并返回角色/权限/资源编码")
@@ -80,15 +83,16 @@ public  class AuthInfraController implements InfrastructureController {
         LogUtils.interfaceLog("接口调用 GET /api/auth/info");
         AuthenticationInfoAppDto result = authApplicationService
                 .getAuthenticationInfo(new GetAuthenticationInfoAppDto(accessToken));
-        return ResponseEntity.ok(new AuthInfoInfraResult(result.getUserId(), result.getUsername(), result.getSessionId(),
-                List.copyOf(result.getRoleIds()), List.copyOf(result.getPermissionIds()),
+        return ResponseEntity.ok(new AuthInfoInfraResult(result.getUserId(), result.getUsername(),
+                result.getSessionId(), List.copyOf(result.getRoleIds()), List.copyOf(result.getPermissionIds()),
                 List.copyOf(result.getResourceIds())));
     }
 
     /**
      * 刷新访问令牌。
      *
-     * @param request 刷新令牌请求
+     * @param request
+     *        刷新令牌请求
      * @return 认证令牌响应
      */
     @Operation(summary = "刷新访问令牌")
@@ -104,7 +108,8 @@ public  class AuthInfraController implements InfrastructureController {
     /**
      * 登出。
      *
-     * @param servletRequest Servlet 请求
+     * @param servletRequest
+     *        Servlet 请求
      * @return 无内容响应
      */
     @Operation(summary = "登出", description = "从 Authorization header（Bearer token）中解析 session 并吊销")
@@ -122,7 +127,8 @@ public  class AuthInfraController implements InfrastructureController {
     /**
      * 全员登出。
      *
-     * @param servletRequest Servlet 请求
+     * @param servletRequest
+     *        Servlet 请求
      * @return 无内容响应
      */
     @Operation(summary = "全员登出", description = "吊销该用户所有 session")

@@ -8,9 +8,9 @@ import com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject.Chat
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
 /** 消息聚合与数据对象转换器。 */
-public final  class ChatMessageAppInfraAssembler implements InfrastructureAssembler {
+public final class ChatMessageAppInfraAssembler implements InfrastructureAssembler {
 
-    private ChatMessageAppInfraAssembler () {}
+    private ChatMessageAppInfraAssembler() {}
 
     /**
      * 将消息聚合转换为数据对象。
@@ -37,7 +37,8 @@ public final  class ChatMessageAppInfraAssembler implements InfrastructureAssemb
      * 将消息数据对象转换为聚合。
      */
     public static ChatMessageDomainAggregate toDomain(ChatMessageInfraDataObj messageDO) {
-        ChatMessageDomainAggregate message = new ChatMessageDomainAggregate(new MessageIdDomainValueObj(java.util.UUID.fromString(messageDO.getId())),
+        ChatMessageDomainAggregate message = new ChatMessageDomainAggregate(
+                new MessageIdDomainValueObj(java.util.UUID.fromString(messageDO.getId())),
                 new SessionIdDomainValueObj(java.util.UUID.fromString(messageDO.getSessionId())),
                 MessageRoleDomainValueObj.valueOf(messageDO.getRole()), messageDO.getContent(), messageDO.getTokens(),
                 messageDO.getMetadata());

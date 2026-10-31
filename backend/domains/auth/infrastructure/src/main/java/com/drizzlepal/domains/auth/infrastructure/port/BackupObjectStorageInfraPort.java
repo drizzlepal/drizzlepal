@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.io.ByteArrayInputStream;
@@ -24,11 +25,10 @@ import io.minio.messages.Bucket;
 import io.minio.messages.Item;
 
 /**
- * 备份对象存储端口 MinIO 实现：枚举全部业务桶（排除备份存储桶自身）内对象供备份
- * 导出打包，导入时按桶回放写入（桶不存在自动创建，存在则覆盖）。
+ * 备份对象存储端口 MinIO 实现：枚举全部业务桶（排除备份存储桶自身）内对象供备份 导出打包，导入时按桶回放写入（桶不存在自动创建，存在则覆盖）。
  */
 @Component
-public  class BackupObjectStorageInfraPort implements BackupObjectStoragePortDomainPort, InfrastructurePort {
+public class BackupObjectStorageInfraPort implements BackupObjectStoragePortDomainPort, InfrastructurePort {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
@@ -48,7 +48,7 @@ public  class BackupObjectStorageInfraPort implements BackupObjectStoragePortDom
      * @param backupBucket
      *        备份存储桶名称（枚举业务对象时排除自身，导入时拒绝写入）
      */
-    public BackupObjectStorageInfraPort (
+    public BackupObjectStorageInfraPort(
             @Value("${drizzlepal.backup.storage.endpoint:http://127.0.0.1:19000}") String endpoint,
             @Value("${drizzlepal.backup.storage.access-key:minioadmin}") String accessKey,
             @Value("${drizzlepal.backup.storage.secret-key:minioadmin}") String secretKey,
@@ -74,7 +74,8 @@ public  class BackupObjectStorageInfraPort implements BackupObjectStoragePortDom
                         continue;
                     }
                     // 内容类型不入清单：导入回放统一 application/octet-stream，对外内容类型以数据库元数据为准
-                    entries.add(new BackupObjectEntryDomainValueObj(bucket.name(), item.objectName(), null, item.size()));
+                    entries.add(
+                            new BackupObjectEntryDomainValueObj(bucket.name(), item.objectName(), null, item.size()));
                 }
             }
         } catch (Exception e) {
@@ -97,8 +98,8 @@ public  class BackupObjectStorageInfraPort implements BackupObjectStoragePortDom
     @Override
     public void putObject(String bucket, String objectKey, byte[] content, String contentType) {
         if (backupBucket.equals(bucket)) {
-            throw new BackupObjectStorageInfraException("禁止把业务对象写入备份存储桶 bucket=" + bucket + " objectKey="
-                    + objectKey, null);
+            throw new BackupObjectStorageInfraException("禁止把业务对象写入备份存储桶 bucket=" + bucket + " objectKey=" + objectKey,
+                    null);
         }
         try {
             ensureBucketExists(bucket);
@@ -109,8 +110,8 @@ public  class BackupObjectStorageInfraPort implements BackupObjectStoragePortDom
                     .stream(new ByteArrayInputStream(content), content.length, -1).contentType(effectiveContentType)
                     .build());
         } catch (Exception e) {
-            throw new BackupObjectStorageInfraException("回放备份对象失败 bucket=" + bucket + " objectKey=" + objectKey
-                    + " message=" + e.getMessage(), e);
+            throw new BackupObjectStorageInfraException(
+                    "回放备份对象失败 bucket=" + bucket + " objectKey=" + objectKey + " message=" + e.getMessage(), e);
         }
     }
 

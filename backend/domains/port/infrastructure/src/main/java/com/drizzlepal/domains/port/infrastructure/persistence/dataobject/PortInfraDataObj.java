@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -6,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 
 /** 端口数据对象。 */
 @TableName("port")
-public  class PortInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class PortInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String name;
 

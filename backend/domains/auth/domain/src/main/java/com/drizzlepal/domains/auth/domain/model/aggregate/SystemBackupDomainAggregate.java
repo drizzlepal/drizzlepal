@@ -3,8 +3,7 @@ package com.drizzlepal.domains.auth.domain.model.aggregate;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 
 /**
- * 系统备份聚合根：记录一次全库导出的备份文件元信息（对象存储键、文件名、大小、
- * 备份表数量、总行数、包含的对象存储对象数量与字节量），审计字段由基类承载，
+ * 系统备份聚合根：记录一次全库导出的备份文件元信息（对象存储键、文件名、大小、 备份表数量、总行数、包含的对象存储对象数量与字节量），审计字段由基类承载，
  * 操作人由基础设施仓储落库时注入。
  */
 public class SystemBackupDomainAggregate extends AbstractAuditableAggregate {
@@ -45,8 +44,8 @@ public class SystemBackupDomainAggregate extends AbstractAuditableAggregate {
      * @param objectBytes
      *        备份包含的对象存储字节总数
      */
-    public SystemBackupDomainAggregate(String id, String objectKey, String fileName, long fileSize, int tableCount, long rowCount,
-            int objectCount, long objectBytes) {
+    public SystemBackupDomainAggregate(String id, String objectKey, String fileName, long fileSize, int tableCount,
+            long rowCount, int objectCount, long objectBytes) {
         requireText(id, "备份ID不能为空");
         requireText(objectKey, "对象存储键不能为空");
         requireText(fileName, "备份文件名不能为空");

@@ -21,7 +21,7 @@ public interface TagCategoryRepositoryDomainRepository extends DomainRepository 
 
     void deleteById(TagCategoryIdDomainValueObj id);
 
-    PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
-            Set<String> blackCategoryIds, Set<String> whiteCategoryIds);
+    PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly,
+            String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds);
 
 }

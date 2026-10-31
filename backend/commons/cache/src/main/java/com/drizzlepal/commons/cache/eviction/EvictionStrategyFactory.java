@@ -5,8 +5,7 @@ package com.drizzlepal.commons.cache.eviction;
  */
 public final class EvictionStrategyFactory {
 
-    private EvictionStrategyFactory() {
-    }
+    private EvictionStrategyFactory() {}
 
     /**
      * 按策略类型创建淘汰策略实例。

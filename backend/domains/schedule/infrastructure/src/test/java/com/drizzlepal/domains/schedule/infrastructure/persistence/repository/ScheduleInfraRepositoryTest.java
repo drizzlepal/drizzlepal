@@ -50,7 +50,8 @@ class ScheduleInfraRepositoryTest {
         scheduleAssembler = new ScheduleInfraAssembler();
         scheduleTagMapper = mock(ScheduleTagInfraMapper.class);
         tokenContextProvider = mock(TokenContextProvider.class);
-        repository = new ScheduleInfraRepository(scheduleMapper, scheduleAssembler, scheduleTagMapper, tokenContextProvider);
+        repository = new ScheduleInfraRepository(scheduleMapper, scheduleAssembler, scheduleTagMapper,
+                tokenContextProvider);
     }
 
     private ScheduleInfraDataObj newDataObject() {
@@ -71,8 +72,9 @@ class ScheduleInfraRepositoryTest {
 
     @Test
     void save_shouldSaveScheduleAndReplaceTags() {
-        ScheduleDomainAggregate schedule = new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(ID), OWNER_ID, TITLE, "描述", START, END,
-                false, "会议室A", SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.COMPLETED);
+        ScheduleDomainAggregate schedule = new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(ID), OWNER_ID,
+                TITLE, "描述", START, END, false, "会议室A", SchedulePriorityDomainEnum.MEDIUM,
+                ScheduleStatusDomainEnum.COMPLETED);
         schedule.setTagIds(List.of("tag-1"));
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));

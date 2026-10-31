@@ -67,9 +67,9 @@ public final class ShiftBookingInfoDomainValueObj extends AbstractDomainValueObj
      * @param status
      *        排班状态
      */
-    public ShiftBookingInfoDomainValueObj(String shiftId, String doctorId, String doctorName, String doctorTitle, String deptId,
-            String deptName, LocalDate date, SlotPeriodDomainEnum period, String timeRange, BigDecimal fee, int totalQuota,
-            int bookedQuota, String status) {
+    public ShiftBookingInfoDomainValueObj(String shiftId, String doctorId, String doctorName, String doctorTitle,
+            String deptId, String deptName, LocalDate date, SlotPeriodDomainEnum period, String timeRange,
+            BigDecimal fee, int totalQuota, int bookedQuota, String status) {
         this.shiftId = shiftId;
         this.doctorId = doctorId;
         this.doctorName = doctorName;

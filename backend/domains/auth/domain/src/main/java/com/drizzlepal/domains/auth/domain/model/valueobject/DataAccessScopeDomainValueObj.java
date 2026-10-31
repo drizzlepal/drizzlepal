@@ -32,11 +32,16 @@ public class DataAccessScopeDomainValueObj extends AbstractDomainValueObject {
     /**
      * 构造数据访问范围。
      *
-     * @param selfOnly          是否仅限自身数据
-     * @param categoryWhitelist 标签类别白名单
-     * @param categoryBlacklist 标签类别黑名单
-     * @param tagWhitelist      标签白名单
-     * @param tagBlacklist      标签黑名单
+     * @param selfOnly
+     *        是否仅限自身数据
+     * @param categoryWhitelist
+     *        标签类别白名单
+     * @param categoryBlacklist
+     *        标签类别黑名单
+     * @param tagWhitelist
+     *        标签白名单
+     * @param tagBlacklist
+     *        标签黑名单
      */
     public DataAccessScopeDomainValueObj(boolean selfOnly, Set<String> categoryWhitelist, Set<String> categoryBlacklist,
             Set<String> tagWhitelist, Set<String> tagBlacklist) {
@@ -47,17 +52,28 @@ public class DataAccessScopeDomainValueObj extends AbstractDomainValueObject {
     /**
      * 构造完整数据访问范围。
      *
-     * @param selfOnly              是否仅限自身数据
-     * @param categoryWhitelist     标签类别白名单
-     * @param categoryBlacklist     标签类别黑名单
-     * @param tagWhitelist          标签白名单
-     * @param tagBlacklist          标签黑名单
-     * @param organizationWhitelist 组织白名单
-     * @param organizationBlacklist 组织黑名单
-     * @param ownerWhitelist        所有者白名单
-     * @param ownerBlacklist        所有者黑名单
-     * @param resourceTypeWhitelist 资源类型白名单
-     * @param resourceTypeBlacklist 资源类型黑名单
+     * @param selfOnly
+     *        是否仅限自身数据
+     * @param categoryWhitelist
+     *        标签类别白名单
+     * @param categoryBlacklist
+     *        标签类别黑名单
+     * @param tagWhitelist
+     *        标签白名单
+     * @param tagBlacklist
+     *        标签黑名单
+     * @param organizationWhitelist
+     *        组织白名单
+     * @param organizationBlacklist
+     *        组织黑名单
+     * @param ownerWhitelist
+     *        所有者白名单
+     * @param ownerBlacklist
+     *        所有者黑名单
+     * @param resourceTypeWhitelist
+     *        资源类型白名单
+     * @param resourceTypeBlacklist
+     *        资源类型黑名单
      */
     public DataAccessScopeDomainValueObj(boolean selfOnly, Set<String> categoryWhitelist, Set<String> categoryBlacklist,
             Set<String> tagWhitelist, Set<String> tagBlacklist, Set<String> organizationWhitelist,
@@ -68,15 +84,19 @@ public class DataAccessScopeDomainValueObj extends AbstractDomainValueObject {
         this.categoryBlacklist = categoryBlacklist == null ? Set.of() : new LinkedHashSet<>(categoryBlacklist);
         this.tagWhitelist = tagWhitelist == null ? Set.of() : new LinkedHashSet<>(tagWhitelist);
         this.tagBlacklist = tagBlacklist == null ? Set.of() : new LinkedHashSet<>(tagBlacklist);
-        this.organizationWhitelist = organizationWhitelist == null ? Set.of()
+        this.organizationWhitelist = organizationWhitelist == null
+                ? Set.of()
                 : new LinkedHashSet<>(organizationWhitelist);
-        this.organizationBlacklist = organizationBlacklist == null ? Set.of()
+        this.organizationBlacklist = organizationBlacklist == null
+                ? Set.of()
                 : new LinkedHashSet<>(organizationBlacklist);
         this.ownerWhitelist = ownerWhitelist == null ? Set.of() : new LinkedHashSet<>(ownerWhitelist);
         this.ownerBlacklist = ownerBlacklist == null ? Set.of() : new LinkedHashSet<>(ownerBlacklist);
-        this.resourceTypeWhitelist = resourceTypeWhitelist == null ? Set.of()
+        this.resourceTypeWhitelist = resourceTypeWhitelist == null
+                ? Set.of()
                 : new LinkedHashSet<>(resourceTypeWhitelist);
-        this.resourceTypeBlacklist = resourceTypeBlacklist == null ? Set.of()
+        this.resourceTypeBlacklist = resourceTypeBlacklist == null
+                ? Set.of()
                 : new LinkedHashSet<>(resourceTypeBlacklist);
     }
 

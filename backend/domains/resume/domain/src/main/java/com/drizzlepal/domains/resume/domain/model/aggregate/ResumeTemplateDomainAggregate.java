@@ -34,8 +34,8 @@ public class ResumeTemplateDomainAggregate extends AbstractAuditableAggregate {
      * @param builtin
      *        是否内置模板
      */
-    public ResumeTemplateDomainAggregate(ResumeTemplateIdDomainValueObj id, String ownerId, String name, String description, String layoutJson,
-            boolean builtin) {
+    public ResumeTemplateDomainAggregate(ResumeTemplateIdDomainValueObj id, String ownerId, String name,
+            String description, String layoutJson, boolean builtin) {
         this.id = requireNotNull(id, "简历模板标识不能为空");
         this.ownerId = ownerId;
         this.name = requireText(name, "模板名称不能为空");

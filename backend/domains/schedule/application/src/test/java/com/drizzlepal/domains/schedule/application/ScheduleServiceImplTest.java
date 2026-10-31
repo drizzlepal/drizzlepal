@@ -54,8 +54,8 @@ class ScheduleServiceImplTest {
 
             @Override
             public List<TagCategoryNodeDomainValueObj> findTagTree() {
-                return List.of(
-                        new TagCategoryNodeDomainValueObj("cat-1", "生活类别", null, 1, null, List.of(), List.of(tagStore.get("tag-1"))));
+                return List.of(new TagCategoryNodeDomainValueObj("cat-1", "生活类别", null, 1, null, List.of(),
+                        List.of(tagStore.get("tag-1"))));
             }
         };
         service = new ScheduleAppServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort);
@@ -66,8 +66,10 @@ class ScheduleServiceImplTest {
         LocalDateTime startTime = LocalDateTime.of(2026, 8, 4, 9, 0);
         LocalDateTime endTime = LocalDateTime.of(2026, 8, 4, 10, 0);
 
-        var result = service.create(new CreateScheduleAppDto("评审会议", "讨论排期", startTime, endTime, false, "会议室 A",
-                SchedulePriorityDomainEnum.HIGH, ScheduleStatusDomainEnum.PENDING, List.of("tag-1", "tag-2")), "user-1");
+        var result = service.create(
+                new CreateScheduleAppDto("评审会议", "讨论排期", startTime, endTime, false, "会议室 A",
+                        SchedulePriorityDomainEnum.HIGH, ScheduleStatusDomainEnum.PENDING, List.of("tag-1", "tag-2")),
+                "user-1");
 
         TestIo.input("ownerId", "user-1");
         TestIo.output("title", result.getTitle());
@@ -87,7 +89,8 @@ class ScheduleServiceImplTest {
         TestIo.output("exception", ScheduleTagNotFoundExceptionDomainException.class.getSimpleName());
         assertThrows(ScheduleTagNotFoundExceptionDomainException.class,
                 () -> service.create(new CreateScheduleAppDto("评审会议", null, startTime, endTime, false, null,
-                        SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING, List.of("missing-tag")), "user-1"));
+                        SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING, List.of("missing-tag")),
+                        "user-1"));
     }
 
     @Test
@@ -161,9 +164,9 @@ class ScheduleServiceImplTest {
 
     private ScheduleDomainAggregate schedule(String id, String ownerId, String title, int startHour, int endHour,
             List<String> tagIds) {
-        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING,
-                tagIds);
+        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null,
+                LocalDateTime.of(2026, 8, 4, startHour, 0), LocalDateTime.of(2026, 8, 4, endHour, 0), false, null,
+                SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING, tagIds);
     }
 
     private static class InMemoryScheduleRepository implements ScheduleRepositoryDomainRepository {
@@ -183,8 +186,8 @@ class ScheduleServiceImplTest {
         }
 
         @Override
-        public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
-                List<String> tagIds) {
+        public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime,
+                LocalDateTime endTime, List<String> tagIds) {
             return store.stream().filter(it -> it.getOwnerId().equals(ownerId))
                     .filter(it -> endTime == null || !it.getStartTime().isAfter(endTime))
                     .filter(it -> startTime == null || !it.getEndTime().isBefore(startTime)).filter(it -> tagIds == null

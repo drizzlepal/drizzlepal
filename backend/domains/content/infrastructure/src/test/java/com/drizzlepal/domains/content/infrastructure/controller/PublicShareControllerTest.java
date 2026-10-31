@@ -32,15 +32,17 @@ class PublicShareControllerTest {
     @MockitoBean
     private ContentAppService contentService;
 
-    /** 同扫描包内的 ContentInfraController / AdminContentAttachmentInfraController 依赖 TokenContextProvider。 */
+    /**
+     * 同扫描包内的 ContentInfraController / AdminContentAttachmentInfraController 依赖
+     * TokenContextProvider。
+     */
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
 
     private ContentAppDto contentResult(String id, String title) {
-        return new ContentAppDto(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null,
-                0, List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")),
-                List.of(), null, "user-1", "user-1", LocalDateTime.of(2026, 8, 11, 10, 0),
-                LocalDateTime.of(2026, 8, 11, 11, 0));
+        return new ContentAppDto(id, "user-1", "ARTICLE", title, "摘要", "MARKDOWN", "正文", "PUBLISHED", "PUBLIC", null, 0,
+                List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")), List.of(),
+                null, "user-1", "user-1", LocalDateTime.of(2026, 8, 11, 10, 0), LocalDateTime.of(2026, 8, 11, 11, 0));
     }
 
     @Test
@@ -52,8 +54,7 @@ class PublicShareControllerTest {
         TestIo.output("id", "content-1");
         mockMvc.perform(get("/api/public/share/token-1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("content-1")).andExpect(jsonPath("$.title").value("公开标题"))
-                .andExpect(jsonPath("$.status").value("PUBLISHED"))
-                .andExpect(jsonPath("$.visibility").value("PUBLIC"));
+                .andExpect(jsonPath("$.status").value("PUBLISHED")).andExpect(jsonPath("$.visibility").value("PUBLIC"));
     }
 
     @Test

@@ -9,7 +9,7 @@ import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public  class ContentCreateInfraRequest implements InfrastructureRequest {
+public class ContentCreateInfraRequest implements InfrastructureRequest {
 
     @NotNull
     private ContentTypeDomainEnum type;

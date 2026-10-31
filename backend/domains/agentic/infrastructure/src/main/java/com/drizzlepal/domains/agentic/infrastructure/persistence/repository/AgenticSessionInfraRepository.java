@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionDomainAggregate;
@@ -23,9 +24,14 @@ import java.util.stream.Collectors;
 
 /** 会话仓储实现。 */
 @Repository
-public  class AgenticSessionInfraRepository extends BaseMybatisPlusRepository<AgenticSessionInfraMapper, SessionInfraDataObj> implements SessionRepositoryDomainRepository, InfrastructureRepository {
+public class AgenticSessionInfraRepository
+        extends
+            BaseMybatisPlusRepository<AgenticSessionInfraMapper, SessionInfraDataObj>
+        implements
+            SessionRepositoryDomainRepository,
+            InfrastructureRepository {
 
-    public AgenticSessionInfraRepository (AgenticSessionInfraMapper mapper) {
+    public AgenticSessionInfraRepository(AgenticSessionInfraMapper mapper) {
         super(mapper);
     }
 
@@ -42,28 +48,33 @@ public  class AgenticSessionInfraRepository extends BaseMybatisPlusRepository<Ag
 
     @Override
     public Optional<SessionDomainAggregate> findById(SessionIdDomainValueObj sessionId) {
-        return Optional.ofNullable(mapper.selectById(sessionId.getValue().toString())).map(SessionInfraAssembler::toDomain);
+        return Optional.ofNullable(mapper.selectById(sessionId.getValue().toString()))
+                .map(SessionInfraAssembler::toDomain);
     }
 
     @Override
     public List<SessionDomainAggregate> findByUserId(String userId) {
-        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>().eq(SessionInfraDataObj::getUserId, userId)
-                .eq(SessionInfraDataObj::getDeleted, false).orderByDesc(SessionInfraDataObj::getCreatedAt);
+        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>()
+                .eq(SessionInfraDataObj::getUserId, userId).eq(SessionInfraDataObj::getDeleted, false)
+                .orderByDesc(SessionInfraDataObj::getCreatedAt);
         return mapper.selectList(wrapper).stream().map(SessionInfraAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
     public List<SessionDomainAggregate> findActiveByUserId(String userId, int limit) {
-        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>().eq(SessionInfraDataObj::getUserId, userId)
-                .eq(SessionInfraDataObj::getDeleted, false).eq(SessionInfraDataObj::getStatus, "ACTIVE")
-                .orderByDesc(SessionInfraDataObj::getCreatedAt).last("LIMIT " + limit);
+        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>()
+                .eq(SessionInfraDataObj::getUserId, userId).eq(SessionInfraDataObj::getDeleted, false)
+                .eq(SessionInfraDataObj::getStatus, "ACTIVE").orderByDesc(SessionInfraDataObj::getCreatedAt)
+                .last("LIMIT " + limit);
         return mapper.selectList(wrapper).stream().map(SessionInfraAssembler::toDomain).collect(Collectors.toList());
     }
 
     @Override
-    public PageResult<SessionDomainAggregate> findPageByUserId(String userId, int page, int size, SessionStatusDomainAggregate status) {
-        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>().eq(SessionInfraDataObj::getUserId, userId)
-                .eq(SessionInfraDataObj::getDeleted, false).orderByDesc(SessionInfraDataObj::getCreatedAt);
+    public PageResult<SessionDomainAggregate> findPageByUserId(String userId, int page, int size,
+            SessionStatusDomainAggregate status) {
+        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>()
+                .eq(SessionInfraDataObj::getUserId, userId).eq(SessionInfraDataObj::getDeleted, false)
+                .orderByDesc(SessionInfraDataObj::getCreatedAt);
 
         if (status != null) {
             wrapper.eq(SessionInfraDataObj::getStatus, status.name());
@@ -89,8 +100,9 @@ public  class AgenticSessionInfraRepository extends BaseMybatisPlusRepository<Ag
 
     @Override
     public long countActiveByUserId(String userId) {
-        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>().eq(SessionInfraDataObj::getUserId, userId)
-                .eq(SessionInfraDataObj::getDeleted, false).eq(SessionInfraDataObj::getStatus, "ACTIVE");
+        LambdaQueryWrapper<SessionInfraDataObj> wrapper = new LambdaQueryWrapper<SessionInfraDataObj>()
+                .eq(SessionInfraDataObj::getUserId, userId).eq(SessionInfraDataObj::getDeleted, false)
+                .eq(SessionInfraDataObj::getStatus, "ACTIVE");
         return mapper.selectCount(wrapper);
     }
 

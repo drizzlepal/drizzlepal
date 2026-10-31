@@ -7,7 +7,7 @@ import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomai
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 医生查询结果。 */
-public class DoctorAppDto  implements ApplicationDto{
+public class DoctorAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -38,23 +38,36 @@ public class DoctorAppDto  implements ApplicationDto{
     /**
      * 构造医生查询结果。
      *
-     * @param id          医生标识
-     * @param deptId      科室标识
-     * @param deptName    科室名称
-     * @param name        医生姓名
-     * @param title       医生职称
-     * @param titleLabel  医生职称中文名
-     * @param skills      擅长技能
-     * @param intro       医生简介
-     * @param avatar      头像地址
-     * @param rating      评分
-     * @param browseCount 浏览计数
-     * @param accepting   是否接诊
-     * @param studioId    名医工作室标识
+     * @param id
+     *        医生标识
+     * @param deptId
+     *        科室标识
+     * @param deptName
+     *        科室名称
+     * @param name
+     *        医生姓名
+     * @param title
+     *        医生职称
+     * @param titleLabel
+     *        医生职称中文名
+     * @param skills
+     *        擅长技能
+     * @param intro
+     *        医生简介
+     * @param avatar
+     *        头像地址
+     * @param rating
+     *        评分
+     * @param browseCount
+     *        浏览计数
+     * @param accepting
+     *        是否接诊
+     * @param studioId
+     *        名医工作室标识
      */
-    public DoctorAppDto(String id, String deptId, String deptName, String name, DoctorTitleDomainEnum title, String titleLabel,
-            List<String> skills, String intro, String avatar, BigDecimal rating, int browseCount, boolean accepting,
-            String studioId) {
+    public DoctorAppDto(String id, String deptId, String deptName, String name, DoctorTitleDomainEnum title,
+            String titleLabel, List<String> skills, String intro, String avatar, BigDecimal rating, int browseCount,
+            boolean accepting, String studioId) {
         this.id = id;
         this.deptId = deptId;
         this.deptName = deptName;

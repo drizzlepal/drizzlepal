@@ -14,7 +14,8 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
  * @param size
  *        对象字节数
  */
-public record BackupObjectEntryDomainValueObj(String bucket, String objectKey, String contentType, long size) implements DomainValueObject {
+public record BackupObjectEntryDomainValueObj(String bucket, String objectKey, String contentType,
+        long size) implements DomainValueObject {
 
     /**
      * 构造对象条目并校验必填字段。

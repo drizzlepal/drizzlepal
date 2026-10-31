@@ -4,7 +4,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 更新工具命令。 */
-public final class UpdateToolAppDto  implements ApplicationDto{
+public final class UpdateToolAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -25,14 +25,22 @@ public final class UpdateToolAppDto  implements ApplicationDto{
     /**
      * 构造更新工具命令。
      *
-     * @param id          工具标识
-     * @param name        工具名
-     * @param description 描述
-     * @param category    类别
-     * @param icon        图标引用
-     * @param enabled     是否启用
-     * @param sortOrder   排序值
-     * @param tagIds      标签标识列表
+     * @param id
+     *        工具标识
+     * @param name
+     *        工具名
+     * @param description
+     *        描述
+     * @param category
+     *        类别
+     * @param icon
+     *        图标引用
+     * @param enabled
+     *        是否启用
+     * @param sortOrder
+     *        排序值
+     * @param tagIds
+     *        标签标识列表
      */
     public UpdateToolAppDto(String id, String name, String description, String category, String icon, Boolean enabled,
             Integer sortOrder, List<String> tagIds) {

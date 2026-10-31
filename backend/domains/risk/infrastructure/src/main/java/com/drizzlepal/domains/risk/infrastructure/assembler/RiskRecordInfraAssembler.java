@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.assembler;
+
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
 import java.util.List;
@@ -16,9 +17,9 @@ import com.drizzlepal.domains.risk.infrastructure.persistence.dataobject.RiskWhi
 /**
  * 风控记录与 DO 的双向装配（静态工具，无状态）。
  */
-public final  class RiskRecordInfraAssembler implements InfrastructureAssembler {
+public final class RiskRecordInfraAssembler implements InfrastructureAssembler {
 
-    private RiskRecordInfraAssembler () {}
+    private RiskRecordInfraAssembler() {}
 
     /** 领域记录转 DO（入库用）。 */
     public static RiskRuleInfraDataObj toDo(RiskRuleDomainValueObj record) {
@@ -42,8 +43,8 @@ public final  class RiskRecordInfraAssembler implements InfrastructureAssembler 
 
     /** DO 转领域记录（查询用）。 */
     public static RiskRuleDomainValueObj toRecord(RiskRuleInfraDataObj dataObject) {
-        return new RiskRuleDomainValueObj(dataObject.getId(), dataObject.getCode(), dataObject.getName(), dataObject.getScene(),
-                dataObject.getPriority(), dataObject.getConditionsJson(), dataObject.getAction(),
+        return new RiskRuleDomainValueObj(dataObject.getId(), dataObject.getCode(), dataObject.getName(),
+                dataObject.getScene(), dataObject.getPriority(), dataObject.getConditionsJson(), dataObject.getAction(),
                 dataObject.getMessage(), dataObject.getStatus(), dataObject.getCreatedAt(), dataObject.getUpdatedAt(),
                 dataObject.getCreatedBy(), dataObject.getUpdatedBy(),
                 dataObject.getDeleted() != null && dataObject.getDeleted());
@@ -72,11 +73,11 @@ public final  class RiskRecordInfraAssembler implements InfrastructureAssembler 
 
     /** DO 转领域记录（查询用）。 */
     public static RiskEventDomainValueObj toRecord(RiskEventInfraDataObj dataObject) {
-        return new RiskEventDomainValueObj(dataObject.getId(), dataObject.getScene(), dataObject.getTraceId(), dataObject.getUserId(),
-                dataObject.getIdentifier(), dataObject.getIp(), dataObject.getDeviceId(), dataObject.getRiskScore(),
-                dataObject.getRiskLevel(), dataObject.getDecision(), dataObject.getHitRuleCodesJson(),
-                dataObject.getMessage(), dataObject.getOccurredAt(), dataObject.getCreatedAt(),
-                dataObject.getCreatedBy());
+        return new RiskEventDomainValueObj(dataObject.getId(), dataObject.getScene(), dataObject.getTraceId(),
+                dataObject.getUserId(), dataObject.getIdentifier(), dataObject.getIp(), dataObject.getDeviceId(),
+                dataObject.getRiskScore(), dataObject.getRiskLevel(), dataObject.getDecision(),
+                dataObject.getHitRuleCodesJson(), dataObject.getMessage(), dataObject.getOccurredAt(),
+                dataObject.getCreatedAt(), dataObject.getCreatedBy());
     }
 
     /** 领域记录转 DO（入库用）。 */

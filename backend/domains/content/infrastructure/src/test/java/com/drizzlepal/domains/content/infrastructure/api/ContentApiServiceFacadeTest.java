@@ -28,8 +28,9 @@ class ContentApiServiceFacadeTest {
     void getContentById_shouldDelegateAndMapResult() {
         ContentRepositoryDomainRepository contentRepository = mock(ContentRepositoryDomainRepository.class);
         TagQueryPortDomainPort tagQueryPort = mock(TagQueryPortDomainPort.class);
-        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj("content-1"), "user-1", ContentTypeDomainEnum.ARTICLE, "标题", "摘要", "MARKDOWN",
-                "正文", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null, List.of("tag-1"));
+        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj("content-1"), "user-1",
+                ContentTypeDomainEnum.ARTICLE, "标题", "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.PUBLISHED,
+                VisibilityDomainEnum.PUBLIC, null, List.of("tag-1"));
         when(contentRepository.findById(any())).thenReturn(Optional.of(content));
         when(tagQueryPort.findByIds(List.of("tag-1")))
                 .thenReturn(List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", null)));

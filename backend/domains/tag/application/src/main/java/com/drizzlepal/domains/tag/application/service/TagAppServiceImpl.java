@@ -64,16 +64,24 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     /**
      * 构造标签管理服务。
      *
-     * @param tagRepository         标签仓储
-     * @param tagCategoryRepository 标签类别仓储
-     * @param tagQuery              标签查询
-     * @param tagCachePort          标签缓存失效端口
-     * @param domainLogger          领域日志
-     * @param tagAuthorizationPort  标签授权端口
-     * @param tagReferencePort      标签跨域引用端口
+     * @param tagRepository
+     *        标签仓储
+     * @param tagCategoryRepository
+     *        标签类别仓储
+     * @param tagQuery
+     *        标签查询
+     * @param tagCachePort
+     *        标签缓存失效端口
+     * @param domainLogger
+     *        领域日志
+     * @param tagAuthorizationPort
+     *        标签授权端口
+     * @param tagReferencePort
+     *        标签跨域引用端口
      */
-    public TagAppServiceImpl(TagRepositoryDomainRepository tagRepository, TagCategoryRepositoryDomainRepository tagCategoryRepository,
-            TagCachePortDomainPort tagCachePort, DomainLogger domainLogger, TagAuthorizationAppPort tagAuthorizationPort,
+    public TagAppServiceImpl(TagRepositoryDomainRepository tagRepository,
+            TagCategoryRepositoryDomainRepository tagCategoryRepository, TagCachePortDomainPort tagCachePort,
+            DomainLogger domainLogger, TagAuthorizationAppPort tagAuthorizationPort,
             TagReferenceAppPort tagReferencePort) {
         this.tagRepository = tagRepository;
         this.tagCategoryRepository = tagCategoryRepository;
@@ -95,8 +103,9 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         ensureNameUnique(null, command.getName());
         ensureSlugUnique(null, command.getSlug());
         Set<String> aliases = resolveAliases(null, command.getAliases());
-        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(UUID.randomUUID().toString()), command.getName(), blankToNull(command.getSlug()),
-                command.getColor(), command.getDescription(), categoryIds);
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(UUID.randomUUID().toString()),
+                command.getName(), blankToNull(command.getSlug()), command.getColor(), command.getDescription(),
+                categoryIds);
         tag.replaceAliases(aliases);
         tag.setCreatedBy(operatorId);
         tag = tagRepository.save(tag);
@@ -111,7 +120,8 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagIdDomainValueObj tagId = new TagIdDomainValueObj(command.getId());
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
-        TagDomainAggregate tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getId()));
+        TagDomainAggregate tag = tagRepository.findById(tagId)
+                .orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getId()));
         tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), toCategoryIdValues(tag.getCategoryIds()),
                 tag.getCreatedBy(), RESOURCE_UPDATE);
         categoryIds.forEach(categoryId -> {
@@ -166,14 +176,17 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return tagRepository.findByIds(ids.stream().map(TagIdDomainValueObj::new).toList()).stream().map(this::toResult).toList();
+        return tagRepository.findByIds(ids.stream().map(TagIdDomainValueObj::new).toList()).stream().map(this::toResult)
+                .toList();
     }
 
     @Override
     public PageResult<TagAppDto> page(Pageable pageable, String keyword, String categoryId, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
-        TagCategoryIdDomainValueObj tagCategoryId = categoryId == null || categoryId.isBlank() ? null : new TagCategoryIdDomainValueObj(categoryId);
+        TagCategoryIdDomainValueObj tagCategoryId = categoryId == null || categoryId.isBlank()
+                ? null
+                : new TagCategoryIdDomainValueObj(categoryId);
         PageResult<TagDomainAggregate> tagPage;
         if (scope == null) {
             tagPage = tagRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId, null, null,
@@ -191,7 +204,8 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     public void delete(String id, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         TagIdDomainValueObj tagId = new TagIdDomainValueObj(id);
-        TagDomainAggregate tag = tagRepository.findById(tagId).orElseThrow(() -> new TagNotFoundExceptionDomainException(id));
+        TagDomainAggregate tag = tagRepository.findById(tagId)
+                .orElseThrow(() -> new TagNotFoundExceptionDomainException(id));
         tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), toCategoryIdValues(tag.getCategoryIds()),
                 tag.getCreatedBy(), RESOURCE_DELETE);
         tag.assertDeletable(tagAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
@@ -285,8 +299,9 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         if (categoryIds == null || categoryIds.isEmpty()) {
             throw new TagCategoryNotProvidedExceptionDomainException();
         }
-        Set<TagCategoryIdDomainValueObj> resolved = categoryIds.stream().filter(value -> value != null && !value.isBlank())
-                .map(TagCategoryIdDomainValueObj::new).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+        Set<TagCategoryIdDomainValueObj> resolved = categoryIds.stream()
+                .filter(value -> value != null && !value.isBlank()).map(TagCategoryIdDomainValueObj::new)
+                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
         if (resolved.isEmpty()) {
             throw new TagCategoryNotProvidedExceptionDomainException();
         }

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springframework.scheduling.annotation.Scheduled;
@@ -12,7 +13,7 @@ import com.drizzlepal.domains.audit.application.service.AuditRetentionAppService
  * 审计域调度器：每 2 秒批量冲刷缓冲落库；每日 03:30 按保留期物理清理过期日志。
  */
 @Component
-public  class AuditIngestSchedulerInfraConfig implements InfrastructureConfig {
+public class AuditIngestSchedulerInfraConfig implements InfrastructureConfig {
 
     private final AuditIngestAppService ingestService;
 
@@ -21,10 +22,13 @@ public  class AuditIngestSchedulerInfraConfig implements InfrastructureConfig {
     /**
      * 构造审计调度器。
      *
-     * @param ingestService    审计采集应用服务
-     * @param retentionService 保留期清理服务
+     * @param ingestService
+     *        审计采集应用服务
+     * @param retentionService
+     *        保留期清理服务
      */
-    public AuditIngestSchedulerInfraConfig (AuditIngestAppService ingestService, AuditRetentionAppService retentionService) {
+    public AuditIngestSchedulerInfraConfig(AuditIngestAppService ingestService,
+            AuditRetentionAppService retentionService) {
         this.ingestService = ingestService;
         this.retentionService = retentionService;
     }

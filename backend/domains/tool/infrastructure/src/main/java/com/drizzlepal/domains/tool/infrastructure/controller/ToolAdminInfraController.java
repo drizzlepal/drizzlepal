@@ -37,7 +37,7 @@ import jakarta.validation.Valid;
 @Tag(name = "工具管理")
 @RestController
 @RequestMapping("/api/admin/tools")
-public  class ToolAdminInfraController implements InfrastructureController {
+public class ToolAdminInfraController implements InfrastructureController {
 
     private final ToolAdminAppService toolAdminService;
 
@@ -46,10 +46,12 @@ public  class ToolAdminInfraController implements InfrastructureController {
     /**
      * 构造工具管理控制器。
      *
-     * @param toolAdminService     工具管理服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param toolAdminService
+     *        工具管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ToolAdminInfraController (ToolAdminAppService toolAdminService, TokenContextProvider tokenContextProvider) {
+    public ToolAdminInfraController(ToolAdminAppService toolAdminService, TokenContextProvider tokenContextProvider) {
         this.toolAdminService = toolAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -61,9 +63,9 @@ public  class ToolAdminInfraController implements InfrastructureController {
     public ResponseEntity<ToolInfraResult> create(@Valid @RequestBody ToolCreateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/tools create code={} name={}", request.getCode(),
                 request.getName());
-        CreateToolAppDto command = new CreateToolAppDto(request.getCode(), request.getName(),
-                request.getDescription(), request.getCategory(), request.getIcon(), request.getEnabled(),
-                request.getSortOrder(), request.getTagIds());
+        CreateToolAppDto command = new CreateToolAppDto(request.getCode(), request.getName(), request.getDescription(),
+                request.getCategory(), request.getIcon(), request.getEnabled(), request.getSortOrder(),
+                request.getTagIds());
         return ResponseEntity.ok(toResponse(toolAdminService.create(command, currentOperatorId())));
     }
 
@@ -71,7 +73,8 @@ public  class ToolAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新工具")
     @AuditLog(module = "tool", action = "update", targetType = "tool")
     @PutMapping("/{id}")
-    public ResponseEntity<ToolInfraResult> update(@PathVariable String id, @Valid @RequestBody ToolUpdateInfraRequest request) {
+    public ResponseEntity<ToolInfraResult> update(@PathVariable String id,
+            @Valid @RequestBody ToolUpdateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/admin/tools/{id} update id={}", id);
         UpdateToolAppDto command = new UpdateToolAppDto(id, request.getName(), request.getDescription(),
                 request.getCategory(), request.getIcon(), request.getEnabled(), request.getSortOrder(),
@@ -89,10 +92,14 @@ public  class ToolAdminInfraController implements InfrastructureController {
     /**
      * 分页查询工具（含停用）。
      *
-     * @param page     页码
-     * @param size     每页数量
-     * @param keyword  搜索关键字
-     * @param category 分类过滤
+     * @param page
+     *        页码
+     * @param size
+     *        每页数量
+     * @param keyword
+     *        搜索关键字
+     * @param category
+     *        分类过滤
      * @return 工具分页响应
      */
     @Operation(summary = "分页查询工具")
@@ -111,7 +118,8 @@ public  class ToolAdminInfraController implements InfrastructureController {
     /**
      * 删除工具。
      *
-     * @param id 工具标识
+     * @param id
+     *        工具标识
      * @return 无内容响应
      */
     @Operation(summary = "删除工具")

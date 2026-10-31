@@ -27,16 +27,23 @@ public class AuditRetentionAppService implements ApplicationService {
     /**
      * 构造保留期清理服务。
      *
-     * @param operationRepository 操作审计仓储
-     * @param loginRepository     认证审计仓储
-     * @param runtimeRepository   运行日志仓储
-     * @param operationDays       操作日志保留天数
-     * @param loginDays           登录日志保留天数
-     * @param runtimeDays         运行日志保留天数
+     * @param operationRepository
+     *        操作审计仓储
+     * @param loginRepository
+     *        认证审计仓储
+     * @param runtimeRepository
+     *        运行日志仓储
+     * @param operationDays
+     *        操作日志保留天数
+     * @param loginDays
+     *        登录日志保留天数
+     * @param runtimeDays
+     *        运行日志保留天数
      */
     public AuditRetentionAppService(OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository, RuntimeLogRecordRepositoryDomainRepository runtimeRepository, int operationDays,
-            int loginDays, int runtimeDays) {
+            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            RuntimeLogRecordRepositoryDomainRepository runtimeRepository, int operationDays, int loginDays,
+            int runtimeDays) {
         this.operationRepository = operationRepository;
         this.loginRepository = loginRepository;
         this.runtimeRepository = runtimeRepository;

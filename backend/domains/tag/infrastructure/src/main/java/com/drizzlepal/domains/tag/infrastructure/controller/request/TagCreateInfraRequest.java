@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.List;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 
-public  class TagCreateInfraRequest implements InfrastructureRequest {
+public class TagCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String name;

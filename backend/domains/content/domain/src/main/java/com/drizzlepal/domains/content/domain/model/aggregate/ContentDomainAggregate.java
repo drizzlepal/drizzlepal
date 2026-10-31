@@ -38,8 +38,9 @@ public class ContentDomainAggregate extends AbstractAuditableAggregate {
 
     private List<String> tagIds;
 
-    public ContentDomainAggregate(ContentIdDomainValueObj id, String ownerId, ContentTypeDomainEnum type, String title, String summary, String bodyFormat,
-            String body, ContentStatusDomainEnum status, VisibilityDomainEnum visibility, String coverObjectKey) {
+    public ContentDomainAggregate(ContentIdDomainValueObj id, String ownerId, ContentTypeDomainEnum type, String title,
+            String summary, String bodyFormat, String body, ContentStatusDomainEnum status,
+            VisibilityDomainEnum visibility, String coverObjectKey) {
         this(id, ownerId, type, title, summary, bodyFormat, body, status, visibility, coverObjectKey, List.of());
     }
 
@@ -69,8 +70,9 @@ public class ContentDomainAggregate extends AbstractAuditableAggregate {
      * @param tagIds
      *        标签标识列表
      */
-    public ContentDomainAggregate(ContentIdDomainValueObj id, String ownerId, ContentTypeDomainEnum type, String title, String summary, String bodyFormat,
-            String body, ContentStatusDomainEnum status, VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds) {
+    public ContentDomainAggregate(ContentIdDomainValueObj id, String ownerId, ContentTypeDomainEnum type, String title,
+            String summary, String bodyFormat, String body, ContentStatusDomainEnum status,
+            VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds) {
         this.id = id;
         this.ownerId = requireText(ownerId, "内容归属用户不能为空");
         this.type = requireNotNull(type, "内容类型不能为空");

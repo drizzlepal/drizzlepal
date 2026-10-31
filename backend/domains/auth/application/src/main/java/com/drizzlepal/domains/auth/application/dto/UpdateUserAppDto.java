@@ -17,10 +17,14 @@ public class UpdateUserAppDto implements ApplicationDto {
     /**
      * 构造更新用户命令。
      *
-     * @param id      用户ID
-     * @param email   邮箱
-     * @param mobile  手机号
-     * @param roleIds 角色ID集合
+     * @param id
+     *        用户ID
+     * @param email
+     *        邮箱
+     * @param mobile
+     *        手机号
+     * @param roleIds
+     *        角色ID集合
      */
     public UpdateUserAppDto(String id, String email, String mobile, Set<String> roleIds) {
         this.id = id;

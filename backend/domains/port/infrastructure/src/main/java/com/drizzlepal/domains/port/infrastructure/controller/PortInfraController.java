@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.controller;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 
 import java.util.List;
@@ -33,7 +34,7 @@ import jakarta.annotation.Resource;
 @Tag(name = "端口管理")
 @RestController
 @RequestMapping("/api/ports")
-public  class PortInfraController implements InfrastructureController {
+public class PortInfraController implements InfrastructureController {
 
     @Resource
     private PortAppService portService;
@@ -73,7 +74,8 @@ public  class PortInfraController implements InfrastructureController {
     @Operation(summary = "更新端口")
     @AuditLog(module = "port", action = "update", targetType = "port")
     @PutMapping("/{id}")
-    public ResponseEntity<PortDomainAggregate> updatePort(@PathVariable String id, @RequestBody PortDomainAggregate port) {
+    public ResponseEntity<PortDomainAggregate> updatePort(@PathVariable String id,
+            @RequestBody PortDomainAggregate port) {
         port.setId(com.drizzlepal.domains.port.domain.model.valueobject.PortIdDomainValueObj.of(id));
         return ResponseEntity.ok(portService.updatePort(port));
     }

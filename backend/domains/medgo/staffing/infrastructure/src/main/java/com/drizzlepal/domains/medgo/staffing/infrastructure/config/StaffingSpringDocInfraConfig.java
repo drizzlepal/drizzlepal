@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springdoc.core.models.GroupedOpenApi;
@@ -9,9 +10,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 
 /** 科室与医生 OpenAPI 分组配置。 */
 @Configuration
-public  class StaffingSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class StaffingSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
-    public StaffingSpringDocInfraConfig () {
+    public StaffingSpringDocInfraConfig() {
         super("medgo-staffing", "com.drizzlepal.domains.medgo.staffing");
     }
 

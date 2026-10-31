@@ -71,8 +71,9 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     }
 
     private ContentDomainAggregate content(String id, String ownerId, String title, List<String> tagIds) {
-        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, ContentTypeDomainEnum.ARTICLE, title, "摘要", "MARKDOWN", "正文",
-                ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null, tagIds);
+        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, ContentTypeDomainEnum.ARTICLE,
+                title, "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null,
+                tagIds);
     }
 
 }

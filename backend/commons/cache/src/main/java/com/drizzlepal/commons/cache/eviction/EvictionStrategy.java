@@ -1,9 +1,11 @@
 package com.drizzlepal.commons.cache.eviction;
 
 /**
- * 淘汰策略接口：只维护 key 索引结构，不感知缓存值；条目的实际删除由 {@code LocalCache}
- * 执行并回调 {@link #onRemove(String)}。
- * <p>实现类须自行保证线程安全。</p>
+ * 淘汰策略接口：只维护 key 索引结构，不感知缓存值；条目的实际删除由 {@code LocalCache} 执行并回调
+ * {@link #onRemove(String)}。
+ * <p>
+ * 实现类须自行保证线程安全。
+ * </p>
  */
 public interface EvictionStrategy {
 

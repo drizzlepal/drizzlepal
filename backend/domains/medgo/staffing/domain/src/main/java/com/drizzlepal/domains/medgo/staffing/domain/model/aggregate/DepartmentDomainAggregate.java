@@ -30,7 +30,8 @@ public class DepartmentDomainAggregate extends AbstractAuditableAggregate {
      * @param sort
      *        排序值（越小越靠前）
      */
-    public DepartmentDomainAggregate(DepartmentIdDomainValueObj id, String name, String alias, String description, int sort) {
+    public DepartmentDomainAggregate(DepartmentIdDomainValueObj id, String name, String alias, String description,
+            int sort) {
         this.id = id;
         this.name = requireText(name, "科室名称不能为空");
         this.alias = alias;

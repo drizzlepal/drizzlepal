@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -24,7 +25,12 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillKnow
 
 /** 知识条目仓储实现：知识 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
-public  class KnowledgeEntryInfraRepository extends BaseMybatisPlusRepository<KnowledgeEntryInfraMapper, KnowledgeEntryInfraDataObj> implements KnowledgeEntryRepositoryDomainRepository, InfrastructureRepository {
+public class KnowledgeEntryInfraRepository
+        extends
+            BaseMybatisPlusRepository<KnowledgeEntryInfraMapper, KnowledgeEntryInfraDataObj>
+        implements
+            KnowledgeEntryRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final KnowledgeEntryInfraAssembler knowledgeAssembler;
 
@@ -35,12 +41,16 @@ public  class KnowledgeEntryInfraRepository extends BaseMybatisPlusRepository<Kn
     /**
      * 构造知识条目仓储实现。
      *
-     * @param knowledgeEntryMapper 知识条目 Mapper
-     * @param knowledgeAssembler   知识条目装配器
-     * @param knowledgeRelMapper   技能-知识条目关联 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param knowledgeEntryMapper
+     *        知识条目 Mapper
+     * @param knowledgeAssembler
+     *        知识条目装配器
+     * @param knowledgeRelMapper
+     *        技能-知识条目关联 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public KnowledgeEntryInfraRepository (KnowledgeEntryInfraMapper knowledgeEntryMapper,
+    public KnowledgeEntryInfraRepository(KnowledgeEntryInfraMapper knowledgeEntryMapper,
             KnowledgeEntryInfraAssembler knowledgeAssembler, SkillKnowledgeRelInfraMapper knowledgeRelMapper,
             TokenContextProvider tokenContextProvider) {
         super(knowledgeEntryMapper);
@@ -166,7 +176,8 @@ public  class KnowledgeEntryInfraRepository extends BaseMybatisPlusRepository<Kn
     }
 
     @Override
-    protected void beforeUpdate(KnowledgeEntryInfraDataObj existed, KnowledgeEntryInfraDataObj current, LocalDateTime now) {
+    protected void beforeUpdate(KnowledgeEntryInfraDataObj existed, KnowledgeEntryInfraDataObj current,
+            LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());

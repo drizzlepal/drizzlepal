@@ -56,11 +56,9 @@ class LocalCacheConcurrencyTest {
         assertEquals(1, cache.stats().loadSuccessCount());
     }
 
-
     @Test
     void concurrentPutAndGetAcrossManyKeysShouldStayConsistent() throws InterruptedException {
-        LocalCache cache = new LocalCache(
-                new LocalCacheConfig("stress", 256, null, null, EvictionPolicy.LRU));
+        LocalCache cache = new LocalCache(new LocalCacheConfig("stress", 256, null, null, EvictionPolicy.LRU));
         ExecutorService pool = Executors.newFixedThreadPool(8);
         CountDownLatch start = new CountDownLatch(1);
         for (int t = 0; t < 8; t++) {

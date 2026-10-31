@@ -115,7 +115,8 @@ class CryptoToolExecutorAppPortTest {
     void invalidMode_isRejected() {
         Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123", "mode", "CFB");
         TestIo.input("mode", "CFB");
-        ToolExecutionExceptionDomainException ex = Assertions.assertThrows(ToolExecutionExceptionDomainException.class, () -> aes.execute(encrypt));
+        ToolExecutionExceptionDomainException ex = Assertions.assertThrows(ToolExecutionExceptionDomainException.class,
+                () -> aes.execute(encrypt));
         TestIo.output("message", ex.getMessage());
         Assertions.assertTrue(ex.getMessage().contains("mode"));
     }
@@ -124,7 +125,8 @@ class CryptoToolExecutorAppPortTest {
     void invalidIvLength_isRejected() {
         Map<String, Object> encrypt = params("action", "encrypt", "text", "x", "key", "secret-key-0123", "iv", "0011");
         TestIo.input("iv", "0011");
-        ToolExecutionExceptionDomainException ex = Assertions.assertThrows(ToolExecutionExceptionDomainException.class, () -> aes.execute(encrypt));
+        ToolExecutionExceptionDomainException ex = Assertions.assertThrows(ToolExecutionExceptionDomainException.class,
+                () -> aes.execute(encrypt));
         TestIo.output("message", ex.getMessage());
         Assertions.assertTrue(ex.getMessage().contains("16 字节十六进制"));
     }
@@ -137,7 +139,7 @@ class CryptoToolExecutorAppPortTest {
         TestIo.output("publicKeyPresent", keys.containsKey("publicKey"));
         String publicKey = String.valueOf(keys.get("publicKey"));
         String privateKey = String.valueOf(keys.get("privateKey"));
-        for (String padding : new String[] { "PKCS1", "OAEP" }) {
+        for (String padding : new String[]{ "PKCS1", "OAEP" }) {
             Map<String, Object> encrypt = params("action", "encrypt", "text", "rsa-" + padding, "publicKey", publicKey,
                     "padding", padding);
             String ciphertext = String.valueOf(rsa.execute(encrypt).get("result"));

@@ -43,8 +43,8 @@ class ResourceAdminControllerTest {
 
     @Test
     void findAll_shouldReturn200() throws Exception {
-        ResourceAppDto resource = new ResourceAppDto("api.admin.roles.page", "API", "roles-page", CREATED_AT, UPDATED_AT,
-                "admin-1", "admin-1", true, "tag-1");
+        ResourceAppDto resource = new ResourceAppDto("api.admin.roles.page", "API", "roles-page", CREATED_AT,
+                UPDATED_AT, "admin-1", "admin-1", true, "tag-1");
         when(resourceAdminService.findAll("admin-1")).thenReturn(List.of(resource));
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("admin-1"));
 
@@ -52,8 +52,9 @@ class ResourceAdminControllerTest {
         TestIo.output("resourcesSize", 1);
         TestIo.output("firstResourceId", resource.getId());
         mockMvc.perform(get("/api/admin/resources/all")).andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value("api.admin.roles.page")).andExpect(jsonPath("$[0].type").value("API"))
-                .andExpect(jsonPath("$[0].name").value("roles-page")).andExpect(jsonPath("$[0].tagId").value("tag-1"));
+                .andExpect(jsonPath("$[0].id").value("api.admin.roles.page"))
+                .andExpect(jsonPath("$[0].type").value("API")).andExpect(jsonPath("$[0].name").value("roles-page"))
+                .andExpect(jsonPath("$[0].tagId").value("tag-1"));
     }
 
     @Test

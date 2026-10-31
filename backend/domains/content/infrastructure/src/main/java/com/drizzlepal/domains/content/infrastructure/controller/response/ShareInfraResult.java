@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容分享链接响应。 */
-public  class ShareInfraResult implements InfrastructureResponse {
+public class ShareInfraResult implements InfrastructureResponse {
 
     private final String token;
     private final String contentId;
@@ -15,12 +15,16 @@ public  class ShareInfraResult implements InfrastructureResponse {
     /**
      * 构造 ShareInfraResult。
      *
-     * @param token     分享令牌
-     * @param contentId 内容 ID
-     * @param expiresAt 过期时间
-     * @param shareUrl  分享访问地址
+     * @param token
+     *        分享令牌
+     * @param contentId
+     *        内容 ID
+     * @param expiresAt
+     *        过期时间
+     * @param shareUrl
+     *        分享访问地址
      */
-    public ShareInfraResult (String token, String contentId, LocalDateTime expiresAt, String shareUrl) {
+    public ShareInfraResult(String token, String contentId, LocalDateTime expiresAt, String shareUrl) {
         this.token = token;
         this.contentId = contentId;
         this.expiresAt = expiresAt;

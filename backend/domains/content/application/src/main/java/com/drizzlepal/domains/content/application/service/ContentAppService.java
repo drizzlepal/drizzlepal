@@ -30,11 +30,16 @@ public interface ContentAppService extends ApplicationService {
     /**
      * 全站公开内容分页：登录与匿名口径一致，仅返回 PUBLISHED + PUBLIC 的内容（供博客首页信息流使用）。
      *
-     * @param page    页码
-     * @param size    每页大小
-     * @param keyword 关键字
-     * @param type    内容类型
-     * @param tagIds  标签 ID 列表
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
      * @return 公开内容分页结果
      */
     PageResult<ContentAppDto> publicPage(int page, int size, String keyword, String type, List<String> tagIds);
@@ -42,11 +47,16 @@ public interface ContentAppService extends ApplicationService {
     /**
      * 全站公开内容检索：与 publicPage 同口径，优先走全文索引（带标签过滤时回退数据库连表）。
      *
-     * @param page    页码
-     * @param size    每页大小
-     * @param keyword 关键字
-     * @param type    内容类型
-     * @param tagIds  标签 ID 列表
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字
+     * @param type
+     *        内容类型
+     * @param tagIds
+     *        标签 ID 列表
      * @return 公开内容检索结果
      */
     PageResult<ContentAppDto> publicSearch(int page, int size, String keyword, String type, List<String> tagIds);
@@ -54,7 +64,8 @@ public interface ContentAppService extends ApplicationService {
     /**
      * 全量重建内容全文索引（管理端运维操作），返回成功索引的内容数。
      *
-     * @param operatorId 操作者用户标识（须持有索引重建权限）
+     * @param operatorId
+     *        操作者用户标识（须持有索引重建权限）
      * @return 成功索引的内容数量
      */
     int reindexAll(String operatorId);
@@ -76,9 +87,13 @@ public interface ContentAppService extends ApplicationService {
      * PUBLISHED + PUBLIC 时，任何读者（含匿名）都可获得预签名直链用于站内图片渲染； 其余情况仍要求读者为内容属主。
      * </p>
      *
-     * @param contentId    内容 ID
-     * @param attachmentId 附件 ID
-     * @param readerId     当前读者 ID（匿名时为 {@code AuthConstantsDomainValueObj.ANONYMOUS_USER_ID}）
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param readerId
+     *        当前读者 ID（匿名时为
+     *        {@code AuthConstantsDomainValueObj.ANONYMOUS_USER_ID}）
      * @return 预签名访问直链
      */
     String getAttachmentViewUrl(String contentId, String attachmentId, String readerId);
@@ -88,41 +103,58 @@ public interface ContentAppService extends ApplicationService {
     /**
      * 将附件标记为归档（正文解除引用时调用），不物理删除 MinIO 对象，30 天内可恢复。
      *
-     * @param contentId    内容 ID
-     * @param attachmentId 附件 ID
-     * @param ownerId      操作者用户标识（须为内容属主）
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param ownerId
+     *        操作者用户标识（须为内容属主）
      */
     void archiveAttachment(String contentId, String attachmentId, String ownerId);
 
     /**
      * 恢复已归档附件，取消归档标记。
      *
-     * @param contentId    内容 ID
-     * @param attachmentId 附件 ID
-     * @param ownerId      操作者用户标识
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param ownerId
+     *        操作者用户标识
      */
     void restoreAttachment(String contentId, String attachmentId, String ownerId);
 
     /**
      * 立即彻底删除附件（物理删除 MinIO 对象并移除数据库记录），仅管理员或内容属主在归档后使用。
      *
-     * @param contentId    内容 ID
-     * @param attachmentId 附件 ID
-     * @param ownerId      操作者用户标识
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @param ownerId
+     *        操作者用户标识
      */
     void purgeAttachment(String contentId, String attachmentId, String ownerId);
 
     /**
      * 列出所有附件（含归档态），支持分页、关键字（文件名）与类型/归档筛选、排序，用于附件管理页。
      *
-     * @param page     页码（从 1 开始）
-     * @param size     每页大小
-     * @param keyword  关键字（匹配文件名，大小写不敏感；可为 null）
-     * @param kind     附件类型（如 IMAGE/VIDEO/DOC，可为 null）
-     * @param archived 是否归档（可为 null）
-     * @param sortBy   排序字段（sizeBytes/createdAt，可为 null 则按 created_at 降序）
-     * @param asc      是否升序
-     * @param ownerId  操作者用户标识
+     * @param page
+     *        页码（从 1 开始）
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字（匹配文件名，大小写不敏感；可为 null）
+     * @param kind
+     *        附件类型（如 IMAGE/VIDEO/DOC，可为 null）
+     * @param archived
+     *        是否归档（可为 null）
+     * @param sortBy
+     *        排序字段（sizeBytes/createdAt，可为 null 则按 created_at 降序）
+     * @param asc
+     *        是否升序
+     * @param ownerId
+     *        操作者用户标识
      * @return 附件分页结果
      */
     PageResult<AttachmentAppDto> listAttachments(int page, int size, String keyword, String kind, Boolean archived,

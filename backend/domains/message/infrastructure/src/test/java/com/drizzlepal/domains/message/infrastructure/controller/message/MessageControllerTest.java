@@ -136,8 +136,8 @@ class MessageControllerTest {
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
 
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("user-1"));
-        CommentAppDto dto = new CommentAppDto("cmt-1", "POST", "target-1", "user-1", "user-1", null, "great", 0, "NORMAL",
-                LocalDateTime.now(), List.of());
+        CommentAppDto dto = new CommentAppDto("cmt-1", "POST", "target-1", "user-1", "user-1", null, "great", 0,
+                "NORMAL", LocalDateTime.now(), List.of());
         CommentCreateInfraRequest request = new CommentCreateInfraRequest("POST", "target-1", null, "great");
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", null, "great");
         when(messageService.createComment(any(CommentCreateAppDto.class), eq("user-1"))).thenReturn(dto);

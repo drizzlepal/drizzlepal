@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.time.LocalDateTime;
@@ -17,16 +18,17 @@ import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
  */
 @Component
 @DubboService
-public  class AuditLogInfraApi implements AuditLogRpcApi, InfrastructureApi {
+public class AuditLogInfraApi implements AuditLogRpcApi, InfrastructureApi {
 
     private final AuditIngestAppService ingestService;
 
     /**
      * 构造跨域审计门面实现。
      *
-     * @param ingestService 审计采集应用服务
+     * @param ingestService
+     *        审计采集应用服务
      */
-    public AuditLogInfraApi (AuditIngestAppService ingestService) {
+    public AuditLogInfraApi(AuditIngestAppService ingestService) {
         this.ingestService = ingestService;
     }
 

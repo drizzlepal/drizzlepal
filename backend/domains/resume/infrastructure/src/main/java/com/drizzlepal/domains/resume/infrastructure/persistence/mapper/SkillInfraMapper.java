@@ -4,6 +4,6 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.SkillInfraDataObj;
 
 /** 技能 Mapper。 */
-public  interface SkillInfraMapper extends InfrastructureMapper<SkillInfraDataObj> {
+public interface SkillInfraMapper extends InfrastructureMapper<SkillInfraDataObj> {
 
 }

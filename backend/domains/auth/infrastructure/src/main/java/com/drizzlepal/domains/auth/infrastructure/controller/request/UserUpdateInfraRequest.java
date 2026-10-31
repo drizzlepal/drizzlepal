@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import java.util.Set;
@@ -6,7 +7,7 @@ import java.util.Set;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "更新用户请求")
-public  class UserUpdateInfraRequest implements InfrastructureRequest {
+public class UserUpdateInfraRequest implements InfrastructureRequest {
 
     @Schema(description = "邮箱")
     private String email;

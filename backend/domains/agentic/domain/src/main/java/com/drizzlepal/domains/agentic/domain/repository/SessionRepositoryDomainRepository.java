@@ -29,7 +29,8 @@ public interface SessionRepositoryDomainRepository extends DomainRepository {
     /**
      * 按用户ID分页查询会话（按创建时间倒序）。
      */
-    PageResult<SessionDomainAggregate> findPageByUserId(String userId, int page, int size, SessionStatusDomainAggregate status);
+    PageResult<SessionDomainAggregate> findPageByUserId(String userId, int page, int size,
+            SessionStatusDomainAggregate status);
 
     /**
      * 按提供商ID查询会话列表。

@@ -18,11 +18,16 @@ public class CreateSkillAppDto implements ApplicationDto {
     /**
      * 构造创建技能命令。
      *
-     * @param name        技能名称
-     * @param category    技能类别
-     * @param proficiency 熟练度（1~5）
-     * @param years       使用年限
-     * @param description 描述
+     * @param name
+     *        技能名称
+     * @param category
+     *        技能类别
+     * @param proficiency
+     *        熟练度（1~5）
+     * @param years
+     *        使用年限
+     * @param description
+     *        描述
      */
     public CreateSkillAppDto(String name, String category, int proficiency, Integer years, String description) {
         this.name = name;

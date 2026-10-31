@@ -45,13 +45,14 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         tagCategoryRelMapper.delete(null);
         tagMapper.delete(null);
         tagCategoryMapper.delete(null);
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-tag"), "Backend", null, 1, null));
+        tagCategoryRepository.save(
+                new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-tag"), "Backend", null, 1, null));
     }
 
     @Test
     void saveAndFindById_shouldReturnSavedTag() {
-        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-java"), "Java", null, "#fff000", "desc",
-                Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-java"), "Java", null, "#fff000",
+                "desc", Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
         tag = tagRepository.save(tag);
 
         Optional<TagDomainAggregate> found = tagRepository.findById(new TagIdDomainValueObj("tag-java"));
@@ -70,8 +71,8 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldPersistOperatorAuditFields() {
-        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-audit"), "Audit", null, "#00ff00", null,
-                Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-audit"), "Audit", null, "#00ff00",
+                null, Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
         tagRepository.save(tag);
 
         TagInfraDataObj dataObject = tagMapper.selectById("tag-audit");
@@ -86,8 +87,8 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void deleteById_shouldPersistDeletedByAndClearCategoryRelations() {
-        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-delete"), "ToDelete", null, "#ff0000", null,
-                Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-delete"), "ToDelete", null,
+                "#ff0000", null, Set.of(new TagCategoryIdDomainValueObj("cat-tag")));
         tagRepository.save(tag);
         tagRepository.deleteById(new TagIdDomainValueObj("tag-delete"));
 
@@ -117,7 +118,8 @@ class TagRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldSupportMultipleCategories() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-tag-2"), "Frontend", null, 2, null));
+        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-tag-2"),
+                "Frontend", null, 2, null));
         tagRepository.save(new TagDomainAggregate(new TagIdDomainValueObj("tag-multi"), "Multi", null, "#0000ff", null,
                 Set.of(new TagCategoryIdDomainValueObj("cat-tag"), new TagCategoryIdDomainValueObj("cat-tag-2"))));
 

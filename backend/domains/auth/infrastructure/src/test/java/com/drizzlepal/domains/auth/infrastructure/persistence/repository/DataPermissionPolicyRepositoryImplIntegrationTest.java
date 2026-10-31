@@ -45,9 +45,10 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
 
     @Test
     void saveAndFindById_shouldPersistScopeValues() {
-        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("test-data-policy-1"),
-                new RoleIdDomainValueObj(SEEDED_ROLE_ID), new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID), DataScopeTypeDomainEnum.TAG_ID_WHITELIST,
-                List.of("tag-1", "tag-2"));
+        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(
+                new DataPermissionPolicyIdDomainValueObj("test-data-policy-1"),
+                new RoleIdDomainValueObj(SEEDED_ROLE_ID), new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID),
+                DataScopeTypeDomainEnum.TAG_ID_WHITELIST, List.of("tag-1", "tag-2"));
         dataPermissionPolicyRepository.save(policy);
 
         DataPermissionPolicyDomainAggregate found = dataPermissionPolicyRepository
@@ -64,8 +65,8 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
     void findByRoleIdsAndResourceId_shouldReturnSeededPolicies() {
         Set<RoleIdDomainValueObj> roleIds = Set.of(new RoleIdDomainValueObj(SEEDED_ROLE_ID));
 
-        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository.findByRoleIdsAndResourceId(roleIds,
-                new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID));
+        List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository
+                .findByRoleIdsAndResourceId(roleIds, new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID));
 
         TestIo.input("roleId", SEEDED_ROLE_ID);
         TestIo.input("resourceId", SEEDED_RESOURCE_ID);
@@ -80,8 +81,10 @@ class DataPermissionPolicyRepositoryImplIntegrationTest extends AbstractIntegrat
         LocalDateTime now = LocalDateTime.now();
         AccessToken operator = new AccessToken("op-user-1", "session-1", "operator", now, now.plusHours(1));
         TokenContext.withToken(operator, () -> {
-            DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("test-data-policy-2"),
-                    new RoleIdDomainValueObj(SEEDED_ROLE_ID), new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID), DataScopeTypeDomainEnum.SELF, List.of());
+            DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(
+                    new DataPermissionPolicyIdDomainValueObj("test-data-policy-2"),
+                    new RoleIdDomainValueObj(SEEDED_ROLE_ID), new ResourceIdDomainValueObj(SEEDED_RESOURCE_ID),
+                    DataScopeTypeDomainEnum.SELF, List.of());
             dataPermissionPolicyRepository.save(policy);
 
             DataPermissionPolicyDomainAggregate found = dataPermissionPolicyRepository

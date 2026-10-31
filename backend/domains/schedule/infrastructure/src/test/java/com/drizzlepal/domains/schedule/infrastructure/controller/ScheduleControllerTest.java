@@ -75,8 +75,9 @@ class ScheduleControllerTest {
 
     @Test
     void getTagTree_shouldReturnTagCategoryTree() throws Exception {
-        when(scheduleService.getTagTree()).thenReturn(List.of(new TagCategoryNodeDomainValueObj("cat-1", "类别", null, 1, "desc",
-                List.of(), List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")))));
+        when(scheduleService.getTagTree())
+                .thenReturn(List.of(new TagCategoryNodeDomainValueObj("cat-1", "类别", null, 1, "desc", List.of(),
+                        List.of(new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签")))));
 
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/schedules/tags/tree")).andExpect(status().isOk())

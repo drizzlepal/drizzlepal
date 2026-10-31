@@ -74,9 +74,10 @@ class TagApiServiceImplTest {
         TagCategoryAppService tagCategoryAdminService = mock(TagCategoryAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.findTree(any())).thenReturn(List.of(new TagCategoryNodeAppDto("c1", "Backend", null,
-                1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryNodeAppDto("c2",
-                        "Java", "c1", 2, "child", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
+        when(tagCategoryAdminService.findTree(any()))
+                .thenReturn(List.of(new TagCategoryNodeAppDto("c1", "Backend", null, 1, "desc", "admin", "admin",
+                        CREATED_AT, UPDATED_AT, false, List.of(new TagCategoryNodeAppDto("c2", "Java", "c1", 2, "child",
+                                "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of())))));
         TagInfraApi impl = new TagInfraApi(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagCategoryTree();
@@ -93,8 +94,9 @@ class TagApiServiceImplTest {
         TagCategoryAppService tagCategoryAdminService = mock(TagCategoryAppService.class);
         TokenContextProvider tokenContextProvider = mock(TokenContextProvider.class);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(tagCategoryAdminService.findTagTree(any())).thenReturn(List.of(new TagCategoryTagNodeAppDto("c1", "Backend",
-                null, 1, "desc", "admin", "admin", CREATED_AT, UPDATED_AT, false, List.of(), List.of(TAG_RESULT))));
+        when(tagCategoryAdminService.findTagTree(any()))
+                .thenReturn(List.of(new TagCategoryTagNodeAppDto("c1", "Backend", null, 1, "desc", "admin", "admin",
+                        CREATED_AT, UPDATED_AT, false, List.of(), List.of(TAG_RESULT))));
         TagInfraApi impl = new TagInfraApi(tagAdminService, tagCategoryAdminService, tokenContextProvider);
 
         var result = impl.getTagCategoryTagTree();

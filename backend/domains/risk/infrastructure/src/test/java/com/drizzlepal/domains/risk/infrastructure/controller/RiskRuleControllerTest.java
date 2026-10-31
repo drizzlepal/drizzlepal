@@ -46,17 +46,16 @@ class RiskRuleControllerTest {
         TestIo.input("params", "?code=R101&scene=login&priority=10&operatorId=admin");
         TestIo.output("status", 200);
         mockMvc.perform(post("/api/admin/risk/rules").param("code", "R101").param("name", "高频登录拦截")
-                .param("scene", "login").param("priority", "10").param("conditionsJson", "[]")
-                .param("action", "BLOCK").param("operatorId", "admin")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("rule-1")).andExpect(jsonPath("$.code").value("R101"))
-                .andExpect(jsonPath("$.status").value("ENABLED"));
+                .param("scene", "login").param("priority", "10").param("conditionsJson", "[]").param("action", "BLOCK")
+                .param("operatorId", "admin")).andExpect(status().isOk()).andExpect(jsonPath("$.id").value("rule-1"))
+                .andExpect(jsonPath("$.code").value("R101")).andExpect(jsonPath("$.status").value("ENABLED"));
     }
 
     @Test
     void page_shouldReturnPagedResult() throws Exception {
         when(riskAdminService.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(),
                 org.mockito.ArgumentMatchers.anyInt()))
-                        .thenReturn(new PageResult<>(List.of(rule("rule-1", "R101")), 1, 1, 20));
+                .thenReturn(new PageResult<>(List.of(rule("rule-1", "R101")), 1, 1, 20));
 
         TestIo.input("params", "?page=1&size=20");
         TestIo.output("status", 200);

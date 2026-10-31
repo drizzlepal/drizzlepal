@@ -24,14 +24,21 @@ public class CommentDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 构造评论聚合根。
      *
-     * @param id         评论主键
-     * @param targetType 目标资源类型
-     * @param targetId   目标资源主键 ID
-     * @param authorId   评论作者用户 ID
-     * @param parentId   父评论 ID，顶层评论为 null
-     * @param content    评论内容
+     * @param id
+     *        评论主键
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param authorId
+     *        评论作者用户 ID
+     * @param parentId
+     *        父评论 ID，顶层评论为 null
+     * @param content
+     *        评论内容
      */
-    public CommentDomainAggregate(String id, String targetType, String targetId, String authorId, String parentId, String content) {
+    public CommentDomainAggregate(String id, String targetType, String targetId, String authorId, String parentId,
+            String content) {
         this.id = id;
         this.targetType = targetType;
         this.targetId = targetId;
@@ -114,7 +121,8 @@ public class CommentDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 判断指定的父评论是否已是一级回复（即已有 parentId），若是则不允许再作为回复目标。
      *
-     * @param parent 父评论聚合根
+     * @param parent
+     *        父评论聚合根
      * @return 若父评论本身已有 parentId（已是一级回复）返回 {@code true}
      */
     public boolean isParentAlreadyNested(CommentDomainAggregate parent) {

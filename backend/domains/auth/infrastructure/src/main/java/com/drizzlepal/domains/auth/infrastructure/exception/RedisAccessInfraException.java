@@ -5,7 +5,7 @@ import com.drizzlepal.domains.common.domain.exception.InfrastructureException;
 /** Redis 访问异常。 */
 public class RedisAccessInfraException extends RuntimeException implements InfrastructureException {
 
-    public RedisAccessInfraException (String message, Throwable cause) {
+    public RedisAccessInfraException(String message, Throwable cause) {
         super(message, cause);
     }
 

@@ -26,15 +26,24 @@ public class UpdateProjectAppDto implements ApplicationDto {
     /**
      * 构造更新项目经历命令。
      *
-     * @param id           项目经历 ID
-     * @param name         项目名称
-     * @param organization 所属组织
-     * @param role         担任角色
-     * @param startDate    开始时间（yyyy-MM）
-     * @param endDate      结束时间（yyyy-MM，可空表示至今）
-     * @param techStack    技术栈
-     * @param highlights   亮点
-     * @param description  描述
+     * @param id
+     *        项目经历 ID
+     * @param name
+     *        项目名称
+     * @param organization
+     *        所属组织
+     * @param role
+     *        担任角色
+     * @param startDate
+     *        开始时间（yyyy-MM）
+     * @param endDate
+     *        结束时间（yyyy-MM，可空表示至今）
+     * @param techStack
+     *        技术栈
+     * @param highlights
+     *        亮点
+     * @param description
+     *        描述
      */
     public UpdateProjectAppDto(String id, String name, String organization, String role, String startDate,
             String endDate, String techStack, String highlights, String description) {

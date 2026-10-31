@@ -8,4 +8,4 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  */
 public record LoginAuditAppDto(String traceId, LocalDateTime occurredAt, String eventType, String identifier,
         String userId, String username, String sessionId, String terminal, String deviceId, String clientIp,
-        String userAgent, String failReason)  implements ApplicationDto {}
+        String userAgent, String failReason) implements ApplicationDto {}

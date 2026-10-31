@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 /** 创建会话请求。 */
-public  class CreateSessionInfraRequest implements InfrastructureRequest {
+public class CreateSessionInfraRequest implements InfrastructureRequest {
 
     private String title;
     private String providerId;

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Collections;
@@ -38,7 +39,7 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
  * </p>
  */
 @Component
-public  class EncodingInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
+public class EncodingInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config)
@@ -88,8 +89,8 @@ public  class EncodingInfraPort extends AbstractCryptoInfraPort implements Infra
             case "hex" -> decodeHex(data);
             case "url" -> java.net.URLDecoder.decode(data, charset).getBytes(charset);
             case "plain" -> data.getBytes(charset);
-            default -> throw new PortExecutionExceptionDomainException("ENCODING_INPUT_INVALID", "不支持的输入编码: " + encoding,
-                    "支持: base64, hex, url, plain");
+            default -> throw new PortExecutionExceptionDomainException("ENCODING_INPUT_INVALID",
+                    "不支持的输入编码: " + encoding, "支持: base64, hex, url, plain");
         };
     }
 
@@ -99,8 +100,8 @@ public  class EncodingInfraPort extends AbstractCryptoInfraPort implements Infra
             case "hex" -> encodeHex(bytes);
             case "url" -> java.net.URLEncoder.encode(new String(bytes, charset), charset);
             case "plain" -> new String(bytes, charset);
-            default -> throw new PortExecutionExceptionDomainException("ENCODING_OUTPUT_INVALID", "不支持的输出编码: " + encoding,
-                    "支持: base64, hex, url, plain");
+            default -> throw new PortExecutionExceptionDomainException("ENCODING_OUTPUT_INVALID",
+                    "不支持的输出编码: " + encoding, "支持: base64, hex, url, plain");
         };
     }
 

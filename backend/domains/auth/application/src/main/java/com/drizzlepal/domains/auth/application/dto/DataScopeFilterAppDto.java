@@ -12,7 +12,7 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  * 白名单已由合成阶段收敛为空集（ALL 策略清空维度限制），本过滤器只表达「黑名单 + selfOnly」。
  * </p>
  */
-public class DataScopeFilterAppDto  implements ApplicationDto{
+public class DataScopeFilterAppDto implements ApplicationDto {
 
     private final boolean selfOnly;
 
@@ -29,22 +29,30 @@ public class DataScopeFilterAppDto  implements ApplicationDto{
     /**
      * 构造数据范围过滤器。
      *
-     * @param selfOnly              是否仅限自有数据
-     * @param categoryBlacklist     类别黑名单
-     * @param tagBlacklist          标签黑名单
-     * @param organizationBlacklist 组织黑名单
-     * @param ownerBlacklist        所有者黑名单
-     * @param resourceTypeBlacklist 资源类型黑名单
+     * @param selfOnly
+     *        是否仅限自有数据
+     * @param categoryBlacklist
+     *        类别黑名单
+     * @param tagBlacklist
+     *        标签黑名单
+     * @param organizationBlacklist
+     *        组织黑名单
+     * @param ownerBlacklist
+     *        所有者黑名单
+     * @param resourceTypeBlacklist
+     *        资源类型黑名单
      */
     public DataScopeFilterAppDto(boolean selfOnly, Set<String> categoryBlacklist, Set<String> tagBlacklist,
             Set<String> organizationBlacklist, Set<String> ownerBlacklist, Set<String> resourceTypeBlacklist) {
         this.selfOnly = selfOnly;
         this.categoryBlacklist = categoryBlacklist == null ? Set.of() : new LinkedHashSet<>(categoryBlacklist);
         this.tagBlacklist = tagBlacklist == null ? Set.of() : new LinkedHashSet<>(tagBlacklist);
-        this.organizationBlacklist = organizationBlacklist == null ? Set.of()
+        this.organizationBlacklist = organizationBlacklist == null
+                ? Set.of()
                 : new LinkedHashSet<>(organizationBlacklist);
         this.ownerBlacklist = ownerBlacklist == null ? Set.of() : new LinkedHashSet<>(ownerBlacklist);
-        this.resourceTypeBlacklist = resourceTypeBlacklist == null ? Set.of()
+        this.resourceTypeBlacklist = resourceTypeBlacklist == null
+                ? Set.of()
                 : new LinkedHashSet<>(resourceTypeBlacklist);
     }
 

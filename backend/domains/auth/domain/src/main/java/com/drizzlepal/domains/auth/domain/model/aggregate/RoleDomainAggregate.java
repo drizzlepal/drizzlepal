@@ -35,7 +35,8 @@ public class RoleDomainAggregate extends AbstractAuditableAggregate {
      * @param permissionIds
      *        关联权限ID集合
      */
-    public RoleDomainAggregate(RoleIdDomainValueObj id, String name, RoleStatusDomainEnum status, Set<PermissionIdDomainValueObj> permissionIds) {
+    public RoleDomainAggregate(RoleIdDomainValueObj id, String name, RoleStatusDomainEnum status,
+            Set<PermissionIdDomainValueObj> permissionIds) {
         this.id = id;
         this.name = name;
         this.status = status;

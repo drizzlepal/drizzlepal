@@ -12,12 +12,13 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Resum
 
 /** 简历装配器：简历数据对象与领域对象互转。 */
 @Component
-public  class ResumeInfraAssembler implements InfrastructureAssembler {
+public class ResumeInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 将简历数据对象转换为领域对象（不带技能/项目关联）。
      *
-     * @param dataObject 简历数据对象
+     * @param dataObject
+     *        简历数据对象
      * @return 简历领域对象
      */
     public ResumeDomainAggregate toDomain(ResumeInfraDataObj dataObject) {
@@ -27,18 +28,23 @@ public  class ResumeInfraAssembler implements InfrastructureAssembler {
     /**
      * 将简历数据对象转换为领域对象并绑定技能与项目经历。
      *
-     * @param dataObject 简历数据对象
-     * @param skillIds   技能标识列表
-     * @param projectIds 项目经历标识列表
+     * @param dataObject
+     *        简历数据对象
+     * @param skillIds
+     *        技能标识列表
+     * @param projectIds
+     *        项目经历标识列表
      * @return 简历领域对象
      */
-    public ResumeDomainAggregate toDomain(ResumeInfraDataObj dataObject, List<String> skillIds, List<String> projectIds) {
+    public ResumeDomainAggregate toDomain(ResumeInfraDataObj dataObject, List<String> skillIds,
+            List<String> projectIds) {
         if (dataObject == null) {
             return null;
         }
-        ResumeDomainAggregate resume = new ResumeDomainAggregate(new ResumeIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(), dataObject.getName(),
-                dataObject.getTargetPosition(), toStatus(dataObject.getStatus()), dataObject.getTemplateId(),
-                dataObject.getProfileJson(), skillIds, projectIds);
+        ResumeDomainAggregate resume = new ResumeDomainAggregate(new ResumeIdDomainValueObj(dataObject.getId()),
+                dataObject.getOwnerId(), dataObject.getName(), dataObject.getTargetPosition(),
+                toStatus(dataObject.getStatus()), dataObject.getTemplateId(), dataObject.getProfileJson(), skillIds,
+                projectIds);
         resume.setCreatedAt(dataObject.getCreatedAt());
         resume.setUpdatedAt(dataObject.getUpdatedAt());
         resume.setCreatedBy(dataObject.getCreatedBy());
@@ -52,7 +58,8 @@ public  class ResumeInfraAssembler implements InfrastructureAssembler {
     /**
      * 将简历领域对象转换为数据对象。
      *
-     * @param resume 简历领域对象
+     * @param resume
+     *        简历领域对象
      * @return 简历数据对象
      */
     public ResumeInfraDataObj toDataObject(ResumeDomainAggregate resume) {

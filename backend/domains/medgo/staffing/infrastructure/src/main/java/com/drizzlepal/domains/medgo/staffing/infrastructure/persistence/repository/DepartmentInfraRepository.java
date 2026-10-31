@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.util.List;
@@ -21,7 +22,10 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 
 /** 科室仓储实现。 */
 @Component
-public  class DepartmentInfraRepository extends BaseMybatisPlusRepository<DepartmentInfraMapper, DepartmentInfraDataObj> implements DepartmentRepositoryDomainRepository, InfrastructureRepository {
+public class DepartmentInfraRepository extends BaseMybatisPlusRepository<DepartmentInfraMapper, DepartmentInfraDataObj>
+        implements
+            DepartmentRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final DepartmentInfraAssembler assembler;
 
@@ -30,11 +34,14 @@ public  class DepartmentInfraRepository extends BaseMybatisPlusRepository<Depart
     /**
      * 构造科室仓储实现。
      *
-     * @param mapper               科室 Mapper
-     * @param assembler            科室装配器
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param mapper
+     *        科室 Mapper
+     * @param assembler
+     *        科室装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public DepartmentInfraRepository (DepartmentInfraMapper mapper, DepartmentInfraAssembler assembler,
+    public DepartmentInfraRepository(DepartmentInfraMapper mapper, DepartmentInfraAssembler assembler,
             TokenContextProvider tokenContextProvider) {
         super(mapper);
         this.assembler = assembler;
@@ -75,7 +82,8 @@ public  class DepartmentInfraRepository extends BaseMybatisPlusRepository<Depart
     }
 
     @Override
-    protected void beforeUpdate(DepartmentInfraDataObj existed, DepartmentInfraDataObj current, java.time.LocalDateTime now) {
+    protected void beforeUpdate(DepartmentInfraDataObj existed, DepartmentInfraDataObj current,
+            java.time.LocalDateTime now) {
         current.setUpdatedBy(operatorId());
     }
 
@@ -85,7 +93,8 @@ public  class DepartmentInfraRepository extends BaseMybatisPlusRepository<Depart
 
     @Override
     public List<DepartmentDomainAggregate> listByIds(Set<String> deptIds) {
-        return mapper.selectList(Wrappers.query(DepartmentInfraDataObj.class).in("id", deptIds).eq("deleted", Boolean.FALSE))
+        return mapper
+                .selectList(Wrappers.query(DepartmentInfraDataObj.class).in("id", deptIds).eq("deleted", Boolean.FALSE))
                 .stream().map(assembler::toDomain).toList();
     }
 

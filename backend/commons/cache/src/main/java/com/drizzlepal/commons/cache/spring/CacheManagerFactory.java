@@ -1,11 +1,13 @@
 package com.drizzlepal.commons.cache.spring;
 
-
 /**
- * 缓存管理器工厂（SPI）：每种缓存策略提供一个实现（本地 / Redis / 二级 / 其它自定义策略），
- * 自动装配按 {@code drizzlepal.cache.type} 解析结果选择 supports 命中的工厂创建缓存管理器。
- * <p>实现类注册为 Spring Bean 即可接入；{@code getOrder()} 排序，兜底实现应返回 {@link Ordered#LOWEST_PRECEDENCE}；
- * {@code create} 返回 null 表示当前环境不可用（如缺少 Redis 连接），装配会继续尝试后续工厂。</p>
+ * 缓存管理器工厂（SPI）：每种缓存策略提供一个实现（本地 / Redis / 二级 / 其它自定义策略）， 自动装配按
+ * {@code drizzlepal.cache.type} 解析结果选择 supports 命中的工厂创建缓存管理器。
+ * <p>
+ * 实现类注册为 Spring Bean 即可接入；{@code getOrder()} 排序，兜底实现应返回
+ * {@link Ordered#LOWEST_PRECEDENCE}； {@code create} 返回 null 表示当前环境不可用（如缺少 Redis
+ * 连接），装配会继续尝试后续工厂。
+ * </p>
  */
 public interface CacheManagerFactory {
 

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.file.FileSystems;
@@ -16,7 +17,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** 路径 glob 匹配工具执行器：判断路径是否匹配 glob 模式，或列出匹配项。 */
 @Component
-public  class PathToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class PathToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {

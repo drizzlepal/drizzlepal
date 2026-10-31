@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "设置值")
 @RestController
 @RequestMapping("/api")
-public  class SettingValueInfraController implements InfrastructureController {
+public class SettingValueInfraController implements InfrastructureController {
 
     private final SettingValueAppService settingValueService;
 
@@ -40,12 +40,15 @@ public  class SettingValueInfraController implements InfrastructureController {
     /**
      * 构造 设置值控制器。
      *
-     * @param settingValueService  设置值服务
-     * @param tokenContextProvider 令牌上下文提供者
-     * @param objectMapper         JSON 对象映射器
+     * @param settingValueService
+     *        设置值服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param objectMapper
+     *        JSON 对象映射器
      */
-    public SettingValueInfraController (SettingValueAppService settingValueService, TokenContextProvider tokenContextProvider,
-            ObjectMapper objectMapper) {
+    public SettingValueInfraController(SettingValueAppService settingValueService,
+            TokenContextProvider tokenContextProvider, ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
         this.tokenContextProvider = tokenContextProvider;
         this.objectMapper = objectMapper;
@@ -54,7 +57,8 @@ public  class SettingValueInfraController implements InfrastructureController {
     /**
      * 获取当前用户个人设置值。
      *
-     * @param key 设置项键
+     * @param key
+     *        设置项键
      * @return 设置值
      */
     @Operation(summary = "获取当前用户个人设置值")
@@ -69,8 +73,10 @@ public  class SettingValueInfraController implements InfrastructureController {
     /**
      * 更新当前用户个人设置值。
      *
-     * @param key     设置项键
-     * @param request 设置值请求
+     * @param key
+     *        设置项键
+     * @param request
+     *        设置值请求
      * @return 更新后的设置值
      */
     @Operation(summary = "更新当前用户个人设置值")
@@ -88,7 +94,8 @@ public  class SettingValueInfraController implements InfrastructureController {
     /**
      * 获取生效设置值（系统 + 用户合并）。
      *
-     * @param key 设置项键
+     * @param key
+     *        设置项键
      * @return 生效设置值
      */
     @Operation(summary = "获取生效设置值（系统 + 用户合并）")

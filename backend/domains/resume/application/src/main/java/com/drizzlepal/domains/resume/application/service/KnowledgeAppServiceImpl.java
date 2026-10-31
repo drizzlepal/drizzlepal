@@ -32,12 +32,15 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
     /**
      * 构造知识条目应用服务。
      *
-     * @param knowledgeEntryRepository 知识条目仓储
-     * @param skillRepository          技能仓储
-     * @param domainLogger             领域日志
+     * @param knowledgeEntryRepository
+     *        知识条目仓储
+     * @param skillRepository
+     *        技能仓储
+     * @param domainLogger
+     *        领域日志
      */
-    public KnowledgeAppServiceImpl(KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository, SkillRepositoryDomainRepository skillRepository,
-            DomainLogger domainLogger) {
+    public KnowledgeAppServiceImpl(KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository,
+            SkillRepositoryDomainRepository skillRepository, DomainLogger domainLogger) {
         this.knowledgeEntryRepository = knowledgeEntryRepository;
         this.skillRepository = skillRepository;
         this.domainLogger = domainLogger;
@@ -45,9 +48,9 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
 
     @Override
     public KnowledgeAppDto create(CreateKnowledgeAppDto command, String ownerId) {
-        KnowledgeEntryDomainAggregate entry = new KnowledgeEntryDomainAggregate(new KnowledgeEntryIdDomainValueObj(UUID.randomUUID().toString()), ownerId,
-                command.getTitle(), command.getSummary(), command.getBody(), command.getBodyFormat(),
-                command.getSkillIds());
+        KnowledgeEntryDomainAggregate entry = new KnowledgeEntryDomainAggregate(
+                new KnowledgeEntryIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getTitle(),
+                command.getSummary(), command.getBody(), command.getBodyFormat(), command.getSkillIds());
         List<String> skillIds = entry.getSkillIds();
         requireSkillsExist(skillIds);
         entry = knowledgeEntryRepository.save(entry);
@@ -104,8 +107,8 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
         if (skillIds.isEmpty()) {
             return;
         }
-        Set<String> found = skillRepository.findByIds(skillIds.stream().map(SkillIdDomainValueObj::new).toList()).stream()
-                .map(skill -> skill.getId().getValue()).collect(Collectors.toSet());
+        Set<String> found = skillRepository.findByIds(skillIds.stream().map(SkillIdDomainValueObj::new).toList())
+                .stream().map(skill -> skill.getId().getValue()).collect(Collectors.toSet());
         for (String skillId : skillIds) {
             if (!found.contains(skillId)) {
                 throw new SkillNotFoundExceptionDomainException(skillId);

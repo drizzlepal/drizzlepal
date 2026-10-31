@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.content.application.dto;
+
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 内容摘要结果（供跨域装配，不含正文与附件）。 */
-public class ContentBriefAppDto  implements ApplicationDto{
+public class ContentBriefAppDto implements ApplicationDto {
 
     private final String id;
     private final String title;
@@ -12,10 +13,14 @@ public class ContentBriefAppDto  implements ApplicationDto{
     /**
      * 构造内容摘要结果。
      *
-     * @param id     内容ID
-     * @param title  标题
-     * @param type   内容类型
-     * @param status 内容状态
+     * @param id
+     *        内容ID
+     * @param title
+     *        标题
+     * @param type
+     *        内容类型
+     * @param status
+     *        内容状态
      */
     public ContentBriefAppDto(String id, String title, String type, String status) {
         this.id = id;

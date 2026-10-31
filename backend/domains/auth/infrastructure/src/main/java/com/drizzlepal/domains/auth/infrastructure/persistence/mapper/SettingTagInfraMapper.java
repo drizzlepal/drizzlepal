@@ -14,7 +14,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 
 /** 设置项-标签关联 Mapper。 */
 @Mapper
-public  interface SettingTagInfraMapper extends InfrastructureMapper<Object> {
+public interface SettingTagInfraMapper extends InfrastructureMapper<Object> {
 
     @Insert("""
             insert into setting_tag (setting_id, tag_id, created_at)

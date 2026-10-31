@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.TableIdentityDomainV
 /**
  * 外键依赖拓扑排序器：父表排在子表之前；出现循环依赖时跳过环边，保持稳定顺序。
  */
-final  class DependencySortDomainInfraPort implements InfrastructurePort {
+final class DependencySortDomainInfraPort implements InfrastructurePort {
 
     private final List<TableIdentityDomainValueObj> tables;
 
@@ -29,10 +30,13 @@ final  class DependencySortDomainInfraPort implements InfrastructurePort {
     /**
      * 构造拓扑排序器。
      *
-     * @param tables 待排序表集合（保持原始稳定顺序）
-     * @param parentsByTable 每张表的直接父表（外键引用目标）集合
+     * @param tables
+     *        待排序表集合（保持原始稳定顺序）
+     * @param parentsByTable
+     *        每张表的直接父表（外键引用目标）集合
      */
-    DependencySortDomainInfraPort(List<TableIdentityDomainValueObj> tables, Map<String, List<TableIdentityDomainValueObj>> parentsByTable) {
+    DependencySortDomainInfraPort(List<TableIdentityDomainValueObj> tables,
+            Map<String, List<TableIdentityDomainValueObj>> parentsByTable) {
         this.tables = tables;
         this.parentsByTable = parentsByTable;
         this.tableKeys = new LinkedHashSet<>();

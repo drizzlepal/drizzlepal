@@ -33,7 +33,7 @@ import jakarta.validation.Valid;
 @Tag(name = "科室管理")
 @RestController
 @RequestMapping("/api/admin/medgo/departments")
-public  class DepartmentAdminInfraController implements InfrastructureController {
+public class DepartmentAdminInfraController implements InfrastructureController {
 
     private final StaffingAdminAppService staffingAdminService;
 
@@ -42,10 +42,12 @@ public  class DepartmentAdminInfraController implements InfrastructureController
     /**
      * 构造科室管理控制器。
      *
-     * @param staffingAdminService 科室与医生管理服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param staffingAdminService
+     *        科室与医生管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public DepartmentAdminInfraController (StaffingAdminAppService staffingAdminService,
+    public DepartmentAdminInfraController(StaffingAdminAppService staffingAdminService,
             TokenContextProvider tokenContextProvider) {
         this.staffingAdminService = staffingAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -54,8 +56,10 @@ public  class DepartmentAdminInfraController implements InfrastructureController
     /**
      * 分页查询科室。
      *
-     * @param page 页码
-     * @param size 每页大小
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      * @return 科室分页响应
      */
     @Operation(summary = "分页查询科室")
@@ -72,7 +76,8 @@ public  class DepartmentAdminInfraController implements InfrastructureController
     /**
      * 创建科室。
      *
-     * @param request 创建科室请求
+     * @param request
+     *        创建科室请求
      * @return 科室响应
      */
     @Operation(summary = "创建科室")
@@ -89,8 +94,10 @@ public  class DepartmentAdminInfraController implements InfrastructureController
     /**
      * 更新科室。
      *
-     * @param id      科室标识
-     * @param request 更新科室请求
+     * @param id
+     *        科室标识
+     * @param request
+     *        更新科室请求
      * @return 科室响应
      */
     @Operation(summary = "更新科室")
@@ -107,7 +114,8 @@ public  class DepartmentAdminInfraController implements InfrastructureController
     /**
      * 删除科室（软删除）。
      *
-     * @param id 科室标识
+     * @param id
+     *        科室标识
      * @return 空响应
      */
     @Operation(summary = "删除科室")

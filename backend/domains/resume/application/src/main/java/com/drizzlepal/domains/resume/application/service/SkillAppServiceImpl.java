@@ -32,12 +32,15 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
     /**
      * 构造技能应用服务。
      *
-     * @param skillRepository          技能仓储
-     * @param knowledgeEntryRepository 知识条目仓储
-     * @param domainLogger             领域日志
+     * @param skillRepository
+     *        技能仓储
+     * @param knowledgeEntryRepository
+     *        知识条目仓储
+     * @param domainLogger
+     *        领域日志
      */
-    public SkillAppServiceImpl(SkillRepositoryDomainRepository skillRepository, KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository,
-            DomainLogger domainLogger) {
+    public SkillAppServiceImpl(SkillRepositoryDomainRepository skillRepository,
+            KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository, DomainLogger domainLogger) {
         this.skillRepository = skillRepository;
         this.knowledgeEntryRepository = knowledgeEntryRepository;
         this.domainLogger = domainLogger;
@@ -45,9 +48,9 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public SkillAppDto create(CreateSkillAppDto command, String ownerId) {
-        SkillDomainAggregate skill = new SkillDomainAggregate(new SkillIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
-                command.getCategory(), command.getProficiency(), command.getYears(), command.getDescription(),
-                List.of());
+        SkillDomainAggregate skill = new SkillDomainAggregate(new SkillIdDomainValueObj(UUID.randomUUID().toString()),
+                ownerId, command.getName(), command.getCategory(), command.getProficiency(), command.getYears(),
+                command.getDescription(), List.of());
         skill = skillRepository.save(skill);
         domainLogger.operation("创建技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId,
                 skill.getName());
@@ -65,7 +68,8 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
         skill = skillRepository.save(skill);
         domainLogger.operation("更新技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId,
                 skill.getName());
-        return ResultMapperAppAssembler.toSkillResult(skill, skillRepository.skillKnowledgeIds(skill.getId().getValue()));
+        return ResultMapperAppAssembler.toSkillResult(skill,
+                skillRepository.skillKnowledgeIds(skill.getId().getValue()));
     }
 
     @Override
@@ -102,7 +106,8 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
     }
 
     private SkillDomainAggregate requireOwnedSkill(String id, String ownerId) {
-        SkillDomainAggregate skill = skillRepository.findById(new SkillIdDomainValueObj(id)).orElseThrow(() -> new SkillNotFoundExceptionDomainException(id));
+        SkillDomainAggregate skill = skillRepository.findById(new SkillIdDomainValueObj(id))
+                .orElseThrow(() -> new SkillNotFoundExceptionDomainException(id));
         if (!skill.getOwnerId().equals(ownerId)) {
             throw new SkillNotFoundExceptionDomainException(id);
         }

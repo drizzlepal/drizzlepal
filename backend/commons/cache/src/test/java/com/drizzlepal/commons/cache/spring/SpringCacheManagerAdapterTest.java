@@ -19,8 +19,8 @@ class SpringCacheManagerAdapterTest {
 
     @Test
     void shouldAdaptGetPutEvictAndClear() {
-        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(new LocalCacheManager(
-                LocalCacheConfig.ofDefault("spring"), null));
+        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(
+                new LocalCacheManager(LocalCacheConfig.ofDefault("spring"), null));
         org.springframework.cache.Cache cache = adapter.getCache("t");
         assertEquals("t", cache.getName());
 
@@ -42,8 +42,8 @@ class SpringCacheManagerAdapterTest {
 
     @Test
     void putNullValueShouldEvict() {
-        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(new LocalCacheManager(
-                LocalCacheConfig.ofDefault("null"), null));
+        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(
+                new LocalCacheManager(LocalCacheConfig.ofDefault("null"), null));
         org.springframework.cache.Cache cache = adapter.getCache("t");
         cache.put("k", "v");
         cache.put("k", null);
@@ -53,8 +53,8 @@ class SpringCacheManagerAdapterTest {
 
     @Test
     void callableGetShouldLoadThroughCacheAndWrapCheckedException() {
-        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(new LocalCacheManager(
-                LocalCacheConfig.ofDefault("callable"), null));
+        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(
+                new LocalCacheManager(LocalCacheConfig.ofDefault("callable"), null));
         org.springframework.cache.Cache cache = adapter.getCache("t");
 
         assertEquals("loaded", cache.get("k", (Callable<String>) () -> "loaded"));
@@ -70,8 +70,8 @@ class SpringCacheManagerAdapterTest {
 
     @Test
     void evictIfPresentShouldReportPresence() {
-        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(new LocalCacheManager(
-                LocalCacheConfig.ofDefault("evict"), null));
+        SpringCacheManagerAdapter adapter = new SpringCacheManagerAdapter(
+                new LocalCacheManager(LocalCacheConfig.ofDefault("evict"), null));
         org.springframework.cache.Cache cache = adapter.getCache("t");
         cache.put("k", "v");
         assertTrue(cache.evictIfPresent("k"));

@@ -82,7 +82,8 @@ class PermissionAdminControllerTest {
         TestIo.input("keyword", "not-exist");
         TestIo.output("total", 0L);
         TestIo.output("recordsSize", 0);
-        mockMvc.perform(get("/api/admin/permissions").param("page", "1").param("size", "20").param("keyword", "not-exist"))
+        mockMvc.perform(
+                get("/api/admin/permissions").param("page", "1").param("size", "20").param("keyword", "not-exist"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0))
                 .andExpect(jsonPath("$.records").isEmpty());
     }

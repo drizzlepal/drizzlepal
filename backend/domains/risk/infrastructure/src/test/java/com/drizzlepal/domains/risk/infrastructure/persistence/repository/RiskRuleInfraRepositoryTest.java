@@ -48,8 +48,8 @@ class RiskRuleInfraRepositoryTest {
 
     @Test
     void save_shouldInsertRule() {
-        RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(ID, CODE, NAME, SCENE, 1, "{}", "BLOCK", "拦截",
-                STATUS, NOW, NOW, "admin", "admin", false);
+        RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(ID, CODE, NAME, SCENE, 1, "{}", "BLOCK", "拦截", STATUS,
+                NOW, NOW, "admin", "admin", false);
 
         TestIo.input("ruleId", rule.id());
         TestIo.input("ruleCode", rule.code());
@@ -131,8 +131,8 @@ class RiskRuleInfraRepositoryTest {
 
     @Test
     void update_shouldUpdateRule() {
-        RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(ID, CODE, NAME, SCENE, 1, "{}", "BLOCK", "拦截",
-                STATUS, NOW, NOW, "admin", "admin", false);
+        RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(ID, CODE, NAME, SCENE, 1, "{}", "BLOCK", "拦截", STATUS,
+                NOW, NOW, "admin", "admin", false);
 
         TestIo.input("ruleId", rule.id());
         repository.update(rule);

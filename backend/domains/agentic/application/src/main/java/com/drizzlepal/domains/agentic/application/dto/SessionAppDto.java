@@ -10,7 +10,7 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 会话结果视图。 */
 @Data
 @AllArgsConstructor
-public class SessionAppDto  implements ApplicationDto{
+public class SessionAppDto implements ApplicationDto {
 
     private String id;
     private String title;

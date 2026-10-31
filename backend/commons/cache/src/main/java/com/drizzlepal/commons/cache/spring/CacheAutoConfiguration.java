@@ -54,9 +54,9 @@ public class CacheAutoConfiguration {
         CacheProperties normalized = properties.normalized();
         String configured = environment.getProperty("drizzlepal.cache.type");
         boolean microservice = List.of(environment.getActiveProfiles()).contains("microservice");
-        String resolved = configured != null && !configured.isBlank() ? configured
-                : (microservice ? CacheProperties.CacheType.TWO_LEVEL.name()
-                        : CacheProperties.CacheType.LOCAL.name());
+        String resolved = configured != null && !configured.isBlank()
+                ? configured
+                : (microservice ? CacheProperties.CacheType.TWO_LEVEL.name() : CacheProperties.CacheType.LOCAL.name());
         List<CacheManagerFactory> ordered = factories.stream()
                 .sorted(Comparator.comparingInt(CacheManagerFactory::getOrder)).toList();
         for (CacheManagerFactory factory : ordered) {
@@ -97,8 +97,8 @@ public class CacheAutoConfiguration {
                 LocalCacheConfig defaultConfig = new LocalCacheConfig("default", capacity(defaultSpec),
                         defaultSpec.expireAfterWrite(), defaultSpec.expireAfterAccess(), policy(defaultSpec));
                 Map<String, LocalCacheConfig> specs = new LinkedHashMap<>();
-                normalized.specs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name,
-                        capacity(spec), spec.expireAfterWrite(), spec.expireAfterAccess(), policy(spec))));
+                normalized.specs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name, capacity(spec),
+                        spec.expireAfterWrite(), spec.expireAfterAccess(), policy(spec))));
                 return new LocalCacheManager(defaultConfig, specs);
             }
 
@@ -132,8 +132,8 @@ public class CacheAutoConfiguration {
                 LocalCacheConfig defaultConfig = new LocalCacheConfig("default", capacity(defaultSpec),
                         defaultSpec.expireAfterWrite(), defaultSpec.expireAfterAccess(), policy(defaultSpec));
                 Map<String, LocalCacheConfig> specs = new LinkedHashMap<>();
-                normalized.specs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name,
-                        capacity(spec), spec.expireAfterWrite(), spec.expireAfterAccess(), policy(spec))));
+                normalized.specs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name, capacity(spec),
+                        spec.expireAfterWrite(), spec.expireAfterAccess(), policy(spec))));
                 return new LocalCacheManager(defaultConfig, specs);
             }
 
@@ -162,8 +162,8 @@ public class CacheAutoConfiguration {
      */
     static Map<String, RedisCacheConfig> redisSpecs(CacheProperties properties) {
         Map<String, RedisCacheConfig> specs = new LinkedHashMap<>();
-        properties.specs().forEach((name, spec) -> specs.put(name, new RedisCacheConfig(name,
-                RedisCacheConfig.DEFAULT_KEY_PREFIX, spec.expireAfterWrite())));
+        properties.specs().forEach((name, spec) -> specs.put(name,
+                new RedisCacheConfig(name, RedisCacheConfig.DEFAULT_KEY_PREFIX, spec.expireAfterWrite())));
         return specs;
     }
 

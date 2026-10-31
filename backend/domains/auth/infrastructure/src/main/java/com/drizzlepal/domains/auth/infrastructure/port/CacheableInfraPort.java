@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Optional;
@@ -12,11 +13,11 @@ import com.drizzlepal.domains.auth.application.model.CachedAccessAppModel;
 import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
 
 @Component
-public  class CacheableInfraPort implements CacheableAppPort, InfrastructurePort {
+public class CacheableInfraPort implements CacheableAppPort, InfrastructurePort {
 
     private final Cache cache;
 
-    public CacheableInfraPort (CacheManager cacheManager) {
+    public CacheableInfraPort(CacheManager cacheManager) {
         this.cache = cacheManager.getCache(AuthCacheNamesAppModel.RESOURCE_ACCESS);
     }
 

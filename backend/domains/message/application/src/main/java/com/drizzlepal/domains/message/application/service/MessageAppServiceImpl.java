@@ -38,10 +38,13 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     /**
      * 构造消息与评论应用服务实现。
      *
-     * @param messageRepository 站内消息仓储
-     * @param commentRepository 评论仓储
+     * @param messageRepository
+     *        站内消息仓储
+     * @param commentRepository
+     *        评论仓储
      */
-    public MessageAppServiceImpl(MessageRepositoryDomainRepository messageRepository, CommentRepositoryDomainRepository commentRepository) {
+    public MessageAppServiceImpl(MessageRepositoryDomainRepository messageRepository,
+            CommentRepositoryDomainRepository commentRepository) {
         this.messageRepository = messageRepository;
         this.commentRepository = commentRepository;
     }
@@ -49,8 +52,8 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     @Override
     public PageResult<MessageAppDto> listMessages(MessagePageAppDto query, String userId) {
         int offset = (query.getPage() - 1) * query.getSize();
-        List<MessageDomainAggregate> messages = messageRepository.findByReceiverId(userId, query.getReadStatus(), query.getRelatedId(),
-                offset, query.getSize());
+        List<MessageDomainAggregate> messages = messageRepository.findByReceiverId(userId, query.getReadStatus(),
+                query.getRelatedId(), offset, query.getSize());
         long total = messageRepository.countByReceiverId(userId, query.getReadStatus(), query.getRelatedId());
         List<MessageAppDto> dtos = messages.stream().map(MessageAppAssembler::toDto).toList();
         return new PageResult<>(dtos, total, query.getPage(), query.getSize());
@@ -129,8 +132,8 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
             }
         }
 
-        CommentDomainAggregate comment = new CommentDomainAggregate(UUID.randomUUID().toString(), cmd.getTargetType(), cmd.getTargetId(), authorId,
-                parentId, cmd.getContent());
+        CommentDomainAggregate comment = new CommentDomainAggregate(UUID.randomUUID().toString(), cmd.getTargetType(),
+                cmd.getTargetId(), authorId, parentId, cmd.getContent());
         comment = commentRepository.save(comment);
         return CommentAppAssembler.toDto(comment, List.of());
     }
@@ -153,7 +156,8 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
         List<CommentAppDto> dtos = new ArrayList<>();
         Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
         for (String id : commentIds) {
-            CommentDomainAggregate comment = commentRepository.findById(id).orElseThrow(() -> new CommentNotFoundExceptionDomainException(id));
+            CommentDomainAggregate comment = commentRepository.findById(id)
+                    .orElseThrow(() -> new CommentNotFoundExceptionDomainException(id));
             CommentAppDto dto = CommentAppAssembler.toDto(comment, List.of());
             if (comment.isTopLevel()) {
                 dtos.add(dto);
@@ -175,7 +179,8 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     /**
      * 将扁平评论列表构建为两层嵌套树（顶层评论 + 一级回复）。
      *
-     * @param comments 扁平评论列表
+     * @param comments
+     *        扁平评论列表
      * @return 嵌套后的评论 DTO 列表
      */
     private List<CommentAppDto> buildCommentTree(List<CommentDomainAggregate> comments) {

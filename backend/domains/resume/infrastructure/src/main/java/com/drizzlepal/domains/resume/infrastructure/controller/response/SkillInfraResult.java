@@ -6,7 +6,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 技能响应。 */
-public  class SkillInfraResult implements InfrastructureResponse {
+public class SkillInfraResult implements InfrastructureResponse {
 
     private final String id;
 
@@ -27,16 +27,24 @@ public  class SkillInfraResult implements InfrastructureResponse {
     /**
      * 构造技能响应。
      *
-     * @param id           技能 ID
-     * @param name         技能名称
-     * @param category     技能类别
-     * @param proficiency  熟练度（1~5）
-     * @param years        使用年限
-     * @param description  描述
-     * @param knowledgeIds 关联知识条目 ID 列表
-     * @param createdAt    创建时间
+     * @param id
+     *        技能 ID
+     * @param name
+     *        技能名称
+     * @param category
+     *        技能类别
+     * @param proficiency
+     *        熟练度（1~5）
+     * @param years
+     *        使用年限
+     * @param description
+     *        描述
+     * @param knowledgeIds
+     *        关联知识条目 ID 列表
+     * @param createdAt
+     *        创建时间
      */
-    public SkillInfraResult (String id, String name, String category, int proficiency, Integer years, String description,
+    public SkillInfraResult(String id, String name, String category, int proficiency, Integer years, String description,
             List<String> knowledgeIds, LocalDateTime createdAt) {
         this.id = id;
         this.name = name;

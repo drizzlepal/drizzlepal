@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.awt.Color;
@@ -23,13 +24,13 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
  * </p>
  */
 @Component
-public  class IdPhotoToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class IdPhotoToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
-    private static final Map<String, int[]> PRESETS = Map.ofEntries(Map.entry("一寸", new int[] { 295, 413 }),
-            Map.entry("二寸", new int[] { 413, 579 }), Map.entry("小二寸", new int[] { 390, 567 }),
-            Map.entry("大一寸", new int[] { 390, 567 }), Map.entry("护照", new int[] { 390, 567 }),
-            Map.entry("美国签证", new int[] { 600, 600 }), Map.entry("日本签证", new int[] { 413, 531 }),
-            Map.entry("小一寸", new int[] { 260, 378 }), Map.entry("五寸", new int[] { 1050, 1500 }));
+    private static final Map<String, int[]> PRESETS = Map.ofEntries(Map.entry("一寸", new int[]{ 295, 413 }),
+            Map.entry("二寸", new int[]{ 413, 579 }), Map.entry("小二寸", new int[]{ 390, 567 }),
+            Map.entry("大一寸", new int[]{ 390, 567 }), Map.entry("护照", new int[]{ 390, 567 }),
+            Map.entry("美国签证", new int[]{ 600, 600 }), Map.entry("日本签证", new int[]{ 413, 531 }),
+            Map.entry("小一寸", new int[]{ 260, 378 }), Map.entry("五寸", new int[]{ 1050, 1500 }));
 
     private static final Set<String> PRESET_NAMES = PRESETS.keySet();
 
@@ -59,16 +60,17 @@ public  class IdPhotoToolExecutorAppInfraPort implements ToolExecutorAppPort, In
         int width = ExecutorParamsDomainInfraPort.intVal(params, "width", 0);
         int height = ExecutorParamsDomainInfraPort.intVal(params, "height", 0);
         if (width > 0 && height > 0) {
-            return new int[] { width, height };
+            return new int[]{ width, height };
         }
         if (preset != null && !preset.isBlank()) {
             int[] size = PRESETS.get(preset.trim());
             if (size == null) {
-                throw new ToolExecutionExceptionDomainException("未知证件照规格: " + preset + "（可用: " + String.join("/", PRESET_NAMES) + "）");
+                throw new ToolExecutionExceptionDomainException(
+                        "未知证件照规格: " + preset + "（可用: " + String.join("/", PRESET_NAMES) + "）");
             }
             return size;
         }
-        return new int[] { 295, 413 };
+        return new int[]{ 295, 413 };
     }
 
     private BufferedImage frame(BufferedImage source, int width, int height, Color background) {

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import org.springframework.stereotype.Component;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResul
  * 号源预约端口实现：经 shift 子域 Dubbo 门面占号/释放（单体注入本地门面实现，微服务经注册中心）。
  */
 @Component
-public  class ShiftBookingInfraPort implements ShiftBookingPortDomainPort, InfrastructurePort {
+public class ShiftBookingInfraPort implements ShiftBookingPortDomainPort, InfrastructurePort {
 
     @Resource
     private ShiftRpcApi shiftApiService;
@@ -38,8 +39,8 @@ public  class ShiftBookingInfraPort implements ShiftBookingPortDomainPort, Infra
     private ShiftBookingInfoDomainValueObj toVO(ShiftBookingInfoRpcApiResult result) {
         return new ShiftBookingInfoDomainValueObj(result.getShiftId(), result.getDoctorId(), result.getDoctorName(),
                 result.getDoctorTitle(), result.getDeptId(), result.getDeptName(), result.getDate(),
-                SlotPeriodDomainEnum.valueOf(result.getPeriod()), result.getTimeRange(), result.getFee(), result.getTotalQuota(),
-                result.getBookedQuota(), result.getStatus());
+                SlotPeriodDomainEnum.valueOf(result.getPeriod()), result.getTimeRange(), result.getFee(),
+                result.getTotalQuota(), result.getBookedQuota(), result.getStatus());
     }
 
 }

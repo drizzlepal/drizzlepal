@@ -25,10 +25,12 @@ class TagCategoryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void saveAndFindById_shouldReturnSavedCategory() {
-        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-root"), "Backend", null, 1, "desc");
+        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(
+                new TagCategoryIdDomainValueObj("cat-root"), "Backend", null, 1, "desc");
         tagCategoryRepository.save(category);
 
-        Optional<TagCategoryDomainAggregate> found = tagCategoryRepository.findById(new TagCategoryIdDomainValueObj("cat-root"));
+        Optional<TagCategoryDomainAggregate> found = tagCategoryRepository
+                .findById(new TagCategoryIdDomainValueObj("cat-root"));
 
         TestIo.input("categoryId", "cat-root");
         TestIo.output("found", found.isPresent());
@@ -38,7 +40,8 @@ class TagCategoryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void save_shouldPersistOperatorAuditFields() {
-        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-audit"), "Audit", null, 3, null);
+        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(
+                new TagCategoryIdDomainValueObj("cat-audit"), "Audit", null, 3, null);
         tagCategoryRepository.save(category);
 
         TagCategoryInfraDataObj dataObject = tagCategoryMapper.selectById("cat-audit");
@@ -53,11 +56,13 @@ class TagCategoryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void deleteById_shouldHideCategoryFromReadsAndPersistDeletedBy() {
-        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-delete"), "ToDelete", null, 2, null);
+        TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(
+                new TagCategoryIdDomainValueObj("cat-delete"), "ToDelete", null, 2, null);
         tagCategoryRepository.save(category);
         tagCategoryRepository.deleteById(new TagCategoryIdDomainValueObj("cat-delete"));
 
-        Optional<TagCategoryDomainAggregate> found = tagCategoryRepository.findById(new TagCategoryIdDomainValueObj("cat-delete"));
+        Optional<TagCategoryDomainAggregate> found = tagCategoryRepository
+                .findById(new TagCategoryIdDomainValueObj("cat-delete"));
         TagCategoryInfraDataObj dataObject = tagCategoryMapper.selectById("cat-delete");
 
         TestIo.input("categoryId", "cat-delete");

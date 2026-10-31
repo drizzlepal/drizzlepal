@@ -13,7 +13,8 @@ public interface RiskEventQueryAppService extends ApplicationService {
     /**
      * 分页查询风险事件。
      *
-     * @param query 查询条件
+     * @param query
+     *        查询条件
      * @return 分页结果
      */
     PageResult<RiskEventDomainValueObj> pageEvents(RiskEventQueryDomainValueObj query);

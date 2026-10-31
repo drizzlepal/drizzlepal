@@ -32,13 +32,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "设置项管理")
 @RestController
 @RequestMapping("/api/admin/settings")
-public  class SettingAdminInfraController implements InfrastructureController {
+public class SettingAdminInfraController implements InfrastructureController {
 
     private final SettingAppService settingAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public SettingAdminInfraController (SettingAppService settingAdminService, TokenContextProvider tokenContextProvider) {
+    public SettingAdminInfraController(SettingAppService settingAdminService,
+            TokenContextProvider tokenContextProvider) {
         this.settingAdminService = settingAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -61,7 +62,8 @@ public  class SettingAdminInfraController implements InfrastructureController {
     /**
      * 根据 ID 查询设置项。
      *
-     * @param id 设置项编码
+     * @param id
+     *        设置项编码
      * @return 设置项响应
      */
     @Operation(summary = "根据 ID 查询设置项")
@@ -76,7 +78,8 @@ public  class SettingAdminInfraController implements InfrastructureController {
     /**
      * 创建设置项。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的设置项响应
      */
     @Operation(summary = "创建设置项")
@@ -93,13 +96,16 @@ public  class SettingAdminInfraController implements InfrastructureController {
     /**
      * 更新设置项。
      *
-     * @param id      设置项编码
-     * @param request 更新请求
+     * @param id
+     *        设置项编码
+     * @param request
+     *        更新请求
      * @return 更新后的设置项响应
      */
     @Operation(summary = "更新设置项")
     @PutMapping("/{id}")
-    public ResponseEntity<SettingResponse> update(@PathVariable String id, @RequestBody UpdateSettingInfraRequest request) {
+    public ResponseEntity<SettingResponse> update(@PathVariable String id,
+            @RequestBody UpdateSettingInfraRequest request) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/settings/{} operatorId={}", id, userId);
         UpdateSettingAppDto command = new UpdateSettingAppDto(id, request.name(), request.description(),
@@ -111,7 +117,8 @@ public  class SettingAdminInfraController implements InfrastructureController {
     /**
      * 删除设置项。
      *
-     * @param id 设置项编码
+     * @param id
+     *        设置项编码
      * @return 无内容响应
      */
     @Operation(summary = "删除设置项")
@@ -126,7 +133,8 @@ public  class SettingAdminInfraController implements InfrastructureController {
     /**
      * 获取设置项标签。
      *
-     * @param id 设置项编码
+     * @param id
+     *        设置项编码
      * @return 标签 ID 列表
      */
     @Operation(summary = "获取设置项标签")
@@ -141,13 +149,16 @@ public  class SettingAdminInfraController implements InfrastructureController {
     /**
      * 更新设置项标签。
      *
-     * @param id      设置项编码
-     * @param request 更新标签请求
+     * @param id
+     *        设置项编码
+     * @param request
+     *        更新标签请求
      * @return 无内容响应
      */
     @Operation(summary = "更新设置项标签")
     @PutMapping("/{id}/tags")
-    public ResponseEntity<Void> updateTags(@PathVariable String id, @RequestBody UpdateSettingTagsInfraRequest request) {
+    public ResponseEntity<Void> updateTags(@PathVariable String id,
+            @RequestBody UpdateSettingTagsInfraRequest request) {
         String userId = currentUserId();
         LogUtils.interfaceLog("接口调用 PUT /api/admin/settings/{}/tags operatorId={}", id, userId);
         UpdateSettingTagsAppDto command = new UpdateSettingTagsAppDto(id, request.tagIds());

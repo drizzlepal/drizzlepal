@@ -50,8 +50,9 @@ public class ProjectExperienceDomainAggregate extends AbstractAuditableAggregate
      * @param description
      *        描述
      */
-    public ProjectExperienceDomainAggregate(ProjectExperienceIdDomainValueObj id, String ownerId, String name, String organization, String role,
-            String startDate, String endDate, String techStack, String highlights, String description) {
+    public ProjectExperienceDomainAggregate(ProjectExperienceIdDomainValueObj id, String ownerId, String name,
+            String organization, String role, String startDate, String endDate, String techStack, String highlights,
+            String description) {
         this.id = requireNotNull(id, "项目经历标识不能为空");
         this.ownerId = requireText(ownerId, "项目经历归属用户不能为空");
         this.name = requireText(name, "项目名称不能为空");

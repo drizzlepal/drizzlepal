@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.schedule.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -22,7 +23,10 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
 import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.ScheduleTagInfraMapper;
 
 @Repository
-public  class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleInfraMapper, ScheduleInfraDataObj> implements ScheduleRepositoryDomainRepository, InfrastructureRepository {
+public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleInfraMapper, ScheduleInfraDataObj>
+        implements
+            ScheduleRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ScheduleInfraAssembler scheduleAssembler;
 
@@ -33,12 +37,16 @@ public  class ScheduleInfraRepository extends BaseMybatisPlusRepository<Schedule
     /**
      * 构造日程仓储实现。
      *
-     * @param scheduleMapper       日程 Mapper
-     * @param scheduleAssembler    日程装配器
-     * @param scheduleTagMapper    日程标签关联 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param scheduleMapper
+     *        日程 Mapper
+     * @param scheduleAssembler
+     *        日程装配器
+     * @param scheduleTagMapper
+     *        日程标签关联 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ScheduleInfraRepository (ScheduleInfraMapper scheduleMapper, ScheduleInfraAssembler scheduleAssembler,
+    public ScheduleInfraRepository(ScheduleInfraMapper scheduleMapper, ScheduleInfraAssembler scheduleAssembler,
             ScheduleTagInfraMapper scheduleTagMapper, TokenContextProvider tokenContextProvider) {
         super(scheduleMapper);
         this.scheduleAssembler = scheduleAssembler;
@@ -60,8 +68,8 @@ public  class ScheduleInfraRepository extends BaseMybatisPlusRepository<Schedule
     }
 
     @Override
-    public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime, LocalDateTime endTime,
-            List<String> tagIds) {
+    public List<ScheduleDomainAggregate> findByOwnerIdAndTimeRange(String ownerId, LocalDateTime startTime,
+            LocalDateTime endTime, List<String> tagIds) {
         QueryWrapper<ScheduleInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("owner_id", ownerId);
         wrapper.eq("deleted", Boolean.FALSE);
@@ -123,8 +131,8 @@ public  class ScheduleInfraRepository extends BaseMybatisPlusRepository<Schedule
     }
 
     @Override
-    public PageResult<ScheduleDomainAggregate> findPage(int page, int size, String keyword, String ownerId, LocalDateTime startTime,
-            LocalDateTime endTime, List<String> tagIds) {
+    public PageResult<ScheduleDomainAggregate> findPage(int page, int size, String keyword, String ownerId,
+            LocalDateTime startTime, LocalDateTime endTime, List<String> tagIds) {
         Page<ScheduleInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<ScheduleInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -149,8 +157,8 @@ public  class ScheduleInfraRepository extends BaseMybatisPlusRepository<Schedule
         }
         wrapper.orderByAsc("start_time");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<ScheduleDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> scheduleAssembler.toDomain(dataObject,
-                scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()))).toList();
+        List<ScheduleDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> scheduleAssembler
+                .toDomain(dataObject, scheduleTagMapper.selectTagIdsByScheduleId(dataObject.getId()))).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

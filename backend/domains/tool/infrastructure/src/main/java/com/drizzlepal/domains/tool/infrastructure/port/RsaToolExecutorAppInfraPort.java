@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -21,7 +22,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** RSA 非对称加解密工具执行器（支持密钥生成/加密/解密，填充 PKCS1/OAEP，密钥 Base64）。 */
 @Component
-public  class RsaToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class RsaToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {

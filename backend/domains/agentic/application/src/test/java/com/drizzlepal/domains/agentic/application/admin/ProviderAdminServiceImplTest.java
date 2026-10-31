@@ -65,14 +65,16 @@ class ProviderAdminServiceImplTest {
 
         TestIo.input("commandName", "OpenAI");
         TestIo.output("exception", ProviderNameDuplicateExceptionDomainException.class.getSimpleName());
-        assertThrows(ProviderNameDuplicateExceptionDomainException.class, () -> service.create(createCommand(), OPERATOR));
+        assertThrows(ProviderNameDuplicateExceptionDomainException.class,
+                () -> service.create(createCommand(), OPERATOR));
     }
 
     @Test
     void update_shouldApplyChanges() {
         UUID uuid = UUID.randomUUID();
         ProviderIdDomainValueObj id = new ProviderIdDomainValueObj(uuid);
-        ProviderDomainAggregate existing = new ProviderDomainAggregate(id, "OpenAI", "https://old.url", "sk-old", "gpt-3.5", true);
+        ProviderDomainAggregate existing = new ProviderDomainAggregate(id, "OpenAI", "https://old.url", "sk-old",
+                "gpt-3.5", true);
         when(repository.findById(id)).thenReturn(Optional.of(existing));
         when(repository.existsByNameAndIdNot("OpenAI", id)).thenReturn(false);
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
@@ -105,7 +107,8 @@ class ProviderAdminServiceImplTest {
     void findById_shouldReturnProvider() {
         UUID uuid = UUID.randomUUID();
         ProviderIdDomainValueObj id = new ProviderIdDomainValueObj(uuid);
-        ProviderDomainAggregate existing = new ProviderDomainAggregate(id, "OpenAI", "https://api.openai.com", "sk-enc", "gpt-4", true);
+        ProviderDomainAggregate existing = new ProviderDomainAggregate(id, "OpenAI", "https://api.openai.com", "sk-enc",
+                "gpt-4", true);
         when(repository.findById(id)).thenReturn(Optional.of(existing));
 
         ProviderAppDto result = service.findById(uuid.toString(), OPERATOR);
@@ -125,8 +128,10 @@ class ProviderAdminServiceImplTest {
 
     @Test
     void findAll_shouldReturnAllProviders() {
-        ProviderDomainAggregate p1 = new ProviderDomainAggregate(ProviderIdDomainValueObj.newId(), "OpenAI", "https://openai.com", "k1", "gpt-4", true);
-        ProviderDomainAggregate p2 = new ProviderDomainAggregate(ProviderIdDomainValueObj.newId(), "Azure", "https://azure.com", "k2", "gpt-4", false);
+        ProviderDomainAggregate p1 = new ProviderDomainAggregate(ProviderIdDomainValueObj.newId(), "OpenAI",
+                "https://openai.com", "k1", "gpt-4", true);
+        ProviderDomainAggregate p2 = new ProviderDomainAggregate(ProviderIdDomainValueObj.newId(), "Azure",
+                "https://azure.com", "k2", "gpt-4", false);
         when(repository.findAll()).thenReturn(List.of(p1, p2));
 
         List<ProviderAppDto> results = service.findAll(OPERATOR);
@@ -139,7 +144,8 @@ class ProviderAdminServiceImplTest {
     void deleteById_shouldRemove() {
         UUID uuid = UUID.randomUUID();
         ProviderIdDomainValueObj id = new ProviderIdDomainValueObj(uuid);
-        when(repository.findById(id)).thenReturn(Optional.of(new ProviderDomainAggregate(id, "OpenAI", "https://x", "k", "m", true)));
+        when(repository.findById(id))
+                .thenReturn(Optional.of(new ProviderDomainAggregate(id, "OpenAI", "https://x", "k", "m", true)));
 
         service.deleteById(uuid.toString(), OPERATOR);
 
@@ -153,6 +159,7 @@ class ProviderAdminServiceImplTest {
         when(repository.findById(id)).thenReturn(Optional.empty());
 
         TestIo.output("exception", ProviderNotFoundExceptionDomainException.class.getSimpleName());
-        assertThrows(ProviderNotFoundExceptionDomainException.class, () -> service.deleteById(uuid.toString(), OPERATOR));
+        assertThrows(ProviderNotFoundExceptionDomainException.class,
+                () -> service.deleteById(uuid.toString(), OPERATOR));
     }
 }

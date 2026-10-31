@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springdoc.core.models.GroupedOpenApi;
@@ -9,9 +10,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 
 /** 简历域 Springdoc 分组配置（组名 {@code resume}）。 */
 @Configuration
-public  class ResumeSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class ResumeSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
-    public ResumeSpringDocInfraConfig () {
+    public ResumeSpringDocInfraConfig() {
         super("resume", "com.drizzlepal.domains.resume");
     }
 

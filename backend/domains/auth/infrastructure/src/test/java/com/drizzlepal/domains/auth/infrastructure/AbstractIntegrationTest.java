@@ -26,19 +26,18 @@ public abstract class AbstractIntegrationTest {
 
     /**
      * Nacos 容器（standalone 免鉴权）：Nacos 2.x 客户端按主端口+1000 硬推导 gRPC 端口，
-     * 固定宿主端口绑定（28848→8848、29848→9848）保证偏移关系成立；集成测试串行执行，端口互不冲突。
-     * 镜像内置 JDK8（Temurin 8u372）在 cgroup v2 宿主上 micrometer ProcessorMetrics 会 NPE（JDK-8287073），
-     * 通过 entrypoint wrapper 给 JVM 注入 -XX:-UseContainerSupport 绕过容器指标检测。
+     * 固定宿主端口绑定（28848→8848、29848→9848）保证偏移关系成立；集成测试串行执行，端口互不冲突。 镜像内置
+     * JDK8（Temurin 8u372）在 cgroup v2 宿主上 micrometer ProcessorMetrics 会
+     * NPE（JDK-8287073）， 通过 entrypoint wrapper 给 JVM 注入 -XX:-UseContainerSupport
+     * 绕过容器指标检测。
      */
     static final GenericContainer<?> nacos = new GenericContainer<>("nacos/nacos-server:v2.4.3-slim")
-            .withEnv("MODE", "standalone").withEnv("NACOS_AUTH_ENABLE", "false")
-            .withCreateContainerCmdModifier(cmd -> {
-                cmd.withPortBindings(
-                        new PortBinding(Ports.Binding.bindPort(28848), new ExposedPort(8848)),
+            .withEnv("MODE", "standalone").withEnv("NACOS_AUTH_ENABLE", "false").withCreateContainerCmdModifier(cmd -> {
+                cmd.withPortBindings(new PortBinding(Ports.Binding.bindPort(28848), new ExposedPort(8848)),
                         new PortBinding(Ports.Binding.bindPort(29848), new ExposedPort(9848)));
                 cmd.withEntrypoint("sh", "-c");
             })
-            .withCommand(new String[] {
+            .withCommand(new String[]{
                     "printf '#!/bin/sh\\nexec /opt/java/openjdk/bin/java -XX:-UseContainerSupport \"$@\"\\n'"
                             + " > /usr/local/wjava && chmod +x /usr/local/wjava"
                             + " && JAVA=/usr/local/wjava exec /home/nacos/bin/docker-startup.sh" })

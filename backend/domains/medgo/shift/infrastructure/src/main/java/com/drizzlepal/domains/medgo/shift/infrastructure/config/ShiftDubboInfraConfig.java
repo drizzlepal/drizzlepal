@@ -16,7 +16,7 @@ import com.drizzlepal.domains.medgo.staffing.api.StaffingRpcApi;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.medgo.shift")
-public  class ShiftDubboInfraConfig implements InfrastructureConfig {
+public class ShiftDubboInfraConfig implements InfrastructureConfig {
 
     @Bean("staffingApiService")
     public ReferenceBean<StaffingRpcApi> staffingApiService() {

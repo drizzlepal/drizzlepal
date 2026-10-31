@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessageDomainAggregate;
@@ -21,9 +22,14 @@ import java.util.stream.Collectors;
 
 /** 消息仓储实现。 */
 @Repository
-public  class ChatMessageInfraRepository extends BaseMybatisPlusRepository<ChatMessageInfraMapper, ChatMessageInfraDataObj> implements ChatMessageRepositoryDomainRepository, InfrastructureRepository {
+public class ChatMessageInfraRepository
+        extends
+            BaseMybatisPlusRepository<ChatMessageInfraMapper, ChatMessageInfraDataObj>
+        implements
+            ChatMessageRepositoryDomainRepository,
+            InfrastructureRepository {
 
-    public ChatMessageInfraRepository (ChatMessageInfraMapper mapper) {
+    public ChatMessageInfraRepository(ChatMessageInfraMapper mapper) {
         super(mapper);
     }
 
@@ -48,7 +54,8 @@ public  class ChatMessageInfraRepository extends BaseMybatisPlusRepository<ChatM
         LambdaQueryWrapper<ChatMessageInfraDataObj> wrapper = new LambdaQueryWrapper<ChatMessageInfraDataObj>()
                 .eq(ChatMessageInfraDataObj::getSessionId, sessionId.getValue().toString())
                 .orderByAsc(ChatMessageInfraDataObj::getCreatedAt);
-        return mapper.selectList(wrapper).stream().map(ChatMessageAppInfraAssembler::toDomain).collect(Collectors.toList());
+        return mapper.selectList(wrapper).stream().map(ChatMessageAppInfraAssembler::toDomain)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -63,7 +70,8 @@ public  class ChatMessageInfraRepository extends BaseMybatisPlusRepository<ChatM
     }
 
     @Override
-    public PageResult<ChatMessageDomainAggregate> findPageBySessionId(SessionIdDomainValueObj sessionId, int page, int size) {
+    public PageResult<ChatMessageDomainAggregate> findPageBySessionId(SessionIdDomainValueObj sessionId, int page,
+            int size) {
         LambdaQueryWrapper<ChatMessageInfraDataObj> wrapper = new LambdaQueryWrapper<ChatMessageInfraDataObj>()
                 .eq(ChatMessageInfraDataObj::getSessionId, sessionId.getValue().toString())
                 .orderByDesc(ChatMessageInfraDataObj::getCreatedAt);
@@ -71,8 +79,8 @@ public  class ChatMessageInfraRepository extends BaseMybatisPlusRepository<ChatM
         com.baomidou.mybatisplus.core.metadata.IPage<ChatMessageInfraDataObj> pageResult = mapper
                 .selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size), wrapper);
 
-        List<ChatMessageDomainAggregate> records = pageResult.getRecords().stream().map(ChatMessageAppInfraAssembler::toDomain)
-                .collect(Collectors.toList());
+        List<ChatMessageDomainAggregate> records = pageResult.getRecords().stream()
+                .map(ChatMessageAppInfraAssembler::toDomain).collect(Collectors.toList());
 
         return new PageResult<>(records, pageResult.getTotal(), page, size);
     }

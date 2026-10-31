@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容修订版本响应。 */
-public  class RevisionInfraResult implements InfrastructureResponse {
+public class RevisionInfraResult implements InfrastructureResponse {
 
     private final int revNo;
     private final String title;
@@ -18,16 +18,23 @@ public  class RevisionInfraResult implements InfrastructureResponse {
     /**
      * 构造 RevisionInfraResult。
      *
-     * @param revNo      修订版本号
-     * @param title      标题
-     * @param summary    摘要
-     * @param body       正文
-     * @param changeNote 变更说明
-     * @param updatedBy  更新人
-     * @param createdAt  创建时间
+     * @param revNo
+     *        修订版本号
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param body
+     *        正文
+     * @param changeNote
+     *        变更说明
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
      */
-    public RevisionInfraResult (int revNo, String title, String summary, String body, String changeNote, String updatedBy,
-            LocalDateTime createdAt) {
+    public RevisionInfraResult(int revNo, String title, String summary, String body, String changeNote,
+            String updatedBy, LocalDateTime createdAt) {
         this.revNo = revNo;
         this.title = title;
         this.summary = summary;

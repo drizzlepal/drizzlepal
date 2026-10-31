@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import jakarta.annotation.Resource;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.tool.application.port.ToolAuthorizationAppPort;
  * 工具域授权端口实现：经 Dubbo 调用 auth 域的授权查询门面做资源级鉴权。
  */
 @Component
-public  class AuthToolAuthorizationInfraPort implements ToolAuthorizationAppPort, InfrastructurePort {
+public class AuthToolAuthorizationInfraPort implements ToolAuthorizationAppPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;

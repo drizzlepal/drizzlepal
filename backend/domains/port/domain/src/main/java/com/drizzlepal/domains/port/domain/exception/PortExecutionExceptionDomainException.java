@@ -14,8 +14,10 @@ public class PortExecutionExceptionDomainException extends DomainException {
     /**
      * 构造端口执行异常。
      *
-     * @param errorCode 错误码
-     * @param message   错误消息
+     * @param errorCode
+     *        错误码
+     * @param message
+     *        错误消息
      */
     public PortExecutionExceptionDomainException(String errorCode, String message) {
         super(message);
@@ -26,9 +28,12 @@ public class PortExecutionExceptionDomainException extends DomainException {
     /**
      * 构造端口执行异常（带详情）。
      *
-     * @param errorCode 错误码
-     * @param message   错误消息
-     * @param details   详细信息
+     * @param errorCode
+     *        错误码
+     * @param message
+     *        错误消息
+     * @param details
+     *        详细信息
      */
     public PortExecutionExceptionDomainException(String errorCode, String message, String details) {
         super(message);
@@ -39,9 +44,12 @@ public class PortExecutionExceptionDomainException extends DomainException {
     /**
      * 构造端口执行异常（带原因）。
      *
-     * @param errorCode 错误码
-     * @param message   错误消息
-     * @param cause     原因异常
+     * @param errorCode
+     *        错误码
+     * @param message
+     *        错误消息
+     * @param cause
+     *        原因异常
      */
     public PortExecutionExceptionDomainException(String errorCode, String message, Throwable cause) {
         super(message, cause);

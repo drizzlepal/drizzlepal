@@ -16,7 +16,8 @@ public interface AuditLogRpcApi extends RpcApi {
     /**
      * 上报一条认证审计事件（登录成功/失败/锁定/登出/刷新拒绝）。
      *
-     * @param command 审计事件命令
+     * @param command
+     *        审计事件命令
      */
     void recordLoginAudit(LoginAuditRpcApiCommand command);
 

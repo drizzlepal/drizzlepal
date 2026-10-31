@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -10,7 +11,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
  * 白名单持久化对象。
  */
 @TableName("risk_whitelist")
-public  class RiskWhitelistInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class RiskWhitelistInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String type;
 

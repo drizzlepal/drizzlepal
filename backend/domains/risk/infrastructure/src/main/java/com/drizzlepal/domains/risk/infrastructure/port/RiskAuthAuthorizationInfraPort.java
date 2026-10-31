@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import jakarta.annotation.Resource;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.risk.application.port.RiskAuthorizationAppPort;
  * 基于 Dubbo AuthRpcApi 的 risk 域授权端口实现。
  */
 @Component
-public  class RiskAuthAuthorizationInfraPort implements RiskAuthorizationAppPort, InfrastructurePort {
+public class RiskAuthAuthorizationInfraPort implements RiskAuthorizationAppPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;

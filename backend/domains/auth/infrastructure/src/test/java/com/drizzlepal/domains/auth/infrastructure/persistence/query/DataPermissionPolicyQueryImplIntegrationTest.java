@@ -43,14 +43,16 @@ class DataPermissionPolicyQueryImplIntegrationTest extends AbstractIntegrationTe
             dataPermissionPolicyMapper.deleteById(id);
         }
 
-        dataPermissionPolicyRepository.save(new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("query-policy-1"),
-                new RoleIdDomainValueObj(ROLE_ID), new ResourceIdDomainValueObj(RESOURCE_ID), DataScopeTypeDomainEnum.SELF, List.of()));
-        dataPermissionPolicyRepository
-                .save(new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("query-policy-2"), new RoleIdDomainValueObj(ROLE_ID),
-                        new ResourceIdDomainValueObj("api.admin.tags.detail"), DataScopeTypeDomainEnum.TAG_ID_WHITELIST, List.of("tag-1")));
-        dataPermissionPolicyRepository
-                .save(new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("query-policy-3"), new RoleIdDomainValueObj("role.other"),
-                        new ResourceIdDomainValueObj(RESOURCE_ID), DataScopeTypeDomainEnum.TAG_ID_BLACKLIST, List.of("tag-2")));
+        dataPermissionPolicyRepository.save(new DataPermissionPolicyDomainAggregate(
+                new DataPermissionPolicyIdDomainValueObj("query-policy-1"), new RoleIdDomainValueObj(ROLE_ID),
+                new ResourceIdDomainValueObj(RESOURCE_ID), DataScopeTypeDomainEnum.SELF, List.of()));
+        dataPermissionPolicyRepository.save(
+                new DataPermissionPolicyDomainAggregate(new DataPermissionPolicyIdDomainValueObj("query-policy-2"),
+                        new RoleIdDomainValueObj(ROLE_ID), new ResourceIdDomainValueObj("api.admin.tags.detail"),
+                        DataScopeTypeDomainEnum.TAG_ID_WHITELIST, List.of("tag-1")));
+        dataPermissionPolicyRepository.save(new DataPermissionPolicyDomainAggregate(
+                new DataPermissionPolicyIdDomainValueObj("query-policy-3"), new RoleIdDomainValueObj("role.other"),
+                new ResourceIdDomainValueObj(RESOURCE_ID), DataScopeTypeDomainEnum.TAG_ID_BLACKLIST, List.of("tag-2")));
     }
 
     @Test

@@ -58,10 +58,10 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     private final DomainLogger domainLogger;
 
-    public SystemBackupAppServiceImpl(SystemBackupRepositoryDomainRepository systemBackupRepository, BackupDatabasePortDomainPort backupDatabasePort,
-            BackupStoragePortDomainPort backupStoragePort, BackupObjectStoragePortDomainPort backupObjectStoragePort,
-            DomainLogger domainLogger, BackupArchiveReaderAppPort backupArchiveReader,
-            BackupArchiveWriterAppPort backupArchiveWriter) {
+    public SystemBackupAppServiceImpl(SystemBackupRepositoryDomainRepository systemBackupRepository,
+            BackupDatabasePortDomainPort backupDatabasePort, BackupStoragePortDomainPort backupStoragePort,
+            BackupObjectStoragePortDomainPort backupObjectStoragePort, DomainLogger domainLogger,
+            BackupArchiveReaderAppPort backupArchiveReader, BackupArchiveWriterAppPort backupArchiveWriter) {
         this.systemBackupRepository = systemBackupRepository;
         this.backupDatabasePort = backupDatabasePort;
         this.backupStoragePort = backupStoragePort;
@@ -95,20 +95,22 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
             if (content.length != entry.size()) {
                 throw new BackupExportFailedAppException("备份对象实际大小与枚举不一致 objectKey=" + entry.objectKey());
             }
-            manifestObjects.add(new BackupManifestAppModel.ObjectEntryAppModel(entry.bucket(), entry.objectKey(), entry.contentType(),
-                    entry.size()));
-            objectFiles.add(new BackupObjectFileAppModel(entry.bucket(), entry.objectKey(), entry.contentType(), content));
+            manifestObjects.add(new BackupManifestAppModel.ObjectEntryAppModel(entry.bucket(), entry.objectKey(),
+                    entry.contentType(), entry.size()));
+            objectFiles
+                    .add(new BackupObjectFileAppModel(entry.bucket(), entry.objectKey(), entry.contentType(), content));
             objectBytes += entry.size();
         }
-        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, LocalDateTime.now().toString(),
-                manifestTables, manifestTables.size(), totalRows, manifestObjects, manifestObjects.size(), objectBytes);
+        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
+                LocalDateTime.now().toString(), manifestTables, manifestTables.size(), totalRows, manifestObjects,
+                manifestObjects.size(), objectBytes);
         byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
         String id = UUID.randomUUID().toString();
         String objectKey = OBJECT_KEY_PREFIX + id + ".zip";
         backupStoragePort.putObject(objectKey, new ByteArrayInputStream(zipBytes), zipBytes.length, ZIP_CONTENT_TYPE);
         String fileName = "backup-" + FILE_NAME_TIME_FORMATTER.format(LocalDateTime.now()) + ".zip";
-        SystemBackupDomainAggregate saved = systemBackupRepository.save(new SystemBackupDomainAggregate(id, objectKey, fileName, zipBytes.length,
-                sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes));
+        SystemBackupDomainAggregate saved = systemBackupRepository.save(new SystemBackupDomainAggregate(id, objectKey,
+                fileName, zipBytes.length, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes));
         domainLogger.operation("导出系统备份 operatorId={} id={} tableCount={} rowCount={} objectCount={} objectBytes={}",
                 operatorId, id, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes);
         return toResult(saved);

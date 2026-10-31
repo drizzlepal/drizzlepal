@@ -34,10 +34,13 @@ public class LocalCacheManager implements CacheManager {
 
     @Override
     public Cache getCache(String name) {
-        return caches.computeIfAbsent(name, cacheName -> new LocalCache(
-                specs.getOrDefault(cacheName, defaultConfig == null ? LocalCacheConfig.ofDefault(cacheName)
-                        : new LocalCacheConfig(cacheName, defaultConfig.capacity(), defaultConfig.expireAfterWrite(),
-                                defaultConfig.expireAfterAccess(), defaultConfig.policy()))));
+        return caches.computeIfAbsent(name,
+                cacheName -> new LocalCache(specs.getOrDefault(cacheName,
+                        defaultConfig == null
+                                ? LocalCacheConfig.ofDefault(cacheName)
+                                : new LocalCacheConfig(cacheName, defaultConfig.capacity(),
+                                        defaultConfig.expireAfterWrite(), defaultConfig.expireAfterAccess(),
+                                        defaultConfig.policy()))));
     }
 
     @Override

@@ -1,10 +1,11 @@
 package com.drizzlepal.domains.risk.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /**
  * 风险判定响应体：决策/等级/分数/命中规则/原因，CHALLENGE 时携带 captchaId。
  */
-public  class RiskJudgeInfraResult implements InfrastructureResponse {
+public class RiskJudgeInfraResult implements InfrastructureResponse {
 
     private String decision;
 
@@ -21,10 +22,10 @@ public  class RiskJudgeInfraResult implements InfrastructureResponse {
     private String captchaId;
 
     /** 无参构造。 */
-    public RiskJudgeInfraResult () {}
+    public RiskJudgeInfraResult() {}
 
     /** 全参构造。 */
-    public RiskJudgeInfraResult (String decision, String level, int score, String hitRuleCodesJson, String message,
+    public RiskJudgeInfraResult(String decision, String level, int score, String hitRuleCodesJson, String message,
             String traceId, String captchaId) {
         this.decision = decision;
         this.level = level;

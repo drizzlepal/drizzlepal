@@ -4,6 +4,6 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ProjectExperienceInfraDataObj;
 
 /** 项目经历 Mapper。 */
-public  interface ProjectExperienceInfraMapper extends InfrastructureMapper<ProjectExperienceInfraDataObj> {
+public interface ProjectExperienceInfraMapper extends InfrastructureMapper<ProjectExperienceInfraDataObj> {
 
 }

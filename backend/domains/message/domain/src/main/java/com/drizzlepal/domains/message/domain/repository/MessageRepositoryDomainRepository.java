@@ -13,7 +13,8 @@ public interface MessageRepositoryDomainRepository extends DomainRepository {
 
     Optional<MessageDomainAggregate> findById(String id);
 
-    List<MessageDomainAggregate> findByReceiverId(String receiverId, Boolean readStatus, String relatedId, int offset, int limit);
+    List<MessageDomainAggregate> findByReceiverId(String receiverId, Boolean readStatus, String relatedId, int offset,
+            int limit);
 
     long countByReceiverId(String receiverId, Boolean readStatus, String relatedId);
 

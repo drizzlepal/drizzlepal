@@ -12,7 +12,8 @@ public final class MessageAppAssembler implements ApplicationAssembler {
     /**
      * 将消息领域模型转换为 DTO。
      *
-     * @param message 消息领域模型
+     * @param message
+     *        消息领域模型
      * @return 消息 DTO
      */
     public static MessageAppDto toDto(MessageDomainAggregate message) {

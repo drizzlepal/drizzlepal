@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.HashMap;
@@ -13,16 +14,17 @@ import com.drizzlepal.domains.tool.domain.exception.ToolCodeNotFoundExceptionDom
 
 /** 工具执行端口实现：按稳定编码路由到具体执行器。 */
 @Component
-public  class ToolExecutionInfraPort implements ToolExecutionAppPort, InfrastructurePort {
+public class ToolExecutionInfraPort implements ToolExecutionAppPort, InfrastructurePort {
 
     private final Map<String, ToolExecutorAppPort> executors = new HashMap<>();
 
     /**
      * 构造工具执行端口实现，收集全部执行器并按编码索引。
      *
-     * @param executorList 全部工具执行器
+     * @param executorList
+     *        全部工具执行器
      */
-    public ToolExecutionInfraPort (List<ToolExecutorAppPort> executorList) {
+    public ToolExecutionInfraPort(List<ToolExecutorAppPort> executorList) {
         for (ToolExecutorAppPort executor : executorList) {
             executors.put(executor.code(), executor);
         }

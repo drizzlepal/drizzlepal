@@ -17,7 +17,8 @@ class OrganizationTestDomainAggregate implements DomainAggregate {
     void shouldConstructAndReturnGetters() {
         OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj("org-1");
         OrganizationIdDomainValueObj parentId = new OrganizationIdDomainValueObj("parent-1");
-        OrganizationDomainAggregate org = new OrganizationDomainAggregate(id, "OrgName", parentId, 1, OrganizationStatusDomainEnum.ACTIVE, "Description");
+        OrganizationDomainAggregate org = new OrganizationDomainAggregate(id, "OrgName", parentId, 1,
+                OrganizationStatusDomainEnum.ACTIVE, "Description");
         TestIo.input("name", "OrgName");
         TestIo.input("sort", 1);
         TestIo.input("status", OrganizationStatusDomainEnum.ACTIVE);
@@ -37,8 +38,8 @@ class OrganizationTestDomainAggregate implements DomainAggregate {
 
     @Test
     void shouldAcceptNullParentId() {
-        OrganizationDomainAggregate org = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("org-1"), "OrgName", null, 1, OrganizationStatusDomainEnum.ACTIVE,
-                null);
+        OrganizationDomainAggregate org = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("org-1"),
+                "OrgName", null, 1, OrganizationStatusDomainEnum.ACTIVE, null);
         TestIo.input("name", "OrgName");
         TestIo.input("parentId", (Object) null);
         TestIo.input("description", (Object) null);
@@ -50,8 +51,8 @@ class OrganizationTestDomainAggregate implements DomainAggregate {
 
     @Test
     void shouldUpdateValuesViaSetters() {
-        OrganizationDomainAggregate org = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("org-1"), "Name", new OrganizationIdDomainValueObj("parent-1"), 1,
-                OrganizationStatusDomainEnum.ACTIVE, "Desc");
+        OrganizationDomainAggregate org = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("org-1"),
+                "Name", new OrganizationIdDomainValueObj("parent-1"), 1, OrganizationStatusDomainEnum.ACTIVE, "Desc");
         OrganizationIdDomainValueObj newId = new OrganizationIdDomainValueObj("org-2");
         org.setId(newId);
         org.setName("NewName");
@@ -77,8 +78,8 @@ class OrganizationTestDomainAggregate implements DomainAggregate {
 
     @Test
     void shouldTransitionViaStateMachineMethods() {
-        OrganizationDomainAggregate org = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("org-1"), "Name", null, 1, OrganizationStatusDomainEnum.ACTIVE,
-                null);
+        OrganizationDomainAggregate org = new OrganizationDomainAggregate(new OrganizationIdDomainValueObj("org-1"),
+                "Name", null, 1, OrganizationStatusDomainEnum.ACTIVE, null);
         TestIo.input("fromStatus", OrganizationStatusDomainEnum.ACTIVE);
         org.deactivate();
         TestIo.output("deactivated", org.getStatus());

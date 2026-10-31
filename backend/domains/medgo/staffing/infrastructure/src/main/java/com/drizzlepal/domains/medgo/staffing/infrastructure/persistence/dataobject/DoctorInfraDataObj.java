@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.math.BigDecimal;
@@ -8,7 +9,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 
 /** 医生表数据对象。 */
 @TableName("medgo_doctor")
-public  class DoctorInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class DoctorInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String deptId;
 

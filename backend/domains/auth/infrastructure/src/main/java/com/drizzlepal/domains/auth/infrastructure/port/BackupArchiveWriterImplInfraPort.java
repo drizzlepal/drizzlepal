@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.io.ByteArrayOutputStream;
@@ -19,7 +20,7 @@ import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
  * objects/&lt;bucket&gt;/&lt;objectKey&gt;；脚本条目顺序即导入执行顺序（父表在前），
  * 对象条目跟在脚本之后；条目名做安全校验与清洗，防 Zip Slip。
  */
-public final  class BackupArchiveWriterImplInfraPort implements BackupArchiveWriterAppPort, InfrastructurePort {
+public final class BackupArchiveWriterImplInfraPort implements BackupArchiveWriterAppPort, InfrastructurePort {
 
     private static final String MANIFEST_ENTRY = "manifest.json";
 
@@ -28,7 +29,8 @@ public final  class BackupArchiveWriterImplInfraPort implements BackupArchiveWri
     public BackupArchiveWriterImplInfraPort() {}
 
     @Override
-    public byte[] write(BackupManifestAppModel manifest, List<TableSqlFileAppModel> files, List<BackupObjectFileAppModel> objectFiles) {
+    public byte[] write(BackupManifestAppModel manifest, List<TableSqlFileAppModel> files,
+            List<BackupObjectFileAppModel> objectFiles) {
         if (manifest == null) {
             throw new IllegalArgumentException("备份清单不能为空");
         }
@@ -56,7 +58,8 @@ public final  class BackupArchiveWriterImplInfraPort implements BackupArchiveWri
     /**
      * 拼接对象条目相对名（&lt;bucket&gt;/&lt;objectKey&gt;），并校验不包含路径逃逸片段。
      *
-     * @param objectFile 对象文件条目
+     * @param objectFile
+     *        对象文件条目
      * @return 相对条目名
      */
     static String objectEntryName(BackupObjectFileAppModel objectFile) {
@@ -83,7 +86,8 @@ public final  class BackupArchiveWriterImplInfraPort implements BackupArchiveWri
     /**
      * 条目文件名字符清洗：仅保留 ASCII 字母数字、下划线与连字符，其余替换为下划线； 发生过替换时追加原名哈希后缀避免不同名称清洗后冲突。
      *
-     * @param name 原始 schema、表名或桶名
+     * @param name
+     *        原始 schema、表名或桶名
      * @return 清洗后的安全文件名
      */
     private static String sanitize(String name) {

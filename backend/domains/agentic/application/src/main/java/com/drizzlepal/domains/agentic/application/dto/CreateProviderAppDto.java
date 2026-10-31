@@ -13,10 +13,14 @@ public class CreateProviderAppDto implements ApplicationDto {
     /**
      * 构造创建提供商命令。
      *
-     * @param name         提供商名称
-     * @param baseUrl      Base URL
-     * @param apiKey       API Key
-     * @param defaultModel 默认模型
+     * @param name
+     *        提供商名称
+     * @param baseUrl
+     *        Base URL
+     * @param apiKey
+     *        API Key
+     * @param defaultModel
+     *        默认模型
      */
     public CreateProviderAppDto(String name, String baseUrl, String apiKey, String defaultModel) {
         this.name = name;

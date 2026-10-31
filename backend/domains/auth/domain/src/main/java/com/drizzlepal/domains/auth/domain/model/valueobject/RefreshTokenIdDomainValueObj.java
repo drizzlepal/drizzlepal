@@ -11,7 +11,8 @@ public class RefreshTokenIdDomainValueObj extends AbstractDomainValueObject {
     /**
      * 构造刷新令牌ID。
      *
-     * @param value 刷新令牌标识值
+     * @param value
+     *        刷新令牌标识值
      */
     public RefreshTokenIdDomainValueObj(String value) {
         if (value == null || value.isBlank()) {

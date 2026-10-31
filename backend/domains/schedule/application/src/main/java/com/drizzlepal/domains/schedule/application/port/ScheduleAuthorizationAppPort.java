@@ -10,8 +10,10 @@ public interface ScheduleAuthorizationAppPort extends ApplicationPort {
     /**
      * 校验用户在指定资源下是否有权访问，无权抛 {@code AccessDeniedException}。
      *
-     * @param userId     操作人
-     * @param resourceId 动作级资源码（api.admin.schedules.*）
+     * @param userId
+     *        操作人
+     * @param resourceId
+     *        动作级资源码（api.admin.schedules.*）
      */
     void ensureResourceGranted(String userId, String resourceId);
 

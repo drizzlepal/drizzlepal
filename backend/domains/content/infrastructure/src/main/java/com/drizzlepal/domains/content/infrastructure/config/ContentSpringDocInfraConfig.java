@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springdoc.core.models.GroupedOpenApi;
@@ -8,9 +9,9 @@ import org.springframework.context.annotation.Configuration;
 import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringDocConfig;
 
 @Configuration
-public  class ContentSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class ContentSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
-    public ContentSpringDocInfraConfig () {
+    public ContentSpringDocInfraConfig() {
         super("content", "com.drizzlepal.domains.content");
     }
 

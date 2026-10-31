@@ -59,8 +59,9 @@ class UserQueryImplIntegrationTest extends AbstractIntegrationTest {
     }
 
     private UserDomainAggregate createUser(String id, String username) {
-        return new UserDomainAggregate(new UserIdDomainValueObj(id), username, PasswordDomainValueObj.fromPlainText("pass", passwordEncoder),
-                username + "@example.com", null, Set.of(), UserStatusDomainEnum.ACTIVE);
+        return new UserDomainAggregate(new UserIdDomainValueObj(id), username,
+                PasswordDomainValueObj.fromPlainText("pass", passwordEncoder), username + "@example.com", null,
+                Set.of(), UserStatusDomainEnum.ACTIVE);
     }
 
     @Test

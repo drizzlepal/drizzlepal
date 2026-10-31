@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -22,7 +23,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionInfr
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleInfraMapper;
 
 @Repository
-public  class AuthQueryInfraRepository implements AuthQueryRepositoryDomainRepository, InfrastructureRepository {
+public class AuthQueryInfraRepository implements AuthQueryRepositoryDomainRepository, InfrastructureRepository {
 
     private final UserRoleInfraMapper userRoleMapper;
 
@@ -35,12 +36,16 @@ public  class AuthQueryInfraRepository implements AuthQueryRepositoryDomainRepos
     /**
      * 构造 认证查询仓储实现。
      *
-     * @param userRoleMapper           用户角色关系 Mapper
-     * @param rolePermissionMapper     角色权限关系 Mapper
-     * @param permissionResourceMapper 权限资源关系 Mapper
-     * @param sessionMapper            会话 Mapper
+     * @param userRoleMapper
+     *        用户角色关系 Mapper
+     * @param rolePermissionMapper
+     *        角色权限关系 Mapper
+     * @param permissionResourceMapper
+     *        权限资源关系 Mapper
+     * @param sessionMapper
+     *        会话 Mapper
      */
-    public AuthQueryInfraRepository (UserRoleInfraMapper userRoleMapper, RolePermissionInfraMapper rolePermissionMapper,
+    public AuthQueryInfraRepository(UserRoleInfraMapper userRoleMapper, RolePermissionInfraMapper rolePermissionMapper,
             PermissionResourceInfraMapper permissionResourceMapper, SessionInfraMapper sessionMapper) {
         this.userRoleMapper = userRoleMapper;
         this.rolePermissionMapper = rolePermissionMapper;
@@ -82,9 +87,10 @@ public  class AuthQueryInfraRepository implements AuthQueryRepositoryDomainRepos
 
     @Override
     public boolean existsActiveSession(SessionIdDomainValueObj sessionId) {
-        return sessionMapper.selectCount(Wrappers.lambdaQuery(SessionInfraDataObj.class)
-                .eq(SessionInfraDataObj::getId, sessionId.getValue()).eq(SessionInfraDataObj::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
-                .gt(SessionInfraDataObj::getExpiresAt, LocalDateTime.now())) > 0;
+        return sessionMapper.selectCount(
+                Wrappers.lambdaQuery(SessionInfraDataObj.class).eq(SessionInfraDataObj::getId, sessionId.getValue())
+                        .eq(SessionInfraDataObj::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
+                        .gt(SessionInfraDataObj::getExpiresAt, LocalDateTime.now())) > 0;
     }
 
 }

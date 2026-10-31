@@ -1,3 +1,3 @@
 package com.drizzlepal.domains.common.domain.repository;
 
-public interface DomainRepository {}
+public interface DomainRepository { }

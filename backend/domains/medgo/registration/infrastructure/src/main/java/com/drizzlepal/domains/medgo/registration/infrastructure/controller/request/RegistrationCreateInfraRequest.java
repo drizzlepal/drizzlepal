@@ -6,7 +6,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.enums.GenderDomainEnum;
 import jakarta.validation.constraints.NotBlank;
 
 /** 创建挂号单请求。 */
-public  class RegistrationCreateInfraRequest implements InfrastructureRequest {
+public class RegistrationCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "号源排班标识不能为空")
     private String shiftId;

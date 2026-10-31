@@ -18,7 +18,8 @@ public interface AgenticCryptoRpcApi extends RpcApi {
     /**
      * 加密明文。
      *
-     * @param command 加密命令（明文）
+     * @param command
+     *        加密命令（明文）
      * @return 密文（Base64）
      */
     CryptoRpcApiResult encrypt(EncryptSecretRpcApiCommand command);
@@ -26,7 +27,8 @@ public interface AgenticCryptoRpcApi extends RpcApi {
     /**
      * 解密密文。
      *
-     * @param command 解密命令（Base64 密文）
+     * @param command
+     *        解密命令（Base64 密文）
      * @return 明文
      */
     CryptoRpcApiResult decrypt(DecryptSecretRpcApiCommand command);

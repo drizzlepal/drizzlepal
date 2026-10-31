@@ -36,7 +36,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人技能")
 @RestController
 @RequestMapping("/api/resumes/skills")
-public  class SkillInfraController implements InfrastructureController {
+public class SkillInfraController implements InfrastructureController {
 
     private final SkillAppService skillService;
 
@@ -47,11 +47,14 @@ public  class SkillInfraController implements InfrastructureController {
     /**
      * 构造 SkillInfraController。
      *
-     * @param skillService         技能应用服务
-     * @param knowledgeService     知识条目应用服务（查询技能关联知识）
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param skillService
+     *        技能应用服务
+     * @param knowledgeService
+     *        知识条目应用服务（查询技能关联知识）
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public SkillInfraController (SkillAppService skillService, KnowledgeAppService knowledgeService,
+    public SkillInfraController(SkillAppService skillService, KnowledgeAppService knowledgeService,
             TokenContextProvider tokenContextProvider) {
         this.skillService = skillService;
         this.knowledgeService = knowledgeService;
@@ -61,8 +64,10 @@ public  class SkillInfraController implements InfrastructureController {
     /**
      * 查询个人技能列表。
      *
-     * @param keyword  关键字（匹配技能名称）
-     * @param category 技能类别
+     * @param keyword
+     *        关键字（匹配技能名称）
+     * @param category
+     *        技能类别
      * @return 技能列表
      */
     @Operation(summary = "查询个人技能列表")
@@ -77,7 +82,8 @@ public  class SkillInfraController implements InfrastructureController {
     /**
      * 创建个人技能。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的技能
      */
     @Operation(summary = "创建个人技能")
@@ -93,14 +99,17 @@ public  class SkillInfraController implements InfrastructureController {
     /**
      * 更新个人技能。
      *
-     * @param id      技能 ID
-     * @param request 更新请求
+     * @param id
+     *        技能 ID
+     * @param request
+     *        更新请求
      * @return 更新后的技能
      */
     @Operation(summary = "更新个人技能")
     @AuditLog(module = "resume-skill", action = "update", targetType = "skill")
     @PutMapping("/{id}")
-    public ResponseEntity<SkillInfraResult> update(@PathVariable String id, @Valid @RequestBody SkillInfraRequest request) {
+    public ResponseEntity<SkillInfraResult> update(@PathVariable String id,
+            @Valid @RequestBody SkillInfraRequest request) {
         LogUtils.interfaceLog("接口调用 PUT /api/resumes/skills/{id} update id={} name={}", id, request.getName());
         UpdateSkillAppDto command = new UpdateSkillAppDto(id, request.getName(), request.getCategory(),
                 request.getProficiency(), request.getYears(), request.getDescription());
@@ -110,7 +119,8 @@ public  class SkillInfraController implements InfrastructureController {
     /**
      * 删除个人技能（含简历引用与知识关联清理）。
      *
-     * @param id 技能 ID
+     * @param id
+     *        技能 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人技能")
@@ -125,7 +135,8 @@ public  class SkillInfraController implements InfrastructureController {
     /**
      * 查询技能关联的知识条目列表。
      *
-     * @param id 技能 ID
+     * @param id
+     *        技能 ID
      * @return 知识条目列表
      */
     @Operation(summary = "查询技能关联知识条目")

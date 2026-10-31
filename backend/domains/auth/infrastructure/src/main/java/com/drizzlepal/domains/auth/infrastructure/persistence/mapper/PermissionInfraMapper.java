@@ -7,4 +7,4 @@ import org.apache.ibatis.annotations.Mapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.PermissionInfraDataObj;
 
 @Mapper
-public  interface PermissionInfraMapper extends InfrastructureMapper<PermissionInfraDataObj> { }
+public interface PermissionInfraMapper extends InfrastructureMapper<PermissionInfraDataObj> { }

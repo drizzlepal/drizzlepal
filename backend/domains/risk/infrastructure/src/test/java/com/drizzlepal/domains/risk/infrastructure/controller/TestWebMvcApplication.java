@@ -9,12 +9,13 @@ import org.springframework.context.annotation.FilterType;
 
 /**
  * @WebMvcTest Web 层测试配置：只扫描控制器包，并通过 {@link TypeExcludeFilter} 让
- *             @WebMvcTest(controllers = ...) 只注册被测控制器（Spring Boot 惯例）。
+ * @WebMvcTest(controllers = ...) 只注册被测控制器（Spring Boot 惯例）。
  */
 @SpringBootConfiguration
-@ComponentScan(basePackages = { "com.drizzlepal.domains.risk.infrastructure.controller",
-        "com.drizzlepal.domains.risk.infrastructure.controller.admin" }, excludeFilters = {
-                @Filter(type = FilterType.CUSTOM, classes = TypeExcludeFilter.class) })
+@ComponentScan(
+        basePackages = { "com.drizzlepal.domains.risk.infrastructure.controller",
+                "com.drizzlepal.domains.risk.infrastructure.controller.admin" },
+        excludeFilters = { @Filter(type = FilterType.CUSTOM, classes = TypeExcludeFilter.class) })
 @EnableAutoConfiguration
 public class TestWebMvcApplication {
 

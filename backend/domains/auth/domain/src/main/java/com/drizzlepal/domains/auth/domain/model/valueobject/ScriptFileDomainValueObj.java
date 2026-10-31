@@ -2,7 +2,6 @@ package com.drizzlepal.domains.auth.domain.model.valueobject;
 
 import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 
-
 import java.util.List;
 
 /**

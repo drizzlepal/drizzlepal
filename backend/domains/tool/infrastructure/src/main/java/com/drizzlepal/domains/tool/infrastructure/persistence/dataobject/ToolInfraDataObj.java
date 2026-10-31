@@ -1,11 +1,12 @@
 package com.drizzlepal.domains.tool.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("tool")
-public  class ToolInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ToolInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String code;
 

@@ -14,7 +14,8 @@ public class GetUsersByIdsRpcApiCommand implements RpcApiCommand {
     /**
      * 构造按 ID 批量获取用户简要信息命令。
      *
-     * @param userIds 用户 ID 列表
+     * @param userIds
+     *        用户 ID 列表
      */
     public GetUsersByIdsRpcApiCommand(List<String> userIds) {
         this.userIds = userIds;

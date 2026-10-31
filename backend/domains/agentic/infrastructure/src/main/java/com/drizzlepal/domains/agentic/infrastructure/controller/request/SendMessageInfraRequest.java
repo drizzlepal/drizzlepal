@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 /** 发送消息请求。 */
-public  class SendMessageInfraRequest implements InfrastructureRequest {
+public class SendMessageInfraRequest implements InfrastructureRequest {
 
     private String providerId;
     private String model;

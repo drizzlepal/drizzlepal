@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "用户分页响应")
-public  class UserPageInfraResult implements InfrastructureResponse {
+public class UserPageInfraResult implements InfrastructureResponse {
 
     @Schema(description = "数据列表")
     private List<UserInfraResult> records;
@@ -20,17 +21,21 @@ public  class UserPageInfraResult implements InfrastructureResponse {
     @Schema(description = "每页大小")
     private int size;
 
-    public UserPageInfraResult () {}
+    public UserPageInfraResult() {}
 
     /**
      * 构造 用户分页响应。
      *
-     * @param records 数据列表
-     * @param total   总记录数
-     * @param page    当前页码
-     * @param size    每页大小
+     * @param records
+     *        数据列表
+     * @param total
+     *        总记录数
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
      */
-    public UserPageInfraResult (List<UserInfraResult> records, long total, int page, int size) {
+    public UserPageInfraResult(List<UserInfraResult> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

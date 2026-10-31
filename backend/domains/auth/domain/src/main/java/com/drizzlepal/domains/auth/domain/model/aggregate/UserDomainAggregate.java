@@ -83,8 +83,8 @@ public class UserDomainAggregate extends AbstractAuditableAggregate {
      * @param status
      *        用户状态
      */
-    public UserDomainAggregate(UserIdDomainValueObj id, String username, PasswordDomainValueObj password, String email, String mobile, Set<RoleIdDomainValueObj> roleIds,
-            UserStatusDomainEnum status) {
+    public UserDomainAggregate(UserIdDomainValueObj id, String username, PasswordDomainValueObj password, String email,
+            String mobile, Set<RoleIdDomainValueObj> roleIds, UserStatusDomainEnum status) {
         this(id, username, password, email, mobile, roleIds, status, 0, null);
     }
 
@@ -110,8 +110,9 @@ public class UserDomainAggregate extends AbstractAuditableAggregate {
      * @param lockoutUntil
      *        密码错误锁定截止时间（null表示未锁定）
      */
-    public UserDomainAggregate(UserIdDomainValueObj id, String username, PasswordDomainValueObj password, String email, String mobile, Set<RoleIdDomainValueObj> roleIds,
-            UserStatusDomainEnum status, int failedLoginCount, LocalDateTime lockoutUntil) {
+    public UserDomainAggregate(UserIdDomainValueObj id, String username, PasswordDomainValueObj password, String email,
+            String mobile, Set<RoleIdDomainValueObj> roleIds, UserStatusDomainEnum status, int failedLoginCount,
+            LocalDateTime lockoutUntil) {
         this.id = id;
         this.username = username;
         this.password = password;

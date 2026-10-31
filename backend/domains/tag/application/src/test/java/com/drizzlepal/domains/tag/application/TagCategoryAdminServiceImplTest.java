@@ -55,8 +55,8 @@ class TagCategoryAdminServiceImplTest {
         when(tagAuthorizationPort.resolveDataScope(any(), any())).thenReturn(TagDataScopeAppDto.all(OPERATOR_ID));
 
         service = new TagCategoryAppServiceImpl(tagCategoryRepository, tagRepository,
-                new TagCategoryDomainAppService(tagCategoryRepository), mock(TagCachePortDomainPort.class), mock(DomainLogger.class),
-                tagAuthorizationPort);
+                new TagCategoryDomainAppService(tagCategoryRepository), mock(TagCachePortDomainPort.class),
+                mock(DomainLogger.class), tagAuthorizationPort);
     }
 
     @Test
@@ -71,8 +71,10 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void findTree_shouldBuildHierarchy() {
-        TagCategoryDomainAggregate root = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "Root", null, 1, null);
-        TagCategoryDomainAggregate child = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("child"), "Child", new TagCategoryIdDomainValueObj("root"), 2, null);
+        TagCategoryDomainAggregate root = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"),
+                "Root", null, 1, null);
+        TagCategoryDomainAggregate child = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("child"),
+                "Child", new TagCategoryIdDomainValueObj("root"), 2, null);
         tagCategoryRepository.save(root);
         tagCategoryRepository.save(child);
 
@@ -86,7 +88,8 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void findTagTree_shouldAttachTagsToCategoryNodes() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
         tagRepository.save(tag("t1", "Java", "c1"));
 
         var tree = service.findTagTree(OPERATOR_ID);
@@ -101,11 +104,12 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void findTagTree_shouldKeepOnlySelectedCategoriesAndAncestors() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "系统内置", null, 1, null));
         tagCategoryRepository
-                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-perm"), "系统权限", new TagCategoryIdDomainValueObj("root"), 2, null));
-        tagCategoryRepository
-                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-content"), "内容相关", new TagCategoryIdDomainValueObj("root"), 3, null));
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "系统内置", null, 1, null));
+        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-perm"), "系统权限",
+                new TagCategoryIdDomainValueObj("root"), 2, null));
+        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-content"),
+                "内容相关", new TagCategoryIdDomainValueObj("root"), 3, null));
         tagRepository.save(tag("t-api", "接口", "cat-perm"));
         tagRepository.save(tag("t-article", "文章", "cat-content"));
 
@@ -124,8 +128,10 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void findTagTree_shouldReturnFullTreeWhenCategoryIdsEmpty() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Frontend", null, 2, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Frontend", null, 2, null));
         tagRepository.save(tag("t1", "Java", "c1"));
         tagRepository.save(tag("t2", "Vue", "c2"));
 
@@ -138,17 +144,20 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void delete_shouldRejectWhenCategoryHasTags() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Cat", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Cat", null, 1, null));
         tagRepository.save(tag("t1", "TagDomainAggregate", "c1"));
 
         TestIo.input("categoryId", "c1");
         TestIo.output("exception", TagCategoryDeleteNotAllowedExceptionDomainException.class.getSimpleName());
-        assertThrows(TagCategoryDeleteNotAllowedExceptionDomainException.class, () -> service.delete("c1", OPERATOR_ID));
+        assertThrows(TagCategoryDeleteNotAllowedExceptionDomainException.class,
+                () -> service.delete("c1", OPERATOR_ID));
     }
 
     @Test
     void update_shouldModifyCategory() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Old", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Old", null, 1, null));
 
         var result = service.update(new UpdateTagCategoryAppDto("c1", "New", null, 2, "updated"), OPERATOR_ID);
 
@@ -160,7 +169,8 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void create_shouldRejectDuplicateName() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
 
         TestIo.input("name", "Backend");
         TestIo.output("exception", TagCategoryNameDuplicateExceptionDomainException.class.getSimpleName());
@@ -170,8 +180,10 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void update_shouldRejectNameTakenByAnotherCategory() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Frontend", null, 2, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Frontend", null, 2, null));
 
         TestIo.input("categoryId", "c2");
         TestIo.input("name", "Backend");
@@ -182,7 +194,8 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void update_shouldAllowKeepingOwnName() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
 
         var result = service.update(new UpdateTagCategoryAppDto("c1", "Backend", null, 1, "unchanged"), OPERATOR_ID);
 
@@ -194,8 +207,10 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void page_shouldFilterByKeyword() {
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Frontend", null, 2, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Frontend", null, 2, null));
 
         var page = service.page(new Pageable(1, 10), "Back", OPERATOR_ID);
 
@@ -220,8 +235,10 @@ class TagCategoryAdminServiceImplTest {
     void findTree_shouldFilterByCreatedByWhenSelfScope() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
                 .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, true, Set.of(), Set.of(), Set.of(), Set.of()));
-        TagCategoryDomainAggregate mine = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Mine", null, 1, null);
-        TagCategoryDomainAggregate other = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Other", null, 2, null);
+        TagCategoryDomainAggregate mine = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Mine",
+                null, 1, null);
+        TagCategoryDomainAggregate other = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"),
+                "Other", null, 2, null);
         mine.setCreatedBy(OPERATOR_ID);
         other.setCreatedBy("user-2");
         tagCategoryRepository.save(mine);
@@ -237,7 +254,8 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void update_shouldRejectOtherUsersCategoryWhenSelfScope() {
-        TagCategoryDomainAggregate other = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Other", null, 1, null);
+        TagCategoryDomainAggregate other = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"),
+                "Other", null, 1, null);
         other.setCreatedBy("user-2");
         tagCategoryRepository.save(other);
         doThrow(new AccessDeniedException("仅允许操作授权范围内的标签类别数据")).when(tagAuthorizationPort)
@@ -253,8 +271,10 @@ class TagCategoryAdminServiceImplTest {
     void findTree_shouldFilterByCategoryWhitelist() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
                 .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, false, Set.of("c1"), Set.of(), Set.of(), Set.of()));
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Mine", null, 1, null));
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Other", null, 2, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Mine", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Other", null, 2, null));
 
         var tree = service.findTree(OPERATOR_ID);
 
@@ -268,8 +288,10 @@ class TagCategoryAdminServiceImplTest {
     void findTree_shouldExcludeCategoryBlacklist() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
                 .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, false, Set.of(), Set.of("c1"), Set.of(), Set.of()));
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Mine", null, 1, null));
-        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Other", null, 2, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Mine", null, 1, null));
+        tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Other", null, 2, null));
 
         var tree = service.findTree(OPERATOR_ID);
 
@@ -281,7 +303,8 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void delete_shouldRejectBuiltInCategory() {
-        TagCategoryDomainAggregate builtIn = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Cat", null, 1, null);
+        TagCategoryDomainAggregate builtIn = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"),
+                "Cat", null, 1, null);
         builtIn.setBuiltIn(true);
         tagCategoryRepository.save(builtIn);
 
@@ -292,7 +315,8 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void delete_shouldAllowBuiltInCategoryWhenBuiltinDeleteGranted() {
-        TagCategoryDomainAggregate builtIn = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Cat", null, 1, null);
+        TagCategoryDomainAggregate builtIn = new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"),
+                "Cat", null, 1, null);
         builtIn.setBuiltIn(true);
         tagCategoryRepository.save(builtIn);
         when(tagAuthorizationPort.isResourceGranted(OPERATOR_ID, "button.admin.builtin.delete")).thenReturn(true);
@@ -313,8 +337,8 @@ class TagCategoryAdminServiceImplTest {
         return new TagDomainAggregate(new TagIdDomainValueObj(id), name, null, "#111", null, cats);
     }
 
-    private PageResult<TagCategoryDomainAggregate> page(List<TagCategoryDomainAggregate> all, int page, int size, String keyword,
-            TagDataScopeAppDto scope) {
+    private PageResult<TagCategoryDomainAggregate> page(List<TagCategoryDomainAggregate> all, int page, int size,
+            String keyword, TagDataScopeAppDto scope) {
         List<TagCategoryDomainAggregate> filtered = all.stream()
                 .filter(category -> keyword == null || keyword.isBlank() || category.getName().contains(keyword))
                 .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
@@ -348,12 +372,13 @@ class TagCategoryAdminServiceImplTest {
         }
 
         @Override
-        public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly, String operatorId,
-                Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
+        public PageResult<TagCategoryDomainAggregate> findPage(int page, int size, String keyword, Boolean selfOnly,
+                String operatorId, Set<String> blackCategoryIds, Set<String> whiteCategoryIds) {
             List<TagCategoryDomainAggregate> filtered = store.stream()
                     .filter(it -> keyword == null || it.getName().contains(keyword))
                     .filter(it -> blackCategoryIds == null || !blackCategoryIds.contains(it.getId().getValue()))
-                    .filter(it -> whiteCategoryIds == null || whiteCategoryIds.isEmpty() || whiteCategoryIds.contains(it.getId().getValue()))
+                    .filter(it -> whiteCategoryIds == null || whiteCategoryIds.isEmpty()
+                            || whiteCategoryIds.contains(it.getId().getValue()))
                     .toList();
             int from = Math.min((page - 1) * size, filtered.size());
             int to = Math.min(from + size, filtered.size());
@@ -396,8 +421,8 @@ class TagCategoryAdminServiceImplTest {
         }
 
         public Set<TagCategoryIdDomainValueObj> findCategoryIdsByTagId(TagIdDomainValueObj id) {
-            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(TagDomainAggregate::getCategoryIds)
-                    .orElse(Set.of());
+            return store.stream().filter(it -> it.getId().equals(id)).findFirst()
+                    .map(TagDomainAggregate::getCategoryIds).orElse(Set.of());
         }
 
         public boolean existsByAliasAndIdNot(String alias, TagIdDomainValueObj id) {
@@ -410,7 +435,8 @@ class TagCategoryAdminServiceImplTest {
         }
 
         public Set<String> findAliasesByTagId(TagIdDomainValueObj id) {
-            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(TagDomainAggregate::getAliases).orElse(Set.of());
+            return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(TagDomainAggregate::getAliases)
+                    .orElse(Set.of());
         }
 
         public void updateUsageCount(TagIdDomainValueObj id, int usageCount) {
@@ -423,8 +449,9 @@ class TagCategoryAdminServiceImplTest {
         }
 
         @Override
-        public PageResult<TagDomainAggregate> findPage(int page, int size, String keyword, TagCategoryIdDomainValueObj categoryId, Boolean selfOnly,
-                String operatorId, Set<String> categoryWhitelist, Set<String> categoryBlacklist, Set<String> tagWhitelist,
+        public PageResult<TagDomainAggregate> findPage(int page, int size, String keyword,
+                TagCategoryIdDomainValueObj categoryId, Boolean selfOnly, String operatorId,
+                Set<String> categoryWhitelist, Set<String> categoryBlacklist, Set<String> tagWhitelist,
                 Set<String> tagBlacklist) {
             List<TagDomainAggregate> filtered = store.stream()
                     .filter(it -> keyword == null || it.getName().contains(keyword))
@@ -432,10 +459,11 @@ class TagCategoryAdminServiceImplTest {
                     .filter(it -> !selfOnly || operatorId.equals(it.getCreatedBy()))
                     .filter(it -> categoryBlacklist == null || it.getCategoryIds().stream()
                             .noneMatch(cid -> categoryBlacklist.contains(cid.getValue())))
-                    .filter(it -> categoryWhitelist == null || categoryWhitelist.isEmpty() ||
-                            it.getCategoryIds().stream().anyMatch(cid -> categoryWhitelist.contains(cid.getValue())))
+                    .filter(it -> categoryWhitelist == null || categoryWhitelist.isEmpty()
+                            || it.getCategoryIds().stream().anyMatch(cid -> categoryWhitelist.contains(cid.getValue())))
                     .filter(it -> tagBlacklist == null || !tagBlacklist.contains(it.getId().getValue()))
-                    .filter(it -> tagWhitelist == null || tagWhitelist.isEmpty() || tagWhitelist.contains(it.getId().getValue()))
+                    .filter(it -> tagWhitelist == null || tagWhitelist.isEmpty()
+                            || tagWhitelist.contains(it.getId().getValue()))
                     .toList();
             int from = Math.min((page - 1) * size, filtered.size());
             int to = Math.min(from + size, filtered.size());

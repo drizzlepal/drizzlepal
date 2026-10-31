@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Locale;
@@ -11,7 +12,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** 颜色格式转换工具执行器（HEX/RGB/HSL/HSV 互转）。 */
 @Component
-public  class ColorToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class ColorToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {
@@ -28,7 +29,7 @@ public  class ColorToolExecutorAppInfraPort implements ToolExecutorAppPort, Infr
         double[] hsl = rgbToHsl(r, g, b);
         double[] hsv = rgbToHsv(r, g, b);
         return Map.of("hex", toHex(r, g, b), "rgb", "rgb(" + r + ", " + g + ", " + b + ")", "rgbArray",
-                new int[] { r, g, b }, "hsl",
+                new int[]{ r, g, b }, "hsl",
                 "hsl(" + Math.round(hsl[0]) + ", " + Math.round(hsl[1]) + "%, " + Math.round(hsl[2]) + "%)", "hsv",
                 "hsv(" + Math.round(hsv[0]) + ", " + Math.round(hsv[1]) + "%, " + Math.round(hsv[2]) + "%)", "r", r,
                 "g", g, "b", b);
@@ -45,7 +46,7 @@ public  class ColorToolExecutorAppInfraPort implements ToolExecutorAppPort, Infr
             value = expanded;
         }
         if (value.matches("[0-9a-fA-F]{6}")) {
-            return new int[] { Integer.parseInt(value.substring(0, 2), 16), Integer.parseInt(value.substring(2, 4), 16),
+            return new int[]{ Integer.parseInt(value.substring(0, 2), 16), Integer.parseInt(value.substring(2, 4), 16),
                     Integer.parseInt(value.substring(4, 6), 16) };
         }
         String lower = value.toLowerCase(Locale.ROOT);
@@ -53,7 +54,7 @@ public  class ColorToolExecutorAppInfraPort implements ToolExecutorAppPort, Infr
             String inner = value.substring(value.indexOf('(') + 1, value.indexOf(')'));
             String[] parts = inner.split(",");
             if (parts.length >= 3) {
-                return new int[] { clamp(parts[0]), clamp(parts[1]), clamp(parts[2]) };
+                return new int[]{ clamp(parts[0]), clamp(parts[1]), clamp(parts[2]) };
             }
         }
         throw new ToolExecutionExceptionDomainException("无法解析颜色值: " + color + "（支持 #RGB/#RRGGBB/rgb(r,g,b)）");
@@ -85,7 +86,7 @@ public  class ColorToolExecutorAppInfraPort implements ToolExecutorAppPort, Infr
             }
             h /= 6.0;
         }
-        return new double[] { h * 360, s * 100, l * 100 };
+        return new double[]{ h * 360, s * 100, l * 100 };
     }
 
     private double[] rgbToHsv(int r, int g, int b) {
@@ -108,7 +109,7 @@ public  class ColorToolExecutorAppInfraPort implements ToolExecutorAppPort, Infr
             }
             h /= 6.0;
         }
-        return new double[] { h * 360, s * 100, v * 100 };
+        return new double[]{ h * 360, s * 100, v * 100 };
     }
 
     private String toHex(int r, int g, int b) {

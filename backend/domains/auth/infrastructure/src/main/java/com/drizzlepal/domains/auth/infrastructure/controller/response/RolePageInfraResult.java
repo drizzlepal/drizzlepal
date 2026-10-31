@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "角色分页响应")
-public  class RolePageInfraResult implements InfrastructureResponse {
+public class RolePageInfraResult implements InfrastructureResponse {
 
     @Schema(description = "数据列表")
     private List<RoleInfraResult> records;
@@ -20,17 +21,21 @@ public  class RolePageInfraResult implements InfrastructureResponse {
     @Schema(description = "每页大小")
     private int size;
 
-    public RolePageInfraResult () {}
+    public RolePageInfraResult() {}
 
     /**
      * 构造 角色分页响应。
      *
-     * @param records 数据列表
-     * @param total   总记录数
-     * @param page    当前页码
-     * @param size    每页大小
+     * @param records
+     *        数据列表
+     * @param total
+     *        总记录数
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
      */
-    public RolePageInfraResult (List<RoleInfraResult> records, long total, int page, int size) {
+    public RolePageInfraResult(List<RoleInfraResult> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

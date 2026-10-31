@@ -9,4 +9,4 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 public record OperationAuditAppDto(String id, String traceId, LocalDateTime occurredAt, String userId, String username,
         String module, String action, String method, String path, String targetType, String targetId,
         String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
-        int costMs)  implements ApplicationDto {}
+        int costMs) implements ApplicationDto {}

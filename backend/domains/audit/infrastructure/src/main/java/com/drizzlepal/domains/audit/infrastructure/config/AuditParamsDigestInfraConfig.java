@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import java.util.LinkedHashMap;
@@ -10,7 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * 操作审计参数脱敏摘要工具：入参序列化 JSON，敏感键遮蔽，超长截断。
  */
-public final  class AuditParamsDigestInfraConfig implements InfrastructureConfig {
+public final class AuditParamsDigestInfraConfig implements InfrastructureConfig {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -24,12 +25,13 @@ public final  class AuditParamsDigestInfraConfig implements InfrastructureConfig
     private static final Set<String> SENSITIVE_KEYS = Set.of("password", "token", "secret", "authorization",
             "refreshtoken", "credential");
 
-    private AuditParamsDigestInfraConfig () {}
+    private AuditParamsDigestInfraConfig() {}
 
     /**
      * 生成入参脱敏摘要。
      *
-     * @param value 方法入参（数组/Map/单个值）
+     * @param value
+     *        方法入参（数组/Map/单个值）
      * @return JSON 摘要（空参返回空串，序列化失败返回占位符）
      */
     public static String digest(Object value) {

@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.tag.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import jakarta.validation.constraints.NotBlank;
 
-public  class TagCategoryUpdateInfraRequest implements InfrastructureRequest {
+public class TagCategoryUpdateInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String name;

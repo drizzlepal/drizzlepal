@@ -56,14 +56,18 @@ public class AuditLogAppServiceImpl implements AuditLogAppService, ApplicationSe
     /**
      * 构造审计查询服务。
      *
-     * @param operationRepository 操作审计仓储
-     * @param loginRepository     认证审计仓储
-     * @param runtimeRepository   运行日志仓储
-     * @param authorizationPort   授权端口
+     * @param operationRepository
+     *        操作审计仓储
+     * @param loginRepository
+     *        认证审计仓储
+     * @param runtimeRepository
+     *        运行日志仓储
+     * @param authorizationPort
+     *        授权端口
      */
     public AuditLogAppServiceImpl(OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository, RuntimeLogRecordRepositoryDomainRepository runtimeRepository,
-            AuditAuthorizationAppPort authorizationPort) {
+            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            RuntimeLogRecordRepositoryDomainRepository runtimeRepository, AuditAuthorizationAppPort authorizationPort) {
         this.operationRepository = operationRepository;
         this.loginRepository = loginRepository;
         this.runtimeRepository = runtimeRepository;
@@ -71,7 +75,8 @@ public class AuditLogAppServiceImpl implements AuditLogAppService, ApplicationSe
     }
 
     @Override
-    public PageResult<OperationAuditRecordDomainValueObj> pageOperations(OperationLogQueryDomainValueObj query, String userId) {
+    public PageResult<OperationAuditRecordDomainValueObj> pageOperations(OperationLogQueryDomainValueObj query,
+            String userId) {
         authorizationPort.ensureResourceGranted(userId, RESOURCE_OPERATIONS_PAGE);
         return operationRepository.page(query);
     }

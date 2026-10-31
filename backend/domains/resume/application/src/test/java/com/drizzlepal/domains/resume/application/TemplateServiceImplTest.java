@@ -33,8 +33,8 @@ class TemplateServiceImplTest {
     @BeforeEach
     void setUp() {
         templateRepository = new InMemoryResumeTemplateRepository();
-        templateRepository.save(new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj("tpl-classic"), null, "经典简历", "单栏排版",
-                "{\"sections\":[\"profile\"]}", true));
+        templateRepository.save(new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj("tpl-classic"),
+                null, "经典简历", "单栏排版", "{\"sections\":[\"profile\"]}", true));
         service = new TemplateAppServiceImpl(templateRepository, mock(DomainLogger.class));
     }
 
@@ -55,8 +55,8 @@ class TemplateServiceImplTest {
 
     @Test
     void create_shouldCreateCustomTemplate() {
-        TemplateAppDto result = service
-                .create(new CreateTemplateAppDto("我的模板", "自定义", "{\"accentColor\":\"#ff0000\"}"), "user-1");
+        TemplateAppDto result = service.create(new CreateTemplateAppDto("我的模板", "自定义", "{\"accentColor\":\"#ff0000\"}"),
+                "user-1");
 
         TestIo.input("name", "我的模板");
         TestIo.output("builtin", result.isBuiltin());
@@ -77,7 +77,8 @@ class TemplateServiceImplTest {
     void delete_shouldRejectBuiltinTemplate() {
         TestIo.input("templateId", "tpl-classic");
         TestIo.output("exception", BuiltinTemplateOperationExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltinTemplateOperationExceptionDomainException.class, () -> service.delete("tpl-classic", "user-1"));
+        assertThrows(BuiltinTemplateOperationExceptionDomainException.class,
+                () -> service.delete("tpl-classic", "user-1"));
     }
 
     @Test

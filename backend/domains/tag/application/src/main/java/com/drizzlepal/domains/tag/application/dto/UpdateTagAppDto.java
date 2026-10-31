@@ -23,13 +23,20 @@ public class UpdateTagAppDto implements ApplicationDto {
     /**
      * 构造更新标签命令。
      *
-     * @param id          标签ID
-     * @param name        标签名称
-     * @param slug        URL 友好标识（可空）
-     * @param categoryIds 所属类别ID列表（至少一个）
-     * @param color       标签颜色
-     * @param description 描述
-     * @param aliases     别名列表（可空，全局唯一）
+     * @param id
+     *        标签ID
+     * @param name
+     *        标签名称
+     * @param slug
+     *        URL 友好标识（可空）
+     * @param categoryIds
+     *        所属类别ID列表（至少一个）
+     * @param color
+     *        标签颜色
+     * @param description
+     *        描述
+     * @param aliases
+     *        别名列表（可空，全局唯一）
      */
     public UpdateTagAppDto(String id, String name, String slug, List<String> categoryIds, String color,
             String description, List<String> aliases) {

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.domain.model.enums;
 import com.drizzlepal.domains.common.domain.model.enums.DomainEnum;
 
 /** 设置项类型枚举。 */
-public enum SettingTypeDomainEnum implements DomainEnum  {
+public enum SettingTypeDomainEnum implements DomainEnum {
 
     /** 字符串 */
     STRING,

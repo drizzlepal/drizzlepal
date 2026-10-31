@@ -9,21 +9,22 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Resum
 
 /** 简历模板装配器：模板数据对象与领域对象互转。 */
 @Component
-public  class ResumeTemplateInfraAssembler implements InfrastructureAssembler {
+public class ResumeTemplateInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 将模板数据对象转换为领域对象。
      *
-     * @param dataObject 模板数据对象
+     * @param dataObject
+     *        模板数据对象
      * @return 模板领域对象
      */
     public ResumeTemplateDomainAggregate toDomain(ResumeTemplateInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        ResumeTemplateDomainAggregate template = new ResumeTemplateDomainAggregate(new ResumeTemplateIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(),
-                dataObject.getName(), dataObject.getDescription(), dataObject.getLayoutJson(),
-                Boolean.TRUE.equals(dataObject.getBuiltin()));
+        ResumeTemplateDomainAggregate template = new ResumeTemplateDomainAggregate(
+                new ResumeTemplateIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(), dataObject.getName(),
+                dataObject.getDescription(), dataObject.getLayoutJson(), Boolean.TRUE.equals(dataObject.getBuiltin()));
         template.setCreatedAt(dataObject.getCreatedAt());
         template.setUpdatedAt(dataObject.getUpdatedAt());
         template.setCreatedBy(dataObject.getCreatedBy());
@@ -37,7 +38,8 @@ public  class ResumeTemplateInfraAssembler implements InfrastructureAssembler {
     /**
      * 将模板领域对象转换为数据对象。
      *
-     * @param template 模板领域对象
+     * @param template
+     *        模板领域对象
      * @return 模板数据对象
      */
     public ResumeTemplateInfraDataObj toDataObject(ResumeTemplateDomainAggregate template) {

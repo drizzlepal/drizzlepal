@@ -16,10 +16,14 @@ public class MessagePageAppDto implements ApplicationDto {
     /**
      * 构造消息分页查询命令。
      *
-     * @param page       页码，从 1 开始
-     * @param size       每页大小
-     * @param readStatus 按已读状态过滤，不传则查全部
-     * @param relatedId  按关联业务 ID 过滤，不传则不过滤
+     * @param page
+     *        页码，从 1 开始
+     * @param size
+     *        每页大小
+     * @param readStatus
+     *        按已读状态过滤，不传则查全部
+     * @param relatedId
+     *        按关联业务 ID 过滤，不传则不过滤
      */
     public MessagePageAppDto(int page, int size, Boolean readStatus, String relatedId) {
         this.page = page;

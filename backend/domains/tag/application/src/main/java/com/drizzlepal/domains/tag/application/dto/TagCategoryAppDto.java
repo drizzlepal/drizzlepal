@@ -3,7 +3,7 @@ package com.drizzlepal.domains.tag.application.dto;
 import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
-public class TagCategoryAppDto  implements ApplicationDto{
+public class TagCategoryAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -28,16 +28,26 @@ public class TagCategoryAppDto  implements ApplicationDto{
     /**
      * 构造标签类别结果。
      *
-     * @param id          类别ID
-     * @param name        类别名称
-     * @param parentId    父类别ID
-     * @param sort        排序
-     * @param description 描述
-     * @param createdBy   创建人
-     * @param updatedBy   更新人
-     * @param createdAt   创建时间
-     * @param updatedAt   更新时间
-     * @param builtIn     是否系统内置
+     * @param id
+     *        类别ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID
+     * @param sort
+     *        排序
+     * @param description
+     *        描述
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
      */
     public TagCategoryAppDto(String id, String name, String parentId, int sort, String description, String createdBy,
             String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {

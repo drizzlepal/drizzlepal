@@ -6,7 +6,7 @@ import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomai
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 更新医生命令。 */
-public class UpdateDoctorAppDto  implements ApplicationDto{
+public class UpdateDoctorAppDto implements ApplicationDto {
 
     private final String id;
 

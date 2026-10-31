@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.List;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public  class ToolCreateInfraRequest implements InfrastructureRequest {
+public class ToolCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "工具编码不能为空")
     @Size(max = 64)

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.sql.Connection;
@@ -29,7 +30,7 @@ import com.drizzlepal.domains.auth.infrastructure.exception.BackupDatabaseInfraE
  * 限定名查询（不依赖 search_path）；导入在单事务内执行并尽力关闭/恢复外键触发器。
  */
 @Component
-public  class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, InfrastructurePort {
+public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, InfrastructurePort {
 
     private static final String SELECT_TABLES_SQL = "SELECT table_schema, table_name FROM information_schema.tables "
             + "WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('information_schema', 'pg_catalog') "
@@ -47,9 +48,10 @@ public  class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, I
     /**
      * 构造备份数据库端口实现。
      *
-     * @param dataSource 本域数据源
+     * @param dataSource
+     *        本域数据源
      */
-    public BackupDatabaseInfraPort (DataSource dataSource) {
+    public BackupDatabaseInfraPort(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
@@ -77,7 +79,8 @@ public  class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, I
     }
 
     @Override
-    public long readTableRows(TableIdentityDomainValueObj table, TableMetadataDomainValueObj metadata, RowConsumerDomainPort consumer) {
+    public long readTableRows(TableIdentityDomainValueObj table, TableMetadataDomainValueObj metadata,
+            RowConsumerDomainPort consumer) {
         String sql = "SELECT * FROM " + table.quoteIdentifier(true) + "." + table.quoteIdentifier(false);
         int columnCount = metadata.columns().size();
         long rowCount = 0;
@@ -178,7 +181,8 @@ public  class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, I
             statement.setString(1, regClassName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    referencedTables.add(new TableIdentityDomainValueObj(resultSet.getString(1), resultSet.getString(2)));
+                    referencedTables
+                            .add(new TableIdentityDomainValueObj(resultSet.getString(1), resultSet.getString(2)));
                 }
             }
         } catch (SQLException e) {
@@ -193,8 +197,10 @@ public  class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, I
                 PreparedStatement statement = connection.prepareStatement(SELECT_FOREIGN_KEYS_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-                TableIdentityDomainValueObj child = new TableIdentityDomainValueObj(resultSet.getString(1), resultSet.getString(2));
-                TableIdentityDomainValueObj parent = new TableIdentityDomainValueObj(resultSet.getString(3), resultSet.getString(4));
+                TableIdentityDomainValueObj child = new TableIdentityDomainValueObj(resultSet.getString(1),
+                        resultSet.getString(2));
+                TableIdentityDomainValueObj parent = new TableIdentityDomainValueObj(resultSet.getString(3),
+                        resultSet.getString(4));
                 parentsByTable.computeIfAbsent(child.key(), key -> new ArrayList<>()).add(parent);
             }
         } catch (SQLException e) {
@@ -231,8 +237,8 @@ public  class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, I
                     statement.execute(file.statements().get(i));
                 } catch (SQLException e) {
                     rollbackQuietly(connection);
-                    throw new BackupImportFailedAppException("导入脚本执行失败 file=" + file.name() + " statementIndex=" + (i + 1)
-                            + " message=" + e.getMessage(), e);
+                    throw new BackupImportFailedAppException("导入脚本执行失败 file=" + file.name() + " statementIndex="
+                            + (i + 1) + " message=" + e.getMessage(), e);
                 }
             }
         }

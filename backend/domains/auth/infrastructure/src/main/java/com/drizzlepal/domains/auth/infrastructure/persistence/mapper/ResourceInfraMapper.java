@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Update;
 import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.ResourceInfraDataObj;
 
 @Mapper
-public  interface ResourceInfraMapper extends InfrastructureMapper<ResourceInfraDataObj> {
+public interface ResourceInfraMapper extends InfrastructureMapper<ResourceInfraDataObj> {
 
     @Select("select count(*) from resources where tag_id = #{tagId} and deleted = false")
     long countByTagId(@Param("tagId") String tagId);

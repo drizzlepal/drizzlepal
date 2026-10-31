@@ -16,8 +16,10 @@ import com.drizzlepal.commons.cache.twolevel.TwoLevelCacheManager;
 
 /**
  * Redis 支撑装配：提供缓存专用 RedisTemplate / 失效广播监听容器与 Redis 系工厂。
- * <p>类级 {@code @ConditionalOnClass} 保证 classpath 无 spring-data-redis（可选依赖未传递）
- * 时整体跳过，不影响 LOCAL 缓存。</p>
+ * <p>
+ * 类级 {@code @ConditionalOnClass} 保证 classpath 无 spring-data-redis（可选依赖未传递）
+ * 时整体跳过，不影响 LOCAL 缓存。
+ * </p>
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnClass(RedisTemplate.class)
@@ -85,8 +87,7 @@ public class RedisSupportConfiguration {
             @Override
             public com.drizzlepal.commons.cache.api.CacheManager create(CacheProperties properties) {
                 CacheProperties normalized = properties.normalized();
-                return new RedisCacheManager(cacheRedisTemplate,
-                        CacheAutoConfiguration.redisDefaultConfig(normalized),
+                return new RedisCacheManager(cacheRedisTemplate, CacheAutoConfiguration.redisDefaultConfig(normalized),
                         CacheAutoConfiguration.redisSpecs(normalized));
             }
 
@@ -122,16 +123,15 @@ public class RedisSupportConfiguration {
             public com.drizzlepal.commons.cache.api.CacheManager create(CacheProperties properties) {
                 CacheProperties normalized = properties.normalized();
                 CacheProperties.Spec defaultSpec = normalized.defaultSpec();
-                com.drizzlepal.commons.cache.local.LocalCacheConfig level1Default =
-                        new com.drizzlepal.commons.cache.local.LocalCacheConfig("l1",
-                                CacheAutoConfiguration.capacity(defaultSpec), normalized.l1ExpireAfterWrite(),
-                                defaultSpec.expireAfterAccess(), CacheAutoConfiguration.policy(defaultSpec));
-                java.util.Map<String, com.drizzlepal.commons.cache.local.LocalCacheConfig> level1Specs =
-                        new java.util.LinkedHashMap<>();
-                normalized.specs().forEach((name, spec) -> level1Specs.put(name,
-                        new com.drizzlepal.commons.cache.local.LocalCacheConfig(name,
-                                CacheAutoConfiguration.capacity(spec), spec.expireAfterWrite(),
-                                spec.expireAfterAccess(), CacheAutoConfiguration.policy(spec))));
+                com.drizzlepal.commons.cache.local.LocalCacheConfig level1Default = new com.drizzlepal.commons.cache.local.LocalCacheConfig(
+                        "l1", CacheAutoConfiguration.capacity(defaultSpec), normalized.l1ExpireAfterWrite(),
+                        defaultSpec.expireAfterAccess(), CacheAutoConfiguration.policy(defaultSpec));
+                java.util.Map<String, com.drizzlepal.commons.cache.local.LocalCacheConfig> level1Specs = new java.util.LinkedHashMap<>();
+                normalized.specs()
+                        .forEach((name, spec) -> level1Specs.put(name,
+                                new com.drizzlepal.commons.cache.local.LocalCacheConfig(name,
+                                        CacheAutoConfiguration.capacity(spec), spec.expireAfterWrite(),
+                                        spec.expireAfterAccess(), CacheAutoConfiguration.policy(spec))));
                 RedisCacheManager level2Manager = new RedisCacheManager(cacheRedisTemplate,
                         CacheAutoConfiguration.redisDefaultConfig(normalized),
                         CacheAutoConfiguration.redisSpecs(normalized));

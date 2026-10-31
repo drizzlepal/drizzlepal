@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "数据权限策略分页响应")
-public  class DataPermissionPolicyPageInfraResult implements InfrastructureResponse {
+public class DataPermissionPolicyPageInfraResult implements InfrastructureResponse {
 
     @Schema(description = "数据列表")
     private List<DataPermissionPolicyInfraResult> records;
@@ -20,17 +21,21 @@ public  class DataPermissionPolicyPageInfraResult implements InfrastructureRespo
     @Schema(description = "每页大小")
     private int size;
 
-    public DataPermissionPolicyPageInfraResult () {}
+    public DataPermissionPolicyPageInfraResult() {}
 
     /**
      * 构造 数据权限策略分页响应。
      *
-     * @param records 数据列表
-     * @param total   总记录数
-     * @param page    当前页码
-     * @param size    每页大小
+     * @param records
+     *        数据列表
+     * @param total
+     *        总记录数
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
      */
-    public DataPermissionPolicyPageInfraResult (List<DataPermissionPolicyInfraResult> records, long total, int page,
+    public DataPermissionPolicyPageInfraResult(List<DataPermissionPolicyInfraResult> records, long total, int page,
             int size) {
         this.records = records;
         this.total = total;

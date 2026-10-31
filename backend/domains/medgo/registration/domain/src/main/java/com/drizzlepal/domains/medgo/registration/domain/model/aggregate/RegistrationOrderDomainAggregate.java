@@ -94,10 +94,10 @@ public class RegistrationOrderDomainAggregate extends AbstractAuditableAggregate
      * @param remark
      *        备注
      */
-    public RegistrationOrderDomainAggregate(RegistrationOrderIdDomainValueObj id, String serialNo, String sessionId, String patientName,
-            String patientPhone, String patientIdCard, GenderDomainEnum gender, String deptId, String deptName, String doctorId,
-            String doctorName, String doctorTitle, String shiftId, LocalDate shiftDate, SlotPeriodDomainEnum period,
-            BigDecimal fee, String remark) {
+    public RegistrationOrderDomainAggregate(RegistrationOrderIdDomainValueObj id, String serialNo, String sessionId,
+            String patientName, String patientPhone, String patientIdCard, GenderDomainEnum gender, String deptId,
+            String deptName, String doctorId, String doctorName, String doctorTitle, String shiftId,
+            LocalDate shiftDate, SlotPeriodDomainEnum period, BigDecimal fee, String remark) {
         if (sessionId == null || sessionId.isBlank()) {
             throw new IllegalArgumentException("会话标识不能为空");
         }
@@ -241,7 +241,8 @@ public class RegistrationOrderDomainAggregate extends AbstractAuditableAggregate
     }
 
     /** 回填已预约信息（持久化回读时使用）。 */
-    public void restore(RegistrationStatusDomainEnum status, String payChannel, LocalDateTime paidAt, LocalDateTime cancelledAt) {
+    public void restore(RegistrationStatusDomainEnum status, String payChannel, LocalDateTime paidAt,
+            LocalDateTime cancelledAt) {
         this.status = status == null ? RegistrationStatusDomainEnum.PENDING : status;
         this.payChannel = payChannel;
         this.paidAt = paidAt;

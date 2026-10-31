@@ -1,11 +1,12 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
 import java.time.LocalDateTime;
 
-public  class UserRoleRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
+public class UserRoleRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
     private String userId;
 

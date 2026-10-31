@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -7,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 
 /** 简历-技能关联数据对象（无主键/无审计列）。 */
 @TableName("resume_skill_rel")
-public  class ResumeSkillRelInfraDataObj implements InfrastructureDataObject {
+public class ResumeSkillRelInfraDataObj implements InfrastructureDataObject {
 
     private String resumeId;
 

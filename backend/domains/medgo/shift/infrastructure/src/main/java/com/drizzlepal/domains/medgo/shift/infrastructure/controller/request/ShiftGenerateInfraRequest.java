@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 /** 生成排班请求。 */
-public  class ShiftGenerateInfraRequest implements InfrastructureRequest {
+public class ShiftGenerateInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "医生标识不能为空")
     private String doctorId;

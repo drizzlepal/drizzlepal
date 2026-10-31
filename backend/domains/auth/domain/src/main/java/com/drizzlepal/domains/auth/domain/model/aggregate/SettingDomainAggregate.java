@@ -54,8 +54,9 @@ public class SettingDomainAggregate extends AbstractAuditableAggregate {
      * @param sort
      *        排序值
      */
-    public SettingDomainAggregate(SettingIdDomainValueObj id, SettingCodeDomainValueObj code, String name, String description, SettingTypeDomainEnum settingType,
-            String options, String placeholder, boolean required, int sort) {
+    public SettingDomainAggregate(SettingIdDomainValueObj id, SettingCodeDomainValueObj code, String name,
+            String description, SettingTypeDomainEnum settingType, String options, String placeholder, boolean required,
+            int sort) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("设置项名称不能为空");
         }

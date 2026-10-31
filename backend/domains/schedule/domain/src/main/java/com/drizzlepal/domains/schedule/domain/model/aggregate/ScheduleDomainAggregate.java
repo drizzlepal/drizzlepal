@@ -59,8 +59,9 @@ public class ScheduleDomainAggregate extends AbstractAuditableAggregate {
      * @param status
      *        状态
      */
-    public ScheduleDomainAggregate(ScheduleIdDomainValueObj id, String ownerId, String title, String description, LocalDateTime startTime,
-            LocalDateTime endTime, boolean allDay, String location, SchedulePriorityDomainEnum priority, ScheduleStatusDomainEnum status) {
+    public ScheduleDomainAggregate(ScheduleIdDomainValueObj id, String ownerId, String title, String description,
+            LocalDateTime startTime, LocalDateTime endTime, boolean allDay, String location,
+            SchedulePriorityDomainEnum priority, ScheduleStatusDomainEnum status) {
         this(id, ownerId, title, description, startTime, endTime, allDay, location, priority, status, List.of());
     }
 
@@ -90,9 +91,9 @@ public class ScheduleDomainAggregate extends AbstractAuditableAggregate {
      * @param tagIds
      *        关联标签标识列表
      */
-    public ScheduleDomainAggregate(ScheduleIdDomainValueObj id, String ownerId, String title, String description, LocalDateTime startTime,
-            LocalDateTime endTime, boolean allDay, String location, SchedulePriorityDomainEnum priority, ScheduleStatusDomainEnum status,
-            List<String> tagIds) {
+    public ScheduleDomainAggregate(ScheduleIdDomainValueObj id, String ownerId, String title, String description,
+            LocalDateTime startTime, LocalDateTime endTime, boolean allDay, String location,
+            SchedulePriorityDomainEnum priority, ScheduleStatusDomainEnum status, List<String> tagIds) {
         this.id = id;
         this.ownerId = requireText(ownerId, "日程归属用户不能为空");
         this.title = requireText(title, "日程标题不能为空");

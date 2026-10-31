@@ -10,6 +10,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @MapperScan("com.drizzlepal.domains.tag.infrastructure.persistence.mapper")
-public  class TagMybatisPlusInfraConfig implements InfrastructureConfig {
+public class TagMybatisPlusInfraConfig implements InfrastructureConfig {
 
 }

@@ -5,7 +5,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 通用分页响应。 */
-public  class PageInfraResult<T> implements InfrastructureResponse {
+public class PageInfraResult<T> implements InfrastructureResponse {
 
     private final List<T> records;
 
@@ -18,12 +18,16 @@ public  class PageInfraResult<T> implements InfrastructureResponse {
     /**
      * 构造分页响应。
      *
-     * @param records 当前页数据
-     * @param total   总记录数
-     * @param page    页码
-     * @param size    每页大小
+     * @param records
+     *        当前页数据
+     * @param total
+     *        总记录数
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
      */
-    public PageInfraResult (List<T> records, long total, int page, int size) {
+    public PageInfraResult(List<T> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -17,8 +18,12 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentA
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class ContentAttachmentInfraRepository extends
-        BaseMybatisPlusRepository<ContentAttachmentInfraMapper, ContentAttachmentInfraDataObj> implements ContentAttachmentRepositoryDomainRepository, InfrastructureRepository {
+public class ContentAttachmentInfraRepository
+        extends
+            BaseMybatisPlusRepository<ContentAttachmentInfraMapper, ContentAttachmentInfraDataObj>
+        implements
+            ContentAttachmentRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ContentAttachmentInfraMapper contentAttachmentMapper;
 
@@ -27,10 +32,12 @@ public  class ContentAttachmentInfraRepository extends
     /**
      * 构造 ContentAttachmentInfraRepository。
      *
-     * @param contentAttachmentMapper    内容附件 Mapper
-     * @param contentAttachmentAssembler 内容附件装配器
+     * @param contentAttachmentMapper
+     *        内容附件 Mapper
+     * @param contentAttachmentAssembler
+     *        内容附件装配器
      */
-    public ContentAttachmentInfraRepository (ContentAttachmentInfraMapper contentAttachmentMapper,
+    public ContentAttachmentInfraRepository(ContentAttachmentInfraMapper contentAttachmentMapper,
             ContentAttachmentInfraAssembler contentAttachmentAssembler) {
         super(contentAttachmentMapper);
 
@@ -111,8 +118,8 @@ public  class ContentAttachmentInfraRepository extends
     }
 
     @Override
-    public PageResult<ContentAttachmentDomainValueObj> findPage(int page, int size, String keyword, String kind, Boolean archived,
-            List<String> contentIds, String sortBy, boolean asc) {
+    public PageResult<ContentAttachmentDomainValueObj> findPage(int page, int size, String keyword, String kind,
+            Boolean archived, List<String> contentIds, String sortBy, boolean asc) {
         com.baomidou.mybatisplus.extension.plugins.pagination.Page<ContentAttachmentInfraDataObj> mpPage = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(
                 page, size);
         QueryWrapper<ContentAttachmentInfraDataObj> wrapper = new QueryWrapper<>();
@@ -140,8 +147,8 @@ public  class ContentAttachmentInfraRepository extends
             wrapper.orderByDesc("created_at");
         }
         mpPage = contentAttachmentMapper.selectPage(mpPage, wrapper);
-        List<ContentAttachmentDomainValueObj> records = mpPage.getRecords().stream().map(contentAttachmentAssembler::toDomain)
-                .toList();
+        List<ContentAttachmentDomainValueObj> records = mpPage.getRecords().stream()
+                .map(contentAttachmentAssembler::toDomain).toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

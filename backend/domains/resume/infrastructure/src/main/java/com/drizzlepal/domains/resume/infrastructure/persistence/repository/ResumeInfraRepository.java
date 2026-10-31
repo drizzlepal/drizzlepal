@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -29,7 +30,10 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeSki
 
 /** 简历仓储实现：主档 CRUD、属主分页与技能/项目关联表读写。 */
 @Repository
-public  class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfraMapper, ResumeInfraDataObj> implements ResumeRepositoryDomainRepository, InfrastructureRepository {
+public class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfraMapper, ResumeInfraDataObj>
+        implements
+            ResumeRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ResumeInfraAssembler resumeAssembler;
 
@@ -42,13 +46,18 @@ public  class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfr
     /**
      * 构造简历仓储实现。
      *
-     * @param resumeMapper         简历 Mapper
-     * @param resumeAssembler      简历装配器
-     * @param skillRelMapper       简历-技能关联 Mapper
-     * @param projectRelMapper     简历-项目经历关联 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param resumeMapper
+     *        简历 Mapper
+     * @param resumeAssembler
+     *        简历装配器
+     * @param skillRelMapper
+     *        简历-技能关联 Mapper
+     * @param projectRelMapper
+     *        简历-项目经历关联 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ResumeInfraRepository (ResumeInfraMapper resumeMapper, ResumeInfraAssembler resumeAssembler,
+    public ResumeInfraRepository(ResumeInfraMapper resumeMapper, ResumeInfraAssembler resumeAssembler,
             ResumeSkillRelInfraMapper skillRelMapper, ResumeProjectRelInfraMapper projectRelMapper,
             TokenContextProvider tokenContextProvider) {
         super(resumeMapper);
@@ -89,7 +98,8 @@ public  class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfr
     }
 
     @Override
-    public PageResult<ResumeDomainAggregate> findPage(String ownerId, String keyword, String status, int page, int size) {
+    public PageResult<ResumeDomainAggregate> findPage(String ownerId, String keyword, String status, int page,
+            int size) {
         QueryWrapper<ResumeInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
         wrapper.eq("owner_id", ownerId);

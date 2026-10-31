@@ -41,19 +41,32 @@ public class ShiftBookingInfoRpcApiResult implements RpcApiResult {
     /**
      * 构造号源排班信息查询结果。
      *
-     * @param shiftId     号源排班标识
-     * @param doctorId    医生标识
-     * @param doctorName  医生姓名
-     * @param doctorTitle 医生职称
-     * @param deptId      科室标识
-     * @param deptName    科室名称
-     * @param date        出诊日期
-     * @param period      出诊午别
-     * @param timeRange   时段描述
-     * @param fee         挂号费用
-     * @param totalQuota  总号源数
-     * @param bookedQuota 已约号源数
-     * @param status      排班状态
+     * @param shiftId
+     *        号源排班标识
+     * @param doctorId
+     *        医生标识
+     * @param doctorName
+     *        医生姓名
+     * @param doctorTitle
+     *        医生职称
+     * @param deptId
+     *        科室标识
+     * @param deptName
+     *        科室名称
+     * @param date
+     *        出诊日期
+     * @param period
+     *        出诊午别
+     * @param timeRange
+     *        时段描述
+     * @param fee
+     *        挂号费用
+     * @param totalQuota
+     *        总号源数
+     * @param bookedQuota
+     *        已约号源数
+     * @param status
+     *        排班状态
      */
     public ShiftBookingInfoRpcApiResult(String shiftId, String doctorId, String doctorName, String doctorTitle,
             String deptId, String deptName, LocalDate date, String period, String timeRange, BigDecimal fee,

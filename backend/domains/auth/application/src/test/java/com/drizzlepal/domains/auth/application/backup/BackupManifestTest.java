@@ -20,9 +20,9 @@ class BackupManifestTest {
         return new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-02T03:04:05",
                 List.of(new BackupManifestAppModel.TableEntryAppModel("auth", "users", 2L),
                         new BackupManifestAppModel.TableEntryAppModel("auth", "roles", 1L)),
-                2, 3L,
-                List.of(new BackupManifestAppModel.ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png", "image/png", 5L)), 1,
-                5L);
+                2, 3L, List.of(new BackupManifestAppModel.ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png",
+                        "image/png", 5L)),
+                1, 5L);
     }
 
     @Test
@@ -90,7 +90,8 @@ class BackupManifestTest {
     void shouldThrowWhenObjectEntryIsBlank() {
         TestIo.input("objectKey", " ");
         TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
-        assertThrows(IllegalArgumentException.class, () -> new BackupManifestAppModel.ObjectEntryAppModel("bucket", " ", null, 1L));
+        assertThrows(IllegalArgumentException.class,
+                () -> new BackupManifestAppModel.ObjectEntryAppModel("bucket", " ", null, 1L));
     }
 
 }

@@ -67,7 +67,8 @@ public class TagDomainAggregate extends AbstractAuditableAggregate {
      * @param categoryIds
      *        所属类别标识集合
      */
-    public TagDomainAggregate(TagIdDomainValueObj id, String name, String slug, String color, String description, Set<TagCategoryIdDomainValueObj> categoryIds) {
+    public TagDomainAggregate(TagIdDomainValueObj id, String name, String slug, String color, String description,
+            Set<TagCategoryIdDomainValueObj> categoryIds) {
         this.id = id;
         this.name = name;
         this.slug = slug;

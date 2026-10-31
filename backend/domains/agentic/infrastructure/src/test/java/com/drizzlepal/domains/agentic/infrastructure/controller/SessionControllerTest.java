@@ -54,12 +54,11 @@ class SessionControllerTest {
     @Test
     void create_shouldReturnSession() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(sessionAdminService.create(any(), eq("user-1")))
-                .thenReturn(new SessionAppDto("s1", "新会话", "provider-1", "gpt-4", "user-1", "ACTIVE", 0, "user-1",
-                        LocalDateTime.of(2026, 8, 12, 10, 0), "user-1", LocalDateTime.of(2026, 8, 12, 10, 0), null,
-                        null, List.of()));
-        String body = objectMapper.writeValueAsString(java.util.Map.of("title", "新会话", "providerId", "provider-1",
-                "model", "gpt-4"));
+        when(sessionAdminService.create(any(), eq("user-1"))).thenReturn(new SessionAppDto("s1", "新会话", "provider-1",
+                "gpt-4", "user-1", "ACTIVE", 0, "user-1", LocalDateTime.of(2026, 8, 12, 10, 0), "user-1",
+                LocalDateTime.of(2026, 8, 12, 10, 0), null, null, List.of()));
+        String body = objectMapper
+                .writeValueAsString(java.util.Map.of("title", "新会话", "providerId", "provider-1", "model", "gpt-4"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
@@ -73,17 +72,15 @@ class SessionControllerTest {
     void page_shouldReturnPagedSessions() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(sessionAdminService.pageByUserId(eq("user-1"), anyInt(), anyInt(), any()))
-                .thenReturn(new SessionPageAppDto(
-                        List.of(new SessionAppDto("s1", "会话一", "provider-1", "gpt-4", "user-1", "ACTIVE", 2, "user-1",
-                                LocalDateTime.of(2026, 8, 12, 10, 0), "user-1", LocalDateTime.of(2026, 8, 12, 10, 0),
-                                null, null, List.of())),
-                        1, 1, 20));
+                .thenReturn(new SessionPageAppDto(List.of(new SessionAppDto("s1", "会话一", "provider-1", "gpt-4",
+                        "user-1", "ACTIVE", 2, "user-1", LocalDateTime.of(2026, 8, 12, 10, 0), "user-1",
+                        LocalDateTime.of(2026, 8, 12, 10, 0), null, null, List.of())), 1, 1, 20));
 
         TestIo.input("page", 1);
         TestIo.output("status", 200);
         TestIo.output("total", 1);
-        mockMvc.perform(get("/api/agentic/sessions")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.records[0].id").value("s1"));
+        mockMvc.perform(get("/api/agentic/sessions")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.records[0].id").value("s1"));
     }
 
     @Test
@@ -98,8 +95,8 @@ class SessionControllerTest {
         detail.setCreatedBy("user-1");
         detail.setStatus("ACTIVE");
         detail.setMessageCount(1);
-        detail.setMessages(List.of(new MessageAppDto("m1", "s1", "user", "你好", 10, null, "user-1",
-                LocalDateTime.of(2026, 8, 12, 10, 1))));
+        detail.setMessages(List.of(
+                new MessageAppDto("m1", "s1", "user", "你好", 10, null, "user-1", LocalDateTime.of(2026, 8, 12, 10, 1))));
         when(sessionAdminService.findById("s1", "user-1")).thenReturn(detail);
 
         TestIo.input("id", "s1");

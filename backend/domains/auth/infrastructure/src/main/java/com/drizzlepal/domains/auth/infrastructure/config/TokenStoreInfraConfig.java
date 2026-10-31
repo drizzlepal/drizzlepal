@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /** 令牌存储配置。 */
-public  class TokenStoreInfraConfig implements InfrastructureConfig {
+public class TokenStoreInfraConfig implements InfrastructureConfig {
 
     private ProviderInfraConfig provider = ProviderInfraConfig.DB;
 

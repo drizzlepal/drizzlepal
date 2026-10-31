@@ -31,8 +31,9 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
 
     private final TagQueryPortDomainPort tagQueryPort;
 
-    public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository, AuthorizationAppService authorizationService,
-            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {
+    public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository,
+            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
+            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {
         this.resourceRepository = resourceRepository;
         this.authorizationService = authorizationService;
         this.permissionCachePort = permissionCachePort;
@@ -45,7 +46,8 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.create");
         ensureTagExists(command.getTagId());
         ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
-        ResourceDomainAggregate resource = new ResourceDomainAggregate(id, ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
+        ResourceDomainAggregate resource = new ResourceDomainAggregate(id,
+                ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
@@ -59,9 +61,11 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.update");
         ensureTagExists(command.getTagId());
         ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
-        ResourceDomainAggregate existed = resourceRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
+        ResourceDomainAggregate existed = resourceRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
         boolean builtIn = existed.isBuiltIn();
-        ResourceDomainAggregate resource = new ResourceDomainAggregate(id, ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
+        ResourceDomainAggregate resource = new ResourceDomainAggregate(id,
+                ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
         resource.setBuiltIn(builtIn);
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
@@ -89,8 +93,8 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
     @Override
     public PageResult<ResourceAppDto> page(Pageable pageable, String keyword, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.page");
-        PageResult<ResourceDomainAggregate> resourcePage = resourceRepository.findPage(pageable.getPage(), pageable.getSize(),
-                keyword);
+        PageResult<ResourceDomainAggregate> resourcePage = resourceRepository.findPage(pageable.getPage(),
+                pageable.getSize(), keyword);
         List<ResourceAppDto> records = resourcePage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, resourcePage.getTotal(), resourcePage.getPage(), resourcePage.getSize());
     }

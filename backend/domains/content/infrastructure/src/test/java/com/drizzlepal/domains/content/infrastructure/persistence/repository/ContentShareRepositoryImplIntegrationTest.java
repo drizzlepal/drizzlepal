@@ -20,8 +20,8 @@ class ContentShareRepositoryImplIntegrationTest extends AbstractIntegrationTest 
 
     @Test
     void saveAndFindByToken_shouldReturnShare() {
-        ContentShareDomainValueObj share = new ContentShareDomainValueObj("token-1", "content-1", LocalDateTime.now().plusDays(7),
-                LocalDateTime.now());
+        ContentShareDomainValueObj share = new ContentShareDomainValueObj("token-1", "content-1",
+                LocalDateTime.now().plusDays(7), LocalDateTime.now());
         contentShareRepository.save(share);
 
         var found = contentShareRepository.findByToken("token-1");

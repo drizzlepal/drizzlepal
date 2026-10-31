@@ -14,11 +14,16 @@ public class UpdateProviderAppDto implements ApplicationDto {
     /**
      * 构造更新提供商命令。
      *
-     * @param id           提供商ID
-     * @param name         提供商名称
-     * @param baseUrl      Base URL
-     * @param apiKey       API Key
-     * @param defaultModel 默认模型
+     * @param id
+     *        提供商ID
+     * @param name
+     *        提供商名称
+     * @param baseUrl
+     *        Base URL
+     * @param apiKey
+     *        API Key
+     * @param defaultModel
+     *        默认模型
      */
     public UpdateProviderAppDto(String id, String name, String baseUrl, String apiKey, String defaultModel) {
         this.id = id;

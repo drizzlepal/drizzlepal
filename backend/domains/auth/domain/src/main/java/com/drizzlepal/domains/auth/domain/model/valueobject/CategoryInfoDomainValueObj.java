@@ -28,7 +28,8 @@ public final class CategoryInfoDomainValueObj extends AbstractDomainValueObject 
      * @param children
      *        子类别列表
      */
-    public CategoryInfoDomainValueObj(String id, String name, String parentId, List<CategoryInfoDomainValueObj> children) {
+    public CategoryInfoDomainValueObj(String id, String name, String parentId,
+            List<CategoryInfoDomainValueObj> children) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;

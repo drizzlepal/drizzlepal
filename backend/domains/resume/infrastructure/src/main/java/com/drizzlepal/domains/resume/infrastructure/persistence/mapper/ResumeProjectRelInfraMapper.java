@@ -13,7 +13,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Resum
 
 /** 简历-项目经历关联 Mapper（原生 SQL，先删后插）。 */
 @Mapper
-public  interface ResumeProjectRelInfraMapper extends InfrastructureMapper<Object> {
+public interface ResumeProjectRelInfraMapper extends InfrastructureMapper<Object> {
 
     @Insert("""
             insert into resume_project_rel(resume_id, project_id, sort, created_at)

@@ -43,7 +43,7 @@ import jakarta.validation.Valid;
 @Tag(name = "个人简历")
 @RestController
 @RequestMapping("/api/resumes")
-public  class ResumeInfraController implements InfrastructureController {
+public class ResumeInfraController implements InfrastructureController {
 
     private final ResumeAppService resumeService;
 
@@ -52,10 +52,12 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 构造 ResumeInfraController。
      *
-     * @param resumeService        简历应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param resumeService
+     *        简历应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ResumeInfraController (ResumeAppService resumeService, TokenContextProvider tokenContextProvider) {
+    public ResumeInfraController(ResumeAppService resumeService, TokenContextProvider tokenContextProvider) {
         this.resumeService = resumeService;
         this.tokenContextProvider = tokenContextProvider;
     }
@@ -63,10 +65,14 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 分页查询个人简历。
      *
-     * @param page    页码
-     * @param size    每页大小
-     * @param keyword 关键字（匹配名称/目标岗位）
-     * @param status  简历状态
+     * @param page
+     *        页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字（匹配名称/目标岗位）
+     * @param status
+     *        简历状态
      * @return 简历分页结果
      */
     @Operation(summary = "分页查询个人简历")
@@ -86,7 +92,8 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 创建个人简历。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的简历
      */
     @Operation(summary = "创建个人简历")
@@ -102,7 +109,8 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 查询个人简历详情。
      *
-     * @param id 简历 ID
+     * @param id
+     *        简历 ID
      * @return 简历详情
      */
     @Operation(summary = "查询个人简历详情")
@@ -115,8 +123,10 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 更新个人简历（含状态变更）。
      *
-     * @param id      简历 ID
-     * @param request 更新请求
+     * @param id
+     *        简历 ID
+     * @param request
+     *        更新请求
      * @return 更新后的简历
      */
     @Operation(summary = "更新个人简历")
@@ -133,7 +143,8 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 删除个人简历（含技能/项目关联清理）。
      *
-     * @param id 简历 ID
+     * @param id
+     *        简历 ID
      * @return 空响应
      */
     @Operation(summary = "删除个人简历")
@@ -148,8 +159,10 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 整体替换简历技能列表。
      *
-     * @param id      简历 ID
-     * @param request 技能标识列表
+     * @param id
+     *        简历 ID
+     * @param request
+     *        技能标识列表
      * @return 空响应
      */
     @Operation(summary = "替换简历技能")
@@ -166,8 +179,10 @@ public  class ResumeInfraController implements InfrastructureController {
     /**
      * 整体替换简历项目经历列表。
      *
-     * @param id      简历 ID
-     * @param request 项目经历标识列表
+     * @param id
+     *        简历 ID
+     * @param request
+     *        项目经历标识列表
      * @return 空响应
      */
     @Operation(summary = "替换简历项目经历")

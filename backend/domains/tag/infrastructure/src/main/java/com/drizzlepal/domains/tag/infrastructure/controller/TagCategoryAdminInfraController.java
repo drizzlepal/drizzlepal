@@ -38,13 +38,13 @@ import jakarta.validation.Valid;
 @Tag(name = "标签类别管理")
 @RestController
 @RequestMapping("/api/admin/tag-categories")
-public  class TagCategoryAdminInfraController implements InfrastructureController {
+public class TagCategoryAdminInfraController implements InfrastructureController {
 
     private final TagCategoryAppService tagCategoryAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public TagCategoryAdminInfraController (TagCategoryAppService tagCategoryAdminService,
+    public TagCategoryAdminInfraController(TagCategoryAppService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {
         this.tagCategoryAdminService = tagCategoryAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -53,7 +53,8 @@ public  class TagCategoryAdminInfraController implements InfrastructureControlle
     /**
      * 创建标签类别。
      *
-     * @param request 创建标签类别请求
+     * @param request
+     *        创建标签类别请求
      * @return 创建后的标签类别响应
      */
     @Operation(summary = "创建标签类别")
@@ -69,8 +70,10 @@ public  class TagCategoryAdminInfraController implements InfrastructureControlle
     /**
      * 更新标签类别。
      *
-     * @param id      标签类别ID
-     * @param request 更新标签类别请求
+     * @param id
+     *        标签类别ID
+     * @param request
+     *        更新标签类别请求
      * @return 更新后的标签类别响应
      */
     @Operation(summary = "更新标签类别")
@@ -107,9 +110,12 @@ public  class TagCategoryAdminInfraController implements InfrastructureControlle
     /**
      * 分页查询标签类别。
      *
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 名称关键字
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
      * @return 标签类别分页响应
      */
     @Operation(summary = "分页查询标签类别")
@@ -128,7 +134,8 @@ public  class TagCategoryAdminInfraController implements InfrastructureControlle
     /**
      * 删除标签类别。
      *
-     * @param id 标签类别ID
+     * @param id
+     *        标签类别ID
      * @return 无内容响应
      */
     @Operation(summary = "删除标签类别")

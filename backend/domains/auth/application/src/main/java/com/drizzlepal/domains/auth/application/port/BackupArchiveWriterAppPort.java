@@ -9,6 +9,7 @@ import com.drizzlepal.domains.common.application.port.ApplicationPort;
 
 public interface BackupArchiveWriterAppPort extends ApplicationPort {
 
-    byte[] write(BackupManifestAppModel manifest, List<TableSqlFileAppModel> sqlFiles, List<BackupObjectFileAppModel> objectFiles);
+    byte[] write(BackupManifestAppModel manifest, List<TableSqlFileAppModel> sqlFiles,
+            List<BackupObjectFileAppModel> objectFiles);
 
 }

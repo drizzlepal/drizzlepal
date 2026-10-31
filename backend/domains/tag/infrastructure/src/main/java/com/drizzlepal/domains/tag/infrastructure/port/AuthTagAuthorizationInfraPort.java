@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.Collection;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
 import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
 
 @Component
-public  class AuthTagAuthorizationInfraPort implements TagAuthorizationAppPort, InfrastructurePort {
+public class AuthTagAuthorizationInfraPort implements TagAuthorizationAppPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;
@@ -49,9 +50,9 @@ public  class AuthTagAuthorizationInfraPort implements TagAuthorizationAppPort, 
     public void ensureTagInScope(String operatorId, String tagId, Collection<String> categoryIds, String createdBy,
             String resourceId) {
         TagDataScopeAppDto scope = resolveDataScope(operatorId, resourceId);
-        boolean allowed = com.drizzlepal.domains.auth.api.result.ResourceAccessDecisionRpcApiResult.allowsTag(scope.isSelfOnly(),
-                operatorId, tagId, categoryIds, scope.getCategoryWhitelist(), scope.getCategoryBlacklist(),
-                scope.getTagWhitelist(), scope.getTagBlacklist(), createdBy);
+        boolean allowed = com.drizzlepal.domains.auth.api.result.ResourceAccessDecisionRpcApiResult.allowsTag(
+                scope.isSelfOnly(), operatorId, tagId, categoryIds, scope.getCategoryWhitelist(),
+                scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist(), createdBy);
         if (!allowed) {
             throw new AccessDeniedException("仅允许操作授权范围内的标签数据");
         }

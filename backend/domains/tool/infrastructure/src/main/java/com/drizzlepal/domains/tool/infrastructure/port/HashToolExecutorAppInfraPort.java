@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.security.MessageDigest;
@@ -13,7 +14,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** 摘要哈希工具执行器（MD5/SHA-1/SHA-256/SHA-512，输出 Hex）。 */
 @Component
-public  class HashToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class HashToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {

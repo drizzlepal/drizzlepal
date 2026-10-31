@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.mapper;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -8,6 +9,6 @@ import org.apache.ibatis.annotations.Mapper;
 
 /** 设置项 Mapper。 */
 @Mapper
-public  interface SettingInfraMapper extends InfrastructureMapper<SettingInfraDataObj> {
+public interface SettingInfraMapper extends InfrastructureMapper<SettingInfraDataObj> {
 
 }

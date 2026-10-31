@@ -27,8 +27,8 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
 
     private final DomainLogger domainLogger;
 
-    public ShiftAdminAppServiceImpl(DoctorShiftRepositoryDomainRepository doctorShiftRepository, StaffingQueryPortDomainPort staffingQueryPort,
-            DomainLogger domainLogger) {
+    public ShiftAdminAppServiceImpl(DoctorShiftRepositoryDomainRepository doctorShiftRepository,
+            StaffingQueryPortDomainPort staffingQueryPort, DomainLogger domainLogger) {
         this.doctorShiftRepository = doctorShiftRepository;
         this.staffingQueryPort = staffingQueryPort;
         this.domainLogger = domainLogger;
@@ -46,9 +46,9 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
                 if (doctorShiftRepository.existsByDoctorIdAndDateAndPeriod(command.getDoctorId(), date, period)) {
                     continue;
                 }
-                DoctorShiftDomainAggregate shift = new DoctorShiftDomainAggregate(new DoctorShiftIdDomainValueObj(UUID.randomUUID().toString()),
-                        command.getDoctorId(), deptId, date, period, command.getTimeRange(), command.getFee(),
-                        command.getTotalQuota());
+                DoctorShiftDomainAggregate shift = new DoctorShiftDomainAggregate(
+                        new DoctorShiftIdDomainValueObj(UUID.randomUUID().toString()), command.getDoctorId(), deptId,
+                        date, period, command.getTimeRange(), command.getFee(), command.getTotalQuota());
                 doctorShiftRepository.save(shift);
                 created++;
             }
@@ -61,8 +61,8 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
     @Override
     public PageResult<ShiftAppDto> page(String doctorId, String deptId, LocalDate dateFrom, LocalDate dateTo, int page,
             int size) {
-        PageResult<DoctorShiftDomainAggregate> doctorPageResult = doctorShiftRepository.page(doctorId, deptId, dateFrom, dateTo, page,
-                size);
+        PageResult<DoctorShiftDomainAggregate> doctorPageResult = doctorShiftRepository.page(doctorId, deptId, dateFrom,
+                dateTo, page, size);
         return new PageResult<>(doctorPageResult.getRecords().stream().map(this::toResult).toList(),
                 doctorPageResult.getTotal(), doctorPageResult.getPage(), doctorPageResult.getSize());
     }

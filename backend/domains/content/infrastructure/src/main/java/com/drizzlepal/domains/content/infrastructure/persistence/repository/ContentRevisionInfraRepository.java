@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.util.List;
@@ -14,7 +15,12 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentR
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class ContentRevisionInfraRepository extends BaseMybatisPlusRepository<ContentRevisionInfraMapper, ContentRevisionInfraDataObj> implements ContentRevisionRepositoryDomainRepository, InfrastructureRepository {
+public class ContentRevisionInfraRepository
+        extends
+            BaseMybatisPlusRepository<ContentRevisionInfraMapper, ContentRevisionInfraDataObj>
+        implements
+            ContentRevisionRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ContentRevisionInfraMapper contentRevisionMapper;
 
@@ -23,10 +29,12 @@ public  class ContentRevisionInfraRepository extends BaseMybatisPlusRepository<C
     /**
      * 构造 ContentRevisionInfraRepository。
      *
-     * @param contentRevisionMapper    内容修订 Mapper
-     * @param contentRevisionAssembler 内容修订装配器
+     * @param contentRevisionMapper
+     *        内容修订 Mapper
+     * @param contentRevisionAssembler
+     *        内容修订装配器
      */
-    public ContentRevisionInfraRepository (ContentRevisionInfraMapper contentRevisionMapper,
+    public ContentRevisionInfraRepository(ContentRevisionInfraMapper contentRevisionMapper,
             ContentRevisionInfraAssembler contentRevisionAssembler) {
         super(contentRevisionMapper);
 

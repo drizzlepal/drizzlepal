@@ -4,8 +4,8 @@ package com.drizzlepal.domains.common.domain.exception;
  * 统一错误响应体：被 Web 异常处理器与网关限流共用，序列化到 HTTP 响应体。
  *
  * <p>
- * 状态码走 HTTP status，traceId 既回写到 {@code X-Trace-Id} 响应头，也带入响应体
- * 供前端 toast 直接展示（增强报障闭环）。
+ * 状态码走 HTTP status，traceId 既回写到 {@code X-Trace-Id} 响应头，也带入响应体 供前端 toast
+ * 直接展示（增强报障闭环）。
  * </p>
  *
  * @param code

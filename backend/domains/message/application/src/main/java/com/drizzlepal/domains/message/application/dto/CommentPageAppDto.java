@@ -16,10 +16,14 @@ public class CommentPageAppDto implements ApplicationDto {
     /**
      * 构造评论分页查询命令。
      *
-     * @param targetType 目标资源类型
-     * @param targetId   目标资源主键 ID
-     * @param page       页码，从 1 开始
-     * @param size       每页大小
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param page
+     *        页码，从 1 开始
+     * @param size
+     *        每页大小
      */
     public CommentPageAppDto(String targetType, String targetId, int page, int size) {
         this.targetType = targetType;

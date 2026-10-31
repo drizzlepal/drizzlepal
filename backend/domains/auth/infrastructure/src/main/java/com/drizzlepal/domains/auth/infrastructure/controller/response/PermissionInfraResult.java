@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -7,7 +8,7 @@ import java.util.Set;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "权限响应")
-public  class PermissionInfraResult implements InfrastructureResponse {
+public class PermissionInfraResult implements InfrastructureResponse {
 
     @Schema(description = "权限编码")
     private String id;
@@ -33,21 +34,29 @@ public  class PermissionInfraResult implements InfrastructureResponse {
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 
-    public PermissionInfraResult () {}
+    public PermissionInfraResult() {}
 
     /**
      * 构造 权限响应。
      *
-     * @param id          权限编码
-     * @param name        权限名称
-     * @param resourceIds 资源编码集合
-     * @param createdBy   创建人
-     * @param updatedBy   更新人
-     * @param createdAt   创建时间
-     * @param updatedAt   更新时间
-     * @param builtIn     是否系统内置
+     * @param id
+     *        权限编码
+     * @param name
+     *        权限名称
+     * @param resourceIds
+     *        资源编码集合
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
      */
-    public PermissionInfraResult (String id, String name, Set<String> resourceIds, String createdBy, String updatedBy,
+    public PermissionInfraResult(String id, String name, Set<String> resourceIds, String createdBy, String updatedBy,
             LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;

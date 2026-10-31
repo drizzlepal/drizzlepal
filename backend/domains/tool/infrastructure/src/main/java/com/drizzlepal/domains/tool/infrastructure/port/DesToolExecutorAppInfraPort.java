@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -24,7 +25,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
  * </p>
  */
 @Component
-public  class DesToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class DesToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     private static final int DES_BLOCK = 8;
 
@@ -39,7 +40,8 @@ public  class DesToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         String text = ExecutorParamsDomainInfraPort.requireStr(params, "text", "文本");
         String key = ExecutorParamsDomainInfraPort.requireStr(params, "key", "密钥");
         String mode = ExecutorParamsDomainInfraPort.choice(params, "mode", "CBC", "CBC", "ECB");
-        String padding = ExecutorParamsDomainInfraPort.choice(params, "padding", "PKCS5Padding", "PKCS5Padding", "NoPadding");
+        String padding = ExecutorParamsDomainInfraPort.choice(params, "padding", "PKCS5Padding", "PKCS5Padding",
+                "NoPadding");
         byte[] raw = key.getBytes(StandardCharsets.UTF_8);
         byte[] normalized = new byte[DES_BLOCK];
         System.arraycopy(raw, 0, normalized, 0, Math.min(raw.length, DES_BLOCK));
@@ -55,7 +57,8 @@ public  class DesToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         } catch (ToolExecutionExceptionDomainException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new ToolExecutionExceptionDomainException("DES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败", ex);
+            throw new ToolExecutionExceptionDomainException("DES " + ("encrypt".equals(action) ? "加密" : "解密") + "失败",
+                    ex);
         }
     }
 
@@ -76,7 +79,8 @@ public  class DesToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         byte[] payload = new byte[iv.length + encrypted.length];
         System.arraycopy(iv, 0, payload, 0, iv.length);
         System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
-        return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainInfraPort.toHex(iv), "mode", mode);
+        return Map.of("result", encoder.encodeToString(payload), "iv", ExecutorParamsDomainInfraPort.toHex(iv), "mode",
+                mode);
     }
 
     private Map<String, Object> decrypt(Cipher cipher, SecretKeySpec secretKey, String text, Base64.Decoder decoder,

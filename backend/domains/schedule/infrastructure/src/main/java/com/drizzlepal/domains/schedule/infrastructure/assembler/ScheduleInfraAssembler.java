@@ -12,22 +12,24 @@ import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomain
 import com.drizzlepal.domains.schedule.infrastructure.persistence.dataobject.ScheduleInfraDataObj;
 
 @Component
-public  class ScheduleInfraAssembler implements InfrastructureAssembler {
+public class ScheduleInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 数据对象转领域聚合。
      *
-     * @param dataObject 日程数据对象
+     * @param dataObject
+     *        日程数据对象
      * @return 日程领域聚合，入参为空时返回 null
      */
     public ScheduleDomainAggregate toDomain(ScheduleInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        ScheduleDomainAggregate schedule = new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(dataObject.getId()), dataObject.getOwnerId(),
-                dataObject.getTitle(), dataObject.getDescription(), dataObject.getStartTime(), dataObject.getEndTime(),
-                Boolean.TRUE.equals(dataObject.getAllDay()), dataObject.getLocation(),
-                SchedulePriorityDomainEnum.valueOf(dataObject.getPriority()), ScheduleStatusDomainEnum.valueOf(dataObject.getStatus()));
+        ScheduleDomainAggregate schedule = new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(dataObject.getId()),
+                dataObject.getOwnerId(), dataObject.getTitle(), dataObject.getDescription(), dataObject.getStartTime(),
+                dataObject.getEndTime(), Boolean.TRUE.equals(dataObject.getAllDay()), dataObject.getLocation(),
+                SchedulePriorityDomainEnum.valueOf(dataObject.getPriority()),
+                ScheduleStatusDomainEnum.valueOf(dataObject.getStatus()));
         schedule.setCreatedBy(dataObject.getCreatedBy());
         schedule.setUpdatedBy(dataObject.getUpdatedBy());
         schedule.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
@@ -41,8 +43,10 @@ public  class ScheduleInfraAssembler implements InfrastructureAssembler {
     /**
      * 数据对象转领域聚合，并附加标签标识列表。
      *
-     * @param dataObject 日程数据对象
-     * @param tagIds     标签标识列表
+     * @param dataObject
+     *        日程数据对象
+     * @param tagIds
+     *        标签标识列表
      * @return 日程领域聚合
      */
     public ScheduleDomainAggregate toDomain(ScheduleInfraDataObj dataObject, List<String> tagIds) {
@@ -56,7 +60,8 @@ public  class ScheduleInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转数据对象。
      *
-     * @param schedule 日程领域聚合
+     * @param schedule
+     *        日程领域聚合
      * @return 日程数据对象
      */
     public ScheduleInfraDataObj toDataObject(ScheduleDomainAggregate schedule) {

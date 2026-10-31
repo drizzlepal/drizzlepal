@@ -28,7 +28,8 @@ public final class ContentSearchOutcomeDomainValueObj extends AbstractDomainValu
      * @param highlights
      *        各内容的高亮片段映射
      */
-    public ContentSearchOutcomeDomainValueObj(List<String> contentIds, long total, Map<String, ContentSearchHighlightDomainValueObj> highlights) {
+    public ContentSearchOutcomeDomainValueObj(List<String> contentIds, long total,
+            Map<String, ContentSearchHighlightDomainValueObj> highlights) {
         this.contentIds = contentIds;
         this.total = total;
         this.highlights = highlights;

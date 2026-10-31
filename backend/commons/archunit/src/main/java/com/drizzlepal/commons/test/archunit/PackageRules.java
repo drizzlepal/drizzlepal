@@ -156,17 +156,21 @@ public class PackageRules extends ArchUnitRuleAbstract {
     /**
      * 单个包的规范。
      *
-     * @param path      相对路径，如 domain.service
-     * @param purpose   这个包的作用
-     * @param contains  应该放什么
-     * @param forbidden 禁止出现什么（依赖、写法、内容）
-     * @param naming    类命名约定
+     * @param path
+     *        相对路径，如 domain.service
+     * @param purpose
+     *        这个包的作用
+     * @param contains
+     *        应该放什么
+     * @param forbidden
+     *        禁止出现什么（依赖、写法、内容）
+     * @param naming
+     *        类命名约定
      *
-     *                  注意：contains / forbidden / naming 是给开发者看的规范说明，本类不会逐项校验。
-     *                  其中依赖方向类的禁止项由 本类的依赖方向规则自动检查，类命名、公开 setter、 PO
-     *                  外泄等其余条目目前属于人工评审项。
+     *        注意：contains / forbidden / naming 是给开发者看的规范说明，本类不会逐项校验。
+     *        其中依赖方向类的禁止项由 本类的依赖方向规则自动检查，类命名、公开 setter、 PO 外泄等其余条目目前属于人工评审项。
      */
-    record PackageRule(String path, String purpose, String contains, String forbidden, String naming) {}
+    record PackageRule(String path, String purpose, String contains, String forbidden, String naming) { }
 
     private static void add(Map<String, PackageRule> m, String path, String purpose, String contains, String forbidden,
             String naming) {

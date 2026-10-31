@@ -16,8 +16,7 @@ public class TtlEvictionStrategy implements EvictionStrategy {
             Comparator.comparingLong(Map.Entry::getValue));
 
     /** 构造 TTL 策略。 */
-    public TtlEvictionStrategy() {
-    }
+    public TtlEvictionStrategy() {}
 
     @Override
     public void onPut(String key, long expireAtMillis) {

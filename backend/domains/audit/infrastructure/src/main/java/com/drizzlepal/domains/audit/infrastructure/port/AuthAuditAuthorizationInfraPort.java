@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import jakarta.annotation.Resource;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
  * 基于 Dubbo AuthRpcApi 的 audit 域授权端口实现。
  */
 @Component
-public  class AuthAuditAuthorizationInfraPort implements AuditAuthorizationAppPort, InfrastructurePort {
+public class AuthAuditAuthorizationInfraPort implements AuditAuthorizationAppPort, InfrastructurePort {
 
     @Resource
     private AuthRpcApi authApiService;

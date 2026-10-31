@@ -1,9 +1,10 @@
 package com.drizzlepal.domains.tag.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
 
-public  class TagCategoryInfraResult implements InfrastructureResponse {
+public class TagCategoryInfraResult implements InfrastructureResponse {
 
     private final String id;
     private final String name;
@@ -19,19 +20,29 @@ public  class TagCategoryInfraResult implements InfrastructureResponse {
     /**
      * 构造标签类别响应。
      *
-     * @param id          类别ID
-     * @param name        类别名称
-     * @param parentId    父类别ID
-     * @param sort        排序
-     * @param description 描述
-     * @param createdBy   创建人
-     * @param updatedBy   更新人
-     * @param createdAt   创建时间
-     * @param updatedAt   更新时间
-     * @param builtIn     是否系统内置
+     * @param id
+     *        类别ID
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID
+     * @param sort
+     *        排序
+     * @param description
+     *        描述
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param builtIn
+     *        是否系统内置
      */
-    public TagCategoryInfraResult (String id, String name, String parentId, int sort, String description, String createdBy,
-            String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
+    public TagCategoryInfraResult(String id, String name, String parentId, int sort, String description,
+            String createdBy, String updatedBy, LocalDateTime createdAt, LocalDateTime updatedAt, boolean builtIn) {
         this.id = id;
         this.name = name;
         this.parentId = parentId;

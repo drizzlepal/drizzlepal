@@ -5,7 +5,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 import jakarta.validation.constraints.NotBlank;
 
 /** 创建简历请求。 */
-public  class ResumeCreateInfraRequest implements InfrastructureRequest {
+public class ResumeCreateInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String name;

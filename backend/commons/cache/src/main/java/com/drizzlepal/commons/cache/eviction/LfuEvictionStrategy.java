@@ -6,7 +6,9 @@ import java.util.Map;
 
 /**
  * LFU 淘汰策略：频次桶（频次 → 桶内 FIFO 链）+ 最小频次指针，写入与访问均 O(1) 均摊。
- * <p>内部方法以对象锁串行，避免分段结构的竞态。</p>
+ * <p>
+ * 内部方法以对象锁串行，避免分段结构的竞态。
+ * </p>
  */
 public class LfuEvictionStrategy implements EvictionStrategy {
 
@@ -63,8 +65,7 @@ public class LfuEvictionStrategy implements EvictionStrategy {
             if (bucket.isEmpty()) {
                 buckets.remove(current);
                 if (minFrequency == current) {
-                    minFrequency = buckets.isEmpty() ? 0L
-                            : buckets.keySet().stream().min(Long::compare).orElse(0L);
+                    minFrequency = buckets.isEmpty() ? 0L : buckets.keySet().stream().min(Long::compare).orElse(0L);
                 }
             }
         }

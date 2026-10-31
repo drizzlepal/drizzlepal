@@ -55,8 +55,8 @@ public class DoctorDomainAggregate extends AbstractAuditableAggregate {
      * @param studioId
      *        名医工作室标识
      */
-    public DoctorDomainAggregate(DoctorIdDomainValueObj id, String deptId, String name, DoctorTitleDomainEnum title, List<String> skills, String intro,
-            String avatar, boolean accepting, String studioId) {
+    public DoctorDomainAggregate(DoctorIdDomainValueObj id, String deptId, String name, DoctorTitleDomainEnum title,
+            List<String> skills, String intro, String avatar, boolean accepting, String studioId) {
         this.id = id;
         this.deptId = requireText(deptId, "所属科室不能为空");
         this.name = requireText(name, "医生姓名不能为空");
@@ -130,8 +130,8 @@ public class DoctorDomainAggregate extends AbstractAuditableAggregate {
      * @param studioId
      *        名医工作室标识
      */
-    public void updateProfile(String name, DoctorTitleDomainEnum title, List<String> skills, String intro, String avatar,
-            String studioId) {
+    public void updateProfile(String name, DoctorTitleDomainEnum title, List<String> skills, String intro,
+            String avatar, String studioId) {
         this.name = requireText(name, "医生姓名不能为空");
         this.title = title == null ? DoctorTitleDomainEnum.ATTENDING : title;
         this.skills = normalize(skills);
@@ -172,8 +172,7 @@ public class DoctorDomainAggregate extends AbstractAuditableAggregate {
         if (skills == null) {
             return List.of();
         }
-        return skills.stream().filter(Objects::nonNull).map(String::trim).filter(s -> !s.isBlank()).distinct()
-                .toList();
+        return skills.stream().filter(Objects::nonNull).map(String::trim).filter(s -> !s.isBlank()).distinct().toList();
     }
 
     private String requireText(String value, String message) {

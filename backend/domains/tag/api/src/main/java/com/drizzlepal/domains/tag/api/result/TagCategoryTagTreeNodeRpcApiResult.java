@@ -25,13 +25,20 @@ public class TagCategoryTagTreeNodeRpcApiResult implements RpcApiResult {
     /**
      * 构造标签类别树节点结果。
      *
-     * @param id          标识
-     * @param name        名称
-     * @param parentId    父节点标识
-     * @param sort        排序值
-     * @param description 描述
-     * @param children    子节点列表
-     * @param tags        标签列表
+     * @param id
+     *        标识
+     * @param name
+     *        名称
+     * @param parentId
+     *        父节点标识
+     * @param sort
+     *        排序值
+     * @param description
+     *        描述
+     * @param children
+     *        子节点列表
+     * @param tags
+     *        标签列表
      */
     public TagCategoryTagTreeNodeRpcApiResult(String id, String name, String parentId, int sort, String description,
             List<TagCategoryTagTreeNodeRpcApiResult> children, List<TagRpcApiResult> tags) {

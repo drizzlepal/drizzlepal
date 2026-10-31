@@ -83,9 +83,10 @@ class ContentQueryImplIntegrationTest extends AbstractIntegrationTest {
         return content(id, ownerId, title, type, List.of());
     }
 
-    private ContentDomainAggregate content(String id, String ownerId, String title, ContentTypeDomainEnum type, List<String> tagIds) {
-        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, type, title, "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.PUBLISHED,
-                VisibilityDomainEnum.PUBLIC, null, tagIds);
+    private ContentDomainAggregate content(String id, String ownerId, String title, ContentTypeDomainEnum type,
+            List<String> tagIds) {
+        return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, type, title, "摘要", "MARKDOWN", "正文",
+                ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null, tagIds);
     }
 
 }

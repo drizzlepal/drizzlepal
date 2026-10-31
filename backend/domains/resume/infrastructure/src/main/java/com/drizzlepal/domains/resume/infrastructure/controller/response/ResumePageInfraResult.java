@@ -5,7 +5,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 简历分页响应。 */
-public  class ResumePageInfraResult implements InfrastructureResponse {
+public class ResumePageInfraResult implements InfrastructureResponse {
 
     private final List<ResumeInfraResult> records;
 
@@ -18,12 +18,16 @@ public  class ResumePageInfraResult implements InfrastructureResponse {
     /**
      * 构造简历分页响应。
      *
-     * @param records 当前页记录
-     * @param total   总记录数
-     * @param page    当前页码
-     * @param size    每页大小
+     * @param records
+     *        当前页记录
+     * @param total
+     *        总记录数
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
      */
-    public ResumePageInfraResult (List<ResumeInfraResult> records, long total, int page, int size) {
+    public ResumePageInfraResult(List<ResumeInfraResult> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
@@ -23,11 +24,14 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SessionInfr
 
 @Repository
 @ConditionalOnProperty(name = "drizzlepal.auth.tokenStore.provider", havingValue = "DB", matchIfMissing = true)
-public  class SessionInfraRepository extends BaseMybatisPlusRepository<SessionInfraMapper, SessionInfraDataObj> implements SessionRepositoryDomainRepository, InfrastructureRepository {
+public class SessionInfraRepository extends BaseMybatisPlusRepository<SessionInfraMapper, SessionInfraDataObj>
+        implements
+            SessionRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final SessionInfraMapper sessionMapper;
 
-    public SessionInfraRepository (SessionInfraMapper sessionMapper) {
+    public SessionInfraRepository(SessionInfraMapper sessionMapper) {
         super(sessionMapper);
         this.sessionMapper = sessionMapper;
     }
@@ -60,9 +64,10 @@ public  class SessionInfraRepository extends BaseMybatisPlusRepository<SessionIn
 
     @Override
     public Optional<SessionDomainAggregate> findActiveById(SessionIdDomainValueObj sessionId) {
-        SessionInfraDataObj sessionDO = sessionMapper.selectOne(new LambdaQueryWrapper<SessionInfraDataObj>()
-                .eq(SessionInfraDataObj::getId, sessionId.getValue()).eq(SessionInfraDataObj::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
-                .gt(SessionInfraDataObj::getExpiresAt, LocalDateTime.now()));
+        SessionInfraDataObj sessionDO = sessionMapper.selectOne(
+                new LambdaQueryWrapper<SessionInfraDataObj>().eq(SessionInfraDataObj::getId, sessionId.getValue())
+                        .eq(SessionInfraDataObj::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
+                        .gt(SessionInfraDataObj::getExpiresAt, LocalDateTime.now()));
         if (sessionDO == null) {
             return Optional.empty();
         }
@@ -71,9 +76,10 @@ public  class SessionInfraRepository extends BaseMybatisPlusRepository<SessionIn
 
     @Override
     public List<SessionDomainAggregate> findActiveByUserId(UserIdDomainValueObj userId) {
-        List<SessionInfraDataObj> sessionDOS = sessionMapper.selectList(new LambdaQueryWrapper<SessionInfraDataObj>()
-                .eq(SessionInfraDataObj::getUserId, userId.getValue()).eq(SessionInfraDataObj::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
-                .gt(SessionInfraDataObj::getExpiresAt, LocalDateTime.now()));
+        List<SessionInfraDataObj> sessionDOS = sessionMapper.selectList(
+                new LambdaQueryWrapper<SessionInfraDataObj>().eq(SessionInfraDataObj::getUserId, userId.getValue())
+                        .eq(SessionInfraDataObj::getStatus, SessionStatusDomainValueObj.ACTIVE.name())
+                        .gt(SessionInfraDataObj::getExpiresAt, LocalDateTime.now()));
         return sessionDOS.stream().map(SessionInfraAssembler::toDomain).toList();
     }
 

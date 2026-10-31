@@ -5,7 +5,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容标签响应。标签可同时属于多个类别。 */
-public  class ContentTagInfraResult implements InfrastructureResponse {
+public class ContentTagInfraResult implements InfrastructureResponse {
 
     private final String id;
 
@@ -20,13 +20,18 @@ public  class ContentTagInfraResult implements InfrastructureResponse {
     /**
      * 构造 ContentTagInfraResult。
      *
-     * @param id          标签 ID
-     * @param name        标签名称
-     * @param categoryIds 所属类别 ID 列表（可同时属于多个类别）
-     * @param color       标签颜色
-     * @param description 标签描述
+     * @param id
+     *        标签 ID
+     * @param name
+     *        标签名称
+     * @param categoryIds
+     *        所属类别 ID 列表（可同时属于多个类别）
+     * @param color
+     *        标签颜色
+     * @param description
+     *        标签描述
      */
-    public ContentTagInfraResult (String id, String name, List<String> categoryIds, String color, String description) {
+    public ContentTagInfraResult(String id, String name, List<String> categoryIds, String color, String description) {
         this.id = id;
         this.name = name;
         this.categoryIds = categoryIds == null ? List.of() : List.copyOf(categoryIds);

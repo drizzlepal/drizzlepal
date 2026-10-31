@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.ArrayList;
@@ -14,7 +15,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** SQL 语句格式化工具执行器（关键字大写 + 主子句换行缩进，轻量实现）。 */
 @Component
-public  class SqlToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class SqlToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     private static final Set<String> KEYWORDS = Set.of("SELECT", "FROM", "WHERE", "GROUP", "ORDER", "BY", "HAVING",
             "LIMIT", "OFFSET", "INSERT", "INTO", "UPDATE", "DELETE", "SET", "VALUES", "JOIN", "LEFT", "RIGHT", "INNER",

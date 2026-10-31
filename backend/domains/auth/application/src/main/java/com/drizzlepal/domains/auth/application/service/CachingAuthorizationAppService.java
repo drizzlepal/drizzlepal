@@ -40,8 +40,8 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
             return cached.granted();
         }
         boolean granted = delegate.isResourceGranted(userId, resourceId);
-        cacheablePort.put(accessKey(userId, resourceId),
-                new CachedAccessAppModel(granted, null, null, null, null, null, null, null, null, null, null, null, null));
+        cacheablePort.put(accessKey(userId, resourceId), new CachedAccessAppModel(granted, null, null, null, null, null,
+                null, null, null, null, null, null, null));
         return granted;
     }
 
@@ -56,13 +56,13 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
         }
         try {
             DataScopeTypeDomainEnum resolved = delegate.resolveDataScope(userId, resourceId);
-            cacheablePort.put(accessKey(userId, resourceId), new CachedAccessAppModel(null, resolved.name(), null, null, null,
-                    null, null, null, null, null, null, null, null));
+            cacheablePort.put(accessKey(userId, resourceId), new CachedAccessAppModel(null, resolved.name(), null, null,
+                    null, null, null, null, null, null, null, null, null));
             return resolved;
         } catch (AccessDeniedException ex) {
             // 未配置策略属稳定事实，缓存空标记避免反复查库
-            cacheablePort.put(accessKey(userId, resourceId),
-                    new CachedAccessAppModel(null, "DENIED", null, null, null, null, null, null, null, null, null, null, null));
+            cacheablePort.put(accessKey(userId, resourceId), new CachedAccessAppModel(null, "DENIED", null, null, null,
+                    null, null, null, null, null, null, null, null));
             throw ex;
         }
     }
@@ -116,21 +116,26 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
         if (cached.selfOnly() == null) {
             return new ResourceAccessAppDto(true, null);
         }
-        return new ResourceAccessAppDto(true, new com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj(
-                Boolean.parseBoolean(cached.selfOnly()), orEmpty(cached.categoryWhitelist()),
-                orEmpty(cached.categoryBlacklist()), orEmpty(cached.tagWhitelist()), orEmpty(cached.tagBlacklist()),
-                orEmpty(cached.organizationWhitelist()), orEmpty(cached.organizationBlacklist()),
-                orEmpty(cached.ownerWhitelist()), orEmpty(cached.ownerBlacklist()),
-                orEmpty(cached.resourceTypeWhitelist()), orEmpty(cached.resourceTypeBlacklist())));
+        return new ResourceAccessAppDto(true,
+                new com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj(
+                        Boolean.parseBoolean(cached.selfOnly()), orEmpty(cached.categoryWhitelist()),
+                        orEmpty(cached.categoryBlacklist()), orEmpty(cached.tagWhitelist()),
+                        orEmpty(cached.tagBlacklist()), orEmpty(cached.organizationWhitelist()),
+                        orEmpty(cached.organizationBlacklist()), orEmpty(cached.ownerWhitelist()),
+                        orEmpty(cached.ownerBlacklist()), orEmpty(cached.resourceTypeWhitelist()),
+                        orEmpty(cached.resourceTypeBlacklist())));
     }
 
     private CachedAccessAppModel fromResult(ResourceAccessAppDto result) {
         if (!result.isGranted()) {
-            return new CachedAccessAppModel(false, null, null, null, null, null, null, null, null, null, null, null, null);
+            return new CachedAccessAppModel(false, null, null, null, null, null, null, null, null, null, null, null,
+                    null);
         }
-        com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj scope = result.getDataScope();
+        com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj scope = result
+                .getDataScope();
         if (scope == null) {
-            return new CachedAccessAppModel(true, null, null, null, null, null, null, null, null, null, null, null, null);
+            return new CachedAccessAppModel(true, null, null, null, null, null, null, null, null, null, null, null,
+                    null);
         }
         return new CachedAccessAppModel(true, null, String.valueOf(scope.isSelfOnly()), scope.getCategoryWhitelist(),
                 scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist(),

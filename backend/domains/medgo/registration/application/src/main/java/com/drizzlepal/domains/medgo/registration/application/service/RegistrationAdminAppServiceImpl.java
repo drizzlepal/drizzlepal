@@ -35,8 +35,8 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
     @Override
     public PageResult<RegistrationAppDto> page(String keyword, RegistrationStatusDomainEnum status, String deptId,
             LocalDate dateFrom, int page, int size) {
-        PageResult<RegistrationOrderDomainAggregate> registrationOrderPage = registrationOrderRepository.page(keyword, status, deptId,
-                dateFrom, page, size);
+        PageResult<RegistrationOrderDomainAggregate> registrationOrderPage = registrationOrderRepository.page(keyword,
+                status, deptId, dateFrom, page, size);
         return new PageResult<>(registrationOrderPage.getRecords().stream().map(this::toResult).toList(),
                 registrationOrderPage.getTotal(), page, size);
     }

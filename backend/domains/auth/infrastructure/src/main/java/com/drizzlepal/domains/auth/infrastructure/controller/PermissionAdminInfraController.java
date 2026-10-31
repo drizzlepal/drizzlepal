@@ -35,13 +35,13 @@ import jakarta.validation.Valid;
 @Tag(name = "权限管理")
 @RestController
 @RequestMapping("/api/admin/permissions")
-public  class PermissionAdminInfraController implements InfrastructureController {
+public class PermissionAdminInfraController implements InfrastructureController {
 
     private final PermissionAppService permissionAdminService;
 
     private final TokenContextProvider tokenContextProvider;
 
-    public PermissionAdminInfraController (PermissionAppService permissionAdminService,
+    public PermissionAdminInfraController(PermissionAppService permissionAdminService,
             TokenContextProvider tokenContextProvider) {
         this.permissionAdminService = permissionAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -50,7 +50,8 @@ public  class PermissionAdminInfraController implements InfrastructureController
     /**
      * 创建权限。
      *
-     * @param request 创建请求
+     * @param request
+     *        创建请求
      * @return 创建后的权限
      */
     @Operation(summary = "创建权限")
@@ -66,8 +67,10 @@ public  class PermissionAdminInfraController implements InfrastructureController
     /**
      * 更新权限。
      *
-     * @param id      权限编码
-     * @param request 更新请求
+     * @param id
+     *        权限编码
+     * @param request
+     *        更新请求
      * @return 更新后的权限
      */
     @Operation(summary = "更新权限")
@@ -83,7 +86,8 @@ public  class PermissionAdminInfraController implements InfrastructureController
     /**
      * 查询权限详情。
      *
-     * @param id 权限编码
+     * @param id
+     *        权限编码
      * @return 权限详情
      */
     @Operation(summary = "查询权限详情")
@@ -110,9 +114,12 @@ public  class PermissionAdminInfraController implements InfrastructureController
     /**
      * 分页查询权限。
      *
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 名称关键字
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
      * @return 权限分页结果
      */
     @Operation(summary = "分页查询权限")
@@ -122,16 +129,17 @@ public  class PermissionAdminInfraController implements InfrastructureController
         LogUtils.interfaceLog("接口调用 GET /api/admin/permissions page page={} size={} keyword={}", page, size, keyword);
         PageResult<PermissionAppDto> resultPage = permissionAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
-        List<PermissionInfraResult> records = resultPage.getRecords().stream().map(PermissionAdminInfraController::toResponse)
-                .toList();
-        return ResponseEntity.ok(
-                new PermissionPageInfraResult(records, resultPage.getTotal(), resultPage.getPage(), resultPage.getSize()));
+        List<PermissionInfraResult> records = resultPage.getRecords().stream()
+                .map(PermissionAdminInfraController::toResponse).toList();
+        return ResponseEntity.ok(new PermissionPageInfraResult(records, resultPage.getTotal(), resultPage.getPage(),
+                resultPage.getSize()));
     }
 
     /**
      * 删除权限。
      *
-     * @param id 权限编码
+     * @param id
+     *        权限编码
      * @return 无内容响应
      */
     @Operation(summary = "删除权限")
@@ -147,8 +155,9 @@ public  class PermissionAdminInfraController implements InfrastructureController
     }
 
     private static PermissionInfraResult toResponse(PermissionAppDto result) {
-        return new PermissionInfraResult(result.getId(), result.getName(), result.getResourceIds(), result.getCreatedBy(),
-                result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(), result.isBuiltIn());
+        return new PermissionInfraResult(result.getId(), result.getName(), result.getResourceIds(),
+                result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt(),
+                result.isBuiltIn());
     }
 
 }

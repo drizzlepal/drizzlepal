@@ -54,8 +54,7 @@ public record CacheProperties(CacheType type, Spec defaultSpec, Map<String, Spec
      *        淘汰策略名（LRU/LFU/FIFO/TTL）
      */
     public record Spec(Integer capacity, Duration expireAfterWrite, Duration expireAfterAccess,
-            EvictionPolicy evictionPolicy) {
-    }
+            EvictionPolicy evictionPolicy) {}
 
     /**
      * 补全缺省值的属性副本。
@@ -64,10 +63,10 @@ public record CacheProperties(CacheType type, Spec defaultSpec, Map<String, Spec
      */
     public CacheProperties normalized() {
         return new CacheProperties(type == null ? CacheType.LOCAL : type,
-                defaultSpec == null ? new Spec(null, null, null, null) : defaultSpec,
-                specs == null ? Map.of() : specs,
+                defaultSpec == null ? new Spec(null, null, null, null) : defaultSpec, specs == null ? Map.of() : specs,
                 l1ExpireAfterWrite == null ? Duration.ofMinutes(5) : l1ExpireAfterWrite,
-                invalidationChannel == null || invalidationChannel.isBlank() ? "drizzlepal:cache:invalidate"
+                invalidationChannel == null || invalidationChannel.isBlank()
+                        ? "drizzlepal:cache:invalidate"
                         : invalidationChannel);
     }
 

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -7,7 +8,7 @@ import java.util.UUID;
 
 /** 提供商响应。 */
 @Schema(description = "提供商响应")
-public  class ProviderInfraResult implements InfrastructureResponse {
+public class ProviderInfraResult implements InfrastructureResponse {
 
     @Schema(description = "提供商ID")
     private UUID id;

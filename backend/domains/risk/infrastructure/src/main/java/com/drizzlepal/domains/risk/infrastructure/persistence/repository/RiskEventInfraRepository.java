@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -25,11 +26,11 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 风险事件仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 降序。
  */
 @Repository
-public  class RiskEventInfraRepository implements RiskEventRepositoryDomainRepository, InfrastructureRepository {
+public class RiskEventInfraRepository implements RiskEventRepositoryDomainRepository, InfrastructureRepository {
 
     private final RiskEventInfraMapper mapper;
 
-    public RiskEventInfraRepository (RiskEventInfraMapper mapper) {
+    public RiskEventInfraRepository(RiskEventInfraMapper mapper) {
         this.mapper = mapper;
     }
 
@@ -73,9 +74,9 @@ public  class RiskEventInfraRepository implements RiskEventRepositoryDomainRepos
         }
         if (query.keyword() != null && !query.keyword().isBlank()) {
             wrapper.and(w -> {
-                    w.like(RiskEventInfraDataObj::getIdentifier, query.keyword()).or().like(RiskEventInfraDataObj::getMessage,
-                            query.keyword());
-                });
+                w.like(RiskEventInfraDataObj::getIdentifier, query.keyword()).or()
+                        .like(RiskEventInfraDataObj::getMessage, query.keyword());
+            });
         }
         wrapper.orderByDesc(RiskEventInfraDataObj::getOccurredAt);
         IPage<RiskEventInfraDataObj> iPage = mapper.selectPage(page, wrapper);

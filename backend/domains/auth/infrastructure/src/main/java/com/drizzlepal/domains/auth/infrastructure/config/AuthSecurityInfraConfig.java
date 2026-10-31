@@ -10,7 +10,7 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.infrastructure.port.BcryptPasswordEncoderInfraPort;
 
 @Configuration
-public  class AuthSecurityInfraConfig implements InfrastructureConfig {
+public class AuthSecurityInfraConfig implements InfrastructureConfig {
 
     @Bean
     public PasswordEncoderDomainPort passwordEncoder() {

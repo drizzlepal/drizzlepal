@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -23,7 +24,7 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainReposit
 
 @Component
 @DubboService
-public  class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
+public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
 
     private final AuthAppService authApplicationService;
 
@@ -31,7 +32,7 @@ public  class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
 
     private final AuthorizationAppService authorizationService;
 
-    public AuthInfraApi (AuthAppService authApplicationService, AuthorizationAppService authorizationService,
+    public AuthInfraApi(AuthAppService authApplicationService, AuthorizationAppService authorizationService,
             UserRepositoryDomainRepository userRepository) {
         this.authApplicationService = authApplicationService;
         this.authorizationService = authorizationService;
@@ -66,7 +67,8 @@ public  class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
     /**
      * 按 ID 批量获取用户简要信息（登录名等展示字段）。
      *
-     * @param command 查询命令
+     * @param command
+     *        查询命令
      * @return 用户简要信息列表（未命中的 ID 静默跳过）
      */
     @Override

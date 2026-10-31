@@ -50,8 +50,9 @@ public class ResumeDomainAggregate extends AbstractAuditableAggregate {
      * @param projectIds
      *        项目经历标识列表
      */
-    public ResumeDomainAggregate(ResumeIdDomainValueObj id, String ownerId, String name, String targetPosition, ResumeStatusDomainEnum status,
-            String templateId, String profileJson, List<String> skillIds, List<String> projectIds) {
+    public ResumeDomainAggregate(ResumeIdDomainValueObj id, String ownerId, String name, String targetPosition,
+            ResumeStatusDomainEnum status, String templateId, String profileJson, List<String> skillIds,
+            List<String> projectIds) {
         this.id = requireNotNull(id, "简历标识不能为空");
         this.ownerId = requireText(ownerId, "简历归属用户不能为空");
         this.name = requireText(name, "简历名称不能为空");

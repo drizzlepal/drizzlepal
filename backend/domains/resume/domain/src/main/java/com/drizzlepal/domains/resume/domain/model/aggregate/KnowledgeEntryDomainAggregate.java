@@ -43,8 +43,8 @@ public class KnowledgeEntryDomainAggregate extends AbstractAuditableAggregate {
      * @param skillIds
      *        关联技能标识列表
      */
-    public KnowledgeEntryDomainAggregate(KnowledgeEntryIdDomainValueObj id, String ownerId, String title, String summary, String body,
-            String bodyFormat, List<String> skillIds) {
+    public KnowledgeEntryDomainAggregate(KnowledgeEntryIdDomainValueObj id, String ownerId, String title,
+            String summary, String body, String bodyFormat, List<String> skillIds) {
         this.id = requireNotNull(id, "知识条目标识不能为空");
         this.ownerId = requireText(ownerId, "知识条目归属用户不能为空");
         this.title = requireText(title, "知识条目标题不能为空");

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -8,7 +9,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 @TableName("content_share")
-public  class ContentShareInfraDataObj implements InfrastructureDataObject {
+public class ContentShareInfraDataObj implements InfrastructureDataObject {
 
     @TableId(value = "token", type = IdType.INPUT)
     private String token;

@@ -79,8 +79,8 @@ class SkillControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(skillService.create(any(), eq("user-1")))
                 .thenReturn(new SkillAppDto("skill-1", "Java", "后端", 4, 3, "多年经验", List.of(), CREATED_AT));
-        String body = objectMapper.writeValueAsString(
-                java.util.Map.of("name", "Java", "category", "后端", "proficiency", 4, "years", 3, "description", "多年经验"));
+        String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "category", "后端", "proficiency",
+                4, "years", 3, "description", "多年经验"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
@@ -95,9 +95,8 @@ class SkillControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(skillService.findById("skill-1", "user-1"))
                 .thenReturn(new SkillAppDto("skill-1", "Java", "后端", 4, 3, "多年经验", List.of("kn-1"), CREATED_AT));
-        when(knowledgeService.list(null, "skill-1", "user-1")).thenReturn(
-                List.of(new KnowledgeAppDto("kn-1", "Spring 事务", "事务摘要", "事务正文", "markdown", List.of("skill-1"),
-                        CREATED_AT)));
+        when(knowledgeService.list(null, "skill-1", "user-1")).thenReturn(List.of(
+                new KnowledgeAppDto("kn-1", "Spring 事务", "事务摘要", "事务正文", "markdown", List.of("skill-1"), CREATED_AT)));
 
         TestIo.input("path", "/api/resumes/skills/skill-1/knowledge");
         TestIo.output("status", 200);

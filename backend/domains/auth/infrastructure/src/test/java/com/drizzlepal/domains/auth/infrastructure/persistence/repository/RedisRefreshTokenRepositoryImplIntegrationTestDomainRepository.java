@@ -29,7 +29,7 @@ import com.drizzlepal.commons.test.TestIo;
 @SpringBootTest(classes = RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository.TestConfig.class,
         properties = { "drizzlepal.auth.tokenStore.provider=REDIS" })
 @Testcontainers(disabledWithoutDocker = true)
-class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository{
+class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository {
 
     @MockBean
     private TagRpcApi tagApiService;
@@ -43,7 +43,7 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository{
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE,
                     classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryInfraPort.class) })
-    static class TestConfig {}
+    static class TestConfig { }
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
@@ -77,8 +77,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository{
         refreshTokenId = new RefreshTokenIdDomainValueObj("rt-" + now);
         sessionId = new SessionIdDomainValueObj("session-" + now);
         tokenHash = "hash-" + now;
-        refreshToken = new RefreshTokenDomainAggregate(refreshTokenId, sessionId, tokenHash, LocalDateTime.now().plusDays(30), null,
-                null);
+        refreshToken = new RefreshTokenDomainAggregate(refreshTokenId, sessionId, tokenHash,
+                LocalDateTime.now().plusDays(30), null, null);
     }
 
     @Test
@@ -99,7 +99,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository{
 
     @Test
     void findById_shouldReturnEmptyWhenNotFound() {
-        Optional<RefreshTokenDomainAggregate> found = repository.findById(new RefreshTokenIdDomainValueObj("non-existent"));
+        Optional<RefreshTokenDomainAggregate> found = repository
+                .findById(new RefreshTokenIdDomainValueObj("non-existent"));
 
         TestIo.input("refreshTokenId", "non-existent");
         TestIo.output("isEmpty", found.isEmpty());
@@ -155,8 +156,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository{
 
     @Test
     void findActiveByTokenHash_shouldReturnEmptyForExpiredToken() {
-        RefreshTokenDomainAggregate expired = new RefreshTokenDomainAggregate(refreshTokenId, sessionId, tokenHash, LocalDateTime.now().minusDays(1),
-                null, null);
+        RefreshTokenDomainAggregate expired = new RefreshTokenDomainAggregate(refreshTokenId, sessionId, tokenHash,
+                LocalDateTime.now().minusDays(1), null, null);
         repository.save(expired);
 
         Optional<RefreshTokenDomainAggregate> found = repository.findActiveByTokenHash(tokenHash);
@@ -195,8 +196,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository{
     void revokeBySessionId_shouldRevokeAllTokensForSession() {
         repository.save(refreshToken);
         RefreshTokenIdDomainValueObj anotherId = new RefreshTokenIdDomainValueObj("rt-another-" + System.nanoTime());
-        RefreshTokenDomainAggregate another = new RefreshTokenDomainAggregate(anotherId, sessionId, "another-hash", LocalDateTime.now().plusDays(30),
-                null, null);
+        RefreshTokenDomainAggregate another = new RefreshTokenDomainAggregate(anotherId, sessionId, "another-hash",
+                LocalDateTime.now().plusDays(30), null, null);
         repository.save(another);
         repository.revokeBySessionId(sessionId);
 

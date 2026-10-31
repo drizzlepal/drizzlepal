@@ -21,12 +21,18 @@ public class UpdateOrganizationAppDto implements ApplicationDto {
     /**
      * 构造更新组织命令。
      *
-     * @param id          组织ID
-     * @param name        组织名称
-     * @param parentId    父组织ID
-     * @param sort        排序值
-     * @param description 描述
-     * @param tagIds      标签ID列表
+     * @param id
+     *        组织ID
+     * @param name
+     *        组织名称
+     * @param parentId
+     *        父组织ID
+     * @param sort
+     *        排序值
+     * @param description
+     *        描述
+     * @param tagIds
+     *        标签ID列表
      */
     public UpdateOrganizationAppDto(String id, String name, String parentId, Integer sort, String description,
             List<String> tagIds) {

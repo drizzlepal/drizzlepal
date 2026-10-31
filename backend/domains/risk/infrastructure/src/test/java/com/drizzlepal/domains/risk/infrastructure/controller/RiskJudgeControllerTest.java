@@ -35,8 +35,8 @@ class RiskJudgeControllerTest {
     @Test
     void judge_shouldReturnDecision() throws Exception {
         when(riskJudgeService.judge(anyString(), anyString(), anyString(), any(), any(), any(), any()))
-                .thenReturn(new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.BLOCK,
-                        RiskLevelDomainEnum.HIGH, 85, List.of("R101"), "命中高频登录规则"));
+                .thenReturn(new RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum.BLOCK, RiskLevelDomainEnum.HIGH,
+                        85, List.of("R101"), "命中高频登录规则"));
 
         TestIo.input("scene", "login");
         TestIo.output("status", 200);

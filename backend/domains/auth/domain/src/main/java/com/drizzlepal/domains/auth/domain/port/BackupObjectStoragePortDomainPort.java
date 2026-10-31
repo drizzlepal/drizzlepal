@@ -7,8 +7,7 @@ import java.util.List;
 import com.drizzlepal.domains.auth.domain.model.valueobject.BackupObjectEntryDomainValueObj;
 
 /**
- * 备份对象存储端口：备份包内业务对象（如内容附件）的枚举、读取与回放写入。
- * 实现位于基础设施层（MinIO），领域层只依赖本抽象；排除备份桶自身由实现保证。
+ * 备份对象存储端口：备份包内业务对象（如内容附件）的枚举、读取与回放写入。 实现位于基础设施层（MinIO），领域层只依赖本抽象；排除备份桶自身由实现保证。
  */
 public interface BackupObjectStoragePortDomainPort extends DomainPort {
 

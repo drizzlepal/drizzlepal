@@ -41,10 +41,11 @@ public class RedisCacheManager implements CacheManager {
 
     @Override
     public Cache getCache(String name) {
-        return caches.computeIfAbsent(name, cacheName -> new RedisCache(
-                specs.getOrDefault(cacheName, new RedisCacheConfig(cacheName, defaultConfig.keyPrefix(),
-                        defaultConfig.defaultTtl())),
-                redisTemplate));
+        return caches
+                .computeIfAbsent(name,
+                        cacheName -> new RedisCache(specs.getOrDefault(cacheName,
+                                new RedisCacheConfig(cacheName, defaultConfig.keyPrefix(), defaultConfig.defaultTtl())),
+                                redisTemplate));
     }
 
     @Override

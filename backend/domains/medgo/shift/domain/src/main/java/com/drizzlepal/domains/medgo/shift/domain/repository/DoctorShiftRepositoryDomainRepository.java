@@ -29,7 +29,7 @@ public interface DoctorShiftRepositoryDomainRepository extends DomainRepository 
     void release(String shiftId);
 
     /** 按区间分页查询号源排班；dateFrom 与 dateTo 为空时忽略对应边界。 */
-    PageResult<DoctorShiftDomainAggregate> page(String doctorId, String deptId, LocalDate dateFrom, LocalDate dateTo, int page,
-            int size);
+    PageResult<DoctorShiftDomainAggregate> page(String doctorId, String deptId, LocalDate dateFrom, LocalDate dateTo,
+            int page, int size);
 
 }

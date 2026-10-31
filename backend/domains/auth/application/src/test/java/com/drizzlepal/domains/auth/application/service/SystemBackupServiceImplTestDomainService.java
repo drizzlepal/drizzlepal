@@ -53,7 +53,8 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
     private static final String BACKUP_ID = "bk-1";
     private static final String OBJECT_KEY = "system-backups/" + BACKUP_ID + ".zip";
 
-    private final SystemBackupRepositoryDomainRepository repository = mock(SystemBackupRepositoryDomainRepository.class);
+    private final SystemBackupRepositoryDomainRepository repository = mock(
+            SystemBackupRepositoryDomainRepository.class);
     private final BackupDatabasePortDomainPort database = mock(BackupDatabasePortDomainPort.class);
     private final BackupStoragePortDomainPort storage = mock(BackupStoragePortDomainPort.class);
     private final BackupObjectStoragePortDomainPort objects = mock(BackupObjectStoragePortDomainPort.class);
@@ -61,8 +62,8 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
     private final BackupArchiveWriterAppPort backupArchiveWriter = mock(BackupArchiveWriterAppPort.class);
     private final DomainLogger logger = mock(DomainLogger.class);
 
-    private final SystemBackupAppServiceImpl service = new SystemBackupAppServiceImpl(repository, database, storage, objects,
-            logger, backupArchiveReader, backupArchiveWriter);
+    private final SystemBackupAppServiceImpl service = new SystemBackupAppServiceImpl(repository, database, storage,
+            objects, logger, backupArchiveReader, backupArchiveWriter);
 
     private TableIdentityDomainValueObj parent() {
         return new TableIdentityDomainValueObj("auth", "parent_item");
@@ -78,15 +79,17 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
         when(database.describeTable(parent())).thenReturn(parentMetadata());
         AtomicLong rows = new AtomicLong();
         when(database.readTableRows(any(), any(), any(RowConsumerDomainPort.class))).thenAnswer(invocation -> {
-            invocation.getArgument(2, RowConsumerDomainPort.class).accept(new Object[] { "p1", "alpha" });
+            invocation.getArgument(2, RowConsumerDomainPort.class).accept(new Object[]{ "p1", "alpha" });
             return rows.incrementAndGet();
         });
 
-        BackupObjectEntryDomainValueObj entry = new BackupObjectEntryDomainValueObj("drizzlepal-content", "content/c1/a.png", "image/png", 4L);
+        BackupObjectEntryDomainValueObj entry = new BackupObjectEntryDomainValueObj("drizzlepal-content",
+                "content/c1/a.png", "image/png", 4L);
         when(objects.listObjects()).thenReturn(List.of(entry));
-        when(objects.getObject("drizzlepal-content", "content/c1/a.png")).thenReturn(new byte[] { 1, 2, 3, 4 });
+        when(objects.getObject("drizzlepal-content", "content/c1/a.png")).thenReturn(new byte[]{ 1, 2, 3, 4 });
 
-        SystemBackupDomainAggregate saved = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup-20261020-000000.zip", 1234L, 1, 1L, 1, 4L);
+        SystemBackupDomainAggregate saved = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY,
+                "backup-20261020-000000.zip", 1234L, 1, 1L, 1, 4L);
         when(repository.save(any())).thenReturn(saved);
 
         SystemBackupAppDto result = service.exportBackup(OPERATOR);
@@ -105,16 +108,17 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
         verify(storage).putObject(anyString(), any(), anyLong(), eq("application/zip"));
         // 仓储落库的聚合根需携带对象统计字段
-        verify(repository)
-                .save(argThat((SystemBackupDomainAggregate backup) -> backup.getObjectCount() == 1 && backup.getObjectBytes() == 4L));
+        verify(repository).save(argThat(
+                (SystemBackupDomainAggregate backup) -> backup.getObjectCount() == 1 && backup.getObjectBytes() == 4L));
     }
 
     @Test
     void shouldRejectExportWhenObjectSizeMismatch() {
         when(database.listTables()).thenReturn(List.of());
-        BackupObjectEntryDomainValueObj entry = new BackupObjectEntryDomainValueObj("drizzlepal-content", "content/c1/a.png", null, 100L);
+        BackupObjectEntryDomainValueObj entry = new BackupObjectEntryDomainValueObj("drizzlepal-content",
+                "content/c1/a.png", null, 100L);
         when(objects.listObjects()).thenReturn(List.of(entry));
-        when(objects.getObject("drizzlepal-content", "content/c1/a.png")).thenReturn(new byte[] { 1 });
+        when(objects.getObject("drizzlepal-content", "content/c1/a.png")).thenReturn(new byte[]{ 1 });
 
         TestIo.input("entrySize", 100L);
         TestIo.output("actualSize", 1L);
@@ -124,7 +128,8 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
     @Test
     void shouldListBackups() {
-        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip", 100L, 1, 1L, 2, 2048L);
+        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip", 100L,
+                1, 1L, 2, 2048L);
         when(repository.findRecent(100)).thenReturn(List.of(backup));
 
         List<SystemBackupAppDto> results = service.listBackups(OPERATOR);
@@ -137,7 +142,8 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
     @Test
     void shouldResolveDownloadUrl() {
-        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip", 100L, 1, 1L, 0, 0L);
+        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip", 100L,
+                1, 1L, 0, 0L);
         when(repository.findById(BACKUP_ID)).thenReturn(Optional.of(backup));
         when(storage.presignedGetUrl(OBJECT_KEY)).thenReturn("https://minio.test/" + OBJECT_KEY);
 
@@ -150,17 +156,20 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
     @Test
     void shouldImportStoredBackupAndReplayObjects() throws Exception {
-        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-01T00:00:00",
+        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
+                "2026-01-01T00:00:00",
                 List.of(new BackupManifestAppModel.TableEntryAppModel("auth", "parent_item", 1L)), 1, 1L,
-                List.of(new BackupManifestAppModel.ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png", "image/png", 4L)), 1,
-                4L);
+                List.of(new BackupManifestAppModel.ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png",
+                        "image/png", 4L)),
+                1, 4L);
         List<TableSqlFileAppModel> sqlFiles = List.of(new TableSqlFileAppModel("auth", "parent_item", 1L,
                 "INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"));
-        List<BackupObjectFileAppModel> objectFiles = List.of(
-                new BackupObjectFileAppModel("drizzlepal-content", "content/c1/a.png", "image/png", new byte[] { 1, 2, 3, 4 }));
+        List<BackupObjectFileAppModel> objectFiles = List.of(new BackupObjectFileAppModel("drizzlepal-content",
+                "content/c1/a.png", "image/png", new byte[]{ 1, 2, 3, 4 }));
         byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
 
-        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip", zipBytes.length, 1, 1L, 1, 4L);
+        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip",
+                zipBytes.length, 1, 1L, 1, 4L);
         when(repository.findById(BACKUP_ID)).thenReturn(Optional.of(backup));
         when(storage.getObject(OBJECT_KEY)).thenReturn(zipBytes);
 
@@ -172,13 +181,13 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
         assertEquals(1, result.tableCount());
         assertEquals(1, result.objectCount(), "导入应回放并写回对象存储对象");
         verify(database).executeScript(any());
-        verify(objects).putObject("drizzlepal-content", "content/c1/a.png", new byte[] { 1, 2, 3, 4 }, "image/png");
+        verify(objects).putObject("drizzlepal-content", "content/c1/a.png", new byte[]{ 1, 2, 3, 4 }, "image/png");
     }
 
     @Test
     void shouldImportUploadedBackupFile() throws Exception {
-        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-01T00:00:00", List.of(),
-                0, 0L, List.of(), 0, 0L);
+        BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
+                "2026-01-01T00:00:00", List.of(), 0, 0L, List.of(), 0, 0L);
         byte[] zipBytes = backupArchiveWriter.write(manifest, List.of(), null);
 
         SystemBackupImportAppDto result = service.importFromUpload(new java.io.ByteArrayInputStream(zipBytes),
@@ -192,12 +201,14 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
     @Test
     void shouldRejectEmptyUpload() {
         TestIo.output("exception", BackupArchiveInvalidAppException.class.getSimpleName());
-        assertThrows(BackupArchiveInvalidAppException.class, () -> service.importFromUpload(null, "empty.zip", OPERATOR));
+        assertThrows(BackupArchiveInvalidAppException.class,
+                () -> service.importFromUpload(null, "empty.zip", OPERATOR));
     }
 
     @Test
     void shouldDeleteBackup() {
-        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip", 100L, 1, 1L, 0, 0L);
+        SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip", 100L,
+                1, 1L, 0, 0L);
         when(repository.findById(BACKUP_ID)).thenReturn(Optional.of(backup));
 
         service.deleteBackup(BACKUP_ID, OPERATOR);

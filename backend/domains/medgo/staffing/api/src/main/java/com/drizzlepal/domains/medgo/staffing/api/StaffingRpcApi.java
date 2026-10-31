@@ -11,7 +11,8 @@ public interface StaffingRpcApi extends RpcApi {
     /**
      * 按医生标识查询医生信息。
      *
-     * @param doctorId 医生标识
+     * @param doctorId
+     *        医生标识
      * @return 医生信息，不存在返回 null
      */
     StaffingDoctorInfoRpcApiResult findDoctor(String doctorId);
@@ -19,7 +20,8 @@ public interface StaffingRpcApi extends RpcApi {
     /**
      * 按科室标识查询科室名称。
      *
-     * @param deptId 科室标识
+     * @param deptId
+     *        科室标识
      * @return 科室名称，不存在返回 null
      */
     String findDepartmentName(String deptId);

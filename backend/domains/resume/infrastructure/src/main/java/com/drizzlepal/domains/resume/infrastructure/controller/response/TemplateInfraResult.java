@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 简历模板响应。 */
-public  class TemplateInfraResult implements InfrastructureResponse {
+public class TemplateInfraResult implements InfrastructureResponse {
 
     private final String id;
 
@@ -22,14 +22,20 @@ public  class TemplateInfraResult implements InfrastructureResponse {
     /**
      * 构造简历模板响应。
      *
-     * @param id          模板 ID
-     * @param name        模板名称
-     * @param description 模板描述
-     * @param layout      布局 JSON 字符串
-     * @param builtin     是否内置模板
-     * @param createdAt   创建时间
+     * @param id
+     *        模板 ID
+     * @param name
+     *        模板名称
+     * @param description
+     *        模板描述
+     * @param layout
+     *        布局 JSON 字符串
+     * @param builtin
+     *        是否内置模板
+     * @param createdAt
+     *        创建时间
      */
-    public TemplateInfraResult (String id, String name, String description, String layout, boolean builtin,
+    public TemplateInfraResult(String id, String name, String description, String layout, boolean builtin,
             LocalDateTime createdAt) {
         this.id = id;
         this.name = name;

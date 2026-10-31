@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import java.time.LocalDateTime;
@@ -9,7 +10,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("users")
-public  class UserInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class UserInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
     private String username;
 

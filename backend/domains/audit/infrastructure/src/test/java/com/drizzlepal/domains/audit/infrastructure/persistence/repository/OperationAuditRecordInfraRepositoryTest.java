@@ -63,7 +63,8 @@ class OperationAuditRecordInfraRepositoryTest {
         when(mapper.selectById(ID)).thenReturn(dataObject);
 
         TestIo.input("id", ID);
-        Optional<OperationAuditRecordDomainValueObj> result = repository.findById(new OperationAuditIdDomainValueObj(ID));
+        Optional<OperationAuditRecordDomainValueObj> result = repository
+                .findById(new OperationAuditIdDomainValueObj(ID));
 
         assertTrue(result.isPresent());
         assertEquals(ID, result.get().getId().getValue());
@@ -77,7 +78,8 @@ class OperationAuditRecordInfraRepositoryTest {
         when(mapper.selectById(ID)).thenReturn(null);
 
         TestIo.input("id", ID);
-        Optional<OperationAuditRecordDomainValueObj> result = repository.findById(new OperationAuditIdDomainValueObj(ID));
+        Optional<OperationAuditRecordDomainValueObj> result = repository
+                .findById(new OperationAuditIdDomainValueObj(ID));
 
         assertFalse(result.isPresent());
         TestIo.output("found", false);
@@ -102,7 +104,8 @@ class OperationAuditRecordInfraRepositoryTest {
         pageResult.setTotal(1L);
         when(mapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
 
-        OperationLogQueryDomainValueObj query = new OperationLogQueryDomainValueObj(1, 10, NOW, NOW, USER_ID, MODULE, ACTION, RESULT, TRACE_ID, "");
+        OperationLogQueryDomainValueObj query = new OperationLogQueryDomainValueObj(1, 10, NOW, NOW, USER_ID, MODULE,
+                ACTION, RESULT, TRACE_ID, "");
 
         TestIo.input("page", query.page());
         TestIo.input("size", query.size());
@@ -133,10 +136,8 @@ class OperationAuditRecordInfraRepositoryTest {
 
     @Test
     void countByResultSince_shouldReturnCounts() {
-        when(mapper.selectMaps(any())).thenReturn(List.of(
-                Map.of("result", "SUCCESS", "cnt", 5L),
-                Map.of("result", "FAILURE", "cnt", 1L)
-        ));
+        when(mapper.selectMaps(any()))
+                .thenReturn(List.of(Map.of("result", "SUCCESS", "cnt", 5L), Map.of("result", "FAILURE", "cnt", 1L)));
 
         TestIo.input("since", NOW);
         Map<String, Long> result = repository.countByResultSince(NOW);

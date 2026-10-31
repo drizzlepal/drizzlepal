@@ -19,12 +19,18 @@ public class LoginAppDto implements ApplicationDto {
     /**
      * 构造登录命令。
      *
-     * @param identifier 用户标识（用户名或用户ID）
-     * @param password   密码
-     * @param deviceType 设备类型
-     * @param deviceId   设备标识
-     * @param clientIp   客户端IP
-     * @param userAgent  用户代理
+     * @param identifier
+     *        用户标识（用户名或用户ID）
+     * @param password
+     *        密码
+     * @param deviceType
+     *        设备类型
+     * @param deviceId
+     *        设备标识
+     * @param clientIp
+     *        客户端IP
+     * @param userAgent
+     *        用户代理
      */
     public LoginAppDto(String identifier, String password, String deviceType, String deviceId, String clientIp,
             String userAgent) {

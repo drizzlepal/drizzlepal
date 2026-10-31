@@ -6,7 +6,9 @@ import java.util.function.Supplier;
 
 /**
  * 缓存实例接口：以名字区分缓存区域，单个实例内 key 全局唯一。
- * <p>实现类须保证线程安全；value 允许为 null 判定以 Optional 表达，避免缓存 null 语义歧义。</p>
+ * <p>
+ * 实现类须保证线程安全；value 允许为 null 判定以 Optional 表达，避免缓存 null 语义歧义。
+ * </p>
  */
 public interface Cache {
 
@@ -32,8 +34,10 @@ public interface Cache {
 
     /**
      * 读取缓存值，未命中时以 loader 加载并回填（含过期/未命中的正常回填路径）。
-     * <p>同一实例内同 key 的并发加载须串行化，防止缓存击穿放大回源次数；
-     * 刷新动作由具体缓存策略实现（本地写回本地、Redis 写回远程、二级缓存写回 L2 并回填 L1）。</p>
+     * <p>
+     * 同一实例内同 key 的并发加载须串行化，防止缓存击穿放大回源次数； 刷新动作由具体缓存策略实现（本地写回本地、Redis 写回远程、二级缓存写回
+     * L2 并回填 L1）。
+     * </p>
      *
      * @param key
      *        缓存键
@@ -49,7 +53,9 @@ public interface Cache {
 
     /**
      * 主动刷新缓存：无论当前是否存在，执行 loader 并将结果写入本策略存储。
-     * <p>刷新动作由具体缓存策略实现；loader 返回 null 表示移除缓存。</p>
+     * <p>
+     * 刷新动作由具体缓存策略实现；loader 返回 null 表示移除缓存。
+     * </p>
      *
      * @param key
      *        缓存键

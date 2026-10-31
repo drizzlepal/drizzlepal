@@ -38,7 +38,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Configuration
-public  class AuthAppInfraConfig implements InfrastructureConfig {
+public class AuthAppInfraConfig implements InfrastructureConfig {
 
     @Bean
     public AuthDomainAppService authDomainService(DomainLogger domainLogger) {
@@ -54,54 +54,63 @@ public  class AuthAppInfraConfig implements InfrastructureConfig {
     /**
      * 权限查询缓存装饰器（Primary）：替换真实仓储注入点，读路径走缓存。
      *
-     * @param authQueryRepositoryImpl 真实权限查询仓储实现
-     * @param cacheManager            缓存管理器
+     * @param authQueryRepositoryImpl
+     *        真实权限查询仓储实现
+     * @param cacheManager
+     *        缓存管理器
      * @return 缓存装饰器
      */
     @Bean
     @Primary
-    public CachingAuthQueryRepositoryInfraRepository cachingAuthQueryRepository(AuthQueryInfraRepository authQueryRepositoryImpl,
-            CacheManager cacheManager) {
+    public CachingAuthQueryRepositoryInfraRepository cachingAuthQueryRepository(
+            AuthQueryInfraRepository authQueryRepositoryImpl, CacheManager cacheManager) {
         return new CachingAuthQueryRepositoryInfraRepository(authQueryRepositoryImpl, cacheManager);
     }
 
     @Bean
     public AuthAppService authApplicationService(UserRepositoryDomainRepository userRepository,
-            SessionRepositoryDomainRepository sessionRepository, RefreshTokenRepositoryDomainRepository refreshTokenRepository,
+            SessionRepositoryDomainRepository sessionRepository,
+            RefreshTokenRepositoryDomainRepository refreshTokenRepository,
             AuthQueryRepositoryDomainRepository authQueryRepository, PasswordEncoderDomainPort passwordEncoder,
             IdentifierGeneratorDomainPort identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
-            RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec, AuthTokenPolicyAppModel authTokenPolicy,
-            AuthDomainAppService authDomainService, SettingValueAppService settingValueService, DomainLogger domainLogger,
+            RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec,
+            AuthTokenPolicyAppModel authTokenPolicy, AuthDomainAppService authDomainService,
+            SettingValueAppService settingValueService, DomainLogger domainLogger,
             LoginAuditRecorderAppPort loginAuditRecorder) {
-        return new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
-                authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger, loginAuditRecorder);
+        return new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository, authQueryRepository,
+                passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher, tokenCodec,
+                authTokenPolicy, authDomainService, settingValueService, domainLogger, loginAuditRecorder);
     }
 
     /**
      * 授权服务（缓存装饰器）：功能权限/数据权限读路径走缓存。
      *
-     * @param authQueryRepository            权限查询仓储（缓存装饰器）
-     * @param dataPermissionPolicyRepository 数据权限策略仓储
-     * @param cacheManager                   缓存管理器
+     * @param authQueryRepository
+     *        权限查询仓储（缓存装饰器）
+     * @param dataPermissionPolicyRepository
+     *        数据权限策略仓储
+     * @param cacheManager
+     *        缓存管理器
      * @return 授权服务
      */
     @Bean
     public AuthorizationAppService authorizationService(AuthQueryRepositoryDomainRepository authQueryRepository,
-            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository, CacheableAppPort cacheablePort) {
+            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
+            CacheableAppPort cacheablePort) {
         return new CachingAuthorizationAppService(
                 new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheablePort);
     }
 
     @Bean
-    public PermissionCachePortDomainPort permissionCachePort(CachingAuthQueryRepositoryInfraRepository cachingAuthQueryRepository,
-            CacheManager cacheManager) {
+    public PermissionCachePortDomainPort permissionCachePort(
+            CachingAuthQueryRepositoryInfraRepository cachingAuthQueryRepository, CacheManager cacheManager) {
         return new PermissionCacheInfraPort(cachingAuthQueryRepository, cacheManager);
     }
 
     @Bean
     public SettingValueAppService settingValueService(SettingRepositoryDomainRepository settingRepository,
-            SettingValueRepositoryDomainRepository settingValueRepository, DomainLogger domainLogger, ObjectMapper objectMapper) {
+            SettingValueRepositoryDomainRepository settingValueRepository, DomainLogger domainLogger,
+            ObjectMapper objectMapper) {
         return new SettingValueAppServiceImpl(settingRepository, settingValueRepository, domainLogger, objectMapper);
     }
 

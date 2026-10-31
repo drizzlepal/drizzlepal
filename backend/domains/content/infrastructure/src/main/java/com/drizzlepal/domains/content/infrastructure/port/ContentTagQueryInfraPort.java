@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.util.List;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.tag.api.command.GetTagCategoryTagTreeRpcApiCommand
 import com.drizzlepal.domains.tag.api.result.TagCategoryTagTreeNodeRpcApiResult;
 
 @Component
-public  class ContentTagQueryInfraPort implements TagQueryPortDomainPort, InfrastructurePort {
+public class ContentTagQueryInfraPort implements TagQueryPortDomainPort, InfrastructurePort {
 
     /** 内容域标签树只挂内容相关类别（tag seed: cat-content），排除系统权限类（cat-perm）。 */
     private static final List<String> CONTENT_TAG_CATEGORY_IDS = List.of("cat-content");
@@ -29,8 +30,8 @@ public  class ContentTagQueryInfraPort implements TagQueryPortDomainPort, Infras
             return List.of();
         }
         try {
-            return tagApiService.getTagMetadataByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(),
-                    tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
+            return tagApiService.getTagMetadataByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(),
+                    tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         } catch (Exception e) {
             return List.of();
         }
@@ -49,8 +50,8 @@ public  class ContentTagQueryInfraPort implements TagQueryPortDomainPort, Infras
     private TagCategoryNodeDomainValueObj toTagCategoryNode(TagCategoryTagTreeNodeRpcApiResult node) {
         return new TagCategoryNodeDomainValueObj(node.getId(), node.getName(), node.getParentId(), node.getSort(),
                 node.getDescription(), node.getChildren().stream().map(this::toTagCategoryNode).toList(),
-                node.getTags().stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(), tag.getCategoryIds(),
-                        tag.getColor(), tag.getDescription())).toList());
+                node.getTags().stream().map(tag -> new TagInfoDomainValueObj(tag.getId(), tag.getName(),
+                        tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList());
     }
 
 }

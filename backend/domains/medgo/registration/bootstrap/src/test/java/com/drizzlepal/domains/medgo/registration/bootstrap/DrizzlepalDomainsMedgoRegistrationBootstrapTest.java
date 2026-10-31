@@ -21,7 +21,8 @@ class DrizzlepalDomainsMedgoRegistrationBootstrapTest {
     void shouldHaveSpringBootApplicationAnnotation() {
         TestIo.output("springBootApplication",
                 DrizzlepalDomainsMedgoRegistrationBootstrap.class.isAnnotationPresent(SpringBootApplication.class));
-        TestIo.output("enableDubbo", DrizzlepalDomainsMedgoRegistrationBootstrap.class.isAnnotationPresent(EnableDubbo.class));
+        TestIo.output("enableDubbo",
+                DrizzlepalDomainsMedgoRegistrationBootstrap.class.isAnnotationPresent(EnableDubbo.class));
         assertTrue(DrizzlepalDomainsMedgoRegistrationBootstrap.class.isAnnotationPresent(SpringBootApplication.class));
         assertTrue(DrizzlepalDomainsMedgoRegistrationBootstrap.class.isAnnotationPresent(EnableDubbo.class));
     }

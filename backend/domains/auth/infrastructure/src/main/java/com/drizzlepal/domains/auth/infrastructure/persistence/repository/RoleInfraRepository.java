@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -27,7 +28,10 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapper, RoleInfraDataObj> implements RoleRepositoryDomainRepository, InfrastructureRepository {
+public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapper, RoleInfraDataObj>
+        implements
+            RoleRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final RolePermissionInfraMapper rolePermissionMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -35,11 +39,14 @@ public  class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMap
     /**
      * 构造 角色仓储实现。
      *
-     * @param roleMapper           角色 Mapper
-     * @param rolePermissionMapper 角色权限关系 Mapper
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param roleMapper
+     *        角色 Mapper
+     * @param rolePermissionMapper
+     *        角色权限关系 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public RoleInfraRepository (RoleInfraMapper roleMapper, RolePermissionInfraMapper rolePermissionMapper,
+    public RoleInfraRepository(RoleInfraMapper roleMapper, RolePermissionInfraMapper rolePermissionMapper,
             TokenContextProvider tokenContextProvider) {
         super(roleMapper);
         this.rolePermissionMapper = rolePermissionMapper;
@@ -52,7 +59,8 @@ public  class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMap
         saveOrUpdate(roleDO);
         rolePermissionMapper.deleteByRoleId(roleDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<PermissionIdDomainValueObj> permissionIds = role.getPermissionIds() == null ? new LinkedHashSet<>()
+        Set<PermissionIdDomainValueObj> permissionIds = role.getPermissionIds() == null
+                ? new LinkedHashSet<>()
                 : role.getPermissionIds();
         for (PermissionIdDomainValueObj permissionId : permissionIds) {
             RolePermissionRelationInfraDataObj relationDO = new RolePermissionRelationInfraDataObj();
@@ -76,7 +84,8 @@ public  class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMap
 
     @Override
     public List<RoleDomainAggregate> findAll() {
-        List<RoleInfraDataObj> roleDOs = mapper.selectList(new QueryWrapper<RoleInfraDataObj>().eq("deleted", Boolean.FALSE));
+        List<RoleInfraDataObj> roleDOs = mapper
+                .selectList(new QueryWrapper<RoleInfraDataObj>().eq("deleted", Boolean.FALSE));
         List<RoleDomainAggregate> roles = new ArrayList<>();
         for (RoleInfraDataObj roleDO : roleDOs) {
             List<String> permissionIds = rolePermissionMapper.selectPermissionIdsByRoleId(roleDO.getId());
@@ -87,8 +96,8 @@ public  class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMap
 
     @Override
     public boolean existsByNameAndIdNot(String name, RoleIdDomainValueObj id) {
-        LambdaQueryWrapper<RoleInfraDataObj> wrapper = new LambdaQueryWrapper<RoleInfraDataObj>().eq(RoleInfraDataObj::getName, name)
-                .eq(RoleInfraDataObj::getDeleted, Boolean.FALSE);
+        LambdaQueryWrapper<RoleInfraDataObj> wrapper = new LambdaQueryWrapper<RoleInfraDataObj>()
+                .eq(RoleInfraDataObj::getName, name).eq(RoleInfraDataObj::getDeleted, Boolean.FALSE);
         if (id != null) {
             wrapper.ne(RoleInfraDataObj::getId, id.getValue());
         }

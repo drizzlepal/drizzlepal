@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -24,7 +25,7 @@ import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 
 @Component
 @DubboService
-public  class TagInfraApi implements TagRpcApi, InfrastructureApi {
+public class TagInfraApi implements TagRpcApi, InfrastructureApi {
 
     private final TagAppService tagAdminService;
     private final TagCategoryAppService tagCategoryAdminService;
@@ -33,11 +34,14 @@ public  class TagInfraApi implements TagRpcApi, InfrastructureApi {
     /**
      * 构造标签 API 服务实现。
      *
-     * @param tagAdminService         标签管理服务
-     * @param tagCategoryAdminService 标签类别管理服务
-     * @param tokenContextProvider    令牌上下文提供者
+     * @param tagAdminService
+     *        标签管理服务
+     * @param tagCategoryAdminService
+     *        标签类别管理服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public TagInfraApi (TagAppService tagAdminService, TagCategoryAppService tagCategoryAdminService,
+    public TagInfraApi(TagAppService tagAdminService, TagCategoryAppService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;
         this.tagCategoryAdminService = tagCategoryAdminService;

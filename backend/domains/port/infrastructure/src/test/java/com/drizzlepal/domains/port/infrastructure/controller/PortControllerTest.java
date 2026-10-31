@@ -65,8 +65,9 @@ class PortControllerTest {
         TestIo.input("params", "page=2&size=10&keyword=aes&type=INTERNAL&category=CRYPTO&enabled=true");
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/ports").param("page", "2").param("size", "10").param("keyword", "aes")
-                .param("type", "INTERNAL").param("category", "CRYPTO").param("enabled", "true")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.records").isEmpty());
+                .param("type", "INTERNAL").param("category", "CRYPTO").param("enabled", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.records").isEmpty());
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
         verify(portService).pagePorts(pageableCaptor.capture(), eq("aes"), eq("INTERNAL"), eq("CRYPTO"), eq(true));
@@ -82,7 +83,8 @@ class PortControllerTest {
         TestIo.output("status", 200);
         mockMvc.perform(get("/api/ports/port-1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.id.value").value("port-1")).andExpect(jsonPath("$.name").value("AES 端口"))
-                .andExpect(jsonPath("$.code").value("aes-port")).andExpect(jsonPath("$.configJson").value("{\"key\":\"aeskey\"}"))
+                .andExpect(jsonPath("$.code").value("aes-port"))
+                .andExpect(jsonPath("$.configJson").value("{\"key\":\"aeskey\"}"))
                 .andExpect(jsonPath("$.enabled").value(true));
     }
 

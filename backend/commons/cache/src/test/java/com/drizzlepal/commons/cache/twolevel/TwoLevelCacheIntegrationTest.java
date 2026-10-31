@@ -35,8 +35,8 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
 
     @Test
     void shouldFillL1FromL2AndPropagateInvalidationAcrossInstances() throws InterruptedException {
-        RedisCacheManager l2Manager = new RedisCacheManager(cacheRedisTemplate,
-                RedisCacheConfig.ofDefault("default"), null);
+        RedisCacheManager l2Manager = new RedisCacheManager(cacheRedisTemplate, RedisCacheConfig.ofDefault("default"),
+                null);
         TwoLevelCacheManager managerA = new TwoLevelCacheManager(l2Manager, cacheRedisTemplate, listenerContainer,
                 LocalCacheConfig.ofDefault("a"), null, RedisCache.INVALIDATION_CHANNEL);
         TwoLevelCacheManager managerB = new TwoLevelCacheManager(l2Manager, cacheRedisTemplate, listenerContainer,
@@ -68,9 +68,10 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
 
     @Test
     void shouldAutoRefreshOnMissThroughL2AndFillL1() {
-        TwoLevelCacheManager manager = new TwoLevelCacheManager(new RedisCacheManager(cacheRedisTemplate,
-                RedisCacheConfig.ofDefault("default"), null), cacheRedisTemplate, listenerContainer,
-                LocalCacheConfig.ofDefault("w"), null, RedisCache.INVALIDATION_CHANNEL);
+        TwoLevelCacheManager manager = new TwoLevelCacheManager(
+                new RedisCacheManager(cacheRedisTemplate, RedisCacheConfig.ofDefault("default"), null),
+                cacheRedisTemplate, listenerContainer, LocalCacheConfig.ofDefault("w"), null,
+                RedisCache.INVALIDATION_CHANNEL);
         TwoLevelCache cache = (TwoLevelCache) manager.getCache("loader");
         Optional<String> value = cache.get("k", String.class, () -> "loaded");
         TestIo.output("loaded", value);
@@ -82,9 +83,10 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
 
     @Test
     void refreshShouldRewriteBothLevels() {
-        TwoLevelCacheManager manager = new TwoLevelCacheManager(new RedisCacheManager(cacheRedisTemplate,
-                RedisCacheConfig.ofDefault("default"), null), cacheRedisTemplate, listenerContainer,
-                LocalCacheConfig.ofDefault("r"), null, RedisCache.INVALIDATION_CHANNEL);
+        TwoLevelCacheManager manager = new TwoLevelCacheManager(
+                new RedisCacheManager(cacheRedisTemplate, RedisCacheConfig.ofDefault("default"), null),
+                cacheRedisTemplate, listenerContainer, LocalCacheConfig.ofDefault("r"), null,
+                RedisCache.INVALIDATION_CHANNEL);
         TwoLevelCache cache = (TwoLevelCache) manager.getCache("manual");
         cache.put("k", "old");
         Optional<String> refreshed = cache.refresh("k", String.class, () -> "new");
@@ -96,50 +98,45 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
 
     @Test
     void microserviceProfileShouldAssembleTwoLevelCacheManager() {
-        org.springframework.boot.test.context.runner.ApplicationContextRunner runner =
-                new org.springframework.boot.test.context.runner.ApplicationContextRunner()
-                        .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
-                                com.drizzlepal.commons.cache.spring.RedisSupportConfiguration.class,
-                                com.drizzlepal.commons.cache.spring.CacheAutoConfiguration.class))
-                        .withBean("connectionFactory",
-                                org.springframework.data.redis.connection.RedisConnectionFactory.class,
-                                () -> {
-                                    var f = new org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory(
-                                            REDIS.getHost(), REDIS.getMappedPort(6379));
-                                    f.afterPropertiesSet();
-                                    return f;
-                                })
-                        .withInitializer(
-                                context -> context.getEnvironment().setActiveProfiles("microservice"));
+        org.springframework.boot.test.context.runner.ApplicationContextRunner runner = new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+                .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
+                        com.drizzlepal.commons.cache.spring.RedisSupportConfiguration.class,
+                        com.drizzlepal.commons.cache.spring.CacheAutoConfiguration.class))
+                .withBean("connectionFactory", org.springframework.data.redis.connection.RedisConnectionFactory.class,
+                        () -> {
+                            var f = new org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory(
+                                    REDIS.getHost(), REDIS.getMappedPort(6379));
+                            f.afterPropertiesSet();
+                            return f;
+                        })
+                .withInitializer(context -> context.getEnvironment().setActiveProfiles("microservice"));
         runner.run(context -> {
             TestIo.output("cacheManager",
                     context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class).getClass().getSimpleName());
-            assertTrue(context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class)
-                    instanceof TwoLevelCacheManager);
+            assertTrue(context
+                    .getBean(com.drizzlepal.commons.cache.api.CacheManager.class) instanceof TwoLevelCacheManager);
         });
     }
 
     @Test
     void explicitRedisTypeShouldAssembleRedisCacheManager() {
-        org.springframework.boot.test.context.runner.ApplicationContextRunner runner =
-                new org.springframework.boot.test.context.runner.ApplicationContextRunner()
-                        .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
-                                com.drizzlepal.commons.cache.spring.RedisSupportConfiguration.class,
-                                com.drizzlepal.commons.cache.spring.CacheAutoConfiguration.class))
-                        .withBean("connectionFactory",
-                                org.springframework.data.redis.connection.RedisConnectionFactory.class,
-                                () -> {
-                                    var f = new org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory(
-                                            REDIS.getHost(), REDIS.getMappedPort(6379));
-                                    f.afterPropertiesSet();
-                                    return f;
-                                })
-                        .withPropertyValues("drizzlepal.cache.type=REDIS");
+        org.springframework.boot.test.context.runner.ApplicationContextRunner runner = new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+                .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
+                        com.drizzlepal.commons.cache.spring.RedisSupportConfiguration.class,
+                        com.drizzlepal.commons.cache.spring.CacheAutoConfiguration.class))
+                .withBean("connectionFactory", org.springframework.data.redis.connection.RedisConnectionFactory.class,
+                        () -> {
+                            var f = new org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory(
+                                    REDIS.getHost(), REDIS.getMappedPort(6379));
+                            f.afterPropertiesSet();
+                            return f;
+                        })
+                .withPropertyValues("drizzlepal.cache.type=REDIS");
         runner.run(context -> {
             TestIo.output("cacheManager",
                     context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class).getClass().getSimpleName());
-            assertTrue(context.getBean(com.drizzlepal.commons.cache.api.CacheManager.class)
-                    instanceof com.drizzlepal.commons.cache.redis.RedisCacheManager);
+            assertTrue(context.getBean(
+                    com.drizzlepal.commons.cache.api.CacheManager.class) instanceof com.drizzlepal.commons.cache.redis.RedisCacheManager);
         });
     }
 
@@ -150,24 +147,24 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         assertTrue(cache.level1().get("k", String.class).isPresent());
 
         // 自身消息忽略（L1 保留）
-        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
-                "filter", "k", false, "instance-A"));
+        cache.onInvalidation(
+                new com.drizzlepal.commons.cache.message.CacheInvalidationMessage("filter", "k", false, "instance-A"));
         assertTrue(cache.level1().get("k", String.class).isPresent());
 
         // 外来实例失效：L1 被清
-        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
-                "filter", "k", false, "instance-B"));
+        cache.onInvalidation(
+                new com.drizzlepal.commons.cache.message.CacheInvalidationMessage("filter", "k", false, "instance-B"));
         assertFalse(cache.level1().get("k", String.class).isPresent());
 
         // cacheName 不匹配：不清本缓存
         cache.put("k", "v");
-        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
-                "other-cache", "k", false, "instance-B"));
+        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage("other-cache", "k",
+                false, "instance-B"));
         assertTrue(cache.level1().get("k", String.class).isPresent());
 
         // clear 广播：清空 L1
-        cache.onInvalidation(new com.drizzlepal.commons.cache.message.CacheInvalidationMessage(
-                "filter", null, true, "instance-B"));
+        cache.onInvalidation(
+                new com.drizzlepal.commons.cache.message.CacheInvalidationMessage("filter", null, true, "instance-B"));
         TestIo.output("l1SizeAfterClearBroadcast", cache.level1().size());
         assertEquals(0, cache.level1().size());
     }

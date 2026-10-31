@@ -85,9 +85,9 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         authDomainService = mock(AuthDomainAppService.class);
         settingValueService = mock(SettingValueAppService.class);
         domainLogger = mock(DomainLogger.class);
-        service = new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository,
-                authQueryRepository, passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher,
-                tokenCodec, authTokenPolicy, authDomainService, settingValueService, domainLogger,
+        service = new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository, authQueryRepository,
+                passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher, tokenCodec,
+                authTokenPolicy, authDomainService, settingValueService, domainLogger,
                 mock(LoginAuditRecorderAppPort.class));
     }
 
@@ -97,7 +97,8 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
         Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleIdDomainValueObj("r1"));
-        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class), "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class),
+                "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
         when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
                 any(LocalDateTime.class))).thenReturn(user);
@@ -136,7 +137,8 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
         Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleIdDomainValueObj("r1"));
-        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class), "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class),
+                "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findByUsernameOrId("u1")).thenReturn(Optional.of(user));
         when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
                 any(LocalDateTime.class))).thenReturn(user);
@@ -163,13 +165,14 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj("sid1");
         RefreshTokenIdDomainValueObj oldRefreshTokenId = new RefreshTokenIdDomainValueObj("old-rt-id");
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
-        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class), "t@t.com", "123", new LinkedHashSet<>(),
-                UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class),
+                "t@t.com", "123", new LinkedHashSet<>(), UserStatusDomainEnum.ACTIVE);
         LocalDateTime future = LocalDateTime.now().plusDays(7);
-        RefreshTokenDomainAggregate oldRefreshToken = new RefreshTokenDomainAggregate(oldRefreshTokenId, sessionId, "hashed-old-rt", future, null,
-                null);
-        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "127.0.0.1", "Mozilla", SessionStatusDomainValueObj.ACTIVE,
-                LocalDateTime.now().minusDays(1), LocalDateTime.now().minusHours(1), future, null);
+        RefreshTokenDomainAggregate oldRefreshToken = new RefreshTokenDomainAggregate(oldRefreshTokenId, sessionId,
+                "hashed-old-rt", future, null, null);
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "127.0.0.1",
+                "Mozilla", SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().minusDays(1),
+                LocalDateTime.now().minusHours(1), future, null);
         when(refreshTokenHasher.hash("old-raw-rt")).thenReturn("hashed-old-rt");
         when(refreshTokenRepository.findActiveByTokenHash("hashed-old-rt")).thenReturn(Optional.of(oldRefreshToken));
         when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
@@ -212,10 +215,12 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
         SessionIdDomainValueObj sessionId1 = new SessionIdDomainValueObj("sid1");
         SessionIdDomainValueObj sessionId2 = new SessionIdDomainValueObj("sid2");
-        SessionDomainAggregate session1 = new SessionDomainAggregate(sessionId1, userId, "mobile", "d1", "ip", "ua", SessionStatusDomainValueObj.ACTIVE,
-                LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
-        SessionDomainAggregate session2 = new SessionDomainAggregate(sessionId2, userId, "desktop", "d2", "ip2", "ua2", SessionStatusDomainValueObj.ACTIVE,
-                LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
+        SessionDomainAggregate session1 = new SessionDomainAggregate(sessionId1, userId, "mobile", "d1", "ip", "ua",
+                SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now(), LocalDateTime.now(),
+                LocalDateTime.now().plusDays(1), null);
+        SessionDomainAggregate session2 = new SessionDomainAggregate(sessionId2, userId, "desktop", "d2", "ip2", "ua2",
+                SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now(), LocalDateTime.now(),
+                LocalDateTime.now().plusDays(1), null);
         when(sessionRepository.findActiveByUserId(userId)).thenReturn(java.util.List.of(session1, session2));
         service.logoutAll(command);
         TestIo.input("userId", "u1");
@@ -234,11 +239,13 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
         Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleIdDomainValueObj("r1"));
-        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class), "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class),
+                "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         AccessToken payload = new AccessToken("u1", "sid1", "testuser", LocalDateTime.now(),
                 LocalDateTime.now().plusMinutes(30));
-        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "127.0.0.1", "Mozilla", SessionStatusDomainValueObj.ACTIVE,
-                LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now().plusDays(1), null);
+        SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "127.0.0.1",
+                "Mozilla", SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now(), LocalDateTime.now(),
+                LocalDateTime.now().plusDays(1), null);
         when(tokenCodec.decode("jwt-token")).thenReturn(payload);
         when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -279,7 +286,8 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
         Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>();
         roleIds.add(new RoleIdDomainValueObj("r1"));
-        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class), "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class),
+                "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
         when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
                 any(LocalDateTime.class))).thenReturn(user);

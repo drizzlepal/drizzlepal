@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.schedule.infrastructure.api;
+
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -21,7 +22,7 @@ import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomain
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
 
 @DubboService
-public  class ScheduleApiServiceFacadeInfraApi implements ScheduleRpcApi, InfrastructureApi {
+public class ScheduleApiServiceFacadeInfraApi implements ScheduleRpcApi, InfrastructureApi {
 
     private final ScheduleAdminAppService scheduleAdminService;
 
@@ -32,12 +33,15 @@ public  class ScheduleApiServiceFacadeInfraApi implements ScheduleRpcApi, Infras
     /**
      * 构造日程 API 服务门面。
      *
-     * @param scheduleAdminService 日程管理服务
-     * @param scheduleService      日程应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param scheduleAdminService
+     *        日程管理服务
+     * @param scheduleService
+     *        日程应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ScheduleApiServiceFacadeInfraApi (ScheduleAdminAppService scheduleAdminService, ScheduleAppService scheduleService,
-            TokenContextProvider tokenContextProvider) {
+    public ScheduleApiServiceFacadeInfraApi(ScheduleAdminAppService scheduleAdminService,
+            ScheduleAppService scheduleService, TokenContextProvider tokenContextProvider) {
         this.scheduleAdminService = scheduleAdminService;
         this.scheduleService = scheduleService;
         this.tokenContextProvider = tokenContextProvider;
@@ -58,8 +62,8 @@ public  class ScheduleApiServiceFacadeInfraApi implements ScheduleRpcApi, Infras
     }
 
     private ScheduleRpcApiResult toApiResult(ScheduleAppDto result) {
-        List<ScheduleTagRpcApiResult> tags = result.getTags().stream()
-                .map(tag -> new ScheduleTagRpcApiResult(tag.getId(), tag.getName(), tag.getCategoryIds(), tag.getColor()))
+        List<ScheduleTagRpcApiResult> tags = result.getTags().stream().map(
+                tag -> new ScheduleTagRpcApiResult(tag.getId(), tag.getName(), tag.getCategoryIds(), tag.getColor()))
                 .toList();
         return new ScheduleRpcApiResult(result.getId(), result.getOwnerId(), result.getTitle(), result.getDescription(),
                 result.getStartTime(), result.getEndTime(), result.isAllDay(), result.getLocation(),

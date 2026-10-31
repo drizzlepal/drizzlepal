@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.util.List;
@@ -22,11 +23,11 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
  * 黑名单仓储实现：MyBatis-Plus 直查，查询结果按 created_at 降序。
  */
 @Repository
-public  class RiskBlacklistInfraRepository implements RiskBlacklistRepositoryDomainRepository, InfrastructureRepository {
+public class RiskBlacklistInfraRepository implements RiskBlacklistRepositoryDomainRepository, InfrastructureRepository {
 
     private final RiskBlacklistInfraMapper mapper;
 
-    public RiskBlacklistInfraRepository (RiskBlacklistInfraMapper mapper) {
+    public RiskBlacklistInfraRepository(RiskBlacklistInfraMapper mapper) {
         this.mapper = mapper;
     }
 
@@ -62,10 +63,10 @@ public  class RiskBlacklistInfraRepository implements RiskBlacklistRepositoryDom
         }
         if (query.keyword() != null && !query.keyword().isBlank()) {
             wrapper.and(w -> {
-                    w.like(RiskBlacklistInfraDataObj::getType, query.keyword()).or()
-                            .like(RiskBlacklistInfraDataObj::getValue, query.keyword()).or()
-                            .like(RiskBlacklistInfraDataObj::getReason, query.keyword());
-                });
+                w.like(RiskBlacklistInfraDataObj::getType, query.keyword()).or()
+                        .like(RiskBlacklistInfraDataObj::getValue, query.keyword()).or()
+                        .like(RiskBlacklistInfraDataObj::getReason, query.keyword());
+            });
         }
         wrapper.orderByDesc(RiskBlacklistInfraDataObj::getCreatedAt);
         IPage<RiskBlacklistInfraDataObj> iPage = mapper.selectPage(page, wrapper);

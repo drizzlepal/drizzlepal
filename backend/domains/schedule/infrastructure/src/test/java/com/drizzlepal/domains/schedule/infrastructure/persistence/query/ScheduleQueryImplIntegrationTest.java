@@ -64,9 +64,9 @@ class ScheduleQueryImplIntegrationTest extends AbstractIntegrationTest {
 
     private ScheduleDomainAggregate schedule(String id, String ownerId, String title, int startHour, int endHour,
             List<String> tagIds) {
-        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null, LocalDateTime.of(2026, 8, 4, startHour, 0),
-                LocalDateTime.of(2026, 8, 4, endHour, 0), false, null, SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING,
-                tagIds);
+        return new ScheduleDomainAggregate(new ScheduleIdDomainValueObj(id), ownerId, title, null,
+                LocalDateTime.of(2026, 8, 4, startHour, 0), LocalDateTime.of(2026, 8, 4, endHour, 0), false, null,
+                SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING, tagIds);
     }
 
 }

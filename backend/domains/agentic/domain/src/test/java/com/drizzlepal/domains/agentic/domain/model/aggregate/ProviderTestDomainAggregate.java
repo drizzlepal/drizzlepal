@@ -16,7 +16,8 @@ class ProviderTestDomainAggregate {
 
     @Test
     void create_shouldSetDefaultsAndMarkCreated() {
-        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
+        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-enc",
+                "gpt-4");
 
         assertNotNull(provider.getId());
         assertEquals("OpenAI", provider.getName());
@@ -30,7 +31,8 @@ class ProviderTestDomainAggregate {
 
     @Test
     void update_shouldKeepEncryptedApiKeyWhenNull() {
-        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
+        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-enc",
+                "gpt-4");
         provider.update("OpenAI v2", "https://api.openai.com/v2", null, "gpt-4o");
 
         assertEquals("OpenAI v2", provider.getName());
@@ -42,7 +44,8 @@ class ProviderTestDomainAggregate {
 
     @Test
     void update_withNewApiKey_shouldReplace() {
-        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-old", "gpt-4");
+        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-old",
+                "gpt-4");
         provider.update("OpenAI", "https://api.openai.com", "sk-new", "gpt-4");
 
         assertEquals("sk-new", provider.getApiKeyEncrypted());
@@ -50,7 +53,8 @@ class ProviderTestDomainAggregate {
 
     @Test
     void delete_shouldSoftDisable() {
-        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
+        ProviderDomainAggregate provider = ProviderDomainAggregate.create("OpenAI", "https://api.openai.com", "sk-enc",
+                "gpt-4");
         provider.delete();
 
         assertFalse(provider.isAvailable());
@@ -60,7 +64,8 @@ class ProviderTestDomainAggregate {
 
     @Test
     void create_blankName_shouldThrow() {
-        assertThrows(IllegalArgumentException.class, () -> ProviderDomainAggregate.create("   ", "https://x", "k", "m"));
+        assertThrows(IllegalArgumentException.class,
+                () -> ProviderDomainAggregate.create("   ", "https://x", "k", "m"));
     }
 
     @Test

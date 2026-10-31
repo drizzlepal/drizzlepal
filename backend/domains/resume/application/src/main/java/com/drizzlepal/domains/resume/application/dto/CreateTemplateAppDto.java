@@ -14,9 +14,12 @@ public class CreateTemplateAppDto implements ApplicationDto {
     /**
      * 构造创建模板命令。
      *
-     * @param name        模板名称
-     * @param description 模板描述
-     * @param layout      布局 JSON 字符串
+     * @param name
+     *        模板名称
+     * @param description
+     *        模板描述
+     * @param layout
+     *        布局 JSON 字符串
      */
     public CreateTemplateAppDto(String name, String description, String layout) {
         this.name = name;

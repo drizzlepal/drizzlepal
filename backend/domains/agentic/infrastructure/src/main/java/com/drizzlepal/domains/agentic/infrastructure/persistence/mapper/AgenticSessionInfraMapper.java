@@ -6,5 +6,4 @@ import org.apache.ibatis.annotations.Mapper;
 
 /** 会话持久化映射器。 */
 @Mapper
-public  interface AgenticSessionInfraMapper extends InfrastructureMapper<SessionInfraDataObj> {
-}
+public interface AgenticSessionInfraMapper extends InfrastructureMapper<SessionInfraDataObj> { }

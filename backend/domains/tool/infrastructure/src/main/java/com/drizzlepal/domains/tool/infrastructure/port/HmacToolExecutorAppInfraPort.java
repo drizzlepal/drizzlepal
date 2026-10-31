@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.nio.charset.StandardCharsets;
@@ -15,7 +16,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** HMAC 消息认证码工具执行器（HmacMD5/HmacSHA1/HmacSHA256/HmacSHA512，输出 Hex）。 */
 @Component
-public  class HmacToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class HmacToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {

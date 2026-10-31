@@ -16,7 +16,7 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobje
 
 /** 医生装配器。 */
 @Component
-public  class DoctorInfraAssembler implements InfrastructureAssembler {
+public class DoctorInfraAssembler implements InfrastructureAssembler {
 
     /** 擅长技能存储分隔符。 */
     private static final String SKILL_SEPARATOR = ",";
@@ -24,16 +24,18 @@ public  class DoctorInfraAssembler implements InfrastructureAssembler {
     /**
      * 数据对象转领域聚合。
      *
-     * @param dataObject 医生数据对象
+     * @param dataObject
+     *        医生数据对象
      * @return 医生领域聚合，入参为空时返回 null
      */
     public DoctorDomainAggregate toDomain(DoctorInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        DoctorDomainAggregate doctor = new DoctorDomainAggregate(new DoctorIdDomainValueObj(dataObject.getId()), dataObject.getDeptId(), dataObject.getName(),
-                parseTitle(dataObject.getTitle()), splitSkills(dataObject.getSkills()), dataObject.getIntro(),
-                dataObject.getAvatar(), Boolean.TRUE.equals(dataObject.getAccepting()), dataObject.getStudioId());
+        DoctorDomainAggregate doctor = new DoctorDomainAggregate(new DoctorIdDomainValueObj(dataObject.getId()),
+                dataObject.getDeptId(), dataObject.getName(), parseTitle(dataObject.getTitle()),
+                splitSkills(dataObject.getSkills()), dataObject.getIntro(), dataObject.getAvatar(),
+                Boolean.TRUE.equals(dataObject.getAccepting()), dataObject.getStudioId());
         if (dataObject.getRating() != null) {
             doctor.updateRating(dataObject.getRating());
         }
@@ -51,7 +53,8 @@ public  class DoctorInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转数据对象。
      *
-     * @param doctor 医生领域聚合
+     * @param doctor
+     *        医生领域聚合
      * @return 医生数据对象
      */
     public DoctorInfraDataObj toDataObject(DoctorDomainAggregate doctor) {
@@ -73,8 +76,10 @@ public  class DoctorInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转查询结果。
      *
-     * @param doctor   医生领域聚合
-     * @param deptName 科室名称
+     * @param doctor
+     *        医生领域聚合
+     * @param deptName
+     *        科室名称
      * @return 医生查询结果
      */
     public DoctorAppDto toResult(DoctorDomainAggregate doctor, String deptName) {
@@ -86,8 +91,10 @@ public  class DoctorInfraAssembler implements InfrastructureAssembler {
     /**
      * 数据对象转查询结果。
      *
-     * @param dataObject 医生数据对象
-     * @param deptName   科室名称
+     * @param dataObject
+     *        医生数据对象
+     * @param deptName
+     *        科室名称
      * @return 医生查询结果
      */
     public DoctorAppDto toResult(DoctorInfraDataObj dataObject, String deptName) {

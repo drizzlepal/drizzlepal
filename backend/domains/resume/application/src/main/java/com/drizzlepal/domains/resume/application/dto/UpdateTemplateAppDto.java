@@ -16,10 +16,14 @@ public class UpdateTemplateAppDto implements ApplicationDto {
     /**
      * 构造更新模板命令。
      *
-     * @param id          模板 ID
-     * @param name        模板名称
-     * @param description 模板描述
-     * @param layout      布局 JSON 字符串
+     * @param id
+     *        模板 ID
+     * @param name
+     *        模板名称
+     * @param description
+     *        模板描述
+     * @param layout
+     *        布局 JSON 字符串
      */
     public UpdateTemplateAppDto(String id, String name, String description, String layout) {
         this.id = id;

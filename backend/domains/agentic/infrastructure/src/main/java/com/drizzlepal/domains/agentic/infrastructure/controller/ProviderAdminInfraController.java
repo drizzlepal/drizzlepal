@@ -35,12 +35,12 @@ import jakarta.validation.Valid;
 @Tag(name = "提供商管理")
 @RestController
 @RequestMapping("/api/agentic/providers")
-public  class ProviderAdminInfraController implements InfrastructureController {
+public class ProviderAdminInfraController implements InfrastructureController {
 
     private final ProviderAppService providerAdminService;
     private final TokenContextProvider tokenContextProvider;
 
-    public ProviderAdminInfraController (ProviderAppService providerAdminService,
+    public ProviderAdminInfraController(ProviderAppService providerAdminService,
             TokenContextProvider tokenContextProvider) {
         this.providerAdminService = providerAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -49,7 +49,8 @@ public  class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 创建提供商。
      *
-     * @param request 创建提供商请求
+     * @param request
+     *        创建提供商请求
      * @return 提供商响应
      */
     @Operation(summary = "创建提供商")
@@ -65,8 +66,10 @@ public  class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 更新提供商。
      *
-     * @param id      提供商ID
-     * @param request 更新提供商请求
+     * @param id
+     *        提供商ID
+     * @param request
+     *        更新提供商请求
      * @return 提供商响应
      */
     @Operation(summary = "更新提供商")
@@ -83,7 +86,8 @@ public  class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 查询提供商详情。
      *
-     * @param id 提供商ID
+     * @param id
+     *        提供商ID
      * @return 提供商响应
      */
     @Operation(summary = "查询提供商详情")
@@ -110,7 +114,8 @@ public  class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 删除提供商。
      *
-     * @param id 提供商ID
+     * @param id
+     *        提供商ID
      * @return 无响应体
      */
     @Operation(summary = "删除提供商")
@@ -125,9 +130,12 @@ public  class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 分页查询提供商。
      *
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 名称关键字
+     * @param page
+     *        当前页码
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        名称关键字
      * @return 提供商分页响应
      */
     @Operation(summary = "分页查询提供商")

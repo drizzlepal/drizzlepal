@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 站内消息响应 DTO。 */
-public class MessageAppDto  implements ApplicationDto{
+public class MessageAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -25,14 +25,22 @@ public class MessageAppDto  implements ApplicationDto{
     /**
      * 构造消息响应 DTO。
      *
-     * @param id         消息主键 ID
-     * @param receiverId 接收方用户 ID
-     * @param senderId   发送方用户 ID
-     * @param content    消息内容
-     * @param type       消息类型
-     * @param readStatus 是否已读
-     * @param relatedId  关联业务主键 ID
-     * @param createdAt  创建时间
+     * @param id
+     *        消息主键 ID
+     * @param receiverId
+     *        接收方用户 ID
+     * @param senderId
+     *        发送方用户 ID
+     * @param content
+     *        消息内容
+     * @param type
+     *        消息类型
+     * @param readStatus
+     *        是否已读
+     * @param relatedId
+     *        关联业务主键 ID
+     * @param createdAt
+     *        创建时间
      */
     public MessageAppDto(String id, String receiverId, String senderId, String content, String type, Boolean readStatus,
             String relatedId, LocalDateTime createdAt) {

@@ -26,13 +26,20 @@ public class StaffingDoctorInfoRpcApiResult implements RpcApiResult {
     /**
      * 构造科室医生信息查询结果。
      *
-     * @param id        医生标识
-     * @param deptId    科室标识
-     * @param deptName  科室名称
-     * @param name      医生姓名
-     * @param title     医生职称
-     * @param intro     医生简介
-     * @param accepting 是否接诊
+     * @param id
+     *        医生标识
+     * @param deptId
+     *        科室标识
+     * @param deptName
+     *        科室名称
+     * @param name
+     *        医生姓名
+     * @param title
+     *        医生职称
+     * @param intro
+     *        医生简介
+     * @param accepting
+     *        是否接诊
      */
     public StaffingDoctorInfoRpcApiResult(String id, String deptId, String deptName, String name, String title,
             String intro, boolean accepting) {

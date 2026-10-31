@@ -18,9 +18,7 @@ import lombok.EqualsAndHashCode;
  * 会话聚合根。
  *
  * <p>
- * 封装用户与特定模型提供商之间的对话上下文。
- * 会话包含标题、关联的提供商、模型、状态及消息列表。
- * 消息按时间顺序追加，不可修改（仅追加模式）。
+ * 封装用户与特定模型提供商之间的对话上下文。 会话包含标题、关联的提供商、模型、状态及消息列表。 消息按时间顺序追加，不可修改（仅追加模式）。
  * </p>
  */
 @Data
@@ -46,8 +44,8 @@ public class SessionDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 全字段构造。
      */
-    public SessionDomainAggregate(SessionIdDomainValueObj id, String title, ProviderIdDomainValueObj providerId, String model,
-                   String userId, SessionStatusDomainAggregate status, int messageCount) {
+    public SessionDomainAggregate(SessionIdDomainValueObj id, String title, ProviderIdDomainValueObj providerId,
+            String model, String userId, SessionStatusDomainAggregate status, int messageCount) {
         this.id = id;
         this.title = textRequired(title, "会话标题不能为空");
         this.providerId = providerId;
@@ -60,16 +58,10 @@ public class SessionDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 创建新会话。
      */
-    public static SessionDomainAggregate create(String title, ProviderIdDomainValueObj providerId, String model, String userId) {
-        SessionDomainAggregate session = new SessionDomainAggregate(
-                SessionIdDomainValueObj.newId(),
-                title,
-                providerId,
-                model,
-                userId,
-                SessionStatusDomainAggregate.ACTIVE,
-                0
-        );
+    public static SessionDomainAggregate create(String title, ProviderIdDomainValueObj providerId, String model,
+            String userId) {
+        SessionDomainAggregate session = new SessionDomainAggregate(SessionIdDomainValueObj.newId(), title, providerId,
+                model, userId, SessionStatusDomainAggregate.ACTIVE, 0);
         session.markCreated(userId);
         return session;
     }
@@ -145,14 +137,8 @@ public class SessionDomainAggregate extends AbstractAuditableAggregate {
      * 内部添加消息。
      */
     private ChatMessageDomainAggregate addMessage(MessageRoleDomainValueObj role, String content, Integer tokens) {
-        ChatMessageDomainAggregate message = new ChatMessageDomainAggregate(
-                MessageIdDomainValueObj.newId(),
-                this.id,
-                role,
-                textRequired(content, "消息内容不能为空"),
-                tokens,
-                null
-        );
+        ChatMessageDomainAggregate message = new ChatMessageDomainAggregate(MessageIdDomainValueObj.newId(), this.id,
+                role, textRequired(content, "消息内容不能为空"), tokens, null);
         message.markCreated(this.userId);
         this.messages.add(message);
         this.messageCount = this.messages.size();

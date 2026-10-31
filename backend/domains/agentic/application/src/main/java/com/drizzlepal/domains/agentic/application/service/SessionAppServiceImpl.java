@@ -34,8 +34,9 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
     /**
      * 构造会话管理服务。
      */
-    public SessionAppServiceImpl(SessionRepositoryDomainRepository sessionRepository, ChatMessageRepositoryDomainRepository messageRepository,
-            AgenticAuthorizationAppPort authorizationPort, DomainLogger domainLogger) {
+    public SessionAppServiceImpl(SessionRepositoryDomainRepository sessionRepository,
+            ChatMessageRepositoryDomainRepository messageRepository, AgenticAuthorizationAppPort authorizationPort,
+            DomainLogger domainLogger) {
         this.sessionRepository = sessionRepository;
         this.messageRepository = messageRepository;
         this.authorizationPort = authorizationPort;
@@ -46,8 +47,9 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
     public SessionAppDto create(CreateSessionAppDto command, String operatorId) {
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.sessions.create");
 
-        SessionDomainAggregate session = SessionDomainAggregate.create(command.getTitle(), new ProviderIdDomainValueObj(UUID.fromString(command.getProviderId())),
-                command.getModel(), command.getUserId());
+        SessionDomainAggregate session = SessionDomainAggregate.create(command.getTitle(),
+                new ProviderIdDomainValueObj(UUID.fromString(command.getProviderId())), command.getModel(),
+                command.getUserId());
         sessionRepository.save(session);
         domainLogger.operation("创建会话 sessionId={} title={}", session.getId().getValue(), command.getTitle());
         return toResult(session);
@@ -186,8 +188,8 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
         List<ChatMessageDomainAggregate> allMessages = messageRepository.findBySessionId(sessionId);
 
-        List<ChatMessageDomainAggregate> reversed = allMessages.stream().sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
-                .collect(Collectors.toList());
+        List<ChatMessageDomainAggregate> reversed = allMessages.stream()
+                .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt())).collect(Collectors.toList());
 
         long total = reversed.size();
         int start = (page - 1) * size;
@@ -206,7 +208,8 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
                 session.getUpdatedBy(), session.getUpdatedAt(), session.getDeletedBy(), session.getDeletedAt(), null);
     }
 
-    private SessionDetailAppDto toDetailResult(SessionDomainAggregate session, List<ChatMessageDomainAggregate> messages) {
+    private SessionDetailAppDto toDetailResult(SessionDomainAggregate session,
+            List<ChatMessageDomainAggregate> messages) {
         SessionDetailAppDto result = new SessionDetailAppDto();
         result.setId(session.getId().getValue().toString());
         result.setTitle(session.getTitle());

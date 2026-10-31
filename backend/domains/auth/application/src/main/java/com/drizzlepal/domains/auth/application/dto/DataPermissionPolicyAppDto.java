@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
-public class DataPermissionPolicyAppDto  implements ApplicationDto{
+public class DataPermissionPolicyAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -27,15 +27,24 @@ public class DataPermissionPolicyAppDto  implements ApplicationDto{
     /**
      * 构造数据权限策略查询结果。
      *
-     * @param id          策略ID
-     * @param roleId      角色ID
-     * @param resourceId  资源ID
-     * @param scopeType   数据范围类型
-     * @param scopeValues 数据范围值列表
-     * @param createdAt   创建时间
-     * @param updatedAt   更新时间
-     * @param createdBy   创建人
-     * @param updatedBy   更新人
+     * @param id
+     *        策略ID
+     * @param roleId
+     *        角色ID
+     * @param resourceId
+     *        资源ID
+     * @param scopeType
+     *        数据范围类型
+     * @param scopeValues
+     *        数据范围值列表
+     * @param createdAt
+     *        创建时间
+     * @param updatedAt
+     *        更新时间
+     * @param createdBy
+     *        创建人
+     * @param updatedBy
+     *        更新人
      */
     public DataPermissionPolicyAppDto(String id, String roleId, String resourceId, String scopeType,
             List<String> scopeValues, LocalDateTime createdAt, LocalDateTime updatedAt, String createdBy,

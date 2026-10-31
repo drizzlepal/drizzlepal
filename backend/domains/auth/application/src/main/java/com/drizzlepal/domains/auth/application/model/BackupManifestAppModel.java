@@ -12,17 +12,26 @@ import com.drizzlepal.domains.common.application.model.ApplicationModel;
  * 备份清单（zip 内 manifest.json）：记录清单版本、导出时间、各表行数与合计， 以及纳入备份的对象存储对象条目与合计（版本 2
  * 起携带，解析旧版本 1 时对象区段为空）。
  *
- * @param version      清单格式版本（当前为 2；版本 1 为仅数据库备份的旧格式）
- * @param createdAt    导出时间（ISO 文本）
- * @param tables       各表条目（按导出顺序，父表在前）
- * @param totalTables  备份表总数
- * @param totalRows    备份行总数
- * @param objects      对象存储条目列表（可能为空，旧格式无此区段）
- * @param totalObjects 备份对象总数
- * @param objectBytes  备份对象字节总量
+ * @param version
+ *        清单格式版本（当前为 2；版本 1 为仅数据库备份的旧格式）
+ * @param createdAt
+ *        导出时间（ISO 文本）
+ * @param tables
+ *        各表条目（按导出顺序，父表在前）
+ * @param totalTables
+ *        备份表总数
+ * @param totalRows
+ *        备份行总数
+ * @param objects
+ *        对象存储条目列表（可能为空，旧格式无此区段）
+ * @param totalObjects
+ *        备份对象总数
+ * @param objectBytes
+ *        备份对象字节总量
  */
-public record BackupManifestAppModel(int version, String createdAt, List<TableEntryAppModel> tables, int totalTables, long totalRows,
-        List<ObjectEntryAppModel> objects, int totalObjects, long objectBytes) implements ApplicationModel {
+public record BackupManifestAppModel(int version, String createdAt, List<TableEntryAppModel> tables, int totalTables,
+        long totalRows, List<ObjectEntryAppModel> objects, int totalObjects,
+        long objectBytes) implements ApplicationModel {
 
     /** 当前清单格式版本。 */
     public static final int CURRENT_VERSION = 2;
@@ -35,29 +44,41 @@ public record BackupManifestAppModel(int version, String createdAt, List<TableEn
     /**
      * 清单内的表级条目。
      *
-     * @param schema schema 名
-     * @param table  表名
-     * @param rows   该表导出行数
+     * @param schema
+     *        schema 名
+     * @param table
+     *        表名
+     * @param rows
+     *        该表导出行数
      */
-    public record TableEntryAppModel(String schema, String table, long rows) implements ApplicationModel {}
+    public record TableEntryAppModel(String schema, String table, long rows) implements ApplicationModel { }
 
     /**
      * 清单内的对象存储条目。
      *
-     * @param bucket      桶名
-     * @param objectKey   对象键
-     * @param contentType 内容类型（可能为 null）
-     * @param size        字节数
+     * @param bucket
+     *        桶名
+     * @param objectKey
+     *        对象键
+     * @param contentType
+     *        内容类型（可能为 null）
+     * @param size
+     *        字节数
      */
-    public record ObjectEntryAppModel(String bucket, String objectKey, String contentType, long size) implements ApplicationModel {
+    public record ObjectEntryAppModel(String bucket, String objectKey, String contentType,
+            long size) implements ApplicationModel {
 
         /**
          * 构造对象条目并校验必填字段。
          *
-         * @param bucket      桶名
-         * @param objectKey   对象键
-         * @param contentType 内容类型
-         * @param size        字节数
+         * @param bucket
+         *        桶名
+         * @param objectKey
+         *        对象键
+         * @param contentType
+         *        内容类型
+         * @param size
+         *        字节数
          */
         public ObjectEntryAppModel {
             if (bucket == null || bucket.isBlank()) {
@@ -76,14 +97,22 @@ public record BackupManifestAppModel(int version, String createdAt, List<TableEn
     /**
      * 构造清单并归一化条目列表（表与对象均可为 null，统一收口为空列表）。
      *
-     * @param version      清单格式版本
-     * @param createdAt    导出时间（ISO 文本）
-     * @param tables       表级条目列表
-     * @param totalTables  备份表总数
-     * @param totalRows    备份行总数
-     * @param objects      对象条目列表
-     * @param totalObjects 备份对象总数
-     * @param objectBytes  备份对象字节总量
+     * @param version
+     *        清单格式版本
+     * @param createdAt
+     *        导出时间（ISO 文本）
+     * @param tables
+     *        表级条目列表
+     * @param totalTables
+     *        备份表总数
+     * @param totalRows
+     *        备份行总数
+     * @param objects
+     *        对象条目列表
+     * @param totalObjects
+     *        备份对象总数
+     * @param objectBytes
+     *        备份对象字节总量
      */
     public BackupManifestAppModel {
         tables = tables == null ? List.of() : List.copyOf(tables);
@@ -109,9 +138,11 @@ public record BackupManifestAppModel(int version, String createdAt, List<TableEn
     /**
      * 从 manifest.json 文本反序列化并校验格式（版本 1 与 2 受支持）。
      *
-     * @param json JSON 文本
+     * @param json
+     *        JSON 文本
      * @return 备份清单
-     * @throws BackupArchiveInvalidAppException JSON 解析失败或版本不受支持
+     * @throws BackupArchiveInvalidAppException
+     *         JSON 解析失败或版本不受支持
      */
     public static BackupManifestAppModel fromJson(String json) {
         BackupManifestAppModel manifest;

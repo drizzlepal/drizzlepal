@@ -20,7 +20,8 @@ public interface DataPermissionPolicyRepositoryDomainRepository extends DomainRe
 
     Optional<DataPermissionPolicyDomainAggregate> findById(DataPermissionPolicyIdDomainValueObj policyId);
 
-    List<DataPermissionPolicyDomainAggregate> findByRoleIdsAndResourceId(Set<RoleIdDomainValueObj> roleIds, ResourceIdDomainValueObj resourceId);
+    List<DataPermissionPolicyDomainAggregate> findByRoleIdsAndResourceId(Set<RoleIdDomainValueObj> roleIds,
+            ResourceIdDomainValueObj resourceId);
 
     List<DataPermissionPolicyDomainAggregate> findByScopeTypeAndValue(String scopeType, String scopeValue);
 

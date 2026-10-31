@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.dataobject;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -9,13 +10,13 @@ import com.baomidou.mybatisplus.annotation.TableName;
  * 标签别名数据对象（关联表：tag_alias）。
  *
  * <p>
- * 复合主键 tag_id+alias。MyBatis-Plus 不支持双 @TableId，故仅 tag_id 标注 @TableId
- * 以供 selectById/.deleteById 等主键语义，唯一性由 DB 约束 uk_tag_alias_alias 与
+ * 复合主键 tag_id+alias。MyBatis-Plus 不支持双 @TableId，故仅 tag_id 标注 @TableId 以供
+ * selectById/.deleteById 等主键语义，唯一性由 DB 约束 uk_tag_alias_alias 与
  * insertIgnore/删除重插保证。
  * </p>
  */
 @TableName("tag_alias")
-public  class TagAliasInfraDataObj implements InfrastructureDataObject {
+public class TagAliasInfraDataObj implements InfrastructureDataObject {
 
     @TableId
     private String tagId;

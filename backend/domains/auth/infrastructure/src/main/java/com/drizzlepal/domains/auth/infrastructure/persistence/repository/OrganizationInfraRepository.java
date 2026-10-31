@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -23,7 +24,12 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 
 @Repository
-public  class OrganizationInfraRepository extends BaseMybatisPlusRepository<OrganizationInfraMapper, OrganizationInfraDataObj> implements OrganizationRepositoryDomainRepository, InfrastructureRepository {
+public class OrganizationInfraRepository
+        extends
+            BaseMybatisPlusRepository<OrganizationInfraMapper, OrganizationInfraDataObj>
+        implements
+            OrganizationRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -32,12 +38,15 @@ public  class OrganizationInfraRepository extends BaseMybatisPlusRepository<Orga
     /**
      * 构造 组织仓储实现。
      *
-     * @param organizationMapper    组织 Mapper
-     * @param tokenContextProvider  令牌上下文提供者
-     * @param organizationTagMapper 组织标签关系 Mapper
+     * @param organizationMapper
+     *        组织 Mapper
+     * @param tokenContextProvider
+     *        令牌上下文提供者
+     * @param organizationTagMapper
+     *        组织标签关系 Mapper
      */
-    public OrganizationInfraRepository (OrganizationInfraMapper organizationMapper, TokenContextProvider tokenContextProvider,
-            OrganizationTagInfraMapper organizationTagMapper) {
+    public OrganizationInfraRepository(OrganizationInfraMapper organizationMapper,
+            TokenContextProvider tokenContextProvider, OrganizationTagInfraMapper organizationTagMapper) {
         super(organizationMapper);
         this.tokenContextProvider = tokenContextProvider;
         this.organizationTagMapper = organizationTagMapper;
@@ -57,8 +66,8 @@ public  class OrganizationInfraRepository extends BaseMybatisPlusRepository<Orga
 
     @Override
     public Optional<OrganizationDomainAggregate> findById(OrganizationIdDomainValueObj organizationId) {
-        return findActiveById(organizationId.getValue()).map(dataObject -> OrganizationInfraAssembler.toDomain(dataObject,
-                organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId())));
+        return findActiveById(organizationId.getValue()).map(dataObject -> OrganizationInfraAssembler
+                .toDomain(dataObject, organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId())));
     }
 
     @Override
@@ -147,8 +156,10 @@ public  class OrganizationInfraRepository extends BaseMybatisPlusRepository<Orga
         }
         wrapper.orderByAsc("sort");
         mpPage = mapper.selectPage(mpPage, wrapper);
-        List<OrganizationDomainAggregate> records = mpPage.getRecords().stream().map(dataObject -> OrganizationInfraAssembler
-                .toDomain(dataObject, organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId()))).toList();
+        List<OrganizationDomainAggregate> records = mpPage.getRecords().stream()
+                .map(dataObject -> OrganizationInfraAssembler.toDomain(dataObject,
+                        organizationTagMapper.selectTagIdsByOrganizationId(dataObject.getId())))
+                .toList();
         return new PageResult<>(records, mpPage.getTotal(), page, size);
     }
 

@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 @Schema(description = "登录请求")
-public  class LoginInfraRequest implements InfrastructureRequest {
+public class LoginInfraRequest implements InfrastructureRequest {
 
     @NotBlank(message = "登录标识不能为空")
     @Schema(description = "登录标识（用户名或用户编码）")

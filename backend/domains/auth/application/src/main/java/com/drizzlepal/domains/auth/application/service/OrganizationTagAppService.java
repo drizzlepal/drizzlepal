@@ -20,10 +20,14 @@ public class OrganizationTagAppService implements ApplicationService {
     /**
      * 校验子组织标签是否合法。
      *
-     * @param parentTagCategoryIds 父组织标签的类别 ID 集合
-     * @param childTagCategoryIds  子组织标签的类别 ID 集合
-     * @param categoryTree         标签类别树（用于查找后代）
-     * @throws OrganizationTagValidationExceptionDomainException 校验不通过时抛出
+     * @param parentTagCategoryIds
+     *        父组织标签的类别 ID 集合
+     * @param childTagCategoryIds
+     *        子组织标签的类别 ID 集合
+     * @param categoryTree
+     *        标签类别树（用于查找后代）
+     * @throws OrganizationTagValidationExceptionDomainException
+     *         校验不通过时抛出
      */
     public void validateChildTags(Set<String> parentTagCategoryIds, Set<String> childTagCategoryIds,
             List<CategoryInfoDomainValueObj> categoryTree) {
@@ -44,7 +48,8 @@ public class OrganizationTagAppService implements ApplicationService {
         }
     }
 
-    private void collectDescendantIds(List<CategoryInfoDomainValueObj> categories, String targetId, Set<String> result) {
+    private void collectDescendantIds(List<CategoryInfoDomainValueObj> categories, String targetId,
+            Set<String> result) {
         for (CategoryInfoDomainValueObj category : categories) {
             if (category.getId().equals(targetId)) {
                 result.add(category.getId());

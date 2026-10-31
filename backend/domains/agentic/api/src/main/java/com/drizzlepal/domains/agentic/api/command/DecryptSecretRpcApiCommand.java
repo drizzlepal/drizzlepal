@@ -14,7 +14,8 @@ public class DecryptSecretRpcApiCommand implements RpcApiCommand {
     /**
      * 构造解密命令。
      *
-     * @param ciphertext 待解密密文（Base64）
+     * @param ciphertext
+     *        待解密密文（Base64）
      */
     public DecryptSecretRpcApiCommand(String ciphertext) {
         this.ciphertext = ciphertext;

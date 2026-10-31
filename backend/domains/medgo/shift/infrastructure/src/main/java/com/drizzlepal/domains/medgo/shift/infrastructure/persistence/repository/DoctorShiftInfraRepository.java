@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.medgo.shift.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDate;
@@ -27,7 +28,12 @@ import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.mapper.Doct
 
 /** 号源排班仓储实现。 */
 @Component
-public  class DoctorShiftInfraRepository extends BaseMybatisPlusRepository<DoctorShiftInfraMapper, DoctorShiftInfraDataObj> implements DoctorShiftRepositoryDomainRepository, InfrastructureRepository {
+public class DoctorShiftInfraRepository
+        extends
+            BaseMybatisPlusRepository<DoctorShiftInfraMapper, DoctorShiftInfraDataObj>
+        implements
+            DoctorShiftRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final DoctorShiftInfraAssembler assembler;
 
@@ -35,7 +41,7 @@ public  class DoctorShiftInfraRepository extends BaseMybatisPlusRepository<Docto
 
     private final StaffingQueryPortDomainPort staffingQueryPort;
 
-    public DoctorShiftInfraRepository (DoctorShiftInfraMapper mapper, DoctorShiftInfraAssembler assembler,
+    public DoctorShiftInfraRepository(DoctorShiftInfraMapper mapper, DoctorShiftInfraAssembler assembler,
             TokenContextProvider tokenContextProvider, StaffingQueryPortDomainPort staffingQueryPort) {
         super(mapper);
         this.assembler = assembler;
@@ -105,7 +111,8 @@ public  class DoctorShiftInfraRepository extends BaseMybatisPlusRepository<Docto
     }
 
     @Override
-    protected void beforeUpdate(DoctorShiftInfraDataObj existed, DoctorShiftInfraDataObj current, java.time.LocalDateTime now) {
+    protected void beforeUpdate(DoctorShiftInfraDataObj existed, DoctorShiftInfraDataObj current,
+            java.time.LocalDateTime now) {
         current.setUpdatedBy(operatorId());
     }
 
@@ -114,8 +121,8 @@ public  class DoctorShiftInfraRepository extends BaseMybatisPlusRepository<Docto
     }
 
     @Override
-    public PageResult<DoctorShiftDomainAggregate> page(String doctorId, String deptId, LocalDate dateFrom, LocalDate dateTo, int page,
-            int size) {
+    public PageResult<DoctorShiftDomainAggregate> page(String doctorId, String deptId, LocalDate dateFrom,
+            LocalDate dateTo, int page, int size) {
         Page<DoctorShiftInfraDataObj> mpPage = new Page<>(page, size);
         QueryWrapper<DoctorShiftInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("deleted", Boolean.FALSE);
@@ -134,7 +141,8 @@ public  class DoctorShiftInfraRepository extends BaseMybatisPlusRepository<Docto
         wrapper.orderByAsc("shift_date");
         wrapper.orderByAsc("period");
         Page<DoctorShiftInfraDataObj> result = mapper.selectPage(mpPage, wrapper);
-        return new PageResult<DoctorShiftDomainAggregate>(toDomains(result.getRecords()), result.getTotal(), page, size);
+        return new PageResult<DoctorShiftDomainAggregate>(toDomains(result.getRecords()), result.getTotal(), page,
+                size);
     }
 
     private List<DoctorShiftDomainAggregate> toDomains(List<DoctorShiftInfraDataObj> records) {
@@ -156,8 +164,9 @@ public  class DoctorShiftInfraRepository extends BaseMybatisPlusRepository<Docto
     }
 
     private DoctorShiftDomainAggregate toDomain(DoctorShiftInfraDataObj record, String doctorName, String deptName) {
-        DoctorShiftDomainAggregate res = new DoctorShiftDomainAggregate(new DoctorShiftIdDomainValueObj(record.getId()), record.getDoctorId(), record.getDeptId(),
-                record.getShiftDate(), SlotPeriodDomainEnum.valueOf(record.getPeriod()), record.getTimeRange(), record.getFee(),
+        DoctorShiftDomainAggregate res = new DoctorShiftDomainAggregate(new DoctorShiftIdDomainValueObj(record.getId()),
+                record.getDoctorId(), record.getDeptId(), record.getShiftDate(),
+                SlotPeriodDomainEnum.valueOf(record.getPeriod()), record.getTimeRange(), record.getFee(),
                 record.getTotalQuota());
         if (record.getBookedQuota() != null) {
             int booked = record.getBookedQuota();

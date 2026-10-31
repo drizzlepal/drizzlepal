@@ -14,7 +14,7 @@ import com.drizzlepal.domains.tag.api.TagRpcApi;
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.content")
-public  class ContentDubboInfraConfig implements InfrastructureConfig {
+public class ContentDubboInfraConfig implements InfrastructureConfig {
 
     @Bean("authApiService")
     public ReferenceBean<AuthRpcApi> authApiService() {

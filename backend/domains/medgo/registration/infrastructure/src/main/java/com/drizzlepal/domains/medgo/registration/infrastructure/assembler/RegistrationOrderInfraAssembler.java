@@ -12,22 +12,24 @@ import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.data
 
 /** 挂号单装配器。 */
 @Component
-public  class RegistrationOrderInfraAssembler implements InfrastructureAssembler {
+public class RegistrationOrderInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 数据对象转领域聚合。
      *
-     * @param dataObject 挂号单数据对象
+     * @param dataObject
+     *        挂号单数据对象
      * @return 挂号单领域聚合，入参为空时返回 null
      */
     public RegistrationOrderDomainAggregate toDomain(RegistrationOrderInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        RegistrationOrderDomainAggregate order = new RegistrationOrderDomainAggregate(new RegistrationOrderIdDomainValueObj(dataObject.getId()),
-                dataObject.getSerialNo(), dataObject.getSessionId(), dataObject.getPatientName(),
-                dataObject.getPatientPhone(), dataObject.getPatientIdCard(), parseGender(dataObject.getGender()),
-                dataObject.getDeptId(), dataObject.getDeptName(), dataObject.getDoctorId(), dataObject.getDoctorName(),
+        RegistrationOrderDomainAggregate order = new RegistrationOrderDomainAggregate(
+                new RegistrationOrderIdDomainValueObj(dataObject.getId()), dataObject.getSerialNo(),
+                dataObject.getSessionId(), dataObject.getPatientName(), dataObject.getPatientPhone(),
+                dataObject.getPatientIdCard(), parseGender(dataObject.getGender()), dataObject.getDeptId(),
+                dataObject.getDeptName(), dataObject.getDoctorId(), dataObject.getDoctorName(),
                 dataObject.getDoctorTitle(), dataObject.getShiftId(), dataObject.getShiftDate(),
                 parsePeriod(dataObject.getPeriod()), dataObject.getFee(), dataObject.getRemark());
         order.restore(parseStatus(dataObject.getStatus()), dataObject.getPayChannel(), dataObject.getPaidAt(),
@@ -45,7 +47,8 @@ public  class RegistrationOrderInfraAssembler implements InfrastructureAssembler
     /**
      * 领域聚合转数据对象。
      *
-     * @param order 挂号单领域聚合
+     * @param order
+     *        挂号单领域聚合
      * @return 挂号单数据对象
      */
     public RegistrationOrderInfraDataObj toDataObject(RegistrationOrderDomainAggregate order) {

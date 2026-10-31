@@ -11,21 +11,22 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobje
 
 /** 科室装配器。 */
 @Component
-public  class DepartmentInfraAssembler implements InfrastructureAssembler {
+public class DepartmentInfraAssembler implements InfrastructureAssembler {
 
     /**
      * 数据对象转领域聚合。
      *
-     * @param dataObject 科室数据对象
+     * @param dataObject
+     *        科室数据对象
      * @return 科室领域聚合，入参为空时返回 null
      */
     public DepartmentDomainAggregate toDomain(DepartmentInfraDataObj dataObject) {
         if (dataObject == null) {
             return null;
         }
-        DepartmentDomainAggregate department = new DepartmentDomainAggregate(new DepartmentIdDomainValueObj(dataObject.getId()), dataObject.getName(),
-                dataObject.getAlias(), dataObject.getDescription(),
-                dataObject.getSort() == null ? 0 : dataObject.getSort());
+        DepartmentDomainAggregate department = new DepartmentDomainAggregate(
+                new DepartmentIdDomainValueObj(dataObject.getId()), dataObject.getName(), dataObject.getAlias(),
+                dataObject.getDescription(), dataObject.getSort() == null ? 0 : dataObject.getSort());
         department.setCreatedBy(dataObject.getCreatedBy());
         department.setUpdatedBy(dataObject.getUpdatedBy());
         department.setDeleted(Boolean.TRUE.equals(dataObject.getDeleted()));
@@ -39,7 +40,8 @@ public  class DepartmentInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转数据对象。
      *
-     * @param department 科室领域聚合
+     * @param department
+     *        科室领域聚合
      * @return 科室数据对象
      */
     public DepartmentInfraDataObj toDataObject(DepartmentDomainAggregate department) {
@@ -55,7 +57,8 @@ public  class DepartmentInfraAssembler implements InfrastructureAssembler {
     /**
      * 领域聚合转查询结果。
      *
-     * @param department 科室领域聚合
+     * @param department
+     *        科室领域聚合
      * @return 科室查询结果
      */
     public DepartmentAppDto toResult(DepartmentDomainAggregate department) {
@@ -66,7 +69,8 @@ public  class DepartmentInfraAssembler implements InfrastructureAssembler {
     /**
      * 数据对象转查询结果。
      *
-     * @param dataObject 科室数据对象
+     * @param dataObject
+     *        科室数据对象
      * @return 科室查询结果
      */
     public DepartmentAppDto toResult(DepartmentInfraDataObj dataObject) {

@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.application.model;
+
 import com.drizzlepal.domains.common.application.model.ApplicationModel;
 
 /** 简历分页查询条件：页码/每页大小/关键字/状态。 */
@@ -15,10 +16,14 @@ public class ResumeQueryAppModel implements ApplicationModel {
     /**
      * 构造简历分页查询条件。
      *
-     * @param page    页码（从 1 开始）
-     * @param size    每页大小
-     * @param keyword 关键字（匹配名称/目标岗位）
-     * @param status  简历状态，可空
+     * @param page
+     *        页码（从 1 开始）
+     * @param size
+     *        每页大小
+     * @param keyword
+     *        关键字（匹配名称/目标岗位）
+     * @param status
+     *        简历状态，可空
      */
     public ResumeQueryAppModel(int page, int size, String keyword, String status) {
         this.page = page;

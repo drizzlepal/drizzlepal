@@ -5,7 +5,7 @@ import java.util.List;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 评论响应 DTO。 */
-public class CommentAppDto  implements ApplicationDto{
+public class CommentAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -32,17 +32,28 @@ public class CommentAppDto  implements ApplicationDto{
     /**
      * 构造评论响应 DTO。
      *
-     * @param id         评论主键 ID
-     * @param targetType 目标资源类型
-     * @param targetId   目标资源主键 ID
-     * @param authorId   评论作者用户 ID
-     * @param authorName 评论作者昵称/展示名
-     * @param parentId   父评论 ID，顶层评论为 null
-     * @param content    评论内容
-     * @param likeCount  点赞数
-     * @param status     评论状态
-     * @param createdAt  创建时间
-     * @param children   嵌套子评论
+     * @param id
+     *        评论主键 ID
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param authorId
+     *        评论作者用户 ID
+     * @param authorName
+     *        评论作者昵称/展示名
+     * @param parentId
+     *        父评论 ID，顶层评论为 null
+     * @param content
+     *        评论内容
+     * @param likeCount
+     *        点赞数
+     * @param status
+     *        评论状态
+     * @param createdAt
+     *        创建时间
+     * @param children
+     *        嵌套子评论
      */
     public CommentAppDto(String id, String targetType, String targetId, String authorId, String authorName,
             String parentId, String content, Integer likeCount, String status, LocalDateTime createdAt,

@@ -49,8 +49,8 @@ public final class ContentIndexEntryDomainValueObj extends AbstractDomainValueOb
      * @param updatedAt
      *        最后更新时间戳
      */
-    public ContentIndexEntryDomainValueObj(String contentId, String ownerId, String type, String title, String summary, String body,
-            String attachmentText, String status, String visibility, long updatedAt) {
+    public ContentIndexEntryDomainValueObj(String contentId, String ownerId, String type, String title, String summary,
+            String body, String attachmentText, String status, String visibility, long updatedAt) {
         this.contentId = contentId;
         this.ownerId = ownerId;
         this.type = type;

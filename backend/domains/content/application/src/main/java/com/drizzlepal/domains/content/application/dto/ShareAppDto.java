@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 内容公开分享结果。 */
-public class ShareAppDto  implements ApplicationDto{
+public class ShareAppDto implements ApplicationDto {
 
     private final String token;
     private final String contentId;
@@ -14,10 +14,14 @@ public class ShareAppDto  implements ApplicationDto{
     /**
      * 构造内容公开分享结果。
      *
-     * @param token     分享令牌
-     * @param contentId 内容ID
-     * @param expiresAt 过期时间
-     * @param shareUrl  分享链接
+     * @param token
+     *        分享令牌
+     * @param contentId
+     *        内容ID
+     * @param expiresAt
+     *        过期时间
+     * @param shareUrl
+     *        分享链接
      */
     public ShareAppDto(String token, String contentId, LocalDateTime expiresAt, String shareUrl) {
         this.token = token;

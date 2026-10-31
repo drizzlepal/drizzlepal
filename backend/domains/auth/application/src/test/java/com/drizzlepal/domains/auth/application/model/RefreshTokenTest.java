@@ -22,7 +22,8 @@ class RefreshTokenTest {
         String tokenHash = "hash123";
         LocalDateTime expiresAt = LocalDateTime.now().plusDays(7);
         RefreshTokenIdDomainValueObj rotatedFromId = new RefreshTokenIdDomainValueObj("rt0");
-        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(id, sessionId, tokenHash, expiresAt, rotatedFromId, null);
+        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(id, sessionId, tokenHash, expiresAt,
+                rotatedFromId, null);
         TestIo.input("id", id.getValue());
         TestIo.input("tokenHash", tokenHash);
         TestIo.output("id", token.getId().getValue());
@@ -41,8 +42,8 @@ class RefreshTokenTest {
 
     @Test
     void constructorAllowsNullRotatedFromId() {
-        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"), new SessionIdDomainValueObj("s1"), "hash",
-                LocalDateTime.now().plusDays(7), null, null);
+        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(7), null, null);
         TestIo.input("id", "rt1");
         TestIo.input("rotatedFromId", (Object) null);
         TestIo.output("rotatedFromId", token.getRotatedFromId());
@@ -51,8 +52,8 @@ class RefreshTokenTest {
 
     @Test
     void ensureRefreshTokenValidPassesWhenNotRevokedAndNotExpired() {
-        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"), new SessionIdDomainValueObj("s1"), "hash",
-                LocalDateTime.now().plusDays(1), null, null);
+        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(1), null, null);
         TestIo.input("expiresAt", token.getExpiresAt());
         TestIo.input("revokedAt", (Object) null);
         TestIo.output("noException", true);
@@ -61,20 +62,22 @@ class RefreshTokenTest {
 
     @Test
     void ensureRefreshTokenValidThrowsWhenRevoked() {
-        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"), new SessionIdDomainValueObj("s1"), "hash",
-                LocalDateTime.now().plusDays(1), null, LocalDateTime.now());
+        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(1), null, LocalDateTime.now());
         TestIo.input("revokedAt", token.getRevokedAt());
         TestIo.output("exception", InvalidRefreshTokenExceptionDomainException.class.getSimpleName());
-        assertThrows(InvalidRefreshTokenExceptionDomainException.class, () -> token.ensureRefreshTokenValid(LocalDateTime.now()));
+        assertThrows(InvalidRefreshTokenExceptionDomainException.class,
+                () -> token.ensureRefreshTokenValid(LocalDateTime.now()));
     }
 
     @Test
     void ensureRefreshTokenValidThrowsWhenExpired() {
-        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"), new SessionIdDomainValueObj("s1"), "hash",
-                LocalDateTime.now().minusDays(1), null, null);
+        RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().minusDays(1), null, null);
         TestIo.input("expiresAt", token.getExpiresAt());
         TestIo.output("exception", InvalidRefreshTokenExceptionDomainException.class.getSimpleName());
-        assertThrows(InvalidRefreshTokenExceptionDomainException.class, () -> token.ensureRefreshTokenValid(LocalDateTime.now()));
+        assertThrows(InvalidRefreshTokenExceptionDomainException.class,
+                () -> token.ensureRefreshTokenValid(LocalDateTime.now()));
     }
 
 }

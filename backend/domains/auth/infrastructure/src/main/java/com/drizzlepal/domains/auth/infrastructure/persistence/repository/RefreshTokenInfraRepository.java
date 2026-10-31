@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
@@ -22,11 +23,16 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.RefreshToke
 
 @Repository
 @ConditionalOnProperty(name = "drizzlepal.auth.tokenStore.provider", havingValue = "DB", matchIfMissing = true)
-public  class RefreshTokenInfraRepository extends BaseMybatisPlusRepository<RefreshTokenInfraMapper, RefreshTokenInfraDataObj> implements RefreshTokenRepositoryDomainRepository, InfrastructureRepository {
+public class RefreshTokenInfraRepository
+        extends
+            BaseMybatisPlusRepository<RefreshTokenInfraMapper, RefreshTokenInfraDataObj>
+        implements
+            RefreshTokenRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final RefreshTokenInfraMapper refreshTokenMapper;
 
-    public RefreshTokenInfraRepository (RefreshTokenInfraMapper refreshTokenMapper) {
+    public RefreshTokenInfraRepository(RefreshTokenInfraMapper refreshTokenMapper) {
         super(refreshTokenMapper);
         this.refreshTokenMapper = refreshTokenMapper;
     }
@@ -57,9 +63,10 @@ public  class RefreshTokenInfraRepository extends BaseMybatisPlusRepository<Refr
 
     @Override
     public Optional<RefreshTokenDomainAggregate> findActiveByTokenHash(String tokenHash) {
-        RefreshTokenInfraDataObj refreshTokenDO = refreshTokenMapper
-                .selectOne(new LambdaQueryWrapper<RefreshTokenInfraDataObj>().eq(RefreshTokenInfraDataObj::getTokenHash, tokenHash)
-                        .isNull(RefreshTokenInfraDataObj::getRevokedAt).gt(RefreshTokenInfraDataObj::getExpiresAt, LocalDateTime.now()));
+        RefreshTokenInfraDataObj refreshTokenDO = refreshTokenMapper.selectOne(
+                new LambdaQueryWrapper<RefreshTokenInfraDataObj>().eq(RefreshTokenInfraDataObj::getTokenHash, tokenHash)
+                        .isNull(RefreshTokenInfraDataObj::getRevokedAt)
+                        .gt(RefreshTokenInfraDataObj::getExpiresAt, LocalDateTime.now()));
         if (refreshTokenDO == null) {
             return Optional.empty();
         }
@@ -68,9 +75,11 @@ public  class RefreshTokenInfraRepository extends BaseMybatisPlusRepository<Refr
 
     @Override
     public Optional<RefreshTokenDomainAggregate> findActiveBySessionId(SessionIdDomainValueObj sessionId) {
-        RefreshTokenInfraDataObj refreshTokenDO = refreshTokenMapper.selectOne(
-                new LambdaQueryWrapper<RefreshTokenInfraDataObj>().eq(RefreshTokenInfraDataObj::getSessionId, sessionId.getValue())
-                        .isNull(RefreshTokenInfraDataObj::getRevokedAt).gt(RefreshTokenInfraDataObj::getExpiresAt, LocalDateTime.now()));
+        RefreshTokenInfraDataObj refreshTokenDO = refreshTokenMapper
+                .selectOne(new LambdaQueryWrapper<RefreshTokenInfraDataObj>()
+                        .eq(RefreshTokenInfraDataObj::getSessionId, sessionId.getValue())
+                        .isNull(RefreshTokenInfraDataObj::getRevokedAt)
+                        .gt(RefreshTokenInfraDataObj::getExpiresAt, LocalDateTime.now()));
         if (refreshTokenDO == null) {
             return Optional.empty();
         }
@@ -80,14 +89,16 @@ public  class RefreshTokenInfraRepository extends BaseMybatisPlusRepository<Refr
     @Override
     public void revokeById(RefreshTokenIdDomainValueObj refreshTokenId) {
         refreshTokenMapper.update(null,
-                new LambdaUpdateWrapper<RefreshTokenInfraDataObj>().eq(RefreshTokenInfraDataObj::getId, refreshTokenId.getValue())
+                new LambdaUpdateWrapper<RefreshTokenInfraDataObj>()
+                        .eq(RefreshTokenInfraDataObj::getId, refreshTokenId.getValue())
                         .set(RefreshTokenInfraDataObj::getRevokedAt, LocalDateTime.now()));
     }
 
     @Override
     public void revokeBySessionId(SessionIdDomainValueObj sessionId) {
         refreshTokenMapper.update(null,
-                new LambdaUpdateWrapper<RefreshTokenInfraDataObj>().eq(RefreshTokenInfraDataObj::getSessionId, sessionId.getValue())
+                new LambdaUpdateWrapper<RefreshTokenInfraDataObj>()
+                        .eq(RefreshTokenInfraDataObj::getSessionId, sessionId.getValue())
                         .set(RefreshTokenInfraDataObj::getRevokedAt, LocalDateTime.now()));
     }
 

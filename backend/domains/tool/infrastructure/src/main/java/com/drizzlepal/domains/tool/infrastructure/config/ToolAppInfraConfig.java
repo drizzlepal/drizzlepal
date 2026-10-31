@@ -15,17 +15,19 @@ import com.drizzlepal.domains.tool.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainRepository;
 
 @Configuration
-public  class ToolAppInfraConfig implements InfrastructureConfig {
+public class ToolAppInfraConfig implements InfrastructureConfig {
 
     @Bean
-    public ToolAppService toolService(ToolRepositoryDomainRepository toolRepository, ToolExecutionAppPort toolExecutionPort,
-            TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
+    public ToolAppService toolService(ToolRepositoryDomainRepository toolRepository,
+            ToolExecutionAppPort toolExecutionPort, TagQueryPortDomainPort tagQueryPort,
+            ToolAuthorizationAppPort toolAuthorizationPort) {
         return new ToolAppServiceImpl(toolRepository, toolExecutionPort, tagQueryPort, toolAuthorizationPort);
     }
 
     @Bean
-    public ToolAdminAppService toolAdminService(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger,
-            TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
+    public ToolAdminAppService toolAdminService(ToolRepositoryDomainRepository toolRepository,
+            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
+            ToolAuthorizationAppPort toolAuthorizationPort) {
         return new ToolAdminAppServiceImpl(toolRepository, domainLogger, tagQueryPort, toolAuthorizationPort);
     }
 

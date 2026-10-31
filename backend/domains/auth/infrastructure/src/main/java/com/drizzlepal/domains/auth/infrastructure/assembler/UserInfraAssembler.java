@@ -13,14 +13,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserInf
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
-public final  class UserInfraAssembler implements InfrastructureAssembler {
+public final class UserInfraAssembler implements InfrastructureAssembler {
 
-    private UserInfraAssembler () {}
+    private UserInfraAssembler() {}
 
     /**
      * 将用户聚合转换为数据对象。
      *
-     * @param user 用户聚合
+     * @param user
+     *        用户聚合
      * @return 用户数据对象
      */
     public static UserInfraDataObj toDO(UserDomainAggregate user) {
@@ -40,14 +41,17 @@ public final  class UserInfraAssembler implements InfrastructureAssembler {
     /**
      * 将用户数据对象转换为领域聚合。
      *
-     * @param userDO  用户数据对象
-     * @param roleIds 角色 ID 列表
+     * @param userDO
+     *        用户数据对象
+     * @param roleIds
+     *        角色 ID 列表
      * @return 用户聚合
      */
     public static UserDomainAggregate toDomain(UserInfraDataObj userDO, List<String> roleIds) {
         Set<RoleIdDomainValueObj> roles = toRoleIds(roleIds);
-        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj(userDO.getId()), userDO.getUsername(), new PasswordDomainValueObj(userDO.getPasswordHash()),
-                userDO.getEmail(), userDO.getMobile(), roles, UserStatusDomainEnum.valueOf(userDO.getStatus()),
+        UserDomainAggregate user = new UserDomainAggregate(new UserIdDomainValueObj(userDO.getId()),
+                userDO.getUsername(), new PasswordDomainValueObj(userDO.getPasswordHash()), userDO.getEmail(),
+                userDO.getMobile(), roles, UserStatusDomainEnum.valueOf(userDO.getStatus()),
                 userDO.getFailedLoginCount() == null ? 0 : userDO.getFailedLoginCount(), userDO.getLockoutUntil());
         user.setCreatedAt(userDO.getCreatedAt());
         user.setUpdatedAt(userDO.getUpdatedAt());

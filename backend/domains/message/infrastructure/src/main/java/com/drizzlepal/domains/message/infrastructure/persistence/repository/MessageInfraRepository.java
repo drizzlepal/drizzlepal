@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -19,7 +20,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 /** 站内消息仓储实现。 */
 @Repository
-public  class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInfraMapper, MessageInfraDataObj> implements MessageRepositoryDomainRepository, InfrastructureRepository {
+public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInfraMapper, MessageInfraDataObj>
+        implements
+            MessageRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final MessageInfraAssembler messageDOAssembler;
 
@@ -28,11 +32,14 @@ public  class MessageInfraRepository extends BaseMybatisPlusRepository<MessageIn
     /**
      * 构造站内消息仓储实现。
      *
-     * @param messageMapper        消息 Mapper
-     * @param messageDOAssembler   消息 DO 装配器
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param messageMapper
+     *        消息 Mapper
+     * @param messageDOAssembler
+     *        消息 DO 装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public MessageInfraRepository (MessageInfraMapper messageMapper, MessageInfraAssembler messageDOAssembler,
+    public MessageInfraRepository(MessageInfraMapper messageMapper, MessageInfraAssembler messageDOAssembler,
             TokenContextProvider tokenContextProvider) {
         super(messageMapper);
         this.messageDOAssembler = messageDOAssembler;
@@ -58,8 +65,8 @@ public  class MessageInfraRepository extends BaseMybatisPlusRepository<MessageIn
     }
 
     @Override
-    public List<MessageDomainAggregate> findByReceiverId(String receiverId, Boolean readStatus, String relatedId, int offset,
-            int limit) {
+    public List<MessageDomainAggregate> findByReceiverId(String receiverId, Boolean readStatus, String relatedId,
+            int offset, int limit) {
         LambdaQueryWrapper<MessageInfraDataObj> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MessageInfraDataObj::getReceiverId, receiverId);
         wrapper.eq(MessageInfraDataObj::getDeleted, Boolean.FALSE);

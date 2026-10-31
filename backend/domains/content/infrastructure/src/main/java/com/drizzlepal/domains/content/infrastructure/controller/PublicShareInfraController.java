@@ -24,11 +24,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "公开分享")
 @RestController
 @RequestMapping("/api/public/share")
-public  class PublicShareInfraController implements InfrastructureController {
+public class PublicShareInfraController implements InfrastructureController {
 
     private final ContentAppService contentService;
 
-    public PublicShareInfraController (ContentAppService contentService) {
+    public PublicShareInfraController(ContentAppService contentService) {
         this.contentService = contentService;
     }
 
@@ -44,7 +44,8 @@ public  class PublicShareInfraController implements InfrastructureController {
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentInfraResult> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
-        ContentHighlightInfraResult highlight = result.getHighlight() == null ? null
+        ContentHighlightInfraResult highlight = result.getHighlight() == null
+                ? null
                 : new ContentHighlightInfraResult(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
                         result.getHighlight().getBody(), result.getHighlight().getAttachmentText());
         return new ContentInfraResult(result.getId(), result.getOwnerId(), result.getAuthorName(), result.getType(),
@@ -54,8 +55,8 @@ public  class PublicShareInfraController implements InfrastructureController {
     }
 
     private AttachmentInfraResult toAttachmentResponse(AttachmentAppDto result) {
-        return new AttachmentInfraResult(result.getId(), result.getContentId(), result.getFileName(), result.getMimeType(),
-                result.getSizeBytes(), result.getKind(), result.getUrl());
+        return new AttachmentInfraResult(result.getId(), result.getContentId(), result.getFileName(),
+                result.getMimeType(), result.getSizeBytes(), result.getKind(), result.getUrl());
     }
 
 }

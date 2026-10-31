@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 简历模板结果。 */
-public class TemplateAppDto  implements ApplicationDto{
+public class TemplateAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -21,12 +21,18 @@ public class TemplateAppDto  implements ApplicationDto{
     /**
      * 构造模板结果。
      *
-     * @param id          模板 ID
-     * @param name        模板名称
-     * @param description 模板描述
-     * @param layout      布局 JSON 字符串
-     * @param builtin     是否内置模板
-     * @param createdAt   创建时间
+     * @param id
+     *        模板 ID
+     * @param name
+     *        模板名称
+     * @param description
+     *        模板描述
+     * @param layout
+     *        布局 JSON 字符串
+     * @param builtin
+     *        是否内置模板
+     * @param createdAt
+     *        创建时间
      */
     public TemplateAppDto(String id, String name, String description, String layout, boolean builtin,
             LocalDateTime createdAt) {

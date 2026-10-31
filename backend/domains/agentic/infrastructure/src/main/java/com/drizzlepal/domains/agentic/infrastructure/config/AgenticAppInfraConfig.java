@@ -16,14 +16,17 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /** Agentic 应用服务装配：手工注册应用服务（应用层不使用 {@code @Service}）。 */
 @Configuration
-public  class AgenticAppInfraConfig implements InfrastructureConfig {
+public class AgenticAppInfraConfig implements InfrastructureConfig {
 
     /**
      * 提供商管理服务。
      *
-     * @param providerRepository 提供商仓储
-     * @param authorizationPort  授权端口
-     * @param domainLogger       领域日志
+     * @param providerRepository
+     *        提供商仓储
+     * @param authorizationPort
+     *        授权端口
+     * @param domainLogger
+     *        领域日志
      * @return 提供商管理服务
      */
     @Bean
@@ -35,10 +38,14 @@ public  class AgenticAppInfraConfig implements InfrastructureConfig {
     /**
      * 会话管理服务。
      *
-     * @param sessionRepository 会话仓储
-     * @param messageRepository 消息仓储
-     * @param authorizationPort 授权端口
-     * @param domainLogger      领域日志
+     * @param sessionRepository
+     *        会话仓储
+     * @param messageRepository
+     *        消息仓储
+     * @param authorizationPort
+     *        授权端口
+     * @param domainLogger
+     *        领域日志
      * @return 会话管理服务
      */
     @Bean

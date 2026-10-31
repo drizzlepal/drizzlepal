@@ -9,7 +9,7 @@ import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEn
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 挂号单查询结果。 */
-public class RegistrationAppDto  implements ApplicationDto{
+public class RegistrationAppDto implements ApplicationDto {
 
     private final String id;
 
@@ -58,34 +58,56 @@ public class RegistrationAppDto  implements ApplicationDto{
     /**
      * 构造挂号单查询结果。
      *
-     * @param id            挂号单标识
-     * @param serialNo      挂号流水号
-     * @param sessionId     用户会话标识
-     * @param patientName   患者姓名
-     * @param patientPhone  患者电话
-     * @param patientIdCard 患者身份证号
-     * @param gender        患者性别
-     * @param deptId        科室标识
-     * @param deptName      科室名称
-     * @param doctorId      医生标识
-     * @param doctorName    医生姓名
-     * @param doctorTitle   医生职称
-     * @param shiftId       号源排班标识
-     * @param date          出诊日期
-     * @param period        出诊午别
-     * @param fee           挂号费用
-     * @param status        挂号单状态
-     * @param payChannel    支付渠道
-     * @param remark        备注
-     * @param createdAt     创建时间
-     * @param paidAt        支付时间
-     * @param cancelledAt   取消/退号时间
+     * @param id
+     *        挂号单标识
+     * @param serialNo
+     *        挂号流水号
+     * @param sessionId
+     *        用户会话标识
+     * @param patientName
+     *        患者姓名
+     * @param patientPhone
+     *        患者电话
+     * @param patientIdCard
+     *        患者身份证号
+     * @param gender
+     *        患者性别
+     * @param deptId
+     *        科室标识
+     * @param deptName
+     *        科室名称
+     * @param doctorId
+     *        医生标识
+     * @param doctorName
+     *        医生姓名
+     * @param doctorTitle
+     *        医生职称
+     * @param shiftId
+     *        号源排班标识
+     * @param date
+     *        出诊日期
+     * @param period
+     *        出诊午别
+     * @param fee
+     *        挂号费用
+     * @param status
+     *        挂号单状态
+     * @param payChannel
+     *        支付渠道
+     * @param remark
+     *        备注
+     * @param createdAt
+     *        创建时间
+     * @param paidAt
+     *        支付时间
+     * @param cancelledAt
+     *        取消/退号时间
      */
     public RegistrationAppDto(String id, String serialNo, String sessionId, String patientName, String patientPhone,
-            String patientIdCard, GenderDomainEnum gender, String deptId, String deptName, String doctorId, String doctorName,
-            String doctorTitle, String shiftId, LocalDate date, SlotPeriodDomainEnum period, BigDecimal fee, String status,
-            String payChannel, String remark, LocalDateTime createdAt, LocalDateTime paidAt,
-            LocalDateTime cancelledAt) {
+            String patientIdCard, GenderDomainEnum gender, String deptId, String deptName, String doctorId,
+            String doctorName, String doctorTitle, String shiftId, LocalDate date, SlotPeriodDomainEnum period,
+            BigDecimal fee, String status, String payChannel, String remark, LocalDateTime createdAt,
+            LocalDateTime paidAt, LocalDateTime cancelledAt) {
         this.id = id;
         this.serialNo = serialNo;
         this.sessionId = sessionId;

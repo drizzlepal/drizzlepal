@@ -18,8 +18,8 @@ import com.drizzlepal.commons.cache.api.Cache;
 import com.drizzlepal.commons.cache.api.CacheStats;
 
 /**
- * 远程缓存实现（Redis）：值以 JSON 信封序列化（{@code {"t":"类型名","v":值}}），
- * 兼容时间类型与集合，规避 JDK 序列化与多态白名单问题。
+ * 远程缓存实现（Redis）：值以 JSON 信封序列化（{@code {"t":"类型名","v":值}}）， 兼容时间类型与集合，规避 JDK
+ * 序列化与多态白名单问题。
  */
 public class RedisCache implements Cache {
 

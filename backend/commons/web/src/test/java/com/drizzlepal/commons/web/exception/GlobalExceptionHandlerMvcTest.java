@@ -113,10 +113,8 @@ class GlobalExceptionHandlerMvcTest {
     void echoesTraceIdFromRequestHeaderIntoResponse() throws Exception {
         TestIo.input("path", "/stub/domain-error");
         TestIo.output("traceId", "fixed-trace-123");
-        mockMvc.perform(get("/stub/domain-error")
-                .header(TraceId.HTTP_HEADER, "fixed-trace-123")
-                .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
+        mockMvc.perform(get("/stub/domain-error").header(TraceId.HTTP_HEADER, "fixed-trace-123")
+                .accept(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest())
                 .andExpect(header().string(TraceId.HTTP_HEADER, "fixed-trace-123"))
                 .andExpect(jsonPath("$.code").value("StubDomain"))
                 .andExpect(jsonPath("$.traceId").value("fixed-trace-123"));

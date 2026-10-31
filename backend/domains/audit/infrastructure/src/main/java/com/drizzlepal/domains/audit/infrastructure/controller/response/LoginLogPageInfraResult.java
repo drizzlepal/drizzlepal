@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.List;
 /**
  * 登录日志分页响应体。
  */
-public  class LoginLogPageInfraResult implements InfrastructureResponse {
+public class LoginLogPageInfraResult implements InfrastructureResponse {
 
     private List<LoginLogInfraResult> records;
 
@@ -17,10 +18,10 @@ public  class LoginLogPageInfraResult implements InfrastructureResponse {
     private int size;
 
     /** 无参构造。 */
-    public LoginLogPageInfraResult () {}
+    public LoginLogPageInfraResult() {}
 
     /** 全参构造。 */
-    public LoginLogPageInfraResult (List<LoginLogInfraResult> records, long total, int page, int size) {
+    public LoginLogPageInfraResult(List<LoginLogInfraResult> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;

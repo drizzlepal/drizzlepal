@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import java.time.LocalDateTime;
@@ -23,7 +24,7 @@ import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
  * 管理端写操作审计兜底拦截器：显式标注 {@link AuditLog} 的方法交给 AOP 切面， 其余 {@code /api/admin/**}
  * 写请求（登记跨域模式下）补充记录请求级操作日志，避免漏采。
  */
-public  class AdminOperationAuditInterceptorInfraConfig implements HandlerInterceptor, InfrastructureConfig {
+public class AdminOperationAuditInterceptorInfraConfig implements HandlerInterceptor, InfrastructureConfig {
 
     private final AuditIngestAppService ingestService;
 
@@ -32,10 +33,13 @@ public  class AdminOperationAuditInterceptorInfraConfig implements HandlerInterc
     /**
      * 构造兜底拦截器。
      *
-     * @param ingestService        审计采集应用服务
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param ingestService
+     *        审计采集应用服务
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public AdminOperationAuditInterceptorInfraConfig (AuditIngestAppService ingestService, TokenContextProvider tokenContextProvider) {
+    public AdminOperationAuditInterceptorInfraConfig(AuditIngestAppService ingestService,
+            TokenContextProvider tokenContextProvider) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
     }

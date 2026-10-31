@@ -15,10 +15,14 @@ public class CreateTagCategoryAppDto implements ApplicationDto {
     /**
      * 构造创建标签类别命令。
      *
-     * @param name        类别名称
-     * @param parentId    父类别ID
-     * @param sort        排序
-     * @param description 描述
+     * @param name
+     *        类别名称
+     * @param parentId
+     *        父类别ID
+     * @param sort
+     *        排序
+     * @param description
+     *        描述
      */
     public CreateTagCategoryAppDto(String name, String parentId, int sort, String description) {
         this.name = name;

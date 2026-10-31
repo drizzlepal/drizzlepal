@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
+
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
@@ -19,7 +20,12 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeTem
 
 /** 简历模板仓储实现：模板 CRUD 与「内置 + 自定义」查询。 */
 @Repository
-public  class ResumeTemplateInfraRepository extends BaseMybatisPlusRepository<ResumeTemplateInfraMapper, ResumeTemplateInfraDataObj> implements ResumeTemplateRepositoryDomainRepository, InfrastructureRepository {
+public class ResumeTemplateInfraRepository
+        extends
+            BaseMybatisPlusRepository<ResumeTemplateInfraMapper, ResumeTemplateInfraDataObj>
+        implements
+            ResumeTemplateRepositoryDomainRepository,
+            InfrastructureRepository {
 
     private final ResumeTemplateInfraAssembler templateAssembler;
 
@@ -28,11 +34,14 @@ public  class ResumeTemplateInfraRepository extends BaseMybatisPlusRepository<Re
     /**
      * 构造简历模板仓储实现。
      *
-     * @param resumeTemplateMapper 模板 Mapper
-     * @param templateAssembler    模板装配器
-     * @param tokenContextProvider 令牌上下文提供者
+     * @param resumeTemplateMapper
+     *        模板 Mapper
+     * @param templateAssembler
+     *        模板装配器
+     * @param tokenContextProvider
+     *        令牌上下文提供者
      */
-    public ResumeTemplateInfraRepository (ResumeTemplateInfraMapper resumeTemplateMapper,
+    public ResumeTemplateInfraRepository(ResumeTemplateInfraMapper resumeTemplateMapper,
             ResumeTemplateInfraAssembler templateAssembler, TokenContextProvider tokenContextProvider) {
         super(resumeTemplateMapper);
         this.templateAssembler = templateAssembler;
@@ -100,7 +109,8 @@ public  class ResumeTemplateInfraRepository extends BaseMybatisPlusRepository<Re
     }
 
     @Override
-    protected void beforeUpdate(ResumeTemplateInfraDataObj existed, ResumeTemplateInfraDataObj current, LocalDateTime now) {
+    protected void beforeUpdate(ResumeTemplateInfraDataObj existed, ResumeTemplateInfraDataObj current,
+            LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
         current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
         current.setDeletedBy(existed.getDeletedBy());

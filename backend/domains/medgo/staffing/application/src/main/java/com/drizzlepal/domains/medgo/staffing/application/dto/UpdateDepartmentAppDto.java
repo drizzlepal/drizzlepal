@@ -1,8 +1,9 @@
 package com.drizzlepal.domains.medgo.staffing.application.dto;
+
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /** 更新科室命令。 */
-public class UpdateDepartmentAppDto  implements ApplicationDto{
+public class UpdateDepartmentAppDto implements ApplicationDto {
 
     private final String id;
 

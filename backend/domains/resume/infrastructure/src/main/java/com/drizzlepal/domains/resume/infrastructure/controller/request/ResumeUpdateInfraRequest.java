@@ -6,7 +6,7 @@ import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
 import jakarta.validation.constraints.NotBlank;
 
 /** 更新简历请求（状态可空表示不变更）。 */
-public  class ResumeUpdateInfraRequest implements InfrastructureRequest {
+public class ResumeUpdateInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String name;

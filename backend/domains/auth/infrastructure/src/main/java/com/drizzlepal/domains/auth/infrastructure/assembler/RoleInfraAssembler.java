@@ -12,14 +12,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.RoleInf
 
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
-public final  class RoleInfraAssembler implements InfrastructureAssembler {
+public final class RoleInfraAssembler implements InfrastructureAssembler {
 
-    private RoleInfraAssembler () {}
+    private RoleInfraAssembler() {}
 
     /**
      * 将角色聚合转换为数据对象。
      *
-     * @param role 角色聚合
+     * @param role
+     *        角色聚合
      * @return 角色数据对象
      */
     public static RoleInfraDataObj toDO(RoleDomainAggregate role) {
@@ -34,14 +35,16 @@ public final  class RoleInfraAssembler implements InfrastructureAssembler {
     /**
      * 将角色数据对象转换为领域聚合。
      *
-     * @param roleDO        角色数据对象
-     * @param permissionIds 权限 ID 列表
+     * @param roleDO
+     *        角色数据对象
+     * @param permissionIds
+     *        权限 ID 列表
      * @return 角色聚合
      */
     public static RoleDomainAggregate toDomain(RoleInfraDataObj roleDO, List<String> permissionIds) {
         Set<PermissionIdDomainValueObj> permissions = toPermissionIds(permissionIds);
-        RoleDomainAggregate role = new RoleDomainAggregate(new RoleIdDomainValueObj(roleDO.getId()), roleDO.getName(), RoleStatusDomainEnum.valueOf(roleDO.getStatus()),
-                permissions);
+        RoleDomainAggregate role = new RoleDomainAggregate(new RoleIdDomainValueObj(roleDO.getId()), roleDO.getName(),
+                RoleStatusDomainEnum.valueOf(roleDO.getStatus()), permissions);
         role.setCreatedAt(roleDO.getCreatedAt());
         role.setUpdatedAt(roleDO.getUpdatedAt());
         role.setCreatedBy(roleDO.getCreatedBy());

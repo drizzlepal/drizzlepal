@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.controller.response;
+
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
@@ -6,7 +7,7 @@ import java.time.LocalDateTime;
 /**
  * 操作日志响应体。
  */
-public  class OperationLogInfraResult implements InfrastructureResponse {
+public class OperationLogInfraResult implements InfrastructureResponse {
 
     private String id;
 
@@ -45,10 +46,10 @@ public  class OperationLogInfraResult implements InfrastructureResponse {
     private Integer costMs;
 
     /** 无参构造。 */
-    public OperationLogInfraResult () {}
+    public OperationLogInfraResult() {}
 
     /** 全参构造。 */
-    public OperationLogInfraResult (String id, String traceId, LocalDateTime occurredAt, String userId, String username,
+    public OperationLogInfraResult(String id, String traceId, LocalDateTime occurredAt, String userId, String username,
             String module, String action, String method, String path, String targetType, String targetId,
             String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
             Integer costMs) {

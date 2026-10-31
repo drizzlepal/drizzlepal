@@ -10,7 +10,7 @@ import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEn
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public  class ScheduleUpdateInfraRequest implements InfrastructureRequest {
+public class ScheduleUpdateInfraRequest implements InfrastructureRequest {
 
     @NotBlank
     private String title;

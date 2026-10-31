@@ -1,11 +1,12 @@
 package com.drizzlepal.domains.message.infrastructure.controller.request;
+
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.message.application.dto.CommentCreateAppDto;
 
 /** 发表评论/回复请求 DTO。 */
-public  class CommentCreateInfraRequest implements InfrastructureRequest {
+public class CommentCreateInfraRequest implements InfrastructureRequest {
 
     private String targetType;
 
@@ -15,17 +16,21 @@ public  class CommentCreateInfraRequest implements InfrastructureRequest {
 
     private String content;
 
-    public CommentCreateInfraRequest () {}
+    public CommentCreateInfraRequest() {}
 
     /**
      * 以全参构造发表评论请求。
      *
-     * @param targetType 目标资源类型
-     * @param targetId   目标资源主键 ID
-     * @param parentId   父评论 ID，可为空
-     * @param content    评论内容
+     * @param targetType
+     *        目标资源类型
+     * @param targetId
+     *        目标资源主键 ID
+     * @param parentId
+     *        父评论 ID，可为空
+     * @param content
+     *        评论内容
      */
-    public CommentCreateInfraRequest (String targetType, String targetId, String parentId, String content) {
+    public CommentCreateInfraRequest(String targetType, String targetId, String parentId, String content) {
         this.targetType = targetType;
         this.targetId = targetId;
         this.parentId = parentId;
@@ -68,7 +73,8 @@ public  class CommentCreateInfraRequest implements InfrastructureRequest {
      * 转换为应用层命令，并在转换前校验必填字段。
      *
      * @return 发表评论命令
-     * @throws AccessDeniedException 当必填字段缺失时抛出
+     * @throws AccessDeniedException
+     *         当必填字段缺失时抛出
      */
     public CommentCreateAppDto toCommand() {
         validate();
@@ -78,7 +84,8 @@ public  class CommentCreateInfraRequest implements InfrastructureRequest {
     /**
      * 校验必填字段。
      *
-     * @throws AccessDeniedException 当 targetType、targetId 或 content 缺失时抛出
+     * @throws AccessDeniedException
+     *         当 targetType、targetId 或 content 缺失时抛出
      */
     public void validate() {
         if (targetType == null || targetType.isBlank()) {

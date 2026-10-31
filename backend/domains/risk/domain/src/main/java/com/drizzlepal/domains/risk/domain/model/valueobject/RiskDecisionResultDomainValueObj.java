@@ -7,6 +7,5 @@ import java.util.List;
 import com.drizzlepal.domains.risk.domain.model.enums.RiskDecisionDomainEnum;
 import com.drizzlepal.domains.risk.domain.model.enums.RiskLevelDomainEnum;
 
-public record RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum decision, RiskLevelDomainEnum level, int score, List<String> hitRuleCodes,
-        String message) implements DomainValueObject {
-}
+public record RiskDecisionResultDomainValueObj(RiskDecisionDomainEnum decision, RiskLevelDomainEnum level, int score,
+        List<String> hitRuleCodes, String message) implements DomainValueObject {}

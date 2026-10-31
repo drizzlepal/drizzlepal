@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 /** 内容附件响应（含归档状态与彻底删除时限）。 */
-public  class AttachmentInfraResult implements InfrastructureResponse {
+public class AttachmentInfraResult implements InfrastructureResponse {
 
     private final String id;
 
@@ -31,17 +31,17 @@ public  class AttachmentInfraResult implements InfrastructureResponse {
 
     private final String contentTitle;
 
-    public AttachmentInfraResult (String id, String contentId, String fileName, String mimeType, long sizeBytes,
+    public AttachmentInfraResult(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url) {
         this(id, contentId, fileName, mimeType, sizeBytes, kind, url, false, null, null, null, null);
     }
 
-    public AttachmentInfraResult (String id, String contentId, String fileName, String mimeType, long sizeBytes,
+    public AttachmentInfraResult(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt) {
         this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, null, null);
     }
 
-    public AttachmentInfraResult (String id, String contentId, String fileName, String mimeType, long sizeBytes,
+    public AttachmentInfraResult(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt,
             LocalDateTime createdAt) {
         this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, createdAt, null);
@@ -50,7 +50,7 @@ public  class AttachmentInfraResult implements InfrastructureResponse {
     /**
      * 完整构造：11 参基础信息之外再补关联内容标题（附件管理列表展示用）。
      */
-    public AttachmentInfraResult (String id, String contentId, String fileName, String mimeType, long sizeBytes,
+    public AttachmentInfraResult(String id, String contentId, String fileName, String mimeType, long sizeBytes,
             String kind, String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt,
             LocalDateTime createdAt, String contentTitle) {
         this.id = id;

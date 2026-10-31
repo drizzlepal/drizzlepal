@@ -20,7 +20,7 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  * {@code *AuditRecord} 阶段补齐。
  * </p>
  */
-public class AuditIngestAppDto  implements ApplicationDto{
+public class AuditIngestAppDto implements ApplicationDto {
 
     private static final int MAX_QUEUE_SIZE = 4096;
 
@@ -72,9 +72,9 @@ public class AuditIngestAppDto  implements ApplicationDto{
         List<LoginAuditRecordDomainValueObj> drained = new ArrayList<>();
         LoginAuditAppDto event;
         while ((event = logins.poll()) != null) {
-            drained.add(new LoginAuditRecordDomainValueObj(generateId(), event.traceId(), event.occurredAt(), event.eventType(),
-                    event.identifier(), event.userId(), event.username(), event.sessionId(), event.terminal(),
-                    event.deviceId(), event.clientIp(), event.userAgent(), event.failReason()));
+            drained.add(new LoginAuditRecordDomainValueObj(generateId(), event.traceId(), event.occurredAt(),
+                    event.eventType(), event.identifier(), event.userId(), event.username(), event.sessionId(),
+                    event.terminal(), event.deviceId(), event.clientIp(), event.userAgent(), event.failReason()));
         }
         return drained;
     }
@@ -84,8 +84,9 @@ public class AuditIngestAppDto  implements ApplicationDto{
         List<RuntimeLogRecordDomainValueObj> drained = new ArrayList<>();
         RuntimeLogAppDto event;
         while ((event = runtimes.poll()) != null) {
-            drained.add(new RuntimeLogRecordDomainValueObj(null, event.occurredAt(), event.level(), event.traceId(), event.service(),
-                    event.logger(), event.thread(), event.message(), event.exception(), event.deviceId()));
+            drained.add(new RuntimeLogRecordDomainValueObj(null, event.occurredAt(), event.level(), event.traceId(),
+                    event.service(), event.logger(), event.thread(), event.message(), event.exception(),
+                    event.deviceId()));
         }
         return drained;
     }

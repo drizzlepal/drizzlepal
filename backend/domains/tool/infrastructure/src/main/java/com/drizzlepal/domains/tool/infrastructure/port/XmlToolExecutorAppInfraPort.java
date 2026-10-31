@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
+
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 
 import java.io.StringReader;
@@ -22,7 +23,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 
 /** XML 格式化/压缩/校验工具执行器。 */
 @Component
-public  class XmlToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
+public class XmlToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
     @Override
     public String code() {
@@ -35,14 +36,14 @@ public  class XmlToolExecutorAppInfraPort implements ToolExecutorAppPort, Infras
         String text = ExecutorParamsDomainInfraPort.requireStr(params, "text", "XML 内容");
         Document document = parse(text);
         switch (action) {
-            case "format":
-            case "pretty":
+            case "format" :
+            case "pretty" :
                 return Map.of("result", transform(document, true));
-            case "minify":
+            case "minify" :
                 return Map.of("result", transform(document, false));
-            case "validate":
+            case "validate" :
                 return Map.of("valid", true, "root", document.getDocumentElement().getTagName());
-            default:
+            default :
                 throw new ToolExecutionExceptionDomainException("不支持的动作: " + action);
         }
     }

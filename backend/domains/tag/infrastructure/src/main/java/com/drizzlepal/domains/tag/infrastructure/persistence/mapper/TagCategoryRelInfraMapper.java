@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Select;
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryRelInfraDataObj;
 
-public  interface TagCategoryRelInfraMapper extends InfrastructureMapper<TagCategoryRelInfraDataObj> {
+public interface TagCategoryRelInfraMapper extends InfrastructureMapper<TagCategoryRelInfraDataObj> {
 
     @Delete("DELETE FROM tag_category_rel WHERE tag_id = #{tagId}")
     int deleteByTagId(@Param("tagId") String tagId);

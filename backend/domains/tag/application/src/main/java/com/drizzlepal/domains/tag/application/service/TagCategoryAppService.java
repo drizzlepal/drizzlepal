@@ -26,8 +26,10 @@ public interface TagCategoryAppService extends ApplicationService {
     /**
      * 查找类别+标签树，可按类别集合过滤：仅保留指定类别及其祖先链下的节点，标签仍按所属类别挂载。
      *
-     * @param operatorId  操作者 ID
-     * @param categoryIds 保留的类别 ID 集合；为空表示不过滤（全量树）
+     * @param operatorId
+     *        操作者 ID
+     * @param categoryIds
+     *        保留的类别 ID 集合；为空表示不过滤（全量树）
      * @return 过滤后的类别+标签树
      */
     List<TagCategoryTagNodeAppDto> findTagTree(String operatorId, List<String> categoryIds);

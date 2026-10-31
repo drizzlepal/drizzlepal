@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.audit.infrastructure.assembler;
+
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
 import java.time.LocalDateTime;
@@ -14,9 +15,9 @@ import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.Runtim
 /**
  * 审计记录与 DO 的双向装配（静态工具，无状态）。
  */
-public final  class AuditRecordInfraAssembler implements InfrastructureAssembler {
+public final class AuditRecordInfraAssembler implements InfrastructureAssembler {
 
-    private AuditRecordInfraAssembler () {}
+    private AuditRecordInfraAssembler() {}
 
     /** 领域记录转 DO（入库用）。 */
     public static OperationLogInfraDataObj toDo(OperationAuditRecordDomainValueObj record) {
@@ -45,15 +46,17 @@ public final  class AuditRecordInfraAssembler implements InfrastructureAssembler
 
     /** DO 转领域记录（查询用）。 */
     public static OperationAuditRecordDomainValueObj toRecord(OperationLogInfraDataObj dataObject) {
-        return new OperationAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(), dataObject.getOccurredAt(),
-                dataObject.getUserId(), dataObject.getUsername(), dataObject.getModule(), dataObject.getAction(),
-                dataObject.getMethod(), dataObject.getPath(), dataObject.getTargetType(), dataObject.getTargetId(),
-                dataObject.getParamsDigest(), dataObject.getResult(), dataObject.getErrorCode(),
-                dataObject.getClientIp(), dataObject.getUserAgent(), dataObject.getDeviceId(), dataObject.getCostMs());
+        return new OperationAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(),
+                dataObject.getOccurredAt(), dataObject.getUserId(), dataObject.getUsername(), dataObject.getModule(),
+                dataObject.getAction(), dataObject.getMethod(), dataObject.getPath(), dataObject.getTargetType(),
+                dataObject.getTargetId(), dataObject.getParamsDigest(), dataObject.getResult(),
+                dataObject.getErrorCode(), dataObject.getClientIp(), dataObject.getUserAgent(),
+                dataObject.getDeviceId(), dataObject.getCostMs());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<OperationAuditRecordDomainValueObj> toOperationRecords(List<OperationLogInfraDataObj> dataObjects) {
+    public static List<OperationAuditRecordDomainValueObj> toOperationRecords(
+            List<OperationLogInfraDataObj> dataObjects) {
         return dataObjects.stream().map(AuditRecordInfraAssembler::toRecord).toList();
     }
 
@@ -79,10 +82,10 @@ public final  class AuditRecordInfraAssembler implements InfrastructureAssembler
 
     /** DO 转领域记录（查询用）。 */
     public static LoginAuditRecordDomainValueObj toRecord(LoginLogInfraDataObj dataObject) {
-        return new LoginAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(), dataObject.getOccurredAt(),
-                dataObject.getEvent(), dataObject.getIdentifier(), dataObject.getUserId(), dataObject.getUsername(),
-                dataObject.getSessionId(), dataObject.getTerminal(), dataObject.getDeviceId(), dataObject.getClientIp(),
-                dataObject.getUserAgent(), dataObject.getFailReason());
+        return new LoginAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(),
+                dataObject.getOccurredAt(), dataObject.getEvent(), dataObject.getIdentifier(), dataObject.getUserId(),
+                dataObject.getUsername(), dataObject.getSessionId(), dataObject.getTerminal(), dataObject.getDeviceId(),
+                dataObject.getClientIp(), dataObject.getUserAgent(), dataObject.getFailReason());
     }
 
     /** DO 列表转领域记录列表。 */

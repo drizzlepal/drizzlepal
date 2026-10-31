@@ -91,11 +91,12 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void flushPending_shouldPersistLoginEventWithEventType() {
         TestIo.input("event.eventType", LoginAuditEventTypeDomainValueObj.LOGIN_FAIL);
-        auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-login", NOW, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL, "admin",
-                "super.admin.user", "admin", "sess-1", "mobile", "d1", "127.0.0.1", "ua", "账号密码错误"));
+        auditIngestService
+                .enqueueLogin(new LoginAuditAppDto("tr-login", NOW, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL,
+                        "admin", "super.admin.user", "admin", "sess-1", "mobile", "d1", "127.0.0.1", "ua", "账号密码错误"));
         auditIngestService.flushPending();
-        PageResult<LoginAuditRecordDomainValueObj> page = loginRepository
-                .page(new LoginLogQueryDomainValueObj(1, 20, null, null, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL, null, null, null, null));
+        PageResult<LoginAuditRecordDomainValueObj> page = loginRepository.page(new LoginLogQueryDomainValueObj(1, 20,
+                null, null, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL, null, null, null, null));
 
         TestIo.output("page.total", page.getTotal());
         assertEquals(1, page.getTotal());
@@ -145,15 +146,17 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         TestIo.output("deleted", deleted);
         assertEquals(1, deleted);
         assertTrue(operationRepository
-                .page(new OperationLogQueryDomainValueObj(1, 20, null, null, null, null, null, null, null, null)).getTotal() == 0);
+                .page(new OperationLogQueryDomainValueObj(1, 20, null, null, null, null, null, null, null, null))
+                .getTotal() == 0);
     }
 
     @Test
     void saveAll_shouldBatchInsertLoginLogs() {
         TestIo.input("batch.size", 250);
         for (int i = 0; i < 250; i++) {
-            auditIngestService.enqueueLogin(new LoginAuditAppDto("tr-batch-" + i, NOW, LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS,
-                    "admin", "super.admin.user", "admin", "s-" + i, "mobile", null, "127.0.0.1", "ua", null));
+            auditIngestService.enqueueLogin(
+                    new LoginAuditAppDto("tr-batch-" + i, NOW, LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS, "admin",
+                            "super.admin.user", "admin", "s-" + i, "mobile", null, "127.0.0.1", "ua", null));
         }
         auditIngestService.flushPending();
         PageResult<LoginAuditRecordDomainValueObj> page = loginRepository

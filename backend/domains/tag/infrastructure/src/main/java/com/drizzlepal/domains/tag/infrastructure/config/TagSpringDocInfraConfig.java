@@ -1,4 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.config;
+
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import org.springdoc.core.models.GroupedOpenApi;
@@ -12,9 +13,9 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
  * bean，自动共存互不干扰。就绪后打印文档访问地址由通用基类 {@link AbstractDomainSpringDocConfig} 处理。
  */
 @Configuration
-public  class TagSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class TagSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
-    public TagSpringDocInfraConfig () {
+    public TagSpringDocInfraConfig() {
         super("tag", "com.drizzlepal.domains.tag");
     }
 

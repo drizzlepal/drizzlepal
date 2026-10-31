@@ -14,9 +14,8 @@ import lombok.EqualsAndHashCode;
  * 聊天消息实体。
  *
  * <p>
- * 属于某个会话的单条消息，不可变（仅追加，不修改）。
- * 角色区分 user / assistant / system。
- * 可选记录 token 消耗与扩展元数据（JSON 字符串）。
+ * 属于某个会话的单条消息，不可变（仅追加，不修改）。 角色区分 user / assistant / system。 可选记录 token
+ * 消耗与扩展元数据（JSON 字符串）。
  * </p>
  */
 @Data
@@ -38,8 +37,8 @@ public class ChatMessageDomainAggregate extends AbstractAuditableAggregate {
     /**
      * 全字段构造。
      */
-    public ChatMessageDomainAggregate(MessageIdDomainValueObj id, SessionIdDomainValueObj sessionId, MessageRoleDomainValueObj role,
-                       String content, Integer tokens, String metadata) {
+    public ChatMessageDomainAggregate(MessageIdDomainValueObj id, SessionIdDomainValueObj sessionId,
+            MessageRoleDomainValueObj role, String content, Integer tokens, String metadata) {
         this.id = id;
         this.sessionId = sessionId;
         this.role = role != null ? role : MessageRoleDomainValueObj.USER;
@@ -52,21 +51,25 @@ public class ChatMessageDomainAggregate extends AbstractAuditableAggregate {
      * 创建用户消息。
      */
     public static ChatMessageDomainAggregate createUserMessage(SessionIdDomainValueObj sessionId, String content) {
-        return new ChatMessageDomainAggregate(MessageIdDomainValueObj.newId(), sessionId, MessageRoleDomainValueObj.USER, content, null, null);
+        return new ChatMessageDomainAggregate(MessageIdDomainValueObj.newId(), sessionId,
+                MessageRoleDomainValueObj.USER, content, null, null);
     }
 
     /**
      * 创建助手消息。
      */
-    public static ChatMessageDomainAggregate createAssistantMessage(SessionIdDomainValueObj sessionId, String content, Integer tokens) {
-        return new ChatMessageDomainAggregate(MessageIdDomainValueObj.newId(), sessionId, MessageRoleDomainValueObj.ASSISTANT, content, tokens, null);
+    public static ChatMessageDomainAggregate createAssistantMessage(SessionIdDomainValueObj sessionId, String content,
+            Integer tokens) {
+        return new ChatMessageDomainAggregate(MessageIdDomainValueObj.newId(), sessionId,
+                MessageRoleDomainValueObj.ASSISTANT, content, tokens, null);
     }
 
     /**
      * 创建系统消息。
      */
     public static ChatMessageDomainAggregate createSystemMessage(SessionIdDomainValueObj sessionId, String content) {
-        return new ChatMessageDomainAggregate(MessageIdDomainValueObj.newId(), sessionId, MessageRoleDomainValueObj.SYSTEM, content, null, null);
+        return new ChatMessageDomainAggregate(MessageIdDomainValueObj.newId(), sessionId,
+                MessageRoleDomainValueObj.SYSTEM, content, null, null);
     }
 
     /**

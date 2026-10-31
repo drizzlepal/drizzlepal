@@ -60,9 +60,9 @@ class SettingAdminControllerTest {
         when(settingAdminService.create(any(), any())).thenReturn(result);
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("admin-1"));
 
-        String body = objectMapper.writeValueAsString(Map.of("code", "ui.theme", "name", "界面主题", "description",
-                "全局界面主题", "settingType", "SELECT", "options", "[\"LIGHT\",\"DARK\"]", "placeholder", "请选择主题",
-                "required", true, "sort", 10));
+        String body = objectMapper.writeValueAsString(
+                Map.of("code", "ui.theme", "name", "界面主题", "description", "全局界面主题", "settingType", "SELECT", "options",
+                        "[\"LIGHT\",\"DARK\"]", "placeholder", "请选择主题", "required", true, "sort", 10));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
@@ -70,10 +70,8 @@ class SettingAdminControllerTest {
         TestIo.output("settingType", result.settingType().name());
         mockMvc.perform(post("/api/admin/settings").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("ui.theme"))
-                .andExpect(jsonPath("$.name").value("界面主题"))
-                .andExpect(jsonPath("$.settingType").value("SELECT"))
-                .andExpect(jsonPath("$.required").value(true))
-                .andExpect(jsonPath("$.tagIds[0]").value("tag-1"))
+                .andExpect(jsonPath("$.name").value("界面主题")).andExpect(jsonPath("$.settingType").value("SELECT"))
+                .andExpect(jsonPath("$.required").value(true)).andExpect(jsonPath("$.tagIds[0]").value("tag-1"))
                 .andExpect(jsonPath("$.createdAt").value("2026-08-14T10:00:00"));
     }
 

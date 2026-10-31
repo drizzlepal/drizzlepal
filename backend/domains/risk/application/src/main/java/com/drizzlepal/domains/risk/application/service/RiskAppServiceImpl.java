@@ -28,47 +28,51 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
     }
 
     @Override
-    public RiskRuleDomainValueObj create(String code, String name, String scene, int priority, String conditionsJson, String action,
-            String message, String operatorId) {
+    public RiskRuleDomainValueObj create(String code, String name, String scene, int priority, String conditionsJson,
+            String action, String message, String operatorId) {
         if (ruleRepository.findByCode(code).isPresent()) {
             throw new RiskRuleDuplicateAppException("规则编码已存在: " + code);
         }
         String id = UUID.randomUUID().toString().replace("-", "");
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(id, code, name, scene, priority, conditionsJson, action, message, "ACTIVE", now,
-                now, operatorId, operatorId, false);
+        RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(id, code, name, scene, priority, conditionsJson,
+                action, message, "ACTIVE", now, now, operatorId, operatorId, false);
         ruleRepository.save(rule);
         return rule;
     }
 
     @Override
-    public RiskRuleDomainValueObj update(String id, String name, String scene, int priority, String conditionsJson, String action,
-            String message, String operatorId) {
-        RiskRuleDomainValueObj rule = ruleRepository.findById(id).orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
+    public RiskRuleDomainValueObj update(String id, String name, String scene, int priority, String conditionsJson,
+            String action, String message, String operatorId) {
+        RiskRuleDomainValueObj rule = ruleRepository.findById(id)
+                .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), name, scene, priority, conditionsJson, action, message,
-                rule.status(), rule.createdAt(), now, rule.createdBy(), operatorId, rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), name, scene, priority,
+                conditionsJson, action, message, rule.status(), rule.createdAt(), now, rule.createdBy(), operatorId,
+                rule.deleted());
         ruleRepository.update(updated);
         return updated;
     }
 
     @Override
     public void enable(String id, String operatorId) {
-        RiskRuleDomainValueObj rule = ruleRepository.findById(id).orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
+        RiskRuleDomainValueObj rule = ruleRepository.findById(id)
+                .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
-                rule.conditionsJson(), rule.action(), rule.message(), "ACTIVE", rule.createdAt(), now, rule.createdBy(),
-                operatorId, rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(),
+                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(), "ACTIVE", rule.createdAt(), now,
+                rule.createdBy(), operatorId, rule.deleted());
         ruleRepository.update(updated);
     }
 
     @Override
     public void disable(String id, String operatorId) {
-        RiskRuleDomainValueObj rule = ruleRepository.findById(id).orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
+        RiskRuleDomainValueObj rule = ruleRepository.findById(id)
+                .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
-                rule.conditionsJson(), rule.action(), rule.message(), "INACTIVE", rule.createdAt(), now,
-                rule.createdBy(), operatorId, rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(),
+                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(), "INACTIVE", rule.createdAt(),
+                now, rule.createdBy(), operatorId, rule.deleted());
         ruleRepository.update(updated);
     }
 
@@ -81,8 +85,10 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
     }
 
     @Override
-    public PageResult<RiskRuleDomainValueObj> page(String code, String name, String scene, String status, int page, int size) {
-        RiskRuleQueryDomainValueObj query = new RiskRuleQueryDomainValueObj(page, size, code, name, scene, status, null);
+    public PageResult<RiskRuleDomainValueObj> page(String code, String name, String scene, String status, int page,
+            int size) {
+        RiskRuleQueryDomainValueObj query = new RiskRuleQueryDomainValueObj(page, size, code, name, scene, status,
+                null);
         return ruleRepository.page(query);
     }
 
@@ -93,8 +99,9 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
 
     @Override
     public List<RiskRuleDomainValueObj> listEnabledByScene(String scene) {
-        return ruleRepository.page(new RiskRuleQueryDomainValueObj(1, 1000, null, null, scene, "ACTIVE", null)).getRecords().stream()
-                .sorted(Comparator.comparingInt(RiskRuleDomainValueObj::priority)).collect(Collectors.toCollection(ArrayList::new));
+        return ruleRepository.page(new RiskRuleQueryDomainValueObj(1, 1000, null, null, scene, "ACTIVE", null))
+                .getRecords().stream().sorted(Comparator.comparingInt(RiskRuleDomainValueObj::priority))
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Override
