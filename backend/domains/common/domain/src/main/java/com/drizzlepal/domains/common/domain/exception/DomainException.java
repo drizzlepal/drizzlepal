@@ -24,7 +24,8 @@ public abstract class DomainException extends RuntimeException implements Domain
     }
 
     private String resolveErrorCode() {
-        return getClass().getSimpleName().replaceFirst("Exception$", "");
+        // 类名如 XxxExceptionDomainException → 去掉 "ExceptionDomainException" 后缀，再去掉可能残留的 "Exception"
+        return getClass().getSimpleName().replaceFirst("ExceptionDomainException$", "").replaceFirst("Exception$", "");
     }
 
     public String getErrorCode() {
