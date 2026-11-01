@@ -1022,7 +1022,7 @@
                 deleted, created_by, updated_by, created_at, updated_at)
             VALUES ('sett-content-storage-public-endpoint', 'content.storage.public-endpoint', '对象存储公开访问地址',
                 '生成附件预签名 URL 时替换 MinIO 内部 endpoint 的 host，避免前端无法访问 localhost 地址',
-                'STRING', null, false, 100,
+                'STRING', 100,
                 false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             ON CONFLICT (id) DO NOTHING;
 
