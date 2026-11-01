@@ -21,7 +21,6 @@ pipeline {
         timestamps()
         timeout(time: 60, unit: 'MINUTES')
         disableConcurrentBuilds()
-        skipDefaultCheckout()
     }
     parameters {
         string(name: 'RELEASE_VERSION', defaultValue: '',
@@ -40,7 +39,6 @@ pipeline {
         stage('Preflight') {
             steps {
                 script {
-                    checkout([$class: 'GitSCM', branches: [[name: '*/main']], doGenerateSubmoduleConfigurations: false, extensions: [[$class: 'CleanBeforeCheckout']], userRemoteConfigs: [[url: 'http://127.0.0.1:13080/drizzlepal/backend.git']]])
                     def svcMap = serviceMap()
                     env.SVC = params.SERVICE
                     def meta = svcMap[env.SVC]
