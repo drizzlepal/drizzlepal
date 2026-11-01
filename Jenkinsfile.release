@@ -47,7 +47,7 @@ pipeline {
                     env.SVC_DF  = meta.df
 
                     // 1) 版本唯一来源：根 pom 的 <revision>
-                    def pomText = readFile file: 'pom.xml'
+                    def pomText = readFile file: 'backend/pom.xml'
                     def rawVersion = pomRevision(pomText)
                     if (!rawVersion) { error 'backend/pom.xml 未找到 <revision>，无法确定发版版本' }
                     env.RAW_VERSION = rawVersion
@@ -130,7 +130,9 @@ pipeline {
         stage('Package (fat jar)') {
             steps {
                 sh '"$MVN_HOME/bin/mvn" -version'
-                sh '"$MVN_HOME/bin/mvn" -s settings/settings.xml -B -Dmaven.test.skip=true -pl "$SVC_CTX" -am package'
+                dir('backend') {
+                    sh '"$MVN_HOME/bin/mvn" -s settings/settings.xml -B -Dmaven.test.skip=true -pl "$SVC_CTX" -am package'
+                }
             }
         }
         stage('Build & Push Image') {
