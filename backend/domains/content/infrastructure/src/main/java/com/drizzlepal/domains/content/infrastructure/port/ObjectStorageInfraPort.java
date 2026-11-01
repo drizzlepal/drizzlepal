@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
 
 import io.minio.BucketExistsArgs;
+import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
@@ -166,6 +167,17 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
             return url;
         } catch (Exception e) {
             throw new RuntimeException("生成对象存储预签名链接失败 objectKey=" + objectKey, e);
+        }
+    }
+
+    @Override
+    public InputStream getObject(String objectKey) {
+        try {
+            ensureBucketExists();
+            return minioClient.getObject(
+                    GetObjectArgs.builder().bucket(bucket).object(objectKey).build());
+        } catch (Exception e) {
+            throw new RuntimeException("读取对象存储对象失败 objectKey=" + objectKey, e);
         }
     }
 

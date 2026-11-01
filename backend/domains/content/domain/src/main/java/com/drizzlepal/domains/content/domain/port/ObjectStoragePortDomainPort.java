@@ -14,4 +14,7 @@ public interface ObjectStoragePortDomainPort extends DomainPort {
     /** 生成对象临时 GET 直链（浏览器可直接访问下载/预览）。 */
     String presignedGetUrl(String objectKey);
 
+    /** 读取对象输入流（后端代理下载，避免前端直连对象存储）。 */
+    InputStream getObject(String objectKey);
+
 }

@@ -1,10 +1,13 @@
 package com.drizzlepal.domains.content.infrastructure.controller;
 
-import java.net.URI;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +27,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
+import com.drizzlepal.domains.content.application.dto.AttachmentViewStream;
 import com.drizzlepal.domains.content.application.dto.ContentAppDto;
 import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
@@ -314,12 +318,22 @@ public class ContentInfraController implements InfrastructureController {
      * @return 302，Location 为对象存储预签名直链
      */
     @Operation(summary = "读取附件文件")
-    @GetMapping("/{id}/attachments/{attachmentId}/raw")
-    public ResponseEntity<Void> readAttachment(@PathVariable String id, @PathVariable String attachmentId) {
+    @GetMapping(value = "/{id}/attachments/{attachmentId}/raw", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> readAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         LogUtils.interfaceLog("接口调用 GET /api/contents/{id}/attachments/{attachmentId}/raw id={} attachmentId={}", id,
                 attachmentId);
-        String url = contentService.getAttachmentViewUrl(id, attachmentId, currentReaderId());
-        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).build();
+        AttachmentViewStream stream = contentService.getAttachmentViewStream(id, attachmentId, currentReaderId());
+        try (InputStream inputStream = stream.inputStream()) {
+            byte[] data = inputStream.readAllBytes();
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(stream.mimeType()))
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            "inline; filename=\"" + stream.fileName() + "\"")
+                    .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(stream.sizeBytes()))
+                    .body(data);
+        } catch (IOException e) {
+            throw new RuntimeException("读取附件失败 attachmentId=" + attachmentId, e);
+        }
     }
 
     /**

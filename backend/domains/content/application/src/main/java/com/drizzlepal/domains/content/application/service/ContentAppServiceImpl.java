@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
+import com.drizzlepal.domains.content.application.dto.AttachmentViewStream;
 import com.drizzlepal.domains.content.application.dto.ContentHighlightAppDto;
 import com.drizzlepal.domains.content.application.dto.ContentAppDto;
 import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
@@ -323,6 +324,22 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         }
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
         return objectStoragePort.presignedGetUrl(attachment.getObjectKey());
+    }
+
+    @Override
+    public AttachmentViewStream getAttachmentViewStream(String contentId, String attachmentId, String readerId) {
+        ContentDomainAggregate content = contentRepository.findById(new ContentIdDomainValueObj(contentId))
+                .orElseThrow(() -> new ContentNotFoundExceptionDomainException(contentId));
+        boolean publicReadable = ContentStatusDomainEnum.PUBLISHED.equals(content.getStatus())
+                && VisibilityDomainEnum.PUBLIC.equals(content.getVisibility());
+        if (!publicReadable) {
+            // 非公开内容维持属主口径：匿名读者一律按不属于当前用户拒绝
+            requireOwnedContent(contentId, readerId);
+        }
+        ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
+        InputStream inputStream = objectStoragePort.getObject(attachment.getObjectKey());
+        return new AttachmentViewStream(inputStream, attachment.getFileName(), attachment.getMimeType(),
+                attachment.getSizeBytes());
     }
 
     @Override
