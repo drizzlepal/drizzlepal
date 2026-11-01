@@ -1026,11 +1026,11 @@
                 false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             ON CONFLICT (id) DO NOTHING;
 
+            DELETE FROM setting_value WHERE setting_id = 'sett-content-storage-public-endpoint';
             INSERT INTO setting_value (id, setting_id, scope_type, scope_id, value,
                 deleted, created_by, updated_by, created_at, updated_at)
             VALUES ('sv-content-storage-public-endpoint', 'sett-content-storage-public-endpoint', 'SYSTEM', NULL, '',
-                false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-            ON CONFLICT (setting_id, scope_type, COALESCE(scope_id, '')) DO NOTHING;
+                false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
         </sql>
         <rollback>
             <sql dbms="postgresql">
