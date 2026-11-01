@@ -115,7 +115,7 @@ pipeline {
                                 else
                                     git config user.name "jenkins"
                                     git config user.email "jenkins@local.dev"
-                                    git tag -a "${RELEASE_TAG}" -m "release ${RELEASE_TAG} (revision ${RAW_VERSION}, commit ${SHA})" "${SHA}"
+                                    git tag -f -a "${RELEASE_TAG}" -m "release ${RELEASE_TAG} (revision ${RAW_VERSION}, commit ${SHA})" "${SHA}"
                                     git -c http.proxy= -c https.proxy= push gitea-tag "${RELEASE_TAG}"
                                     echo "已创建并推送标签 ${RELEASE_TAG}"
                                 fi
