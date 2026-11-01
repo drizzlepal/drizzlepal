@@ -285,13 +285,18 @@ public class ContentInfraController implements InfrastructureController {
     }
 
     /**
-     * 获取附件访问直链。
+     * 获取附件访问直链（后端代理路径）。
+     *
+     * <p>
+     * 返回的 URL 为后端代理路径（/api/contents/{id}/attachments/{attachmentId}/raw），前端浏览器
+     * 访问时由后端从对象存储代理返回字节流，不再直连 MinIO。
+     * </p>
      *
      * @param id
      *        内容 ID
      * @param attachmentId
      *        附件 ID
-     * @return 附件信息（含访问直链）
+     * @return 附件信息（含后端代理访问链接）
      */
     @Operation(summary = "获取附件访问直链")
     @GetMapping("/{id}/attachments/{attachmentId}/url")
@@ -304,18 +309,18 @@ public class ContentInfraController implements InfrastructureController {
     }
 
     /**
-     * 读取附件文件（站内图片等静态资源口径）。
+     * 读取附件文件（站内图片等静态资源口径，后端代理对象存储）。
      *
      * <p>
-     * 内容为 PUBLISHED + PUBLIC 时匿名可访问，其余情况要求属主；命中后 302 跳转到对象存储预签名直链，浏览器端
-     * {@code <img>}、Markdown 图片引用等 均可直接使用本端点的相对地址。
+     * 内容为 PUBLISHED + PUBLIC 时匿名可访问，其余情况要求属主；命中后直接返回对象存储对象字节流，
+     * 前端浏览器经 Next.js 重写到本端点即可，不再直连 MinIO。
      * </p>
      *
      * @param id
      *        内容 ID
      * @param attachmentId
      *        附件 ID
-     * @return 302，Location 为对象存储预签名直链
+     * @return 附件字节流，响应头携带 Content-Type 与 Content-Disposition
      */
     @Operation(summary = "读取附件文件")
     @GetMapping(value = "/{id}/attachments/{attachmentId}/raw", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)

@@ -309,7 +309,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     public String getAttachmentUrl(String contentId, String attachmentId, String ownerId) {
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
-        return objectStoragePort.presignedGetUrl(attachment.getObjectKey());
+        // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
+        return "/api/contents/" + contentId + "/attachments/" + attachmentId + "/raw";
     }
 
     @Override
@@ -323,7 +324,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             requireOwnedContent(contentId, readerId);
         }
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
-        return objectStoragePort.presignedGetUrl(attachment.getObjectKey());
+        // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
+        return "/api/contents/" + contentId + "/attachments/" + attachmentId + "/raw";
     }
 
     @Override
@@ -407,15 +409,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
                 .collect(Collectors.toMap(c -> c.getId().getValue(), ContentDomainAggregate::getTitle, (a, b) -> a));
         List<AttachmentAppDto> results = attachments.stream().map(a -> {
             String contentTitle = titleMap.get(a.getContentId());
-            // 对象存储预签名失败不应拖垮附件列表：降级为空链接
-            String url;
-            try {
-                url = objectStoragePort.presignedGetUrl(a.getObjectKey());
-            } catch (Exception e) {
-                domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}", a.getId(), a.getObjectKey(),
-                        e.getMessage());
-                url = null;
-            }
+            // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
+            String url = "/api/contents/" + a.getContentId() + "/attachments/" + a.getId() + "/raw";
             return new AttachmentAppDto(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(), a.getSizeBytes(),
                     a.getKind().name(), url, a.getArchived(), a.getArchivedAt(), a.getPurgeAt(), a.getCreatedAt(),
                     contentTitle);
@@ -729,15 +724,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     }
 
     private AttachmentAppDto toAttachmentResult(ContentAttachmentDomainValueObj attachment) {
-        // 对象存储预签名失败不应拖垮内容详情：降级为空链接，前端可据此隐藏下载入口
-        String url;
-        try {
-            url = objectStoragePort.presignedGetUrl(attachment.getObjectKey());
-        } catch (Exception e) {
-            domainLogger.warn("生成对象存储预签名链接失败 attachmentId={} objectKey={} error={}", attachment.getId(),
-                    attachment.getObjectKey(), e.getMessage());
-            url = null;
-        }
+        // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
+        String url = "/api/contents/" + attachment.getContentId() + "/attachments/" + attachment.getId() + "/raw";
         return new AttachmentAppDto(attachment.getId(), attachment.getContentId(), attachment.getFileName(),
                 attachment.getMimeType(), attachment.getSizeBytes(), attachment.getKind().name(), url,
                 attachment.getArchived(), attachment.getArchivedAt(), attachment.getPurgeAt(),

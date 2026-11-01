@@ -85,7 +85,9 @@ public interface ContentAppService extends ApplicationService {
      *
      * <p>
      * 与 {@link #getAttachmentUrl(String, String, String)} 的属主口径不同：当目标内容处于
-     * PUBLISHED + PUBLIC 时，任何读者（含匿名）都可获得预签名直链用于站内图片渲染； 其余情况仍要求读者为内容属主。
+     * PUBLISHED + PUBLIC 时，任何读者（含匿名）都可获得后端代理访问链接用于站内图片渲染；
+     * 其余情况仍要求读者为内容属主。返回的 URL 为后端代理路径（/api/contents/{id}/attachments/{attachmentId}/raw），
+     * 前端浏览器访问时由后端从对象存储代理返回字节流，不再直连 MinIO。
      * </p>
      *
      * @param contentId
@@ -95,7 +97,7 @@ public interface ContentAppService extends ApplicationService {
      * @param readerId
      *        当前读者 ID（匿名时为
      *        {@code AuthConstantsDomainValueObj.ANONYMOUS_USER_ID}）
-     * @return 预签名访问直链
+     * @return 后端代理访问链接
      */
     String getAttachmentViewUrl(String contentId, String attachmentId, String readerId);
 
