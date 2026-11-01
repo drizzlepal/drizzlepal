@@ -28,11 +28,16 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
 
     private final int presignedExpirySeconds;
 
+    /** 公开访问 host（生成预签名 URL 时替换内部 endpoint 的 host，避免 localhost 导致前端无法访问）。 */
+    private final String publicEndpointAuthority;
+
     /**
      * 构造 ObjectStorageInfraPort。
      *
      * @param endpoint
-     *        MinIO 服务地址
+     *        MinIO 服务地址（内部连接用）
+     * @param publicEndpoint
+     *        公开访问地址（生成预签名 URL 时的 host，如 http://127.0.0.1:19000 或 https://media.drizzlepal.space）
      * @param accessKey
      *        访问密钥
      * @param secretKey
@@ -43,6 +48,7 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
      *        预签名链接有效期（秒）
      */
     public ObjectStorageInfraPort(@Value("${drizzlepal.content.storage.endpoint}") String endpoint,
+            @Value("${drizzlepal.content.storage.public-endpoint}") String publicEndpoint,
             @Value("${drizzlepal.content.storage.access-key}") String accessKey,
             @Value("${drizzlepal.content.storage.secret-key}") String secretKey,
             @Value("${drizzlepal.content.storage.bucket}") String bucket,
@@ -50,6 +56,23 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
         this.bucket = bucket;
         this.presignedExpirySeconds = presignedExpirySeconds;
         this.minioClient = MinioClient.builder().endpoint(endpoint).credentials(accessKey, secretKey).build();
+        this.publicEndpointAuthority = extractAuthority(publicEndpoint);
+    }
+
+    /**
+     * 从完整 URL 中提取 authority（host:port）。
+     */
+    private static String extractAuthority(String url) {
+        if (url == null || url.isEmpty()) {
+            return null;
+        }
+        int schemeEnd = url.indexOf("://");
+        String rest = schemeEnd >= 0 ? url.substring(schemeEnd + 3) : url;
+        int pathStart = rest.indexOf('/');
+        if (pathStart >= 0) {
+            rest = rest.substring(0, pathStart);
+        }
+        return rest.isEmpty() ? null : rest;
     }
 
     @Override
@@ -76,11 +99,31 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
     public String presignedGetUrl(String objectKey) {
         try {
             ensureBucketExists();
-            return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.GET)
+            String url = minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.GET)
                     .bucket(bucket).object(objectKey).expiry(presignedExpirySeconds, TimeUnit.SECONDS).build());
+            // 替换预签名 URL 中的 host 为公开访问地址，避免生成 localhost:19000 导致前端无法访问
+            if (publicEndpointAuthority != null) {
+                url = replaceUrlHost(url, publicEndpointAuthority);
+            }
+            return url;
         } catch (Exception e) {
             throw new RuntimeException("生成对象存储预签名链接失败 objectKey=" + objectKey, e);
         }
+    }
+
+    /**
+     * 替换 URL 中的 host:port。
+     */
+    private static String replaceUrlHost(String url, String newAuthority) {
+        int schemeEnd = url.indexOf("://");
+        if (schemeEnd < 0) {
+            return url;
+        }
+        int pathStart = url.indexOf('/', schemeEnd + 3);
+        if (pathStart < 0) {
+            return url;
+        }
+        return url.substring(0, schemeEnd + 3) + newAuthority + url.substring(pathStart);
     }
 
     private void ensureBucketExists() throws Exception {
