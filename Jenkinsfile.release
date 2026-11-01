@@ -131,7 +131,7 @@ pipeline {
             steps {
                 sh '"$MVN_HOME/bin/mvn" -version'
                 dir('backend') {
-                    sh '"$MVN_HOME/bin/mvn" -s settings/settings.xml -B -Dmaven.test.skip=true -pl "workflow/infrastructure,$SVC_CTX" -am package'
+                    sh '"$MVN_HOME/bin/mvn" -s settings/settings.xml -B -Dmaven.test.skip=true -pl "domains/workflow/infrastructure,$SVC_CTX" -am package'
                 }
             }
         }
