@@ -1013,4 +1013,30 @@
             </sql>
         </rollback>
     </changeSet>
+
+    <!-- 对象存储公开访问地址：生成附件预签名 URL 时替换 MinIO 内部 endpoint 的 host。
+         环境变量 MINIO_PUBLIC_ENDPOINT 作为缺省值；若此处配置了 SYSTEM 作用域的值，则优先使用系统设置。 -->
+    <changeSet id="auth-0006-content-storage-public-endpoint" author="songyu">
+        <sql dbms="postgresql">
+            INSERT INTO setting (id, code, name, description, setting_type, sort,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES ('sett-content-storage-public-endpoint', 'content.storage.public-endpoint', '对象存储公开访问地址',
+                '生成附件预签名 URL 时替换 MinIO 内部 endpoint 的 host，避免前端无法访问 localhost 地址',
+                'STRING', null, false, 100,
+                false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO setting_value (id, setting_id, scope_type, scope_id, value,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES ('sv-content-storage-public-endpoint', 'sett-content-storage-public-endpoint', 'SYSTEM', NULL, '',
+                false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (setting_id, scope_type, COALESCE(scope_id, '')) DO NOTHING;
+        </sql>
+        <rollback>
+            <sql dbms="postgresql">
+                DELETE FROM setting_value WHERE setting_id = 'sett-content-storage-public-endpoint';
+                DELETE FROM setting WHERE id = 'sett-content-storage-public-endpoint';
+            </sql>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>
