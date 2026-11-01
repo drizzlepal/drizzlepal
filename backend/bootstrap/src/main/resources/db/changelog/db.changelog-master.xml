@@ -8,7 +8,7 @@
     <include file="db/changelog/tag/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/schedule/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/content/db.changelog-master.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/workflow/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <!-- workflow 域已移除（b2e3d27b），此处不再 include，否则单体启动时 Liquibase 解析失败。 -->
     <include file="db/changelog/port/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/medgo-staffing/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/medgo-shift/db.changelog-master.xml" relativeToChangelogFile="false"/>
