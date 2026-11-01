@@ -39,6 +39,8 @@ pipeline {
         stage('Preflight') {
             steps {
                 script {
+                    // 强制获取最远程最新代码，避免 Jenkins Git 缓存导致构建旧代码
+                    sh 'git fetch origin main:origin/main && git checkout -f origin/main && git clean -fdx'
                     def svcMap = serviceMap()
                     env.SVC = params.SERVICE
                     def meta = svcMap[env.SVC]
