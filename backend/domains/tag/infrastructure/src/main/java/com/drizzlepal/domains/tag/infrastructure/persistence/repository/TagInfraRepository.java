@@ -276,8 +276,14 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
 
     @Override
     public List<TagDomainAggregate> findByIds(List<TagIdDomainValueObj> ids) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByIds'");
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        List<String> idValues = ids.stream().map(TagIdDomainValueObj::getValue).toList();
+        QueryWrapper<TagInfraDataObj> wrapper = new QueryWrapper<>();
+        wrapper.in("id", idValues);
+        wrapper.eq("deleted", Boolean.FALSE);
+        return mapper.selectList(wrapper).stream().map(this::toDomainWithCategories).toList();
     }
 
 }
