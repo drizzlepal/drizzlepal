@@ -71,6 +71,9 @@ export async function serverFetch<T>(
   // 从前端透传的 traceId 中读取，缺省则生成新的，确保操作日志能按链路关联
   const traceIdCookie = (await cookies()).get("drizzlepal_trace_id")?.value;
   const resolvedTraceId = traceIdCookie ?? randomUUID();
+  // 从前端透传的 User-Agent 中读取，确保后端操作日志记录的是浏览器真实 UA 而非 Node 默认值
+  const userAgentCookie = (await cookies()).get("drizzlepal_user_agent")?.value;
+  const resolvedUserAgent = userAgentCookie ? decodeURIComponent(userAgentCookie) : undefined;
 
   const MAX_RETRIES = 3;
   const RETRY_DELAY_MS = 1000;
@@ -91,6 +94,7 @@ export async function serverFetch<T>(
           ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
           ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
           ...(deviceFingerprintCookie ? { "X-Device-Fingerprint": deviceFingerprintCookie } : {}),
+          ...(resolvedUserAgent ? { "User-Agent": resolvedUserAgent } : {}),
           "X-Trace-Id": resolvedTraceId,
           ...init.headers,
         },

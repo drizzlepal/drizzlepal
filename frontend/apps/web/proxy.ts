@@ -45,18 +45,26 @@ function resolveTraceId(req: NextRequest): string {
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // 链路追踪：优先使用浏览器发送的 X-Trace-Id，缺省生成新的。
-  // 写入响应头和 cookie，供后续请求（含 SSR serverFetch）复用。
+  // 链路追踪与客户端标识：优先使用浏览器发送的 X-Trace-Id，缺省生成新的；
+  // 同时读取浏览器 User-Agent，写入响应头和 cookie，供 SSR 的 serverFetch 复用到后端。
   const traceId = resolveTraceId(req);
+  const userAgent = req.headers.get("user-agent") ?? "";
 
-  if (!isProtectedPath(pathname)) {
-    const response = NextResponse.next();
+  function setTraceIdAndUA(response: NextResponse): NextResponse {
     response.headers.set("x-trace-id", traceId);
     response.headers.append(
       "set-cookie",
       `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
     );
+    response.headers.append(
+      "set-cookie",
+      `drizzlepal_user_agent=${encodeURIComponent(userAgent)}; Path=/; Max-Age=2592000; SameSite=Lax`,
+    );
     return response;
+  }
+
+  if (!isProtectedPath(pathname)) {
+    return setTraceIdAndUA(NextResponse.next());
   }
 
   const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -64,13 +72,7 @@ export async function proxy(req: NextRequest) {
 
   // Fresh enough token present — nothing to do.
   if (accessToken && !isAccessTokenExpired(accessToken)) {
-    const response = NextResponse.next();
-    response.headers.set("x-trace-id", traceId);
-    response.headers.append(
-      "set-cookie",
-      `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
-    );
-    return response;
+    return setTraceIdAndUA(NextResponse.next());
   }
 
   // Access token expired (or missing) but we still have a refresh token: try an
@@ -89,12 +91,7 @@ export async function proxy(req: NextRequest) {
           maxAge: cookieMaxAgeSeconds(bundle.refreshTokenExpiresAt),
         });
       }
-      response.headers.set("x-trace-id", traceId);
-      response.headers.append(
-        "set-cookie",
-        `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
-      );
-      return response;
+      return setTraceIdAndUA(response);
     }
 
     // Refresh failed — the session is genuinely dead. Drop the stale cookies so
@@ -102,24 +99,14 @@ export async function proxy(req: NextRequest) {
     const response = NextResponse.redirect(new URL("/login?reason=expired", req.url));
     response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
     response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
-    response.headers.set("x-trace-id", traceId);
-    response.headers.append(
-      "set-cookie",
-      `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
-    );
-    return response;
+    return setTraceIdAndUA(response);
   }
 
   // No refresh token at all — never signed in (or cookies were cleared).
   const url = req.nextUrl.clone();
   url.pathname = "/";
   const response = NextResponse.redirect(url);
-  response.headers.set("x-trace-id", traceId);
-  response.headers.append(
-    "set-cookie",
-    `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
-  );
-  return response;
+  return setTraceIdAndUA(response);
 }
 
 export const config = {
