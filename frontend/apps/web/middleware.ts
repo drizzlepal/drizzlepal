@@ -7,8 +7,10 @@ import { randomUUID } from "node:crypto";
  * 确保浏览器端请求（附件下载、图片加载等）的 traceId 能按链路传递到后端，
  * 并在操作日志中完整记录。
  *
+ * 链路：浏览器 → nginx → Next.js → 后端
+ *
  * 逻辑：
- * 1. 如果请求头已携带 X-Trace-Id，保留原值；
+ * 1. 如果请求头已携带 X-Trace-Id（浏览器生成），保留原值；
  * 2. 否则生成新的 traceId，写入请求头并设置到浏览器 cookie，
  *    供后续请求（含 SSR 的 serverFetch）读取复用。
  */
@@ -25,13 +27,14 @@ export function middleware(request: NextRequest) {
     },
   });
 
-  // 将 traceId 写入浏览器 cookie，后续请求（含 serverFetch SSR）可直接读取复用
-  response.cookies.set("drizzlepal_trace_id", traceId, {
-    path: "/",
-    httpOnly: false,
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 30, // 30 天
-  });
+  // 将 traceId 写入响应头，供前端 JS 读取和后续请求复用
+  response.headers.set("x-trace-id", traceId);
+
+  // 将 traceId 写入浏览器 cookie，后续请求（含 SSR 的 serverFetch）可直接读取复用
+  response.headers.append(
+    "set-cookie",
+    `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`
+  );
 
   return response;
 }
