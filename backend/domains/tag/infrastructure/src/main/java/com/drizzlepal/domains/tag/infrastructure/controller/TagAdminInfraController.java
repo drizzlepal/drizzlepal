@@ -92,6 +92,7 @@ public class TagAdminInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询标签详情")
+    @AuditLog(module = "tag", action = "findById", targetType = "tag")
     @GetMapping("/{id}")
     public ResponseEntity<TagInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tags/{id} findById id={}", id);
@@ -112,6 +113,7 @@ public class TagAdminInfraController implements InfrastructureController {
      * @return 标签分页响应
      */
     @Operation(summary = "分页查询标签")
+    @AuditLog(module = "tag", action = "page", targetType = "tag")
     @GetMapping
     public ResponseEntity<TagPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,

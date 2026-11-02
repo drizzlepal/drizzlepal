@@ -57,6 +57,7 @@ public class TemplateInfraController implements InfrastructureController {
      * @return 模板列表
      */
     @Operation(summary = "查询简历模板列表")
+    @AuditLog(module = "resume-template", action = "list", targetType = "template")
     @GetMapping
     public ResponseEntity<List<TemplateInfraResult>> list() {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/templates list");

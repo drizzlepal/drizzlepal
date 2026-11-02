@@ -41,6 +41,7 @@ public class RiskRuleInfraController implements InfrastructureController {
 
     /** 分页查询风控规则。 */
     @Operation(summary = "分页查询风控规则")
+    @AuditLog(module = "risk-rule", action = "pageRules", targetType = "rule")
     @GetMapping
     public ResponseEntity<RiskRulePageInfraResult> pageRules(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String code,
@@ -95,6 +96,7 @@ public class RiskRuleInfraController implements InfrastructureController {
 
     /** 查询风控规则详情。 */
     @Operation(summary = "查询风控规则详情")
+    @AuditLog(module = "risk-rule", action = "ruleDetail", targetType = "rule")
     @GetMapping("/{id}")
     public ResponseEntity<RiskRuleInfraResult> ruleDetail(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules/{id} id={}", id);

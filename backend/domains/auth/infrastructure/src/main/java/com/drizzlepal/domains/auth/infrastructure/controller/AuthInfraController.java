@@ -90,6 +90,7 @@ public class AuthInfraController implements InfrastructureController {
      * @return 用户认证信息响应
      */
     @Operation(summary = "获取当前用户认证信息", description = "从 Authorization header（Bearer token）解析会话并返回角色/权限/资源编码")
+    @AuditLog(module = "auth", action = "info", targetType = "auth")
     @GetMapping("/info")
     public ResponseEntity<AuthInfoInfraResult> info(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
             description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {

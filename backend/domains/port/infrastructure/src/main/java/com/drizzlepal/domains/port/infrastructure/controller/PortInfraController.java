@@ -48,6 +48,7 @@ public class PortInfraController implements InfrastructureController {
 
     @Operation(summary = "根据 ID 获取端口")
     @GetMapping("/{id}")
+    @AuditLog(module = "port", action = "getPortById", targetType = "port")
     public ResponseEntity<PortDomainAggregate> getPortById(@Parameter(description = "端口 ID") @PathVariable String id) {
         return ResponseEntity.ok(portService.getPortById(id));
     }
@@ -56,6 +57,7 @@ public class PortInfraController implements InfrastructureController {
      * 分页查询端口。
      */
     @Operation(summary = "分页查询端口")
+    @AuditLog(module = "port", action = "pagePorts", targetType = "port")
     @GetMapping
     public ResponseEntity<PageResult<PortDomainAggregate>> pagePorts(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
@@ -100,6 +102,7 @@ public class PortInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "按分类获取端口")
+    @AuditLog(module = "port", action = "getPortsByCategory", targetType = "port")
     @GetMapping("/category/{category}")
     public ResponseEntity<List<PortDomainAggregate>> getPortsByCategory(@PathVariable String category) {
         return ResponseEntity.ok(portService.getPortsByCategory(category));

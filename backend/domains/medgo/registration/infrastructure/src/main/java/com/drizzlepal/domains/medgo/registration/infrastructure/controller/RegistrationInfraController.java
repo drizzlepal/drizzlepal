@@ -93,6 +93,7 @@ public class RegistrationInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询挂号单详情")
+    @AuditLog(module = "medgo-registration", action = "findById", targetType = "registration")
     @GetMapping("/{id}")
     public ResponseEntity<RegistrationInfraResult> findById(@PathVariable String id,
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId) {
@@ -116,6 +117,7 @@ public class RegistrationInfraController implements InfrastructureController {
      * @return 挂号单分页响应
      */
     @Operation(summary = "分页查询用户挂号单")
+    @AuditLog(module = "medgo-registration", action = "page", targetType = "registration")
     @GetMapping
     public ResponseEntity<PageInfraResult<RegistrationInfraResult>> page(
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId,

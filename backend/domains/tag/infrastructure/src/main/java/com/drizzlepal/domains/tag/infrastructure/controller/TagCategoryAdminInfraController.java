@@ -88,6 +88,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     }
 
     @Operation(summary = "查询标签类别详情")
+    @AuditLog(module = "tag-category", action = "findById", targetType = "tag-category")
     @GetMapping("/{id}")
     public ResponseEntity<TagCategoryInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/{id} findById id={}", id);
@@ -100,6 +101,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
      * @return 标签类别树节点响应列表
      */
     @Operation(summary = "查询标签类别树")
+    @AuditLog(module = "tag-category", action = "findTree", targetType = "tag-category")
     @GetMapping("/tree")
     public ResponseEntity<List<TagCategoryTreeNodeInfraResult>> findTree() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/tree findTree");
@@ -119,6 +121,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
      * @return 标签类别分页响应
      */
     @Operation(summary = "分页查询标签类别")
+    @AuditLog(module = "tag-category", action = "page", targetType = "tag-category")
     @GetMapping
     public ResponseEntity<TagCategoryPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {

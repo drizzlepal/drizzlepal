@@ -62,6 +62,7 @@ public class SettingValueInfraController implements InfrastructureController {
      * @return 设置值
      */
     @Operation(summary = "获取当前用户个人设置值")
+    @AuditLog(module = "auth-setting", action = "getMySetting", targetType = "setting")
     @GetMapping("/users/me/settings/{key}")
     public ResponseEntity<SettingValueDto> getMySetting(@PathVariable String key) {
         String userId = currentUserId();
@@ -99,6 +100,7 @@ public class SettingValueInfraController implements InfrastructureController {
      * @return 生效设置值
      */
     @Operation(summary = "获取生效设置值（系统 + 用户合并）")
+    @AuditLog(module = "auth-setting", action = "getEffectiveSetting", targetType = "setting")
     @GetMapping("/settings/{key}/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSetting(@PathVariable String key) {
         String userId = tokenContextProvider.getUserId().orElse(null);
@@ -116,6 +118,7 @@ public class SettingValueInfraController implements InfrastructureController {
      * @return 生效设置值集合
      */
     @Operation(summary = "获取所有生效设置值")
+    @AuditLog(module = "auth-setting", action = "getEffectiveSettings", targetType = "setting")
     @GetMapping("/settings/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSettings() {
         String userId = tokenContextProvider.getUserId().orElse(null);

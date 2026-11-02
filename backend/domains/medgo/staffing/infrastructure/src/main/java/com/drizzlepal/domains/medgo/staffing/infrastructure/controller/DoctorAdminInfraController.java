@@ -70,6 +70,7 @@ public class DoctorAdminInfraController implements InfrastructureController {
      * @return 医生分页响应
      */
     @Operation(summary = "分页查询医生")
+    @AuditLog(module = "medgo-staffing-admin", action = "page", targetType = "doctor")
     @GetMapping
     public ResponseEntity<PageInfraResult<DoctorInfraResult>> page(@RequestParam(required = false) String deptId,
             @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitleDomainEnum title,

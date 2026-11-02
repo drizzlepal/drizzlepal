@@ -76,6 +76,7 @@ public class ResumeInfraController implements InfrastructureController {
      * @return 简历分页结果
      */
     @Operation(summary = "分页查询个人简历")
+    @AuditLog(module = "resume", action = "page", targetType = "resume")
     @GetMapping
     public ResponseEntity<ResumePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
@@ -114,6 +115,7 @@ public class ResumeInfraController implements InfrastructureController {
      * @return 简历详情
      */
     @Operation(summary = "查询个人简历详情")
+    @AuditLog(module = "resume", action = "findById", targetType = "resume")
     @GetMapping("/{id}")
     public ResponseEntity<ResumeInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/{id} findById id={}", id);

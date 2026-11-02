@@ -117,6 +117,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 内容详情
      */
     @Operation(summary = "查询个人内容详情")
+    @AuditLog(module = "content", action = "findById", targetType = "content")
     @GetMapping("/{id}")
     public ResponseEntity<ContentInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/contents/{id} findById id={}", id);
@@ -143,6 +144,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 内容分页结果
      */
     @Operation(summary = "分页/模糊查询个人内容")
+    @AuditLog(module = "content", action = "page", targetType = "content")
     @GetMapping
     public ResponseEntity<ContentPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
@@ -251,6 +253,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 附件列表
      */
     @Operation(summary = "查询内容附件列表")
+    @AuditLog(module = "content", action = "listAttachments", targetType = "content")
     @GetMapping("/{id}/attachments")
     public ResponseEntity<List<AttachmentInfraResult>> listAttachments(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/contents/{id}/attachments id={}", id);
@@ -299,6 +302,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 附件信息（含后端代理访问链接）
      */
     @Operation(summary = "获取附件访问直链")
+    @AuditLog(module = "content", action = "getAttachmentUrl", targetType = "content")
     @GetMapping("/{id}/attachments/{attachmentId}/url")
     public ResponseEntity<AttachmentInfraResult> getAttachmentUrl(@PathVariable String id,
             @PathVariable String attachmentId) {
@@ -323,6 +327,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 附件字节流，响应头携带 Content-Type 与 Content-Disposition
      */
     @Operation(summary = "读取附件文件")
+    @AuditLog(module = "content", action = "readAttachment", targetType = "content")
     @GetMapping(value = "/{id}/attachments/{attachmentId}/raw", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public ResponseEntity<byte[]> readAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         LogUtils.interfaceLog("接口调用 GET /api/contents/{id}/attachments/{attachmentId}/raw id={} attachmentId={}", id,
@@ -425,6 +430,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 修订版本列表
      */
     @Operation(summary = "查询内容修订历史")
+    @AuditLog(module = "content", action = "listRevisions", targetType = "content")
     @GetMapping("/{id}/revisions")
     public ResponseEntity<List<RevisionInfraResult>> listRevisions(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/contents/{id}/revisions id={}", id);
@@ -442,6 +448,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 指定修订版本
      */
     @Operation(summary = "查询内容指定修订版本")
+    @AuditLog(module = "content", action = "getRevision", targetType = "content")
     @GetMapping("/{id}/revisions/{revNo}")
     public ResponseEntity<RevisionInfraResult> getRevision(@PathVariable String id, @PathVariable int revNo) {
         LogUtils.interfaceLog("接口调用 GET /api/contents/{id}/revisions/{revNo} id={} revNo={}", id, revNo);
@@ -471,6 +478,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 标签类别树
      */
     @Operation(summary = "获取内容标签类别树（含标签）")
+    @AuditLog(module = "content", action = "getTagTree", targetType = "content")
     @GetMapping("/tags/tree")
     public ResponseEntity<List<ContentTagTreeInfraResult>> getTagTree() {
         LogUtils.interfaceLog("接口调用 GET /api/contents/tags/tree getTagTree");
@@ -565,6 +573,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 附件分页结果
      */
     @Operation(summary = "管理端：分页列出所有附件")
+    @AuditLog(module = "content", action = "listAllAttachments", targetType = "content")
     @GetMapping("/admin/contents/attachments")
     public ResponseEntity<PageResult<AttachmentInfraResult>> listAllAttachments(
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size,

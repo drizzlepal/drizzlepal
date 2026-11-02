@@ -76,6 +76,7 @@ public class ScheduleInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询个人日程详情")
+    @AuditLog(module = "schedule", action = "findById", targetType = "schedule")
     @GetMapping("/{id}")
     public ResponseEntity<ScheduleInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/schedules/{id} findById id={}", id);
@@ -94,6 +95,7 @@ public class ScheduleInfraController implements InfrastructureController {
      * @return 日程响应列表
      */
     @Operation(summary = "按时间范围查询个人日程")
+    @AuditLog(module = "schedule", action = "findRange", targetType = "schedule")
     @GetMapping
     public ResponseEntity<List<ScheduleInfraResult>> findRange(
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime startTime,
@@ -122,6 +124,7 @@ public class ScheduleInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "获取日程标签类别树（含标签）")
+    @AuditLog(module = "schedule", action = "getTagTree", targetType = "schedule")
     @GetMapping("/tags/tree")
     public ResponseEntity<List<ScheduleTagTreeInfraResult>> getTagTree() {
         LogUtils.interfaceLog("接口调用 GET /api/schedules/tags/tree getTagTree");

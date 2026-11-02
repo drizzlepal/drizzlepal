@@ -70,6 +70,7 @@ public class ToolInfraController implements InfrastructureController {
      * @return 工具分页响应
      */
     @Operation(summary = "分页搜索工具")
+    @AuditLog(module = "tool", action = "page", targetType = "tool")
     @GetMapping
     public ResponseEntity<ToolPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "24") int size, @RequestParam(required = false) String keyword,
@@ -93,6 +94,7 @@ public class ToolInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "获取工具标签类别树（含标签）")
+    @AuditLog(module = "tool", action = "getTagTree", targetType = "tool")
     @GetMapping("/tags/tree")
     public ResponseEntity<List<ToolTagTreeInfraResult>> getTagTree() {
         LogUtils.interfaceLog("接口调用 GET /api/tools/tags/tree getTagTree");

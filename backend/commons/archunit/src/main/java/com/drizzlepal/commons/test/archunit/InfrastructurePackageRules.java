@@ -212,4 +212,29 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
 
             }).because("infrastructure 层代码只能按照已有规范限制编写").allowEmptyShould(true);
 
+    @ArchTest
+    static final ArchRule controller_must_have_auditlog = classes()
+            .that().haveNameMatching(".*Controller")
+            .should(new ArchCondition<>("所有 controller 接口方法必须有 @AuditLog 注解") {
+                @Override
+                public void check(JavaClass clazz, ConditionEvents events) {
+                    clazz.getMethods().stream().forEach(method -> {
+                        boolean hasHttpMapping = method.getAnnotations().stream()
+                                .anyMatch(a -> a.getRawType().getName().contains("Mapping"));
+
+                        if (hasHttpMapping) {
+                            boolean hasAuditLog = method.getAnnotations().stream()
+                                    .anyMatch(a -> a.getRawType().getName().equals("com.drizzlepal.commons.logging.AuditLog"));
+
+                            if (!hasAuditLog) {
+                                events.add(SimpleConditionEvent.violated(method,
+                                        "controller 接口方法缺少 @AuditLog 注解: "
+                                                + clazz.getSimpleName() + "." + method.getName()));
+                            }
+                        }
+                    });
+                }
+            }).because("所有 controller 接口必须标注 @AuditLog 以便操作审计日志记录")
+            .allowEmptyShould(true);
+
 }

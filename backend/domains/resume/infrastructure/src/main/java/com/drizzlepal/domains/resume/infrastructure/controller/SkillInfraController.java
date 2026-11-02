@@ -71,6 +71,7 @@ public class SkillInfraController implements InfrastructureController {
      * @return 技能列表
      */
     @Operation(summary = "查询个人技能列表")
+    @AuditLog(module = "resume-skill", action = "list", targetType = "skill")
     @GetMapping
     public ResponseEntity<List<SkillInfraResult>> list(@RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category) {
@@ -140,6 +141,7 @@ public class SkillInfraController implements InfrastructureController {
      * @return 知识条目列表
      */
     @Operation(summary = "查询技能关联知识条目")
+    @AuditLog(module = "resume-skill", action = "listKnowledge", targetType = "skill")
     @GetMapping("/{id}/knowledge")
     public ResponseEntity<List<KnowledgeInfraResult>> listKnowledge(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/skills/{id}/knowledge listKnowledge id={}", id);

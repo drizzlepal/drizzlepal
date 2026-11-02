@@ -57,6 +57,7 @@ public class ProjectInfraController implements InfrastructureController {
      * @return 项目经历列表
      */
     @Operation(summary = "查询个人项目经历列表")
+    @AuditLog(module = "resume-project", action = "list", targetType = "project")
     @GetMapping
     public ResponseEntity<List<ProjectInfraResult>> list() {
         LogUtils.interfaceLog("接口调用 GET /api/resumes/projects list");

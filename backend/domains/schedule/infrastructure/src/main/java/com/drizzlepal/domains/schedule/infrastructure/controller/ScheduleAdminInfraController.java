@@ -53,6 +53,7 @@ public class ScheduleAdminInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询日程详情")
+    @AuditLog(module = "schedule-admin", action = "findById", targetType = "schedule")
     @GetMapping("/{id}")
     public ResponseEntity<ScheduleInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/schedules/{id} findById id={}", id);
@@ -79,6 +80,7 @@ public class ScheduleAdminInfraController implements InfrastructureController {
      * @return 日程分页响应
      */
     @Operation(summary = "分页查询日程")
+    @AuditLog(module = "schedule-admin", action = "page", targetType = "schedule")
     @GetMapping
     public ResponseEntity<SchedulePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,

@@ -62,6 +62,7 @@ public class KnowledgeInfraController implements InfrastructureController {
      * @return 知识条目列表
      */
     @Operation(summary = "查询个人知识条目列表")
+    @AuditLog(module = "resume-knowledge", action = "list", targetType = "knowledge")
     @GetMapping
     public ResponseEntity<List<KnowledgeInfraResult>> list(@RequestParam(required = false) String keyword,
             @RequestParam(required = false) String skillId) {

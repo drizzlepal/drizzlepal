@@ -93,6 +93,7 @@ public class UserAdminInfraController implements InfrastructureController {
      * @return 用户详情
      */
     @Operation(summary = "查询用户详情")
+    @AuditLog(module = "auth-user", action = "findById", targetType = "user")
     @GetMapping("/{id}")
     public ResponseEntity<UserInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/users/{id} findById id={}", id);
@@ -112,6 +113,7 @@ public class UserAdminInfraController implements InfrastructureController {
      * @return 用户分页结果
      */
     @Operation(summary = "分页查询用户")
+    @AuditLog(module = "auth-user", action = "page", targetType = "user")
     @GetMapping
     public ResponseEntity<UserPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {

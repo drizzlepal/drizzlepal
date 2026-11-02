@@ -83,6 +83,7 @@ public class ToolAdminInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询工具详情")
+    @AuditLog(module = "tool-admin", action = "findById", targetType = "tool")
     @GetMapping("/{id}")
     public ResponseEntity<ToolInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/tools/{id} findById id={}", id);
@@ -103,6 +104,7 @@ public class ToolAdminInfraController implements InfrastructureController {
      * @return 工具分页响应
      */
     @Operation(summary = "分页查询工具")
+    @AuditLog(module = "tool-admin", action = "page", targetType = "tool")
     @GetMapping
     public ResponseEntity<ToolPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,

@@ -69,6 +69,7 @@ public class RegistrationAdminInfraController implements InfrastructureControlle
      * @return 挂号单分页响应
      */
     @Operation(summary = "分页查询挂号单")
+    @AuditLog(module = "medgo-registration-admin", action = "page", targetType = "registration")
     @GetMapping
     public ResponseEntity<PageInfraResult<RegistrationInfraResult>> page(@RequestParam(required = false) String keyword,
             @RequestParam(required = false) RegistrationStatusDomainEnum status,

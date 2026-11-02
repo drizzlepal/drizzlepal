@@ -95,6 +95,7 @@ public class ShiftAdminInfraController implements InfrastructureController {
      * @return 号源排班分页响应
      */
     @Operation(summary = "分页查询号源排班")
+    @AuditLog(module = "medgo-shift-admin", action = "page", targetType = "shift")
     @GetMapping
     public ResponseEntity<PageInfraResult<ShiftInfraResult>> page(@RequestParam(required = false) String doctorId,
             @RequestParam(required = false) String deptId,

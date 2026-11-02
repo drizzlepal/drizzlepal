@@ -91,6 +91,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
      * @return 提供商响应
      */
     @Operation(summary = "查询提供商详情")
+    @AuditLog(module = "agentic-provider", action = "findById", targetType = "provider")
     @GetMapping("/{id}")
     public ResponseEntity<ProviderAppDto> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/providers/{id} findById id={}", id);
@@ -104,6 +105,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
      * @return 提供商列表
      */
     @Operation(summary = "查询所有提供商")
+    @AuditLog(module = "agentic-provider", action = "findAll", targetType = "provider")
     @GetMapping("/all")
     public ResponseEntity<List<ProviderAppDto>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/providers/all findAll");
@@ -139,6 +141,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
      * @return 提供商分页响应
      */
     @Operation(summary = "分页查询提供商")
+    @AuditLog(module = "agentic-provider", action = "page", targetType = "provider")
     @GetMapping
     public ResponseEntity<ProviderPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size, @RequestParam(required = false) String keyword) {

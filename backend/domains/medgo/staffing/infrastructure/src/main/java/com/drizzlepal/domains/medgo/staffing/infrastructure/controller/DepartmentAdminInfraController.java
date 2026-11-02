@@ -63,6 +63,7 @@ public class DepartmentAdminInfraController implements InfrastructureController 
      * @return 科室分页响应
      */
     @Operation(summary = "分页查询科室")
+    @AuditLog(module = "medgo-staffing-admin", action = "page", targetType = "department")
     @GetMapping
     public ResponseEntity<PageInfraResult<DepartmentInfraResult>> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {

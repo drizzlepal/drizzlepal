@@ -69,6 +69,7 @@ public class SessionInfraController implements InfrastructureController {
      * 查询会话详情（含消息列表）。
      */
     @Operation(summary = "查询会话详情")
+    @AuditLog(module = "agentic-session", action = "findById", targetType = "session")
     @GetMapping("/{id}")
     public ResponseEntity<SessionDetailAppDto> findById(@PathVariable @NotBlank String id) {
         LogUtils.interfaceLog("接口调用 GET /api/agentic/sessions/{id} findById id={}", id);
@@ -80,6 +81,7 @@ public class SessionInfraController implements InfrastructureController {
      * 分页查询会话列表。
      */
     @Operation(summary = "分页查询会话列表")
+    @AuditLog(module = "agentic-session", action = "page", targetType = "session")
     @GetMapping
     public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.SessionPageAppDto> page(
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size,
@@ -162,6 +164,7 @@ public class SessionInfraController implements InfrastructureController {
      * 获取会话消息列表（分页）。
      */
     @Operation(summary = "获取会话消息列表")
+    @AuditLog(module = "agentic-session", action = "getMessages", targetType = "session")
     @GetMapping("/{id}/messages")
     public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.MessagePageAppDto> getMessages(
             @PathVariable @NotBlank String id, @RequestParam(defaultValue = "1") int page,

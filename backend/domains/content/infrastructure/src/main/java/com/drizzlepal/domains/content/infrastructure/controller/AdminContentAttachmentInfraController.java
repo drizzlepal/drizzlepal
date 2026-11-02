@@ -61,6 +61,7 @@ public class AdminContentAttachmentInfraController implements InfrastructureCont
      * @return 附件分页结果
      */
     @Operation(summary = "管理端：分页列出所有附件")
+    @AuditLog(module = "content-attachment", action = "listAttachments", targetType = "attachment")
     @GetMapping("/attachments")
     public ResponseEntity<PageResult<AttachmentInfraResult>> listAttachments(
             @Parameter(description = "页码（从 1 开始）") @RequestParam(defaultValue = "1") int page,

@@ -27,6 +27,7 @@ public class RiskCaptchaInfraController implements InfrastructureController {
 
     /** 生成图形验证码。 */
     @Operation(summary = "生成图形验证码")
+    @AuditLog(module = "risk-captcha", action = "generateCaptcha", targetType = "captcha")
     @GetMapping("/image")
     public ResponseEntity<RiskCaptchaGenerateInfraResult> generateCaptcha(@RequestParam String scene,
             @RequestParam String target) {
