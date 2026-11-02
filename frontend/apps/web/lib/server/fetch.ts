@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getAccessToken } from "./session";
 import { ApiError } from "@workspace/commons/errors";
+import { randomUUID } from "node:crypto";
 
 const BACKEND_BASE =
   process.env.GATEWAY_BASE_URL ||
@@ -67,6 +68,9 @@ export async function serverFetch<T>(
   const resolvedToken = token === undefined ? await getAccessToken() : token;
   const deviceIdCookie = (await cookies()).get("drizzlepal_device_id")?.value;
   const deviceFingerprintCookie = (await cookies()).get("drizzlepal_device_fingerprint")?.value;
+  // 从前端透传的 traceId 中读取，缺省则生成新的，确保操作日志能按链路关联
+  const traceIdCookie = (await cookies()).get("drizzlepal_trace_id")?.value;
+  const resolvedTraceId = traceIdCookie ?? crypto.randomUUID();
 
   const MAX_RETRIES = 3;
   const RETRY_DELAY_MS = 1000;
@@ -87,6 +91,7 @@ export async function serverFetch<T>(
           ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
           ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
           ...(deviceFingerprintCookie ? { "X-Device-Fingerprint": deviceFingerprintCookie } : {}),
+          "X-Trace-Id": resolvedTraceId,
           ...init.headers,
         },
         cache: "no-store",
