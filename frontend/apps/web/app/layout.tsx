@@ -144,20 +144,22 @@ export default async function RootLayout({
           }}
         />
         <Providers themeProps={themePreference ? { defaultTheme: themePreference } : undefined}>
-          <AppearanceProvider initialAppearance={appearance}>
-            <PageLayout className="min-h-screen">
-              <PageLayoutHeader>
-                <AppTopNav />
-              </PageLayoutHeader>
-              <PageLayoutBody>
-                <AuthProvider>{children}</AuthProvider>
-              </PageLayoutBody>
-              <PageLayoutFooter>
-                <SiteFooter />
-              </PageLayoutFooter>
-            </PageLayout>
-            <Toaster />
-          </AppearanceProvider>
+          <AuthProvider>
+            <AppearanceProvider initialAppearance={appearance}>
+              <PageLayout className="min-h-screen">
+                <PageLayoutHeader>
+                  <AppTopNav />
+                </PageLayoutHeader>
+                <PageLayoutBody>
+                  {children}
+                </PageLayoutBody>
+                <PageLayoutFooter>
+                  <SiteFooter />
+                </PageLayoutFooter>
+              </PageLayout>
+              <Toaster />
+            </AppearanceProvider>
+          </AuthProvider>
         </Providers>
       </body>
     </html>
