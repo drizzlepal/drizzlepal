@@ -32,6 +32,9 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
     /** 公开访问 host 的环境变量默认值（生成预签名 URL 时替换内部 endpoint 的 host，避免 localhost 导致前端无法访问）。 */
     private final String publicEndpointAuthorityFromEnv;
 
+    /** 附件后端代理访问路径前缀（相对路径，如 /api/contents，不含协议/host/端口，前端基于当前页面域名自动补全）。 */
+    private final String attachmentProxyBaseUrl;
+
     /**
      * 构造 ObjectStorageInfraPort。
      *
@@ -39,6 +42,8 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
      *        MinIO 服务地址（内部连接用）
      * @param publicEndpoint
      *        公开访问地址（生成预签名 URL 时的 host，如 http://127.0.0.1:19000 或 https://media.drizzlepal.space）
+     * @param attachmentProxyBaseUrl
+     *        附件后端代理访问路径前缀（相对路径，如 /api/contents，不含协议/host/端口）
      * @param accessKey
      *        访问密钥
      * @param secretKey
@@ -50,6 +55,7 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
      */
     public ObjectStorageInfraPort(@Value("${drizzlepal.content.storage.endpoint}") String endpoint,
             @Value("${drizzlepal.content.storage.public-endpoint}") String publicEndpoint,
+            @Value("${drizzlepal.content.storage.attachment-proxy-base-url:/api/contents}") String attachmentProxyBaseUrl,
             @Value("${drizzlepal.content.storage.access-key}") String accessKey,
             @Value("${drizzlepal.content.storage.secret-key}") String secretKey,
             @Value("${drizzlepal.content.storage.bucket}") String bucket,
@@ -58,6 +64,9 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
         this.presignedExpirySeconds = presignedExpirySeconds;
         this.minioClient = MinioClient.builder().endpoint(endpoint).credentials(accessKey, secretKey).build();
         this.publicEndpointAuthorityFromEnv = extractAuthority(publicEndpoint);
+        this.attachmentProxyBaseUrl = attachmentProxyBaseUrl == null ? "/api/contents"
+                : attachmentProxyBaseUrl.endsWith("/") ? attachmentProxyBaseUrl.substring(0, attachmentProxyBaseUrl.length() - 1)
+                        : attachmentProxyBaseUrl;
     }
 
     /**
@@ -143,5 +152,11 @@ public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, Infr
         if (!exists) {
             minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
         }
+    }
+
+    @Override
+    public String buildAttachmentProxyUrl(String contentId, String attachmentId) {
+        // 返回相对路径，前端浏览器基于当前页面域名自动补全协议/host/端口，不写死 IP:端口
+        return attachmentProxyBaseUrl + "/" + contentId + "/attachments/" + attachmentId + "/raw";
     }
 }

@@ -66,6 +66,10 @@ drizzlepal:
     storage:
       endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}
       public-endpoint: ${MINIO_PUBLIC_ENDPOINT:${MINIO_ENDPOINT:http://127.0.0.1:19000}}
+      # 附件后端代理访问基础 URL（前端可访问的后端 API 地址，如 http://127.0.0.1:9005 或 https://api.drizzlepal.space）。
+      # 缺省为空表示相对路径（/api/contents/{id}/attachments/{attachmentId}/raw），由前端浏览器经
+      # Next.js 重写到后端；若前端与后端不在同一域名，需配置完整基础 URL。
+      attachment-proxy-base-url: ${ATTACHMENT_PROXY_BASE_URL:}
       access-key: ${MINIO_ACCESS_KEY:minioadmin}
       secret-key: ${MINIO_SECRET_KEY:minioadmin}
       bucket: ${MINIO_BUCKET:drizzlepal-content}

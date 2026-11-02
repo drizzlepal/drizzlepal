@@ -309,8 +309,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     public String getAttachmentUrl(String contentId, String attachmentId, String ownerId) {
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
-        // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
-        return "/api/contents/" + contentId + "/attachments/" + attachmentId + "/raw";
+        // 返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+        return objectStoragePort.buildAttachmentProxyUrl(contentId, attachmentId);
     }
 
     @Override
@@ -324,8 +324,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             requireOwnedContent(contentId, readerId);
         }
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
-        // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
-        return "/api/contents/" + contentId + "/attachments/" + attachmentId + "/raw";
+        // 返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+        return objectStoragePort.buildAttachmentProxyUrl(contentId, attachmentId);
     }
 
     @Override
@@ -409,8 +409,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
                 .collect(Collectors.toMap(c -> c.getId().getValue(), ContentDomainAggregate::getTitle, (a, b) -> a));
         List<AttachmentAppDto> results = attachments.stream().map(a -> {
             String contentTitle = titleMap.get(a.getContentId());
-            // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
-            String url = "/api/contents/" + a.getContentId() + "/attachments/" + a.getId() + "/raw";
+            // 返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+            String url = objectStoragePort.buildAttachmentProxyUrl(a.getContentId(), a.getId());
             return new AttachmentAppDto(a.getId(), a.getContentId(), a.getFileName(), a.getMimeType(), a.getSizeBytes(),
                     a.getKind().name(), url, a.getArchived(), a.getArchivedAt(), a.getPurgeAt(), a.getCreatedAt(),
                     contentTitle);
@@ -724,8 +724,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     }
 
     private AttachmentAppDto toAttachmentResult(ContentAttachmentDomainValueObj attachment) {
-        // 返回后端代理 URL，前端浏览器访问时经 Next.js 重写到后端 /raw 端点，由后端从 MinIO 代理返回字节流，不再直连 MinIO
-        String url = "/api/contents/" + attachment.getContentId() + "/attachments/" + attachment.getId() + "/raw";
+        // 返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+        String url = objectStoragePort.buildAttachmentProxyUrl(attachment.getContentId(), attachment.getId());
         return new AttachmentAppDto(attachment.getId(), attachment.getContentId(), attachment.getFileName(),
                 attachment.getMimeType(), attachment.getSizeBytes(), attachment.getKind().name(), url,
                 attachment.getArchived(), attachment.getArchivedAt(), attachment.getPurgeAt(),

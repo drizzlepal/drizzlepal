@@ -17,4 +17,15 @@ public interface ObjectStoragePortDomainPort extends DomainPort {
     /** 读取对象输入流（后端代理下载，避免前端直连对象存储）。 */
     InputStream getObject(String objectKey);
 
+    /**
+     * 构建附件后端代理访问 URL（相对路径，前端浏览器基于当前页面域名自动补全协议/host/端口）。
+     *
+     * @param contentId
+     *        内容 ID
+     * @param attachmentId
+     *        附件 ID
+     * @return 附件代理访问路径（如 /api/contents/{id}/attachments/{attachmentId}/raw）
+     */
+    String buildAttachmentProxyUrl(String contentId, String attachmentId);
+
 }
