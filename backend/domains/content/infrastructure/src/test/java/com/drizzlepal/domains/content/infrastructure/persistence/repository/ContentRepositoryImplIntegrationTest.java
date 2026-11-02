@@ -70,6 +70,20 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         assertFalse(contentRepository.findById(new ContentIdDomainValueObj("content-delete")).isPresent());
     }
 
+    @Test
+    void increaseHeatScore_shouldIncrementAtomically() {
+        contentRepository.save(content("content-heat", "user-1", "热度内容", List.of()));
+
+        TestIo.input("contentId", "content-heat");
+        contentRepository.increaseHeatScore(new ContentIdDomainValueObj("content-heat"));
+        contentRepository.increaseHeatScore(new ContentIdDomainValueObj("content-heat"));
+
+        Optional<ContentDomainAggregate> found = contentRepository.findById(new ContentIdDomainValueObj("content-heat"));
+        assertTrue(found.isPresent());
+        TestIo.output("heatScore", found.get().getHeatScore());
+        assertEquals(2, found.get().getHeatScore());
+    }
+
     private ContentDomainAggregate content(String id, String ownerId, String title, List<String> tagIds) {
         return new ContentDomainAggregate(new ContentIdDomainValueObj(id), ownerId, ContentTypeDomainEnum.ARTICLE,
                 title, "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.PUBLISHED, VisibilityDomainEnum.PUBLIC, null,

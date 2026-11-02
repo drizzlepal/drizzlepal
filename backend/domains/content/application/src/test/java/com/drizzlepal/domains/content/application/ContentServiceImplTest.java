@@ -322,6 +322,15 @@ class ContentServiceImplTest {
             int to = Math.min(from + size, filtered.size());
             return new PageResult<>(filtered.subList(from, to), filtered.size(), page, size);
         }
+
+        @Override
+        public void increaseHeatScore(ContentIdDomainValueObj id) {
+            ContentDomainAggregate content = store.get(id.getValue());
+            if (content != null) {
+                int heatScore = content.getHeatScore() == null ? 0 : content.getHeatScore();
+                content.setHeatScore(heatScore + 1);
+            }
+        }
     }
 
     private static class InMemoryContentRevisionRepository implements ContentRevisionRepositoryDomainRepository {
@@ -490,8 +499,7 @@ class ContentServiceImplTest {
 
         @Override
         public String buildAttachmentProxyUrl(String contentId, String attachmentId) {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'buildAttachmentProxyUrl'");
+            return "/content/" + contentId + "/attachments/" + attachmentId + "/raw";
         }
     }
 

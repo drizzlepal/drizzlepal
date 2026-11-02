@@ -65,6 +65,11 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     }
 
     @Override
+    public void increaseHeatScore(ContentIdDomainValueObj id) {
+        mapper.incrementHeatScore(id.getValue());
+    }
+
+    @Override
     public Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> contentAssembler.toDomain(dataObject,
                 contentTagMapper.selectTagIdsByContentId(dataObject.getId())));

@@ -308,8 +308,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     @Override
     public String getAttachmentUrl(String contentId, String attachmentId, String ownerId) {
         requireOwnedContent(contentId, ownerId);
-        ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
-        // 返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+        // 存在性校验（非属主/不存在会抛领域异常）；返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+        requireAttachment(contentId, attachmentId);
         return objectStoragePort.buildAttachmentProxyUrl(contentId, attachmentId);
     }
 
@@ -323,8 +323,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             // 非公开内容维持属主口径：匿名读者一律按不属于当前用户拒绝
             requireOwnedContent(contentId, readerId);
         }
-        ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
-        // 返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+        // 存在性校验（不存在会抛领域异常）；返回后端代理访问 URL（相对路径，前端基于当前页面域名自动补全协议/host/端口，不写死 IP:端口）
+        requireAttachment(contentId, attachmentId);
         return objectStoragePort.buildAttachmentProxyUrl(contentId, attachmentId);
     }
 
@@ -640,8 +640,9 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
      */
     private ContentAppDto detailWithAuthor(ContentDomainAggregate content) {
         // 阅览自增热度：公开内容详情页每次命中均计入热度，供公开列表按热度排序。
+        // SQL 端原子 +1（不整行保存，避免写放大与并发丢失更新）；内存同步 +1，保证详情展示的 heatScore 为新鲜值。
         content.incrementHeatScore();
-        contentRepository.save(content);
+        contentRepository.increaseHeatScore(content.getId());
         String authorName = contentAuthorPort.displayNames(List.of(content.getOwnerId())).get(content.getOwnerId());
         return detailResult(content).withAuthor(authorName);
     }

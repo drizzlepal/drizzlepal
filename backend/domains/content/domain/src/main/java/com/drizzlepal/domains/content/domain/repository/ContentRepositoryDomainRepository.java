@@ -12,6 +12,14 @@ public interface ContentRepositoryDomainRepository extends DomainRepository {
 
     ContentDomainAggregate save(ContentDomainAggregate content);
 
+    /**
+     * 原子自增内容热度（阅览计数）：仅更新 heat_score 一列，不整行保存、不触碰 updated_at/updated_by。
+     *
+     * @param id
+     *        内容标识
+     */
+    void increaseHeatScore(ContentIdDomainValueObj id);
+
     Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id);
 
     void deleteById(ContentIdDomainValueObj id);
