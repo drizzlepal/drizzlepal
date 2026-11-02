@@ -60,12 +60,26 @@ public class AuthInfraController implements InfrastructureController {
     @PostMapping("/login")
     public ResponseEntity<AuthTokenInfraResult> login(@Valid @RequestBody LoginInfraRequest request,
             HttpServletRequest servletRequest) {
+        String clientIp = resolveClientIp(servletRequest);
+        String userAgent = servletRequest.getHeader("User-Agent");
         LogUtils.interfaceLog("接口调用 POST /api/auth/login identifier={} clientIp={}", request.getIdentifier(),
-                servletRequest.getRemoteAddr());
+                clientIp);
         AuthTokenAppDto result = authApplicationService.login(new LoginAppDto(request.getIdentifier(),
-                request.getPassword(), request.getDeviceType(), request.getDeviceId(), servletRequest.getRemoteAddr(),
-                servletRequest.getHeader("UserDomainAggregate-Agent")));
+                request.getPassword(), request.getDeviceType(), request.getDeviceId(), clientIp,
+                userAgent));
         return ResponseEntity.ok(toResponse(result));
+    }
+
+    private static String resolveClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp;
+        }
+        return request.getRemoteAddr();
     }
 
     /**
