@@ -19,7 +19,7 @@ const PROTECTED_PREFIXES = ["/auth", "/contents", "/resumes", "/schedules", "/se
 const BACKEND_BASE =
   process.env.GATEWAY_BASE_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_BASE_URL ||
-  "http://127.0.0.1:8088";
+  "http://127.0.0.1:9005";
 
 function isProtectedPath(pathname: string): boolean {
   // 匿名公开只读路径：内容详情页（/contents/<id> 单段）放行，

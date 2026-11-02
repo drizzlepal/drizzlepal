@@ -9,7 +9,7 @@ import { ApiError } from "@workspace/commons/errors";
 const BACKEND_BASE =
   process.env.GATEWAY_BASE_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_BASE_URL ||
-  "http://127.0.0.1:8088";
+  "http://127.0.0.1:9005";
 
 // Backend signal for an expired/invalid token. Services are inconsistent about
 // the HTTP status they return (401, 403 or even 400) but all share this message.
@@ -68,58 +68,82 @@ export async function serverFetch<T>(
   const deviceIdCookie = (await cookies()).get("drizzlepal_device_id")?.value;
   const deviceFingerprintCookie = (await cookies()).get("drizzlepal_device_fingerprint")?.value;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const MAX_RETRIES = 3;
+  const RETRY_DELAY_MS = 1000;
 
-  try {
-    const response = await fetch(resolveBackendUrl(path), {
-      ...init,
-      signal: controller.signal,
-      headers: {
-        ...(init.body instanceof FormData
-          ? {}
-          : { "Content-Type": "application/json" }),
-        ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
-        ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
-        ...(deviceFingerprintCookie ? { "X-Device-Fingerprint": deviceFingerprintCookie } : {}),
-        ...init.headers,
-      },
-      cache: "no-store",
-    });
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-    const text = await response.text();
-    const data = text ? safeJsonParse(text) : null;
+    try {
+      const response = await fetch(resolveBackendUrl(path), {
+        ...init,
+        signal: controller.signal,
+        headers: {
+          ...(init.body instanceof FormData
+            ? {}
+            : { "Content-Type": "application/json" }),
+          ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
+          ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
+          ...(deviceFingerprintCookie ? { "X-Device-Fingerprint": deviceFingerprintCookie } : {}),
+          ...init.headers,
+        },
+        cache: "no-store",
+      });
 
-    if (!response.ok) {
-      const message = (data as { message?: string } | null)?.message;
-      const traceId = (data as { traceId?: string } | null)?.traceId;
-      const baseMessage = message || `请求失败 (${response.status})`;
-      // 把服务端返回的 traceId 带入错误消息，供前端 toast 展示（增强报障闭环，可直接定位后端日志）。
-      const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
-      if (!allowUnauthorized && isAuthExpired(response.status, message)) {
-        redirect("/login?reason=expired");
-      }
-      throw new ApiError(detail, response.status);
-    }
+      const text = await response.text();
+      const data = text ? safeJsonParse(text) : null;
 
-    if (data && typeof data === "object" && "success" in data) {
-      const body = data as { success: boolean; data?: unknown; message?: string; traceId?: string };
-      if (body.success === false) {
-        const traceId = body.traceId;
-        const baseMessage = body.message || "请求失败";
+      if (!response.ok) {
+        const message = (data as { message?: string } | null)?.message;
+        const traceId = (data as { traceId?: string } | null)?.traceId;
+        const baseMessage = message || `请求失败 (${response.status})`;
         const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
-        if (!allowUnauthorized && isAuthExpired(response.status, body.message)) {
+        if (!allowUnauthorized && isAuthExpired(response.status, message)) {
           redirect("/login?reason=expired");
         }
-        throw new ApiError(detail);
+        throw new ApiError(detail, response.status);
       }
-      if ("data" in body) return body.data as T;
-    }
 
-    return data as T;
-  } finally {
-    clearTimeout(timer);
+      if (data && typeof data === "object" && "success" in data) {
+        const body = data as { success: boolean; data?: unknown; message?: string; traceId?: string };
+        if (body.success === false) {
+          const traceId = body.traceId;
+          const baseMessage = body.message || "请求失败";
+          const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
+          if (!allowUnauthorized && isAuthExpired(response.status, body.message)) {
+            redirect("/login?reason=expired");
+          }
+          throw new ApiError(detail);
+        }
+        if ("data" in body) return body.data as T;
+      }
+
+      return data as T;
+    } catch (err) {
+      lastError = err;
+      if (attempt < MAX_RETRIES && isNetworkError(err)) {
+        await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastError;
+}
+
+function isNetworkError(err: unknown): boolean {
+  if (err instanceof TypeError && typeof err.message === "string" && err.message.includes("fetch failed")) {
+    return true;
+  }
+  const cause = (err as { cause?: { code?: string } | null })?.cause;
+  if (cause && typeof cause === "object" && "code" in cause) {
+    return cause.code === "ECONNREFUSED" || cause.code === "ENOTFOUND";
+  }
+  return false;
 }
 
 function safeJsonParse(text: string): unknown {
