@@ -14,6 +14,7 @@ import org.springframework.util.StringUtils;
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
@@ -95,6 +96,10 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
             String httpMethod = gateway == null ? null : gateway.getMethod();
             String path = gateway == null ? null : gateway.getPath();
             String traceId = gateway == null ? null : gateway.getTraceId();
+            // 若请求上下文未绑定 traceId，直接从 MDC 获取（TraceIdFilter 已设置）或自动生成
+            if (traceId == null) {
+                traceId = TraceId.getOrCreate();
+            }
             String deviceId = gateway == null ? null : gateway.getDeviceId();
             // 从当前请求属性中获取 userAgent
             String userAgent = null;
