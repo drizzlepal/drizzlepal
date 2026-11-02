@@ -59,7 +59,7 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
      * @throws Throwable
      *         目标方法异常（透传不打断业务，审计失败仅记录丢弃）
      */
-    @Around("@annotation(com.drizzlepal.domains.audit.api.annotation.AuditLog)")
+    @Around("@annotation(com.drizzlepal.commons.logging.AuditLog)")
     public Object aroundAnnotated(ProceedingJoinPoint joinPoint) throws Throwable {
         long start = System.currentTimeMillis();
         String result = RESULT_SUCCESS;
