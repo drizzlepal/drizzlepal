@@ -74,6 +74,10 @@ export async function serverFetch<T>(
   // 从前端透传的 User-Agent 中读取，确保后端操作日志记录的是浏览器真实 UA 而非 Node 默认值
   const userAgentCookie = (await cookies()).get("drizzlepal_user_agent")?.value;
   const resolvedUserAgent = userAgentCookie ? decodeURIComponent(userAgentCookie) : undefined;
+  // 从前端透传的客户端 IP 中读取（经 nginx X-Forwarded-For / X-Real-IP 透传），确保后端
+  // 操作日志记录的是浏览器真实 IP 而非 Next.js 服务端 IP
+  const clientIpCookie = (await cookies()).get("drizzlepal_client_ip")?.value;
+  const resolvedClientIp = clientIpCookie ? decodeURIComponent(clientIpCookie) : undefined;
 
   const MAX_RETRIES = 3;
   const RETRY_DELAY_MS = 1000;
@@ -95,6 +99,7 @@ export async function serverFetch<T>(
           ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
           ...(deviceFingerprintCookie ? { "X-Device-Fingerprint": deviceFingerprintCookie } : {}),
           ...(resolvedUserAgent ? { "User-Agent": resolvedUserAgent } : {}),
+          ...(resolvedClientIp ? { "X-Forwarded-For": resolvedClientIp } : {}),
           "X-Trace-Id": resolvedTraceId,
           ...init.headers,
         },

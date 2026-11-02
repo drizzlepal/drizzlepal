@@ -46,9 +46,14 @@ export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // 链路追踪与客户端标识：优先使用浏览器发送的 X-Trace-Id，缺省生成新的；
-  // 同时读取浏览器 User-Agent，写入响应头和 cookie，供 SSR 的 serverFetch 复用到后端。
+  // 同时读取浏览器 User-Agent 与客户端 IP（经 nginx X-Forwarded-For / X-Real-IP 透传），
+  // 写入响应头和 cookie，供 SSR 的 serverFetch 复用到后端。
   const traceId = resolveTraceId(req);
   const userAgent = req.headers.get("user-agent") ?? "";
+  const clientIp =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    req.headers.get("x-real-ip") ??
+    "";
 
   function setTraceIdAndUA(response: NextResponse): NextResponse {
     response.headers.set("x-trace-id", traceId);
@@ -59,6 +64,10 @@ export async function proxy(req: NextRequest) {
     response.headers.append(
       "set-cookie",
       `drizzlepal_user_agent=${encodeURIComponent(userAgent)}; Path=/; Max-Age=2592000; SameSite=Lax`,
+    );
+    response.headers.append(
+      "set-cookie",
+      `drizzlepal_client_ip=${encodeURIComponent(clientIp)}; Path=/; Max-Age=2592000; SameSite=Lax`,
     );
     return response;
   }
