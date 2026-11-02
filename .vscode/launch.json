@@ -51,6 +51,14 @@
             "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",
             "projectName": "com.drizzlepal.gateway-gateway",
             "envFile": "${workspaceFolder}/backend/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalApplication",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.bootstrap.DrizzlepalApplication",
+            "projectName": "com.drizzlepal.bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env"
         }
     ]
 }
