@@ -7,5 +7,6 @@
     <include file="db/changelog/auth/auth-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/auth-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/auth/auth-0006-site-icp-record.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/auth/auth-0007-site-icp-record-default.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
