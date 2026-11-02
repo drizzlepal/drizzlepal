@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -66,6 +67,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 消息分页结果
      */
     @Operation(summary = "分页查询我的消息")
+    @AuditLog(module = "message", action = "listMessages", targetType = "message")
     @GetMapping("/messages")
     public ResponseEntity<PageResult<MessageAppDto>> listMessages(@RequestParam int page, @RequestParam int size,
             @RequestParam(required = false) Boolean readStatus, @RequestParam(required = false) String relatedId) {
@@ -91,6 +93,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 更新后的消息 DTO
      */
     @Operation(summary = "标单条消息已读")
+    @AuditLog(module = "message", action = "markRead", targetType = "message")
     @PostMapping("/messages/{messageId}/read")
     public ResponseEntity<MessageAppDto> markRead(@PathVariable String messageId) {
         if (messageId == null || messageId.isBlank()) {
@@ -111,6 +114,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 标记结果
      */
     @Operation(summary = "标记全部已读")
+    @AuditLog(module = "message", action = "markAllRead", targetType = "message")
     @PostMapping("/messages/read-all")
     public ResponseEntity<ReadAllAppDto> markAllRead(@RequestBody(required = false) List<String> messageIds) {
         String userId = currentUserId();
@@ -133,6 +137,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 评论分页结果
      */
     @Operation(summary = "按目标查询评论列表")
+    @AuditLog(module = "message", action = "listComments", targetType = "comment")
     @GetMapping("/comments")
     public ResponseEntity<PageResult<CommentAppDto>> listComments(@RequestParam String targetType,
             @RequestParam String targetId, @RequestParam int page, @RequestParam int size) {
@@ -163,6 +168,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 新创建的评论 DTO
      */
     @Operation(summary = "发表评论/回复")
+    @AuditLog(module = "message", action = "createComment", targetType = "comment")
     @PostMapping("/comments")
     public ResponseEntity<CommentAppDto> createComment(@RequestBody CommentCreateInfraRequest request) {
         if (request == null) {
@@ -184,6 +190,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除自己发布的评论")
+    @AuditLog(module = "message", action = "deleteComment", targetType = "comment")
     @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<Void> deleteComment(@PathVariable String commentId) {
         if (commentId == null || commentId.isBlank()) {

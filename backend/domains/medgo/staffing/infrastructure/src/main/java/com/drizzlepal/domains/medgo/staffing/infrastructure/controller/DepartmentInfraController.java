@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DepartmentInfraAssembler;
@@ -43,6 +44,7 @@ public class DepartmentInfraController implements InfrastructureController {
      * @return 科室响应列表
      */
     @Operation(summary = "查询全科室列表")
+    @AuditLog(module = "medgo-staffing-department", action = "listAll", targetType = "department")
     @GetMapping
     public ResponseEntity<List<DepartmentInfraResult>> listAll() {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/departments listAll");

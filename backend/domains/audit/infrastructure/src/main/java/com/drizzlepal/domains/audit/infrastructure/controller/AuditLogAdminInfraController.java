@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
@@ -90,6 +91,7 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 操作日志分页响应
      */
     @Operation(summary = "分页查询操作日志")
+    @AuditLog(module = "audit-log", action = "pageOperations", targetType = "operationLog")
     @GetMapping("/operations")
     public ResponseEntity<OperationLogPageInfraResult> operations(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -117,6 +119,7 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 操作日志详情
      */
     @Operation(summary = "查询操作日志详情")
+    @AuditLog(module = "audit-log", action = "operationDetail", targetType = "operationLog")
     @GetMapping("/operations/{id}")
     public ResponseEntity<OperationLogInfraResult> operationDetail(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/operations/{id} id={}", id);
@@ -148,6 +151,7 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 登录日志分页响应
      */
     @Operation(summary = "分页查询登录日志")
+    @AuditLog(module = "audit-log", action = "pageLogins", targetType = "loginLog")
     @GetMapping("/logins")
     public ResponseEntity<LoginLogPageInfraResult> logins(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -189,6 +193,7 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 运行日志分页响应
      */
     @Operation(summary = "分页查询运行日志")
+    @AuditLog(module = "audit-log", action = "pageRuntime", targetType = "runtimeLog")
     @GetMapping("/runtime")
     public ResponseEntity<RuntimeLogPageInfraResult> runtime(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -214,6 +219,7 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 链路视图响应
      */
     @Operation(summary = "traceId 链路聚合视图")
+    @AuditLog(module = "audit-log", action = "trace", targetType = "trace")
     @GetMapping("/trace")
     public ResponseEntity<AuditTraceInfraResult> trace(@RequestParam String traceId) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/trace traceId={}", traceId);
@@ -227,6 +233,7 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 统计响应
      */
     @Operation(summary = "当日概览统计")
+    @AuditLog(module = "audit-log", action = "stats", targetType = "auditStats")
     @GetMapping("/stats")
     public ResponseEntity<AuditStatsInfraResult> stats() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/stats");

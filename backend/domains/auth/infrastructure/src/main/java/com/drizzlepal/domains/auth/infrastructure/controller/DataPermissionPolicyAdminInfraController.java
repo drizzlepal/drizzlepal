@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
@@ -59,6 +60,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
      * @return 创建后的数据权限策略
      */
     @Operation(summary = "创建数据权限策略")
+    @AuditLog(module = "auth-data-permission", action = "create", targetType = "data-permission")
     @PostMapping
     public ResponseEntity<DataPermissionPolicyInfraResult> create(
             @Valid @RequestBody DataPermissionPolicyCreateInfraRequest request) {
@@ -81,6 +83,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
      * @return 更新后的数据权限策略
      */
     @Operation(summary = "更新数据权限策略")
+    @AuditLog(module = "auth-data-permission", action = "update", targetType = "data-permission")
     @PutMapping("/{id}")
     public ResponseEntity<DataPermissionPolicyInfraResult> update(@PathVariable String id,
             @Valid @RequestBody DataPermissionPolicyUpdateInfraRequest request) {
@@ -101,6 +104,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
      * @return 数据权限策略详情
      */
     @Operation(summary = "查询数据权限策略详情")
+    @AuditLog(module = "auth-data-permission", action = "detail", targetType = "data-permission")
     @GetMapping("/{id}")
     public ResponseEntity<DataPermissionPolicyInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/data-permission-policies/{id} findById id={}", id);
@@ -122,6 +126,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
      * @return 数据权限策略分页结果
      */
     @Operation(summary = "分页查询数据权限策略")
+    @AuditLog(module = "auth-data-permission", action = "page", targetType = "data-permission")
     @GetMapping
     public ResponseEntity<DataPermissionPolicyPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String roleId,
@@ -145,6 +150,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
      * @return 无内容响应
      */
     @Operation(summary = "删除数据权限策略")
+    @AuditLog(module = "auth-data-permission", action = "delete", targetType = "data-permission")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/data-permission-policies/{id} delete id={}", id);
@@ -160,6 +166,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
      * @return 导入后的策略列表
      */
     @Operation(summary = "批量导入数据权限策略")
+    @AuditLog(module = "auth-data-permission", action = "import", targetType = "data-permission")
     @PostMapping("/import")
     public ResponseEntity<List<DataPermissionPolicyInfraResult>> importPolicies(
             @Valid @RequestBody DataPermissionPolicyImportInfraRequest request) {
@@ -184,6 +191,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
      * @return 影响面预览结果
      */
     @Operation(summary = "查询数据权限策略影响面")
+    @AuditLog(module = "auth-data-permission", action = "previewImpact", targetType = "data-permission")
     @GetMapping("/impact")
     public ResponseEntity<DataPermissionPolicyImpactInfraResult> previewImpact(@RequestParam String scopeType,
             @RequestParam String scopeValue) {

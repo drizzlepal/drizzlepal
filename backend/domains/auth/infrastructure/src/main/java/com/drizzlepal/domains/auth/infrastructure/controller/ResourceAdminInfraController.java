@@ -25,6 +25,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.request.ResourceCre
 import com.drizzlepal.domains.auth.infrastructure.controller.request.ResourceUpdateInfraRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.ResourcePageInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.ResourceInfraResult;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
@@ -55,6 +56,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
      * @return 创建后的资源
      */
     @Operation(summary = "创建资源")
+    @AuditLog(module = "auth-resource", action = "create", targetType = "resource")
     @PostMapping
     public ResponseEntity<ResourceInfraResult> create(@Valid @RequestBody ResourceCreateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/resources create type={} name={}", request.getType(),
@@ -75,6 +77,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
      * @return 更新后的资源
      */
     @Operation(summary = "更新资源")
+    @AuditLog(module = "auth-resource", action = "update", targetType = "resource")
     @PutMapping("/{id}")
     public ResponseEntity<ResourceInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ResourceUpdateInfraRequest request) {
@@ -93,6 +96,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
      * @return 资源详情
      */
     @Operation(summary = "查询资源详情")
+    @AuditLog(module = "auth-resource", action = "detail", targetType = "resource")
     @GetMapping("/{id}")
     public ResponseEntity<ResourceInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources/{id} findById id={}", id);
@@ -106,6 +110,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
      * @return 资源列表
      */
     @Operation(summary = "查询所有资源")
+    @AuditLog(module = "auth-resource", action = "listAll", targetType = "resource")
     @GetMapping("/all")
     public ResponseEntity<List<ResourceInfraResult>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/resources/all findAll");
@@ -125,6 +130,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
      * @return 资源分页结果
      */
     @Operation(summary = "分页查询资源")
+    @AuditLog(module = "auth-resource", action = "page", targetType = "resource")
     @GetMapping
     public ResponseEntity<ResourcePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
@@ -145,6 +151,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除资源")
+    @AuditLog(module = "auth-resource", action = "delete", targetType = "resource")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/resources/{id} delete id={}", id);

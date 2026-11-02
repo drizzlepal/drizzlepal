@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskJudgeAppService;
@@ -32,6 +33,7 @@ public class RiskJudgeInfraController implements InfrastructureController {
 
     /** 执行风险判定。 */
     @Operation(summary = "风险判定")
+    @AuditLog(module = "risk-judge", action = "judge", targetType = "riskDecision")
     @GetMapping("/judge")
     public ResponseEntity<RiskJudgeInfraResult> judge(@RequestParam String scene,
             @RequestParam(required = false) String userId, @RequestParam(required = false) String identifier,

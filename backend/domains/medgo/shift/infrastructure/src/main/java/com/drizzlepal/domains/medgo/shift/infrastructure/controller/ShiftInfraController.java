@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -48,6 +49,7 @@ public class ShiftInfraController implements InfrastructureController {
      * @return 号源排班分页响应
      */
     @Operation(summary = "分页查询号源排班")
+    @AuditLog(module = "medgo-shift", action = "page", targetType = "shift")
     @GetMapping
     public ResponseEntity<PageInfraResult<ShiftInfraResult>> page(@RequestParam(required = false) String doctorId,
             @RequestParam(required = false) String deptId,

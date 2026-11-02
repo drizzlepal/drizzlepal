@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
@@ -33,6 +34,7 @@ public class PublicShareInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "通过分享链接访问已发布公开内容")
+    @AuditLog(module = "content-share", action = "getSharedContent", targetType = "share")
     @GetMapping("/{token}")
     public ResponseEntity<ContentInfraResult> getSharedContent(@PathVariable String token) {
         LogUtils.interfaceLog("接口调用 GET /api/public/share/{token} getSharedContent token={}", token);

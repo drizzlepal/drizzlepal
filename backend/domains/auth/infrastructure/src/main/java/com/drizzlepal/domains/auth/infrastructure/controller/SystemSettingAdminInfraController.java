@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
@@ -63,6 +64,7 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
      * @return 系统级设置值
      */
     @Operation(summary = "获取系统级设置值")
+    @AuditLog(module = "auth-setting", action = "detail", targetType = "setting")
     @GetMapping("/{key}")
     public ResponseEntity<SettingValueDto> get(@PathVariable String key) {
         String operatorId = currentOperatorId();
@@ -82,6 +84,7 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
      * @return 更新后的系统级设置值
      */
     @Operation(summary = "更新系统级设置值")
+    @AuditLog(module = "auth-setting", action = "update", targetType = "setting")
     @PutMapping("/{key}")
     public ResponseEntity<SettingValueDto> update(@PathVariable String key,
             @RequestBody SettingValueInfraRequest request) {

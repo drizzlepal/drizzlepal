@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.dto.SystemBackupAppDto;
@@ -75,6 +76,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @PostMapping
     @Operation(summary = "导出全库数据", description = "将全部非系统 schema 业务表导出为 upsert SQL 压缩包并记录备份")
+    @AuditLog(module = "auth-system-backup", action = "export", targetType = "backup")
     public SystemBackupDto exportBackup() {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_EXPORT);
@@ -90,6 +92,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @GetMapping
     @Operation(summary = "查询备份记录", description = "按创建时间倒序返回最近 100 条备份记录")
+    @AuditLog(module = "auth-system-backup", action = "listBackups", targetType = "backup")
     public List<SystemBackupDto> listBackups() {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
@@ -107,6 +110,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @GetMapping("/{id}/download")
     @Operation(summary = "获取备份下载地址", description = "返回备份压缩包的临时预签名下载地址")
+    @AuditLog(module = "auth-system-backup", action = "download", targetType = "backup")
     public SystemBackupDownloadDto downloadBackup(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
@@ -126,6 +130,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @PostMapping("/import")
     @Operation(summary = "上传备份导入", description = "解析上传的备份压缩包并在单事务内执行 upsert 导入")
+    @AuditLog(module = "auth-system-backup", action = "import", targetType = "backup")
     public SystemBackupImportDto importFromFile(@RequestParam("file") MultipartFile file) throws IOException {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
@@ -147,6 +152,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @PostMapping("/{id}/import")
     @Operation(summary = "从已存储备份导入", description = "按备份记录从对象存储读取压缩包并执行 upsert 导入")
+    @AuditLog(module = "auth-system-backup", action = "importFromStored", targetType = "backup")
     public SystemBackupImportDto importFromStored(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
@@ -166,6 +172,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @DeleteMapping("/{id}")
     @Operation(summary = "删除备份", description = "删除备份记录并移除对象存储中的压缩包")
+    @AuditLog(module = "auth-system-backup", action = "delete", targetType = "backup")
     public ResponseEntity<Void> deleteBackup(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_DELETE);

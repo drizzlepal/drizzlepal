@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.service.SettingAppService;
@@ -50,6 +51,7 @@ public class SettingAdminInfraController implements InfrastructureController {
      * @return 设置项列表
      */
     @Operation(summary = "查询所有设置项")
+    @AuditLog(module = "auth-setting", action = "listAll", targetType = "setting")
     @GetMapping
     public ResponseEntity<List<SettingResponse>> findAll() {
         String userId = currentUserId();
@@ -67,6 +69,7 @@ public class SettingAdminInfraController implements InfrastructureController {
      * @return 设置项响应
      */
     @Operation(summary = "根据 ID 查询设置项")
+    @AuditLog(module = "auth-setting", action = "detail", targetType = "setting")
     @GetMapping("/{id}")
     public ResponseEntity<SettingResponse> findById(@PathVariable String id) {
         String userId = currentUserId();
@@ -83,6 +86,7 @@ public class SettingAdminInfraController implements InfrastructureController {
      * @return 创建后的设置项响应
      */
     @Operation(summary = "创建设置项")
+    @AuditLog(module = "auth-setting", action = "create", targetType = "setting")
     @PostMapping
     public ResponseEntity<SettingResponse> create(@RequestBody CreateSettingInfraRequest request) {
         String userId = currentUserId();
@@ -103,6 +107,7 @@ public class SettingAdminInfraController implements InfrastructureController {
      * @return 更新后的设置项响应
      */
     @Operation(summary = "更新设置项")
+    @AuditLog(module = "auth-setting", action = "update", targetType = "setting")
     @PutMapping("/{id}")
     public ResponseEntity<SettingResponse> update(@PathVariable String id,
             @RequestBody UpdateSettingInfraRequest request) {
@@ -122,6 +127,7 @@ public class SettingAdminInfraController implements InfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除设置项")
+    @AuditLog(module = "auth-setting", action = "delete", targetType = "setting")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         String userId = currentUserId();
@@ -138,6 +144,7 @@ public class SettingAdminInfraController implements InfrastructureController {
      * @return 标签 ID 列表
      */
     @Operation(summary = "获取设置项标签")
+    @AuditLog(module = "auth-setting", action = "getTags", targetType = "setting")
     @GetMapping("/{id}/tags")
     public ResponseEntity<List<String>> getTags(@PathVariable String id) {
         String userId = currentUserId();
@@ -156,6 +163,7 @@ public class SettingAdminInfraController implements InfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "更新设置项标签")
+    @AuditLog(module = "auth-setting", action = "updateTags", targetType = "setting")
     @PutMapping("/{id}/tags")
     public ResponseEntity<Void> updateTags(@PathVariable String id,
             @RequestBody UpdateSettingTagsInfraRequest request) {

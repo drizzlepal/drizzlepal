@@ -27,6 +27,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.request.Organizatio
 import com.drizzlepal.domains.auth.infrastructure.controller.response.OrganizationPageInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.OrganizationInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.OrganizationTreeNodeInfraResult;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
@@ -57,6 +58,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
      * @return 创建后的组织
      */
     @Operation(summary = "创建组织")
+    @AuditLog(module = "auth-organization", action = "create", targetType = "organization")
     @PostMapping
     public ResponseEntity<OrganizationInfraResult> create(@Valid @RequestBody OrganizationCreateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/organizations create name={}", request.getName());
@@ -76,6 +78,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
      * @return 更新后的组织
      */
     @Operation(summary = "更新组织")
+    @AuditLog(module = "auth-organization", action = "update", targetType = "organization")
     @PutMapping("/{id}")
     public ResponseEntity<OrganizationInfraResult> update(@PathVariable String id,
             @Valid @RequestBody OrganizationUpdateInfraRequest request) {
@@ -94,6 +97,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
      * @return 组织详情
      */
     @Operation(summary = "查询组织详情")
+    @AuditLog(module = "auth-organization", action = "detail", targetType = "organization")
     @GetMapping("/{id}")
     public ResponseEntity<OrganizationInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/{id} findById id={}", id);
@@ -107,6 +111,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
      * @return 组织树节点列表
      */
     @Operation(summary = "查询组织树")
+    @AuditLog(module = "auth-organization", action = "findTree", targetType = "organization")
     @GetMapping("/tree")
     public ResponseEntity<List<OrganizationTreeNodeInfraResult>> findTree() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/tree findTree");
@@ -126,6 +131,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
      * @return 组织分页结果
      */
     @Operation(summary = "分页查询组织")
+    @AuditLog(module = "auth-organization", action = "page", targetType = "organization")
     @GetMapping
     public ResponseEntity<OrganizationPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
@@ -146,6 +152,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
      * @return 无内容响应
      */
     @Operation(summary = "删除组织")
+    @AuditLog(module = "auth-organization", action = "delete", targetType = "organization")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/organizations/{id} delete id={}", id);
@@ -154,6 +161,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     }
 
     @Operation(summary = "启用组织")
+    @AuditLog(module = "auth-organization", action = "activate", targetType = "organization")
     @PostMapping("/{id}/activate")
     public ResponseEntity<OrganizationInfraResult> activate(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/organizations/{id}/activate id={}", id);
@@ -161,6 +169,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     }
 
     @Operation(summary = "停用组织")
+    @AuditLog(module = "auth-organization", action = "deactivate", targetType = "organization")
     @PostMapping("/{id}/deactivate")
     public ResponseEntity<OrganizationInfraResult> deactivate(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/organizations/{id}/deactivate id={}", id);

@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -53,6 +54,7 @@ public class DoctorInfraController implements InfrastructureController {
      * @return 医生分页响应
      */
     @Operation(summary = "分页查询医生列表")
+    @AuditLog(module = "medgo-staffing-doctor", action = "page", targetType = "doctor")
     @GetMapping
     public ResponseEntity<PageInfraResult<DoctorInfraResult>> page(@RequestParam(required = false) String deptId,
             @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitleDomainEnum title,
@@ -65,6 +67,7 @@ public class DoctorInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询医生详情")
+    @AuditLog(module = "medgo-staffing-doctor", action = "detail", targetType = "doctor")
     @GetMapping("/{id}")
     public ResponseEntity<DoctorInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/medgo/doctors/{id} findById id={}", id);

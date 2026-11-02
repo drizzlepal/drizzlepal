@@ -25,6 +25,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.request.RoleCreateI
 import com.drizzlepal.domains.auth.infrastructure.controller.request.RoleUpdateInfraRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.RolePageInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.RoleInfraResult;
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
@@ -54,6 +55,7 @@ public class RoleAdminInfraController implements InfrastructureController {
      * @return 创建后的角色
      */
     @Operation(summary = "创建角色")
+    @AuditLog(module = "auth-role", action = "create", targetType = "role")
     @PostMapping
     public ResponseEntity<RoleInfraResult> create(@Valid @RequestBody RoleCreateInfraRequest request) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/roles create name={}", request.getName());
@@ -72,6 +74,7 @@ public class RoleAdminInfraController implements InfrastructureController {
      * @return 更新后的角色
      */
     @Operation(summary = "更新角色")
+    @AuditLog(module = "auth-role", action = "update", targetType = "role")
     @PutMapping("/{id}")
     public ResponseEntity<RoleInfraResult> update(@PathVariable String id,
             @Valid @RequestBody RoleUpdateInfraRequest request) {
@@ -89,6 +92,7 @@ public class RoleAdminInfraController implements InfrastructureController {
      * @return 角色详情
      */
     @Operation(summary = "查询角色详情")
+    @AuditLog(module = "auth-role", action = "detail", targetType = "role")
     @GetMapping("/{id}")
     public ResponseEntity<RoleInfraResult> findById(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles/{id} findById id={}", id);
@@ -102,6 +106,7 @@ public class RoleAdminInfraController implements InfrastructureController {
      * @return 角色列表
      */
     @Operation(summary = "查询所有角色")
+    @AuditLog(module = "auth-role", action = "listAll", targetType = "role")
     @GetMapping("/all")
     public ResponseEntity<List<RoleInfraResult>> findAll() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/roles/all findAll");
@@ -121,6 +126,7 @@ public class RoleAdminInfraController implements InfrastructureController {
      * @return 角色分页结果
      */
     @Operation(summary = "分页查询角色")
+    @AuditLog(module = "auth-role", action = "page", targetType = "role")
     @GetMapping
     public ResponseEntity<RolePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
@@ -140,6 +146,7 @@ public class RoleAdminInfraController implements InfrastructureController {
      * @return 无内容响应
      */
     @Operation(summary = "删除角色")
+    @AuditLog(module = "auth-role", action = "delete", targetType = "role")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 DELETE /api/admin/roles/{id} delete id={}", id);
@@ -148,6 +155,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "启用角色")
+    @AuditLog(module = "auth-role", action = "activate", targetType = "role")
     @PostMapping("/{id}/activate")
     public ResponseEntity<RoleInfraResult> activate(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/roles/{id}/activate id={}", id);
@@ -155,6 +163,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "停用角色")
+    @AuditLog(module = "auth-role", action = "deactivate", targetType = "role")
     @PostMapping("/{id}/deactivate")
     public ResponseEntity<RoleInfraResult> deactivate(@PathVariable String id) {
         LogUtils.interfaceLog("接口调用 POST /api/admin/roles/{id}/deactivate id={}", id);

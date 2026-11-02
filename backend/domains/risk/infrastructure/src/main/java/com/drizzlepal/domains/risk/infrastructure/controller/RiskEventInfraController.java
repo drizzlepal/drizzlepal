@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskEventQueryAppService;
@@ -35,6 +36,7 @@ public class RiskEventInfraController implements InfrastructureController {
 
     /** 分页查询风险事件。 */
     @Operation(summary = "分页查询风险事件")
+    @AuditLog(module = "risk-event", action = "pageEvents", targetType = "riskEvent")
     @GetMapping
     public ResponseEntity<RiskEventPageInfraResult> pageEvents(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
