@@ -13,7 +13,7 @@ import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.Cont
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
 @Mapper
-public interface ContentTagInfraMapper extends InfrastructureMapper<Object> {
+public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRelationInfraDataObj> {
 
     @Insert("""
             insert into content_tag(content_id, tag_id, created_at)
@@ -21,8 +21,30 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<Object> {
             """)
     int insert(@Param("relation") ContentTagRelationInfraDataObj relation);
 
+    @Insert("""
+            <script>
+            insert into content_tag(content_id, tag_id, created_at) values
+            <foreach collection="relations" item="relation" separator=",">
+                (#{relation.contentId}, #{relation.tagId}, #{relation.createdAt})
+            </foreach>
+            on conflict (content_id, tag_id) do nothing
+            </script>
+            """)
+    int insertBatch(@Param("relations") List<ContentTagRelationInfraDataObj> relations);
+
     @Delete("delete from content_tag where content_id = #{contentId}")
     int deleteByContentId(@Param("contentId") String contentId);
+
+    @Delete("""
+            <script>
+            delete from content_tag where content_id = #{contentId}
+            <if test="tagIds != null and !tagIds.isEmpty()">
+                and tag_id not in
+                <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
+            </if>
+            </script>
+            """)
+    int deleteByContentIdAndTagIdsNotIn(@Param("contentId") String contentId, @Param("tagIds") List<String> tagIds);
 
     @Select("select tag_id from content_tag where content_id = #{contentId} order by created_at")
     List<String> selectTagIdsByContentId(@Param("contentId") String contentId);

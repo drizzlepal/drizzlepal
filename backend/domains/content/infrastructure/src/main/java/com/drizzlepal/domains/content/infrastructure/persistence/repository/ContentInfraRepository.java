@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -26,9 +27,7 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentT
 
 @Repository
 public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInfraMapper, ContentInfraDataObj>
-        implements
-            ContentRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements ContentRepositoryDomainRepository, InfrastructureRepository {
 
     private final ContentInfraAssembler contentAssembler;
 
@@ -39,14 +38,10 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     /**
      * 构造 ContentInfraRepository。
      *
-     * @param contentMapper
-     *        内容 Mapper
-     * @param contentAssembler
-     *        内容装配器
-     * @param contentTagMapper
-     *        内容标签关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param contentMapper        内容 Mapper
+     * @param contentAssembler     内容装配器
+     * @param contentTagMapper     内容标签关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ContentInfraRepository(ContentInfraMapper contentMapper, ContentInfraAssembler contentAssembler,
             ContentTagInfraMapper contentTagMapper, TokenContextProvider tokenContextProvider) {
@@ -57,6 +52,7 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     }
 
     @Override
+    @Transactional
     public ContentDomainAggregate save(ContentDomainAggregate content) {
         ContentInfraDataObj contentDO = contentAssembler.toDataObject(content);
         saveOrUpdate(contentDO);
@@ -100,14 +96,27 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     }
 
     private void replaceTags(String contentId, List<String> tagIds) {
-        contentTagMapper.deleteByContentId(contentId);
+        // 并发安全：避免「全量 delete + 逐条 insert」在并发 save 交叠时撞 content_tag 复合主键。
+        // 仅删除不在新集合中的关联；新集合为空则等价全删。插入用批量 ON CONFLICT DO NOTHING upsert（幂等）。
+        if (tagIds == null || tagIds.isEmpty()) {
+            contentTagMapper.deleteByContentIdAndTagIdsNotIn(contentId, List.of());
+            return;
+        }
+        contentTagMapper.deleteByContentIdAndTagIdsNotIn(contentId, tagIds);
         LocalDateTime now = LocalDateTime.now();
-        for (String tagId : tagIds) {
-            ContentTagRelationInfraDataObj relation = new ContentTagRelationInfraDataObj();
-            relation.setContentId(contentId);
-            relation.setTagId(tagId);
-            relation.setCreatedAt(now);
-            contentTagMapper.insert(relation);
+        List<ContentTagRelationInfraDataObj> relations = tagIds.stream()
+                .filter(tagId -> tagId != null && !tagId.isBlank())
+                .distinct()
+                .map(tagId -> {
+                    ContentTagRelationInfraDataObj relation = new ContentTagRelationInfraDataObj();
+                    relation.setContentId(contentId);
+                    relation.setTagId(tagId);
+                    relation.setCreatedAt(now);
+                    return relation;
+                })
+                .toList();
+        if (!relations.isEmpty()) {
+            contentTagMapper.insertBatch(relations);
         }
     }
 

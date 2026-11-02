@@ -69,9 +69,29 @@ class ContentInfraRepositoryTest {
         repository.save(content);
 
         verify(contentMapper).insert(any(ContentInfraDataObj.class));
-        verify(contentTagMapper).deleteByContentId(ID);
+        verify(contentTagMapper).deleteByContentIdAndTagIdsNotIn(ID, content.getTagIds());
+        verify(contentTagMapper).insertBatch(any(List.class));
         TestIo.output("insertCalled", true);
         TestIo.output("tagsReplaced", true);
+        assertTrue(true);
+    }
+
+    @Test
+    void save_shouldDeleteAllTagsWhenTagIdsEmpty() {
+        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj(ID), OWNER_ID,
+                ContentTypeDomainEnum.NOTE, TITLE, "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.DRAFT,
+                VisibilityDomainEnum.PRIVATE, null, List.of());
+
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
+        when(contentMapper.selectById(ID)).thenReturn(null);
+
+        TestIo.input("contentId", content.getId().getValue());
+        TestIo.input("tagIds", "[]");
+        repository.save(content);
+
+        verify(contentTagMapper).deleteByContentIdAndTagIdsNotIn(ID, List.of());
+        verify(contentTagMapper, org.mockito.Mockito.never()).insertBatch(any(List.class));
+        TestIo.output("allTagsDeleted", true);
         assertTrue(true);
     }
 
