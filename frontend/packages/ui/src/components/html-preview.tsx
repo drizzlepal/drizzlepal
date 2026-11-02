@@ -58,9 +58,20 @@ function buildDoc(body: string, dark: boolean): string {
 export function HtmlPreview({ value, theme, className }: HtmlPreviewProps) {
   const autoTheme = useAutoTheme();
   const resolvedTheme = theme ?? autoTheme;
+  // 将正文中写死的后端绝对 URL 转换为相对路径，避免 iframe 内浏览器直连后端端口
+  const gatewayBase = typeof process !== "undefined"
+    ? (process.env.NEXT_PUBLIC_GATEWAY_BASE_URL as string | undefined)
+    : undefined;
+  const sanitizedValue = useMemo(() => {
+    if (!gatewayBase) return value;
+    const base = gatewayBase.replace(/^https?:\/\//, "");
+    const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`https?://${escaped}`, "g");
+    return value.replace(regex, "");
+  }, [value, gatewayBase]);
   const srcDoc = useMemo(
-    () => buildDoc(value, resolvedTheme === "dark"),
-    [value, resolvedTheme],
+    () => buildDoc(sanitizedValue, resolvedTheme === "dark"),
+    [sanitizedValue, resolvedTheme],
   );
 
   return (

@@ -108,7 +108,22 @@ export function MarkdownPreview({
   className,
   theme,
 }: MarkdownPreviewProps) {
-  const html = useMemo(() => parseMarkdown(value), [value]);
+  // 将 Markdown 正文中写死的后端绝对 URL（如 http://127.0.0.1:9005/api/contents/...）
+  // 转换为相对路径，避免浏览器直连后端端口；浏览器基于当前页面域名补全后，
+  // 请求会经 Next.js rewrites 代理到后端，不再直连 9005 也不直连 MinIO。
+  const gatewayBase = typeof process !== "undefined"
+    ? (process.env.NEXT_PUBLIC_GATEWAY_BASE_URL as string | undefined)
+    : undefined;
+  const html = useMemo(() => {
+    let markdown = value;
+    if (gatewayBase) {
+      const base = gatewayBase.replace(/^https?:\/\//, "");
+      const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`https?://${escaped}`, "g");
+      markdown = markdown.replace(regex, "");
+    }
+    return parseMarkdown(markdown);
+  }, [value, gatewayBase]);
   const autoTheme = useAutoTheme();
   const resolvedTheme = theme ?? autoTheme;
   const containerRef = useRef<HTMLDivElement>(null);
