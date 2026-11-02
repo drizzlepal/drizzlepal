@@ -3,6 +3,7 @@ package com.drizzlepal.domains.tool.infrastructure.controller;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -87,10 +88,33 @@ public class ToolInfraController implements InfrastructureController {
     @Operation(summary = "执行工具计算")
     @AuditLog(module = "tool", action = "execute", targetType = "tool")
     @PostMapping("/execute")
-    public ResponseEntity<ToolExecuteInfraResult> execute(@Valid @RequestBody ToolExecuteInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/tools/execute code={}", request.getCode());
-        Map<String, Object> result = toolService.execute(request.getCode(), request.getParams(), currentUserId());
-        return ResponseEntity.ok(new ToolExecuteInfraResult(request.getCode(), result));
+    public ResponseEntity<ToolExecuteInfraResult> execute(HttpServletRequest request,
+            @Valid @RequestBody ToolExecuteInfraRequest requestBody) {
+        LogUtils.interfaceLog("接口调用 POST /api/tools/execute code={}", requestBody.getCode());
+        Map<String, Object> params = requestBody.getParams() == null ? Map.of() : requestBody.getParams();
+        // 支持“查询当前客户端 IP”：若未传 ip 或传 self/current，则从请求头解析客户端 IP
+        String clientIp = resolveClientIp(request);
+        if (params.get("ip") == null || "self".equals(params.get("ip")) || "current".equals(params.get("ip"))) {
+            params = new java.util.LinkedHashMap<>(params);
+            params.put("ip", clientIp);
+        }
+        Map<String, Object> result = toolService.execute(requestBody.getCode(), params, currentUserId());
+        return ResponseEntity.ok(new ToolExecuteInfraResult(requestBody.getCode(), result));
+    }
+
+    /**
+     * 解析客户端 IP，优先 X-Forwarded-For 第一个地址，其次 X-Real-IP，最后 RemoteAddr。
+     */
+    private String resolveClientIp(HttpServletRequest request) {
+        String xff = request.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.isBlank()) {
+            return xff.split(",")[0].trim();
+        }
+        String xri = request.getHeader("X-Real-IP");
+        if (xri != null && !xri.isBlank()) {
+            return xri.trim();
+        }
+        return request.getRemoteAddr();
     }
 
     @Operation(summary = "获取工具标签类别树（含标签）")

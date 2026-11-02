@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- tool 域种子数据：新增 IP 归属地查询工具（内置，NETWORK 类别）。 -->
+
+    <changeSet id="tool-0004-ip-location-seed" author="codex">
+        <sql dbms="postgresql">
+            INSERT INTO tool (id, code, name, description, category, icon, enabled, sort_order, built_in,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES
+                ('tool-ip-location', 'ip-location', 'IP 归属地查询', '查询 IP 地址的地理位置与运营商信息（支持指定 IP 与当前客户端 IP）', 'NETWORK', NULL, true, 60, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

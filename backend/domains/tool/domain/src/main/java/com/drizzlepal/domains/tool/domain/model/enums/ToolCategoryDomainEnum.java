@@ -24,6 +24,9 @@ public enum ToolCategoryDomainEnum implements DomainEnum {
     IMAGE,
 
     /** 证件照处理。 */
-    ID_PHOTO
+    ID_PHOTO,
+
+    /** 网络工具。 */
+    NETWORK
 
 }
