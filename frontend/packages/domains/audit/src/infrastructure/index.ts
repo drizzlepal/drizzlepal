@@ -2,6 +2,7 @@
 
 export { createAuditApi } from "./audit-api";
 export type {
+  AuditRegionStat,
   AuditStats,
   AuditTraceEntry,
   AuditTraceView,
@@ -11,6 +12,7 @@ export type {
   RuntimeLog,
 } from "../domain";
 export type {
+  AuditRegionStatsResponse,
   LoginLogPageResponse,
   LoginLogQuery,
   OperationLogPageResponse,

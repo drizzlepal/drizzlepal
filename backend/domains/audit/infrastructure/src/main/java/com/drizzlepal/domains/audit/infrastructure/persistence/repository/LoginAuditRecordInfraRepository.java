@@ -3,6 +3,7 @@ package com.drizzlepal.domains.audit.infrastructure.persistence.repository;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,10 +16,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditIdDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordInfraAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogInfraDataObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogInfraMapper;
+import com.drizzlepal.domains.audit.infrastructure.port.IpLocationInfraPort;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import org.springframework.stereotype.Repository;
@@ -36,22 +39,49 @@ public class LoginAuditRecordInfraRepository
 
     private final LoginLogInfraMapper mapper;
 
+    private final IpLocationInfraPort ipLocationPort;
+
     /**
      * 构造仓储实现。
      *
      * @param mapper
      *        登录日志 Mapper
+     * @param ipLocationPort
+     *        IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
      */
-    public LoginAuditRecordInfraRepository(LoginLogInfraMapper mapper) {
+    public LoginAuditRecordInfraRepository(LoginLogInfraMapper mapper, IpLocationInfraPort ipLocationPort) {
         this.mapper = mapper;
+        this.ipLocationPort = ipLocationPort;
     }
 
     @Override
     public void saveAll(List<LoginAuditRecordDomainValueObj> records) {
+        Map<String, IpLocationInfraPort.IpLocation> locationMemo = new HashMap<>();
         for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
-            records.subList(from, Math.min(from + BATCH_INSERT_SIZE, records.size()))
-                    .forEach(record -> mapper.insert(AuditRecordInfraAssembler.toDo(record)));
+            for (LoginAuditRecordDomainValueObj record : records.subList(from,
+                    Math.min(from + BATCH_INSERT_SIZE, records.size()))) {
+                mapper.insert(toEnrichedDo(record, locationMemo));
+            }
         }
+    }
+
+    /** 领域记录转 DO，并按 clientIp 补齐归属地三列（同批同 IP 只解析一次）。 */
+    private LoginLogInfraDataObj toEnrichedDo(LoginAuditRecordDomainValueObj record,
+            Map<String, IpLocationInfraPort.IpLocation> locationMemo) {
+        LoginLogInfraDataObj dataObject = AuditRecordInfraAssembler.toDo(record);
+        if (dataObject.getClientIp() == null) {
+            return dataObject;
+        }
+        IpLocationInfraPort.IpLocation location = locationMemo.computeIfAbsent(dataObject.getClientIp(),
+                this::resolveLocation);
+        dataObject.setCountry(location.country());
+        dataObject.setProvince(location.province());
+        dataObject.setCity(location.city());
+        return dataObject;
+    }
+
+    private IpLocationInfraPort.IpLocation resolveLocation(String clientIp) {
+        return ipLocationPort.resolve(clientIp);
     }
 
     @Override
@@ -87,6 +117,19 @@ public class LoginAuditRecordInfraRepository
     }
 
     @Override
+    public List<RegionStatDomainValueObj> regionStatsSince(LocalDateTime since) {
+        return mapper
+                .selectMaps(new QueryWrapper<LoginLogInfraDataObj>().select("province", "city", "count(*) as login_count")
+                        .ge("occurred_at", since).isNotNull("province").groupBy("province", "city"))
+                .stream().map(LoginAuditRecordInfraRepository::toLoginRegionStat).toList();
+    }
+
+    private static RegionStatDomainValueObj toLoginRegionStat(Map<String, Object> row) {
+        return new RegionStatDomainValueObj(textOrNull(row.get("province")), textOrNull(row.get("city")), 0L,
+                countOf(row, "login_count"), 0L, 0L);
+    }
+
+    @Override
     public long deleteOccurredBefore(LocalDateTime threshold) {
         return mapper.delete(
                 new LambdaQueryWrapper<LoginLogInfraDataObj>().lt(LoginLogInfraDataObj::getOccurredAt, threshold));
@@ -119,5 +162,14 @@ public class LoginAuditRecordInfraRepository
 
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
+    }
+
+    private static String textOrNull(Object value) {
+        return value == null || String.valueOf(value).isEmpty() ? null : String.valueOf(value);
+    }
+
+    private static long countOf(Map<String, Object> row, String key) {
+        Object value = row.get(key);
+        return value instanceof Number number ? number.longValue() : 0L;
     }
 }

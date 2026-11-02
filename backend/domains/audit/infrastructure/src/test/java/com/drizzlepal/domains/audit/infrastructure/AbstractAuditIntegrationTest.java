@@ -11,7 +11,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  */
 @SpringBootTest(classes = TestAuditInfrastructureApplication.class,
         properties = { "spring.main.allow-bean-definition-overriding=true",
-                "drizzlepal.audit.flush-interval-ms=3600000" })
+                "drizzlepal.audit.flush-interval-ms=3600000", "drizzlepal.audit.ip-location.enabled=false" })
 @ActiveProfiles("integration")
 public abstract class AbstractAuditIntegrationTest {
 

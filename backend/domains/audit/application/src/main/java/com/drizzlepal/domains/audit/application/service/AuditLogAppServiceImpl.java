@@ -4,12 +4,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceEntryAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.audit.application.port.AuditAuthorizationAppPort;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditEventTypeDomainValueObj;
@@ -18,6 +20,7 @@ import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomain
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditIdDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
@@ -135,6 +138,39 @@ public class AuditLogAppServiceImpl implements AuditLogAppService, ApplicationSe
                 .mapToLong(Map.Entry::getValue).sum();
         return new AuditStatsAppDto(operationTotal, loginSuccess, loginFail,
                 runtimeRepository.countErrorSince(todayStart));
+    }
+
+    @Override
+    public List<RegionStatAppDto> regionStats(int days, String userId) {
+        authorizationPort.ensureResourceGranted(userId, RESOURCE_STATS);
+        LocalDateTime since = LocalDate.now().minusDays(days - 1L).atStartOfDay();
+        Map<String, RegionStatAppDto> merged = new LinkedHashMap<>();
+        mergeOperationRegionStats(since, merged);
+        mergeLoginRegionStats(since, merged);
+        return merged.values().stream()
+                .sorted(Comparator.comparingLong(RegionStatAppDto::getOperationCount).reversed().thenComparing(
+                        RegionStatAppDto::getProvince).thenComparing(RegionStatAppDto::getCity,
+                                Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+    }
+
+    private void mergeOperationRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
+        for (RegionStatDomainValueObj row : operationRepository.regionStatsSince(since)) {
+            merged.put(regionKey(row),
+                    new RegionStatAppDto(row.province(), row.city(), row.operationCount(), 0L, row.uniqueIpCount(),
+                            row.errorCount()));
+        }
+    }
+
+    private void mergeLoginRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
+        for (RegionStatDomainValueObj row : loginRepository.regionStatsSince(since)) {
+            merged.computeIfAbsent(regionKey(row), key -> new RegionStatAppDto(row.province(), row.city(), 0L, 0L, 0L,
+                    0L)).addLoginCount(row.loginCount());
+        }
+    }
+
+    private String regionKey(RegionStatDomainValueObj row) {
+        return row.province() + "|" + (row.city() == null ? "" : row.city());
     }
 
     private String moduleAction(String module, String action) {

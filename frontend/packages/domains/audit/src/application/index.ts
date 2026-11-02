@@ -67,3 +67,8 @@ export interface RuntimeLogPageResponse {
   page: number;
   size: number;
 }
+
+/** 地域统计响应（近 N 天，按操作次数倒序）。 */
+export interface AuditRegionStatsResponse {
+  stats: import("../domain").AuditRegionStat[];
+}

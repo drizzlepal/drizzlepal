@@ -3,6 +3,7 @@ package com.drizzlepal.domains.audit.infrastructure.persistence.repository;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,10 +18,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditIdDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordInfraAssembler;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogInfraDataObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogInfraMapper;
+import com.drizzlepal.domains.audit.infrastructure.port.IpLocationInfraPort;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
@@ -36,22 +39,49 @@ public class OperationAuditRecordInfraRepository
 
     private final OperationLogInfraMapper mapper;
 
+    private final IpLocationInfraPort ipLocationPort;
+
     /**
      * 构造仓储实现。
      *
      * @param mapper
      *        操作日志 Mapper
+     * @param ipLocationPort
+     *        IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
      */
-    public OperationAuditRecordInfraRepository(OperationLogInfraMapper mapper) {
+    public OperationAuditRecordInfraRepository(OperationLogInfraMapper mapper, IpLocationInfraPort ipLocationPort) {
         this.mapper = mapper;
+        this.ipLocationPort = ipLocationPort;
     }
 
     @Override
     public void saveAll(List<OperationAuditRecordDomainValueObj> records) {
+        Map<String, IpLocationInfraPort.IpLocation> locationMemo = new HashMap<>();
         for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
-            records.subList(from, Math.min(from + BATCH_INSERT_SIZE, records.size()))
-                    .forEach(record -> mapper.insert(AuditRecordInfraAssembler.toDo(record)));
+            for (OperationAuditRecordDomainValueObj record : records.subList(from,
+                    Math.min(from + BATCH_INSERT_SIZE, records.size()))) {
+                mapper.insert(toEnrichedDo(record, locationMemo));
+            }
         }
+    }
+
+    /** 领域记录转 DO，并按 clientIp 补齐归属地三列（同批同 IP 只解析一次）。 */
+    private OperationLogInfraDataObj toEnrichedDo(OperationAuditRecordDomainValueObj record,
+            Map<String, IpLocationInfraPort.IpLocation> locationMemo) {
+        OperationLogInfraDataObj dataObject = AuditRecordInfraAssembler.toDo(record);
+        if (dataObject.getClientIp() == null) {
+            return dataObject;
+        }
+        IpLocationInfraPort.IpLocation location = locationMemo.computeIfAbsent(dataObject.getClientIp(),
+                this::resolveLocation);
+        dataObject.setCountry(location.country());
+        dataObject.setProvince(location.province());
+        dataObject.setCity(location.city());
+        return dataObject;
+    }
+
+    private IpLocationInfraPort.IpLocation resolveLocation(String clientIp) {
+        return ipLocationPort.resolve(clientIp);
     }
 
     @Override
@@ -88,6 +118,21 @@ public class OperationAuditRecordInfraRepository
     }
 
     @Override
+    public List<RegionStatDomainValueObj> regionStatsSince(LocalDateTime since) {
+        return mapper
+                .selectMaps(new QueryWrapper<OperationLogInfraDataObj>().select("province", "city",
+                        "count(*) as operation_count", "count(*) filter (where result = 'FAIL') as error_count",
+                        "count(distinct client_ip) as unique_ip_count")
+                        .ge("occurred_at", since).isNotNull("province").groupBy("province", "city"))
+                .stream().map(OperationAuditRecordInfraRepository::toOperationRegionStat).toList();
+    }
+
+    private static RegionStatDomainValueObj toOperationRegionStat(Map<String, Object> row) {
+        return new RegionStatDomainValueObj(textOrNull(row.get("province")), textOrNull(row.get("city")),
+                countOf(row, "operation_count"), 0L, countOf(row, "unique_ip_count"), countOf(row, "error_count"));
+    }
+
+    @Override
     public long deleteOccurredBefore(LocalDateTime threshold) {
         return mapper.delete(new LambdaQueryWrapper<OperationLogInfraDataObj>()
                 .lt(OperationLogInfraDataObj::getOccurredAt, threshold));
@@ -112,6 +157,15 @@ public class OperationAuditRecordInfraRepository
 
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
+    }
+
+    private static String textOrNull(Object value) {
+        return value == null || String.valueOf(value).isEmpty() ? null : String.valueOf(value);
+    }
+
+    private static long countOf(Map<String, Object> row, String key) {
+        Object value = row.get(key);
+        return value instanceof Number number ? number.longValue() : 0L;
     }
 
     private Consumer<LambdaQueryWrapper<OperationLogInfraDataObj>> likeAny(String keyword) {

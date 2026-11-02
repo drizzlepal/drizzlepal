@@ -10,6 +10,7 @@ import type {
   OperationLog,
 } from "../domain";
 import type {
+  AuditRegionStatsResponse,
   LoginLogPageResponse,
   LoginLogQuery,
   OperationLogPageResponse,
@@ -71,5 +72,11 @@ export function createAuditApi(request: ApiRequest) {
 
     /** 当日概览统计（KPI 卡片数据源）。 */
     fetchAuditStats: () => request<AuditStats>("/admin/logs/stats"),
+
+    /** 近 N 天地域维度统计（1~90，按操作次数倒序）。 */
+    fetchAuditRegionStats: (days: number) =>
+      request<AuditRegionStatsResponse>(
+        `/admin/logs/stats/region${toQueryString({ days })}`,
+      ),
   };
 }

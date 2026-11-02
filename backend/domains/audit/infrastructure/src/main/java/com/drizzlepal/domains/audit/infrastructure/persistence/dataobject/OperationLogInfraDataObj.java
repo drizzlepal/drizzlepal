@@ -45,6 +45,12 @@ public class OperationLogInfraDataObj implements InfrastructureDataObject {
 
     private String clientIp;
 
+    private String country;
+
+    private String province;
+
+    private String city;
+
     private String userAgent;
 
     private String deviceId;
@@ -171,6 +177,30 @@ public class OperationLogInfraDataObj implements InfrastructureDataObject {
 
     public void setClientIp(String clientIp) {
         this.clientIp = clientIp;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    public String getProvince() {
+        return province;
+    }
+
+    public void setProvince(String province) {
+        this.province = province;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
     }
 
     public String getUserAgent() {

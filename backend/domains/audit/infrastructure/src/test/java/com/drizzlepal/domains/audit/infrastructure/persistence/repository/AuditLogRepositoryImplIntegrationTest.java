@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.audit.infrastructure.persistence.repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -17,12 +18,15 @@ import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDom
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.AbstractAuditIntegrationTest;
+import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogInfraDataObj;
+import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogInfraDataObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogInfraMapper;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogInfraMapper;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLogInfraMapper;
@@ -166,9 +170,68 @@ class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         assertEquals(250, page.getTotal());
     }
 
+    @Test
+    void regionStatsSince_shouldAggregateOperationAndLoginByRegion() {
+        TestIo.input("region.rows", "浙江省/杭州市 ×2 op, 操作记录含内网 IP 不出省, 登录记录 ×1 同省市");
+        operationLogMapper.insert(operationDo("op-r1", "SUCCESS", NOW, "浙江省", "杭州市", "1.1.1.1"));
+        operationLogMapper.insert(operationDo("op-r2", "FAIL", NOW, "浙江省", "杭州市", "1.1.1.2"));
+        operationLogMapper.insert(operationDo("op-r3", "SUCCESS", NOW, null, null, "127.0.0.1"));
+        loginLogMapper.insert(loginDo("lg-r1", NOW, "浙江省", "杭州市"));
+
+        List<RegionStatDomainValueObj> operationStats = operationRepository.regionStatsSince(NOW.minusHours(1));
+        List<RegionStatDomainValueObj> loginStats = loginRepository.regionStatsSince(NOW.minusHours(1));
+
+        TestIo.output("operationStats.size", operationStats.size());
+        TestIo.output("loginStats.size", loginStats.size());
+        assertEquals(1, operationStats.size());
+        RegionStatDomainValueObj province = operationStats.get(0);
+        assertEquals("浙江省", province.province());
+        assertEquals("杭州市", province.city());
+        assertEquals(2L, province.operationCount());
+        assertEquals(1L, province.errorCount());
+        assertEquals(2L, province.uniqueIpCount());
+        assertEquals(0L, province.loginCount());
+        assertEquals(1, loginStats.size());
+        assertEquals(1L, loginStats.get(0).loginCount());
+        assertEquals("浙江省", loginStats.get(0).province());
+    }
+
     private void enqueueOperationDirect(String id, String result, LocalDateTime occurredAt) {
         auditIngestService.enqueueOperation(new OperationAuditAppDto(id, TRACE_ID, occurredAt, "u1", "tester", "tool",
                 "create", "POST", "/api/admin/tools", null, null, null, result, null, "127.0.0.1", "ua", null, 80));
+    }
+
+    /** 直插操作日志 DO（绕过解析器，直接携带地域字段）。 */
+    private OperationLogInfraDataObj operationDo(String id, String result, LocalDateTime occurredAt, String province,
+            String city, String clientIp) {
+        OperationLogInfraDataObj dataObject = new OperationLogInfraDataObj();
+        dataObject.setId(id);
+        dataObject.setTraceId(TRACE_ID);
+        dataObject.setOccurredAt(occurredAt);
+        dataObject.setModule("tool");
+        dataObject.setAction("create");
+        dataObject.setMethod("POST");
+        dataObject.setResult(result);
+        dataObject.setClientIp(clientIp);
+        dataObject.setCostMs(80);
+        dataObject.setProvince(province);
+        dataObject.setCity(city);
+        dataObject.setCreatedAt(occurredAt);
+        return dataObject;
+    }
+
+    /** 直插登录日志 DO（绕过解析器，直接携带地域字段）。 */
+    private LoginLogInfraDataObj loginDo(String id, LocalDateTime occurredAt, String province, String city) {
+        LoginLogInfraDataObj dataObject = new LoginLogInfraDataObj();
+        dataObject.setId(id);
+        dataObject.setTraceId(TRACE_ID);
+        dataObject.setOccurredAt(occurredAt);
+        dataObject.setEvent(LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS);
+        dataObject.setClientIp("1.1.1.1");
+        dataObject.setProvince(province);
+        dataObject.setCity(city);
+        dataObject.setCreatedAt(occurredAt);
+        return dataObject;
     }
 
 }

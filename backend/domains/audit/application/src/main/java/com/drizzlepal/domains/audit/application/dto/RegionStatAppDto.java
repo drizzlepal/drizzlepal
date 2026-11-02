@@ -1,0 +1,79 @@
+package com.drizzlepal.domains.audit.application.dto;
+
+import com.drizzlepal.domains.common.application.dto.ApplicationDto;
+
+/**
+ * 地域维度统计行：操作/登录/独立 IP/错误计数（由操作与登录两仓储结果合并而成）。
+ */
+public class RegionStatAppDto implements ApplicationDto {
+
+    private String province;
+
+    private String city;
+
+    private long operationCount;
+
+    private long loginCount;
+
+    private long uniqueIpCount;
+
+    private long errorCount;
+
+    /** 无参构造（序列化友好）。 */
+    public RegionStatAppDto() {}
+
+    /**
+     * 全参构造。
+     *
+     * @param province
+     *        省份（解析时可能为空）
+     * @param city
+     *        城市
+     * @param operationCount
+     *        操作次数
+     * @param loginCount
+     *        登录次数
+     * @param uniqueIpCount
+     *        独立 IP 数
+     * @param errorCount
+     *        失败操作次数
+     */
+    public RegionStatAppDto(String province, String city, long operationCount, long loginCount, long uniqueIpCount,
+            long errorCount) {
+        this.province = province;
+        this.city = city;
+        this.operationCount = operationCount;
+        this.loginCount = loginCount;
+        this.uniqueIpCount = uniqueIpCount;
+        this.errorCount = errorCount;
+    }
+
+    /** 累加登录次数（应用层合并登录仓储结果用）。 */
+    public void addLoginCount(long loginCount) {
+        this.loginCount += loginCount;
+    }
+
+    public String getProvince() {
+        return province;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public long getOperationCount() {
+        return operationCount;
+    }
+
+    public long getLoginCount() {
+        return loginCount;
+    }
+
+    public long getUniqueIpCount() {
+        return uniqueIpCount;
+    }
+
+    public long getErrorCount() {
+        return errorCount;
+    }
+}

@@ -34,10 +34,12 @@ describe("createAuditApi", () => {
     await api.fetchOperationLogDetail("op-1");
     await api.fetchAuditTrace("tr-1");
     await api.fetchAuditStats();
+    await api.fetchAuditRegionStats(7);
 
     expect(request).toHaveBeenNthCalledWith(1, "/admin/logs/operations/op-1");
     expect(request).toHaveBeenNthCalledWith(2, "/admin/logs/trace?traceId=tr-1");
     expect(request).toHaveBeenNthCalledWith(3, "/admin/logs/stats");
+    expect(request).toHaveBeenNthCalledWith(4, "/admin/logs/stats/region?days=7");
   });
 
   it("omits empty filters in query strings", async () => {

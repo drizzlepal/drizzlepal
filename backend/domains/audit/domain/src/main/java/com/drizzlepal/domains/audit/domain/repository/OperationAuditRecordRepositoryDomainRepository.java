@@ -8,6 +8,7 @@ import java.util.Optional;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditIdDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
@@ -63,6 +64,15 @@ public interface OperationAuditRecordRepositoryDomainRepository extends DomainRe
      * @return result → count
      */
     Map<String, Long> countByResultSince(LocalDateTime since);
+
+    /**
+     * 统计起始时间以来按（省, 市）聚合的地域分布（省非空行，loginCount 恒为 0）。
+     *
+     * @param since
+     *        起始时间（含）
+     * @return 地域统计行（按城市无序，排序由应用层处理）
+     */
+    List<RegionStatDomainValueObj> regionStatsSince(LocalDateTime since);
 
     /**
      * 清理阈值之前的历史日志（物理删除）。

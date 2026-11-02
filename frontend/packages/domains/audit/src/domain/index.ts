@@ -104,6 +104,16 @@ export interface AuditStats {
   runtimeErrorCount: number;
 }
 
+/** 地域维度统计行（按省/市聚合，来自操作/认证两仓储合并）。 */
+export interface AuditRegionStat {
+  province: string;
+  city?: string | null;
+  operationCount: number;
+  loginCount: number;
+  uniqueIpCount: number;
+  errorCount: number;
+}
+
 /** 操作日志结果筛选项。 */
 export const AUDIT_OPERATION_RESULTS = ["SUCCESS", "FAIL"] as const;
 export type AuditOperationResult = (typeof AUDIT_OPERATION_RESULTS)[number];

@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.audit.infrastructure.controller;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditLogAppService;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
@@ -22,12 +24,14 @@ import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecor
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
+import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditRegionStatsInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditStatsInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditTraceInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.LoginLogPageInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.LoginLogInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.OperationLogPageInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.OperationLogInfraResult;
+import com.drizzlepal.domains.audit.infrastructure.controller.response.RegionStatInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.RuntimeLogPageInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.RuntimeLogInfraResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -240,6 +244,26 @@ public class AuditLogAdminInfraController implements InfrastructureController {
         AuditStatsAppDto result = auditLogAdminService.stats(currentUserId());
         return ResponseEntity.ok(new AuditStatsInfraResult(result.getOperationTotal(), result.getLoginSuccessCount(),
                 result.getLoginFailCount(), result.getRuntimeErrorCount()));
+    }
+
+    /**
+     * 近 N 天地域维度统计（按省/市聚合）。
+     *
+     * @param days
+     *        天数窗口（1~90，越界截断）
+     * @return 地域统计响应
+     */
+    @Operation(summary = "近 N 天地域维度统计")
+    @AuditLog(module = "audit-log", action = "regionStats", targetType = "auditStats")
+    @GetMapping("/stats/region")
+    public ResponseEntity<AuditRegionStatsInfraResult> regionStats(@RequestParam(defaultValue = "7") int days) {
+        LogUtils.interfaceLog("接口调用 GET /api/admin/logs/stats/region days={}", days);
+        int boundedDays = Math.max(1, Math.min(days, 90));
+        List<RegionStatAppDto> regionStats = auditLogAdminService.regionStats(boundedDays, currentUserId());
+        return ResponseEntity.ok(new AuditRegionStatsInfraResult(
+                regionStats.stream().map(dto -> new RegionStatInfraResult(dto.getProvince(), dto.getCity(),
+                        dto.getOperationCount(), dto.getLoginCount(), dto.getUniqueIpCount(), dto.getErrorCount()))
+                        .toList()));
     }
 
     private String currentUserId() {

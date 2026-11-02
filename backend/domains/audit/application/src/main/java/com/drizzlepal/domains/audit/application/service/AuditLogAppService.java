@@ -1,7 +1,10 @@
 package com.drizzlepal.domains.audit.application.service;
 
+import java.util.List;
+
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
@@ -83,4 +86,15 @@ public interface AuditLogAppService extends ApplicationService {
      * @return 统计结果
      */
     AuditStatsAppDto stats(String userId);
+
+    /**
+     * 近 N 天地域维度统计（按省/市聚合操作/登录/独立 IP/错误计数，操作次数倒序）。
+     *
+     * @param days
+     *        天数窗口（1~90）
+     * @param userId
+     *        当前用户编码
+     * @return 地域统计行列表
+     */
+    List<RegionStatAppDto> regionStats(int days, String userId);
 }

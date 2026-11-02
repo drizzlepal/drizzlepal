@@ -104,4 +104,27 @@
             <column name="device_id" type="varchar(128)"/>
         </addColumn>
     </changeSet>
+
+    <!-- audit 域 0003：操作/认证日志新增 IP 归属地三列（country/province/city），供地域维度聚合，落库前按 clientIp 解析补齐。 -->
+
+    <changeSet id="audit-0003-region-columns" author="songyu">
+        <addColumn tableName="operation_logs">
+            <column name="country" type="varchar(32)"/>
+            <column name="province" type="varchar(64)"/>
+            <column name="city" type="varchar(64)"/>
+        </addColumn>
+        <addColumn tableName="login_logs">
+            <column name="country" type="varchar(32)"/>
+            <column name="province" type="varchar(64)"/>
+            <column name="city" type="varchar(64)"/>
+        </addColumn>
+        <createIndex tableName="operation_logs" indexName="idx_operation_logs_region">
+            <column name="province"/>
+            <column name="city"/>
+        </createIndex>
+        <createIndex tableName="login_logs" indexName="idx_login_logs_region">
+            <column name="province"/>
+            <column name="city"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>
