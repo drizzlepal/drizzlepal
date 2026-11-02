@@ -593,7 +593,7 @@ function DetailViewer({
   if (!detail) return null;
   return (
     <Drawer open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()} direction="right">
-      <DrawerContent className="w-full sm:max-w-2xl">
+      <DrawerContent className="w-full sm:max-w-[84rem]">
         <DrawerHeader className="flex-row items-center justify-between gap-2 pb-2">
           <div className="space-y-1">
             <DrawerTitle>
