@@ -13,6 +13,12 @@ const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || process.env.NEXT_PUBLIC
 const nextConfig = {
   transpilePackages: ["@workspace/ui"],
   output: "standalone",
+  env: {
+    NEXT_PUBLIC_GATEWAY_BASE_URL:
+      process.env.GATEWAY_BASE_URL ||
+      process.env.NEXT_PUBLIC_GATEWAY_BASE_URL ||
+      "http://127.0.0.1:9005",
+  },
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   // flowgram.ai's PlaygroundReactProvider does side-effectful work (container
   // creation + inversify module loading) inside useMemo factories, which is not
