@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const workspaceRoot = path.resolve(__dirname, "../..")
 
-const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || process.env.NEXT_PUBLIC_GATEWAY_BASE_URL
+const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || process.env.NEXT_PUBLIC_GATEWAY_BASE_URL || "http://127.0.0.1:9005"
 
 const nextConfig = {
   transpilePackages: ["@workspace/ui"],
