@@ -49,11 +49,6 @@ export default async function HomePage() {
             />
           )}
 
-          <footer className="border-t border-border/70 py-8">
-            <div className="w-full text-xs text-muted-foreground">
-              © {new Date().getFullYear()} DrizzlePal
-            </div>
-          </footer>
         </div>
       </div>
     </BlogShell>
