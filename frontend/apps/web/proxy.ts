@@ -9,6 +9,7 @@ import {
   refreshTokenCookieOptions,
   refreshTokens,
 } from "./src/lib/server/proxy-auth-core";
+import { randomUUID } from "node:crypto";
 
 // Keep in sync with lib/server/session.ts. Importing that module here would pull
 // in next/headers (unavailable in the proxy runtime), so the auth logic lives in
@@ -32,10 +33,30 @@ function isProtectedPath(pathname: string): boolean {
   );
 }
 
+/**
+ * 从请求中读取或生成 traceId。
+ * 优先使用浏览器发送的 X-Trace-Id 头，缺省则生成新的。
+ */
+function resolveTraceId(req: NextRequest): string {
+  const incoming = req.headers.get("x-trace-id");
+  return incoming ?? randomUUID();
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // 链路追踪：优先使用浏览器发送的 X-Trace-Id，缺省生成新的。
+  // 写入响应头和 cookie，供后续请求（含 SSR serverFetch）复用。
+  const traceId = resolveTraceId(req);
+
   if (!isProtectedPath(pathname)) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.headers.set("x-trace-id", traceId);
+    response.headers.append(
+      "set-cookie",
+      `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
+    );
+    return response;
   }
 
   const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -43,7 +64,13 @@ export async function proxy(req: NextRequest) {
 
   // Fresh enough token present — nothing to do.
   if (accessToken && !isAccessTokenExpired(accessToken)) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.headers.set("x-trace-id", traceId);
+    response.headers.append(
+      "set-cookie",
+      `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
+    );
+    return response;
   }
 
   // Access token expired (or missing) but we still have a refresh token: try an
@@ -62,6 +89,11 @@ export async function proxy(req: NextRequest) {
           maxAge: cookieMaxAgeSeconds(bundle.refreshTokenExpiresAt),
         });
       }
+      response.headers.set("x-trace-id", traceId);
+      response.headers.append(
+        "set-cookie",
+        `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
+      );
       return response;
     }
 
@@ -70,23 +102,29 @@ export async function proxy(req: NextRequest) {
     const response = NextResponse.redirect(new URL("/login?reason=expired", req.url));
     response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
     response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
+    response.headers.set("x-trace-id", traceId);
+    response.headers.append(
+      "set-cookie",
+      `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
+    );
     return response;
   }
 
   // No refresh token at all — never signed in (or cookies were cleared).
   const url = req.nextUrl.clone();
   url.pathname = "/";
-  return NextResponse.redirect(url);
+  const response = NextResponse.redirect(url);
+  response.headers.set("x-trace-id", traceId);
+  response.headers.append(
+    "set-cookie",
+    `drizzlepal_trace_id=${traceId}; Path=/; Max-Age=2592000; SameSite=Lax`,
+  );
+  return response;
 }
 
 export const config = {
   matcher: [
-    "/auth/:path*",
-    "/contents/:path*",
-    "/resumes/:path*",
-    "/schedules/:path*",
-    "/settings/:path*",
-    "/tags/:path*",
-    "/workflow/:path*",
+    // 匹配所有非静态资源路径，确保 traceId 中间件对全部请求生效
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.svg$).*)",
   ],
 };

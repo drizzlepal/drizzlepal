@@ -70,7 +70,7 @@ export async function serverFetch<T>(
   const deviceFingerprintCookie = (await cookies()).get("drizzlepal_device_fingerprint")?.value;
   // 从前端透传的 traceId 中读取，缺省则生成新的，确保操作日志能按链路关联
   const traceIdCookie = (await cookies()).get("drizzlepal_trace_id")?.value;
-  const resolvedTraceId = traceIdCookie ?? crypto.randomUUID();
+  const resolvedTraceId = traceIdCookie ?? randomUUID();
 
   const MAX_RETRIES = 3;
   const RETRY_DELAY_MS = 1000;
