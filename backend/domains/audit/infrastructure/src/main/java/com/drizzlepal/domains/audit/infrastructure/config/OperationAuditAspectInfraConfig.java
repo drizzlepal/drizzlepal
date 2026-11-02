@@ -18,6 +18,9 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * 操作审计切面：拦截标注 {@link AuditLog} 的方法，采集模块/动作/参数脱敏摘要并异步入队。
@@ -87,12 +90,26 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
             String action = StringUtils.hasText(annotation.action())
                     ? annotation.action()
                     : signature.getMethod().getName();
+            // 从当前请求上下文中提取客户端 IP、HTTP 方法、请求路径、traceId；缺省时回退到 null
+            String clientIp = gateway == null ? null : gateway.getClientIp();
+            String httpMethod = gateway == null ? null : gateway.getMethod();
+            String path = gateway == null ? null : gateway.getPath();
+            String traceId = gateway == null ? null : gateway.getTraceId();
+            String deviceId = gateway == null ? null : gateway.getDeviceId();
+            // 从当前请求属性中获取 userAgent
+            String userAgent = null;
+            if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+                HttpServletRequest request = attributes.getRequest();
+                if (request != null) {
+                    userAgent = request.getHeader("User-Agent");
+                }
+            }
             ingestService.enqueueOperation(
-                    new OperationAuditAppDto(null, gateway == null ? null : gateway.getTraceId(), LocalDateTime.now(),
+                    new OperationAuditAppDto(null, traceId, LocalDateTime.now(),
                             token == null ? null : token.getUserId(), token == null ? null : token.getUsername(),
-                            module, action, "INVOKE", signature.getDeclaringType().getName(), annotation.targetType(),
-                            null, AuditParamsDigestInfraConfig.digest(joinPoint.getArgs()), result, errorCode, null,
-                            null, gateway == null ? null : gateway.getDeviceId(), costMs));
+                            module, action, httpMethod, path, annotation.targetType(),
+                            null, AuditParamsDigestInfraConfig.digest(joinPoint.getArgs()), result, errorCode, clientIp,
+                            userAgent, deviceId, costMs));
         } catch (RuntimeException exception) {
             LogUtils.warn("采集操作审计事件失败 result={} reason={}", result, exception.getMessage());
         }
