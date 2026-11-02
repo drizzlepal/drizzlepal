@@ -13,12 +13,10 @@ import {
 import {
   PageLayout,
   PageLayoutBody,
-  PageLayoutHeader,
 } from "@workspace/ui/components/page-layout";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 import { hasResourceAccess } from "@/components/permission";
-import { AppTopNav } from "@/components/app-top-nav";
 import { PageTransition } from "@/components/page-transition";
 
 const AUTH_NAV_ITEMS: NavItem[] = [
@@ -104,10 +102,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const sidebarTitle = "认证管理后台";
 
   return (
-    <PageLayout className="h-screen">
-      <PageLayoutHeader inset={false} className="border-b-0">
-        <AppTopNav />
-      </PageLayoutHeader>
+    <PageLayout>
       <PageLayoutBody>
         {isStandaloneSection ? (
           <main className="h-full overflow-auto">

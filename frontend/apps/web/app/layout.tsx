@@ -7,12 +7,16 @@ import "@workspace/ui/globals.css";
 import {
   PageLayout,
   PageLayoutBody,
+  PageLayoutHeader,
+  PageLayoutFooter,
 } from "@workspace/ui/components/page-layout";
 import { Providers } from "@workspace/ui/components/providers";
 import { Toaster } from "@workspace/ui/lib/sonner";
 import type { Theme } from "@workspace/ui/components/theme-provider";
 import { AuthProvider } from "@/components/auth-context";
 import { AppearanceProvider } from "@/components/appearance-provider";
+import { AppTopNav } from "@/components/app-top-nav";
+import { SiteFooter } from "@/components/site-footer";
 import {
   buildAppearanceCssVars,
   normalizeZoom,
@@ -142,9 +146,15 @@ export default async function RootLayout({
         <Providers themeProps={themePreference ? { defaultTheme: themePreference } : undefined}>
           <AppearanceProvider initialAppearance={appearance}>
             <PageLayout className="min-h-screen">
+              <PageLayoutHeader>
+                <AppTopNav />
+              </PageLayoutHeader>
               <PageLayoutBody>
                 <AuthProvider>{children}</AuthProvider>
               </PageLayoutBody>
+              <PageLayoutFooter>
+                <SiteFooter />
+              </PageLayoutFooter>
             </PageLayout>
             <Toaster />
           </AppearanceProvider>
