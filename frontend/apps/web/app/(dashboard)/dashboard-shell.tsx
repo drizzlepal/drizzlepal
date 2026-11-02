@@ -6,6 +6,7 @@ import {
   Bell,
   Boxes,
   KeyRound,
+  LayoutDashboard,
   ScrollText,
   Shield,
   Users,
@@ -27,6 +28,7 @@ const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "organizations", label: "组织管理", icon: Boxes, href: "/auth/organizations" },
   { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
   { key: "logs", label: "日志管理", icon: ScrollText, href: "/auth/logs" },
+  { key: "overview", label: "站长大屏", icon: LayoutDashboard, href: "/overview" },
 ];
 
 const AUTH_MENU_RESOURCES: Record<string, string> = {
@@ -37,6 +39,7 @@ const AUTH_MENU_RESOURCES: Record<string, string> = {
   organizations: "menu.admin.organizations",
   "data-permission-policies": "menu.admin.data-permission-policies",
   logs: "menu.admin.logs",
+  overview: "menu.admin.overview",
 };
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
