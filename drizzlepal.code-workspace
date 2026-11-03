@@ -29,7 +29,7 @@
 			},
 		],
 		"eslint.enable": false,
-		"java.debug.settings.onBuildFailureProceed": false,
+		"java.debug.settings.onBuildFailureProceed": true,
 		"java.debug.settings.debugSupportOnDecompiledSource": "on",
 		"java.debug.settings.forceBuildBeforeLaunch": true,
 		"maven.view": "hierarchical",

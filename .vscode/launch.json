@@ -57,8 +57,9 @@
             "name": "DrizzlepalApplication",
             "request": "launch",
             "mainClass": "com.drizzlepal.bootstrap.DrizzlepalApplication",
-            "projectName": "com.drizzlepal.bootstrap",
-            "envFile": "${workspaceFolder}/backend/.env"
+            "projectName": "drizzlepal-bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env",
+            "vmArgs": "-Dspring.profiles.active=monolith"
         }
     ]
 }
