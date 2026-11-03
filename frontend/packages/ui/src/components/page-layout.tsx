@@ -3,15 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-const pageLayoutVariants = cva("w-full min-h-screen flex flex-col")
+const pageLayoutVariants = cva("flex min-h-0 flex-col")
 
 const pageLayoutSectionVariants = cva("min-w-0", {
   variants: {
     section: {
-      top: "shrink-0 min-h-[var(--tel-layout-header-height)]",
-      middle:
-        "flex-1 w-[100vw] min-h-[calc(100vh-var(--tel-layout-header-height)-var(--tel-layout-footer-height))]",
-      bottom: "shrink-0 min-h-[var(--tel-layout-footer-height)]",
+      top: "shrink-0",
+      middle: "min-h-0 flex-1",
+      bottom: "shrink-0",
     },
     inset: {
       true: "px-5 py-4",

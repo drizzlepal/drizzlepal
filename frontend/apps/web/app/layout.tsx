@@ -150,9 +150,7 @@ export default async function RootLayout({
                 <PageLayoutHeader>
                   <AppTopNav />
                 </PageLayoutHeader>
-                <PageLayoutBody>
-                  {children}
-                </PageLayoutBody>
+                <PageLayoutBody>{children}</PageLayoutBody>
                 <PageLayoutFooter>
                   <SiteFooter />
                 </PageLayoutFooter>
