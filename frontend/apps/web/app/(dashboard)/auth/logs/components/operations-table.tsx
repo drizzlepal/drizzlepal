@@ -52,7 +52,7 @@ export function OperationsTable({
           isEmpty={records.length === 0}
           colSpan={7}
           emptyTitle="暂无操作日志"
-          emptyDescription="管理端写操作或显式标注 @AuditLog 的方法调用会记录到这里。"
+          emptyDescription="管理端写操作或显式标注 @TraceLog 的方法调用会记录到这里。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
         >
           {records.map((record) => (
@@ -63,7 +63,9 @@ export function OperationsTable({
               <TableCell>
                 <div className="flex items-center gap-2">
                   <Badge variant="outline">{record.module}</Badge>
-                  <span className="font-mono text-[0.8125rem]">{record.action}</span>
+                  <span className="font-mono text-[0.8125rem]">
+                    {record.action}
+                  </span>
                 </div>
               </TableCell>
               <TableCell>{record.username ?? record.userId ?? "--"}</TableCell>
@@ -74,8 +76,13 @@ export function OperationsTable({
                 {record.path ?? "--"}
               </TableCell>
               <TableCell>
-                <Badge variant={record.result === "SUCCESS" ? "secondary" : "destructive"}>
-                  {AUDIT_OPERATION_RESULT_LABELS[record.result] ?? record.result}
+                <Badge
+                  variant={
+                    record.result === "SUCCESS" ? "secondary" : "destructive"
+                  }
+                >
+                  {AUDIT_OPERATION_RESULT_LABELS[record.result] ??
+                    record.result}
                 </Badge>
               </TableCell>
               <TableCell className="tabular-nums">

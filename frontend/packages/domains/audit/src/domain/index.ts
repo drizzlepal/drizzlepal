@@ -28,7 +28,7 @@ export const LOGIN_AUDIT_EVENT_TYPE_LABELS: Record<LoginAuditEventType, string> 
   REFRESH_REJECT: "刷新令牌被拒",
 };
 
-/** 操作审计记录（一次管理端写操作或显式 @AuditLog 方法调用）。 */
+/** 操作审计记录（一次管理端写操作或显式 @TraceLog 方法调用）。 */
 export interface OperationLog {
   id: string;
   traceId?: string | null;
