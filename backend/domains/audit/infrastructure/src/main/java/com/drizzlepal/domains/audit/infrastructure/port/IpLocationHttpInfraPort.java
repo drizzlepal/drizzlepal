@@ -38,7 +38,7 @@ public class IpLocationHttpInfraPort implements IpLocationInfraPort {
 
     private final boolean enabled;
 
-    private final ConcurrentHashMap<String, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, IpLocationCacheEntryInfraPort> cache = new ConcurrentHashMap<>();
 
     /**
      * 构造 IP 归属地解析实现。
@@ -51,48 +51,49 @@ public class IpLocationHttpInfraPort implements IpLocationInfraPort {
     }
 
     @Override
-    public IpLocation resolve(String clientIp) {
+    public IpLocationResultInfraPort resolve(String clientIp) {
         if (clientIp == null || clientIp.isBlank()) {
-            return IpLocation.unknown();
+            return IpLocationResultInfraPort.unknown();
         }
         String ip = clientIp.trim();
-        CacheEntry entry = cache.get(ip);
+        IpLocationCacheEntryInfraPort entry = cache.get(ip);
         if (entry != null && entry.expiresAt() > System.currentTimeMillis()) {
             return entry.location();
         }
-        IpLocation location = enabled && isPublicAddress(ip) ? requestLocation(ip) : IpLocation.unknown();
+        IpLocationResultInfraPort location = enabled && isPublicAddress(ip) ? requestLocation(ip)
+                : IpLocationResultInfraPort.unknown();
         cacheResult(ip, location);
         return location;
     }
 
-    private IpLocation requestLocation(String ip) {
+    private IpLocationResultInfraPort requestLocation(String ip) {
         try {
             HttpRequest request = HttpRequest.newBuilder().uri(URI.create(API_TEMPLATE.formatted(ip)))
                     .timeout(REQUEST_TIMEOUT).GET().build();
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                return IpLocation.unknown();
+                return IpLocationResultInfraPort.unknown();
             }
             return parse(response.body());
         } catch (Exception ex) {
-            return IpLocation.unknown();
+            return IpLocationResultInfraPort.unknown();
         }
     }
 
-    private IpLocation parse(String body) {
+    private IpLocationResultInfraPort parse(String body) {
         if (!"success".equalsIgnoreCase(extractString(body, "status"))) {
-            return IpLocation.unknown();
+            return IpLocationResultInfraPort.unknown();
         }
-        return new IpLocation(extractString(body, "country"), extractString(body, "regionName"),
+        return new IpLocationResultInfraPort(extractString(body, "country"), extractString(body, "regionName"),
                 extractString(body, "city"));
     }
 
-    private void cacheResult(String ip, IpLocation location) {
+    private void cacheResult(String ip, IpLocationResultInfraPort location) {
         if (cache.size() >= MAX_CACHE_SIZE) {
             cache.clear();
         }
         long ttl = location.known() ? POSITIVE_TTL_MS : NEGATIVE_TTL_MS;
-        cache.put(ip, new CacheEntry(location, System.currentTimeMillis() + ttl));
+        cache.put(ip, new IpLocationCacheEntryInfraPort(location, System.currentTimeMillis() + ttl));
     }
 
     /** 内网/回环/链路本地/组播地址不做外网解析。 */
@@ -120,9 +121,4 @@ public class IpLocationHttpInfraPort implements IpLocationInfraPort {
         String value = json.substring(start, end);
         return value.isEmpty() ? null : value;
     }
-
-    /**
-     * 缓存条目（归属地 + 过期时刻，毫秒）。
-     */
-    private record CacheEntry(IpLocation location, long expiresAt) {}
 }

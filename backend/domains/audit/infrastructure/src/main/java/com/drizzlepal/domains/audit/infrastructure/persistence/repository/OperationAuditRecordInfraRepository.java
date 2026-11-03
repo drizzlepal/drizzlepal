@@ -24,6 +24,7 @@ import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordInfraAss
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogInfraDataObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogInfraMapper;
 import com.drizzlepal.domains.audit.infrastructure.port.IpLocationInfraPort;
+import com.drizzlepal.domains.audit.infrastructure.port.IpLocationResultInfraPort;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
@@ -56,7 +57,7 @@ public class OperationAuditRecordInfraRepository
 
     @Override
     public void saveAll(List<OperationAuditRecordDomainValueObj> records) {
-        Map<String, IpLocationInfraPort.IpLocation> locationMemo = new HashMap<>();
+        Map<String, IpLocationResultInfraPort> locationMemo = new HashMap<>();
         for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
             for (OperationAuditRecordDomainValueObj record : records.subList(from,
                     Math.min(from + BATCH_INSERT_SIZE, records.size()))) {
@@ -67,12 +68,12 @@ public class OperationAuditRecordInfraRepository
 
     /** 领域记录转 DO，并按 clientIp 补齐归属地三列（同批同 IP 只解析一次）。 */
     private OperationLogInfraDataObj toEnrichedDo(OperationAuditRecordDomainValueObj record,
-            Map<String, IpLocationInfraPort.IpLocation> locationMemo) {
+            Map<String, IpLocationResultInfraPort> locationMemo) {
         OperationLogInfraDataObj dataObject = AuditRecordInfraAssembler.toDo(record);
         if (dataObject.getClientIp() == null) {
             return dataObject;
         }
-        IpLocationInfraPort.IpLocation location = locationMemo.computeIfAbsent(dataObject.getClientIp(),
+        IpLocationResultInfraPort location = locationMemo.computeIfAbsent(dataObject.getClientIp(),
                 this::resolveLocation);
         dataObject.setCountry(location.country());
         dataObject.setProvince(location.province());
@@ -80,7 +81,7 @@ public class OperationAuditRecordInfraRepository
         return dataObject;
     }
 
-    private IpLocationInfraPort.IpLocation resolveLocation(String clientIp) {
+    private IpLocationResultInfraPort resolveLocation(String clientIp) {
         return ipLocationPort.resolve(clientIp);
     }
 

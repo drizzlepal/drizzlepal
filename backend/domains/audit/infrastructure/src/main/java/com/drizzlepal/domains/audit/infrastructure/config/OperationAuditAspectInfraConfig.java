@@ -38,6 +38,8 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
 
     private final TokenContextProvider tokenContextProvider;
 
+    private final AuditBlacklistInfraConfig blacklist;
+
     /**
      * 构造操作审计切面。
      *
@@ -45,11 +47,14 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
      *        审计采集应用服务
      * @param tokenContextProvider
      *        令牌上下文提供者
+     * @param blacklist
+     *        操作审计黑名单（站长大屏取数等高频接口默认不记录）
      */
     public OperationAuditAspectInfraConfig(AuditIngestAppService ingestService,
-            TokenContextProvider tokenContextProvider) {
+            TokenContextProvider tokenContextProvider, AuditBlacklistInfraConfig blacklist) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
+        this.blacklist = blacklist;
     }
 
     /**
@@ -95,6 +100,10 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
             String clientIp = gateway == null ? null : gateway.getClientIp();
             String httpMethod = gateway == null ? null : gateway.getMethod();
             String path = gateway == null ? null : gateway.getPath();
+            // 黑名单命中（站长大屏取数等高频接口）时静默丢弃，不记录操作审计
+            if (path != null && !blacklist.shouldRecord(path)) {
+                return;
+            }
             String traceId = gateway == null ? null : gateway.getTraceId();
             // 若请求上下文未绑定 traceId，直接从 MDC 获取（TraceIdFilter 已设置）或自动生成
             if (traceId == null) {

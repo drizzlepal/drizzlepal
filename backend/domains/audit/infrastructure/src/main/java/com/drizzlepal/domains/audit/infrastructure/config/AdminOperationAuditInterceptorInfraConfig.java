@@ -30,6 +30,8 @@ public class AdminOperationAuditInterceptorInfraConfig implements HandlerInterce
 
     private final TokenContextProvider tokenContextProvider;
 
+    private final AuditBlacklistInfraConfig blacklist;
+
     /**
      * 构造兜底拦截器。
      *
@@ -37,11 +39,14 @@ public class AdminOperationAuditInterceptorInfraConfig implements HandlerInterce
      *        审计采集应用服务
      * @param tokenContextProvider
      *        令牌上下文提供者
+     * @param blacklist
+     *        操作审计黑名单（站长大屏取数等高频接口默认不记录）
      */
     public AdminOperationAuditInterceptorInfraConfig(AuditIngestAppService ingestService,
-            TokenContextProvider tokenContextProvider) {
+            TokenContextProvider tokenContextProvider, AuditBlacklistInfraConfig blacklist) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
+        this.blacklist = blacklist;
     }
 
     @Override
@@ -67,6 +72,10 @@ public class AdminOperationAuditInterceptorInfraConfig implements HandlerInterce
 
     private void enqueueFallbackEvent(HttpServletRequest request, HttpServletResponse response,
             HandlerMethod handlerMethod) {
+        // 黑名单命中（站长大屏取数等高频接口）时静默丢弃，不记录操作审计
+        if (!blacklist.shouldRecord(request.getRequestURI())) {
+            return;
+        }
         GatewayRequestContext gateway = GatewayRequestContext.current();
         AccessToken token = tokenContextProvider.get().orElse(null);
         boolean success = response.getStatus() < 400;

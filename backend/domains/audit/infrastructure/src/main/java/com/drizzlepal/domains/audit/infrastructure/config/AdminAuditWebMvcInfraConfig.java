@@ -18,6 +18,8 @@ public class AdminAuditWebMvcInfraConfig implements InfrastructureConfig, WebMvc
 
     private final TokenContextProvider tokenContextProvider;
 
+    private final AuditBlacklistInfraConfig blacklist;
+
     /**
      * 构造拦截器装配配置。
      *
@@ -25,15 +27,20 @@ public class AdminAuditWebMvcInfraConfig implements InfrastructureConfig, WebMvc
      *        审计采集应用服务
      * @param tokenContextProvider
      *        令牌上下文提供者
+     * @param blacklist
+     *        操作审计黑名单
      */
-    public AdminAuditWebMvcInfraConfig(AuditIngestAppService ingestService, TokenContextProvider tokenContextProvider) {
+    public AdminAuditWebMvcInfraConfig(AuditIngestAppService ingestService, TokenContextProvider tokenContextProvider,
+            AuditBlacklistInfraConfig blacklist) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
+        this.blacklist = blacklist;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new AdminOperationAuditInterceptorInfraConfig(ingestService, tokenContextProvider))
+        registry.addInterceptor(new AdminOperationAuditInterceptorInfraConfig(ingestService, tokenContextProvider,
+                blacklist))
                 .addPathPatterns("/api/admin/**").excludePathPatterns("/api/admin/logs/**");
     }
 }

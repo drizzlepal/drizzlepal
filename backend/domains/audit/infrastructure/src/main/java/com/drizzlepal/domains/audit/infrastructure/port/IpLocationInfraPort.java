@@ -16,23 +16,7 @@ public interface IpLocationInfraPort extends InfrastructurePort {
      *
      * @param clientIp
      *        客户端 IP（IPv4/IPv6）
-     * @return 归属地结果，未知时返回 {@link IpLocation#unknown()}
+     * @return 归属地结果，未知时返回 {@link IpLocationResultInfraPort#unknown()}
      */
-    IpLocation resolve(String clientIp);
-
-    /**
-     * IP 归属地值（各分项可为 null 表示未知）。
-     */
-    record IpLocation(String country, String province, String city) {
-
-        /** 构造未知归属地。 */
-        public static IpLocation unknown() {
-            return new IpLocation(null, null, null);
-        }
-
-        /** 是否解析出有效地域（任一分项非空即视为已知）。 */
-        public boolean known() {
-            return country != null || province != null || city != null;
-        }
-    }
+    IpLocationResultInfraPort resolve(String clientIp);
 }
