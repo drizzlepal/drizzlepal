@@ -1,4 +1,4 @@
-import { fetchAuditStats, fetchLoginLogs, fetchOperationLogs, fetchRuntimeLogs } from "@/lib/audit-api";
+import { fetchLoginLogs, fetchOperationLogs, fetchRuntimeLogs } from "@/lib/audit-api";
 import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { LogsClient } from "./components/logs-client";
 
@@ -35,8 +35,7 @@ export default async function LogsPage({
     params.eventType && params.eventType !== "" ? params.eventType : undefined;
   const level = params.level === "WARN" || params.level === "ERROR" ? params.level : undefined;
 
-  const [stats, operations, logins, runtime] = await Promise.all([
-    fetchAuditStats().catch(() => null),
+  const [operations, logins, runtime] = await Promise.all([
     tab === "operations"
       ? fetchOperationLogs({
           page,
@@ -65,7 +64,6 @@ export default async function LogsPage({
 
   return (
     <LogsClient
-      stats={stats}
       tab={tab}
       initialPage={page}
       initialSize={size}

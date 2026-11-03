@@ -2,11 +2,10 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, X, Zap, LogIn, LogOut, AlertTriangle } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Card, CardContent } from "@workspace/ui/components/card";
 import {
   Drawer,
   DrawerClose,
@@ -37,7 +36,6 @@ import {
   fetchOperationLogDetail,
 } from "@/lib/audit-api";
 import type {
-  AuditStats,
   AuditTraceView,
   LoginLog,
   OperationLog,
@@ -69,7 +67,6 @@ interface TabState {
 }
 
 interface LogsClientProps {
-  stats: AuditStats | null;
   tab: LogsTab;
   initialPage: number;
   initialSize: number;
@@ -88,7 +85,6 @@ function occurredAtText(value: string) {
 
 export function LogsClient(props: LogsClientProps) {
   const {
-    stats,
     tab: initialTabFromUrl,
     initialPage,
     initialSize,
@@ -229,29 +225,6 @@ export function LogsClient(props: LogsClientProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard
-          title="今日操作日志"
-          value={stats?.operationTotal}
-          icon={<Zap className="size-4" />}
-        />
-        <KpiCard
-          title="今日登录成功"
-          value={stats?.loginSuccessCount}
-          icon={<LogIn className="size-4" />}
-        />
-        <KpiCard
-          title="今日登录失败"
-          value={stats?.loginFailCount}
-          icon={<LogOut className="size-4" />}
-        />
-        <KpiCard
-          title="今日运行错误"
-          value={stats?.runtimeErrorCount}
-          icon={<AlertTriangle className="size-4" />}
-        />
-      </div>
-
       <AdminToolbar
         title="系统日志管理"
         description="操作日志、登录日志与运行日志的查询、链路追踪与统计"
@@ -451,32 +424,6 @@ export function LogsClient(props: LogsClientProps) {
         onClose={() => setDetailOpen(false)}
       />
     </div>
-  );
-}
-
-function KpiCard({
-  title,
-  value,
-  icon,
-}: {
-  title: string;
-  value?: number | null;
-  icon: React.ReactNode;
-}) {
-  return (
-    <Card>
-      <CardContent className="flex items-center justify-between gap-2 py-4">
-        <div className="space-y-1">
-          <p className="text-dp-xs text-muted-foreground">{title}</p>
-          <p className="text-2xl font-semibold tabular-nums">
-            {value === null || value === undefined ? "--" : value}
-          </p>
-        </div>
-        <div className="rounded-dp-md border border-border bg-muted/50 p-2 text-muted-foreground">
-          {icon}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
