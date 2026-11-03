@@ -23,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AuditBlacklistInfraConfig implements InfrastructureConfig {
 
     private static final String DEFAULT_PATHS = "/api/admin/logs/stats=drop,"
-            + "/api/admin/logs/stats/region=drop,/api/admin/logs/operations=drop";
+            + "/api/admin/logs/stats/region=drop,/api/admin/logs/operations=drop,"
+            + "/api/admin/logs/runtime=drop";
 
     private final boolean enabled;
     private final long defaultIntervalMs;
