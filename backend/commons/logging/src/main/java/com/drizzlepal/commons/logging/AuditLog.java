@@ -26,4 +26,18 @@ public @interface AuditLog {
     /** 操作对象类型（如 {@code user}、{@code role}），非 CRUD 对象操作可留空。 */
     String targetType() default "";
 
+    /**
+     * 操作审计记录策略。
+     *
+     * @return {@link AuditRecordPolicy#ALWAYS} 总是记录；{@link AuditRecordPolicy#NEVER} 从不记录；
+     *         {@link AuditRecordPolicy#RATE_LIMIT} 按 {@link #rateLimitIntervalMs()} 限流记录。
+     */
+    AuditRecordPolicy recordPolicy() default AuditRecordPolicy.ALWAYS;
+
+    /**
+     * 限流间隔（毫秒），仅 {@code recordPolicy = RATE_LIMIT} 时生效。在该间隔内对同一请求路径只
+     * 记录一次操作审计，默认 60 秒。
+     */
+    long rateLimitIntervalMs() default 60_000;
+
 }

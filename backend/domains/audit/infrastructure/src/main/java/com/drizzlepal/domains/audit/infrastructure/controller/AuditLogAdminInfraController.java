@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.AuditLog;
+import com.drizzlepal.commons.logging.AuditRecordPolicy;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
@@ -95,7 +96,8 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 操作日志分页响应
      */
     @Operation(summary = "分页查询操作日志")
-    @AuditLog(module = "audit-log", action = "pageOperations", targetType = "operationLog")
+    @AuditLog(module = "audit-log", action = "pageOperations", targetType = "operationLog",
+            recordPolicy = AuditRecordPolicy.NEVER)
     @GetMapping("/operations")
     public ResponseEntity<OperationLogPageInfraResult> operations(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -197,7 +199,8 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 运行日志分页响应
      */
     @Operation(summary = "分页查询运行日志")
-    @AuditLog(module = "audit-log", action = "pageRuntime", targetType = "runtimeLog")
+    @AuditLog(module = "audit-log", action = "pageRuntime", targetType = "runtimeLog",
+            recordPolicy = AuditRecordPolicy.NEVER)
     @GetMapping("/runtime")
     public ResponseEntity<RuntimeLogPageInfraResult> runtime(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -237,7 +240,8 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 统计响应
      */
     @Operation(summary = "当日概览统计")
-    @AuditLog(module = "audit-log", action = "stats", targetType = "auditStats")
+    @AuditLog(module = "audit-log", action = "stats", targetType = "auditStats",
+            recordPolicy = AuditRecordPolicy.NEVER)
     @GetMapping("/stats")
     public ResponseEntity<AuditStatsInfraResult> stats() {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/stats");
@@ -254,7 +258,8 @@ public class AuditLogAdminInfraController implements InfrastructureController {
      * @return 地域统计响应
      */
     @Operation(summary = "近 N 天地域维度统计")
-    @AuditLog(module = "audit-log", action = "regionStats", targetType = "auditStats")
+    @AuditLog(module = "audit-log", action = "regionStats", targetType = "auditStats",
+            recordPolicy = AuditRecordPolicy.NEVER)
     @GetMapping("/stats/region")
     public ResponseEntity<AuditRegionStatsInfraResult> regionStats(@RequestParam(defaultValue = "7") int days) {
         LogUtils.interfaceLog("接口调用 GET /api/admin/logs/stats/region days={}", days);
