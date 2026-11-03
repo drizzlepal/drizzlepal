@@ -27,8 +27,8 @@ import com.drizzlepal.domains.auth.infrastructure.controller.request.Organizatio
 import com.drizzlepal.domains.auth.infrastructure.controller.response.OrganizationPageInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.OrganizationInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.OrganizationTreeNodeInfraResult;
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,15 +53,14 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     /**
      * 创建组织。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的组织
      */
     @Operation(summary = "创建组织")
-    @AuditLog(module = "auth-organization", action = "create", targetType = "organization")
+    @TraceLog
     @PostMapping
     public ResponseEntity<OrganizationInfraResult> create(@Valid @RequestBody OrganizationCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/organizations create name={}", request.getName());
+
         OrganizationAppDto result = organizationAdminService
                 .create(new CreateOrganizationAppDto(request.getId(), request.getName(), request.getParentId(),
                         request.getSort(), request.getDescription(), request.getTagIds()), currentUserId());
@@ -71,18 +70,16 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     /**
      * 更新组织。
      *
-     * @param id
-     *        组织编码
-     * @param request
-     *        更新请求
+     * @param id      组织编码
+     * @param request 更新请求
      * @return 更新后的组织
      */
     @Operation(summary = "更新组织")
-    @AuditLog(module = "auth-organization", action = "update", targetType = "organization")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<OrganizationInfraResult> update(@PathVariable String id,
             @Valid @RequestBody OrganizationUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/organizations/{id} update id={}", id);
+
         OrganizationAppDto result = organizationAdminService.update(new UpdateOrganizationAppDto(id, request.getName(),
                 request.getParentId(), request.getSort(), request.getDescription(), request.getTagIds()),
                 currentUserId());
@@ -92,15 +89,14 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     /**
      * 查询组织详情。
      *
-     * @param id
-     *        组织编码
+     * @param id 组织编码
      * @return 组织详情
      */
     @Operation(summary = "查询组织详情")
-    @AuditLog(module = "auth-organization", action = "detail", targetType = "organization")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<OrganizationInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/{id} findById id={}", id);
+
         OrganizationAppDto result = organizationAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -111,10 +107,10 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
      * @return 组织树节点列表
      */
     @Operation(summary = "查询组织树")
-    @AuditLog(module = "auth-organization", action = "findTree", targetType = "organization")
+    @TraceLog
     @GetMapping("/tree")
     public ResponseEntity<List<OrganizationTreeNodeInfraResult>> findTree() {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/organizations/tree findTree");
+
         List<OrganizationNodeAppDto> tree = organizationAdminService.findTree(currentUserId());
         return ResponseEntity.ok(tree.stream().map(this::toTreeResponse).toList());
     }
@@ -122,20 +118,17 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     /**
      * 分页查询组织。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 组织分页结果
      */
     @Operation(summary = "分页查询组织")
-    @AuditLog(module = "auth-organization", action = "page", targetType = "organization")
+    @TraceLog
     @GetMapping
     public ResponseEntity<OrganizationPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/organizations page page={} size={} keyword={}", page, size, keyword);
+
         PageResult<OrganizationAppDto> resultPage = organizationAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         List<OrganizationInfraResult> records = resultPage.getRecords().stream()
@@ -147,32 +140,31 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     /**
      * 删除组织。
      *
-     * @param id
-     *        组织编码
+     * @param id 组织编码
      * @return 无内容响应
      */
     @Operation(summary = "删除组织")
-    @AuditLog(module = "auth-organization", action = "delete", targetType = "organization")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/organizations/{id} delete id={}", id);
+
         organizationAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "启用组织")
-    @AuditLog(module = "auth-organization", action = "activate", targetType = "organization")
+    @TraceLog
     @PostMapping("/{id}/activate")
     public ResponseEntity<OrganizationInfraResult> activate(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/organizations/{id}/activate id={}", id);
+
         return ResponseEntity.ok(toResponse(organizationAdminService.activate(id, currentUserId())));
     }
 
     @Operation(summary = "停用组织")
-    @AuditLog(module = "auth-organization", action = "deactivate", targetType = "organization")
+    @TraceLog
     @PostMapping("/{id}/deactivate")
     public ResponseEntity<OrganizationInfraResult> deactivate(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/organizations/{id}/deactivate id={}", id);
+
         return ResponseEntity.ok(toResponse(organizationAdminService.deactivate(id, currentUserId())));
     }
 

@@ -50,7 +50,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
                 permissionIds);
         roleRepository.save(role);
         permissionCachePort.evictAll();
-        domainLogger.operation("创建角色 roleId={} name={} status={}", id.getValue(), command.getName(),
+        domainLogger.trace("创建角色 roleId={} name={} status={}", id.getValue(), command.getName(),
                 role.getStatus().name());
         return toResult(role);
     }
@@ -68,7 +68,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
         role.setBuiltIn(builtIn);
         roleRepository.save(role);
         permissionCachePort.evictAll();
-        domainLogger.operation("更新角色 roleId={} name={} status={}", id.getValue(), command.getName(),
+        domainLogger.trace("更新角色 roleId={} name={} status={}", id.getValue(), command.getName(),
                 role.getStatus().name());
         return toResult(role);
     }
@@ -108,7 +108,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
         }
         roleRepository.deleteById(roleId);
         permissionCachePort.evictAll();
-        domainLogger.operation("删除角色 roleId={}", roleId.getValue());
+        domainLogger.trace("删除角色 roleId={}", roleId.getValue());
     }
 
     @Override
@@ -130,7 +130,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
         transition.accept(role);
         roleRepository.save(role);
         permissionCachePort.evictAll();
-        domainLogger.operation("{}角色 roleId={} status={}", action, roleId.getValue(), role.getStatus().name());
+        domainLogger.trace("{}角色 roleId={} status={}", action, roleId.getValue(), role.getStatus().name());
         return toResult(role);
     }
 

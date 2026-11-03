@@ -2,9 +2,7 @@ package com.drizzlepal.domains.common.domain.port;
 
 public interface DomainLogger extends DomainPort {
 
-    void operation(String format, Object... args);
-
-    void operation(Throwable throwable, String format, Object... args);
+    void trace(String format, Object... args);
 
     void audit(String format, Object... args);
 

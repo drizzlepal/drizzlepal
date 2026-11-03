@@ -27,12 +27,9 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
     /**
      * 构造提供商管理服务。
      *
-     * @param providerRepository
-     *        提供商仓储
-     * @param authorizationPort
-     *        授权端口
-     * @param domainLogger
-     *        领域日志
+     * @param providerRepository 提供商仓储
+     * @param authorizationPort  授权端口
+     * @param domainLogger       领域日志
      */
     public ProviderAppServiceImpl(ProviderRepositoryDomainRepository providerRepository,
             AgenticAuthorizationAppPort authorizationPort, DomainLogger domainLogger) {
@@ -48,7 +45,7 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
         ProviderDomainAggregate provider = ProviderDomainAggregate.create(command.getName(), command.getBaseUrl(),
                 command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.operation("创建提供商 providerId={} name={}", provider.getId().getValue(), command.getName());
+        domainLogger.trace("创建提供商 providerId={} name={}", provider.getId().getValue(), command.getName());
         return toResult(provider);
     }
 
@@ -61,7 +58,7 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
         ensureProviderNameUnique(id, command.getName());
         provider.update(command.getName(), command.getBaseUrl(), command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.operation("更新提供商 providerId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace("更新提供商 providerId={} name={}", id.getValue(), command.getName());
         return toResult(provider);
     }
 
@@ -101,7 +98,7 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
         providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId)).delete();
         providerRepository.deleteById(providerId);
-        domainLogger.operation("删除提供商 providerId={}", id);
+        domainLogger.trace("删除提供商 providerId={}", id);
     }
 
     private ProviderAppDto toResult(ProviderDomainAggregate provider) {

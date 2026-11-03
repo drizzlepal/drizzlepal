@@ -34,12 +34,9 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
     /**
      * 构造日程应用服务。
      *
-     * @param scheduleRepository
-     *        日程仓储
-     * @param domainLogger
-     *        领域日志
-     * @param tagQueryPort
-     *        标签查询端口
+     * @param scheduleRepository 日程仓储
+     * @param domainLogger       领域日志
+     * @param tagQueryPort       标签查询端口
      */
     public ScheduleAppServiceImpl(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort) {
@@ -56,8 +53,8 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
                 command.getDescription(), command.getStartTime(), command.getEndTime(), command.isAllDay(),
                 command.getLocation(), command.getPriority(), command.getStatus(), command.getTagIds());
         schedule = scheduleRepository.save(schedule);
-        domainLogger.operation("创建日程 scheduleId={} ownerId={} title={}", schedule.getId().getValue(),
-                schedule.getOwnerId(), schedule.getTitle());
+        domainLogger.trace("创建日程 scheduleId={} ownerId={} title={}", schedule.getId().getValue(), schedule.getOwnerId(),
+                schedule.getTitle());
         return toResult(schedule, toTagIndex(tags));
     }
 
@@ -75,8 +72,8 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
         schedule.setStatus(command.getStatus());
         schedule.setTagIds(command.getTagIds());
         schedule = scheduleRepository.save(schedule);
-        domainLogger.operation("更新日程 scheduleId={} ownerId={} title={}", schedule.getId().getValue(),
-                schedule.getOwnerId(), schedule.getTitle());
+        domainLogger.trace("更新日程 scheduleId={} ownerId={} title={}", schedule.getId().getValue(), schedule.getOwnerId(),
+                schedule.getTitle());
         return toResult(schedule, toTagIndex(tags));
     }
 
@@ -99,7 +96,7 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
     public void delete(String id, String ownerId) {
         ScheduleDomainAggregate schedule = requireOwnedSchedule(id, ownerId);
         scheduleRepository.deleteById(schedule.getId());
-        domainLogger.operation("删除日程 scheduleId={} ownerId={}", schedule.getId().getValue(), schedule.getOwnerId());
+        domainLogger.trace("删除日程 scheduleId={} ownerId={}", schedule.getId().getValue(), schedule.getOwnerId());
     }
 
     @Override

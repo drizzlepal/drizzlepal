@@ -59,7 +59,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
-        domainLogger.operation("创建组织 organizationId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace("创建组织 organizationId={} name={}", id.getValue(), command.getName());
         return toResult(organization);
     }
 
@@ -80,7 +80,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
-        domainLogger.operation("更新组织 organizationId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace("更新组织 organizationId={} name={}", id.getValue(), command.getName());
         return toResult(organization);
     }
 
@@ -115,7 +115,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.delete");
         OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         organizationRepository.deleteById(organizationId);
-        domainLogger.operation("删除组织 organizationId={}", organizationId.getValue());
+        domainLogger.trace("删除组织 organizationId={}", organizationId.getValue());
     }
 
     @Override
@@ -136,7 +136,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
         transition.accept(organization);
         organizationRepository.save(organization);
-        domainLogger.operation("{}组织 organizationId={} status={}", action, organizationId.getValue(),
+        domainLogger.trace("{}组织 organizationId={} status={}", action, organizationId.getValue(),
                 organization.getStatus().name());
         return toResult(organization);
     }

@@ -47,7 +47,7 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
         RegistrationOrderDomainAggregate order = requireOrder(orderId);
         order.complete();
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.operation("完成就诊 orderId={}", orderId);
+        domainLogger.trace("完成就诊 orderId={}", orderId);
         return toResult(saved);
     }
 
@@ -63,7 +63,7 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
             registrationOrderRepository.save(order);
             refunded++;
         }
-        domainLogger.operation("停诊退号 shiftId={} refunded={}", shiftId, refunded);
+        domainLogger.trace("停诊退号 shiftId={} refunded={}", shiftId, refunded);
         return refunded;
     }
 

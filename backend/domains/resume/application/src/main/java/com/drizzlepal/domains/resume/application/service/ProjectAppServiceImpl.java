@@ -24,10 +24,8 @@ public class ProjectAppServiceImpl implements ProjectAppService, ApplicationServ
     /**
      * 构造项目经历应用服务。
      *
-     * @param projectRepository
-     *        项目经历仓储
-     * @param domainLogger
-     *        领域日志
+     * @param projectRepository 项目经历仓储
+     * @param domainLogger      领域日志
      */
     public ProjectAppServiceImpl(ProjectExperienceRepositoryDomainRepository projectRepository,
             DomainLogger domainLogger) {
@@ -42,7 +40,7 @@ public class ProjectAppServiceImpl implements ProjectAppService, ApplicationServ
                 command.getOrganization(), command.getRole(), command.getStartDate(), command.getEndDate(),
                 command.getTechStack(), command.getHighlights(), command.getDescription());
         project = projectRepository.save(project);
-        domainLogger.operation("创建项目经历 projectId={} ownerId={} name={}", project.getId().getValue(), ownerId,
+        domainLogger.trace("创建项目经历 projectId={} ownerId={} name={}", project.getId().getValue(), ownerId,
                 project.getName());
         return ResultMapperAppAssembler.toProjectResult(project);
     }
@@ -59,7 +57,7 @@ public class ProjectAppServiceImpl implements ProjectAppService, ApplicationServ
         project.setHighlights(command.getHighlights());
         project.setDescription(command.getDescription());
         project = projectRepository.save(project);
-        domainLogger.operation("更新项目经历 projectId={} ownerId={} name={}", project.getId().getValue(), ownerId,
+        domainLogger.trace("更新项目经历 projectId={} ownerId={} name={}", project.getId().getValue(), ownerId,
                 project.getName());
         return ResultMapperAppAssembler.toProjectResult(project);
     }
@@ -68,7 +66,7 @@ public class ProjectAppServiceImpl implements ProjectAppService, ApplicationServ
     public void delete(String id, String ownerId) {
         ProjectExperienceDomainAggregate project = requireOwnedProject(id, ownerId);
         projectRepository.deleteById(project.getId());
-        domainLogger.operation("删除项目经历 projectId={} ownerId={}", project.getId().getValue(), ownerId);
+        domainLogger.trace("删除项目经历 projectId={} ownerId={}", project.getId().getValue(), ownerId);
     }
 
     @Override

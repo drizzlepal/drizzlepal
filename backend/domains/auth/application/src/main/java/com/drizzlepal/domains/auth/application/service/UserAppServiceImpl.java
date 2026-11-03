@@ -59,7 +59,7 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
                 command.getMobile(), roleIds, UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
         permissionCachePort.evictUser(id.getValue());
-        domainLogger.operation("创建用户 userId={} username={} status={}", id.getValue(), command.getUsername(),
+        domainLogger.trace("创建用户 userId={} username={} status={}", id.getValue(), command.getUsername(),
                 user.getStatus().name());
         return toResult(user);
     }
@@ -78,7 +78,7 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
         user.setBuiltIn(builtIn);
         userRepository.save(user);
         permissionCachePort.evictUser(id.getValue());
-        domainLogger.operation("更新用户 userId={} status={}", id.getValue(), user.getStatus().name());
+        domainLogger.trace("更新用户 userId={} status={}", id.getValue(), user.getStatus().name());
         return toResult(user);
     }
 
@@ -118,7 +118,7 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
         }
         userRepository.deleteById(userId);
         permissionCachePort.evictUser(userId.getValue());
-        domainLogger.operation("删除用户 userId={}", userId.getValue());
+        domainLogger.trace("删除用户 userId={}", userId.getValue());
     }
 
     @Override
@@ -149,7 +149,7 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
                 .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
         transition.accept(user);
         userRepository.save(user);
-        domainLogger.operation("{}用户 userId={} status={}", action, userId.getValue(), user.getStatus().name());
+        domainLogger.trace("{}用户 userId={} status={}", action, userId.getValue(), user.getStatus().name());
         return toResult(user);
     }
 

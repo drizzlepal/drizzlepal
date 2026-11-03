@@ -53,7 +53,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
                 scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
-        domainLogger.operation("创建数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
+        domainLogger.trace("创建数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
                 command.getRoleId(), command.getResourceId(), scopeType.name());
         return toResult(policy);
     }
@@ -70,7 +70,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
                 scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
-        domainLogger.operation("更新数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
+        domainLogger.trace("更新数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
                 command.getRoleId(), command.getResourceId(), scopeType.name());
         return toResult(policy);
     }
@@ -100,7 +100,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         DataPermissionPolicyIdDomainValueObj policyId = new DataPermissionPolicyIdDomainValueObj(id);
         dataPermissionPolicyRepository.deleteById(policyId);
         permissionCachePort.evictAll();
-        domainLogger.operation("删除数据权限策略 policyId={}", policyId.getValue());
+        domainLogger.trace("删除数据权限策略 policyId={}", policyId.getValue());
     }
 
     @Override
@@ -126,7 +126,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         }
         List<DataPermissionPolicyDomainAggregate> saved = dataPermissionPolicyRepository.saveAll(policies);
         permissionCachePort.evictAll();
-        domainLogger.operation("批量导入数据权限策略 count={} operatorId={}", saved.size(), operatorId);
+        domainLogger.trace("批量导入数据权限策略 count={} operatorId={}", saved.size(), operatorId);
         return saved.stream().map(this::toResult).toList();
     }
 
@@ -149,8 +149,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     }
 
     private static void validateScopeValues(DataScopeTypeDomainEnum scopeType, List<String> scopeValues) {
-        List<String> normalized = scopeValues == null
-                ? List.of()
+        List<String> normalized = scopeValues == null ? List.of()
                 : scopeValues.stream().filter(value -> value != null && !value.isBlank()).toList();
         if (scopeType.requiresScopeValues() && normalized.isEmpty()) {
             throw new InvalidDataScopeExceptionDomainException("策略类型 " + scopeType.name() + " 必须配置非空的 scopeValues");

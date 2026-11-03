@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 审计事件采集与三类日志仓储集成测试：入队缓冲 → 批量落库 → 分页/统计/删除往返。
  */
-class AuditLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest {
+class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest {
 
     private static final String TRACE_ID = "tr-integration";
 

@@ -1,4 +1,4 @@
-package com.drizzlepal.commons.logging;
+package com.drizzlepal.commons.logging.sink;
 
 /**
  * 自定义日志输出策略的 SPI 工厂，经 {@link java.util.ServiceLoader} 发现。

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.port.application.service.PortAppService;
@@ -40,7 +40,7 @@ public class PortInfraController implements InfrastructureController {
     private PortAppService portService;
 
     @Operation(summary = "创建端口")
-    @AuditLog(module = "port", action = "create", targetType = "port")
+    @TraceLog
     @PostMapping
     public ResponseEntity<PortDomainAggregate> createPort(@RequestBody PortDomainAggregate port) {
         return ResponseEntity.ok(portService.createPort(port));
@@ -48,7 +48,7 @@ public class PortInfraController implements InfrastructureController {
 
     @Operation(summary = "根据 ID 获取端口")
     @GetMapping("/{id}")
-    @AuditLog(module = "port", action = "getPortById", targetType = "port")
+    @TraceLog
     public ResponseEntity<PortDomainAggregate> getPortById(@Parameter(description = "端口 ID") @PathVariable String id) {
         return ResponseEntity.ok(portService.getPortById(id));
     }
@@ -57,7 +57,7 @@ public class PortInfraController implements InfrastructureController {
      * 分页查询端口。
      */
     @Operation(summary = "分页查询端口")
-    @AuditLog(module = "port", action = "pagePorts", targetType = "port")
+    @TraceLog
     @GetMapping
     public ResponseEntity<PageResult<PortDomainAggregate>> pagePorts(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
@@ -74,7 +74,7 @@ public class PortInfraController implements InfrastructureController {
      * 更新端口。
      */
     @Operation(summary = "更新端口")
-    @AuditLog(module = "port", action = "update", targetType = "port")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<PortDomainAggregate> updatePort(@PathVariable String id,
             @RequestBody PortDomainAggregate port) {
@@ -83,7 +83,7 @@ public class PortInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "删除端口")
-    @AuditLog(module = "port", action = "delete", targetType = "port")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePort(@PathVariable String id) {
         portService.deletePort(id);
@@ -94,7 +94,7 @@ public class PortInfraController implements InfrastructureController {
      * 调用端口。
      */
     @Operation(summary = "调用端口")
-    @AuditLog(module = "port", action = "invoke", targetType = "port")
+    @TraceLog
     @PostMapping("/{id}/invoke")
     public ResponseEntity<Map<String, Object>> invokePort(@Parameter(description = "端口 ID") @PathVariable String id,
             @RequestBody Map<String, Object> input) {
@@ -102,7 +102,7 @@ public class PortInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "按分类获取端口")
-    @AuditLog(module = "port", action = "getPortsByCategory", targetType = "port")
+    @TraceLog
     @GetMapping("/category/{category}")
     public ResponseEntity<List<PortDomainAggregate>> getPortsByCategory(@PathVariable String category) {
         return ResponseEntity.ok(portService.getPortsByCategory(category));

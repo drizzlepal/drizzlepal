@@ -18,6 +18,8 @@ import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Context;
 
+import com.drizzlepal.commons.logging.sink.LogOutputStrategies;
+import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
 import com.drizzlepal.commons.test.TestIo;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -141,27 +143,26 @@ class AsyncLogAppenderTest {
             appender.setDomain("auth");
             appender.setLogPath(tempDir.toString());
             appender.setStrategy("file");
-            appender.setMarkerStrategies(LogMarkers.OPERATION_NAME + ":recording");
+            appender.setMarkerStrategies(LogMarkers.TRACE_NAME + ":recording");
             appender.start();
 
             Logger logger = (Logger) LoggerFactory.getLogger(AsyncLogAppenderTest.class);
             logger.addAppender(appender);
             logger.setLevel(Level.INFO);
 
-            LogUtils.operation("user {} logged in", "songyu");
+            LogUtils.trace("user {} logged in", "songyu");
             logger.info("plain message");
             appender.stop();
             logger.detachAppender(appender);
 
             Path logFile = tempDir.resolve("auth/app.log");
             String content = Files.readString(logFile, StandardCharsets.UTF_8);
-            TestIo.input("category", LogMarkers.OPERATION_NAME);
+            TestIo.input("category", LogMarkers.TRACE_NAME);
             TestIo.output("recordedMessages", new ArrayList<>(recording.messages));
             TestIo.output("fileContent", content);
-            assertEquals(List.of("user songyu logged in"), recording.messages,
-                    "带 OPERATION Marker 的日志应路由到 recording 策略");
+            assertEquals(List.of("user songyu logged in"), recording.messages, "带 TRACE Marker 的日志应路由到 recording 策略");
             assertTrue(content.contains("plain message"), "常规日志应写入文件");
-            assertFalse(content.contains("user songyu logged in"), "操作日志不应写入默认文件");
+            assertFalse(content.contains("user songyu logged in"), "追踪日志不应写入默认文件");
         } finally {
             LogOutputStrategies.unregister(recording.name());
         }
@@ -181,14 +182,14 @@ class AsyncLogAppenderTest {
 
         Logger logger = attach(context, appender, "com.drizzlepal.commons.logging.markerfile");
         logger.info("plain message");
-        logger.info(LogMarkers.OPERATION, "operation happened");
+        logger.info(LogMarkers.TRACE, "trace happened");
         logger.info(LogMarkers.AUDIT, "audit happened");
         appender.stop();
 
         String appContent = Files.readString(tempDir.resolve("auth/app.log"), StandardCharsets.UTF_8);
         String operationContent = Files.readString(tempDir.resolve("auth/operation.log"), StandardCharsets.UTF_8);
         String auditContent = Files.readString(tempDir.resolve("auth/audit.log"), StandardCharsets.UTF_8);
-        TestIo.input("markers", LogMarkers.OPERATION_NAME + ";" + LogMarkers.AUDIT_NAME);
+        TestIo.input("markers", LogMarkers.TRACE_NAME + ";" + LogMarkers.AUDIT_NAME);
         TestIo.output("appContent", appContent);
         TestIo.output("operationContent", operationContent);
         TestIo.output("auditContent", auditContent);

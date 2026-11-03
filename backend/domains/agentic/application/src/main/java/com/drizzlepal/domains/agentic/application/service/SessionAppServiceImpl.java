@@ -51,7 +51,7 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
                 new ProviderIdDomainValueObj(UUID.fromString(command.getProviderId())), command.getModel(),
                 command.getUserId());
         sessionRepository.save(session);
-        domainLogger.operation("创建会话 sessionId={} title={}", session.getId().getValue(), command.getTitle());
+        domainLogger.trace("创建会话 sessionId={} title={}", session.getId().getValue(), command.getTitle());
         return toResult(session);
     }
 

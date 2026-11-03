@@ -90,8 +90,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         category.setCreatedBy(operatorId);
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.operation("创建标签类别 categoryId={} name={} parentId={}", category.getId().getValue(),
-                category.getName(), parentId == null ? null : parentId.getValue());
+        domainLogger.trace("创建标签类别 categoryId={} name={} parentId={}", category.getId().getValue(), category.getName(),
+                parentId == null ? null : parentId.getValue());
         return toResult(category);
     }
 
@@ -118,8 +118,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         category.changeDescription(command.getDescription());
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.operation("更新标签类别 categoryId={} name={} parentId={}", category.getId().getValue(),
-                category.getName(), parentId == null ? null : parentId.getValue());
+        domainLogger.trace("更新标签类别 categoryId={} name={} parentId={}", category.getId().getValue(), category.getName(),
+                parentId == null ? null : parentId.getValue());
         return toResult(category);
     }
 
@@ -181,10 +181,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
     /**
      * 计算过滤后需保留的类别 ID 集合：选中类别 + 各自祖先链（保证 TreeBuilder 仍能从根挂接）。
      *
-     * @param allCategories
-     *        全部类别
-     * @param categoryIds
-     *        选中的类别 ID 集合；为空返回 null 表示不过滤
+     * @param allCategories 全部类别
+     * @param categoryIds   选中的类别 ID 集合；为空返回 null 表示不过滤
      * @return 保留集合，不过滤时为 null
      */
     private Set<String> resolveKeptCategoryIds(List<TagCategoryDomainAggregate> allCategories,
@@ -240,7 +238,7 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         }
         tagCategoryRepository.deleteById(categoryId);
         tagCachePort.evictAll();
-        domainLogger.operation("删除标签类别 categoryId={}", categoryId.getValue());
+        domainLogger.trace("删除标签类别 categoryId={}", categoryId.getValue());
     }
 
     private List<TagCategoryNodeAppDto> buildTree(List<TagCategoryDomainAggregate> all,

@@ -25,10 +25,8 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
     /**
      * 构造模板应用服务。
      *
-     * @param templateRepository
-     *        模板仓储
-     * @param domainLogger
-     *        领域日志
+     * @param templateRepository 模板仓储
+     * @param domainLogger       领域日志
      */
     public TemplateAppServiceImpl(ResumeTemplateRepositoryDomainRepository templateRepository,
             DomainLogger domainLogger) {
@@ -47,7 +45,7 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
                 new ResumeTemplateIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getDescription(), command.getLayout(), false);
         template = templateRepository.save(template);
-        domainLogger.operation("创建自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
+        domainLogger.trace("创建自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
                 template.getName());
         return ResultMapperAppAssembler.toTemplateResult(template);
     }
@@ -59,7 +57,7 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
         template.setDescription(command.getDescription());
         template.setLayoutJson(command.getLayout());
         template = templateRepository.save(template);
-        domainLogger.operation("更新自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
+        domainLogger.trace("更新自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
                 template.getName());
         return ResultMapperAppAssembler.toTemplateResult(template);
     }
@@ -68,7 +66,7 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
     public void delete(String id, String ownerId) {
         ResumeTemplateDomainAggregate template = requireOwnedTemplate(id, ownerId);
         templateRepository.deleteById(template.getId());
-        domainLogger.operation("删除自定义模板 templateId={} ownerId={}", template.getId().getValue(), ownerId);
+        domainLogger.trace("删除自定义模板 templateId={} ownerId={}", template.getId().getValue(), ownerId);
     }
 
     private ResumeTemplateDomainAggregate requireOwnedTemplate(String id, String ownerId) {

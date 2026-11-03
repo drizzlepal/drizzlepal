@@ -11,13 +11,12 @@ import com.drizzlepal.domains.common.api.RpcApi;
  * 域自身内核为无状态入队，落库由域内调度器批量完成。
  * </p>
  */
-public interface AuditLogRpcApi extends RpcApi {
+public interface TraceLogRpcApi extends RpcApi {
 
     /**
      * 上报一条认证审计事件（登录成功/失败/锁定/登出/刷新拒绝）。
      *
-     * @param command
-     *        审计事件命令
+     * @param command 审计事件命令
      */
     void recordLoginAudit(LoginAuditRpcApiCommand command);
 

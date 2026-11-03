@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -44,24 +44,17 @@ public class AdminContentAttachmentInfraController implements InfrastructureCont
     /**
      * 管理端：分页列出所有附件（含归档态），支持关键字（文件名/内容标题）、类型与归档筛选、排序。
      *
-     * @param page
-     *        页码（从 1 开始）
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        关键字（匹配文件名或关联内容标题，大小写不敏感；可为空）
-     * @param kind
-     *        附件类型（如 IMAGE/VIDEO/DOC，可为空）
-     * @param archived
-     *        是否归档（可为空）
-     * @param sortBy
-     *        排序字段（sizeBytes/createdAt，可为空则按 created_at 降序）
-     * @param asc
-     *        是否升序
+     * @param page     页码（从 1 开始）
+     * @param size     每页大小
+     * @param keyword  关键字（匹配文件名或关联内容标题，大小写不敏感；可为空）
+     * @param kind     附件类型（如 IMAGE/VIDEO/DOC，可为空）
+     * @param archived 是否归档（可为空）
+     * @param sortBy   排序字段（sizeBytes/createdAt，可为空则按 created_at 降序）
+     * @param asc      是否升序
      * @return 附件分页结果
      */
     @Operation(summary = "管理端：分页列出所有附件")
-    @AuditLog(module = "content-attachment", action = "listAttachments", targetType = "attachment")
+    @TraceLog
     @GetMapping("/attachments")
     public ResponseEntity<PageResult<AttachmentInfraResult>> listAttachments(
             @Parameter(description = "页码（从 1 开始）") @RequestParam(defaultValue = "1") int page,
@@ -71,7 +64,7 @@ public class AdminContentAttachmentInfraController implements InfrastructureCont
             @Parameter(description = "是否归档") @RequestParam(required = false) Boolean archived,
             @Parameter(description = "排序字段（sizeBytes/createdAt）") @RequestParam(required = false) String sortBy,
             @Parameter(description = "是否升序") @RequestParam(defaultValue = "false") boolean asc) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/contents/attachments");
+
         String ownerId = tokenContextProvider.getUserId().orElseThrow(CurrentUserNotFoundAppException::new);
         PageResult<AttachmentAppDto> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
                 sortBy, asc, ownerId);
@@ -91,10 +84,10 @@ public class AdminContentAttachmentInfraController implements InfrastructureCont
      * @return 本次清理的附件数量
      */
     @Operation(summary = "管理端：清理到期归档附件")
-    @AuditLog(module = "content", action = "purgeArchivedAttachments", targetType = "content")
+    @TraceLog
     @PostMapping("/attachments/purge")
     public ResponseEntity<Map<String, Integer>> purgeArchivedAttachments() {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/contents/attachments/purge");
+
         int count = contentService.purgeArchivedAttachments();
         return ResponseEntity.ok(Map.of("count", count));
     }

@@ -32,7 +32,7 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /**
  * 审计日志查询应用服务实现：入口统一走动作级功能权限校验，查询直连各领域仓储。
  */
-public class AuditLogAppServiceImpl implements AuditLogAppService, ApplicationService {
+public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationService {
 
     private static final String RESOURCE_OPERATIONS_PAGE = "api.admin.logs.operations.page";
 
@@ -59,16 +59,12 @@ public class AuditLogAppServiceImpl implements AuditLogAppService, ApplicationSe
     /**
      * 构造审计查询服务。
      *
-     * @param operationRepository
-     *        操作审计仓储
-     * @param loginRepository
-     *        认证审计仓储
-     * @param runtimeRepository
-     *        运行日志仓储
-     * @param authorizationPort
-     *        授权端口
+     * @param operationRepository 操作审计仓储
+     * @param loginRepository     认证审计仓储
+     * @param runtimeRepository   运行日志仓储
+     * @param authorizationPort   授权端口
      */
-    public AuditLogAppServiceImpl(OperationAuditRecordRepositoryDomainRepository operationRepository,
+    public TraceLogAppServiceImpl(OperationAuditRecordRepositoryDomainRepository operationRepository,
             LoginAuditRecordRepositoryDomainRepository loginRepository,
             RuntimeLogRecordRepositoryDomainRepository runtimeRepository, AuditAuthorizationAppPort authorizationPort) {
         this.operationRepository = operationRepository;
@@ -148,24 +144,24 @@ public class AuditLogAppServiceImpl implements AuditLogAppService, ApplicationSe
         mergeOperationRegionStats(since, merged);
         mergeLoginRegionStats(since, merged);
         return merged.values().stream()
-                .sorted(Comparator.comparingLong(RegionStatAppDto::getOperationCount).reversed().thenComparing(
-                        RegionStatAppDto::getProvince).thenComparing(RegionStatAppDto::getCity,
-                                Comparator.nullsLast(Comparator.naturalOrder())))
+                .sorted(Comparator.comparingLong(RegionStatAppDto::getOperationCount).reversed()
+                        .thenComparing(RegionStatAppDto::getProvince)
+                        .thenComparing(RegionStatAppDto::getCity, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
     }
 
     private void mergeOperationRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
         for (RegionStatDomainValueObj row : operationRepository.regionStatsSince(since)) {
-            merged.put(regionKey(row),
-                    new RegionStatAppDto(row.province(), row.city(), row.operationCount(), 0L, row.uniqueIpCount(),
-                            row.errorCount()));
+            merged.put(regionKey(row), new RegionStatAppDto(row.province(), row.city(), row.operationCount(), 0L,
+                    row.uniqueIpCount(), row.errorCount()));
         }
     }
 
     private void mergeLoginRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
         for (RegionStatDomainValueObj row : loginRepository.regionStatsSince(since)) {
-            merged.computeIfAbsent(regionKey(row), key -> new RegionStatAppDto(row.province(), row.city(), 0L, 0L, 0L,
-                    0L)).addLoginCount(row.loginCount());
+            merged.computeIfAbsent(regionKey(row),
+                    key -> new RegionStatAppDto(row.province(), row.city(), 0L, 0L, 0L, 0L))
+                    .addLoginCount(row.loginCount());
         }
     }
 

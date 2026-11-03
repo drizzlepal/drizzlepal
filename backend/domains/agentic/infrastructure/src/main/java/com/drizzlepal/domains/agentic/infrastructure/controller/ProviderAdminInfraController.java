@@ -23,8 +23,8 @@ import com.drizzlepal.domains.agentic.infrastructure.controller.request.Provider
 import com.drizzlepal.domains.agentic.infrastructure.controller.request.ProviderUpdateInfraRequest;
 import com.drizzlepal.domains.agentic.infrastructure.controller.response.ProviderPageInfraResult;
 import com.drizzlepal.domains.agentic.infrastructure.controller.response.ProviderInfraResult;
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -49,15 +49,14 @@ public class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 创建提供商。
      *
-     * @param request
-     *        创建提供商请求
+     * @param request 创建提供商请求
      * @return 提供商响应
      */
     @Operation(summary = "创建提供商")
-    @AuditLog(module = "agentic-provider", action = "create", targetType = "provider")
+    @TraceLog
     @PostMapping
     public ResponseEntity<ProviderAppDto> create(@Valid @RequestBody ProviderCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/agentic/providers create name={}", request.getName());
+
         ProviderAppDto result = providerAdminService.create(new CreateProviderAppDto(request.getName(),
                 request.getBaseUrl(), request.getApiKey(), request.getDefaultModel()), currentUserId());
         return ResponseEntity.ok(result);
@@ -66,18 +65,16 @@ public class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 更新提供商。
      *
-     * @param id
-     *        提供商ID
-     * @param request
-     *        更新提供商请求
+     * @param id      提供商ID
+     * @param request 更新提供商请求
      * @return 提供商响应
      */
     @Operation(summary = "更新提供商")
-    @AuditLog(module = "agentic-provider", action = "update", targetType = "provider")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<ProviderAppDto> update(@PathVariable String id,
             @Valid @RequestBody ProviderUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/agentic/providers/{id} update id={}", id);
+
         ProviderAppDto result = providerAdminService.update(new UpdateProviderAppDto(id, request.getName(),
                 request.getBaseUrl(), request.getApiKey(), request.getDefaultModel()), currentUserId());
         return ResponseEntity.ok(result);
@@ -86,15 +83,14 @@ public class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 查询提供商详情。
      *
-     * @param id
-     *        提供商ID
+     * @param id 提供商ID
      * @return 提供商响应
      */
     @Operation(summary = "查询提供商详情")
-    @AuditLog(module = "agentic-provider", action = "findById", targetType = "provider")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<ProviderAppDto> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/agentic/providers/{id} findById id={}", id);
+
         ProviderAppDto result = providerAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(result);
     }
@@ -105,10 +101,10 @@ public class ProviderAdminInfraController implements InfrastructureController {
      * @return 提供商列表
      */
     @Operation(summary = "查询所有提供商")
-    @AuditLog(module = "agentic-provider", action = "findAll", targetType = "provider")
+    @TraceLog
     @GetMapping("/all")
     public ResponseEntity<List<ProviderAppDto>> findAll() {
-        LogUtils.interfaceLog("接口调用 GET /api/agentic/providers/all findAll");
+
         List<ProviderAppDto> results = providerAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results);
     }
@@ -116,15 +112,14 @@ public class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 删除提供商。
      *
-     * @param id
-     *        提供商ID
+     * @param id 提供商ID
      * @return 无响应体
      */
     @Operation(summary = "删除提供商")
-    @AuditLog(module = "agentic-provider", action = "delete", targetType = "provider")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/agentic/providers/{id} delete id={}", id);
+
         providerAdminService.deleteById(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
@@ -132,20 +127,17 @@ public class ProviderAdminInfraController implements InfrastructureController {
     /**
      * 分页查询提供商。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 提供商分页响应
      */
     @Operation(summary = "分页查询提供商")
-    @AuditLog(module = "agentic-provider", action = "page", targetType = "provider")
+    @TraceLog
     @GetMapping
     public ResponseEntity<ProviderPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size, @RequestParam(required = false) String keyword) {
-        LogUtils.interfaceLog("接口调用 GET /api/agentic/providers page page={} size={} keyword={}", page, size, keyword);
+
         // Note: We need to add a page method to ProviderAppService
         // For now, we'll implement a simple version without keyword search
         List<ProviderAppDto> allResults = providerAdminService.findAll(currentUserId());

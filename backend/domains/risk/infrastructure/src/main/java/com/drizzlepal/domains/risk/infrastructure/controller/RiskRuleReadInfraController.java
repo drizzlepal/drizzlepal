@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskAppService;
 import com.drizzlepal.domains.risk.application.dto.RuleStatsAppDto;
@@ -29,10 +29,10 @@ public class RiskRuleReadInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "风控规则统计")
-    @AuditLog(module = "risk-rule", action = "stats", targetType = "rule")
+    @TraceLog
     @GetMapping("/rules/stats")
     public ResponseEntity<RuleStatsAppDto> stats() {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules/stats stats");
+
         return ResponseEntity.ok(riskAdminService.stats());
     }
 }

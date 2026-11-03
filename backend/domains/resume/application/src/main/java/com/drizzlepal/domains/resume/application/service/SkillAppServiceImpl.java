@@ -32,12 +32,9 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
     /**
      * 构造技能应用服务。
      *
-     * @param skillRepository
-     *        技能仓储
-     * @param knowledgeEntryRepository
-     *        知识条目仓储
-     * @param domainLogger
-     *        领域日志
+     * @param skillRepository          技能仓储
+     * @param knowledgeEntryRepository 知识条目仓储
+     * @param domainLogger             领域日志
      */
     public SkillAppServiceImpl(SkillRepositoryDomainRepository skillRepository,
             KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository, DomainLogger domainLogger) {
@@ -52,8 +49,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
                 ownerId, command.getName(), command.getCategory(), command.getProficiency(), command.getYears(),
                 command.getDescription(), List.of());
         skill = skillRepository.save(skill);
-        domainLogger.operation("创建技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId,
-                skill.getName());
+        domainLogger.trace("创建技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId, skill.getName());
         return ResultMapperAppAssembler.toSkillResult(skill, List.of());
     }
 
@@ -66,8 +62,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
         skill.setYears(command.getYears());
         skill.setDescription(command.getDescription());
         skill = skillRepository.save(skill);
-        domainLogger.operation("更新技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId,
-                skill.getName());
+        domainLogger.trace("更新技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId, skill.getName());
         return ResultMapperAppAssembler.toSkillResult(skill,
                 skillRepository.skillKnowledgeIds(skill.getId().getValue()));
     }
@@ -77,7 +72,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
         SkillDomainAggregate skill = requireOwnedSkill(id, ownerId);
         skillRepository.deleteRelationsBySkillId(skill.getId().getValue());
         skillRepository.deleteById(skill.getId());
-        domainLogger.operation("删除技能 skillId={} ownerId={}", skill.getId().getValue(), ownerId);
+        domainLogger.trace("删除技能 skillId={} ownerId={}", skill.getId().getValue(), ownerId);
     }
 
     @Override
@@ -102,7 +97,7 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
         List<String> normalized = skill.getKnowledgeIds();
         requireKnowledgeExist(normalized);
         skillRepository.replaceKnowledge(skillId, normalized);
-        domainLogger.operation("替换技能知识关联 skillId={} knowledgeCount={}", skillId, normalized.size());
+        domainLogger.trace("替换技能知识关联 skillId={} knowledgeCount={}", skillId, normalized.size());
     }
 
     private SkillDomainAggregate requireOwnedSkill(String id, String ownerId) {

@@ -48,8 +48,7 @@ public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, In
     /**
      * 构造备份数据库端口实现。
      *
-     * @param dataSource
-     *        本域数据源
+     * @param dataSource 本域数据源
      */
     public BackupDatabaseInfraPort(DataSource dataSource) {
         this.dataSource = dataSource;

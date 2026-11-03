@@ -88,34 +88,20 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
     /**
      * 构造认证应用服务。
      *
-     * @param userRepository
-     *        用户仓储
-     * @param sessionRepository
-     *        会话仓储
-     * @param refreshTokenRepository
-     *        刷新令牌仓储
-     * @param authQueryRepository
-     *        认证查询仓储
-     * @param passwordEncoder
-     *        密码编码器
-     * @param identifierGenerator
-     *        标识生成器
-     * @param refreshTokenGenerator
-     *        刷新令牌生成器
-     * @param refreshTokenHasher
-     *        刷新令牌哈希器
-     * @param tokenCodec
-     *        令牌编解码器
-     * @param authTokenPolicy
-     *        令牌策略
-     * @param authDomainService
-     *        认证领域服务
-     * @param settingValueService
-     *        设置值服务
-     * @param domainLogger
-     *        领域日志
-     * @param loginAuditRecorder
-     *        认证审计上报端口
+     * @param userRepository         用户仓储
+     * @param sessionRepository      会话仓储
+     * @param refreshTokenRepository 刷新令牌仓储
+     * @param authQueryRepository    认证查询仓储
+     * @param passwordEncoder        密码编码器
+     * @param identifierGenerator    标识生成器
+     * @param refreshTokenGenerator  刷新令牌生成器
+     * @param refreshTokenHasher     刷新令牌哈希器
+     * @param tokenCodec             令牌编解码器
+     * @param authTokenPolicy        令牌策略
+     * @param authDomainService      认证领域服务
+     * @param settingValueService    设置值服务
+     * @param domainLogger           领域日志
+     * @param loginAuditRecorder     认证审计上报端口
      */
     public AuthAppServiceImpl(UserRepositoryDomainRepository userRepository,
             SessionRepositoryDomainRepository sessionRepository,
@@ -187,9 +173,8 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
                 session.getExpiresAt());
         sessionRepository.save(session);
         refreshTokenRepository.save(refreshToken);
-        domainLogger.operation("登录成功 userId={} sessionId={} username={} deviceType={} clientIp={}",
-                user.getId().getValue(), session.getId().getValue(), user.getUsername(), command.getDeviceType(),
-                command.getClientIp());
+        domainLogger.trace("登录成功 userId={} sessionId={} username={} deviceType={} clientIp={}", user.getId().getValue(),
+                session.getId().getValue(), user.getUsername(), command.getDeviceType(), command.getClientIp());
         recordLoginAudit(EVENT_LOGIN_SUCCESS, command, user, session.getId().getValue(), null);
         return buildTokenResult(user, session, rawRefreshToken, refreshToken.getExpiresAt(), now);
     }
@@ -219,8 +204,7 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
         RefreshTokenDomainAggregate nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken,
                 refreshToken.getId(), now, updatedSession.getExpiresAt());
         refreshTokenRepository.save(nextRefreshToken);
-        domainLogger.operation("刷新令牌成功 userId={} sessionId={}", user.getId().getValue(),
-                updatedSession.getId().getValue());
+        domainLogger.trace("刷新令牌成功 userId={} sessionId={}", user.getId().getValue(), updatedSession.getId().getValue());
         return buildTokenResult(user, updatedSession, nextRawRefreshToken, nextRefreshToken.getExpiresAt(), now);
     }
 
@@ -229,7 +213,7 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
         SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(command.getSessionId());
         sessionRepository.revokeById(sessionId);
         refreshTokenRepository.revokeBySessionId(sessionId);
-        domainLogger.operation("退出登录 sessionId={}", sessionId.getValue());
+        domainLogger.trace("退出登录 sessionId={}", sessionId.getValue());
         loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT, null, null, null, sessionId.getValue(),
                 null, null, null, null, null));
     }
@@ -241,7 +225,7 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
             refreshTokenRepository.revokeBySessionId(session.getId());
         }
         sessionRepository.revokeByUserId(userId);
-        domainLogger.operation("退出全部登录 userId={}", userId.getValue());
+        domainLogger.trace("退出全部登录 userId={}", userId.getValue());
         loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT_ALL, null, command.getUserId(), null,
                 null, null, null, null, null, null));
     }

@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 import com.drizzlepal.commons.gateway.config.GatewayProperties;
-import com.drizzlepal.commons.gateway.reactive.AccessLogWebFilter;
+import com.drizzlepal.commons.gateway.reactive.AccessLogFilter;
 import com.drizzlepal.commons.gateway.reactive.RateLimitWebFilter;
 import com.drizzlepal.commons.gateway.reactive.RequestContextWebFilter;
 import com.drizzlepal.commons.gateway.reactive.TrafficStatWebFilter;
@@ -41,8 +41,8 @@ public class GatewayReactiveAutoConfiguration {
     @Bean
     @ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "access-log", havingValue = "true",
             matchIfMissing = true)
-    public AccessLogWebFilter accessLogWebFilter() {
-        return new AccessLogWebFilter();
+    public AccessLogFilter accessLogWebFilter() {
+        return new AccessLogFilter();
     }
 
     @Bean

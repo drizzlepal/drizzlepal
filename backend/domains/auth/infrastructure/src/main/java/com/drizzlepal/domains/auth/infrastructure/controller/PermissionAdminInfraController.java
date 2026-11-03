@@ -25,8 +25,8 @@ import com.drizzlepal.domains.auth.infrastructure.controller.request.PermissionC
 import com.drizzlepal.domains.auth.infrastructure.controller.request.PermissionUpdateInfraRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.PermissionPageInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.PermissionInfraResult;
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,15 +51,14 @@ public class PermissionAdminInfraController implements InfrastructureController 
     /**
      * 创建权限。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的权限
      */
     @Operation(summary = "创建权限")
-    @AuditLog(module = "auth-permission", action = "create", targetType = "permission")
+    @TraceLog
     @PostMapping
     public ResponseEntity<PermissionInfraResult> create(@Valid @RequestBody PermissionCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/permissions create name={}", request.getName());
+
         PermissionAppDto result = permissionAdminService.create(
                 new CreatePermissionAppDto(request.getId(), request.getName(), request.getResourceIds()),
                 currentUserId());
@@ -69,18 +68,16 @@ public class PermissionAdminInfraController implements InfrastructureController 
     /**
      * 更新权限。
      *
-     * @param id
-     *        权限编码
-     * @param request
-     *        更新请求
+     * @param id      权限编码
+     * @param request 更新请求
      * @return 更新后的权限
      */
     @Operation(summary = "更新权限")
-    @AuditLog(module = "auth-permission", action = "update", targetType = "permission")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<PermissionInfraResult> update(@PathVariable String id,
             @Valid @RequestBody PermissionUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/permissions/{id} update id={}", id);
+
         PermissionAppDto result = permissionAdminService
                 .update(new UpdatePermissionAppDto(id, request.getName(), request.getResourceIds()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
@@ -89,15 +86,14 @@ public class PermissionAdminInfraController implements InfrastructureController 
     /**
      * 查询权限详情。
      *
-     * @param id
-     *        权限编码
+     * @param id 权限编码
      * @return 权限详情
      */
     @Operation(summary = "查询权限详情")
-    @AuditLog(module = "auth-permission", action = "detail", targetType = "permission")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<PermissionInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/{id} findById id={}", id);
+
         PermissionAppDto result = permissionAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -108,10 +104,10 @@ public class PermissionAdminInfraController implements InfrastructureController 
      * @return 权限列表
      */
     @Operation(summary = "查询所有权限")
-    @AuditLog(module = "auth-permission", action = "listAll", targetType = "permission")
+    @TraceLog
     @GetMapping("/all")
     public ResponseEntity<List<PermissionInfraResult>> findAll() {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/permissions/all findAll");
+
         List<PermissionAppDto> results = permissionAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(PermissionAdminInfraController::toResponse).toList());
     }
@@ -119,20 +115,17 @@ public class PermissionAdminInfraController implements InfrastructureController 
     /**
      * 分页查询权限。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 权限分页结果
      */
     @Operation(summary = "分页查询权限")
-    @AuditLog(module = "auth-permission", action = "page", targetType = "permission")
+    @TraceLog
     @GetMapping
     public ResponseEntity<PermissionPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/permissions page page={} size={} keyword={}", page, size, keyword);
+
         PageResult<PermissionAppDto> resultPage = permissionAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         List<PermissionInfraResult> records = resultPage.getRecords().stream()
@@ -144,15 +137,14 @@ public class PermissionAdminInfraController implements InfrastructureController 
     /**
      * 删除权限。
      *
-     * @param id
-     *        权限编码
+     * @param id 权限编码
      * @return 无内容响应
      */
     @Operation(summary = "删除权限")
-    @AuditLog(module = "auth-permission", action = "delete", targetType = "permission")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/permissions/{id} delete id={}", id);
+
         permissionAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }

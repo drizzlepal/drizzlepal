@@ -51,8 +51,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
-        domainLogger.operation("创建资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
-                command.getType());
+        domainLogger.trace("创建资源 resourceId={} name={} type={}", id.getValue(), command.getName(), command.getType());
         return toResult(resource);
     }
 
@@ -70,8 +69,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
-        domainLogger.operation("更新资源 resourceId={} name={} type={}", id.getValue(), command.getName(),
-                command.getType());
+        domainLogger.trace("更新资源 resourceId={} name={} type={}", id.getValue(), command.getName(), command.getType());
         return toResult(resource);
     }
 
@@ -111,7 +109,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         }
         resourceRepository.deleteById(resourceId);
         permissionCachePort.evictAll();
-        domainLogger.operation("删除资源 resourceId={}", resourceId.getValue());
+        domainLogger.trace("删除资源 resourceId={}", resourceId.getValue());
     }
 
     private ResourceAppDto toResult(ResourceDomainAggregate resource) {

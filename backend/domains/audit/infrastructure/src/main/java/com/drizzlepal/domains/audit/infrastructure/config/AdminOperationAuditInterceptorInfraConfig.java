@@ -13,15 +13,16 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
-import com.drizzlepal.commons.logging.AuditLog;
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 
 /**
- * 管理端写操作审计兜底拦截器：显式标注 {@link AuditLog} 的方法交给 AOP 切面， 其余 {@code /api/admin/**}
+ * 管理端写操作审计兜底拦截器：显式标注 {@link TraceLog} 的方法交给 AOP 切面， 其余 {@code /api/admin/**}
  * 写请求（登记跨域模式下）补充记录请求级操作日志，避免漏采。
  */
 public class AdminOperationAuditInterceptorInfraConfig implements HandlerInterceptor, InfrastructureConfig {
@@ -35,12 +36,9 @@ public class AdminOperationAuditInterceptorInfraConfig implements HandlerInterce
     /**
      * 构造兜底拦截器。
      *
-     * @param ingestService
-     *        审计采集应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param blacklist
-     *        操作审计黑名单（站长大屏取数等高频接口默认不记录）
+     * @param ingestService        审计采集应用服务
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param blacklist            操作审计黑名单（站长大屏取数等高频接口默认不记录）
      */
     public AdminOperationAuditInterceptorInfraConfig(AuditIngestAppService ingestService,
             TokenContextProvider tokenContextProvider, AuditBlacklistInfraConfig blacklist) {
@@ -55,7 +53,7 @@ public class AdminOperationAuditInterceptorInfraConfig implements HandlerInterce
         if (!(handler instanceof HandlerMethod handlerMethod) || !isWriteMethod(request)) {
             return;
         }
-        if (handlerMethod.getMethod().isAnnotationPresent(AuditLog.class)) {
+        if (handlerMethod.getMethod().isAnnotationPresent(TraceLog.class)) {
             // 显式注解的事件由 AOP 切面采集，避免重复
             return;
         }

@@ -3,8 +3,8 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.dto.EffectiveSettingAppDto;
 import com.drizzlepal.domains.auth.application.dto.EffectiveSettingsAppDto;
@@ -40,12 +40,9 @@ public class SettingValueInfraController implements InfrastructureController {
     /**
      * 构造 设置值控制器。
      *
-     * @param settingValueService
-     *        设置值服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param objectMapper
-     *        JSON 对象映射器
+     * @param settingValueService  设置值服务
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param objectMapper         JSON 对象映射器
      */
     public SettingValueInfraController(SettingValueAppService settingValueService,
             TokenContextProvider tokenContextProvider, ObjectMapper objectMapper) {
@@ -57,16 +54,15 @@ public class SettingValueInfraController implements InfrastructureController {
     /**
      * 获取当前用户个人设置值。
      *
-     * @param key
-     *        设置项键
+     * @param key 设置项键
      * @return 设置值
      */
     @Operation(summary = "获取当前用户个人设置值")
-    @AuditLog(module = "auth-setting", action = "getMySetting", targetType = "setting")
+    @TraceLog
     @GetMapping("/users/me/settings/{key}")
     public ResponseEntity<SettingValueDto> getMySetting(@PathVariable String key) {
         String userId = currentUserId();
-        LogUtils.interfaceLog("接口调用 GET /api/users/me/settings/{} userId={}", key, userId);
+
         SettingAppDto result = settingValueService.getUserSetting(key, userId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
     }
@@ -74,19 +70,17 @@ public class SettingValueInfraController implements InfrastructureController {
     /**
      * 更新当前用户个人设置值。
      *
-     * @param key
-     *        设置项键
-     * @param request
-     *        设置值请求
+     * @param key     设置项键
+     * @param request 设置值请求
      * @return 更新后的设置值
      */
     @Operation(summary = "更新当前用户个人设置值")
-    @AuditLog(module = "auth-setting", action = "update", targetType = "setting")
+    @TraceLog
     @PutMapping("/users/me/settings/{key}")
     public ResponseEntity<SettingValueDto> updateMySetting(@PathVariable String key,
             @RequestBody SettingValueInfraRequest request) {
         String userId = currentUserId();
-        LogUtils.interfaceLog("接口调用 PUT /api/users/me/settings/{} userId={}", key, userId);
+
         String valueJson = request.value() == null ? "{}" : request.value().toString();
         SettingAppDto result = settingValueService.updateUserSetting(key, valueJson, userId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
@@ -95,16 +89,15 @@ public class SettingValueInfraController implements InfrastructureController {
     /**
      * 获取生效设置值（系统 + 用户合并）。
      *
-     * @param key
-     *        设置项键
+     * @param key 设置项键
      * @return 生效设置值
      */
     @Operation(summary = "获取生效设置值（系统 + 用户合并）")
-    @AuditLog(module = "auth-setting", action = "getEffectiveSetting", targetType = "setting")
+    @TraceLog
     @GetMapping("/settings/{key}/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSetting(@PathVariable String key) {
         String userId = tokenContextProvider.getUserId().orElse(null);
-        LogUtils.interfaceLog("接口调用 GET /api/settings/{}/effective userId={}", key, userId);
+
         EffectiveSettingAppDto result = settingValueService.getEffectiveSetting(key, userId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("key", result.key());
@@ -118,11 +111,11 @@ public class SettingValueInfraController implements InfrastructureController {
      * @return 生效设置值集合
      */
     @Operation(summary = "获取所有生效设置值")
-    @AuditLog(module = "auth-setting", action = "getEffectiveSettings", targetType = "setting")
+    @TraceLog
     @GetMapping("/settings/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSettings() {
         String userId = tokenContextProvider.getUserId().orElse(null);
-        LogUtils.interfaceLog("接口调用 GET /api/settings/effective userId={}", userId);
+
         EffectiveSettingsAppDto result = settingValueService.getEffectiveSettings(userId);
         Map<String, Object> values = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : result.settings().entrySet()) {

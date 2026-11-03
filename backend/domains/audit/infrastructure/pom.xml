@@ -37,7 +37,7 @@
             <artifactId>drizzlepal-commons-gateway</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 操作审计 AOP 切面：捕获 @AuditLog 方法调用 -->
+        <!-- 操作审计 AOP 切面：捕获 @TraceLog 方法调用 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>

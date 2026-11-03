@@ -53,7 +53,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
                 created++;
             }
         }
-        domainLogger.operation("生成排班 doctorId={} startDate={} days={} created={}", command.getDoctorId(),
+        domainLogger.trace("生成排班 doctorId={} startDate={} days={} created={}", command.getDoctorId(),
                 command.getStartDate(), command.getDays(), created);
         return created;
     }
@@ -72,7 +72,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
         DoctorShiftDomainAggregate shift = requireShift(command.getId());
         shift.updateInfo(command.getTimeRange(), command.getFee(), command.getTotalQuota());
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.operation("更新排班 shiftId={} totalQuota={}", saved.getId().getValue(), saved.getTotalQuota());
+        domainLogger.trace("更新排班 shiftId={} totalQuota={}", saved.getId().getValue(), saved.getTotalQuota());
         return toResult(saved);
     }
 
@@ -81,7 +81,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
         DoctorShiftDomainAggregate shift = requireShift(shiftId);
         shift.close();
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.operation("停诊排班 shiftId={}", shiftId);
+        domainLogger.trace("停诊排班 shiftId={}", shiftId);
         return toResult(saved);
     }
 
@@ -90,7 +90,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
         DoctorShiftDomainAggregate shift = requireShift(shiftId);
         shift.open();
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.operation("恢复排班 shiftId={}", shiftId);
+        domainLogger.trace("恢复排班 shiftId={}", shiftId);
         return toResult(saved);
     }
 

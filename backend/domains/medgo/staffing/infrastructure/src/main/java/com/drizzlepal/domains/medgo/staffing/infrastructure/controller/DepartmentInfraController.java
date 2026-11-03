@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.assembler.DepartmentInfraAssembler;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DepartmentInfraResult;
@@ -29,8 +29,7 @@ public class DepartmentInfraController implements InfrastructureController {
     /**
      * 构造科室查询控制器。
      *
-     * @param staffingQueryService
-     *        科室与医生查询服务
+     * @param staffingQueryService 科室与医生查询服务
      */
     public DepartmentInfraController(StaffingQueryAppService staffingQueryService,
             DepartmentInfraAssembler departmentAssembler) {
@@ -44,10 +43,10 @@ public class DepartmentInfraController implements InfrastructureController {
      * @return 科室响应列表
      */
     @Operation(summary = "查询全科室列表")
-    @AuditLog(module = "medgo-staffing-department", action = "listAll", targetType = "department")
+    @TraceLog
     @GetMapping
     public ResponseEntity<List<DepartmentInfraResult>> listAll() {
-        LogUtils.interfaceLog("接口调用 GET /api/medgo/departments listAll");
+
         List<DepartmentInfraResult> responses = staffingQueryService.listDepartments(1, 500).getRecords().stream()
                 .map(departmentAssembler::toResponse).toList();
         return ResponseEntity.ok(responses);

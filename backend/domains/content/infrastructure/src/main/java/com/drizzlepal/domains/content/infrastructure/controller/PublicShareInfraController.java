@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
 import com.drizzlepal.domains.content.application.dto.ContentAppDto;
@@ -34,10 +34,10 @@ public class PublicShareInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "通过分享链接访问已发布公开内容")
-    @AuditLog(module = "content-share", action = "getSharedContent", targetType = "share")
+    @TraceLog
     @GetMapping("/{token}")
     public ResponseEntity<ContentInfraResult> getSharedContent(@PathVariable String token) {
-        LogUtils.interfaceLog("接口调用 GET /api/public/share/{token} getSharedContent token={}", token);
+
         return ResponseEntity.ok(toContentResponse(contentService.getSharedContent(token)));
     }
 
@@ -46,8 +46,7 @@ public class PublicShareInfraController implements InfrastructureController {
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentInfraResult> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
-        ContentHighlightInfraResult highlight = result.getHighlight() == null
-                ? null
+        ContentHighlightInfraResult highlight = result.getHighlight() == null ? null
                 : new ContentHighlightInfraResult(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
                         result.getHighlight().getBody(), result.getHighlight().getAttachmentText());
         return new ContentInfraResult(result.getId(), result.getOwnerId(), result.getAuthorName(), result.getType(),

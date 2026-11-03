@@ -1,4 +1,4 @@
-package com.drizzlepal.commons.logging;
+package com.drizzlepal.commons.logging.sink;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Context;

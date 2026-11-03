@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
 import com.drizzlepal.domains.auth.application.dto.CreateDataPermissionPolicyAppDto;
@@ -55,18 +55,14 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /**
      * 创建数据权限策略。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的数据权限策略
      */
     @Operation(summary = "创建数据权限策略")
-    @AuditLog(module = "auth-data-permission", action = "create", targetType = "data-permission")
+    @TraceLog
     @PostMapping
     public ResponseEntity<DataPermissionPolicyInfraResult> create(
             @Valid @RequestBody DataPermissionPolicyCreateInfraRequest request) {
-        LogUtils.interfaceLog(
-                "接口调用 POST /api/admin/data-permission-policies create id={} roleId={} resourceId={} scopeType={}",
-                request.getId(), request.getRoleId(), request.getResourceId(), request.getScopeType());
         DataPermissionPolicyAppDto result = dataPermissionPolicyAdminService
                 .create(new CreateDataPermissionPolicyAppDto(request.getId(), request.getRoleId(),
                         request.getResourceId(), request.getScopeType(), request.getScopeValues()), currentUserId());
@@ -76,20 +72,15 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /**
      * 更新数据权限策略。
      *
-     * @param id
-     *        策略编码
-     * @param request
-     *        更新请求
+     * @param id      策略编码
+     * @param request 更新请求
      * @return 更新后的数据权限策略
      */
     @Operation(summary = "更新数据权限策略")
-    @AuditLog(module = "auth-data-permission", action = "update", targetType = "data-permission")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<DataPermissionPolicyInfraResult> update(@PathVariable String id,
             @Valid @RequestBody DataPermissionPolicyUpdateInfraRequest request) {
-        LogUtils.interfaceLog(
-                "接口调用 PUT /api/admin/data-permission-policies/{id} update id={} roleId={} resourceId={} scopeType={}",
-                id, request.getRoleId(), request.getResourceId(), request.getScopeType());
         DataPermissionPolicyAppDto result = dataPermissionPolicyAdminService
                 .update(new UpdateDataPermissionPolicyAppDto(id, request.getRoleId(), request.getResourceId(),
                         request.getScopeType(), request.getScopeValues()), currentUserId());
@@ -99,15 +90,13 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /**
      * 查询数据权限策略详情。
      *
-     * @param id
-     *        策略编码
+     * @param id 策略编码
      * @return 数据权限策略详情
      */
     @Operation(summary = "查询数据权限策略详情")
-    @AuditLog(module = "auth-data-permission", action = "detail", targetType = "data-permission")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<DataPermissionPolicyInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/data-permission-policies/{id} findById id={}", id);
         DataPermissionPolicyAppDto result = dataPermissionPolicyAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -115,25 +104,18 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /**
      * 分页查询数据权限策略。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param roleId
-     *        角色编码筛选
-     * @param resourceId
-     *        资源编码筛选
+     * @param page       当前页码
+     * @param size       每页大小
+     * @param roleId     角色编码筛选
+     * @param resourceId 资源编码筛选
      * @return 数据权限策略分页结果
      */
     @Operation(summary = "分页查询数据权限策略")
-    @AuditLog(module = "auth-data-permission", action = "page", targetType = "data-permission")
+    @TraceLog
     @GetMapping
     public ResponseEntity<DataPermissionPolicyPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String roleId,
             @RequestParam(required = false) String resourceId) {
-        LogUtils.interfaceLog(
-                "接口调用 GET /api/admin/data-permission-policies page page={} size={} roleId={} resourceId={}", page, size,
-                roleId, resourceId);
         PageResult<DataPermissionPolicyAppDto> resultPage = dataPermissionPolicyAdminService
                 .page(new Pageable(page, size), roleId, resourceId, currentUserId());
         List<DataPermissionPolicyInfraResult> records = resultPage.getRecords().stream()
@@ -145,15 +127,13 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /**
      * 删除数据权限策略。
      *
-     * @param id
-     *        策略编码
+     * @param id 策略编码
      * @return 无内容响应
      */
     @Operation(summary = "删除数据权限策略")
-    @AuditLog(module = "auth-data-permission", action = "delete", targetType = "data-permission")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/data-permission-policies/{id} delete id={}", id);
         dataPermissionPolicyAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
@@ -161,17 +141,14 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /**
      * 批量导入数据权限策略。
      *
-     * @param request
-     *        批量导入请求
+     * @param request 批量导入请求
      * @return 导入后的策略列表
      */
     @Operation(summary = "批量导入数据权限策略")
-    @AuditLog(module = "auth-data-permission", action = "import", targetType = "data-permission")
+    @TraceLog
     @PostMapping("/import")
     public ResponseEntity<List<DataPermissionPolicyInfraResult>> importPolicies(
             @Valid @RequestBody DataPermissionPolicyImportInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/data-permission-policies/import import count={}",
-                request.getPolicies() == null ? 0 : request.getPolicies().size());
         List<CreateDataPermissionPolicyAppDto> commands = request.getPolicies().stream()
                 .map(item -> new CreateDataPermissionPolicyAppDto(item.getId(), item.getRoleId(), item.getResourceId(),
                         item.getScopeType(), item.getScopeValues()))
@@ -184,20 +161,15 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /**
      * 查询数据权限策略影响面。
      *
-     * @param scopeType
-     *        策略类型
-     * @param scopeValue
-     *        作用域值
+     * @param scopeType  策略类型
+     * @param scopeValue 作用域值
      * @return 影响面预览结果
      */
     @Operation(summary = "查询数据权限策略影响面")
-    @AuditLog(module = "auth-data-permission", action = "previewImpact", targetType = "data-permission")
+    @TraceLog
     @GetMapping("/impact")
     public ResponseEntity<DataPermissionPolicyImpactInfraResult> previewImpact(@RequestParam String scopeType,
             @RequestParam String scopeValue) {
-        LogUtils.interfaceLog(
-                "接口调用 GET /api/admin/data-permission-policies/impact previewImpact scopeType={} scopeValue={}",
-                scopeType, scopeValue);
         DataPermissionPolicyImpactAppDto result = dataPermissionPolicyAdminService.previewImpact(scopeType, scopeValue,
                 currentUserId());
         List<DataPermissionPolicyInfraResult> policies = result.policies().stream()

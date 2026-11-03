@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -43,10 +43,8 @@ public class MessageInfraController implements InfrastructureController {
     /**
      * 构造消息与评论 HTTP 控制器。
      *
-     * @param messageService
-     *        消息与评论应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param messageService       消息与评论应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public MessageInfraController(MessageAppService messageService, TokenContextProvider tokenContextProvider) {
         this.messageService = messageService;
@@ -56,18 +54,14 @@ public class MessageInfraController implements InfrastructureController {
     /**
      * 分页查询我的消息。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
-     * @param readStatus
-     *        按已读状态过滤，可选
-     * @param relatedId
-     *        按关联业务 ID 过滤，可选
+     * @param page       页码
+     * @param size       每页大小
+     * @param readStatus 按已读状态过滤，可选
+     * @param relatedId  按关联业务 ID 过滤，可选
      * @return 消息分页结果
      */
     @Operation(summary = "分页查询我的消息")
-    @AuditLog(module = "message", action = "listMessages", targetType = "message")
+    @TraceLog
     @GetMapping("/messages")
     public ResponseEntity<PageResult<MessageAppDto>> listMessages(@RequestParam int page, @RequestParam int size,
             @RequestParam(required = false) Boolean readStatus, @RequestParam(required = false) String relatedId) {
@@ -78,8 +72,6 @@ public class MessageInfraController implements InfrastructureController {
             throw new AccessDeniedException("每页大小必须在 1~100 之间");
         }
         String userId = currentUserId();
-        LogUtils.interfaceLog("接口调用 GET /api/message/messages page={} size={} readStatus={} relatedId={} userId={}",
-                page, size, readStatus, relatedId, userId);
         PageResult<MessageAppDto> result = messageService
                 .listMessages(new MessagePageAppDto(page, size, readStatus, relatedId), userId);
         return ResponseEntity.ok(result);
@@ -88,20 +80,17 @@ public class MessageInfraController implements InfrastructureController {
     /**
      * 标单条消息已读。
      *
-     * @param messageId
-     *        消息 ID
+     * @param messageId 消息 ID
      * @return 更新后的消息 DTO
      */
     @Operation(summary = "标单条消息已读")
-    @AuditLog(module = "message", action = "markRead", targetType = "message")
+    @TraceLog
     @PostMapping("/messages/{messageId}/read")
     public ResponseEntity<MessageAppDto> markRead(@PathVariable String messageId) {
         if (messageId == null || messageId.isBlank()) {
             throw new AccessDeniedException("消息 ID 不能为空");
         }
         String userId = currentUserId();
-        LogUtils.interfaceLog("接口调用 POST /api/message/messages/{messageId}/read messageId={} userId={}", messageId,
-                userId);
         MessageAppDto dto = messageService.markRead(messageId, userId);
         return ResponseEntity.ok(dto);
     }
@@ -109,16 +98,15 @@ public class MessageInfraController implements InfrastructureController {
     /**
      * 标记当前用户全部未读消息为已读，或按指定 ID 列表标记已读。
      *
-     * @param messageIds
-     *        可选消息 ID 列表，不传或空数组表示标记全部
+     * @param messageIds 可选消息 ID 列表，不传或空数组表示标记全部
      * @return 标记结果
      */
     @Operation(summary = "标记全部已读")
-    @AuditLog(module = "message", action = "markAllRead", targetType = "message")
+    @TraceLog
     @PostMapping("/messages/read-all")
     public ResponseEntity<ReadAllAppDto> markAllRead(@RequestBody(required = false) List<String> messageIds) {
         String userId = currentUserId();
-        LogUtils.interfaceLog("接口调用 POST /api/message/messages/read-all messageIds={} userId={}", messageIds, userId);
+
         ReadAllAppDto result = messageService.markAllRead(new MessageReadAllAppDto(messageIds), userId);
         return ResponseEntity.ok(result);
     }
@@ -126,18 +114,14 @@ public class MessageInfraController implements InfrastructureController {
     /**
      * 按目标查询评论列表（已嵌套子评论）。
      *
-     * @param targetType
-     *        目标资源类型
-     * @param targetId
-     *        目标资源主键 ID
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
+     * @param targetType 目标资源类型
+     * @param targetId   目标资源主键 ID
+     * @param page       页码
+     * @param size       每页大小
      * @return 评论分页结果
      */
     @Operation(summary = "按目标查询评论列表")
-    @AuditLog(module = "message", action = "listComments", targetType = "comment")
+    @TraceLog
     @GetMapping("/comments")
     public ResponseEntity<PageResult<CommentAppDto>> listComments(@RequestParam String targetType,
             @RequestParam String targetId, @RequestParam int page, @RequestParam int size) {
@@ -153,8 +137,6 @@ public class MessageInfraController implements InfrastructureController {
         if (size < 1 || size > 100) {
             throw new AccessDeniedException("每页大小必须在 1~100 之间");
         }
-        LogUtils.interfaceLog("接口调用 GET /api/message/comments targetType={} targetId={} page={} size={}", targetType,
-                targetId, page, size);
         PageResult<CommentAppDto> result = messageService
                 .listComments(new CommentPageAppDto(targetType, targetId, page, size));
         return ResponseEntity.ok(result);
@@ -163,12 +145,11 @@ public class MessageInfraController implements InfrastructureController {
     /**
      * 发表评论/回复。
      *
-     * @param request
-     *        发表评论请求
+     * @param request 发表评论请求
      * @return 新创建的评论 DTO
      */
     @Operation(summary = "发表评论/回复")
-    @AuditLog(module = "message", action = "createComment", targetType = "comment")
+    @TraceLog
     @PostMapping("/comments")
     public ResponseEntity<CommentAppDto> createComment(@RequestBody CommentCreateInfraRequest request) {
         if (request == null) {
@@ -176,8 +157,6 @@ public class MessageInfraController implements InfrastructureController {
         }
         request.validate();
         String userId = currentUserId();
-        LogUtils.interfaceLog("接口调用 POST /api/message/comments targetType={} targetId={} parentId={} userId={}",
-                request.getTargetType(), request.getTargetId(), request.getParentId(), userId);
         CommentAppDto dto = messageService.createComment(request.toCommand(), userId);
         return ResponseEntity.status(201).body(dto);
     }
@@ -185,20 +164,17 @@ public class MessageInfraController implements InfrastructureController {
     /**
      * 删除自己发布的评论（软删除）。
      *
-     * @param commentId
-     *        评论 ID
+     * @param commentId 评论 ID
      * @return 无内容响应
      */
     @Operation(summary = "删除自己发布的评论")
-    @AuditLog(module = "message", action = "deleteComment", targetType = "comment")
+    @TraceLog
     @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<Void> deleteComment(@PathVariable String commentId) {
         if (commentId == null || commentId.isBlank()) {
             throw new AccessDeniedException("评论 ID 不能为空");
         }
         String userId = currentUserId();
-        LogUtils.interfaceLog("接口调用 DELETE /api/message/comments/{commentId} commentId={} userId={}", commentId,
-                userId);
         messageService.deleteComment(commentId, userId);
         return ResponseEntity.noContent().build();
     }

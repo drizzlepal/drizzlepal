@@ -67,10 +67,7 @@ class CommonInfrastructureAutoConfigurationTest {
     static class CustomDomainLogger implements DomainLogger {
 
         @Override
-        public void operation(String format, Object... args) {}
-
-        @Override
-        public void operation(Throwable throwable, String format, Object... args) {}
+        public void trace(String format, Object... args) {}
 
         @Override
         public void audit(String format, Object... args) {}

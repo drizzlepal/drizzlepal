@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -46,10 +46,8 @@ public class ToolAdminInfraController implements InfrastructureController {
     /**
      * 构造工具管理控制器。
      *
-     * @param toolAdminService
-     *        工具管理服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param toolAdminService     工具管理服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ToolAdminInfraController(ToolAdminAppService toolAdminService, TokenContextProvider tokenContextProvider) {
         this.toolAdminService = toolAdminService;
@@ -58,11 +56,9 @@ public class ToolAdminInfraController implements InfrastructureController {
 
     /** 创建工具。 */
     @Operation(summary = "创建工具")
-    @AuditLog(module = "tool", action = "create", targetType = "tool")
+    @TraceLog
     @PostMapping
     public ResponseEntity<ToolInfraResult> create(@Valid @RequestBody ToolCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/tools create code={} name={}", request.getCode(),
-                request.getName());
         CreateToolAppDto command = new CreateToolAppDto(request.getCode(), request.getName(), request.getDescription(),
                 request.getCategory(), request.getIcon(), request.getEnabled(), request.getSortOrder(),
                 request.getTagIds());
@@ -71,11 +67,11 @@ public class ToolAdminInfraController implements InfrastructureController {
 
     /** 更新工具。 */
     @Operation(summary = "更新工具")
-    @AuditLog(module = "tool", action = "update", targetType = "tool")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<ToolInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ToolUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/tools/{id} update id={}", id);
+
         UpdateToolAppDto command = new UpdateToolAppDto(id, request.getName(), request.getDescription(),
                 request.getCategory(), request.getIcon(), request.getEnabled(), request.getSortOrder(),
                 request.getTagIds());
@@ -83,34 +79,28 @@ public class ToolAdminInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询工具详情")
-    @AuditLog(module = "tool-admin", action = "findById", targetType = "tool")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<ToolInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tools/{id} findById id={}", id);
+
         return ResponseEntity.ok(toResponse(toolAdminService.findById(id, currentOperatorId())));
     }
 
     /**
      * 分页查询工具（含停用）。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页数量
-     * @param keyword
-     *        搜索关键字
-     * @param category
-     *        分类过滤
+     * @param page     页码
+     * @param size     每页数量
+     * @param keyword  搜索关键字
+     * @param category 分类过滤
      * @return 工具分页响应
      */
     @Operation(summary = "分页查询工具")
-    @AuditLog(module = "tool-admin", action = "page", targetType = "tool")
+    @TraceLog
     @GetMapping
     public ResponseEntity<ToolPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tools page page={} size={} keyword={} category={}", page, size,
-                keyword, category);
         PageResult<ToolAppDto> result = toolAdminService.page(new Pageable(page, size), keyword, category,
                 currentOperatorId());
         return ResponseEntity.ok(new ToolPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
@@ -120,15 +110,14 @@ public class ToolAdminInfraController implements InfrastructureController {
     /**
      * 删除工具。
      *
-     * @param id
-     *        工具标识
+     * @param id 工具标识
      * @return 无内容响应
      */
     @Operation(summary = "删除工具")
-    @AuditLog(module = "tool", action = "delete", targetType = "tool")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/tools/{id} delete id={}", id);
+
         toolAdminService.delete(id, currentOperatorId());
         return ResponseEntity.noContent().build();
     }

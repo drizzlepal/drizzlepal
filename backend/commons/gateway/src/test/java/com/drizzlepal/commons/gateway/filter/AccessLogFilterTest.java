@@ -55,7 +55,7 @@ class AccessLogFilterTest {
         TestIo.output("message", appender.list.isEmpty() ? "" : appender.list.get(0).getFormattedMessage());
         assertEquals(1, appender.list.size());
         ILoggingEvent event = appender.list.get(0);
-        assertTrue(event.getMarker().equals(LogMarkers.INTERFACE));
+        assertTrue(event.getMarker().equals(LogMarkers.TRACE));
         String message = event.getFormattedMessage();
         assertTrue(message.contains("ACCESS GET /api/test"));
         assertTrue(message.contains("status=201"));

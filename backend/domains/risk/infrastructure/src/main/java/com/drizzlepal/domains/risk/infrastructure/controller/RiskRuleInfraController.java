@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -41,14 +41,12 @@ public class RiskRuleInfraController implements InfrastructureController {
 
     /** 分页查询风控规则。 */
     @Operation(summary = "分页查询风控规则")
-    @AuditLog(module = "risk-rule", action = "pageRules", targetType = "rule")
+    @TraceLog
     @GetMapping
     public ResponseEntity<RiskRulePageInfraResult> pageRules(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String code,
             @RequestParam(required = false) String name, @RequestParam(required = false) String scene,
             @RequestParam(required = false) String status) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules page={} size={} scene={} status={}", page, size, scene,
-                status);
         PageResult<com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj> result = riskAdminService
                 .page(code, name, scene, status, page, size);
         return ResponseEntity
@@ -58,20 +56,20 @@ public class RiskRuleInfraController implements InfrastructureController {
 
     /** 新建风控规则。 */
     @Operation(summary = "新建风控规则")
-    @AuditLog(module = "risk-rule", action = "create", targetType = "rule")
+    @TraceLog
     @PostMapping
     public ResponseEntity<RiskRuleInfraResult> createRule(@RequestParam String code, @RequestParam String name,
             @RequestParam String scene, @RequestParam int priority, @RequestParam String conditionsJson,
             @RequestParam String action, @RequestParam(required = false) String message,
             @RequestParam String operatorId) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/rules code={} scene={} priority={}", code, scene, priority);
+
         com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj rule = riskAdminService.create(code,
                 name, scene, priority, conditionsJson, action, message, operatorId);
         return ResponseEntity.ok(toResponse(rule));
     }
 
     @Operation(summary = "启用风控规则")
-    @AuditLog(module = "risk-rule", action = "enable", targetType = "rule")
+    @TraceLog
     @PutMapping("/{id}/enable")
     public ResponseEntity<Void> enableRule(@PathVariable String id, @RequestParam String operatorId) {
         riskAdminService.enable(id, operatorId);
@@ -79,7 +77,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "停用风控规则")
-    @AuditLog(module = "risk-rule", action = "disable", targetType = "rule")
+    @TraceLog
     @PutMapping("/{id}/disable")
     public ResponseEntity<Void> disableRule(@PathVariable String id, @RequestParam String operatorId) {
         riskAdminService.disable(id, operatorId);
@@ -87,7 +85,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "删除风控规则")
-    @AuditLog(module = "risk-rule", action = "delete", targetType = "rule")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRule(@PathVariable String id) {
         riskAdminService.delete(id);
@@ -96,10 +94,10 @@ public class RiskRuleInfraController implements InfrastructureController {
 
     /** 查询风控规则详情。 */
     @Operation(summary = "查询风控规则详情")
-    @AuditLog(module = "risk-rule", action = "ruleDetail", targetType = "rule")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<RiskRuleInfraResult> ruleDetail(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/rules/{id} id={}", id);
+
         com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj rule = riskAdminService.detail(id);
         return ResponseEntity.ok(toResponse(rule));
     }

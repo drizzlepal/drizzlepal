@@ -9,6 +9,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Marker;
 
+import com.drizzlepal.commons.logging.sink.FileLogOutputStrategy;
+import com.drizzlepal.commons.logging.sink.LogOutputStrategies;
+import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
+import com.drizzlepal.commons.logging.sink.LogOutputStrategyProvider;
+
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
 import ch.qos.logback.core.util.OptionHelper;

@@ -64,20 +64,13 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     /**
      * 构造标签管理服务。
      *
-     * @param tagRepository
-     *        标签仓储
-     * @param tagCategoryRepository
-     *        标签类别仓储
-     * @param tagQuery
-     *        标签查询
-     * @param tagCachePort
-     *        标签缓存失效端口
-     * @param domainLogger
-     *        领域日志
-     * @param tagAuthorizationPort
-     *        标签授权端口
-     * @param tagReferencePort
-     *        标签跨域引用端口
+     * @param tagRepository         标签仓储
+     * @param tagCategoryRepository 标签类别仓储
+     * @param tagQuery              标签查询
+     * @param tagCachePort          标签缓存失效端口
+     * @param domainLogger          领域日志
+     * @param tagAuthorizationPort  标签授权端口
+     * @param tagReferencePort      标签跨域引用端口
      */
     public TagAppServiceImpl(TagRepositoryDomainRepository tagRepository,
             TagCategoryRepositoryDomainRepository tagCategoryRepository, TagCachePortDomainPort tagCachePort,
@@ -110,7 +103,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         tag.setCreatedBy(operatorId);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.operation("创建标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
+        domainLogger.trace("创建标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
                 tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
         return toResult(tag);
     }
@@ -140,7 +133,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         tag.replaceAliases(aliases);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.operation("更新标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
+        domainLogger.trace("更新标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
                 tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
         return toResult(tag);
     }
@@ -184,8 +177,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
     public PageResult<TagAppDto> page(Pageable pageable, String keyword, String categoryId, String operatorId) {
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
-        TagCategoryIdDomainValueObj tagCategoryId = categoryId == null || categoryId.isBlank()
-                ? null
+        TagCategoryIdDomainValueObj tagCategoryId = categoryId == null || categoryId.isBlank() ? null
                 : new TagCategoryIdDomainValueObj(categoryId);
         PageResult<TagDomainAggregate> tagPage;
         if (scope == null) {
@@ -215,7 +207,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         }
         tagRepository.deleteById(tagId);
         tagCachePort.evictAll();
-        domainLogger.operation("删除标签 tagId={}", tagId.getValue());
+        domainLogger.trace("删除标签 tagId={}", tagId.getValue());
     }
 
     @Override
@@ -238,7 +230,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         target = tagRepository.save(target);
         tagRepository.deleteById(sourceId);
         tagCachePort.evictAll();
-        domainLogger.operation("合并标签 sourceId={} targetId={} remapped={}", sourceId.getValue(), targetId.getValue(),
+        domainLogger.trace("合并标签 sourceId={} targetId={} remapped={}", sourceId.getValue(), targetId.getValue(),
                 remapped);
         return toResult(target);
     }

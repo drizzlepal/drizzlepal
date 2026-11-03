@@ -31,10 +31,8 @@ public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle, Infr
     /**
      * 构造采集挂载器。
      *
-     * @param buffer
-     *        采集有界缓冲
-     * @param serviceName
-     *        当前服务标识
+     * @param buffer      采集有界缓冲
+     * @param serviceName 当前服务标识
      */
     public RuntimeLogCollectorMountInfraConfig(AuditIngestAppDto buffer, String serviceName) {
         this.buffer = buffer;
@@ -72,6 +70,6 @@ public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle, Infr
     }
 
     /** 挂载记录（logger + appender 配对，便于 stop 时逐一摘除）。 */
-    private record AppenderHandleInfraConfig(Logger logger,
-            RuntimeLogCollectorAppenderInfraConfig appender) implements InfrastructureConfig {}
+    private record AppenderHandleInfraConfig(Logger logger, RuntimeLogCollectorAppenderInfraConfig appender)
+            implements InfrastructureConfig {}
 }

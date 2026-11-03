@@ -95,8 +95,7 @@ public class GlobalExceptionHandler {
      * 这里向下解包并把真实错误信息回传。
      * </p>
      *
-     * @param ex
-     *        解析异常
+     * @param ex 解析异常
      * @return 统一错误响应
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -51,16 +51,11 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
     /**
      * 构造简历应用服务。
      *
-     * @param resumeRepository
-     *        简历仓储
-     * @param skillRepository
-     *        技能仓储
-     * @param projectRepository
-     *        项目经历仓储
-     * @param templateRepository
-     *        模板仓储
-     * @param domainLogger
-     *        领域日志
+     * @param resumeRepository   简历仓储
+     * @param skillRepository    技能仓储
+     * @param projectRepository  项目经历仓储
+     * @param templateRepository 模板仓储
+     * @param domainLogger       领域日志
      */
     public ResumeAppServiceImpl(ResumeRepositoryDomainRepository resumeRepository,
             SkillRepositoryDomainRepository skillRepository,
@@ -79,8 +74,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
                 new ResumeIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getTargetPosition(), null, command.getTemplateId(), command.getProfile(), List.of(), List.of());
         resume = resumeRepository.save(resume);
-        domainLogger.operation("创建简历 resumeId={} ownerId={} name={}", resume.getId().getValue(), ownerId,
-                resume.getName());
+        domainLogger.trace("创建简历 resumeId={} ownerId={} name={}", resume.getId().getValue(), ownerId, resume.getName());
         return detailResult(resume);
     }
 
@@ -95,7 +89,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
             resume.setStatus(command.getStatus());
         }
         resume = resumeRepository.save(resume);
-        domainLogger.operation("更新简历 resumeId={} ownerId={} status={}", resume.getId().getValue(), ownerId,
+        domainLogger.trace("更新简历 resumeId={} ownerId={} status={}", resume.getId().getValue(), ownerId,
                 resume.getStatus().name());
         return detailResult(resume);
     }
@@ -118,7 +112,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
         ResumeDomainAggregate resume = requireOwnedResume(id, ownerId);
         resumeRepository.deleteRelationsByResumeId(resume.getId().getValue());
         resumeRepository.deleteById(resume.getId());
-        domainLogger.operation("删除简历 resumeId={} ownerId={}", resume.getId().getValue(), ownerId);
+        domainLogger.trace("删除简历 resumeId={} ownerId={}", resume.getId().getValue(), ownerId);
     }
 
     @Override
@@ -128,7 +122,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
         List<String> normalized = resume.getSkillIds();
         requireSkillsExist(normalized);
         resumeRepository.replaceSkills(resumeId, normalized);
-        domainLogger.operation("替换简历技能 resumeId={} skillCount={}", resumeId, normalized.size());
+        domainLogger.trace("替换简历技能 resumeId={} skillCount={}", resumeId, normalized.size());
     }
 
     @Override
@@ -138,7 +132,7 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
         List<String> normalized = resume.getProjectIds();
         requireProjectsExist(normalized);
         resumeRepository.replaceProjects(resumeId, normalized);
-        domainLogger.operation("替换简历项目经历 resumeId={} projectCount={}", resumeId, normalized.size());
+        domainLogger.trace("替换简历项目经历 resumeId={} projectCount={}", resumeId, normalized.size());
     }
 
     private ResumeDomainAggregate requireOwnedResume(String id, String ownerId) {

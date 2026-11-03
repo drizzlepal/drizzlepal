@@ -1,4 +1,4 @@
-package com.drizzlepal.commons.logging;
+package com.drizzlepal.commons.logging.sink;
 
 import java.util.Map;
 import java.util.ServiceLoader;

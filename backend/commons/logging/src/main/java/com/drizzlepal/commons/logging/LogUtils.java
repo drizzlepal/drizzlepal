@@ -24,24 +24,9 @@ public final class LogUtils {
 
     private LogUtils() {}
 
-    /** 记录一条操作日志（INFO 级别，带 OPERATION Marker）。 */
-    public static void operation(String format, Object... args) {
-        log(LogMarkers.OPERATION, Level.INFO, null, format, args);
-    }
-
-    /** 记录一条带异常的操作日志（ERROR 级别，带 OPERATION Marker）。 */
-    public static void operation(Throwable throwable, String format, Object... args) {
-        log(LogMarkers.OPERATION, Level.ERROR, throwable, format, args);
-    }
-
-    /** 记录一条接口日志（INFO 级别，带 INTERFACE Marker）。 */
-    public static void interfaceLog(String format, Object... args) {
-        log(LogMarkers.INTERFACE, Level.INFO, null, format, args);
-    }
-
-    /** 记录一条带异常的接口日志（ERROR 级别，带 INTERFACE Marker）。 */
-    public static void interfaceLog(Throwable throwable, String format, Object... args) {
-        log(LogMarkers.INTERFACE, Level.ERROR, throwable, format, args);
+    /** 记录一条追踪日志（INFO 级别，带 TRACE Marker）。 */
+    public static void trace(String format, Object... args) {
+        log(LogMarkers.TRACE, Level.INFO, null, format, args);
     }
 
     /** 记录一条审计日志（INFO 级别，带 AUDIT Marker）。 */

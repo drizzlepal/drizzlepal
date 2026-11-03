@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.dto.SystemBackupAppDto;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
@@ -55,12 +55,9 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
     /**
      * 构造系统数据备份接口。
      *
-     * @param systemBackupService
-     *        系统数据备份应用服务
-     * @param tokenContextProvider
-     *        操作者令牌上下文
-     * @param authorizationService
-     *        授权校验服务
+     * @param systemBackupService  系统数据备份应用服务
+     * @param tokenContextProvider 操作者令牌上下文
+     * @param authorizationService 授权校验服务
      */
     public SystemBackupAdminInfraController(SystemBackupAppService systemBackupService,
             TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService) {
@@ -76,12 +73,12 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @PostMapping
     @Operation(summary = "导出全库数据", description = "将全部非系统 schema 业务表导出为 upsert SQL 压缩包并记录备份")
-    @AuditLog(module = "auth-system-backup", action = "export", targetType = "backup")
+    @TraceLog
     public SystemBackupDto exportBackup() {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_EXPORT);
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_EXPORT);
-        LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups export operatorId={}", operatorId);
+
         return toDto(systemBackupService.exportBackup(operatorId));
     }
 
@@ -92,11 +89,11 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @GetMapping
     @Operation(summary = "查询备份记录", description = "按创建时间倒序返回最近 100 条备份记录")
-    @AuditLog(module = "auth-system-backup", action = "listBackups", targetType = "backup")
+    @TraceLog
     public List<SystemBackupDto> listBackups() {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
-        LogUtils.interfaceLog("接口调用 GET /api/admin/system-backups list operatorId={}", operatorId);
+
         return systemBackupService.listBackups(operatorId).stream().map(SystemBackupAdminInfraController::toDto)
                 .toList();
     }
@@ -104,17 +101,16 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
     /**
      * 获取指定备份的临时下载地址。
      *
-     * @param id
-     *        备份记录标识
+     * @param id 备份记录标识
      * @return 下载地址
      */
     @GetMapping("/{id}/download")
     @Operation(summary = "获取备份下载地址", description = "返回备份压缩包的临时预签名下载地址")
-    @AuditLog(module = "auth-system-backup", action = "download", targetType = "backup")
+    @TraceLog
     public SystemBackupDownloadDto downloadBackup(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
-        LogUtils.interfaceLog("接口调用 GET /api/admin/system-backups/{id}/download operatorId={} id={}", operatorId, id);
+
         var result = systemBackupService.resolveDownload(id, operatorId);
         return new SystemBackupDownloadDto(result.url(), result.fileName());
     }
@@ -122,22 +118,18 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
     /**
      * 从本地上传的备份压缩包导入数据（纯 upsert，不删除既有数据）。
      *
-     * @param file
-     *        备份压缩包
+     * @param file 备份压缩包
      * @return 导入结果摘要
-     * @throws IOException
-     *         读取上传文件失败
+     * @throws IOException 读取上传文件失败
      */
     @PostMapping("/import")
     @Operation(summary = "上传备份导入", description = "解析上传的备份压缩包并在单事务内执行 upsert 导入")
-    @AuditLog(module = "auth-system-backup", action = "import", targetType = "backup")
+    @TraceLog
     public SystemBackupImportDto importFromFile(@RequestParam("file") MultipartFile file) throws IOException {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
         String fileName = file.getOriginalFilename() == null ? DEFAULT_FILE_NAME : file.getOriginalFilename();
-        LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/import operatorId={} fileName={}", operatorId,
-                fileName);
         var result = systemBackupService.importFromUpload(file.getInputStream(), fileName, operatorId);
         return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
                 result.durationMs());
@@ -146,18 +138,17 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
     /**
      * 从已存储备份导入数据（纯 upsert，不删除既有数据）。
      *
-     * @param id
-     *        备份记录标识
+     * @param id 备份记录标识
      * @return 导入结果摘要
      */
     @PostMapping("/{id}/import")
     @Operation(summary = "从已存储备份导入", description = "按备份记录从对象存储读取压缩包并执行 upsert 导入")
-    @AuditLog(module = "auth-system-backup", action = "importFromStored", targetType = "backup")
+    @TraceLog
     public SystemBackupImportDto importFromStored(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
-        LogUtils.interfaceLog("接口调用 POST /api/admin/system-backups/{id}/import operatorId={} id={}", operatorId, id);
+
         var result = systemBackupService.importFromStored(id, operatorId);
         return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
                 result.durationMs());
@@ -166,18 +157,17 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
     /**
      * 删除备份记录及其存储对象。
      *
-     * @param id
-     *        备份记录标识
+     * @param id 备份记录标识
      * @return 204 无内容
      */
     @DeleteMapping("/{id}")
     @Operation(summary = "删除备份", description = "删除备份记录并移除对象存储中的压缩包")
-    @AuditLog(module = "auth-system-backup", action = "delete", targetType = "backup")
+    @TraceLog
     public ResponseEntity<Void> deleteBackup(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, API_DELETE);
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_DELETE);
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/system-backups/{id} operatorId={} id={}", operatorId, id);
+
         systemBackupService.deleteBackup(id, operatorId);
         return ResponseEntity.noContent().build();
     }

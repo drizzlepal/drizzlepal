@@ -8,7 +8,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.audit.api.AuditLogRpcApi;
+import com.drizzlepal.domains.audit.api.TraceLogRpcApi;
 import com.drizzlepal.domains.audit.api.command.LoginAuditRpcApiCommand;
 import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
@@ -18,17 +18,16 @@ import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
  */
 @Component
 @DubboService
-public class AuditLogInfraApi implements AuditLogRpcApi, InfrastructureApi {
+public class TraceLogInfraApi implements TraceLogRpcApi, InfrastructureApi {
 
     private final AuditIngestAppService ingestService;
 
     /**
      * 构造跨域审计门面实现。
      *
-     * @param ingestService
-     *        审计采集应用服务
+     * @param ingestService 审计采集应用服务
      */
-    public AuditLogInfraApi(AuditIngestAppService ingestService) {
+    public TraceLogInfraApi(AuditIngestAppService ingestService) {
         this.ingestService = ingestService;
     }
 

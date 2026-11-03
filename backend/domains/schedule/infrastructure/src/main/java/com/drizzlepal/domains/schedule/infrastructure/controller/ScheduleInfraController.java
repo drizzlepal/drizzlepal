@@ -16,8 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.schedule.application.dto.CreateScheduleAppDto;
@@ -48,10 +47,8 @@ public class ScheduleInfraController implements InfrastructureController {
     /**
      * 构造个人日程控制器。
      *
-     * @param scheduleService
-     *        日程应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param scheduleService      日程应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ScheduleInfraController(ScheduleAppService scheduleService, TokenContextProvider tokenContextProvider) {
         this.scheduleService = scheduleService;
@@ -59,50 +56,45 @@ public class ScheduleInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "创建个人日程")
-    @AuditLog(module = "schedule", action = "create", targetType = "schedule")
+    @TraceLog
     @PostMapping
     public ResponseEntity<ScheduleInfraResult> create(@Valid @RequestBody ScheduleCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/schedules create title={}", request.getTitle());
+
         return ResponseEntity.ok(toResponse(scheduleService.create(toCreateCommand(request), currentUserId())));
     }
 
     @Operation(summary = "更新个人日程")
-    @AuditLog(module = "schedule", action = "update", targetType = "schedule")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<ScheduleInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ScheduleUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/schedules/{id} update id={}", id);
+
         return ResponseEntity.ok(toResponse(scheduleService.update(toUpdateCommand(id, request), currentUserId())));
     }
 
     @Operation(summary = "查询个人日程详情")
-    @AuditLog(module = "schedule", action = "findById", targetType = "schedule")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<ScheduleInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/schedules/{id} findById id={}", id);
+
         return ResponseEntity.ok(toResponse(scheduleService.findById(id, currentUserId())));
     }
 
     /**
      * 按时间范围查询个人日程。
      *
-     * @param startTime
-     *        起始时间
-     * @param endTime
-     *        结束时间
-     * @param tagIds
-     *        标签标识列表
+     * @param startTime 起始时间
+     * @param endTime   结束时间
+     * @param tagIds    标签标识列表
      * @return 日程响应列表
      */
     @Operation(summary = "按时间范围查询个人日程")
-    @AuditLog(module = "schedule", action = "findRange", targetType = "schedule")
+    @TraceLog
     @GetMapping
     public ResponseEntity<List<ScheduleInfraResult>> findRange(
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime startTime,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endTime,
             @RequestParam(required = false) List<String> tagIds) {
-        LogUtils.interfaceLog("接口调用 GET /api/schedules range startTime={} endTime={} tagIds={}", startTime, endTime,
-                tagIds);
         return ResponseEntity.ok(scheduleService.findRange(currentUserId(), startTime, endTime, tagIds).stream()
                 .map(this::toResponse).toList());
     }
@@ -110,24 +102,23 @@ public class ScheduleInfraController implements InfrastructureController {
     /**
      * 删除个人日程。
      *
-     * @param id
-     *        日程标识
+     * @param id 日程标识
      * @return 无内容响应
      */
     @Operation(summary = "删除个人日程")
-    @AuditLog(module = "schedule", action = "delete", targetType = "schedule")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/schedules/{id} delete id={}", id);
+
         scheduleService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "获取日程标签类别树（含标签）")
-    @AuditLog(module = "schedule", action = "getTagTree", targetType = "schedule")
+    @TraceLog
     @GetMapping("/tags/tree")
     public ResponseEntity<List<ScheduleTagTreeInfraResult>> getTagTree() {
-        LogUtils.interfaceLog("接口调用 GET /api/schedules/tags/tree getTagTree");
+
         return ResponseEntity.ok(scheduleService.getTagTree().stream().map(this::toTagTreeResponse).toList());
     }
 

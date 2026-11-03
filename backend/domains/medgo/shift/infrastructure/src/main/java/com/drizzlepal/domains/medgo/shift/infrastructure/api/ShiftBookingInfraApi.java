@@ -5,7 +5,6 @@ import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.medgo.shift.api.ShiftRpcApi;
 import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResult;
 import com.drizzlepal.domains.medgo.shift.domain.exception.ShiftClosedExceptionDomainException;
@@ -33,10 +32,8 @@ public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
     /**
      * 构造号源排班 Dubbo 门面实现。
      *
-     * @param doctorShiftRepository
-     *        号源排班仓储
-     * @param staffingQueryPort
-     *        科室医生查询端口
+     * @param doctorShiftRepository 号源排班仓储
+     * @param staffingQueryPort     科室医生查询端口
      */
     public ShiftBookingInfraApi(DoctorShiftRepositoryDomainRepository doctorShiftRepository,
             StaffingQueryPortDomainPort staffingQueryPort) {
@@ -46,13 +43,13 @@ public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
 
     @Override
     public ShiftBookingInfoRpcApiResult findByShiftId(String shiftId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 ShiftRpcApi.findByShiftId shiftId={}", shiftId);
+
         return toResult(toInfo(requireShift(shiftId)));
     }
 
     @Override
     public void tryOccupy(String shiftId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 ShiftRpcApi.tryOccupy shiftId={}", shiftId);
+
         if (doctorShiftRepository.tryOccupy(shiftId)) {
             return;
         }
@@ -65,7 +62,7 @@ public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
 
     @Override
     public void release(String shiftId) {
-        LogUtils.interfaceLog("Dubbo 门面调用 ShiftRpcApi.release shiftId={}", shiftId);
+
         doctorShiftRepository.release(shiftId);
     }
 

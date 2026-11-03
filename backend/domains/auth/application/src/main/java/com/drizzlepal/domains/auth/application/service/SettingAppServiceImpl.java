@@ -28,12 +28,9 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     /**
      * 构造设置管理服务。
      *
-     * @param settingRepository
-     *        设置仓储
-     * @param authorizationService
-     *        授权服务
-     * @param domainLogger
-     *        领域日志
+     * @param settingRepository    设置仓储
+     * @param authorizationService 授权服务
+     * @param domainLogger         领域日志
      */
     public SettingAppServiceImpl(SettingRepositoryDomainRepository settingRepository,
             AuthorizationAppService authorizationService, DomainLogger domainLogger) {
@@ -58,7 +55,7 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
-        domainLogger.operation("创建设置项 operatorId={} code={}", operatorId, command.code());
+        domainLogger.trace("创建设置项 operatorId={} code={}", operatorId, command.code());
         return toResult(saved);
     }
 
@@ -89,7 +86,7 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
-        domainLogger.operation("更新设置项 operatorId={} id={}", operatorId, command.id());
+        domainLogger.trace("更新设置项 operatorId={} id={}", operatorId, command.id());
         return toResult(saved);
     }
 
@@ -97,7 +94,7 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     public void delete(String id, String operatorId) {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.delete");
         settingRepository.deleteById(new SettingIdDomainValueObj(id), operatorId);
-        domainLogger.operation("删除设置项 operatorId={} id={}", operatorId, id);
+        domainLogger.trace("删除设置项 operatorId={} id={}", operatorId, id);
     }
 
     @Override
@@ -135,7 +132,7 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.settingId()));
         setting.setTagIds(command.tagIds());
         settingRepository.save(setting);
-        domainLogger.operation("更新设置项标签 operatorId={} settingId={}", operatorId, command.settingId());
+        domainLogger.trace("更新设置项标签 operatorId={} settingId={}", operatorId, command.settingId());
     }
 
     @Override

@@ -21,11 +21,11 @@ class DomainLoggerAdapterTest {
 
         Throwable throwable = new IllegalStateException("boom");
         try (MockedStatic<LogUtils> logUtils = Mockito.mockStatic(LogUtils.class)) {
-            adapter.operation("op-%s", 1);
-            logUtils.verify(() -> LogUtils.operation("op-%s", 1));
+            adapter.trace("op-%s", 1);
+            logUtils.verify(() -> LogUtils.trace("op-%s", 1));
 
-            adapter.operation(throwable, "op-th-%s", 2);
-            logUtils.verify(() -> LogUtils.operation(throwable, "op-th-%s", 2));
+            adapter.error(throwable, "op-th-%s", 2);
+            logUtils.verify(() -> LogUtils.error(throwable, "op-th-%s", 2));
         }
 
         TestIo.output("delegated", "operation verified");

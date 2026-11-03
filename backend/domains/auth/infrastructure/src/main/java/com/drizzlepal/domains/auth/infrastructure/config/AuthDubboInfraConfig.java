@@ -1,6 +1,6 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
-import com.drizzlepal.domains.audit.api.AuditLogRpcApi;
+import com.drizzlepal.domains.audit.api.TraceLogRpcApi;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.tag.api.TagRpcApi;
 
@@ -24,10 +24,10 @@ public class AuthDubboInfraConfig implements InfrastructureConfig {
         return builder.build();
     }
 
-    @Bean("auditLogApiService")
-    public ReferenceBean<AuditLogRpcApi> auditLogApiService() {
+    @Bean("traceLogApiService")
+    public ReferenceBean<TraceLogRpcApi> traceLogApiService() {
         ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(AuditLogRpcApi.class);
+        builder.setInterface(TraceLogRpcApi.class);
         builder.setCheck(false);
         return builder.build();
     }

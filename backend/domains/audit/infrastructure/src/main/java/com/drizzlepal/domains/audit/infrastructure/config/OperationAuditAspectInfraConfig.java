@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.AuditRecordPolicyChecker;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.logging.sink.RecordPolicyChecker;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.commons.security.AccessToken;
@@ -25,7 +25,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * 操作审计切面：拦截标注 {@link AuditLog} 的方法，采集模块/动作/参数脱敏摘要并异步入队。
+ * 操作审计切面：拦截标注 {@link TraceLog} 的方法，采集模块/动作/参数脱敏摘要并异步入队。
  */
 @Aspect
 @Component
@@ -41,23 +41,20 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
 
     private final AuditBlacklistInfraConfig blacklist;
 
-    private final AuditRecordPolicyChecker auditRecordPolicyChecker;
+    private final RecordPolicyChecker auditRecordPolicyChecker;
 
     /**
      * 构造操作审计切面。
      *
-     * @param ingestService
-     *        审计采集应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param blacklist
-     *        操作审计黑名单（站长大屏取数等高频接口默认不记录）
-     * @param auditRecordPolicyChecker
-     *        操作审计记录策略检查器（由 {@link AuditLog} 注解属性 {@code recordPolicy} 驱动，通用能力）
+     * @param ingestService            审计采集应用服务
+     * @param tokenContextProvider     令牌上下文提供者
+     * @param blacklist                操作审计黑名单（站长大屏取数等高频接口默认不记录）
+     * @param auditRecordPolicyChecker 操作审计记录策略检查器（由 {@link TraceLog} 注解属性
+     *                                 {@code recordPolicy} 驱动，通用能力）
      */
     public OperationAuditAspectInfraConfig(AuditIngestAppService ingestService,
             TokenContextProvider tokenContextProvider, AuditBlacklistInfraConfig blacklist,
-            AuditRecordPolicyChecker auditRecordPolicyChecker) {
+            RecordPolicyChecker auditRecordPolicyChecker) {
         this.ingestService = ingestService;
         this.tokenContextProvider = tokenContextProvider;
         this.blacklist = blacklist;
@@ -67,15 +64,12 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
     /**
      * 环绕通知：执行目标方法并采集审计事件。
      *
-     * @param joinPoint
-     *        切点
-     * @param auditLog
-     *        审计注解
+     * @param joinPoint 切点
+     * @param traceLog  审计注解
      * @return 目标方法返回值
-     * @throws Throwable
-     *         目标方法异常（透传不打断业务，审计失败仅记录丢弃）
+     * @throws Throwable 目标方法异常（透传不打断业务，审计失败仅记录丢弃）
      */
-    @Around("@annotation(com.drizzlepal.commons.logging.AuditLog)")
+    @Around("@annotation(com.drizzlepal.commons.logging.annotation.TraceLog)")
     public Object aroundAnnotated(ProceedingJoinPoint joinPoint) throws Throwable {
         long start = System.currentTimeMillis();
         String result = RESULT_SUCCESS;
@@ -94,20 +88,16 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
     private void enqueueAuditEvent(ProceedingJoinPoint joinPoint, String result, String errorCode, int costMs) {
         try {
             MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-            AuditLog annotation = signature.getMethod().getAnnotation(AuditLog.class);
+            TraceLog annotation = signature.getMethod().getAnnotation(TraceLog.class);
             GatewayRequestContext gateway = GatewayRequestContext.current();
             AccessToken token = tokenContextProvider.get().orElse(null);
-            String module = StringUtils.hasText(annotation.module())
-                    ? annotation.module()
-                    : moduleOf(signature.getDeclaringType().getSimpleName());
-            String action = StringUtils.hasText(annotation.action())
-                    ? annotation.action()
-                    : signature.getMethod().getName();
+            String module = moduleOf(signature.getDeclaringType().getSimpleName());
+            String action = signature.getMethod().getName();
             // 从当前请求上下文中提取客户端 IP、HTTP 方法、请求路径、traceId；缺省时回退到 null
             String clientIp = gateway == null ? null : gateway.getClientIp();
             String httpMethod = gateway == null ? null : gateway.getMethod();
             String path = gateway == null ? null : gateway.getPath();
-            // 按注解属性 {@link AuditLog#recordPolicy()} 判断是否记录（通用能力，下沉 commons/logging）
+            // 按注解属性 {@link TraceLog#recordPolicy()} 判断是否记录（通用能力，下沉 commons/logging）
             if (path != null && !auditRecordPolicyChecker.shouldRecord(annotation, path)) {
                 return;
             }
@@ -129,12 +119,10 @@ public class OperationAuditAspectInfraConfig implements InfrastructureConfig {
                     userAgent = request.getHeader("User-Agent");
                 }
             }
-            ingestService.enqueueOperation(
-                    new OperationAuditAppDto(null, traceId, LocalDateTime.now(),
-                            token == null ? null : token.getUserId(), token == null ? null : token.getUsername(),
-                            module, action, httpMethod, path, annotation.targetType(),
-                            null, AuditParamsDigestInfraConfig.digest(joinPoint.getArgs()), result, errorCode, clientIp,
-                            userAgent, deviceId, costMs));
+            ingestService.enqueueOperation(new OperationAuditAppDto(null, traceId, LocalDateTime.now(),
+                    token == null ? null : token.getUserId(), token == null ? null : token.getUsername(), module,
+                    action, httpMethod, path, null, null, AuditParamsDigestInfraConfig.digest(joinPoint.getArgs()),
+                    result, errorCode, clientIp, userAgent, deviceId, costMs));
         } catch (RuntimeException exception) {
             LogUtils.warn("采集操作审计事件失败 result={} reason={}", result, exception.getMessage());
         }

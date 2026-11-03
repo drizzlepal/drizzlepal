@@ -33,14 +33,10 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
     /**
      * 构造设置值服务。
      *
-     * @param settingRepository
-     *        设置仓储
-     * @param settingValueRepository
-     *        设置值仓储
-     * @param domainLogger
-     *        领域日志
-     * @param objectMapper
-     *        JSON对象映射器
+     * @param settingRepository      设置仓储
+     * @param settingValueRepository 设置值仓储
+     * @param domainLogger           领域日志
+     * @param objectMapper           JSON对象映射器
      */
     public SettingValueAppServiceImpl(SettingRepositoryDomainRepository settingRepository,
             SettingValueRepositoryDomainRepository settingValueRepository, DomainLogger domainLogger,
@@ -75,7 +71,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         }
         value.markUpdated(userId);
         settingValueRepository.save(value);
-        domainLogger.operation("更新用户设置 userId={} code={}", userId, code);
+        domainLogger.trace("更新用户设置 userId={} code={}", userId, code);
         return toResult(setting, value);
     }
 
@@ -141,7 +137,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         }
         value.markUpdated(operatorId);
         settingValueRepository.save(value);
-        domainLogger.operation("更新系统设置 operatorId={} code={}", operatorId, code);
+        domainLogger.trace("更新系统设置 operatorId={} code={}", operatorId, code);
         return toResult(setting, value);
     }
 

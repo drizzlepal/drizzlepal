@@ -52,7 +52,7 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
                 info.getDoctorTitle(), info.getShiftId(), info.getDate(), info.getPeriod(), info.getFee(),
                 command.getRemark());
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.operation("创建挂号单 orderId={} serialNo={} shiftId={} fee={}", saved.getId().getValue(),
+        domainLogger.trace("创建挂号单 orderId={} serialNo={} shiftId={} fee={}", saved.getId().getValue(),
                 saved.getSerialNo(), saved.getShiftId(), saved.getFee());
         return toResult(saved);
     }
@@ -63,7 +63,7 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
         RegistrationOrderDomainAggregate order = requireOwnedOrder(orderId, sessionId);
         order.pay(channel);
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.operation("挂号单支付 orderId={} channel={}", orderId, channel);
+        domainLogger.trace("挂号单支付 orderId={} channel={}", orderId, channel);
         return toResult(saved);
     }
 
@@ -74,7 +74,7 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
         order.cancel();
         shiftBookingPort.release(order.getShiftId());
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.operation("取消挂号 orderId={}", orderId);
+        domainLogger.trace("取消挂号 orderId={}", orderId);
         return toResult(saved);
     }
 

@@ -9,20 +9,14 @@ import org.slf4j.MarkerFactory;
  */
 public final class LogMarkers {
 
-    /** 操作日志分类名。 */
-    public static final String OPERATION_NAME = "OPERATION";
-
-    /** 接口日志分类名。 */
-    public static final String INTERFACE_NAME = "INTERFACE";
+    /** 追踪日志分类名。 */
+    public static final String TRACE_NAME = "TRACE";
 
     /** 审计日志分类名。 */
     public static final String AUDIT_NAME = "AUDIT";
 
-    /** 操作日志 Marker。 */
-    public static final Marker OPERATION = MarkerFactory.getMarker(OPERATION_NAME);
-
-    /** 接口日志 Marker。 */
-    public static final Marker INTERFACE = MarkerFactory.getMarker(INTERFACE_NAME);
+    /** 追踪日志 Marker。 */
+    public static final Marker TRACE = MarkerFactory.getMarker(TRACE_NAME);
 
     /** 审计日志 Marker。 */
     public static final Marker AUDIT = MarkerFactory.getMarker(AUDIT_NAME);

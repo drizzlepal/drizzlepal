@@ -48,7 +48,7 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
         PermissionDomainAggregate permission = new PermissionDomainAggregate(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
         permissionCachePort.evictAll();
-        domainLogger.operation("创建权限 permissionId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace("创建权限 permissionId={} name={}", id.getValue(), command.getName());
         return toResult(permission);
     }
 
@@ -65,7 +65,7 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
         permission.setBuiltIn(builtIn);
         permissionRepository.save(permission);
         permissionCachePort.evictAll();
-        domainLogger.operation("更新权限 permissionId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace("更新权限 permissionId={} name={}", id.getValue(), command.getName());
         return toResult(permission);
     }
 
@@ -105,7 +105,7 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
         }
         permissionRepository.deleteById(permissionId);
         permissionCachePort.evictAll();
-        domainLogger.operation("删除权限 permissionId={}", permissionId.getValue());
+        domainLogger.trace("删除权限 permissionId={}", permissionId.getValue());
     }
 
     private void ensureNameUnique(PermissionIdDomainValueObj id, String name) {

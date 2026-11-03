@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.infrastructure.controller.request.RiskCaptchaVerifyInfraRequest;
 import com.drizzlepal.domains.risk.infrastructure.controller.response.RiskCaptchaGenerateInfraResult;
@@ -27,11 +27,11 @@ public class RiskCaptchaInfraController implements InfrastructureController {
 
     /** 生成图形验证码。 */
     @Operation(summary = "生成图形验证码")
-    @AuditLog(module = "risk-captcha", action = "generateCaptcha", targetType = "captcha")
+    @TraceLog
     @GetMapping("/image")
     public ResponseEntity<RiskCaptchaGenerateInfraResult> generateCaptcha(@RequestParam String scene,
             @RequestParam String target) {
-        LogUtils.interfaceLog("接口调用 GET /api/risk/captcha/image scene={} target={}", scene, target);
+
         // TODO: 接入验证码生成服务（Kaptcha/Arcticus 等），此处返回占位
         String captchaId = java.util.UUID.randomUUID().toString().replace("-", "");
         RiskCaptchaGenerateInfraResult response = new RiskCaptchaGenerateInfraResult(captchaId, null);
@@ -40,10 +40,10 @@ public class RiskCaptchaInfraController implements InfrastructureController {
 
     /** 校验图形验证码。 */
     @Operation(summary = "校验图形验证码")
-    @AuditLog(module = "risk-captcha", action = "verify", targetType = "captcha")
+    @TraceLog
     @PostMapping("/verify")
     public ResponseEntity<Boolean> verifyCaptcha(@RequestBody RiskCaptchaVerifyInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/risk/captcha/verify captchaId={}", request.getCaptchaId());
+
         // TODO: 接入验证码校验服务，此处返回占位
         return ResponseEntity.ok(true);
     }

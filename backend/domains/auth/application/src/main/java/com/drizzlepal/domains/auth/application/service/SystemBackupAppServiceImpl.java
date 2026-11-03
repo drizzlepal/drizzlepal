@@ -111,7 +111,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         String fileName = "backup-" + FILE_NAME_TIME_FORMATTER.format(LocalDateTime.now()) + ".zip";
         SystemBackupDomainAggregate saved = systemBackupRepository.save(new SystemBackupDomainAggregate(id, objectKey,
                 fileName, zipBytes.length, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes));
-        domainLogger.operation("导出系统备份 operatorId={} id={} tableCount={} rowCount={} objectCount={} objectBytes={}",
+        domainLogger.trace("导出系统备份 operatorId={} id={} tableCount={} rowCount={} objectCount={} objectBytes={}",
                 operatorId, id, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes);
         return toResult(saved);
     }
@@ -132,7 +132,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
     @Override
     public SystemBackupImportAppDto importFromStored(String id, String operatorId) {
         SystemBackupDomainAggregate backup = requireActive(id);
-        domainLogger.operation("导入系统备份（存量备份）operatorId={} id={}", operatorId, id);
+        domainLogger.trace("导入系统备份（存量备份）operatorId={} id={}", operatorId, id);
         return doImport(backupStoragePort.getObject(backup.getObjectKey()), operatorId);
     }
 
@@ -147,7 +147,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         } catch (IOException e) {
             throw new BackupArchiveInvalidAppException("读取上传的备份文件失败: " + e.getMessage());
         }
-        domainLogger.operation("导入系统备份（上传文件）operatorId={} originalName={}", operatorId, originalName);
+        domainLogger.trace("导入系统备份（上传文件）operatorId={} originalName={}", operatorId, originalName);
         return doImport(zipBytes, operatorId);
     }
 
@@ -156,7 +156,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         SystemBackupDomainAggregate backup = requireActive(id);
         backupStoragePort.deleteObject(backup.getObjectKey());
         systemBackupRepository.deleteById(id, operatorId);
-        domainLogger.operation("删除系统备份 operatorId={} id={}", operatorId, id);
+        domainLogger.trace("删除系统备份 operatorId={} id={}", operatorId, id);
     }
 
     private SystemBackupImportAppDto doImport(byte[] zipBytes, String operatorId) {
@@ -171,7 +171,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         }
         long statementCount = archive.scripts().stream().mapToLong(file -> file.statements().size()).sum();
         long durationMs = System.currentTimeMillis() - startedAt;
-        domainLogger.operation("导入系统备份完成 operatorId={} tableCount={} statementCount={} objectCount={} durationMs={}",
+        domainLogger.trace("导入系统备份完成 operatorId={} tableCount={} statementCount={} objectCount={} durationMs={}",
                 operatorId, archive.scripts().size(), statementCount, objectCount, durationMs);
         return new SystemBackupImportAppDto(archive.scripts().size(), statementCount, (int) objectCount, durationMs);
     }

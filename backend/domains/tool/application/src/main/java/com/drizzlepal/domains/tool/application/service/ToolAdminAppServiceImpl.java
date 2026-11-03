@@ -67,7 +67,7 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
                 command.getIcon(), command.getEnabled() == null || command.getEnabled(),
                 command.getSortOrder() == null ? 0 : command.getSortOrder(), false, command.getTagIds());
         tool = toolRepository.save(tool);
-        domainLogger.operation("创建工具 toolId={} code={} name={} category={}", tool.getId().getValue(), tool.getCode(),
+        domainLogger.trace("创建工具 toolId={} code={} name={} category={}", tool.getId().getValue(), tool.getCode(),
                 tool.getName(), tool.getCategory().name());
         return toResult(tool, toTagIndex(tags));
     }
@@ -93,7 +93,7 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
         }
         tool.setTagIds(command.getTagIds());
         tool = toolRepository.save(tool);
-        domainLogger.operation("更新工具 toolId={} code={} name={} enabled={}", tool.getId().getValue(), tool.getCode(),
+        domainLogger.trace("更新工具 toolId={} code={} name={} enabled={}", tool.getId().getValue(), tool.getCode(),
                 tool.getName(), tool.isEnabled());
         return toResult(tool, toTagIndex(tags));
     }
@@ -122,7 +122,7 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
         ToolDomainAggregate tool = requireTool(id);
         tool.assertDeletable(toolAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
         toolRepository.deleteById(tool.getId());
-        domainLogger.operation("删除工具 toolId={} code={}", tool.getId().getValue(), tool.getCode());
+        domainLogger.trace("删除工具 toolId={} code={}", tool.getId().getValue(), tool.getCode());
     }
 
     private ToolDomainAggregate requireTool(String id) {

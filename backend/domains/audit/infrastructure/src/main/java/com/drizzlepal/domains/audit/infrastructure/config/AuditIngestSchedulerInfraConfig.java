@@ -22,10 +22,8 @@ public class AuditIngestSchedulerInfraConfig implements InfrastructureConfig {
     /**
      * 构造审计调度器。
      *
-     * @param ingestService
-     *        审计采集应用服务
-     * @param retentionService
-     *        保留期清理服务
+     * @param ingestService    审计采集应用服务
+     * @param retentionService 保留期清理服务
      */
     public AuditIngestSchedulerInfraConfig(AuditIngestAppService ingestService,
             AuditRetentionAppService retentionService) {

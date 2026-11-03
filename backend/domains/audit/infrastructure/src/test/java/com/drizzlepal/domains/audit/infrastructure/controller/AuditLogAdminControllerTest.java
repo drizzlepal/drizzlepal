@@ -15,7 +15,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
-import com.drizzlepal.domains.audit.application.service.AuditLogAppService;
+import com.drizzlepal.domains.audit.application.service.TraceLogAppService;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
@@ -26,15 +26,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = AuditLogAdminInfraController.class)
+@WebMvcTest(controllers = TraceLogAdminInfraController.class)
 @ContextConfiguration(classes = TestWebMvcApplication.class)
-class AuditLogAdminControllerTest {
+class TraceLogAdminControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
-    private AuditLogAppService auditLogAdminService;
+    private TraceLogAppService traceLogAdminService;
 
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
@@ -42,7 +42,7 @@ class AuditLogAdminControllerTest {
     @Test
     void operations_shouldReturnPagedOperationLogs() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(auditLogAdminService.pageOperations(any(), eq("user-1"))).thenReturn(new PageResult<>(
+        when(traceLogAdminService.pageOperations(any(), eq("user-1"))).thenReturn(new PageResult<>(
                 List.of(new OperationAuditRecordDomainValueObj("op-1", "trace-1", LocalDateTime.of(2026, 8, 12, 10, 0),
                         "user-1", "tester", "agentic-provider", "create", "POST", "/api/agentic/providers", "provider",
                         "p-1", "{}", "SUCCESS", null, "127.0.0.1", "JUnit", null, 12)),
@@ -60,7 +60,7 @@ class AuditLogAdminControllerTest {
     @Test
     void stats_shouldReturnOverview() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(auditLogAdminService.stats("user-1")).thenReturn(new AuditStatsAppDto(12, 5, 2, 3));
+        when(traceLogAdminService.stats("user-1")).thenReturn(new AuditStatsAppDto(12, 5, 2, 3));
 
         TestIo.input("operatorId", "user-1");
         TestIo.output("status", 200);
@@ -73,9 +73,8 @@ class AuditLogAdminControllerTest {
     @Test
     void regionStats_shouldReturnMergedRegionStats() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(auditLogAdminService.regionStats(7, "user-1")).thenReturn(List.of(
-                new RegionStatAppDto("浙江省", "杭州市", 12, 5, 9, 1),
-                new RegionStatAppDto("北京市", "北京市", 4, 0, 3, 0)));
+        when(traceLogAdminService.regionStats(7, "user-1")).thenReturn(List
+                .of(new RegionStatAppDto("浙江省", "杭州市", 12, 5, 9, 1), new RegionStatAppDto("北京市", "北京市", 4, 0, 3, 0)));
 
         TestIo.input("days", 7);
         TestIo.output("status", 200);

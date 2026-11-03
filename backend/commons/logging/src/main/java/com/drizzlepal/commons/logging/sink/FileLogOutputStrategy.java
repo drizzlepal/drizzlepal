@@ -1,4 +1,4 @@
-package com.drizzlepal.commons.logging;
+package com.drizzlepal.commons.logging.sink;
 
 import java.nio.charset.Charset;
 import java.util.Iterator;
@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Marker;
+
+import com.drizzlepal.commons.logging.LogMarkers;
 
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.encoder.PatternLayoutEncoder;
@@ -52,24 +54,15 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
     /**
      * 创建文件日志输出策略。
      *
-     * @param domain
-     *        日志域（用于子目录隔离）
-     * @param logPath
-     *        日志根路径
-     * @param fileName
-     *        默认日志文件名（不含扩展名）
-     * @param maxFileSize
-     *        单文件最大体积
-     * @param maxHistory
-     *        保留天数
-     * @param totalSizeCap
-     *        总滚动上限
-     * @param pattern
-     *        自定义日志格式（null 使用内置默认格式）
-     * @param charset
-     *        文件字符集
-     * @param markerFileNames
-     *        Marker 到自定义文件名的映射（null 忽略）
+     * @param domain          日志域（用于子目录隔离）
+     * @param logPath         日志根路径
+     * @param fileName        默认日志文件名（不含扩展名）
+     * @param maxFileSize     单文件最大体积
+     * @param maxHistory      保留天数
+     * @param totalSizeCap    总滚动上限
+     * @param pattern         自定义日志格式（null 使用内置默认格式）
+     * @param charset         文件字符集
+     * @param markerFileNames Marker 到自定义文件名的映射（null 忽略）
      */
     public FileLogOutputStrategy(String domain, String logPath, String fileName, String maxFileSize, int maxHistory,
             String totalSizeCap, String pattern, String charset, Map<String, String> markerFileNames) {
@@ -111,8 +104,7 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
     @Override
     public void output(ILoggingEvent event) {
         String targetFileName = resolveFileName(event);
-        RollingFileAppender<ILoggingEvent> delegate = targetFileName == null
-                ? delegates.get(baseFileName)
+        RollingFileAppender<ILoggingEvent> delegate = targetFileName == null ? delegates.get(baseFileName)
                 : delegates.computeIfAbsent(targetFileName, name -> createDelegate(name, true));
         if (delegate != null) {
             delegate.doAppend(event);
@@ -161,8 +153,7 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
     }
 
     private boolean isKnownCategory(String markerName) {
-        return LogMarkers.OPERATION_NAME.equals(markerName) || LogMarkers.INTERFACE_NAME.equals(markerName)
-                || LogMarkers.AUDIT_NAME.equals(markerName);
+        return LogMarkers.TRACE_NAME.equals(markerName) || LogMarkers.AUDIT_NAME.equals(markerName);
     }
 
     private static String sanitize(String name) {

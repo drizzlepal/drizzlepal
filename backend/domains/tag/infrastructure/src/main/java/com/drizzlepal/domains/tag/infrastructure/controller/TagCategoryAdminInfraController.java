@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.tag.application.dto.CreateTagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryAppDto;
@@ -53,15 +53,14 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     /**
      * 创建标签类别。
      *
-     * @param request
-     *        创建标签类别请求
+     * @param request 创建标签类别请求
      * @return 创建后的标签类别响应
      */
     @Operation(summary = "创建标签类别")
-    @AuditLog(module = "tag-category", action = "create", targetType = "tag-category")
+    @TraceLog
     @PostMapping
     public ResponseEntity<TagCategoryInfraResult> create(@Valid @RequestBody TagCategoryCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/tag-categories create name={}", request.getName());
+
         TagCategoryAppDto result = tagCategoryAdminService.create(new CreateTagCategoryAppDto(request.getName(),
                 request.getParentId(), request.getSort(), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
@@ -70,28 +69,26 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     /**
      * 更新标签类别。
      *
-     * @param id
-     *        标签类别ID
-     * @param request
-     *        更新标签类别请求
+     * @param id      标签类别ID
+     * @param request 更新标签类别请求
      * @return 更新后的标签类别响应
      */
     @Operation(summary = "更新标签类别")
-    @AuditLog(module = "tag-category", action = "update", targetType = "tag-category")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<TagCategoryInfraResult> update(@PathVariable String id,
             @Valid @RequestBody TagCategoryUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/tag-categories/{id} update id={}", id);
+
         TagCategoryAppDto result = tagCategoryAdminService.update(new UpdateTagCategoryAppDto(id, request.getName(),
                 request.getParentId(), request.getSort(), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
 
     @Operation(summary = "查询标签类别详情")
-    @AuditLog(module = "tag-category", action = "findById", targetType = "tag-category")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<TagCategoryInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/{id} findById id={}", id);
+
         return ResponseEntity.ok(toResponse(tagCategoryAdminService.findById(id, currentUserId())));
     }
 
@@ -101,10 +98,10 @@ public class TagCategoryAdminInfraController implements InfrastructureController
      * @return 标签类别树节点响应列表
      */
     @Operation(summary = "查询标签类别树")
-    @AuditLog(module = "tag-category", action = "findTree", targetType = "tag-category")
+    @TraceLog
     @GetMapping("/tree")
     public ResponseEntity<List<TagCategoryTreeNodeInfraResult>> findTree() {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories/tree findTree");
+
         return ResponseEntity
                 .ok(tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResponse).toList());
     }
@@ -112,21 +109,16 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     /**
      * 分页查询标签类别。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 标签类别分页响应
      */
     @Operation(summary = "分页查询标签类别")
-    @AuditLog(module = "tag-category", action = "page", targetType = "tag-category")
+    @TraceLog
     @GetMapping
     public ResponseEntity<TagCategoryPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tag-categories page page={} size={} keyword={}", page, size,
-                keyword);
         PageResult<TagCategoryAppDto> result = tagCategoryAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         return ResponseEntity
@@ -137,15 +129,14 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     /**
      * 删除标签类别。
      *
-     * @param id
-     *        标签类别ID
+     * @param id 标签类别ID
      * @return 无内容响应
      */
     @Operation(summary = "删除标签类别")
-    @AuditLog(module = "tag-category", action = "delete", targetType = "tag-category")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/tag-categories/{id} delete id={}", id);
+
         tagCategoryAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }

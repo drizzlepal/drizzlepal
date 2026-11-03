@@ -68,7 +68,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
                 new DepartmentIdDomainValueObj(UUID.randomUUID().toString()), command.getName(), command.getAlias(),
                 command.getDescription(), command.getSort());
         DepartmentDomainAggregate saved = departmentRepository.save(department);
-        domainLogger.operation("创建科室 departmentId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace("创建科室 departmentId={} name={}", saved.getId().getValue(), saved.getName());
         return toResult(saved);
     }
 
@@ -78,7 +78,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
         DepartmentDomainAggregate department = requireDepartment(command.getId());
         department.updateProfile(command.getName(), command.getAlias(), command.getDescription(), command.getSort());
         DepartmentDomainAggregate saved = departmentRepository.save(department);
-        domainLogger.operation("更新科室 departmentId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace("更新科室 departmentId={} name={}", saved.getId().getValue(), saved.getName());
         return toResult(saved);
     }
 
@@ -86,7 +86,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
     public void deleteDepartment(String departmentId) {
         requireDepartment(departmentId);
         departmentRepository.deleteById(new DepartmentIdDomainValueObj(departmentId));
-        domainLogger.operation("删除科室 departmentId={}", departmentId);
+        domainLogger.trace("删除科室 departmentId={}", departmentId);
     }
 
     @Override
@@ -111,7 +111,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
                 command.getTitle(), command.getSkills(), command.getIntro(), command.getAvatar(), command.isAccepting(),
                 command.getStudioId());
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.operation("创建医生 doctorId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace("创建医生 doctorId={} name={}", saved.getId().getValue(), saved.getName());
         return toResult(saved);
     }
 
@@ -123,7 +123,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
                 command.getAvatar(), command.getStudioId());
         doctor.setAccepting(command.isAccepting());
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.operation("更新医生 doctorId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace("更新医生 doctorId={} name={}", saved.getId().getValue(), saved.getName());
         return toResult(saved);
     }
 
@@ -131,7 +131,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
     public void deleteDoctor(String doctorId) {
         requireDoctor(doctorId);
         doctorRepository.deleteById(new DoctorIdDomainValueObj(doctorId));
-        domainLogger.operation("删除医生 doctorId={}", doctorId);
+        domainLogger.trace("删除医生 doctorId={}", doctorId);
     }
 
     @Override
@@ -139,7 +139,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
         DoctorDomainAggregate doctor = requireDoctor(doctorId);
         doctor.setAccepting(accepting);
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.operation("医生接诊状态 doctorId={} accepting={}", doctorId, accepting);
+        domainLogger.trace("医生接诊状态 doctorId={} accepting={}", doctorId, accepting);
         return toResult(saved);
     }
 

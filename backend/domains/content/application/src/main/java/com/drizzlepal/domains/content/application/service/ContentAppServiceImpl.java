@@ -105,8 +105,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         content = contentRepository.save(content);
         snapshotCurrent(content, "初始创建", ownerId);
         indexContent(content);
-        domainLogger.operation("创建内容 contentId={} ownerId={} title={}", content.getId().getValue(),
-                content.getOwnerId(), content.getTitle());
+        domainLogger.trace("创建内容 contentId={} ownerId={} title={}", content.getId().getValue(), content.getOwnerId(),
+                content.getTitle());
         return toResult(content, toTagIndex(tags), List.of());
     }
 
@@ -126,8 +126,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         content.setTagIds(command.getTagIds());
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.operation("更新内容 contentId={} ownerId={} title={}", content.getId().getValue(),
-                content.getOwnerId(), content.getTitle());
+        domainLogger.trace("更新内容 contentId={} ownerId={} title={}", content.getId().getValue(), content.getOwnerId(),
+                content.getTitle());
         return toResult(content, toTagIndex(tags), List.of());
     }
 
@@ -161,16 +161,11 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 全站公开内容分页（PUBLISHED + PUBLIC），登录与匿名口径一致，供博客首页信息流使用。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        关键字
-     * @param type
-     *        内容类型
-     * @param tagIds
-     *        标签 ID 列表
+     * @param page    页码
+     * @param size    每页大小
+     * @param keyword 关键字
+     * @param type    内容类型
+     * @param tagIds  标签 ID 列表
      * @return 公开内容分页结果（含作者展示名）
      */
     @Override
@@ -181,16 +176,11 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 全站公开内容检索（与 {@link #publicPage} 同口径），优先全文索引，带标签时回退数据库连表。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        关键字
-     * @param type
-     *        内容类型
-     * @param tagIds
-     *        标签 ID 列表
+     * @param page    页码
+     * @param size    每页大小
+     * @param keyword 关键字
+     * @param type    内容类型
+     * @param tagIds  标签 ID 列表
      * @return 公开内容检索结果（含作者展示名）
      */
     @Override
@@ -260,7 +250,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             }
             page++;
         } while (batch.getRecords().size() == size);
-        domainLogger.operation("内容索引全量重建 operatorId={} indexed={} failed={}", operatorId, indexed, failed);
+        domainLogger.trace("内容索引全量重建 operatorId={} indexed={} failed={}", operatorId, indexed, failed);
         return indexed;
     }
 
@@ -269,7 +259,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         ContentDomainAggregate content = requireOwnedContent(id, ownerId);
         contentRepository.deleteById(content.getId());
         removeIndex(id);
-        domainLogger.operation("删除内容 contentId={} ownerId={}", content.getId().getValue(), content.getOwnerId());
+        domainLogger.trace("删除内容 contentId={} ownerId={}", content.getId().getValue(), content.getOwnerId());
     }
 
     @Override
@@ -300,7 +290,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
                 false, null, null);
         attachment = attachmentRepository.save(attachment);
         reindexContent(content);
-        domainLogger.operation("上传内容附件 contentId={} attachmentId={} fileName={} size={}", contentId, attachment.getId(),
+        domainLogger.trace("上传内容附件 contentId={} attachmentId={} fileName={} size={}", contentId, attachment.getId(),
                 fileName, size);
         return toAttachmentResult(attachment);
     }
@@ -358,8 +348,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         }
         LocalDateTime now = LocalDateTime.now();
         attachmentRepository.archiveById(attachmentId, now, now.plusDays(30));
-        domainLogger.operation("归档内容附件 contentId={} attachmentId={} purgeAt={}", contentId, attachmentId,
-                now.plusDays(30));
+        domainLogger.trace("归档内容附件 contentId={} attachmentId={} purgeAt={}", contentId, attachmentId, now.plusDays(30));
     }
 
     @Override
@@ -370,7 +359,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             return;
         }
         attachmentRepository.restoreById(attachmentId);
-        domainLogger.operation("恢复内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+        domainLogger.trace("恢复内容附件 contentId={} attachmentId={}", contentId, attachmentId);
     }
 
     @Override
@@ -383,7 +372,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             domainLogger.warn("彻底删除对象存储文件失败 objectKey={} error={}", attachment.getObjectKey(), e.getMessage());
         }
         attachmentRepository.deleteById(attachmentId);
-        domainLogger.operation("彻底删除内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+        domainLogger.trace("彻底删除内容附件 contentId={} attachmentId={}", contentId, attachmentId);
     }
 
     @Override
@@ -431,8 +420,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
                 continue;
             }
             attachmentRepository.deleteById(attachment.getId());
-            domainLogger.operation("定时清理归档附件 attachmentId={} objectKey={}", attachment.getId(),
-                    attachment.getObjectKey());
+            domainLogger.trace("定时清理归档附件 attachmentId={} objectKey={}", attachment.getId(), attachment.getObjectKey());
             count++;
         }
         return count;
@@ -460,7 +448,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         content.setBody(revision.getBody());
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.operation("回滚内容 contentId={} revNo={} ownerId={}", contentId, revNo, ownerId);
+        domainLogger.trace("回滚内容 contentId={} revNo={} ownerId={}", contentId, revNo, ownerId);
         return detailResult(content);
     }
 
@@ -494,7 +482,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         String token = UUID.randomUUID().toString().replace("-", "");
         ContentShareDomainValueObj share = shareRepository.save(new ContentShareDomainValueObj(token, contentId,
                 LocalDateTime.now().plusDays(SHARE_DAYS), LocalDateTime.now()));
-        domainLogger.operation("创建内容分享 contentId={} token={} expiresAt={}", contentId, token, share.getExpiresAt());
+        domainLogger.trace("创建内容分享 contentId={} token={} expiresAt={}", contentId, token, share.getExpiresAt());
         return new ShareAppDto(share.getToken(), share.getContentId(), share.getExpiresAt(), SHARE_PATH + token);
     }
 
@@ -539,12 +527,9 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 校验正文与类型能力匹配：不支持正文的类型不得携带正文/格式；支持正文的类型格式必须在允许集内； 正文必填的类型正文不能为空。
      *
-     * @param type
-     *        内容类型
-     * @param bodyFormat
-     *        请求的正文格式
-     * @param body
-     *        请求的正文内容
+     * @param type       内容类型
+     * @param bodyFormat 请求的正文格式
+     * @param body       请求的正文内容
      */
     private void validateBodyCapability(com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum type,
             String bodyFormat, String body) {
@@ -578,8 +563,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 匿名公开只读统一校验：经 auth 域 RBAC 判定匿名用户是否仍持有公开只读资源权限。
      *
-     * @param ownerId
-     *        当前 ownerId（匿名用户固定 ID）
+     * @param ownerId 当前 ownerId（匿名用户固定 ID）
      */
     private void ensureAnonymousReadGranted(String ownerId) {
         authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_PUBLIC_READ);
@@ -588,8 +572,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 按公开可见语义读取内容（仅 PUBLISHED + PUBLIC，不按归属过滤）。
      *
-     * @param id
-     *        内容 ID
+     * @param id 内容 ID
      * @return 公开可见的内容聚合
      */
     private ContentDomainAggregate requirePublicContent(String id) {
@@ -602,8 +585,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 把内容分页查询结果映射为详情级结果（统一补标签索引）。
      *
-     * @param result
-     *        内容聚合分页
+     * @param result 内容聚合分页
      * @return 内容结果分页
      */
     private PageResult<ContentAppDto> contentDetailPage(PageResult<ContentDomainAggregate> result) {
@@ -616,8 +598,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 为内容结果分页批量补充作者展示名。
      *
-     * @param result
-     *        内容结果分页
+     * @param result 内容结果分页
      * @return 携带作者展示名的分页
      */
     private PageResult<ContentAppDto> enrichWithAuthor(PageResult<ContentAppDto> result) {
@@ -634,8 +615,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 取内容详情并携带作者展示名。
      *
-     * @param content
-     *        内容聚合
+     * @param content 内容聚合
      * @return 携带作者展示名的详情
      */
     private ContentAppDto detailWithAuthor(ContentDomainAggregate content) {
@@ -653,7 +633,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         transition.accept(content);
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.operation("{}内容 contentId={} ownerId={} status={}", action, content.getId().getValue(), ownerId,
+        domainLogger.trace("{}内容 contentId={} ownerId={} status={}", action, content.getId().getValue(), ownerId,
                 content.getStatus().name());
         return detailResult(content);
     }
@@ -778,8 +758,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     }
 
     private ContentIndexEntryDomainValueObj toIndexEntry(ContentDomainAggregate content) {
-        long updatedAt = content.getUpdatedAt() == null
-                ? System.currentTimeMillis()
+        long updatedAt = content.getUpdatedAt() == null ? System.currentTimeMillis()
                 : content.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         String attachmentText = aggregateAttachmentText(content.getId().getValue());
         return new ContentIndexEntryDomainValueObj(content.getId().getValue(), content.getOwnerId(),

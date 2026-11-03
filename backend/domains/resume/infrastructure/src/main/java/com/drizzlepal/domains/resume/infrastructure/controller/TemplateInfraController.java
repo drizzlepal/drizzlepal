@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.resume.application.dto.CreateTemplateAppDto;
@@ -41,10 +41,8 @@ public class TemplateInfraController implements InfrastructureController {
     /**
      * 构造 TemplateInfraController。
      *
-     * @param templateService
-     *        模板应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param templateService      模板应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public TemplateInfraController(TemplateAppService templateService, TokenContextProvider tokenContextProvider) {
         this.templateService = templateService;
@@ -57,25 +55,24 @@ public class TemplateInfraController implements InfrastructureController {
      * @return 模板列表
      */
     @Operation(summary = "查询简历模板列表")
-    @AuditLog(module = "resume-template", action = "list", targetType = "template")
+    @TraceLog
     @GetMapping
     public ResponseEntity<List<TemplateInfraResult>> list() {
-        LogUtils.interfaceLog("接口调用 GET /api/resumes/templates list");
+
         return ResponseEntity.ok(templateService.list(currentUserId()).stream().map(this::toTemplateResponse).toList());
     }
 
     /**
      * 创建自定义简历模板。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的模板
      */
     @Operation(summary = "创建自定义简历模板")
-    @AuditLog(module = "resume-template", action = "create", targetType = "template")
+    @TraceLog
     @PostMapping
     public ResponseEntity<TemplateInfraResult> create(@Valid @RequestBody TemplateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/resumes/templates create name={}", request.getName());
+
         CreateTemplateAppDto command = new CreateTemplateAppDto(request.getName(), request.getDescription(),
                 request.getLayout());
         return ResponseEntity.ok(toTemplateResponse(templateService.create(command, currentUserId())));
@@ -84,18 +81,16 @@ public class TemplateInfraController implements InfrastructureController {
     /**
      * 更新自定义简历模板（内置模板不可修改）。
      *
-     * @param id
-     *        模板 ID
-     * @param request
-     *        更新请求
+     * @param id      模板 ID
+     * @param request 更新请求
      * @return 更新后的模板
      */
     @Operation(summary = "更新自定义简历模板")
-    @AuditLog(module = "resume-template", action = "update", targetType = "template")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<TemplateInfraResult> update(@PathVariable String id,
             @Valid @RequestBody TemplateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/resumes/templates/{id} update id={} name={}", id, request.getName());
+
         UpdateTemplateAppDto command = new UpdateTemplateAppDto(id, request.getName(), request.getDescription(),
                 request.getLayout());
         return ResponseEntity.ok(toTemplateResponse(templateService.update(command, currentUserId())));
@@ -104,15 +99,14 @@ public class TemplateInfraController implements InfrastructureController {
     /**
      * 删除自定义简历模板（内置模板不可删除）。
      *
-     * @param id
-     *        模板 ID
+     * @param id 模板 ID
      * @return 空响应
      */
     @Operation(summary = "删除自定义简历模板")
-    @AuditLog(module = "resume-template", action = "delete", targetType = "template")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/resumes/templates/{id} delete id={}", id);
+
         templateService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }

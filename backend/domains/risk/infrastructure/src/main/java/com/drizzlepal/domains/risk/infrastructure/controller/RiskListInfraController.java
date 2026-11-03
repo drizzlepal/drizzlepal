@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepositoryDomainRepository;
@@ -45,12 +45,12 @@ public class RiskListInfraController implements InfrastructureController {
 
     /** 新增黑名单。 */
     @Operation(summary = "新增黑名单")
-    @AuditLog(module = "risk-blacklist", action = "create", targetType = "blacklist")
+    @TraceLog
     @PostMapping("/blacklist")
     public ResponseEntity<Void> addBlacklist(@RequestParam String type, @RequestParam String value,
             @RequestParam String reason,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime expiredAt) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/lists/blacklist type={} value={}", type, value);
+
         if (blacklistRepository.exists(type, value)) {
             throw new IllegalArgumentException("黑名单已存在: " + type + ":" + value);
         }
@@ -63,7 +63,7 @@ public class RiskListInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "删除黑名单")
-    @AuditLog(module = "risk-blacklist", action = "delete", targetType = "blacklist")
+    @TraceLog
     @DeleteMapping("/blacklist/{id}")
     public ResponseEntity<Void> deleteBlacklist(@PathVariable String id) {
         blacklistRepository.delete(id);
@@ -72,12 +72,12 @@ public class RiskListInfraController implements InfrastructureController {
 
     /** 新增白名单。 */
     @Operation(summary = "新增白名单")
-    @AuditLog(module = "risk-whitelist", action = "create", targetType = "whitelist")
+    @TraceLog
     @PostMapping("/whitelist")
     public ResponseEntity<Void> addWhitelist(@RequestParam String type, @RequestParam String value,
             @RequestParam String reason,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime expiredAt) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/risk/lists/whitelist type={} value={}", type, value);
+
         if (whitelistRepository.exists(type, value)) {
             throw new IllegalArgumentException("白名单已存在: " + type + ":" + value);
         }
@@ -90,7 +90,7 @@ public class RiskListInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "删除白名单")
-    @AuditLog(module = "risk-whitelist", action = "delete", targetType = "whitelist")
+    @TraceLog
     @DeleteMapping("/whitelist/{id}")
     public ResponseEntity<Void> deleteWhitelist(@PathVariable String id) {
         whitelistRepository.delete(id);

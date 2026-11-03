@@ -9,38 +9,37 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.TraceId;
-import com.drizzlepal.domains.audit.api.AuditLogRpcApi;
+import com.drizzlepal.domains.audit.api.TraceLogRpcApi;
 import com.drizzlepal.domains.audit.api.command.LoginAuditRpcApiCommand;
 import com.drizzlepal.domains.auth.application.model.AuthLoginAuditEventAppModel;
 import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
 
 /**
- * 认证审计上报适配器：包装 audit 域的 {@link AuditLogRpcApi} 门面（单体为本地 bean， 微服务 profile 下经
+ * 认证审计上报适配器：包装 audit 域的 {@link TraceLogRpcApi} 门面（单体为本地 bean， 微服务 profile 下经
  * AuthDubboInfraConfig 提供）；门面不可用时降级本地日志。
  */
 @Component
 public class LoginAuditRecorderInfraPort implements LoginAuditRecorderAppPort, InfrastructurePort {
 
-    private final ObjectProvider<AuditLogRpcApi> auditLogApiServiceProvider;
+    private final ObjectProvider<TraceLogRpcApi> traceLogApiServiceProvider;
 
     /**
      * 构造认证审计上报适配器。
      *
-     * @param auditLogApiServiceProvider
-     *        audit 域审计门面提供者（可缺省）
+     * @param traceLogApiServiceProvider audit 域审计门面提供者（可缺省）
      */
-    public LoginAuditRecorderInfraPort(ObjectProvider<AuditLogRpcApi> auditLogApiServiceProvider) {
-        this.auditLogApiServiceProvider = auditLogApiServiceProvider;
+    public LoginAuditRecorderInfraPort(ObjectProvider<TraceLogRpcApi> traceLogApiServiceProvider) {
+        this.traceLogApiServiceProvider = traceLogApiServiceProvider;
     }
 
     @Override
     public void record(AuthLoginAuditEventAppModel event) {
         try {
-            AuditLogRpcApi auditLogApiService = auditLogApiServiceProvider.getIfAvailable();
-            if (auditLogApiService == null) {
+            TraceLogRpcApi traceLogApiService = traceLogApiServiceProvider.getIfAvailable();
+            if (traceLogApiService == null) {
                 return;
             }
-            auditLogApiService.recordLoginAudit(
+            traceLogApiService.recordLoginAudit(
                     new LoginAuditRpcApiCommand(TraceId.get(), LocalDateTime.now().toString(), event.eventType(),
                             event.identifier(), event.userId(), event.username(), event.sessionId(), event.terminal(),
                             event.deviceId(), event.clientIp(), event.userAgent(), event.failReason()));

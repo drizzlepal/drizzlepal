@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
@@ -45,10 +45,8 @@ public class ToolInfraController implements InfrastructureController {
     /**
      * 构造工具控制器。
      *
-     * @param toolService
-     *        工具应用服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param toolService          工具应用服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ToolInfraController(ToolAppService toolService, TokenContextProvider tokenContextProvider) {
         this.toolService = toolService;
@@ -58,26 +56,19 @@ public class ToolInfraController implements InfrastructureController {
     /**
      * 分页搜索启用工具。
      *
-     * @param page
-     *        页码
-     * @param size
-     *        每页数量
-     * @param keyword
-     *        搜索关键字（名称/编码/描述）
-     * @param category
-     *        分类过滤
-     * @param tagIds
-     *        标签过滤
+     * @param page     页码
+     * @param size     每页数量
+     * @param keyword  搜索关键字（名称/编码/描述）
+     * @param category 分类过滤
+     * @param tagIds   标签过滤
      * @return 工具分页响应
      */
     @Operation(summary = "分页搜索工具")
-    @AuditLog(module = "tool", action = "page", targetType = "tool")
+    @TraceLog
     @GetMapping
     public ResponseEntity<ToolPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "24") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category, @RequestParam(required = false) List<String> tagIds) {
-        LogUtils.interfaceLog("接口调用 GET /api/tools page page={} size={} keyword={} category={} tagIds={}", page, size,
-                keyword, category, tagIds);
         PageResult<ToolAppDto> result = toolService.page(new Pageable(page, size), keyword, category, tagIds,
                 currentUserId());
         return ResponseEntity.ok(new ToolPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
@@ -86,11 +77,11 @@ public class ToolInfraController implements InfrastructureController {
 
     /** 执行工具计算。 */
     @Operation(summary = "执行工具计算")
-    @AuditLog(module = "tool", action = "execute", targetType = "tool")
+    @TraceLog
     @PostMapping("/execute")
     public ResponseEntity<ToolExecuteInfraResult> execute(HttpServletRequest request,
             @Valid @RequestBody ToolExecuteInfraRequest requestBody) {
-        LogUtils.interfaceLog("接口调用 POST /api/tools/execute code={}", requestBody.getCode());
+
         Map<String, Object> params = requestBody.getParams() == null ? Map.of() : requestBody.getParams();
         // 支持“查询当前客户端 IP”：若未传 ip 或传 self/current，则从请求头解析客户端 IP
         String clientIp = resolveClientIp(request);
@@ -118,10 +109,10 @@ public class ToolInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "获取工具标签类别树（含标签）")
-    @AuditLog(module = "tool", action = "getTagTree", targetType = "tool")
+    @TraceLog
     @GetMapping("/tags/tree")
     public ResponseEntity<List<ToolTagTreeInfraResult>> getTagTree() {
-        LogUtils.interfaceLog("接口调用 GET /api/tools/tags/tree getTagTree");
+
         return ResponseEntity.ok(toolService.getTagTree().stream().map(this::toTagTreeResponse).toList());
     }
 

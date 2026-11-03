@@ -11,8 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -43,10 +42,8 @@ public class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 构造医生管理控制器。
      *
-     * @param staffingAdminService
-     *        科室与医生管理服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param staffingAdminService 科室与医生管理服务
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public DoctorAdminInfraController(StaffingAdminAppService staffingAdminService,
             TokenContextProvider tokenContextProvider) {
@@ -57,26 +54,19 @@ public class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 分页查询医生。
      *
-     * @param deptId
-     *        科室标识（可为空）
-     * @param keyword
-     *        姓名/职称关键字（可为空）
-     * @param title
-     *        职称筛选（可为空）
-     * @param page
-     *        页码
-     * @param size
-     *        每页大小
+     * @param deptId  科室标识（可为空）
+     * @param keyword 姓名/职称关键字（可为空）
+     * @param title   职称筛选（可为空）
+     * @param page    页码
+     * @param size    每页大小
      * @return 医生分页响应
      */
     @Operation(summary = "分页查询医生")
-    @AuditLog(module = "medgo-staffing-admin", action = "page", targetType = "doctor")
+    @TraceLog
     @GetMapping
     public ResponseEntity<PageInfraResult<DoctorInfraResult>> page(@RequestParam(required = false) String deptId,
             @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitleDomainEnum title,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/medgo/doctors page page={} size={} deptId={} keyword={} title={}",
-                page, size, deptId, keyword, title);
         PageResult<DoctorAppDto> result = staffingAdminService.listDoctors(deptId, keyword, title, page, size);
         return ResponseEntity.ok(new PageInfraResult<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
@@ -85,16 +75,13 @@ public class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 创建医生。
      *
-     * @param request
-     *        创建医生请求
+     * @param request 创建医生请求
      * @return 医生响应
      */
     @Operation(summary = "创建医生")
-    @AuditLog(module = "medgo-staffing", action = "create", targetType = "doctor")
+    @TraceLog
     @PostMapping
     public ResponseEntity<DoctorInfraResult> create(@Valid @RequestBody DoctorCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/medgo/doctors create name={} deptId={}", request.getName(),
-                request.getDeptId());
         return ResponseEntity.ok(toResponse(staffingAdminService.createDoctor(
                 new CreateDoctorAppDto(request.getDeptId(), request.getName(), request.getTitle(), request.getSkills(),
                         request.getIntro(), request.getAvatar(), request.isAccepting(), request.getStudioId()))));
@@ -103,19 +90,16 @@ public class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 更新医生。
      *
-     * @param id
-     *        医生标识
-     * @param request
-     *        更新医生请求
+     * @param id      医生标识
+     * @param request 更新医生请求
      * @return 医生响应
      */
     @Operation(summary = "更新医生")
-    @AuditLog(module = "medgo-staffing", action = "update", targetType = "doctor")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<DoctorInfraResult> update(@PathVariable String id,
             @Valid @RequestBody DoctorUpdateInfraRequest request) {
         requireOperator();
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/medgo/doctors/{id} update id={}", id);
         return ResponseEntity.ok(toResponse(staffingAdminService.updateDoctor(new UpdateDoctorAppDto(id,
                 request.getDeptId(), request.getName(), request.getTitle(), request.getSkills(), request.getIntro(),
                 request.getAvatar(), request.isAccepting(), request.getStudioId()))));
@@ -124,35 +108,32 @@ public class DoctorAdminInfraController implements InfrastructureController {
     /**
      * 设置医生接诊状态。
      *
-     * @param id
-     *        医生标识
-     * @param accepting
-     *        是否接诊
+     * @param id        医生标识
+     * @param accepting 是否接诊
      * @return 医生响应
      */
     @Operation(summary = "设置医生接诊状态")
-    @AuditLog(module = "medgo-staffing", action = "setAccepting", targetType = "doctor")
+    @TraceLog
     @PutMapping("/{id}/accepting")
     public ResponseEntity<DoctorInfraResult> setAccepting(@PathVariable String id,
             @RequestParam(defaultValue = "true") boolean accepting) {
         requireOperator();
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/medgo/doctors/{id}/accepting id={} accepting={}", id, accepting);
+
         return ResponseEntity.ok(toResponse(staffingAdminService.setDoctorAccepting(id, accepting)));
     }
 
     /**
      * 删除医生（软删除）。
      *
-     * @param id
-     *        医生标识
+     * @param id 医生标识
      * @return 空响应
      */
     @Operation(summary = "删除医生")
-    @AuditLog(module = "medgo-staffing", action = "delete", targetType = "doctor")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         requireOperator();
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/medgo/doctors/{id} delete id={}", id);
+
         staffingAdminService.deleteDoctor(id);
         return ResponseEntity.noContent().build();
     }

@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.tag.application.dto.CreateTagAppDto;
 import com.drizzlepal.domains.tag.application.dto.MergeTagAppDto;
@@ -50,16 +50,13 @@ public class TagAdminInfraController implements InfrastructureController {
     /**
      * 创建标签。
      *
-     * @param request
-     *        创建标签请求
+     * @param request 创建标签请求
      * @return 创建后的标签响应
      */
     @Operation(summary = "创建标签")
-    @AuditLog(module = "tag", action = "create", targetType = "tag")
+    @TraceLog
     @PostMapping
     public ResponseEntity<TagInfraResult> create(@Valid @RequestBody TagCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/tags create name={} slug={} categoryIds={}", request.getName(),
-                request.getSlug(), request.getCategoryIds());
         return ResponseEntity
                 .ok(toResponse(
                         tagAdminService.create(
@@ -71,18 +68,16 @@ public class TagAdminInfraController implements InfrastructureController {
     /**
      * 更新标签。
      *
-     * @param id
-     *        标签ID
-     * @param request
-     *        更新标签请求
+     * @param id      标签ID
+     * @param request 更新标签请求
      * @return 更新后的标签响应
      */
     @Operation(summary = "更新标签")
-    @AuditLog(module = "tag", action = "update", targetType = "tag")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<TagInfraResult> update(@PathVariable String id,
             @Valid @RequestBody TagUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/tags/{id} update id={}", id);
+
         return ResponseEntity
                 .ok(toResponse(
                         tagAdminService.update(
@@ -92,34 +87,28 @@ public class TagAdminInfraController implements InfrastructureController {
     }
 
     @Operation(summary = "查询标签详情")
-    @AuditLog(module = "tag", action = "findById", targetType = "tag")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<TagInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tags/{id} findById id={}", id);
+
         return ResponseEntity.ok(toResponse(tagAdminService.findById(id, currentUserId())));
     }
 
     /**
      * 分页查询标签。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
-     * @param categoryId
-     *        所属类别ID
+     * @param page       当前页码
+     * @param size       每页大小
+     * @param keyword    名称关键字
+     * @param categoryId 所属类别ID
      * @return 标签分页响应
      */
     @Operation(summary = "分页查询标签")
-    @AuditLog(module = "tag", action = "page", targetType = "tag")
+    @TraceLog
     @GetMapping
     public ResponseEntity<TagPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String categoryId) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/tags page page={} size={} keyword={} categoryId={}", page, size,
-                keyword, categoryId);
         PageResult<TagAppDto> result = tagAdminService.page(new Pageable(page, size), keyword, categoryId,
                 currentUserId());
         return ResponseEntity.ok(new TagPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
@@ -129,15 +118,14 @@ public class TagAdminInfraController implements InfrastructureController {
     /**
      * 删除标签。
      *
-     * @param id
-     *        标签ID
+     * @param id 标签ID
      * @return 无内容响应
      */
     @Operation(summary = "删除标签")
-    @AuditLog(module = "tag", action = "delete", targetType = "tag")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/tags/{id} delete id={}", id);
+
         tagAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
@@ -145,16 +133,13 @@ public class TagAdminInfraController implements InfrastructureController {
     /**
      * 合并标签。
      *
-     * @param request
-     *        合并请求
+     * @param request 合并请求
      * @return 合并后的标签响应
      */
     @Operation(summary = "合并标签")
-    @AuditLog(module = "tag", action = "merge", targetType = "tag")
+    @TraceLog
     @PostMapping("/merge")
     public ResponseEntity<TagInfraResult> merge(@Valid @RequestBody TagMergeInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/tags/merge sourceId={} targetId={}", request.getSourceId(),
-                request.getTargetId());
         return ResponseEntity.ok(toResponse(tagAdminService
                 .merge(new MergeTagAppDto(request.getSourceId(), request.getTargetId()), currentUserId())));
     }

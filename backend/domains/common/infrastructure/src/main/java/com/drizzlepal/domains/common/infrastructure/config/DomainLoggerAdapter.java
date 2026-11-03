@@ -11,13 +11,8 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 public class DomainLoggerAdapter implements DomainLogger {
 
     @Override
-    public void operation(String format, Object... args) {
-        LogUtils.operation(format, args);
-    }
-
-    @Override
-    public void operation(Throwable throwable, String format, Object... args) {
-        LogUtils.operation(throwable, format, args);
+    public void trace(String format, Object... args) {
+        LogUtils.trace(format, args);
     }
 
     @Override

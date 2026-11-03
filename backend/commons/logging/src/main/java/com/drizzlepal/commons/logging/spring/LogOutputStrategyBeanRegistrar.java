@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.springframework.beans.factory.SmartInitializingSingleton;
 
-import com.drizzlepal.commons.logging.LogOutputStrategies;
-import com.drizzlepal.commons.logging.LogOutputStrategy;
+import com.drizzlepal.commons.logging.sink.LogOutputStrategies;
+import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
 
 /**
  * 容器就绪后，将 Spring 容器中所有 {@link LogOutputStrategy} Bean 注册到静态注册表， 供

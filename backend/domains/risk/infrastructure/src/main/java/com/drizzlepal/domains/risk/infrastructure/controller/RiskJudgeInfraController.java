@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskJudgeAppService;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskDecisionResultDomainValueObj;
@@ -33,13 +33,13 @@ public class RiskJudgeInfraController implements InfrastructureController {
 
     /** 执行风险判定。 */
     @Operation(summary = "风险判定")
-    @AuditLog(module = "risk-judge", action = "judge", targetType = "riskDecision")
+    @TraceLog
     @GetMapping("/judge")
     public ResponseEntity<RiskJudgeInfraResult> judge(@RequestParam String scene,
             @RequestParam(required = false) String userId, @RequestParam(required = false) String identifier,
             @RequestParam(required = false) String ip, @RequestParam(required = false) String deviceId,
             @RequestParam(required = false) String traceId, @RequestParam(required = false) String extraParams) {
-        LogUtils.interfaceLog("接口调用 GET /api/risk/judge scene={} userId={} identifier={}", scene, userId, identifier);
+
         RiskDecisionResultDomainValueObj result = riskJudgeService.judge(scene, userId, identifier, ip, deviceId,
                 traceId, extraParams);
         String hitRuleCodesJson;

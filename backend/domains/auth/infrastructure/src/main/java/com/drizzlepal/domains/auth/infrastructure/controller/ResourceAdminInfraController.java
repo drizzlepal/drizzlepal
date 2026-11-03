@@ -25,8 +25,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.request.ResourceCre
 import com.drizzlepal.domains.auth.infrastructure.controller.request.ResourceUpdateInfraRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.ResourcePageInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.ResourceInfraResult;
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.TokenContextProvider;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,16 +50,13 @@ public class ResourceAdminInfraController implements InfrastructureController {
     /**
      * 创建资源。
      *
-     * @param request
-     *        创建请求
+     * @param request 创建请求
      * @return 创建后的资源
      */
     @Operation(summary = "创建资源")
-    @AuditLog(module = "auth-resource", action = "create", targetType = "resource")
+    @TraceLog
     @PostMapping
     public ResponseEntity<ResourceInfraResult> create(@Valid @RequestBody ResourceCreateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 POST /api/admin/resources create type={} name={}", request.getType(),
-                request.getName());
         ResourceAppDto result = resourceAdminService.create(
                 new CreateResourceAppDto(request.getId(), request.getType(), request.getName(), request.getTagId()),
                 currentUserId());
@@ -70,18 +66,16 @@ public class ResourceAdminInfraController implements InfrastructureController {
     /**
      * 更新资源。
      *
-     * @param id
-     *        资源编码
-     * @param request
-     *        更新请求
+     * @param id      资源编码
+     * @param request 更新请求
      * @return 更新后的资源
      */
     @Operation(summary = "更新资源")
-    @AuditLog(module = "auth-resource", action = "update", targetType = "resource")
+    @TraceLog
     @PutMapping("/{id}")
     public ResponseEntity<ResourceInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ResourceUpdateInfraRequest request) {
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/resources/{id} update id={}", id);
+
         ResourceAppDto result = resourceAdminService.update(
                 new UpdateResourceAppDto(id, request.getType(), request.getName(), request.getTagId()),
                 currentUserId());
@@ -91,15 +85,14 @@ public class ResourceAdminInfraController implements InfrastructureController {
     /**
      * 查询资源详情。
      *
-     * @param id
-     *        资源编码
+     * @param id 资源编码
      * @return 资源详情
      */
     @Operation(summary = "查询资源详情")
-    @AuditLog(module = "auth-resource", action = "detail", targetType = "resource")
+    @TraceLog
     @GetMapping("/{id}")
     public ResponseEntity<ResourceInfraResult> findById(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/resources/{id} findById id={}", id);
+
         ResourceAppDto result = resourceAdminService.findById(id, currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
@@ -110,10 +103,10 @@ public class ResourceAdminInfraController implements InfrastructureController {
      * @return 资源列表
      */
     @Operation(summary = "查询所有资源")
-    @AuditLog(module = "auth-resource", action = "listAll", targetType = "resource")
+    @TraceLog
     @GetMapping("/all")
     public ResponseEntity<List<ResourceInfraResult>> findAll() {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/resources/all findAll");
+
         List<ResourceAppDto> results = resourceAdminService.findAll(currentUserId());
         return ResponseEntity.ok(results.stream().map(ResourceAdminInfraController::toResponse).toList());
     }
@@ -121,20 +114,17 @@ public class ResourceAdminInfraController implements InfrastructureController {
     /**
      * 分页查询资源。
      *
-     * @param page
-     *        当前页码
-     * @param size
-     *        每页大小
-     * @param keyword
-     *        名称关键字
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 名称关键字
      * @return 资源分页结果
      */
     @Operation(summary = "分页查询资源")
-    @AuditLog(module = "auth-resource", action = "page", targetType = "resource")
+    @TraceLog
     @GetMapping
     public ResponseEntity<ResourcePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/resources page page={} size={} keyword={}", page, size, keyword);
+
         PageResult<ResourceAppDto> resultPage = resourceAdminService.page(new Pageable(page, size), keyword,
                 currentUserId());
         List<ResourceInfraResult> records = resultPage.getRecords().stream()
@@ -146,15 +136,14 @@ public class ResourceAdminInfraController implements InfrastructureController {
     /**
      * 删除资源。
      *
-     * @param id
-     *        资源编码
+     * @param id 资源编码
      * @return 无内容响应
      */
     @Operation(summary = "删除资源")
-    @AuditLog(module = "auth-resource", action = "delete", targetType = "resource")
+    @TraceLog
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        LogUtils.interfaceLog("接口调用 DELETE /api/admin/resources/{id} delete id={}", id);
+
         resourceAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }

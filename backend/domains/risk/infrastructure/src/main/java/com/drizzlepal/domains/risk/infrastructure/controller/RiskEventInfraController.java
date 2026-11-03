@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskEventQueryAppService;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQueryDomainValueObj;
@@ -36,7 +36,7 @@ public class RiskEventInfraController implements InfrastructureController {
 
     /** 分页查询风险事件。 */
     @Operation(summary = "分页查询风险事件")
-    @AuditLog(module = "risk-event", action = "pageEvents", targetType = "riskEvent")
+    @TraceLog
     @GetMapping
     public ResponseEntity<RiskEventPageInfraResult> pageEvents(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -46,8 +46,6 @@ public class RiskEventInfraController implements InfrastructureController {
             @RequestParam(required = false) String decision, @RequestParam(required = false) String userId,
             @RequestParam(required = false) String identifier, @RequestParam(required = false) String traceId,
             @RequestParam(required = false) String keyword) {
-        LogUtils.interfaceLog("接口调用 GET /api/admin/risk/events page={} size={} scene={} decision={}", page, size, scene,
-                decision);
         RiskEventQueryDomainValueObj query = new RiskEventQueryDomainValueObj(page, size, timeFrom, timeTo, scene,
                 riskLevel, decision, userId, identifier, traceId, keyword);
         com.drizzlepal.domains.common.domain.repository.PageResult<com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj> result = eventQueryService

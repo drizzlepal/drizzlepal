@@ -32,12 +32,9 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
     /**
      * 构造知识条目应用服务。
      *
-     * @param knowledgeEntryRepository
-     *        知识条目仓储
-     * @param skillRepository
-     *        技能仓储
-     * @param domainLogger
-     *        领域日志
+     * @param knowledgeEntryRepository 知识条目仓储
+     * @param skillRepository          技能仓储
+     * @param domainLogger             领域日志
      */
     public KnowledgeAppServiceImpl(KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository,
             SkillRepositoryDomainRepository skillRepository, DomainLogger domainLogger) {
@@ -55,7 +52,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
         requireSkillsExist(skillIds);
         entry = knowledgeEntryRepository.save(entry);
         knowledgeEntryRepository.replaceKnowledgeSkills(entry.getId().getValue(), skillIds);
-        domainLogger.operation("创建知识条目 knowledgeId={} ownerId={} title={}", entry.getId().getValue(), ownerId,
+        domainLogger.trace("创建知识条目 knowledgeId={} ownerId={} title={}", entry.getId().getValue(), ownerId,
                 entry.getTitle());
         return ResultMapperAppAssembler.toKnowledgeResult(entry, skillIds);
     }
@@ -72,7 +69,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
         requireSkillsExist(skillIds);
         entry = knowledgeEntryRepository.save(entry);
         knowledgeEntryRepository.replaceKnowledgeSkills(entry.getId().getValue(), skillIds);
-        domainLogger.operation("更新知识条目 knowledgeId={} ownerId={} title={}", entry.getId().getValue(), ownerId,
+        domainLogger.trace("更新知识条目 knowledgeId={} ownerId={} title={}", entry.getId().getValue(), ownerId,
                 entry.getTitle());
         return ResultMapperAppAssembler.toKnowledgeResult(entry, skillIds);
     }
@@ -82,7 +79,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
         KnowledgeEntryDomainAggregate entry = requireOwnedKnowledge(id, ownerId);
         knowledgeEntryRepository.deleteRelationsByKnowledgeId(entry.getId().getValue());
         knowledgeEntryRepository.deleteById(entry.getId());
-        domainLogger.operation("删除知识条目 knowledgeId={} ownerId={}", entry.getId().getValue(), ownerId);
+        domainLogger.trace("删除知识条目 knowledgeId={} ownerId={}", entry.getId().getValue(), ownerId);
     }
 
     @Override

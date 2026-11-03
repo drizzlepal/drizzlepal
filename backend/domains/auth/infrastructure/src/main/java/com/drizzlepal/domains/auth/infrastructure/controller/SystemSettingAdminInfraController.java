@@ -1,7 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
-import com.drizzlepal.commons.logging.AuditLog;
-import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
+
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
@@ -38,14 +38,10 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
     /**
      * 构造 系统设置管理控制器。
      *
-     * @param settingValueService
-     *        设置值服务
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param authorizationService
-     *        授权服务
-     * @param objectMapper
-     *        JSON 对象映射器
+     * @param settingValueService  设置值服务
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param authorizationService 授权服务
+     * @param objectMapper         JSON 对象映射器
      */
     public SystemSettingAdminInfraController(SettingValueAppService settingValueService,
             TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService,
@@ -59,17 +55,16 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
     /**
      * 获取系统级设置值。
      *
-     * @param key
-     *        设置项键
+     * @param key 设置项键
      * @return 系统级设置值
      */
     @Operation(summary = "获取系统级设置值")
-    @AuditLog(module = "auth-setting", action = "detail", targetType = "setting")
+    @TraceLog
     @GetMapping("/{key}")
     public ResponseEntity<SettingValueDto> get(@PathVariable String key) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.detail");
-        LogUtils.interfaceLog("接口调用 GET /api/admin/system-settings/{} operatorId={}", key, operatorId);
+
         SettingAppDto result = settingValueService.getSystemSetting(key);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
     }
@@ -77,20 +72,18 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
     /**
      * 更新系统级设置值。
      *
-     * @param key
-     *        设置项键
-     * @param request
-     *        更新请求
+     * @param key     设置项键
+     * @param request 更新请求
      * @return 更新后的系统级设置值
      */
     @Operation(summary = "更新系统级设置值")
-    @AuditLog(module = "auth-setting", action = "update", targetType = "setting")
+    @TraceLog
     @PutMapping("/{key}")
     public ResponseEntity<SettingValueDto> update(@PathVariable String key,
             @RequestBody SettingValueInfraRequest request) {
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.update");
-        LogUtils.interfaceLog("接口调用 PUT /api/admin/system-settings/{} operatorId={}", key, operatorId);
+
         String valueJson = request.value() == null ? "{}" : request.value().toString();
         SettingAppDto result = settingValueService.updateSystemSetting(key, valueJson, operatorId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));

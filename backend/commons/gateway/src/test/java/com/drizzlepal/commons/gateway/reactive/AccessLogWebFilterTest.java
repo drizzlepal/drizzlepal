@@ -24,7 +24,7 @@ import reactor.core.publisher.Mono;
 
 class AccessLogWebFilterTest {
 
-    private static final Logger ACCESS_LOGGER = (Logger) LoggerFactory.getLogger(AccessLogWebFilter.class);
+    private static final Logger ACCESS_LOGGER = (Logger) LoggerFactory.getLogger(AccessLogFilter.class);
 
     private ListAppender<ILoggingEvent> appender;
 
@@ -48,7 +48,7 @@ class AccessLogWebFilterTest {
                 .header("X-Trace-Id", "tid-log").build();
         MockServerWebExchange exchange = MockServerWebExchange.from(request);
         exchange.getResponse().setStatusCode(HttpStatus.CREATED);
-        AccessLogWebFilter filter = new AccessLogWebFilter();
+        AccessLogFilter filter = new AccessLogFilter();
 
         filter.filter(exchange, chain -> {
             GatewayRequestContext ctx = new GatewayRequestContext("GET", "/api/test", "1.2.3.4", "tid-log", null);
@@ -61,7 +61,7 @@ class AccessLogWebFilterTest {
         TestIo.output("marker", appender.list.isEmpty() ? "" : appender.list.get(0).getMarker().getName());
         TestIo.output("message", appender.list.isEmpty() ? "" : appender.list.get(0).getFormattedMessage());
         assertEquals(1, appender.list.size());
-        assertTrue(appender.list.get(0).getMarker().equals(LogMarkers.INTERFACE));
+        assertTrue(appender.list.get(0).getMarker().equals(LogMarkers.TRACE));
         String message = appender.list.get(0).getFormattedMessage();
         assertTrue(message.contains("ACCESS GET /api/test"));
         assertTrue(message.contains("status=201"));
@@ -75,7 +75,7 @@ class AccessLogWebFilterTest {
                 .build();
         MockServerWebExchange exchange = MockServerWebExchange.from(request);
         exchange.getResponse().setStatusCode(HttpStatus.OK);
-        AccessLogWebFilter filter = new AccessLogWebFilter();
+        AccessLogFilter filter = new AccessLogFilter();
 
         filter.filter(exchange, chain -> Mono.empty()).block();
 
