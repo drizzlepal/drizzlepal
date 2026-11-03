@@ -31,6 +31,10 @@
   /* ---- 字体 ---- */
   --tel-font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo,
     Consolas, monospace;
+
+  /* ---- 页眉/页脚高度（全局可覆盖） ---- */
+  --tel-layout-header-height: 4rem;
+  --tel-layout-footer-height: 3rem;
 }
 
 @theme inline {
