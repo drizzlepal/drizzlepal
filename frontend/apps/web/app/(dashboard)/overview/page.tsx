@@ -5,12 +5,9 @@ import {
   fetchOperationLogs,
   fetchRuntimeLogs,
 } from "@/lib/audit-api";
-import { parsePositiveInt } from "@workspace/commons/utils/parse";
 
 interface OverviewSearchParams {
   period?: string;
-  page?: string;
-  size?: string;
 }
 
 function normalizePeriod(period?: string): string {
@@ -28,25 +25,22 @@ export default async function OverviewPage({
   searchParams: Promise<OverviewSearchParams>;
 }) {
   const params = await searchParams;
-  const page = parsePositiveInt(params.page) ?? 1;
-  const size = parsePositiveInt(params.size) ?? 20;
   const period = normalizePeriod(params.period);
+  const days = daysOfPeriod(period);
 
   const [stats, regionStats, operations, runtimeLogs] = await Promise.all([
     fetchAuditStats().catch(() => null),
-    fetchAuditRegionStats(daysOfPeriod(period)).catch(() => null),
-    fetchOperationLogs({ page, size }).catch(() => null),
-    fetchRuntimeLogs({ page, size }).catch(() => null),
+    fetchAuditRegionStats(days).catch(() => null),
+    fetchOperationLogs({ page: 1, size: 100 }).catch(() => null),
+    fetchRuntimeLogs({ page: 1, size: 100 }).catch(() => null),
   ]);
 
   return (
     <OverviewClient
       initialStats={stats}
       initialRegionStats={regionStats?.stats ?? []}
-      initialOperations={operations}
-      initialRuntimeLogs={runtimeLogs}
-      initialPage={page}
-      initialSize={size}
+      initialOperations={operations?.records ?? []}
+      initialRuntimeLogs={runtimeLogs?.records ?? []}
       initialPeriod={period}
     />
   );

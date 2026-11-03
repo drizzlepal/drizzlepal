@@ -1,0 +1,181 @@
+/* ======================================================================
+ * Telemetry 指挥舱设计 Token（独立一套，仅站长大屏/遥测类页面使用）
+ * 借鉴 "Cyber Command Telemetry"：深空底色 + 电光青主色 + 玻璃拟态面板
+ * + 等宽数字遥测 + 四角括号 + 呼吸状态灯。以 `tel-` 前缀隔离，不污染
+ * 默认主题（dp-*）。颜色/字体为 CSS 变量，颜色经 @theme inline 注册
+ * 生成 tel-* Tailwind 工具类（bg-tel-cyan 等）；组件类一律 .tel-*。
+ * 长度单位全部 rem。
+ * ===================================================================== */
+
+:root {
+  /* ---- 底色与表面 ---- */
+  --tel-canvas: #0a0d14;
+  --tel-surface: rgba(15, 23, 42, 0.65);
+  --tel-surface-hover: rgba(30, 41, 59, 0.8);
+  --tel-surface-inset: rgba(0, 0, 0, 0.45);
+  --tel-border: rgba(148, 163, 184, 0.14);
+  --tel-border-tinted: rgba(0, 242, 254, 0.16);
+
+  /* ---- 信号色 ---- */
+  --tel-cyan: #00f2fe;
+  --tel-violet: #8b5cf6;
+  --tel-emerald: #10b981;
+  --tel-coral: #f43f5e;
+  --tel-amber: #f59e0b;
+
+  /* ---- 文字 ---- */
+  --tel-text: #e1e2ec;
+  --tel-text-muted: #94a3b8;
+  --tel-text-faint: #64748b;
+
+  /* ---- 字体 ---- */
+  --tel-font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo,
+    Consolas, monospace;
+}
+
+@theme inline {
+  --color-tel-canvas: var(--tel-canvas);
+  --color-tel-cyan: var(--tel-cyan);
+  --color-tel-violet: var(--tel-violet);
+  --color-tel-emerald: var(--tel-emerald);
+  --color-tel-coral: var(--tel-coral);
+  --color-tel-amber: var(--tel-amber);
+  --color-tel-text: var(--tel-text);
+  --color-tel-muted: var(--tel-text-muted);
+  --color-tel-faint: var(--tel-text-faint);
+}
+
+/* 深空画布：暗底 + 电光青微网格（约 2.5% 透明度） */
+.tel-scope {
+  background-color: var(--tel-canvas);
+  background-image:
+    linear-gradient(rgba(0, 242, 254, 0.025) 0.0625rem, transparent 0.0625rem),
+    linear-gradient(90deg, rgba(0, 242, 254, 0.025) 0.0625rem, transparent 0.0625rem);
+  background-size: 1.5rem 1.5rem;
+  color: var(--tel-text);
+}
+
+/* 玻璃拟态遥测面板：半透明面 + 135° 青→紫渐变发丝描边 + 四角括号 */
+.tel-panel {
+  position: relative;
+  border-radius: 0.25rem;
+  background: var(--tel-surface);
+  backdrop-filter: blur(1rem);
+  border: 0.0625rem solid var(--tel-border);
+}
+.tel-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0.0625rem;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 242, 254, 0.25) 0%,
+    rgba(139, 92, 246, 0.05) 50%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* 四角 0.75rem 青色 L 形括号（雷达仪表感） */
+.tel-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) top left / 0.75rem 0.0625rem no-repeat,
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) top left / 0.0625rem 0.75rem no-repeat,
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) top right / 0.75rem 0.0625rem no-repeat,
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) top right / 0.0625rem 0.75rem no-repeat,
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) bottom left / 0.75rem 0.0625rem no-repeat,
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) bottom left / 0.0625rem 0.75rem no-repeat,
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) bottom right / 0.75rem 0.0625rem no-repeat,
+    linear-gradient(var(--tel-cyan), var(--tel-cyan)) bottom right / 0.0625rem 0.75rem no-repeat;
+  opacity: 0.28;
+}
+/* hover 状态的悬浮磁贴：内沿高光 + 外沿青色氛围光 */
+.tel-panel-hover {
+  transition: box-shadow 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.tel-panel-hover:hover {
+  background: var(--tel-surface-hover);
+  border-color: var(--tel-border-tinted);
+  box-shadow:
+    inset 0 0.0625rem 0 0 rgba(0, 242, 254, 0.3),
+    0 0.5rem 2rem -0.5rem rgba(0, 242, 254, 0.15);
+}
+
+/* 内嵌凹槽（输入/顶部条/终端底色） */
+.tel-inset {
+  background: var(--tel-surface-inset);
+  border: 0.0625rem solid rgba(255, 255, 255, 0.08);
+}
+
+/* 雷达式技术标签：等宽 + 加大字距 */
+.tel-label {
+  font-family: var(--tel-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tel-text-faint);
+}
+
+/* 遥测大数字：等宽 + 表格数字防抖动 */
+.tel-metric {
+  font-family: var(--tel-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.tel-mono {
+  font-family: var(--tel-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 运行状态灯：实心点 + 呼吸脉冲 */
+.tel-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+}
+.tel-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: tel-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes tel-ping {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 0.6;
+  }
+  70% {
+    box-shadow: 0 0 0 0.4375rem transparent;
+    opacity: 0;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 0;
+  }
+}
+
+/* 强调条 / 环形 / 波形的描边信号色 */
+.tel-glow-cyan {
+  box-shadow: 0 0 0.75rem rgba(0, 242, 254, 0.4);
+}
+.tel-glow-emerald {
+  box-shadow: 0 0 0.75rem rgba(16, 185, 129, 0.4);
+}
+.tel-glow-coral {
+  box-shadow: 0 0 0.75rem rgba(244, 63, 94, 0.4);
+}
