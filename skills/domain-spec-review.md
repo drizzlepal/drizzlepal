@@ -39,7 +39,7 @@
 | `domains/auth/application/src/main/java/com/drizzlepal/domains/auth/application/exception/EntityNotFoundException.java`               | 应用异常模式（继承 ApplicationException）                         |
 | `domains/auth/infrastructure/src/main/java/com/drizzlepal/domains/auth/infrastructure/persistence/dataobject/UserDO.java`             | DO 模式（继承 BaseAuditDO）                                       |
 | `domains/auth/infrastructure/src/main/java/com/drizzlepal/domains/auth/infrastructure/persistence/repository/UserRepositoryImpl.java` | 仓储实现模式（继承 BaseMybatisPlusRepository）                    |
-| `domains/auth/infrastructure/src/main/java/com/drizzlepal/domains/auth/infrastructure/controller/admin/UserAdminController.java`      | 控制器模式（继承 AbstractInfrastructureController，加 @AuditLog） |
+| `domains/auth/infrastructure/src/main/java/com/drizzlepal/domains/auth/infrastructure/controller/admin/UserAdminController.java`      | 控制器模式（继承 AbstractInfrastructureController，加 @TraceLog） |
 | `domains/auth/bootstrap/src/main/java/com/drizzlepal/domains/auth/bootstrap/DrizzlepalDomainsAuthBootstrap.java`                      | bootstrap 入口模式                                                |
 | `domains/auth/bootstrap/src/main/resources/logback-spring.xml`                                                                        | 日志配置模式（AsyncLogAppender、domain 隔离）                     |
 
@@ -194,7 +194,7 @@
 
 - 继承 `AbstractInfrastructureController`
 - 类上加 `@Tag(name = "<域>...")` 和 `@RestController`、`@RequestMapping("/api/...")`
-- 写操作方法加 `@AuditLog(module = "<域>-<实体>", action = "<动作>", targetType = "<实体>")`
+- 写操作方法加 `@TraceLog`
 - 所有写操作方法加 `@Valid @RequestBody`（如适用）
 - 使用 `LogUtils.interfaceLog` 打接口日志
 - 使用 `currentUserId()` 从 `TokenContextProvider` 获取操作人
@@ -325,7 +325,7 @@ git push origin bootstrap-v<版本>
 | parent 版本硬编码             | Maven 无法解析 `${revision}`                           | 改为 `${revision}`，parent 指向 `drizzlepal-domains-<域>` |
 | 多个 public 类在一个文件      | 编译报错 `class X is public`                           | 拆分为独立文件                                            |
 | `isDeleted()` 找不到符号      | `BaseAuditDO` 用 `Boolean getDeleted()`                | 改为 `getDeleted() != null && getDeleted()`               |
-| `@AuditLog` 类找不到          | infrastructure pom 缺少 `drizzlepal-domains-audit-api` | 补充依赖                                                  |
+| `@TraceLog` 类找不到          | infrastructure pom 缺少 `drizzlepal-domains-audit-api` | 补充依赖                                                  |
 | bootstrap 缺少 logging 依赖   | logback-spring.xml 中 `AsyncLogAppender` 找不到        | 补充 `drizzlepal-commons-logging`                         |
 | Nexus 缓存导致 1.x.0 下载失败 | Jenkins 构建报 `Non-resolvable parent POM`             | 改用新版本号（如 1.x.1），避开缓存                        |
 
@@ -340,7 +340,7 @@ git push origin bootstrap-v<版本>
 - [ ] domain: 缺少 RiskRuleId 值对象 → 新增
 - [ ] domain: RiskRuleDuplicateException 继承 RuntimeException → 改继承 DomainException
 - [ ] infrastructure: RiskRuleDO 未继承 BaseAuditDO → 改继承
-- [ ] infrastructure: 缺少 @AuditLog 注解 → 补充
+- [ ] infrastructure: 缺少 @TraceLog 注解 → 补充
 - [ ] bootstrap: 缺少 logback-spring.xml → 新增
 - [ ] 编译: 整个 backend mvn install 通过
 ```
