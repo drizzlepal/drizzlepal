@@ -7,7 +7,7 @@ import { Activity, AlertCircle, BarChart3, LogIn, LogOut, RefreshCw } from "luci
 import { toast } from "@workspace/ui/lib/sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Badge } from "@workspace/ui/components/badge";
-import { Table, TableBody, TableCell, TableHead, TableRow } from "@workspace/ui/components/table";
+import { Table, TableHeader, TableBody, TableCell, TableHead, TableRow } from "@workspace/ui/components/table";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { Button } from "@workspace/ui/components/button";
@@ -262,7 +262,7 @@ function OperationsTable({
   }
   return (
     <Table>
-      <TableHead>
+      <TableHeader>
         <TableRow>
           <TableHead>发生时间</TableHead>
           <TableHead>用户</TableHead>
@@ -273,7 +273,7 @@ function OperationsTable({
           <TableHead>客户端 IP</TableHead>
           <TableHead>耗时</TableHead>
         </TableRow>
-      </TableHead>
+      </TableHeader>
       <TableBody>
         {records.map((record) => (
           <TableRow key={record.id}>
@@ -302,7 +302,7 @@ function RuntimeTable({
   }
   return (
     <Table>
-      <TableHead>
+      <TableHeader>
         <TableRow>
           <TableHead>发生时间</TableHead>
           <TableHead>级别</TableHead>
@@ -310,7 +310,7 @@ function RuntimeTable({
           <TableHead>Logger</TableHead>
           <TableHead>消息</TableHead>
         </TableRow>
-      </TableHead>
+      </TableHeader>
       <TableBody>
         {records.map((record) => (
           <TableRow key={record.id}>
@@ -424,7 +424,7 @@ function RegionTable({
           <div className="py-8 text-center text-muted-foreground">所选省份暂无数据</div>
         ) : (
           <Table>
-            <TableHead>
+            <TableHeader>
               <TableRow>
                 <TableHead>省份</TableHead>
                 <TableHead>城市</TableHead>
@@ -434,7 +434,7 @@ function RegionTable({
                 <TableHead>错误次数</TableHead>
                 <TableHead>占比</TableHead>
               </TableRow>
-            </TableHead>
+            </TableHeader>
             <TableBody>
               {stats.map((stat) => (
                 <TableRow key={`${stat.province}-${stat.city ?? ""}`}>
