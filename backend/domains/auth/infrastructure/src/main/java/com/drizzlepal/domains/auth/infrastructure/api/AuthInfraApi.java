@@ -7,6 +7,7 @@ import java.util.List;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.GetAuthenticationInfoRpcApiCommand;
 import com.drizzlepal.domains.auth.api.command.GetUsersByIdsRpcApiCommand;
@@ -40,6 +41,7 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
     }
 
     @Override
+    @TraceLog
     public AuthenticationInfoRpcApiResult getAuthenticationInfo(GetAuthenticationInfoRpcApiCommand command) {
         AuthenticationInfoAppDto result = authApplicationService
                 .getAuthenticationInfo(new GetAuthenticationInfoAppDto(command.getAccessToken()));
@@ -48,6 +50,7 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
     }
 
     @Override
+    @TraceLog
     public ResourceAccessRpcApiResult resolveResourceAccess(ResolveResourceAccessRpcApiCommand command) {
         ResourceAccessAppDto result = authorizationService.resolveResourceAccess(command.getUserId(),
                 command.getResourceId());
@@ -72,6 +75,7 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
      * @return 用户简要信息列表（未命中的 ID 静默跳过）
      */
     @Override
+    @TraceLog
     public List<UserBriefRpcApiResult> getUserBriefs(GetUsersByIdsRpcApiCommand command) {
         List<String> userIds = command.getUserIds() == null ? List.of() : command.getUserIds();
         return userRepository.findByIds(userIds).stream()

@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.content.infrastructure.api;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class ContentApiServiceFacadeInfraApi implements ContentRpcApi, Infrastru
     }
 
     @Override
+    @TraceLog
     public ContentRpcApiResult getContentById(GetContentByIdRpcApiCommand command) {
         return contentRepository.findById(new ContentIdDomainValueObj(command.getId())).map(content -> {
             List<ContentTagRpcApiResult> tags = tagQueryPort.findByIds(content.getTagIds()).stream()

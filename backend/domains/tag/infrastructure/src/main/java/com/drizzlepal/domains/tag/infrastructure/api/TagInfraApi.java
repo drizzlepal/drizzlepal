@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.tag.infrastructure.api;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -49,31 +50,37 @@ public class TagInfraApi implements TagRpcApi, InfrastructureApi {
     }
 
     @Override
+    @TraceLog
     public TagDetailRpcApiResult getTagById(GetTagByIdRpcApiCommand command) {
         return toDetailResult(tagAdminService.findById(command.getId(), currentUserId()));
     }
 
     @Override
+    @TraceLog
     public List<TagDetailRpcApiResult> getTagsByIds(List<String> ids) {
         return tagAdminService.findByIds(ids, currentUserId()).stream().map(this::toDetailResult).toList();
     }
 
     @Override
+    @TraceLog
     public List<TagDetailRpcApiResult> getTagMetadataByIds(List<String> ids) {
         return tagAdminService.findMetadataByIds(ids).stream().map(this::toDetailResult).toList();
     }
 
     @Override
+    @TraceLog
     public List<TagCategoryTreeNodeRpcApiResult> getTagCategoryTree() {
         return tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResult).toList();
     }
 
     @Override
+    @TraceLog
     public List<TagCategoryTagTreeNodeRpcApiResult> getTagCategoryTagTree() {
         return tagCategoryAdminService.findTagTree(currentUserId()).stream().map(this::toTagTreeResult).toList();
     }
 
     @Override
+    @TraceLog
     public List<TagCategoryTagTreeNodeRpcApiResult> getTagCategoryTagTree(GetTagCategoryTagTreeRpcApiCommand command) {
         return tagCategoryAdminService.findTagTree(currentUserId(), command.getCategoryIds()).stream()
                 .map(this::toTagTreeResult).toList();

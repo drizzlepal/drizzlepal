@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -239,22 +240,25 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
             .should(new ArchCondition<>("所有 api 接口实现方法必须有 @TraceLog 注解") {
                 @Override
                 public void check(JavaClass clazz, ConditionEvents events) {
-                    clazz.getMethods().stream().forEach(method -> {
-                        String infraApiClassName = "com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi";
-                        if (clazz.isAssignableTo(infraApiClassName)) {
-                            boolean hasOverride = method.getAnnotations().stream()
-                                    .anyMatch(a -> a.getRawType().isAssignableTo(Override.class));
-                            if (hasOverride) {
-                                boolean hasTraceLog = method.getAnnotations().stream().anyMatch(a -> a.getRawType()
-                                        .getName().equals("com.drizzlepal.commons.logging.annotation.TraceLog"));
+                    String infraApiClassName = "com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi";
+                    if (!clazz.isAssignableTo(infraApiClassName)) {
+                        return;
+                    }
+                    clazz.getMethods().stream()
+                            .filter(method -> method.getModifiers().contains(JavaModifier.PUBLIC))
+                            .filter(method -> !method.getModifiers().contains(JavaModifier.STATIC))
+                            .filter(method -> !method.getName().equals("<init>"))
+                            .forEach(method -> {
+                                boolean hasTraceLog = method.getAnnotations().stream()
+                                        .anyMatch(a -> a.getRawType()
+                                                .getName().equals("com.drizzlepal.commons.logging.annotation.TraceLog"));
 
                                 if (!hasTraceLog) {
-                                    events.add(SimpleConditionEvent.violated(method, "api 接口方法缺少 @TraceLog 注解: "
-                                            + clazz.getSimpleName() + "." + method.getName()));
+                                    events.add(SimpleConditionEvent.violated(method,
+                                            "api 接口方法缺少 @TraceLog 注解: "
+                                                    + clazz.getSimpleName() + "." + method.getName()));
                                 }
-                            }
-                        }
-                    });
+                            });
                 }
             }).because("所有 api 接口必须标注 @TraceLog 以便操作审计日志记录").allowEmptyShould(true);
 

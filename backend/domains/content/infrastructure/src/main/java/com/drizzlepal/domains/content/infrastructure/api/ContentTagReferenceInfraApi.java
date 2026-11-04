@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.content.infrastructure.api;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -22,11 +23,13 @@ public class ContentTagReferenceInfraApi implements ContentTagReferenceRpcApi, I
     }
 
     @Override
+    @TraceLog
     public long countTagReferences(String tagId) {
         return contentTagMapper.countByTagId(tagId);
     }
 
     @Override
+    @TraceLog
     public long remapTagReferences(String fromTagId, String toTagId) {
         return contentTagMapper.remapTagId(fromTagId, toTagId);
     }

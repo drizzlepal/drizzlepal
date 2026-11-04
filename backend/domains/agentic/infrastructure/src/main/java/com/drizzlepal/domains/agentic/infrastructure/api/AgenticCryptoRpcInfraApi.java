@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.agentic.infrastructure.api;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.nio.charset.StandardCharsets;
@@ -60,6 +61,7 @@ public class AgenticCryptoRpcInfraApi implements AgenticCryptoRpcApi, Infrastruc
     }
 
     @Override
+    @TraceLog
     public CryptoRpcApiResult encrypt(EncryptSecretRpcApiCommand command) {
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -77,6 +79,7 @@ public class AgenticCryptoRpcInfraApi implements AgenticCryptoRpcApi, Infrastruc
     }
 
     @Override
+    @TraceLog
     public CryptoRpcApiResult decrypt(DecryptSecretRpcApiCommand command) {
         try {
             byte[] payload = Base64.getDecoder().decode(command.getCiphertext());

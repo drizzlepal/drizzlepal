@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.schedule.infrastructure.api;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -48,11 +49,13 @@ public class ScheduleApiServiceFacadeInfraApi implements ScheduleRpcApi, Infrast
     }
 
     @Override
+    @TraceLog
     public ScheduleRpcApiResult getScheduleById(GetScheduleByIdRpcApiCommand command) {
         return toApiResult(scheduleAdminService.findById(command.getId(), currentOperatorId()));
     }
 
     @Override
+    @TraceLog
     public ScheduleRpcApiResult createSchedule(CreateScheduleRpcApiCommand command) {
         CreateScheduleAppDto createCommand = new CreateScheduleAppDto(command.getTitle(), command.getDescription(),
                 command.getStartTime(), command.getEndTime(), command.isAllDay(), command.getLocation(),
