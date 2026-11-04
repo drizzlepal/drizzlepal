@@ -1,11 +1,17 @@
 package com.drizzlepal.commons.logging.sink;
 
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.Reader;
+import java.io.Writer;
 import java.lang.annotation.Annotation;
+import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.apache.dubbo.common.utils.ClassUtils;
+import org.springframework.core.io.InputStreamSource;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.Around;
@@ -15,6 +21,7 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONWriter;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.TraceLogRecord;
 import com.drizzlepal.commons.logging.TraceLogRequestRecord;
@@ -57,7 +64,8 @@ public class LogAspect {
         Object[] values = pjp.getArgs();
         Map<String, Object> params = new LinkedHashMap<>();
         for (int i = 0; i < values.length; i++) {
-            params.put(names != null ? names[i] : "arg" + i, values[i]);
+            Object value = sanitizeParam(values[i]);
+            params.put(names != null ? names[i] : "arg" + i, value);
         }
         TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp);
         long start = System.currentTimeMillis();
@@ -67,10 +75,65 @@ public class LogAspect {
             throw e;
         } finally {
             if (recordPolicyChecker.shouldRecord(traceLog, signature)) {
-                LogUtils.trace(JSON.toJSONString(new TraceLogRecord(System.currentTimeMillis() - start, traceCode,
-                        traceDesc, params, requestRecord)));
+                try {
+                    LogUtils.trace(JSON.toJSONString(
+                            new TraceLogRecord(System.currentTimeMillis() - start, traceCode, traceDesc, params,
+                                    requestRecord),
+                            JSONWriter.Feature.IgnoreErrorGetter));
+                } catch (Throwable ignored) {
+                    // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)
+                }
             }
         }
+    }
+
+    /**
+     * 过滤不可安全序列化的方法参数：Servlet 请求/响应、流对象、Spring 流式资源。
+     * fastjson2 反射序列化 RequestFacade 会调用 getAsyncContext() 等非法方法抛异常，
+     * 且异常发生在切面 finally 块内会造成业务请求 500，必须原地替换为占位描述。
+     *
+     * @param value 原始参数值
+     * @return 可安全序列化的值；不可序列化时返回类型描述占位符
+     */
+    private static Object sanitizeParam(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (isUnsafeParam(value)) {
+            return "[跳过不可序列化参数:" + value.getClass().getSimpleName() + "]";
+        }
+        return value;
+    }
+
+    private static boolean isUnsafeParam(Object value) {
+        if (value instanceof InputStream || value instanceof OutputStream || value instanceof Reader
+                || value instanceof Writer) {
+            return true;
+        }
+        if (value instanceof InputStreamSource) { // 涵盖 MultipartFile 等 Spring 流式资源
+            return true;
+        }
+        // Tomcat RequestFacade 等实现在 org.apache.catalina 包下，仅实现 jakarta.servlet 接口，
+        // 因此不能按类自身包名判断，必须沿类/接口层级检查是否为 Servlet 类型
+        ArrayDeque<Class<?>> pending = new ArrayDeque<>();
+        pending.push(value.getClass());
+        while (!pending.isEmpty()) {
+            Class<?> current = pending.pop();
+            if (current == null || current == Object.class) {
+                continue;
+            }
+            String name = current.getName();
+            if (name.startsWith("jakarta.servlet.") || name.startsWith("javax.servlet.")) {
+                return true;
+            }
+            if (current.getSuperclass() != null) {
+                pending.push(current.getSuperclass());
+            }
+            for (Class<?> iface : current.getInterfaces()) {
+                pending.push(iface);
+            }
+        }
+        return false;
     }
 
     private static final boolean SERVLET_PRESENT = ClassUtils.isPresent("jakarta.servlet.http.HttpServletRequest",
