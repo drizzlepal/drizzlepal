@@ -8,6 +8,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.audit.api.TraceLogRpcApi;
 import com.drizzlepal.domains.audit.api.command.LoginAuditRpcApiCommand;
 import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
@@ -32,6 +33,7 @@ public class TraceLogInfraApi implements TraceLogRpcApi, InfrastructureApi {
     }
 
     @Override
+    @TraceLog
     public void recordLoginAudit(LoginAuditRpcApiCommand command) {
         // 采集契约：绝不向业务域抛异常，缓冲满丢弃计数即可
         try {

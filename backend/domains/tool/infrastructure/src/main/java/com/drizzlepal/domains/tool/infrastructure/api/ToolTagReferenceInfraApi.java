@@ -1,5 +1,6 @@
 package com.drizzlepal.domains.tool.infrastructure.api;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.springframework.stereotype.Component;
@@ -20,11 +21,13 @@ public class ToolTagReferenceInfraApi implements ToolTagReferenceRpcApi, Infrast
     }
 
     @Override
+    @TraceLog
     public long countTagReferences(String tagId) {
         return toolTagMapper.countByTagId(tagId);
     }
 
     @Override
+    @TraceLog
     public long remapTagReferences(String fromTagId, String toTagId) {
         return toolTagMapper.remapTagId(fromTagId, toTagId);
     }
