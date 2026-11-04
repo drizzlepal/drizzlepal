@@ -25,7 +25,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
-import com.drizzlepal.domains.content.application.dto.AttachmentViewStream;
+import com.drizzlepal.domains.content.application.dto.AttachmentViewStreamAppDto;
 import com.drizzlepal.domains.content.application.dto.ContentAppDto;
 import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
@@ -293,7 +293,7 @@ public class ContentInfraController implements InfrastructureController {
     @TraceLog
     @GetMapping(value = "/{id}/attachments/{attachmentId}/raw", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public ResponseEntity<byte[]> readAttachment(@PathVariable String id, @PathVariable String attachmentId) {
-        AttachmentViewStream stream = contentService.getAttachmentViewStream(id, attachmentId, currentReaderId());
+        AttachmentViewStreamAppDto stream = contentService.getAttachmentViewStreamAppDto(id, attachmentId, currentReaderId());
         try (InputStream inputStream = stream.inputStream()) {
             byte[] data = inputStream.readAllBytes();
             return ResponseEntity.ok().contentType(MediaType.parseMediaType(stream.mimeType()))

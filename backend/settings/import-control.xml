@@ -52,6 +52,8 @@
 
     <subpackage name="commons.logging">
         <allow pkg="org.slf4j" />
+        <allow pkg="org.aspectj" />
+        <allow pkg="com.alibaba.fastjson2" />
     </subpackage>
 
     <subpackage name="commons.ai">

@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
-import com.drizzlepal.domains.content.application.dto.AttachmentViewStream;
+import com.drizzlepal.domains.content.application.dto.AttachmentViewStreamAppDto;
 import com.drizzlepal.domains.content.application.dto.ContentAppDto;
 import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
@@ -113,7 +113,7 @@ public interface ContentAppService extends ApplicationService {
      *        {@code AuthConstantsDomainValueObj.ANONYMOUS_USER_ID}）
      * @return 附件输入流及元数据（文件名、MIME 类型、大小）
      */
-    AttachmentViewStream getAttachmentViewStream(String contentId, String attachmentId, String readerId);
+    AttachmentViewStreamAppDto getAttachmentViewStreamAppDto(String contentId, String attachmentId, String readerId);
 
     void deleteAttachment(String contentId, String attachmentId, String ownerId);
 
