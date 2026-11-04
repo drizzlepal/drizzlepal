@@ -44,7 +44,6 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
     private final String totalSizeCap;
     private final String pattern;
     private final String charset;
-    private final Map<String, String> markerFileNames;
 
     private Context context;
     private String dir;
@@ -54,18 +53,17 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
     /**
      * 创建文件日志输出策略。
      *
-     * @param domain          日志域（用于子目录隔离）
-     * @param logPath         日志根路径
-     * @param fileName        默认日志文件名（不含扩展名）
-     * @param maxFileSize     单文件最大体积
-     * @param maxHistory      保留天数
-     * @param totalSizeCap    总滚动上限
-     * @param pattern         自定义日志格式（null 使用内置默认格式）
-     * @param charset         文件字符集
-     * @param markerFileNames Marker 到自定义文件名的映射（null 忽略）
+     * @param domain       日志域（用于子目录隔离）
+     * @param logPath      日志根路径
+     * @param fileName     默认日志文件名（不含扩展名）
+     * @param maxFileSize  单文件最大体积
+     * @param maxHistory   保留天数
+     * @param totalSizeCap 总滚动上限
+     * @param pattern      自定义日志格式（null 使用内置默认格式）
+     * @param charset      文件字符集
      */
     public FileLogOutputStrategy(String domain, String logPath, String fileName, String maxFileSize, int maxHistory,
-            String totalSizeCap, String pattern, String charset, Map<String, String> markerFileNames) {
+            String totalSizeCap, String pattern, String charset) {
         this.domain = domain;
         this.logPath = logPath;
         this.fileName = fileName;
@@ -74,7 +72,6 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
         this.totalSizeCap = totalSizeCap;
         this.pattern = pattern;
         this.charset = charset;
-        this.markerFileNames = markerFileNames == null ? Map.of() : Map.copyOf(markerFileNames);
     }
 
     @Override
@@ -104,10 +101,21 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
     @Override
     public void output(ILoggingEvent event) {
         String targetFileName = resolveFileName(event);
-        RollingFileAppender<ILoggingEvent> delegate = targetFileName == null ? delegates.get(baseFileName)
-                : delegates.computeIfAbsent(targetFileName, name -> createDelegate(name, true));
-        if (delegate != null) {
-            delegate.doAppend(event);
+        if (targetFileName == null) {
+            RollingFileAppender<ILoggingEvent> delegate = delegates.get(baseFileName);
+            if (delegate != null) {
+                delegate.doAppend(event);
+            }
+        } else {
+            RollingFileAppender<ILoggingEvent> delegate = delegates.computeIfAbsent(targetFileName,
+                    name -> createDelegate(name, true));
+            if (delegate != null) {
+                delegate.doAppend(event);
+            }
+            delegate = delegates.get(baseFileName);
+            if (delegate != null) {
+                delegate.doAppend(event);
+            }
         }
     }
 
@@ -124,11 +132,7 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
         for (Marker marker : event.getMarkerList()) {
             String markerName = findMarker(marker);
             if (markerName != null) {
-                String override = markerFileNames.get(markerName);
-                if (override != null) {
-                    return override;
-                }
-                return sanitize(markerName.toLowerCase(Locale.ROOT));
+                return markerName;
             }
         }
         return null;
@@ -139,7 +143,7 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
             return null;
         }
         String name = marker.getName();
-        if (markerFileNames.containsKey(name) || isKnownCategory(name)) {
+        if (LogMarkers.isKnownCategory(name)) {
             return name;
         }
         Iterator<Marker> references = marker.iterator();
@@ -150,10 +154,6 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
             }
         }
         return null;
-    }
-
-    private boolean isKnownCategory(String markerName) {
-        return LogMarkers.TRACE_NAME.equals(markerName) || LogMarkers.AUDIT_NAME.equals(markerName);
     }
 
     private static String sanitize(String name) {

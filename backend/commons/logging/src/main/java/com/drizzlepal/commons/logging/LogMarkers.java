@@ -1,7 +1,12 @@
 package com.drizzlepal.commons.logging;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
+
+import com.drizzlepal.commons.logging.sink.AsyncLogAppender;
 
 /**
  * 日志分类 Marker 常量：通过 Marker 区分操作日志、接口日志、审计日志等类别， 供 {@link LogUtils} 使用，也供
@@ -21,6 +26,13 @@ public final class LogMarkers {
     /** 审计日志 Marker。 */
     public static final Marker AUDIT = MarkerFactory.getMarker(AUDIT_NAME);
 
+    private static final Set<String> KNOWN_CATEGORIES = new HashSet<>();
+
+    static {
+        KNOWN_CATEGORIES.add(TRACE_NAME);
+        KNOWN_CATEGORIES.add(AUDIT_NAME);
+    }
+
     private LogMarkers() {}
 
     /**
@@ -28,6 +40,10 @@ public final class LogMarkers {
      */
     public static Marker category(String name) {
         return MarkerFactory.getMarker(name);
+    }
+
+    public static boolean isKnownCategory(String markerName) {
+        return KNOWN_CATEGORIES.contains(markerName);
     }
 
 }

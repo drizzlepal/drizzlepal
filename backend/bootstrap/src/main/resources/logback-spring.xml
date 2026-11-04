@@ -13,11 +13,10 @@
 
     <include resource="org/springframework/boot/logging/logback/console-appender.xml" />
 
-    <appender name="ASYNC_FILE" class="com.drizzlepal.commons.logging.AsyncLogAppender">
+    <appender name="ASYNC_FILE" class="com.drizzlepal.commons.logging.sink.AsyncLogAppender">
         <domain>monolith</domain>
         <logPath>${LOG_PATH}</logPath>
         <fileName>${LOG_FILE}</fileName>
-        <markerFileNames>OPERATION:operation;INTERFACE:interface;AUDIT:audit</markerFileNames>
     </appender>
 
     <root level="INFO">

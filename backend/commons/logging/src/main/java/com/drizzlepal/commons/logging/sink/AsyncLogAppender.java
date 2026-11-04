@@ -1,18 +1,18 @@
-package com.drizzlepal.commons.logging;
+package com.drizzlepal.commons.logging.sink;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Marker;
-
-import com.drizzlepal.commons.logging.sink.FileLogOutputStrategy;
-import com.drizzlepal.commons.logging.sink.LogOutputStrategies;
-import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
-import com.drizzlepal.commons.logging.sink.LogOutputStrategyProvider;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
@@ -38,7 +38,6 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
     private String domain;
     private String strategy = "file";
     private String markerStrategies;
-    private String markerFileNames;
     private int queueSize = DEFAULT_QUEUE_SIZE;
     private String logPath = "logs";
     private String fileName = "app";
@@ -53,7 +52,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
     private Thread worker;
     private volatile boolean running;
     private FileLogOutputStrategy fileStrategy;
-    private final Map<String, String> markerStrategyRoutes = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> markerStrategyRoutes = new ConcurrentHashMap<>();
     private final Map<String, LogOutputStrategy> resolvedStrategies = new ConcurrentHashMap<>();
     private long lastResolveAttempt;
     private final Map<String, Boolean> warnedStrategyMissing = new ConcurrentHashMap<>();
@@ -69,10 +68,6 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
 
     public void setMarkerStrategies(String markerStrategies) {
         this.markerStrategies = markerStrategies;
-    }
-
-    public void setMarkerFileNames(String markerFileNames) {
-        this.markerFileNames = markerFileNames;
     }
 
     public void setQueueSize(int queueSize) {
@@ -122,7 +117,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
         }
         queue = new ArrayBlockingQueue<>(queueSize);
         fileStrategy = new FileLogOutputStrategy(domain, logPath, fileName, maxFileSize, maxHistory, totalSizeCap,
-                pattern, charset, parseMarkerFileNames());
+                pattern, charset);
         try {
             fileStrategy.start(getContext());
         } catch (Exception e) {
@@ -151,24 +146,8 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
                 addWarn("markerStrategies 配置格式错误，应为 marker:strategy;marker:strategy: " + entry);
                 continue;
             }
-            markerStrategyRoutes.put(parts[0].trim(), parts[1].trim());
+            markerStrategyRoutes.computeIfAbsent(parts[0].trim(), k -> new HashSet<>()).add(parts[1].trim());
         }
-    }
-
-    private Map<String, String> parseMarkerFileNames() {
-        Map<String, String> routes = new java.util.HashMap<>();
-        if (OptionHelper.isNullOrEmpty(markerFileNames)) {
-            return routes;
-        }
-        for (String entry : markerFileNames.split(";")) {
-            String[] parts = entry.split(":");
-            if (parts.length != 2) {
-                addWarn("markerFileNames 配置格式错误，应为 marker:fileName;marker:fileName: " + entry);
-                continue;
-            }
-            routes.put(parts[0].trim(), parts[1].trim());
-        }
-        return routes;
     }
 
     @Override
@@ -202,8 +181,8 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
 
     private void deliver(ILoggingEvent event) {
         try {
-            LogOutputStrategy target = resolveStrategy(resolveStrategyName(event));
-            if (target != null) {
+            List<LogOutputStrategy> targets = resolveStrategy(resolveStrategyName(event));
+            for (LogOutputStrategy target : targets) {
                 target.output(event);
             }
         } catch (Exception e) {
@@ -211,30 +190,30 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
         }
     }
 
-    private String resolveStrategyName(ILoggingEvent event) {
+    private Set<String> resolveStrategyName(ILoggingEvent event) {
         if (markerStrategyRoutes.isEmpty() || event.getMarkerList() == null) {
-            return strategy;
+            return Collections.singleton(strategy);
         }
         for (Marker marker : event.getMarkerList()) {
-            String routed = matchRoute(marker);
+            Set<String> routed = matchRoute(marker);
             if (routed != null) {
                 return routed;
             }
         }
-        return strategy;
+        return Collections.singleton(strategy);
     }
 
-    private String matchRoute(Marker marker) {
+    private Set<String> matchRoute(Marker marker) {
         if (marker == null) {
             return null;
         }
-        String routed = markerStrategyRoutes.get(marker.getName());
+        Set<String> routed = markerStrategyRoutes.get(marker.getName());
         if (routed != null) {
             return routed;
         }
         Iterator<Marker> references = marker.iterator();
         while (references.hasNext()) {
-            String childRouted = matchRoute(references.next());
+            Set<String> childRouted = matchRoute(references.next());
             if (childRouted != null) {
                 return childRouted;
             }
@@ -242,32 +221,34 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
         return null;
     }
 
-    private LogOutputStrategy resolveStrategy(String name) {
-        LogOutputStrategy cached = resolvedStrategies.get(name);
-        if (cached != null) {
-            return cached;
-        }
-        long now = System.currentTimeMillis();
-        if (now - lastResolveAttempt < RESOLVE_RETRY_INTERVAL_MS) {
-            return null;
-        }
-        lastResolveAttempt = now;
-        LogOutputStrategy candidate = LogOutputStrategies.find(name);
-        if (candidate == null) {
-            if (!warnedStrategyMissing.containsKey(name)) {
-                warnedStrategyMissing.put(name, Boolean.TRUE);
-                addWarn("未找到日志输出策略: " + name + "，相关日志将被丢弃，直到策略注册");
+    private List<LogOutputStrategy> resolveStrategy(Set<String> names) {
+        return names.stream().map(name -> {
+            LogOutputStrategy cached = resolvedStrategies.get(name);
+            if (cached != null) {
+                return cached;
             }
-            return null;
-        }
-        try {
-            candidate.start(getContext());
-            resolvedStrategies.put(name, candidate);
-            addInfo("日志输出策略已生效: " + name);
-        } catch (Exception e) {
-            addError("日志输出策略启动失败: " + name, e);
-        }
-        return resolvedStrategies.get(name);
+            long now = System.currentTimeMillis();
+            if (now - lastResolveAttempt < RESOLVE_RETRY_INTERVAL_MS) {
+                return null;
+            }
+            lastResolveAttempt = now;
+            LogOutputStrategy candidate = LogOutputStrategies.find(name);
+            if (candidate == null) {
+                if (!warnedStrategyMissing.containsKey(name)) {
+                    warnedStrategyMissing.put(name, Boolean.TRUE);
+                    addWarn("未找到日志输出策略: " + name + "，相关日志将被丢弃，直到策略注册");
+                }
+                return null;
+            }
+            try {
+                candidate.start(getContext());
+                resolvedStrategies.put(name, candidate);
+                addInfo("日志输出策略已生效: " + name);
+            } catch (Exception e) {
+                addError("日志输出策略启动失败: " + name, e);
+            }
+            return resolvedStrategies.get(name);
+        }).filter(Objects::nonNull).toList();
     }
 
     @Override

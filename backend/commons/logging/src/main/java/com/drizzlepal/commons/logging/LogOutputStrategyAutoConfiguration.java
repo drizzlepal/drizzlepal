@@ -1,4 +1,4 @@
-package com.drizzlepal.commons.logging.spring;
+package com.drizzlepal.commons.logging;
 
 import java.util.List;
 
@@ -6,8 +6,11 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
+import com.drizzlepal.commons.logging.sink.RecordPolicy;
 import com.drizzlepal.commons.logging.sink.RecordPolicyChecker;
 
 /**
@@ -35,5 +38,32 @@ public class LogOutputStrategyAutoConfiguration {
     @ConditionalOnMissingBean
     public RecordPolicyChecker auditRecordPolicyChecker() {
         return new RecordPolicyChecker();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public RuntimeLogBuffer runtimeLogBuffer() {
+        return new RuntimeLogBuffer() {
+            @Override
+            public void enqueueRuntime(RuntimeLog runtimeLog) {
+                throw new UnsupportedOperationException(
+                        "RuntimeLogBuffer is not implemented. Please provide a bean of type RuntimeLogBuffer.");
+            }
+        };
+    }
+
+    /**
+     * 运行日志采集挂载器（应用-缓冲桥接）。
+     *
+     * @param buffer      采集缓冲
+     * @param environment 运行环境（取 spring.application.name）
+     * @return 挂载器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public RuntimeLogCollectorMountInfraConfig runtimeLogCollectorMount(RuntimeLogBuffer buffer,
+            Environment environment) {
+        return new RuntimeLogCollectorMountInfraConfig(buffer,
+                environment.getProperty("spring.application.name", "drizzlepal"));
     }
 }

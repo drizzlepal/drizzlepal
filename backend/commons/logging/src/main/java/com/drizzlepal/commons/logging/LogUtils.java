@@ -7,6 +7,8 @@ import java.util.stream.Stream;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Marker;
 
+import com.drizzlepal.commons.logging.sink.AsyncLogAppender;
+
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 

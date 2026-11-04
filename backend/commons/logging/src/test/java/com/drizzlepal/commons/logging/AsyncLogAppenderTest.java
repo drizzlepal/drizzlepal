@@ -18,6 +18,7 @@ import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Context;
 
+import com.drizzlepal.commons.logging.sink.AsyncLogAppender;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategies;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
 import com.drizzlepal.commons.test.TestIo;

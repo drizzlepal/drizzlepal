@@ -1,6 +1,4 @@
-package com.drizzlepal.domains.audit.infrastructure.config;
-
-import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
+package com.drizzlepal.commons.logging;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,19 +6,18 @@ import java.util.List;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
 
+import com.drizzlepal.commons.logging.sink.RuntimeLogCollectorAppender;
+
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 
-import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.domains.audit.application.dto.AuditIngestAppDto;
-
 /**
- * 运行日志采集挂载器：应用就绪后把 {@link RuntimeLogCollectorAppenderInfraConfig} 程序化挂到 root
- * logger（不动任何 logback-spring.xml），停止时摘除，避免重复或跨应用残留。
+ * 运行日志采集挂载器：应用就绪后把 {@link RuntimeLogCollectorAppender} 程序化挂到 root logger（不动任何
+ * logback-spring.xml），停止时摘除，避免重复或跨应用残留。
  */
-public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle, InfrastructureConfig {
+public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle {
 
-    private final AuditIngestAppDto buffer;
+    private final RuntimeLogBuffer buffer;
 
     private final String serviceName;
 
@@ -34,7 +31,7 @@ public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle, Infr
      * @param buffer      采集有界缓冲
      * @param serviceName 当前服务标识
      */
-    public RuntimeLogCollectorMountInfraConfig(AuditIngestAppDto buffer, String serviceName) {
+    public RuntimeLogCollectorMountInfraConfig(RuntimeLogBuffer buffer, String serviceName) {
         this.buffer = buffer;
         this.serviceName = serviceName;
     }
@@ -42,8 +39,7 @@ public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle, Infr
     @Override
     public void start() {
         LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
-        RuntimeLogCollectorAppenderInfraConfig appender = new RuntimeLogCollectorAppenderInfraConfig(buffer,
-                serviceName);
+        RuntimeLogCollectorAppender appender = new RuntimeLogCollectorAppender(buffer, serviceName);
         appender.setName("AUDIT_RUNTIME_COLLECTOR");
         appender.setContext(context);
         appender.start();
@@ -70,6 +66,5 @@ public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle, Infr
     }
 
     /** 挂载记录（logger + appender 配对，便于 stop 时逐一摘除）。 */
-    private record AppenderHandleInfraConfig(Logger logger, RuntimeLogCollectorAppenderInfraConfig appender)
-            implements InfrastructureConfig {}
+    private record AppenderHandleInfraConfig(Logger logger, RuntimeLogCollectorAppender appender) {}
 }

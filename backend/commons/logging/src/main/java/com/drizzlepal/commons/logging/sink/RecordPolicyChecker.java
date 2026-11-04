@@ -3,6 +3,8 @@ package com.drizzlepal.commons.logging.sink;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+import org.aspectj.lang.Signature;
+
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 /**
@@ -18,14 +20,7 @@ public class RecordPolicyChecker {
 
     private final ConcurrentMap<String, Long> lastRecordTime = new ConcurrentHashMap<>();
 
-    /**
-     * 判断给定注解与请求路径是否应当记录操作审计。
-     *
-     * @param annotation 方法上的 {@link TraceLog} 注解，允许 {@code null}（视为总是记录）
-     * @param path       请求路径（如 {@code /api/admin/logs/stats}），允许 {@code null}
-     * @return {@code true} 应记录；{@code false} 跳过记录
-     */
-    public boolean shouldRecord(TraceLog annotation, String path) {
+    public boolean shouldRecord(TraceLog annotation, Signature signature) {
         if (annotation == null) {
             return true;
         }
@@ -36,10 +31,7 @@ public class RecordPolicyChecker {
         if (policy == RecordPolicy.NEVER) {
             return false;
         }
-        // RATE_LIMIT：路径为空时不限流，直接记录
-        if (path == null || path.isBlank()) {
-            return true;
-        }
+        String path = signature.toLongString();
         long now = System.currentTimeMillis();
         Long last = lastRecordTime.get(path);
         long intervalMs = annotation.rateLimitIntervalMs();

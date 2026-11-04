@@ -3,7 +3,6 @@ package com.drizzlepal.domains.audit.infrastructure.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 import com.drizzlepal.domains.audit.application.dto.AuditIngestAppDto;
@@ -90,17 +89,4 @@ public class AuditAppInfraConfig implements InfrastructureConfig {
                 loginDays, runtimeDays);
     }
 
-    /**
-     * 运行日志采集挂载器（应用-缓冲桥接）。
-     *
-     * @param buffer      采集缓冲
-     * @param environment 运行环境（取 spring.application.name）
-     * @return 挂载器
-     */
-    @Bean
-    public RuntimeLogCollectorMountInfraConfig runtimeLogCollectorMount(AuditIngestAppDto buffer,
-            Environment environment) {
-        return new RuntimeLogCollectorMountInfraConfig(buffer,
-                environment.getProperty("spring.application.name", "drizzlepal"));
-    }
 }

@@ -1,9 +1,10 @@
-package com.drizzlepal.commons.logging.spring;
+package com.drizzlepal.commons.logging;
 
 import java.util.List;
 
 import org.springframework.beans.factory.SmartInitializingSingleton;
 
+import com.drizzlepal.commons.logging.sink.AsyncLogAppender;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategies;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
 
