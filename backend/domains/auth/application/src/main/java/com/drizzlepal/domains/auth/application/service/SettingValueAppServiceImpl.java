@@ -58,6 +58,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
 
     @Override
     public SettingAppDto updateUserSetting(String code, String valueJson, String userId) {
+        long start = System.currentTimeMillis();
         SettingDomainAggregate setting = settingRepository.findByCode(code)
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         validateJson(valueJson);
@@ -71,7 +72,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         }
         value.markUpdated(userId);
         settingValueRepository.save(value);
-        domainLogger.trace("更新用户设置 userId={} code={}", userId, code);
+        domainLogger.trace(System.currentTimeMillis() - start, "更新用户设置", Map.of("userId", userId, "code", code));
         return toResult(setting, value);
     }
 
@@ -124,6 +125,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
 
     @Override
     public SettingAppDto updateSystemSetting(String code, String valueJson, String operatorId) {
+        long start = System.currentTimeMillis();
         SettingDomainAggregate setting = settingRepository.findByCode(code)
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         validateJson(valueJson);
@@ -137,7 +139,8 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         }
         value.markUpdated(operatorId);
         settingValueRepository.save(value);
-        domainLogger.trace("更新系统设置 operatorId={} code={}", operatorId, code);
+        domainLogger.trace(System.currentTimeMillis() - start, "更新系统设置",
+                Map.of("operatorId", operatorId, "code", code));
         return toResult(setting, value);
     }
 

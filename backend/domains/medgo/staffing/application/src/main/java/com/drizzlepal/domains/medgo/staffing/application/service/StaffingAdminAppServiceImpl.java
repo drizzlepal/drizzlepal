@@ -63,30 +63,35 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
 
     @Override
     public DepartmentAppDto createDepartment(CreateDepartmentAppDto command) {
+        long start = System.currentTimeMillis();
         ensureDepartmentNameAvailable(command.getName(), null);
         DepartmentDomainAggregate department = new DepartmentDomainAggregate(
                 new DepartmentIdDomainValueObj(UUID.randomUUID().toString()), command.getName(), command.getAlias(),
                 command.getDescription(), command.getSort());
         DepartmentDomainAggregate saved = departmentRepository.save(department);
-        domainLogger.trace("创建科室 departmentId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建科室",
+                Map.of("departmentId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
     @Override
     public DepartmentAppDto updateDepartment(UpdateDepartmentAppDto command) {
+        long start = System.currentTimeMillis();
         ensureDepartmentNameAvailable(command.getName(), command.getId());
         DepartmentDomainAggregate department = requireDepartment(command.getId());
         department.updateProfile(command.getName(), command.getAlias(), command.getDescription(), command.getSort());
         DepartmentDomainAggregate saved = departmentRepository.save(department);
-        domainLogger.trace("更新科室 departmentId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新科室",
+                Map.of("departmentId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
     @Override
     public void deleteDepartment(String departmentId) {
+        long start = System.currentTimeMillis();
         requireDepartment(departmentId);
         departmentRepository.deleteById(new DepartmentIdDomainValueObj(departmentId));
-        domainLogger.trace("删除科室 departmentId={}", departmentId);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除科室", Map.of("departmentId", departmentId));
     }
 
     @Override
@@ -105,41 +110,48 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
 
     @Override
     public DoctorAppDto createDoctor(CreateDoctorAppDto command) {
+        long start = System.currentTimeMillis();
         requireDeptName(command.getDeptId());
         DoctorDomainAggregate doctor = new DoctorDomainAggregate(
                 new DoctorIdDomainValueObj(UUID.randomUUID().toString()), command.getDeptId(), command.getName(),
                 command.getTitle(), command.getSkills(), command.getIntro(), command.getAvatar(), command.isAccepting(),
                 command.getStudioId());
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.trace("创建医生 doctorId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建医生",
+                Map.of("doctorId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
     @Override
     public DoctorAppDto updateDoctor(UpdateDoctorAppDto command) {
+        long start = System.currentTimeMillis();
         DoctorDomainAggregate doctor = requireDoctor(command.getId());
         requireDeptName(command.getDeptId());
         doctor.updateProfile(command.getName(), command.getTitle(), command.getSkills(), command.getIntro(),
                 command.getAvatar(), command.getStudioId());
         doctor.setAccepting(command.isAccepting());
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.trace("更新医生 doctorId={} name={}", saved.getId().getValue(), saved.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新医生",
+                Map.of("doctorId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
     @Override
     public void deleteDoctor(String doctorId) {
+        long start = System.currentTimeMillis();
         requireDoctor(doctorId);
         doctorRepository.deleteById(new DoctorIdDomainValueObj(doctorId));
-        domainLogger.trace("删除医生 doctorId={}", doctorId);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除医生", Map.of("doctorId", doctorId));
     }
 
     @Override
     public DoctorAppDto setDoctorAccepting(String doctorId, boolean accepting) {
+        long start = System.currentTimeMillis();
         DoctorDomainAggregate doctor = requireDoctor(doctorId);
         doctor.setAccepting(accepting);
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.trace("医生接诊状态 doctorId={} accepting={}", doctorId, accepting);
+        domainLogger.trace(System.currentTimeMillis() - start, "医生接诊状态",
+                Map.of("doctorId", doctorId, "accepting", accepting));
         return toResult(saved);
     }
 

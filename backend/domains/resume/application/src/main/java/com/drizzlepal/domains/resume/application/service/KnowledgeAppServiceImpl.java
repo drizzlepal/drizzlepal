@@ -45,6 +45,7 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
 
     @Override
     public KnowledgeAppDto create(CreateKnowledgeAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         KnowledgeEntryDomainAggregate entry = new KnowledgeEntryDomainAggregate(
                 new KnowledgeEntryIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getTitle(),
                 command.getSummary(), command.getBody(), command.getBodyFormat(), command.getSkillIds());
@@ -52,13 +53,14 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
         requireSkillsExist(skillIds);
         entry = knowledgeEntryRepository.save(entry);
         knowledgeEntryRepository.replaceKnowledgeSkills(entry.getId().getValue(), skillIds);
-        domainLogger.trace("创建知识条目 knowledgeId={} ownerId={} title={}", entry.getId().getValue(), ownerId,
-                entry.getTitle());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建知识条目",
+                Map.of("knowledgeId", entry.getId().getValue(), "ownerId", ownerId, "title", entry.getTitle()));
         return ResultMapperAppAssembler.toKnowledgeResult(entry, skillIds);
     }
 
     @Override
     public KnowledgeAppDto update(UpdateKnowledgeAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         KnowledgeEntryDomainAggregate entry = requireOwnedKnowledge(command.getId(), ownerId);
         entry.setTitle(command.getTitle());
         entry.setSummary(command.getSummary());
@@ -69,17 +71,19 @@ public class KnowledgeAppServiceImpl implements KnowledgeAppService, Application
         requireSkillsExist(skillIds);
         entry = knowledgeEntryRepository.save(entry);
         knowledgeEntryRepository.replaceKnowledgeSkills(entry.getId().getValue(), skillIds);
-        domainLogger.trace("更新知识条目 knowledgeId={} ownerId={} title={}", entry.getId().getValue(), ownerId,
-                entry.getTitle());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新知识条目",
+                Map.of("knowledgeId", entry.getId().getValue(), "ownerId", ownerId, "title", entry.getTitle()));
         return ResultMapperAppAssembler.toKnowledgeResult(entry, skillIds);
     }
 
     @Override
     public void delete(String id, String ownerId) {
+        long start = System.currentTimeMillis();
         KnowledgeEntryDomainAggregate entry = requireOwnedKnowledge(id, ownerId);
         knowledgeEntryRepository.deleteRelationsByKnowledgeId(entry.getId().getValue());
         knowledgeEntryRepository.deleteById(entry.getId());
-        domainLogger.trace("删除知识条目 knowledgeId={} ownerId={}", entry.getId().getValue(), ownerId);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除知识条目",
+                Map.of("knowledgeId", entry.getId().getValue(), "ownerId", ownerId));
     }
 
     @Override

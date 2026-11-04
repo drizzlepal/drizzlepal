@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.application.service;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateExceptionDomainException;
@@ -48,6 +49,7 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
 
     @Override
     public UserAppDto create(CreateUserAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.users.create");
         if (userRepository.existsByUsername(command.getUsername())) {
             throw new UsernameDuplicateExceptionDomainException(command.getUsername());
@@ -59,13 +61,14 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
                 command.getMobile(), roleIds, UserStatusDomainEnum.ACTIVE);
         userRepository.save(user);
         permissionCachePort.evictUser(id.getValue());
-        domainLogger.trace("创建用户 userId={} username={} status={}", id.getValue(), command.getUsername(),
-                user.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建用户",
+                Map.of("userId", id.getValue(), "username", command.getUsername(), "status", user.getStatus().name()));
         return toResult(user);
     }
 
     @Override
     public UserAppDto update(UpdateUserAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureUserScope(operatorId, command.getId(), "api.admin.users.update");
         UserIdDomainValueObj id = new UserIdDomainValueObj(command.getId());
         UserDomainAggregate existed = userRepository.findById(id)
@@ -78,7 +81,8 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
         user.setBuiltIn(builtIn);
         userRepository.save(user);
         permissionCachePort.evictUser(id.getValue());
-        domainLogger.trace("更新用户 userId={} status={}", id.getValue(), user.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新用户",
+                Map.of("userId", id.getValue(), "status", user.getStatus().name()));
         return toResult(user);
     }
 
@@ -109,6 +113,7 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
         authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
         UserDomainAggregate user = userRepository.findById(userId)
@@ -118,7 +123,7 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
         }
         userRepository.deleteById(userId);
         permissionCachePort.evictUser(userId.getValue());
-        domainLogger.trace("删除用户 userId={}", userId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除用户", Map.of("userId", userId.getValue()));
     }
 
     @Override
@@ -143,13 +148,15 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
 
     private UserAppDto applyStatusTransition(String id, String operatorId, String resource, String action,
             java.util.function.Consumer<UserDomainAggregate> transition) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureUserScope(operatorId, id, resource);
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
         UserDomainAggregate user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
         transition.accept(user);
         userRepository.save(user);
-        domainLogger.trace("{}用户 userId={} status={}", action, userId.getValue(), user.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "{}用户".formatted(action),
+                Map.of("userId", userId.getValue(), "status", user.getStatus().name()));
         return toResult(user);
     }
 

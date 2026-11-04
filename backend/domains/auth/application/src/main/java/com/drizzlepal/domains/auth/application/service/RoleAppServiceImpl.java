@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.application.service;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateExceptionDomainException;
@@ -42,6 +43,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
 
     @Override
     public RoleAppDto create(CreateRoleAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.create");
         ensureNameUnique(null, command.getName());
         RoleIdDomainValueObj id = new RoleIdDomainValueObj(command.getId());
@@ -50,13 +52,14 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
                 permissionIds);
         roleRepository.save(role);
         permissionCachePort.evictAll();
-        domainLogger.trace("创建角色 roleId={} name={} status={}", id.getValue(), command.getName(),
-                role.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建角色",
+                Map.of("roleId", id.getValue(), "name", command.getName(), "status", role.getStatus().name()));
         return toResult(role);
     }
 
     @Override
     public RoleAppDto update(UpdateRoleAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleIdDomainValueObj id = new RoleIdDomainValueObj(command.getId());
         RoleDomainAggregate existed = roleRepository.findById(id)
@@ -68,8 +71,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
         role.setBuiltIn(builtIn);
         roleRepository.save(role);
         permissionCachePort.evictAll();
-        domainLogger.trace("更新角色 roleId={} name={} status={}", id.getValue(), command.getName(),
-                role.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新角色",
+                Map.of("roleId", id.getValue(), "name", command.getName(), "status", role.getStatus().name()));
         return toResult(role);
     }
 
@@ -99,6 +102,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.delete");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
         RoleDomainAggregate role = roleRepository.findById(roleId)
@@ -108,7 +112,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
         }
         roleRepository.deleteById(roleId);
         permissionCachePort.evictAll();
-        domainLogger.trace("删除角色 roleId={}", roleId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除角色", Map.of("roleId", roleId.getValue()));
     }
 
     @Override
@@ -123,6 +127,7 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
 
     private RoleAppDto applyStatusTransition(String id, String operatorId, String action,
             java.util.function.Consumer<RoleDomainAggregate> transition) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
         RoleDomainAggregate role = roleRepository.findById(roleId)
@@ -130,7 +135,8 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
         transition.accept(role);
         roleRepository.save(role);
         permissionCachePort.evictAll();
-        domainLogger.trace("{}角色 roleId={} status={}", action, roleId.getValue(), role.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, action + "角色",
+                Map.of("roleId", roleId.getValue(), "status", role.getStatus().name()));
         return toResult(role);
     }
 

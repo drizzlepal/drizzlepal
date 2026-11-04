@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.application.service;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
@@ -41,6 +42,7 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
 
     @Override
     public PermissionAppDto create(CreatePermissionAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.create");
         ensureNameUnique(null, command.getName());
         PermissionIdDomainValueObj id = new PermissionIdDomainValueObj(command.getId());
@@ -48,12 +50,14 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
         PermissionDomainAggregate permission = new PermissionDomainAggregate(id, command.getName(), resourceIds);
         permissionRepository.save(permission);
         permissionCachePort.evictAll();
-        domainLogger.trace("创建权限 permissionId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建权限",
+                Map.of("permissionId", id.getValue(), "name", command.getName()));
         return toResult(permission);
     }
 
     @Override
     public PermissionAppDto update(UpdatePermissionAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.update");
         PermissionIdDomainValueObj id = new PermissionIdDomainValueObj(command.getId());
         PermissionDomainAggregate existed = permissionRepository.findById(id)
@@ -65,7 +69,8 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
         permission.setBuiltIn(builtIn);
         permissionRepository.save(permission);
         permissionCachePort.evictAll();
-        domainLogger.trace("更新权限 permissionId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新权限",
+                Map.of("permissionId", id.getValue(), "name", command.getName()));
         return toResult(permission);
     }
 
@@ -95,6 +100,7 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.delete");
         PermissionIdDomainValueObj permissionId = new PermissionIdDomainValueObj(id);
         PermissionDomainAggregate permission = permissionRepository.findById(permissionId)
@@ -105,7 +111,7 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
         }
         permissionRepository.deleteById(permissionId);
         permissionCachePort.evictAll();
-        domainLogger.trace("删除权限 permissionId={}", permissionId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除权限", Map.of("permissionId", permissionId.getValue()));
     }
 
     private void ensureNameUnique(PermissionIdDomainValueObj id, String name) {

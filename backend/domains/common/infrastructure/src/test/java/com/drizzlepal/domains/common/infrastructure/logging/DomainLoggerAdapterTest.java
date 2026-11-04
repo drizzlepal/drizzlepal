@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.common.infrastructure.logging;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -21,8 +23,8 @@ class DomainLoggerAdapterTest {
 
         Throwable throwable = new IllegalStateException("boom");
         try (MockedStatic<LogUtils> logUtils = Mockito.mockStatic(LogUtils.class)) {
-            adapter.trace("op-%s", 1);
-            logUtils.verify(() -> LogUtils.trace("op-%s", 1));
+            adapter.trace(100L, "op-%s", Map.of("key", "value"));
+            logUtils.verify(() -> LogUtils.trace(100L, c -> {}));
 
             adapter.error(throwable, "op-th-%s", 2);
             logUtils.verify(() -> LogUtils.error(throwable, "op-th-%s", 2));

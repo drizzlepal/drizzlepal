@@ -42,8 +42,13 @@ public class GatewayLogUtils {
     }
 
     private static void doTraceLog(String method, String path, int status, long cost, String ip, String traceId) {
-        LogUtils.trace("GATEWAY FILTER {} {} status={} cost={}ms ip={} traceId={}", method, path, status, cost, ip,
-                traceId);
+        LogUtils.trace(cost, context -> {
+            context.setMethod(method);
+            context.setPath(path);
+            context.setStatus(status);
+            context.setClientIp(ip);
+            context.setTraceId(traceId);
+        });
     }
 
 }

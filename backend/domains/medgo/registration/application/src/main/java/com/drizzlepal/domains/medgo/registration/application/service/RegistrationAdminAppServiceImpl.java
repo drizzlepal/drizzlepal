@@ -2,6 +2,7 @@ package com.drizzlepal.domains.medgo.registration.application.service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,16 +45,18 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
     @Override
     @Transactional
     public RegistrationAppDto complete(String orderId) {
+        long start = System.currentTimeMillis();
         RegistrationOrderDomainAggregate order = requireOrder(orderId);
         order.complete();
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace("完成就诊 orderId={}", orderId);
+        domainLogger.trace(System.currentTimeMillis() - start, "完成就诊", Map.of("orderId", orderId));
         return toResult(saved);
     }
 
     @Override
     @Transactional
     public int refundByShift(String shiftId) {
+        long start = System.currentTimeMillis();
         List<RegistrationOrderDomainAggregate> orders = registrationOrderRepository.findByShiftIdAndStatusIn(shiftId,
                 List.of(RegistrationStatusDomainEnum.PENDING, RegistrationStatusDomainEnum.PAID));
         int refunded = 0;
@@ -63,7 +66,8 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
             registrationOrderRepository.save(order);
             refunded++;
         }
-        domainLogger.trace("停诊退号 shiftId={} refunded={}", shiftId, refunded);
+        domainLogger.trace(System.currentTimeMillis() - start, "停诊退号",
+                Map.of("shiftId", shiftId, "refunded", refunded));
         return refunded;
     }
 

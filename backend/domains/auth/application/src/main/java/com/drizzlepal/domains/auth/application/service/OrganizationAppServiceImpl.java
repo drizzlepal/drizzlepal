@@ -48,6 +48,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
 
     @Override
     public OrganizationAppDto create(CreateOrganizationAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.create");
         ensureNameUnique(null, command.getName());
         OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj(command.getId());
@@ -59,12 +60,14 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
-        domainLogger.trace("创建组织 organizationId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建组织",
+                Map.of("organizationId", id.getValue(), "name", command.getName()));
         return toResult(organization);
     }
 
     @Override
     public OrganizationAppDto update(UpdateOrganizationAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
         OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj(command.getId());
         OrganizationDomainAggregate organization = organizationRepository.findById(id)
@@ -80,7 +83,8 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
-        domainLogger.trace("更新组织 organizationId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新组织",
+                Map.of("organizationId", id.getValue(), "name", command.getName()));
         return toResult(organization);
     }
 
@@ -112,10 +116,12 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.delete");
         OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         organizationRepository.deleteById(organizationId);
-        domainLogger.trace("删除组织 organizationId={}", organizationId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除组织",
+                Map.of("organizationId", organizationId.getValue()));
     }
 
     @Override
@@ -130,14 +136,15 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
 
     private OrganizationAppDto applyStatusTransition(String id, String operatorId, String action,
             java.util.function.Consumer<OrganizationDomainAggregate> transition) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
         OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         OrganizationDomainAggregate organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
         transition.accept(organization);
         organizationRepository.save(organization);
-        domainLogger.trace("{}组织 organizationId={} status={}", action, organizationId.getValue(),
-                organization.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "{}组织".formatted(action),
+                Map.of("organizationId", organizationId.getValue(), "status", organization.getStatus().name()));
         return toResult(organization);
     }
 

@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.drizzlepal.domains.auth.application.dto.SystemBackupDownloadAppDto;
@@ -73,6 +74,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     @Override
     public SystemBackupAppDto exportBackup(String operatorId) {
+        long start = System.currentTimeMillis();
         List<TableIdentityDomainValueObj> tables = backupDatabasePort.listTables();
         List<BackupManifestAppModel.TableEntryAppModel> manifestTables = new ArrayList<>(tables.size());
         List<TableSqlFileAppModel> sqlFiles = new ArrayList<>(tables.size());
@@ -111,8 +113,9 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         String fileName = "backup-" + FILE_NAME_TIME_FORMATTER.format(LocalDateTime.now()) + ".zip";
         SystemBackupDomainAggregate saved = systemBackupRepository.save(new SystemBackupDomainAggregate(id, objectKey,
                 fileName, zipBytes.length, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes));
-        domainLogger.trace("导出系统备份 operatorId={} id={} tableCount={} rowCount={} objectCount={} objectBytes={}",
-                operatorId, id, sqlFiles.size(), totalRows, manifestObjects.size(), objectBytes);
+        domainLogger.trace(System.currentTimeMillis() - start, "导出系统备份",
+                Map.of("operatorId", operatorId, "id", id, "tableCount", sqlFiles.size(), "rowCount", totalRows,
+                        "objectCount", manifestObjects.size(), "objectBytes", objectBytes));
         return toResult(saved);
     }
 
@@ -131,13 +134,16 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
 
     @Override
     public SystemBackupImportAppDto importFromStored(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         SystemBackupDomainAggregate backup = requireActive(id);
-        domainLogger.trace("导入系统备份（存量备份）operatorId={} id={}", operatorId, id);
+        domainLogger.trace(System.currentTimeMillis() - start, "导入系统备份（存量备份）",
+                Map.of("operatorId", operatorId, "id", id));
         return doImport(backupStoragePort.getObject(backup.getObjectKey()), operatorId);
     }
 
     @Override
     public SystemBackupImportAppDto importFromUpload(InputStream zipStream, String originalName, String operatorId) {
+        long start = System.currentTimeMillis();
         if (zipStream == null) {
             throw new BackupArchiveInvalidAppException("上传的备份文件为空");
         }
@@ -147,16 +153,18 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         } catch (IOException e) {
             throw new BackupArchiveInvalidAppException("读取上传的备份文件失败: " + e.getMessage());
         }
-        domainLogger.trace("导入系统备份（上传文件）operatorId={} originalName={}", operatorId, originalName);
+        domainLogger.trace(System.currentTimeMillis() - start, "导入系统备份（上传文件）",
+                Map.of("operatorId", operatorId, "originalName", originalName));
         return doImport(zipBytes, operatorId);
     }
 
     @Override
     public void deleteBackup(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         SystemBackupDomainAggregate backup = requireActive(id);
         backupStoragePort.deleteObject(backup.getObjectKey());
         systemBackupRepository.deleteById(id, operatorId);
-        domainLogger.trace("删除系统备份 operatorId={} id={}", operatorId, id);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除系统备份", Map.of("operatorId", operatorId, "id", id));
     }
 
     private SystemBackupImportAppDto doImport(byte[] zipBytes, String operatorId) {
@@ -171,8 +179,9 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         }
         long statementCount = archive.scripts().stream().mapToLong(file -> file.statements().size()).sum();
         long durationMs = System.currentTimeMillis() - startedAt;
-        domainLogger.trace("导入系统备份完成 operatorId={} tableCount={} statementCount={} objectCount={} durationMs={}",
-                operatorId, archive.scripts().size(), statementCount, objectCount, durationMs);
+        domainLogger.trace(durationMs, "导入系统备份完成",
+                Map.of("operatorId", operatorId, "tableCount", archive.scripts().size(), "statementCount",
+                        statementCount, "objectCount", objectCount, "durationMs", durationMs));
         return new SystemBackupImportAppDto(archive.scripts().size(), statementCount, (int) objectCount, durationMs);
     }
 

@@ -153,7 +153,9 @@ class AsyncLogAppenderTest {
             logger.addAppender(appender);
             logger.setLevel(Level.INFO);
 
-            LogUtils.trace("user {} logged in", "songyu");
+            LogUtils.trace(10L, c -> {
+
+            });
             logger.info("plain message");
             appender.stop();
             logger.detachAppender(appender);
@@ -174,8 +176,8 @@ class AsyncLogAppenderTest {
     @Test
     void shouldSplitMarkerEventsIntoMarkerNamedFiles() throws Exception {
         LoggerContext context = newContext("AsyncLogAppenderTest-marker-files");
-        FileLogOutputStrategy strategy = new FileLogOutputStrategy(
-                "auth", tempDir.toString(), "app", "100MB", 30, "1GB", null, StandardCharsets.UTF_8.name());
+        FileLogOutputStrategy strategy = new FileLogOutputStrategy("auth", tempDir.toString(), "app", "100MB", 30,
+                "1GB", null, StandardCharsets.UTF_8.name());
         strategy.start(context);
 
         // 直接构建 LoggingEvent 验证 FileLogOutputStrategy 按 Marker 拆分文件
@@ -201,10 +203,11 @@ class AsyncLogAppenderTest {
         assertTrue(appContent.contains("audit happened"), "audit 日志应写入日志文件");
     }
 
-    private void appendMarkerEvent(FileLogOutputStrategy strategy, LoggerContext context, String message, Marker marker) throws Exception {
+    private void appendMarkerEvent(FileLogOutputStrategy strategy, LoggerContext context, String message, Marker marker)
+            throws Exception {
         ch.qos.logback.classic.Logger logger = context.getLogger("test.logger");
-        ch.qos.logback.classic.spi.LoggingEvent event = new ch.qos.logback.classic.spi.LoggingEvent(
-                "test.logger", logger, Level.INFO, message, null, new Object[0]);
+        ch.qos.logback.classic.spi.LoggingEvent event = new ch.qos.logback.classic.spi.LoggingEvent("test.logger",
+                logger, Level.INFO, message, null, new Object[0]);
         if (marker != null) {
             // Logback 3.x LoggingEvent 无 setMarker，Marker 透传依赖 SLF4J Logger.callAppenders
             // 此处构造事件供 FileLogOutputStrategy.resolveFileName 按 Marker 名拆分文件

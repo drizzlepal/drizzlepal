@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.resume.application.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -35,18 +36,20 @@ public class ProjectAppServiceImpl implements ProjectAppService, ApplicationServ
 
     @Override
     public ProjectAppDto create(CreateProjectAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         ProjectExperienceDomainAggregate project = new ProjectExperienceDomainAggregate(
                 new ProjectExperienceIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getOrganization(), command.getRole(), command.getStartDate(), command.getEndDate(),
                 command.getTechStack(), command.getHighlights(), command.getDescription());
         project = projectRepository.save(project);
-        domainLogger.trace("创建项目经历 projectId={} ownerId={} name={}", project.getId().getValue(), ownerId,
-                project.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建项目经历",
+                Map.of("projectId", project.getId().getValue(), "ownerId", ownerId, "name", project.getName()));
         return ResultMapperAppAssembler.toProjectResult(project);
     }
 
     @Override
     public ProjectAppDto update(UpdateProjectAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         ProjectExperienceDomainAggregate project = requireOwnedProject(command.getId(), ownerId);
         project.setName(command.getName());
         project.setOrganization(command.getOrganization());
@@ -57,16 +60,18 @@ public class ProjectAppServiceImpl implements ProjectAppService, ApplicationServ
         project.setHighlights(command.getHighlights());
         project.setDescription(command.getDescription());
         project = projectRepository.save(project);
-        domainLogger.trace("更新项目经历 projectId={} ownerId={} name={}", project.getId().getValue(), ownerId,
-                project.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新项目经历",
+                Map.of("projectId", project.getId().getValue(), "ownerId", ownerId, "name", project.getName()));
         return ResultMapperAppAssembler.toProjectResult(project);
     }
 
     @Override
     public void delete(String id, String ownerId) {
+        long start = System.currentTimeMillis();
         ProjectExperienceDomainAggregate project = requireOwnedProject(id, ownerId);
         projectRepository.deleteById(project.getId());
-        domainLogger.trace("删除项目经历 projectId={} ownerId={}", project.getId().getValue(), ownerId);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除项目经历",
+                Map.of("projectId", project.getId().getValue(), "ownerId", ownerId));
     }
 
     @Override

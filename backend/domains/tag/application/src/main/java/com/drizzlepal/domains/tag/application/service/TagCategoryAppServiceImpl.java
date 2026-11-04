@@ -74,6 +74,7 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
 
     @Override
     public TagCategoryAppDto create(CreateTagCategoryAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         ensureNameUnique(null, command.getName());
         TagCategoryIdDomainValueObj id = new TagCategoryIdDomainValueObj(UUID.randomUUID().toString());
@@ -90,13 +91,15 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         category.setCreatedBy(operatorId);
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.trace("创建标签类别 categoryId={} name={} parentId={}", category.getId().getValue(), category.getName(),
-                parentId == null ? null : parentId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建标签类别",
+                Map.of("categoryId", category.getId().getValue(), "name", category.getName(), "parentId",
+                        parentId == null ? null : parentId.getValue()));
         return toResult(category);
     }
 
     @Override
     public TagCategoryAppDto update(UpdateTagCategoryAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagCategoryIdDomainValueObj id = new TagCategoryIdDomainValueObj(command.getId());
         TagCategoryIdDomainValueObj parentId = toTagCategoryId(blankToNull(command.getParentId()));
@@ -118,8 +121,9 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         category.changeDescription(command.getDescription());
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.trace("更新标签类别 categoryId={} name={} parentId={}", category.getId().getValue(), category.getName(),
-                parentId == null ? null : parentId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新标签类别",
+                Map.of("categoryId", category.getId().getValue(), "name", category.getName(), "parentId",
+                        parentId == null ? null : parentId.getValue()));
         return toResult(category);
     }
 
@@ -221,6 +225,7 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         TagCategoryIdDomainValueObj categoryId = new TagCategoryIdDomainValueObj(id);
         TagCategoryDomainAggregate category = tagCategoryRepository.findById(categoryId)
@@ -238,7 +243,7 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
         }
         tagCategoryRepository.deleteById(categoryId);
         tagCachePort.evictAll();
-        domainLogger.trace("删除标签类别 categoryId={}", categoryId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除标签类别", Map.of("categoryId", categoryId.getValue()));
     }
 
     private List<TagCategoryNodeAppDto> buildTree(List<TagCategoryDomainAggregate> all,

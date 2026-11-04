@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -67,9 +69,6 @@ class CommonInfrastructureAutoConfigurationTest {
     static class CustomDomainLogger implements DomainLogger {
 
         @Override
-        public void trace(String format, Object... args) {}
-
-        @Override
         public void audit(String format, Object... args) {}
 
         @Override
@@ -86,6 +85,9 @@ class CommonInfrastructureAutoConfigurationTest {
 
         @Override
         public void error(Throwable throwable, String format, Object... args) {}
+
+        @Override
+        public void trace(long costMs, String desc, Map<String, Object> params) {}
 
     }
 

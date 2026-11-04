@@ -15,6 +15,8 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 import java.util.List;
+import java.util.Map;
+
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 提供商管理服务实现。 */
@@ -40,17 +42,20 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
 
     @Override
     public ProviderAppDto create(CreateProviderAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.create");
         ensureProviderNameUnique(null, command.getName());
         ProviderDomainAggregate provider = ProviderDomainAggregate.create(command.getName(), command.getBaseUrl(),
                 command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.trace("创建提供商 providerId={} name={}", provider.getId().getValue(), command.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建提供商",
+                Map.of("providerId", provider.getId().getValue(), "name", command.getName()));
         return toResult(provider);
     }
 
     @Override
     public ProviderAppDto update(UpdateProviderAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.update");
         ProviderIdDomainValueObj id = new ProviderIdDomainValueObj(java.util.UUID.fromString(command.getId()));
         ProviderDomainAggregate provider = providerRepository.findById(id)
@@ -58,7 +63,8 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
         ensureProviderNameUnique(id, command.getName());
         provider.update(command.getName(), command.getBaseUrl(), command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.trace("更新提供商 providerId={} name={}", id.getValue(), command.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新提供商",
+                Map.of("providerId", id.getValue(), "name", command.getName()));
         return toResult(provider);
     }
 
@@ -93,12 +99,13 @@ public class ProviderAppServiceImpl implements ProviderAppService, ApplicationSe
 
     @Override
     public void deleteById(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.delete");
         ProviderIdDomainValueObj providerId = new ProviderIdDomainValueObj(java.util.UUID.fromString(id));
         providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId)).delete();
         providerRepository.deleteById(providerId);
-        domainLogger.trace("删除提供商 providerId={}", id);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除提供商", Map.of("providerId", id));
     }
 
     private ProviderAppDto toResult(ProviderDomainAggregate provider) {

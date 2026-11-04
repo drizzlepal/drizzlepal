@@ -56,9 +56,10 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService, App
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         scheduleAuthorizationPort.ensureResourceGranted(operatorId, "api.admin.schedules.delete");
         scheduleRepository.deleteById(new ScheduleIdDomainValueObj(id));
-        domainLogger.trace("管理员删除日程 scheduleId={}", id);
+        domainLogger.trace(System.currentTimeMillis() - start, "管理员删除日程", Map.of("scheduleId", id));
     }
 
     private Map<String, TagInfoDomainValueObj> loadTagIndex(List<String> tagIds) {

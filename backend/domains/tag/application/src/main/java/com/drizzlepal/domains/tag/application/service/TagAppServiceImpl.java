@@ -3,6 +3,7 @@ package com.drizzlepal.domains.tag.application.service;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -86,6 +87,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
 
     @Override
     public TagAppDto create(CreateTagAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
         categoryIds.forEach(categoryId -> {
@@ -103,13 +105,14 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         tag.setCreatedBy(operatorId);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.trace("创建标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
-                tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建标签", Map.of("tagId", tag.getId().getValue(), "name",
+                tag.getName(), "slug", tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
         return toResult(tag);
     }
 
     @Override
     public TagAppDto update(UpdateTagAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagIdDomainValueObj tagId = new TagIdDomainValueObj(command.getId());
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
@@ -133,8 +136,8 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         tag.replaceAliases(aliases);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.trace("更新标签 tagId={} name={} slug={} categoryIds={} aliasCount={}", tag.getId().getValue(),
-                tag.getName(), tag.getSlug(), categoryIds.size(), aliases.size());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新标签", Map.of("tagId", tag.getId().getValue(), "name",
+                tag.getName(), "slug", tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
         return toResult(tag);
     }
 
@@ -194,6 +197,7 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         TagIdDomainValueObj tagId = new TagIdDomainValueObj(id);
         TagDomainAggregate tag = tagRepository.findById(tagId)
@@ -207,11 +211,12 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         }
         tagRepository.deleteById(tagId);
         tagCachePort.evictAll();
-        domainLogger.trace("删除标签 tagId={}", tagId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除标签", Map.of("tagId", tagId.getValue()));
     }
 
     @Override
     public TagAppDto merge(MergeTagAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagIdDomainValueObj sourceId = new TagIdDomainValueObj(command.getSourceId());
         TagIdDomainValueObj targetId = new TagIdDomainValueObj(command.getTargetId());
@@ -230,8 +235,8 @@ public class TagAppServiceImpl implements TagAppService, ApplicationService {
         target = tagRepository.save(target);
         tagRepository.deleteById(sourceId);
         tagCachePort.evictAll();
-        domainLogger.trace("合并标签 sourceId={} targetId={} remapped={}", sourceId.getValue(), targetId.getValue(),
-                remapped);
+        domainLogger.trace(System.currentTimeMillis() - start, "合并标签",
+                Map.of("sourceId", sourceId.getValue(), "targetId", targetId.getValue(), "remapped", remapped));
         return toResult(target);
     }
 

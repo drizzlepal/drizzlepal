@@ -70,16 +70,19 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public ResumeAppDto create(CreateResumeAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = new ResumeDomainAggregate(
                 new ResumeIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getTargetPosition(), null, command.getTemplateId(), command.getProfile(), List.of(), List.of());
         resume = resumeRepository.save(resume);
-        domainLogger.trace("创建简历 resumeId={} ownerId={} name={}", resume.getId().getValue(), ownerId, resume.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建简历",
+                Map.of("resumeId", resume.getId().getValue(), "ownerId", ownerId, "name", resume.getName()));
         return detailResult(resume);
     }
 
     @Override
     public ResumeAppDto update(UpdateResumeAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = requireOwnedResume(command.getId(), ownerId);
         resume.setName(command.getName());
         resume.setTargetPosition(command.getTargetPosition());
@@ -89,8 +92,8 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
             resume.setStatus(command.getStatus());
         }
         resume = resumeRepository.save(resume);
-        domainLogger.trace("更新简历 resumeId={} ownerId={} status={}", resume.getId().getValue(), ownerId,
-                resume.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新简历",
+                Map.of("resumeId", resume.getId().getValue(), "ownerId", ownerId, "status", resume.getStatus().name()));
         return detailResult(resume);
     }
 
@@ -109,30 +112,36 @@ public class ResumeAppServiceImpl implements ResumeAppService, ApplicationServic
 
     @Override
     public void delete(String id, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = requireOwnedResume(id, ownerId);
         resumeRepository.deleteRelationsByResumeId(resume.getId().getValue());
         resumeRepository.deleteById(resume.getId());
-        domainLogger.trace("删除简历 resumeId={} ownerId={}", resume.getId().getValue(), ownerId);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除简历",
+                Map.of("resumeId", resume.getId().getValue(), "ownerId", ownerId));
     }
 
     @Override
     public void replaceSkills(String resumeId, List<String> skillIds, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
         resume.setSkillIds(skillIds);
         List<String> normalized = resume.getSkillIds();
         requireSkillsExist(normalized);
         resumeRepository.replaceSkills(resumeId, normalized);
-        domainLogger.trace("替换简历技能 resumeId={} skillCount={}", resumeId, normalized.size());
+        domainLogger.trace(System.currentTimeMillis() - start, "替换简历技能",
+                Map.of("resumeId", resumeId, "skillCount", normalized.size()));
     }
 
     @Override
     public void replaceProjects(String resumeId, List<String> projectIds, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
         resume.setProjectIds(projectIds);
         List<String> normalized = resume.getProjectIds();
         requireProjectsExist(normalized);
         resumeRepository.replaceProjects(resumeId, normalized);
-        domainLogger.trace("替换简历项目经历 resumeId={} projectCount={}", resumeId, normalized.size());
+        domainLogger.trace(System.currentTimeMillis() - start, "替换简历项目经历",
+                Map.of("resumeId", resumeId, "projectCount", normalized.size()));
     }
 
     private ResumeDomainAggregate requireOwnedResume(String id, String ownerId) {

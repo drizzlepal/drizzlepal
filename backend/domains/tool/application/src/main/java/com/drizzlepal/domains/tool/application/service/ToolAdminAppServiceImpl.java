@@ -59,6 +59,7 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
 
     @Override
     public ToolAppDto create(CreateToolAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         ensureCodeUnique(null, command.getCode());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
@@ -67,13 +68,14 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
                 command.getIcon(), command.getEnabled() == null || command.getEnabled(),
                 command.getSortOrder() == null ? 0 : command.getSortOrder(), false, command.getTagIds());
         tool = toolRepository.save(tool);
-        domainLogger.trace("创建工具 toolId={} code={} name={} category={}", tool.getId().getValue(), tool.getCode(),
-                tool.getName(), tool.getCategory().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建工具", Map.of("toolId", tool.getId().getValue(), "code",
+                tool.getCode(), "name", tool.getName(), "category", tool.getCategory().name()));
         return toResult(tool, toTagIndex(tags));
     }
 
     @Override
     public ToolAppDto update(UpdateToolAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         ToolDomainAggregate tool = requireTool(command.getId());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
@@ -93,8 +95,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
         }
         tool.setTagIds(command.getTagIds());
         tool = toolRepository.save(tool);
-        domainLogger.trace("更新工具 toolId={} code={} name={} enabled={}", tool.getId().getValue(), tool.getCode(),
-                tool.getName(), tool.isEnabled());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新工具", Map.of("toolId", tool.getId().getValue(), "code",
+                tool.getCode(), "name", tool.getName(), "enabled", tool.isEnabled()));
         return toResult(tool, toTagIndex(tags));
     }
 
@@ -118,11 +120,13 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         ToolDomainAggregate tool = requireTool(id);
         tool.assertDeletable(toolAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
         toolRepository.deleteById(tool.getId());
-        domainLogger.trace("删除工具 toolId={} code={}", tool.getId().getValue(), tool.getCode());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除工具",
+                Map.of("toolId", tool.getId().getValue(), "code", tool.getCode()));
     }
 
     private ToolDomainAggregate requireTool(String id) {

@@ -45,16 +45,19 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public SkillAppDto create(CreateSkillAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         SkillDomainAggregate skill = new SkillDomainAggregate(new SkillIdDomainValueObj(UUID.randomUUID().toString()),
                 ownerId, command.getName(), command.getCategory(), command.getProficiency(), command.getYears(),
                 command.getDescription(), List.of());
         skill = skillRepository.save(skill);
-        domainLogger.trace("创建技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId, skill.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建技能",
+                Map.of("skillId", skill.getId().getValue(), "ownerId", ownerId, "name", skill.getName()));
         return ResultMapperAppAssembler.toSkillResult(skill, List.of());
     }
 
     @Override
     public SkillAppDto update(UpdateSkillAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         SkillDomainAggregate skill = requireOwnedSkill(command.getId(), ownerId);
         skill.setName(command.getName());
         skill.setCategory(command.getCategory());
@@ -62,17 +65,20 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
         skill.setYears(command.getYears());
         skill.setDescription(command.getDescription());
         skill = skillRepository.save(skill);
-        domainLogger.trace("更新技能 skillId={} ownerId={} name={}", skill.getId().getValue(), ownerId, skill.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新技能",
+                Map.of("skillId", skill.getId().getValue(), "ownerId", ownerId, "name", skill.getName()));
         return ResultMapperAppAssembler.toSkillResult(skill,
                 skillRepository.skillKnowledgeIds(skill.getId().getValue()));
     }
 
     @Override
     public void delete(String id, String ownerId) {
+        long start = System.currentTimeMillis();
         SkillDomainAggregate skill = requireOwnedSkill(id, ownerId);
         skillRepository.deleteRelationsBySkillId(skill.getId().getValue());
         skillRepository.deleteById(skill.getId());
-        domainLogger.trace("删除技能 skillId={} ownerId={}", skill.getId().getValue(), ownerId);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除技能",
+                Map.of("skillId", skill.getId().getValue(), "ownerId", ownerId));
     }
 
     @Override
@@ -92,12 +98,14 @@ public class SkillAppServiceImpl implements SkillAppService, ApplicationService 
 
     @Override
     public void replaceKnowledge(String skillId, List<String> knowledgeIds, String ownerId) {
+        long start = System.currentTimeMillis();
         SkillDomainAggregate skill = requireOwnedSkill(skillId, ownerId);
         skill.setKnowledgeIds(knowledgeIds);
         List<String> normalized = skill.getKnowledgeIds();
         requireKnowledgeExist(normalized);
         skillRepository.replaceKnowledge(skillId, normalized);
-        domainLogger.trace("替换技能知识关联 skillId={} knowledgeCount={}", skillId, normalized.size());
+        domainLogger.trace(System.currentTimeMillis() - start, "替换技能知识关联",
+                Map.of("skillId", skillId, "knowledgeCount", normalized.size()));
     }
 
     private SkillDomainAggregate requireOwnedSkill(String id, String ownerId) {

@@ -2,6 +2,7 @@ package com.drizzlepal.domains.medgo.registration.application.service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,7 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
     @Override
     @Transactional
     public RegistrationAppDto create(CreateRegistrationAppDto command) {
+        long start = System.currentTimeMillis();
         if (command.getSessionId() == null || command.getSessionId().isBlank()) {
             throw new RegistrationSessionRequiredAppException();
         }
@@ -52,29 +54,31 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
                 info.getDoctorTitle(), info.getShiftId(), info.getDate(), info.getPeriod(), info.getFee(),
                 command.getRemark());
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace("创建挂号单 orderId={} serialNo={} shiftId={} fee={}", saved.getId().getValue(),
-                saved.getSerialNo(), saved.getShiftId(), saved.getFee());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建挂号单", Map.of("orderId", saved.getId().getValue(),
+                "serialNo", saved.getSerialNo(), "shiftId", saved.getShiftId(), "fee", saved.getFee()));
         return toResult(saved);
     }
 
     @Override
     @Transactional
     public RegistrationAppDto pay(String orderId, String sessionId, String channel) {
+        long start = System.currentTimeMillis();
         RegistrationOrderDomainAggregate order = requireOwnedOrder(orderId, sessionId);
         order.pay(channel);
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace("挂号单支付 orderId={} channel={}", orderId, channel);
+        domainLogger.trace(System.currentTimeMillis() - start, "挂号单支付", Map.of("orderId", orderId, "channel", channel));
         return toResult(saved);
     }
 
     @Override
     @Transactional
     public RegistrationAppDto cancel(String orderId, String sessionId) {
+        long start = System.currentTimeMillis();
         RegistrationOrderDomainAggregate order = requireOwnedOrder(orderId, sessionId);
         order.cancel();
         shiftBookingPort.release(order.getShiftId());
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace("取消挂号 orderId={}", orderId);
+        domainLogger.trace(System.currentTimeMillis() - start, "取消挂号", Map.of("orderId", orderId));
         return toResult(saved);
     }
 

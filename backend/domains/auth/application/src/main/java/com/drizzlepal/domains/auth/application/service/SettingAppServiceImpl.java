@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.application.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import com.drizzlepal.domains.auth.application.dto.CreateSettingAppDto;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
@@ -41,6 +42,7 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
 
     @Override
     public SettingAppDto create(CreateSettingAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.create");
 
         if (settingRepository.existsByCodeExcludeId(command.code(), null)) {
@@ -55,14 +57,15 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
-        domainLogger.trace("创建设置项 operatorId={} code={}", operatorId, command.code());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建设置项",
+                Map.of("operatorId", operatorId, "code", command.code()));
         return toResult(saved);
     }
 
     @Override
     public SettingAppDto update(UpdateSettingAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.update");
-
         SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.id()))
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.id()));
 
@@ -86,15 +89,17 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
-        domainLogger.trace("更新设置项 operatorId={} id={}", operatorId, command.id());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新设置项",
+                Map.of("operatorId", operatorId, "id", command.id()));
         return toResult(saved);
     }
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.delete");
         settingRepository.deleteById(new SettingIdDomainValueObj(id), operatorId);
-        domainLogger.trace("删除设置项 operatorId={} id={}", operatorId, id);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除设置项", Map.of("operatorId", operatorId, "id", id));
     }
 
     @Override
@@ -127,12 +132,14 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
 
     @Override
     public void updateTags(UpdateSettingTagsAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.tags");
         SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.settingId()))
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.settingId()));
         setting.setTagIds(command.tagIds());
         settingRepository.save(setting);
-        domainLogger.trace("更新设置项标签 operatorId={} settingId={}", operatorId, command.settingId());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新设置项标签",
+                Map.of("operatorId", operatorId, "settingId", command.settingId()));
     }
 
     @Override

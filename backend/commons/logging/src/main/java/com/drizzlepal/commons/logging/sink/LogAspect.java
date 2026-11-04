@@ -9,6 +9,7 @@ import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.dubbo.common.utils.ClassUtils;
 import org.springframework.core.io.InputStreamSource;
@@ -20,8 +21,6 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONWriter;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.TraceLogRecord;
 import com.drizzlepal.commons.logging.TraceLogRequestRecord;
@@ -51,12 +50,12 @@ public class LogAspect {
         Signature signature = pjp.getSignature();
         String traceCode = signature.toLongString();
         MethodSignature methodSignature = (MethodSignature) signature;
-        String traceDesc = "";
+        AtomicReference<String> traceDesc = new AtomicReference<>("");
         Annotation[] annotations = methodSignature.getMethod().getAnnotations();
         for (Annotation annotation : annotations) {
             if (annotation.annotationType().getName().equals(Operation.class.getName())) {
                 Operation operation = (Operation) annotation;
-                traceDesc = operation.summary();
+                traceDesc.set(operation.summary());
                 break;
             }
         }
@@ -76,10 +75,10 @@ public class LogAspect {
         } finally {
             if (recordPolicyChecker.shouldRecord(traceLog, signature)) {
                 try {
-                    LogUtils.trace(JSON.toJSONString(
-                            new TraceLogRecord(System.currentTimeMillis() - start, traceCode, traceDesc, params,
-                                    requestRecord),
-                            JSONWriter.Feature.IgnoreErrorGetter));
+                    LogUtils.trace(System.currentTimeMillis() - start, context -> {
+                        context.setTraceLogRecord(
+                                new TraceLogRecord(traceCode, traceDesc.get(), params, requestRecord));
+                    });
                 } catch (Throwable ignored) {
                     // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)
                 }
@@ -88,9 +87,9 @@ public class LogAspect {
     }
 
     /**
-     * 过滤不可安全序列化的方法参数：Servlet 请求/响应、流对象、Spring 流式资源。
-     * fastjson2 反射序列化 RequestFacade 会调用 getAsyncContext() 等非法方法抛异常，
-     * 且异常发生在切面 finally 块内会造成业务请求 500，必须原地替换为占位描述。
+     * 过滤不可安全序列化的方法参数：Servlet 请求/响应、流对象、Spring 流式资源。 fastjson2 反射序列化
+     * RequestFacade 会调用 getAsyncContext() 等非法方法抛异常， 且异常发生在切面 finally 块内会造成业务请求
+     * 500，必须原地替换为占位描述。
      *
      * @param value 原始参数值
      * @return 可安全序列化的值；不可序列化时返回类型描述占位符

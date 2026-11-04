@@ -96,6 +96,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     @Override
     public ContentAppDto create(CreateContentAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ContentDomainAggregate content = new ContentDomainAggregate(
@@ -105,13 +106,14 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         content = contentRepository.save(content);
         snapshotCurrent(content, "初始创建", ownerId);
         indexContent(content);
-        domainLogger.trace("创建内容 contentId={} ownerId={} title={}", content.getId().getValue(), content.getOwnerId(),
-                content.getTitle());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建内容", Map.of("contentId", content.getId().getValue(),
+                "ownerId", content.getOwnerId(), "title", content.getTitle()));
         return toResult(content, toTagIndex(tags), List.of());
     }
 
     @Override
     public ContentAppDto update(UpdateContentAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ContentDomainAggregate content = requireOwnedContent(command.getId(), ownerId);
@@ -126,8 +128,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         content.setTagIds(command.getTagIds());
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.trace("更新内容 contentId={} ownerId={} title={}", content.getId().getValue(), content.getOwnerId(),
-                content.getTitle());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新内容", Map.of("contentId", content.getId().getValue(),
+                "ownerId", content.getOwnerId(), "title", content.getTitle()));
         return toResult(content, toTagIndex(tags), List.of());
     }
 
@@ -229,6 +231,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     @Override
     public int reindexAll(String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationPort.ensureResourceGranted(operatorId, ContentAuthorizationAppPort.RESOURCE_INDEX_REBUILD);
         int page = 1;
         int size = 100;
@@ -250,16 +253,19 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             }
             page++;
         } while (batch.getRecords().size() == size);
-        domainLogger.trace("内容索引全量重建 operatorId={} indexed={} failed={}", operatorId, indexed, failed);
+        domainLogger.trace(System.currentTimeMillis() - start, "内容索引全量重建",
+                Map.of("operatorId", operatorId, "indexed", indexed, "failed", failed));
         return indexed;
     }
 
     @Override
     public void delete(String id, String ownerId) {
+        long start = System.currentTimeMillis();
         ContentDomainAggregate content = requireOwnedContent(id, ownerId);
         contentRepository.deleteById(content.getId());
         removeIndex(id);
-        domainLogger.trace("删除内容 contentId={} ownerId={}", content.getId().getValue(), content.getOwnerId());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除内容",
+                Map.of("contentId", content.getId().getValue(), "ownerId", content.getOwnerId()));
     }
 
     @Override
@@ -271,6 +277,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     @Override
     public AttachmentAppDto addAttachment(String contentId, String ownerId, String fileName, String contentType,
             long size, InputStream inputStream) {
+        long start = System.currentTimeMillis();
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         String objectKey = objectKey(contentId, fileName);
         byte[] fileBytes;
@@ -290,8 +297,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
                 false, null, null);
         attachment = attachmentRepository.save(attachment);
         reindexContent(content);
-        domainLogger.trace("上传内容附件 contentId={} attachmentId={} fileName={} size={}", contentId, attachment.getId(),
-                fileName, size);
+        domainLogger.trace(System.currentTimeMillis() - start, "上传内容附件",
+                Map.of("contentId", contentId, "attachmentId", attachment.getId(), "fileName", fileName, "size", size));
         return toAttachmentResult(attachment);
     }
 
@@ -319,7 +326,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     }
 
     @Override
-    public AttachmentViewStreamAppDto getAttachmentViewStreamAppDto(String contentId, String attachmentId, String readerId) {
+    public AttachmentViewStreamAppDto getAttachmentViewStreamAppDto(String contentId, String attachmentId,
+            String readerId) {
         ContentDomainAggregate content = contentRepository.findById(new ContentIdDomainValueObj(contentId))
                 .orElseThrow(() -> new ContentNotFoundExceptionDomainException(contentId));
         boolean publicReadable = ContentStatusDomainEnum.PUBLISHED.equals(content.getStatus())
@@ -341,6 +349,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     @Override
     public void archiveAttachment(String contentId, String attachmentId, String ownerId) {
+        long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
         if (Boolean.TRUE.equals(attachment.getArchived())) {
@@ -348,22 +357,26 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         }
         LocalDateTime now = LocalDateTime.now();
         attachmentRepository.archiveById(attachmentId, now, now.plusDays(30));
-        domainLogger.trace("归档内容附件 contentId={} attachmentId={} purgeAt={}", contentId, attachmentId, now.plusDays(30));
+        domainLogger.trace(System.currentTimeMillis() - start, "归档内容附件",
+                Map.of("contentId", contentId, "attachmentId", attachmentId, "purgeAt", now.plusDays(30)));
     }
 
     @Override
     public void restoreAttachment(String contentId, String attachmentId, String ownerId) {
+        long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
         if (!Boolean.TRUE.equals(attachment.getArchived())) {
             return;
         }
         attachmentRepository.restoreById(attachmentId);
-        domainLogger.trace("恢复内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+        domainLogger.trace(System.currentTimeMillis() - start, "恢复内容附件",
+                Map.of("contentId", contentId, "attachmentId", attachmentId));
     }
 
     @Override
     public void purgeAttachment(String contentId, String attachmentId, String ownerId) {
+        long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
         try {
@@ -372,7 +385,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             domainLogger.warn("彻底删除对象存储文件失败 objectKey={} error={}", attachment.getObjectKey(), e.getMessage());
         }
         attachmentRepository.deleteById(attachmentId);
-        domainLogger.trace("彻底删除内容附件 contentId={} attachmentId={}", contentId, attachmentId);
+        domainLogger.trace(System.currentTimeMillis() - start, "彻底删除内容附件",
+                Map.of("contentId", contentId, "attachmentId", attachmentId));
     }
 
     @Override
@@ -409,6 +423,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     @Override
     public int purgeArchivedAttachments() {
+        long start = System.currentTimeMillis();
         LocalDateTime now = LocalDateTime.now();
         List<ContentAttachmentDomainValueObj> due = attachmentRepository.findPurgeDue(now);
         int count = 0;
@@ -420,7 +435,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
                 continue;
             }
             attachmentRepository.deleteById(attachment.getId());
-            domainLogger.trace("定时清理归档附件 attachmentId={} objectKey={}", attachment.getId(), attachment.getObjectKey());
+            domainLogger.trace(System.currentTimeMillis() - start, "定时清理归档附件",
+                    Map.of("attachmentId", attachment.getId(), "objectKey", attachment.getObjectKey()));
             count++;
         }
         return count;
@@ -440,6 +456,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     @Override
     public ContentAppDto revert(String contentId, int revNo, String ownerId) {
+        long start = System.currentTimeMillis();
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         ContentRevisionDomainValueObj revision = requireRevision(contentId, revNo);
         snapshotCurrent(content, "回滚到版本 " + revNo, ownerId);
@@ -448,7 +465,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         content.setBody(revision.getBody());
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.trace("回滚内容 contentId={} revNo={} ownerId={}", contentId, revNo, ownerId);
+        domainLogger.trace(System.currentTimeMillis() - start, "回滚内容",
+                Map.of("contentId", contentId, "revNo", revNo, "ownerId", ownerId));
         return detailResult(content);
     }
 
@@ -474,6 +492,7 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     @Override
     public ShareAppDto createShare(String contentId, String ownerId) {
+        long start = System.currentTimeMillis();
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         if (content.getStatus() != ContentStatusDomainEnum.PUBLISHED
                 || content.getVisibility() != VisibilityDomainEnum.PUBLIC) {
@@ -482,7 +501,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
         String token = UUID.randomUUID().toString().replace("-", "");
         ContentShareDomainValueObj share = shareRepository.save(new ContentShareDomainValueObj(token, contentId,
                 LocalDateTime.now().plusDays(SHARE_DAYS), LocalDateTime.now()));
-        domainLogger.trace("创建内容分享 contentId={} token={} expiresAt={}", contentId, token, share.getExpiresAt());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建内容分享",
+                Map.of("contentId", contentId, "token", token, "expiresAt", share.getExpiresAt()));
         return new ShareAppDto(share.getToken(), share.getContentId(), share.getExpiresAt(), SHARE_PATH + token);
     }
 
@@ -629,12 +649,13 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
 
     private ContentAppDto applyTransition(String id, String ownerId,
             java.util.function.Consumer<ContentDomainAggregate> transition, String action) {
+        long start = System.currentTimeMillis();
         ContentDomainAggregate content = requireOwnedContent(id, ownerId);
         transition.accept(content);
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.trace("{}内容 contentId={} ownerId={} status={}", action, content.getId().getValue(), ownerId,
-                content.getStatus().name());
+        domainLogger.trace(System.currentTimeMillis() - start, "{}内容", Map.of("contentId", content.getId().getValue(),
+                "ownerId", ownerId, "status", content.getStatus().name()));
         return detailResult(content);
     }
 

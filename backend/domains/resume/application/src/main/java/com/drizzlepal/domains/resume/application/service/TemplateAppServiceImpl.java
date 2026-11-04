@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.resume.application.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -41,32 +42,36 @@ public class TemplateAppServiceImpl implements TemplateAppService, ApplicationSe
 
     @Override
     public TemplateAppDto create(CreateTemplateAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeTemplateDomainAggregate template = new ResumeTemplateDomainAggregate(
                 new ResumeTemplateIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getDescription(), command.getLayout(), false);
         template = templateRepository.save(template);
-        domainLogger.trace("创建自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
-                template.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建自定义模板",
+                Map.of("templateId", template.getId().getValue(), "ownerId", ownerId, "name", template.getName()));
         return ResultMapperAppAssembler.toTemplateResult(template);
     }
 
     @Override
     public TemplateAppDto update(UpdateTemplateAppDto command, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeTemplateDomainAggregate template = requireOwnedTemplate(command.getId(), ownerId);
         template.setName(command.getName());
         template.setDescription(command.getDescription());
         template.setLayoutJson(command.getLayout());
         template = templateRepository.save(template);
-        domainLogger.trace("更新自定义模板 templateId={} ownerId={} name={}", template.getId().getValue(), ownerId,
-                template.getName());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新自定义模板",
+                Map.of("templateId", template.getId().getValue(), "ownerId", ownerId, "name", template.getName()));
         return ResultMapperAppAssembler.toTemplateResult(template);
     }
 
     @Override
     public void delete(String id, String ownerId) {
+        long start = System.currentTimeMillis();
         ResumeTemplateDomainAggregate template = requireOwnedTemplate(id, ownerId);
         templateRepository.deleteById(template.getId());
-        domainLogger.trace("删除自定义模板 templateId={} ownerId={}", template.getId().getValue(), ownerId);
+        domainLogger.trace(System.currentTimeMillis() - start, "删除自定义模板",
+                Map.of("templateId", template.getId().getValue(), "ownerId", ownerId));
     }
 
     private ResumeTemplateDomainAggregate requireOwnedTemplate(String id, String ownerId) {

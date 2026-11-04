@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.application.service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 
 import com.drizzlepal.domains.auth.domain.exception.AccountLockedExceptionDomainException;
@@ -35,6 +36,7 @@ public class AuthDomainAppService implements ApplicationService {
     public UserDomainAggregate authenticate(Optional<UserDomainAggregate> candidate, String plainPassword,
             PasswordEncoderDomainPort passwordEncoder, int maxLoginAttempts, Duration lockoutDuration,
             LocalDateTime now) {
+        long start = System.currentTimeMillis();
         if (candidate.isEmpty()) {
             domainLogger.audit("认证失败：用户不存在");
             throw new AuthenticationFailedExceptionDomainException("用户名或密码错误");
@@ -52,7 +54,7 @@ public class AuthDomainAppService implements ApplicationService {
             throw new AuthenticationFailedExceptionDomainException("用户名或密码错误");
         }
         user.recordLoginSuccess();
-        domainLogger.trace("认证成功 userId={}", user.getId().getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "认证成功", Map.of("userId", user.getId().getValue()));
         return user;
     }
 

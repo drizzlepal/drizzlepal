@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.application.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
@@ -44,6 +45,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
 
     @Override
     public DataPermissionPolicyAppDto create(CreateDataPermissionPolicyAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.create");
         DataScopeTypeDomainEnum scopeType = parseScopeType(command.getScopeType());
         validateScopeValues(scopeType, command.getScopeValues());
@@ -53,13 +55,14 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
                 scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
-        domainLogger.trace("创建数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
-                command.getRoleId(), command.getResourceId(), scopeType.name());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建数据权限策略", Map.of("policyId", id.getValue(), "roleId",
+                command.getRoleId(), "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
         return toResult(policy);
     }
 
     @Override
     public DataPermissionPolicyAppDto update(UpdateDataPermissionPolicyAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.update");
         DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(command.getId());
         dataPermissionPolicyRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("数据权限策略不存在"));
@@ -70,8 +73,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
                 scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
-        domainLogger.trace("更新数据权限策略 policyId={} roleId={} resourceId={} scopeType={}", id.getValue(),
-                command.getRoleId(), command.getResourceId(), scopeType.name());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新数据权限策略", Map.of("policyId", id.getValue(), "roleId",
+                command.getRoleId(), "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
         return toResult(policy);
     }
 
@@ -96,16 +99,18 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.delete");
         DataPermissionPolicyIdDomainValueObj policyId = new DataPermissionPolicyIdDomainValueObj(id);
         dataPermissionPolicyRepository.deleteById(policyId);
         permissionCachePort.evictAll();
-        domainLogger.trace("删除数据权限策略 policyId={}", policyId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除数据权限策略", Map.of("policyId", policyId.getValue()));
     }
 
     @Override
     public List<DataPermissionPolicyAppDto> importPolicies(ImportDataPermissionPoliciesAppDto command,
             String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.create");
         if (command == null || command.policies() == null || command.policies().isEmpty()) {
             return List.of();
@@ -126,7 +131,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         }
         List<DataPermissionPolicyDomainAggregate> saved = dataPermissionPolicyRepository.saveAll(policies);
         permissionCachePort.evictAll();
-        domainLogger.trace("批量导入数据权限策略 count={} operatorId={}", saved.size(), operatorId);
+        domainLogger.trace(System.currentTimeMillis() - start, "批量导入数据权限策略",
+                Map.of("count", saved.size(), "operatorId", operatorId));
         return saved.stream().map(this::toResult).toList();
     }
 

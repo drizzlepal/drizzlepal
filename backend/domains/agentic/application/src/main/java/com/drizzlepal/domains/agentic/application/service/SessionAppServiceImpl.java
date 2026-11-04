@@ -19,12 +19,12 @@ import com.drizzlepal.domains.agentic.domain.repository.SessionRepositoryDomainR
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 会话管理服务实现。 */
-public class SessionAppServiceImpl implements SessionAppService, ApplicationService {
+public class SessionAppServiceImpl implements SessionAppService {
 
     private final SessionRepositoryDomainRepository sessionRepository;
     private final ChatMessageRepositoryDomainRepository messageRepository;
@@ -45,13 +45,14 @@ public class SessionAppServiceImpl implements SessionAppService, ApplicationServ
 
     @Override
     public SessionAppDto create(CreateSessionAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationPort.ensureResourceGranted(operatorId, "api.agentic.sessions.create");
-
         SessionDomainAggregate session = SessionDomainAggregate.create(command.getTitle(),
                 new ProviderIdDomainValueObj(UUID.fromString(command.getProviderId())), command.getModel(),
                 command.getUserId());
         sessionRepository.save(session);
-        domainLogger.trace("创建会话 sessionId={} title={}", session.getId().getValue(), command.getTitle());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建会话",
+                Map.of("sessionId", session.getId().getValue(), "title", command.getTitle()));
         return toResult(session);
     }
 

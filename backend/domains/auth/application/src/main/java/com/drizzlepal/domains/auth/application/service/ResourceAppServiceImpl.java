@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.auth.application.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.auth.application.dto.CreateResourceAppDto;
@@ -43,6 +44,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
 
     @Override
     public ResourceAppDto create(CreateResourceAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.create");
         ensureTagExists(command.getTagId());
         ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
@@ -51,12 +53,14 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
-        domainLogger.trace("创建资源 resourceId={} name={} type={}", id.getValue(), command.getName(), command.getType());
+        domainLogger.trace(System.currentTimeMillis() - start, "创建资源",
+                Map.of("resourceId", id.getValue(), "name", command.getName(), "type", command.getType()));
         return toResult(resource);
     }
 
     @Override
     public ResourceAppDto update(UpdateResourceAppDto command, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.update");
         ensureTagExists(command.getTagId());
         ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
@@ -69,7 +73,8 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         resource.setTagId(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
-        domainLogger.trace("更新资源 resourceId={} name={} type={}", id.getValue(), command.getName(), command.getType());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新资源",
+                Map.of("resourceId", id.getValue(), "name", command.getName(), "type", command.getType()));
         return toResult(resource);
     }
 
@@ -99,6 +104,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
 
     @Override
     public void delete(String id, String operatorId) {
+        long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.delete");
         ResourceIdDomainValueObj resourceId = new ResourceIdDomainValueObj(id);
         ResourceDomainAggregate resource = resourceRepository.findById(resourceId)
@@ -109,7 +115,7 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
         }
         resourceRepository.deleteById(resourceId);
         permissionCachePort.evictAll();
-        domainLogger.trace("删除资源 resourceId={}", resourceId.getValue());
+        domainLogger.trace(System.currentTimeMillis() - start, "删除资源", Map.of("resourceId", resourceId.getValue()));
     }
 
     private ResourceAppDto toResult(ResourceDomainAggregate resource) {

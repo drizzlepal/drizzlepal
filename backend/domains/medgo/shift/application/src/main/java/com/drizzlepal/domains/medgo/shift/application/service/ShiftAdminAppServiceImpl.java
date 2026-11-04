@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.medgo.shift.application.service;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
     @Override
     @Transactional
     public int generate(GenerateShiftAppDto command) {
+        long start = System.currentTimeMillis();
         String deptId = staffingQueryPort.findDoctor(command.getDoctorId())
                 .orElseThrow(() -> new DoctorNotFoundDomainException(command.getDoctorId())).getDeptId();
         int created = 0;
@@ -53,8 +55,8 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
                 created++;
             }
         }
-        domainLogger.trace("生成排班 doctorId={} startDate={} days={} created={}", command.getDoctorId(),
-                command.getStartDate(), command.getDays(), created);
+        domainLogger.trace(System.currentTimeMillis() - start, "生成排班", Map.of("doctorId", command.getDoctorId(),
+                "startDate", command.getStartDate(), "days", command.getDays(), "created", created));
         return created;
     }
 
@@ -69,28 +71,32 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
 
     @Override
     public ShiftAppDto update(UpdateShiftAppDto command) {
+        long start = System.currentTimeMillis();
         DoctorShiftDomainAggregate shift = requireShift(command.getId());
         shift.updateInfo(command.getTimeRange(), command.getFee(), command.getTotalQuota());
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.trace("更新排班 shiftId={} totalQuota={}", saved.getId().getValue(), saved.getTotalQuota());
+        domainLogger.trace(System.currentTimeMillis() - start, "更新排班",
+                Map.of("shiftId", saved.getId().getValue(), "totalQuota", saved.getTotalQuota()));
         return toResult(saved);
     }
 
     @Override
     public ShiftAppDto close(String shiftId) {
+        long start = System.currentTimeMillis();
         DoctorShiftDomainAggregate shift = requireShift(shiftId);
         shift.close();
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.trace("停诊排班 shiftId={}", shiftId);
+        domainLogger.trace(System.currentTimeMillis() - start, "停诊排班", Map.of("shiftId", shiftId));
         return toResult(saved);
     }
 
     @Override
     public ShiftAppDto open(String shiftId) {
+        long start = System.currentTimeMillis();
         DoctorShiftDomainAggregate shift = requireShift(shiftId);
         shift.open();
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.trace("恢复排班 shiftId={}", shiftId);
+        domainLogger.trace(System.currentTimeMillis() - start, "恢复排班", Map.of("shiftId", shiftId));
         return toResult(saved);
     }
 

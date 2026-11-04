@@ -1,8 +1,10 @@
 package com.drizzlepal.domains.common.domain.port;
 
+import java.util.Map;
+
 public interface DomainLogger extends DomainPort {
 
-    void trace(String format, Object... args);
+    void trace(long costMs,String desc, Map<String, Object> params);
 
     void audit(String format, Object... args);
 
