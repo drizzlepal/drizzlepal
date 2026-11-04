@@ -5,6 +5,18 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "WEB Next.js: 服务端调试",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "cd frontend/apps/web && mise exec -- pnpm run dev"
+        },
+        {
+            "name": "WEB Next.js: 客户端调试(Chrome)",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:13000"
+        },
+        {
             "type": "java",
             "name": "DrizzlepalDomainsAuthBootstrap",
             "request": "launch",
@@ -60,6 +72,15 @@
             "projectName": "drizzlepal-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env",
             "vmArgs": "-Dspring.profiles.active=monolith"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "WEB Next.js: 全栈调试",
+            "configurations": [
+                "WEB Next.js: 服务端调试",
+                "WEB Next.js: 客户端调试(Chrome)"
+            ]
         }
     ]
 }

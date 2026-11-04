@@ -223,7 +223,7 @@
 参考 auth 域模板，关键点：
 
 - `<domain>audit</domain>` 或 `<domain>risk</domain>`（域名隔离）
-- `<markerFileNames>OPERATION:operation;INTERFACE:interface;AUDIT:audit</markerFileNames>`
+- ``
 
 ### 6.3 Bootstrap POM
 
