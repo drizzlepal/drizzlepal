@@ -37,7 +37,7 @@ public class LruEvictionStrategy implements EvictionStrategy {
     @Override
     public String evictCandidate() {
         synchronized (accessOrder) {
-            return accessOrder.keySet().stream().findFirst().orElse(null);
+            return accessOrder.keySet().stream().findFirst().orElseGet(() -> null);
         }
     }
 

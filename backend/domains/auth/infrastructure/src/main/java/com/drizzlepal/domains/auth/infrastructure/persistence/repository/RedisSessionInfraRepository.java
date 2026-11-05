@@ -38,12 +38,9 @@ public class RedisSessionInfraRepository implements SessionRepositoryDomainRepos
     /**
      * 构造 Redis 会话仓储实现。
      *
-     * @param stringRedisTemplate
-     *        Redis 字符串模板
-     * @param objectMapper
-     *        JSON 对象映射器
-     * @param authProperties
-     *        认证配置
+     * @param stringRedisTemplate Redis 字符串模板
+     * @param objectMapper        JSON 对象映射器
+     * @param authProperties      认证配置
      */
     public RedisSessionInfraRepository(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthPropertiesInfraConfig authProperties) {
@@ -55,7 +52,7 @@ public class RedisSessionInfraRepository implements SessionRepositoryDomainRepos
     @Override
     public SessionDomainAggregate save(SessionDomainAggregate session) {
         SessionInfraDataObj sessionDO = SessionInfraAssembler.toDO(session);
-        SessionInfraDataObj existed = readSession(new SessionIdDomainValueObj(sessionDO.getId())).orElse(null);
+        SessionInfraDataObj existed = readSession(new SessionIdDomainValueObj(sessionDO.getId())).orElseGet(() -> null);
         LocalDateTime now = LocalDateTime.now();
         if (existed == null) {
             sessionDO.setCreatedAt(now);

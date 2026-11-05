@@ -1,5 +1,6 @@
 package com.drizzlepal.commons.gateway.spring;
 
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -8,10 +9,10 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 import com.drizzlepal.commons.gateway.config.GatewayProperties;
-import com.drizzlepal.commons.gateway.reactive.AccessLogFilter;
-import com.drizzlepal.commons.gateway.reactive.RateLimitWebFilter;
-import com.drizzlepal.commons.gateway.reactive.RequestContextWebFilter;
-import com.drizzlepal.commons.gateway.reactive.TrafficStatWebFilter;
+import com.drizzlepal.commons.gateway.reactive.AccessLogFilterOrder02;
+import com.drizzlepal.commons.gateway.reactive.RateLimitWebFilterOrder04;
+import com.drizzlepal.commons.gateway.reactive.RequestContextWebFilterOrder01;
+import com.drizzlepal.commons.gateway.reactive.TrafficStatWebFilterOrder03;
 import com.drizzlepal.commons.gateway.service.ReactiveRateLimitService;
 import com.drizzlepal.commons.gateway.service.ReactiveTrafficStatisticsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,15 +35,15 @@ import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 public class GatewayReactiveAutoConfiguration {
 
     @Bean
-    public RequestContextWebFilter requestContextWebFilter() {
-        return new RequestContextWebFilter();
+    public RequestContextWebFilterOrder01 requestContextWebFilter() {
+        return new RequestContextWebFilterOrder01();
     }
 
     @Bean
     @ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "access-log", havingValue = "true",
             matchIfMissing = true)
-    public AccessLogFilter accessLogWebFilter() {
-        return new AccessLogFilter();
+    public AccessLogFilterOrder02 accessLogWebFilter() {
+        return new AccessLogFilterOrder02();
     }
 
     @Bean
@@ -55,8 +56,8 @@ public class GatewayReactiveAutoConfiguration {
     @Bean
     @ConditionalOnBean(ReactiveTrafficStatisticsService.class)
     @ConditionalOnProperty(prefix = "drizzlepal.gateway.statistics", name = "enabled", havingValue = "true")
-    public TrafficStatWebFilter trafficStatWebFilter(ReactiveTrafficStatisticsService statisticsService) {
-        return new TrafficStatWebFilter(statisticsService);
+    public TrafficStatWebFilterOrder03 trafficStatWebFilter(ReactiveTrafficStatisticsService statisticsService) {
+        return new TrafficStatWebFilterOrder03(statisticsService);
     }
 
     @Bean
@@ -69,9 +70,9 @@ public class GatewayReactiveAutoConfiguration {
     @Bean
     @ConditionalOnBean(ReactiveRateLimitService.class)
     @ConditionalOnProperty(prefix = "drizzlepal.gateway.rate-limit", name = "enabled", havingValue = "true")
-    public RateLimitWebFilter rateLimitWebFilter(ReactiveRateLimitService rateLimitService,
+    public RateLimitWebFilterOrder04 rateLimitWebFilter(ReactiveRateLimitService rateLimitService,
             GatewayProperties properties, ObjectMapper objectMapper) {
-        return new RateLimitWebFilter(rateLimitService, properties.getRateLimit(), objectMapper);
+        return new RateLimitWebFilterOrder04(rateLimitService, properties.getRateLimit(), objectMapper);
     }
 
 }

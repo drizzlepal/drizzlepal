@@ -32,9 +32,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper, TagInfraDataObj>
-        implements
-            TagRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements TagRepositoryDomainRepository, InfrastructureRepository {
 
     private static final String REL_TAG_SUBQUERY = "SELECT tag_id FROM tag_category_rel WHERE category_id IN (%s)";
 
@@ -46,16 +44,11 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
     /**
      * 构造标签仓储实现。
      *
-     * @param tagMapper
-     *        标签 Mapper
-     * @param tagAssembler
-     *        标签装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param tagCategoryRelMapper
-     *        标签类别关联 Mapper
-     * @param tagAliasMapper
-     *        标签别名 Mapper
+     * @param tagMapper            标签 Mapper
+     * @param tagAssembler         标签装配器
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param tagCategoryRelMapper 标签类别关联 Mapper
+     * @param tagAliasMapper       标签别名 Mapper
      */
     public TagInfraRepository(TagInfraMapper tagMapper, TagInfraAssembler tagAssembler,
             TokenContextProvider tokenContextProvider, TagCategoryRelInfraMapper tagCategoryRelMapper,
@@ -169,7 +162,7 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
     @Transactional
     public void deleteById(TagIdDomainValueObj id) {
         findById(id).ifPresent(tag -> {
-            tag.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            tag.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             TagInfraDataObj dataObject = new TagInfraDataObj();
             dataObject.setId(tag.getId().getValue());
             dataObject.setDeletedBy(tag.getDeletedBy());
@@ -211,7 +204,7 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
 
     @Override
     protected void beforeCreate(TagInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -219,7 +212,7 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
     @Override
     protected void beforeUpdate(TagInfraDataObj existed, TagInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());

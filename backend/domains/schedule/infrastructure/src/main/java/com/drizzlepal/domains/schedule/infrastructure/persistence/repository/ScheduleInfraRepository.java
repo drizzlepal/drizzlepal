@@ -24,9 +24,7 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
 
 @Repository
 public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleInfraMapper, ScheduleInfraDataObj>
-        implements
-            ScheduleRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements ScheduleRepositoryDomainRepository, InfrastructureRepository {
 
     private final ScheduleInfraAssembler scheduleAssembler;
 
@@ -37,14 +35,10 @@ public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleI
     /**
      * 构造日程仓储实现。
      *
-     * @param scheduleMapper
-     *        日程 Mapper
-     * @param scheduleAssembler
-     *        日程装配器
-     * @param scheduleTagMapper
-     *        日程标签关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param scheduleMapper       日程 Mapper
+     * @param scheduleAssembler    日程装配器
+     * @param scheduleTagMapper    日程标签关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ScheduleInfraRepository(ScheduleInfraMapper scheduleMapper, ScheduleInfraAssembler scheduleAssembler,
             ScheduleTagInfraMapper scheduleTagMapper, TokenContextProvider tokenContextProvider) {
@@ -94,7 +88,7 @@ public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleI
     @Override
     public void deleteById(ScheduleIdDomainValueObj id) {
         findById(id).ifPresent(schedule -> {
-            schedule.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            schedule.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ScheduleInfraDataObj dataObject = new ScheduleInfraDataObj();
             dataObject.setId(schedule.getId().getValue());
             dataObject.setDeletedBy(schedule.getDeletedBy());
@@ -117,7 +111,7 @@ public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleI
 
     @Override
     protected void beforeCreate(ScheduleInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -125,7 +119,7 @@ public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleI
     @Override
     protected void beforeUpdate(ScheduleInfraDataObj existed, ScheduleInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

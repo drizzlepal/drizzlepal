@@ -52,7 +52,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         SettingDomainAggregate setting = settingRepository.findByCode(code)
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         SettingValueDomainAggregate value = settingValueRepository.findUserValue(setting.getId().getValue(), userId)
-                .orElse(null);
+                .orElseGet(() -> null);
         return toResult(setting, value);
     }
 
@@ -64,7 +64,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         validateJson(valueJson);
         boolean isNew = settingValueRepository.findUserValue(setting.getId().getValue(), userId).isEmpty();
         SettingValueDomainAggregate value = settingValueRepository.findUserValue(setting.getId().getValue(), userId)
-                .orElse(new SettingValueDomainAggregate(java.util.UUID.randomUUID().toString(),
+                .orElseGet(() -> new SettingValueDomainAggregate(java.util.UUID.randomUUID().toString(),
                         setting.getId().getValue(), SettingScopeTypeDomainEnum.USER, userId, valueJson));
         value.setValue(valueJson);
         if (isNew) {
@@ -81,11 +81,13 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         SettingDomainAggregate setting = settingRepository.findByCode(code)
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         String settingId = setting.getId().getValue();
-        SettingValueDomainAggregate systemValue = settingValueRepository.findSystemValue(settingId).orElse(null);
+        SettingValueDomainAggregate systemValue = settingValueRepository.findSystemValue(settingId)
+                .orElseGet(() -> null);
         if (userId == null || userId.isBlank()) {
             return new EffectiveSettingAppDto(code, systemValue == null ? null : systemValue.getValue());
         }
-        SettingValueDomainAggregate userValue = settingValueRepository.findUserValue(settingId, userId).orElse(null);
+        SettingValueDomainAggregate userValue = settingValueRepository.findUserValue(settingId, userId)
+                .orElseGet(() -> null);
         String merged = mergeJson(systemValue == null ? null : systemValue.getValue(),
                 userValue == null ? null : userValue.getValue());
         return new EffectiveSettingAppDto(code, merged);
@@ -96,7 +98,8 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         Map<String, String> merged = new LinkedHashMap<>();
         for (SettingDomainAggregate setting : settingRepository.findAll()) {
             String settingId = setting.getId().getValue();
-            SettingValueDomainAggregate systemValue = settingValueRepository.findSystemValue(settingId).orElse(null);
+            SettingValueDomainAggregate systemValue = settingValueRepository.findSystemValue(settingId)
+                    .orElseGet(() -> null);
             merged.put(setting.getCode().getValue(), systemValue == null ? null : systemValue.getValue());
         }
         if (userId == null || userId.isBlank()) {
@@ -106,7 +109,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
             SettingDomainAggregate setting = settingRepository
                     .findById(new com.drizzlepal.domains.auth.domain.model.valueobject.SettingIdDomainValueObj(
                             userValue.getSettingId()))
-                    .orElse(null);
+                    .orElseGet(() -> null);
             if (setting != null) {
                 merged.merge(setting.getCode().getValue(), userValue.getValue(), this::mergeJson);
             }
@@ -119,7 +122,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         SettingDomainAggregate setting = settingRepository.findByCode(code)
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         SettingValueDomainAggregate value = settingValueRepository.findSystemValue(setting.getId().getValue())
-                .orElse(null);
+                .orElseGet(() -> null);
         return toResult(setting, value);
     }
 
@@ -131,7 +134,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService, Appli
         validateJson(valueJson);
         boolean isNew = settingValueRepository.findSystemValue(setting.getId().getValue()).isEmpty();
         SettingValueDomainAggregate value = settingValueRepository.findSystemValue(setting.getId().getValue())
-                .orElse(new SettingValueDomainAggregate(java.util.UUID.randomUUID().toString(),
+                .orElseGet(() -> new SettingValueDomainAggregate(java.util.UUID.randomUUID().toString(),
                         setting.getId().getValue(), SettingScopeTypeDomainEnum.SYSTEM, null, valueJson));
         value.setValue(valueJson);
         if (isNew) {

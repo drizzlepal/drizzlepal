@@ -59,7 +59,7 @@ class CacheWarmerTest {
 
         assertEquals(List.of("first", "second"), warmedOrder);
         // 预热按顺序执行，后执行者覆盖写入
-        assertEquals("hello", cacheManager.getCache("warm-cache").get("greeting", String.class).orElse(null));
+        assertEquals("hello", cacheManager.getCache("warm-cache").get("greeting", String.class).orElseGet(() -> null));
     }
 
 }

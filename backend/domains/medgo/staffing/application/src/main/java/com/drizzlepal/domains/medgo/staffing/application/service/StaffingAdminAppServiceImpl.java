@@ -184,7 +184,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
 
     private DoctorAppDto toResult(DoctorDomainAggregate doctor) {
         String deptName = departmentRepository.findById(new DepartmentIdDomainValueObj(doctor.getDeptId()))
-                .map(DepartmentDomainAggregate::getName).orElse(null);
+                .map(DepartmentDomainAggregate::getName).orElseGet(() -> null);
         return new DoctorAppDto(doctor.getId().getValue(), doctor.getDeptId(), deptName, doctor.getName(),
                 doctor.getTitle(), doctor.getTitle().label(), doctor.getSkills(), doctor.getIntro(), doctor.getAvatar(),
                 doctor.getRating(), doctor.getBrowseCount(), doctor.isAccepting(), doctor.getStudioId());

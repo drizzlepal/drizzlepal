@@ -21,9 +21,7 @@ import java.util.Optional;
 /** 提供商仓储实现。 */
 @Repository
 public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderInfraMapper, ProviderInfraDataObj>
-        implements
-            ProviderRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements ProviderRepositoryDomainRepository, InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -75,7 +73,7 @@ public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderI
     @Override
     public void deleteById(ProviderIdDomainValueObj providerId) {
         findById(providerId).ifPresent(provider -> {
-            provider.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            provider.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ProviderInfraDataObj providerDO = new ProviderInfraDataObj();
             providerDO.setId(provider.getId().getValue().toString());
             providerDO.setDeletedBy(provider.getDeletedBy());
@@ -86,7 +84,7 @@ public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderI
 
     @Override
     protected void beforeCreate(ProviderInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -94,7 +92,7 @@ public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderI
     @Override
     protected void beforeUpdate(ProviderInfraDataObj existed, ProviderInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

@@ -29,9 +29,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapper, UserInfraDataObj>
-        implements
-            UserRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements UserRepositoryDomainRepository, InfrastructureRepository {
 
     private final UserRoleInfraMapper userRoleMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -39,12 +37,9 @@ public class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapp
     /**
      * 构造 用户仓储实现。
      *
-     * @param userMapper
-     *        用户 Mapper
-     * @param userRoleMapper
-     *        用户角色关系 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param userMapper           用户 Mapper
+     * @param userRoleMapper       用户角色关系 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public UserInfraRepository(UserInfraMapper userMapper, UserRoleInfraMapper userRoleMapper,
             TokenContextProvider tokenContextProvider) {
@@ -99,7 +94,7 @@ public class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapp
     @Override
     public void deleteById(UserIdDomainValueObj userId) {
         findById(userId).ifPresent(user -> {
-            user.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            user.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             UserInfraDataObj userDO = new UserInfraDataObj();
             userDO.setId(user.getId().getValue());
             userDO.setDeletedBy(user.getDeletedBy());
@@ -110,7 +105,7 @@ public class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapp
 
     @Override
     protected void beforeCreate(UserInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -118,7 +113,7 @@ public class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapp
     @Override
     protected void beforeUpdate(UserInfraDataObj existed, UserInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());

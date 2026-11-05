@@ -26,11 +26,8 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillKnow
 /** 知识条目仓储实现：知识 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
 public class KnowledgeEntryInfraRepository
-        extends
-            BaseMybatisPlusRepository<KnowledgeEntryInfraMapper, KnowledgeEntryInfraDataObj>
-        implements
-            KnowledgeEntryRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<KnowledgeEntryInfraMapper, KnowledgeEntryInfraDataObj>
+        implements KnowledgeEntryRepositoryDomainRepository, InfrastructureRepository {
 
     private final KnowledgeEntryInfraAssembler knowledgeAssembler;
 
@@ -41,14 +38,10 @@ public class KnowledgeEntryInfraRepository
     /**
      * 构造知识条目仓储实现。
      *
-     * @param knowledgeEntryMapper
-     *        知识条目 Mapper
-     * @param knowledgeAssembler
-     *        知识条目装配器
-     * @param knowledgeRelMapper
-     *        技能-知识条目关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param knowledgeEntryMapper 知识条目 Mapper
+     * @param knowledgeAssembler   知识条目装配器
+     * @param knowledgeRelMapper   技能-知识条目关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public KnowledgeEntryInfraRepository(KnowledgeEntryInfraMapper knowledgeEntryMapper,
             KnowledgeEntryInfraAssembler knowledgeAssembler, SkillKnowledgeRelInfraMapper knowledgeRelMapper,
@@ -124,7 +117,7 @@ public class KnowledgeEntryInfraRepository
     @Override
     public void deleteById(KnowledgeEntryIdDomainValueObj id) {
         findById(id).ifPresent(entry -> {
-            entry.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            entry.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             KnowledgeEntryInfraDataObj dataObject = new KnowledgeEntryInfraDataObj();
             dataObject.setId(entry.getId().getValue());
             dataObject.setDeletedBy(entry.getDeletedBy());
@@ -170,7 +163,7 @@ public class KnowledgeEntryInfraRepository
 
     @Override
     protected void beforeCreate(KnowledgeEntryInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -179,7 +172,7 @@ public class KnowledgeEntryInfraRepository
     protected void beforeUpdate(KnowledgeEntryInfraDataObj existed, KnowledgeEntryInfraDataObj current,
             LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

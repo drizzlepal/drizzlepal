@@ -28,9 +28,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Refresh
 @Repository
 @ConditionalOnProperty(name = "drizzlepal.auth.tokenStore.provider", havingValue = "REDIS", matchIfMissing = false)
 public class RedisRefreshTokenInfraRepository
-        implements
-            RefreshTokenRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements RefreshTokenRepositoryDomainRepository, InfrastructureRepository {
 
     private final StringRedisTemplate stringRedisTemplate;
 
@@ -41,12 +39,9 @@ public class RedisRefreshTokenInfraRepository
     /**
      * 构造 Redis 刷新令牌仓储实现。
      *
-     * @param stringRedisTemplate
-     *        Redis 字符串模板
-     * @param objectMapper
-     *        JSON 对象映射器
-     * @param authProperties
-     *        认证配置
+     * @param stringRedisTemplate Redis 字符串模板
+     * @param objectMapper        JSON 对象映射器
+     * @param authProperties      认证配置
      */
     public RedisRefreshTokenInfraRepository(StringRedisTemplate stringRedisTemplate, ObjectMapper objectMapper,
             AuthPropertiesInfraConfig authProperties) {
@@ -59,7 +54,7 @@ public class RedisRefreshTokenInfraRepository
     public RefreshTokenDomainAggregate save(RefreshTokenDomainAggregate refreshToken) {
         RefreshTokenInfraDataObj refreshTokenDO = RefreshTokenInfraAssembler.toDO(refreshToken);
         RefreshTokenInfraDataObj existed = readRefreshToken(new RefreshTokenIdDomainValueObj(refreshTokenDO.getId()))
-                .orElse(null);
+                .orElseGet(() -> null);
         LocalDateTime now = LocalDateTime.now();
         if (existed == null) {
             refreshTokenDO.setCreatedAt(now);

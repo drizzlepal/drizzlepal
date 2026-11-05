@@ -33,7 +33,7 @@ class TokenContextProviderTest {
         String header = "Bearer " + codec.issue(expected);
         TokenContextProvider provider = new TokenContextProvider(() -> header, codec);
 
-        AccessToken result = provider.get().orElse(null);
+        AccessToken result = provider.get().orElseGet(() -> null);
 
         TestIo.input("authorizationHeader", header);
         TestIo.output("userId", result == null ? null : result.getUserId());
@@ -94,7 +94,7 @@ class TokenContextProviderTest {
         TokenContext.put(cached);
         TokenContextProvider provider = new TokenContextProvider(() -> null, codec);
 
-        AccessToken result = provider.get().orElse(null);
+        AccessToken result = provider.get().orElseGet(() -> null);
 
         TestIo.input("cachedToken", cached);
         TestIo.output("userId", result == null ? null : result.getUserId());
@@ -107,7 +107,7 @@ class TokenContextProviderTest {
         AccessToken expected = validToken();
         TokenContextProvider provider = new TokenContextProvider(() -> "Bearer " + codec.issue(expected), codec);
 
-        String userId = provider.getUserId().orElse(null);
+        String userId = provider.getUserId().orElseGet(() -> null);
 
         TestIo.input("expectedUserId", expected.getUserId());
         TestIo.output("userId", userId);

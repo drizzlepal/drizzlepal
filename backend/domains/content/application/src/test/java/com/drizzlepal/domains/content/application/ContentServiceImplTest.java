@@ -340,7 +340,7 @@ class ContentServiceImplTest {
         @Override
         public int nextRevNo(String contentId) {
             return findByContentId(contentId).stream().map(ContentRevisionDomainValueObj::getRevNo)
-                    .max(Integer::compareTo).orElse(0) + 1;
+                    .max(Integer::compareTo).orElseGet(() -> 0) + 1;
         }
 
         @Override
@@ -356,7 +356,7 @@ class ContentServiceImplTest {
         @Override
         public ContentRevisionDomainValueObj findByIdAndRevNo(String contentId, int revNo) {
             return store.stream().filter(it -> it.getContentId().equals(contentId) && it.getRevNo() == revNo)
-                    .findFirst().orElse(null);
+                    .findFirst().orElseGet(() -> null);
         }
     }
 

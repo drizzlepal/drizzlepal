@@ -87,7 +87,7 @@ class ScheduleRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         Optional<ScheduleDomainAggregate> found = scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-tag"));
 
         TestIo.input("scheduleId", "sch-tag");
-        TestIo.output("tagCount", found.map(schedule -> schedule.getTagIds().size()).orElse(0));
+        TestIo.output("tagCount", found.map(schedule -> schedule.getTagIds().size()).orElseGet(() -> 0));
         assertTrue(found.isPresent());
         assertEquals(List.of("tag-1", "tag-2"), found.get().getTagIds());
     }

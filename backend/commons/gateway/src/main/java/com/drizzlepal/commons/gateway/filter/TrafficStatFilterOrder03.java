@@ -10,18 +10,18 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.service.TrafficStatisticsService;
+import com.drizzlepal.commons.logging.LogContext;
 
 /**
  * 流量统计过滤器：请求结束后按「方法/路径/状态码」上报到 {@link TrafficStatisticsService}。 方法/路径优先取用
  * {@link GatewayRequestContext}，无上下文时回退到请求对象。
  */
-public class TrafficStatFilter implements Filter {
+public class TrafficStatFilterOrder03 implements Filter {
 
     private final TrafficStatisticsService statisticsService;
 
-    public TrafficStatFilter(TrafficStatisticsService statisticsService) {
+    public TrafficStatFilterOrder03(TrafficStatisticsService statisticsService) {
         this.statisticsService = statisticsService;
     }
 
@@ -31,14 +31,12 @@ public class TrafficStatFilter implements Filter {
         try {
             chain.doFilter(request, response);
         } finally {
-            if (request instanceof HttpServletRequest httpRequest) {
-                GatewayRequestContext context = GatewayRequestContext.current();
-                int status = response instanceof HttpServletResponse httpResponse ? httpResponse.getStatus() : 0;
-                if (context != null) {
-                    statisticsService.record(context.getMethod(), context.getPath(), status);
-                } else {
-                    statisticsService.record(httpRequest.getMethod(), httpRequest.getRequestURI(), status);
-                }
+            if (response instanceof HttpServletResponse httpResponse
+                    && request instanceof HttpServletRequest httpRequest) {
+                LogContext.setHttpStatus(httpResponse.getStatus());
+                statisticsService.record(LogContext.getHttpMethod().orElseGet(() -> httpRequest.getMethod()),
+                        LogContext.getHttpPath().orElseGet(() -> httpRequest.getRequestURI()),
+                        LogContext.getHttpStatus().orElse(httpResponse.getStatus()));
             }
         }
     }

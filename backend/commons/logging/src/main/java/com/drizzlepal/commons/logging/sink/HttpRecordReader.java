@@ -28,7 +28,7 @@ public final class HttpRecordReader {
                 headers.put(name, mask(name, value)); // 敏感头脱敏
             }
         }
-        return new TraceLogRequestRecord(request.getRequestURI(), request.getMethod(), headers);
+        return new TraceLogRequestRecord(request.getRequestURI(), headers, false);
     }
 
     private static String mask(String name, String value) {

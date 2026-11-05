@@ -20,8 +20,7 @@ public final class RemoteAddressResolver {
     /** 从 WebFlux 请求解析客户端 IP。 */
     public static String resolve(ServerHttpRequest request) {
         String forwarded = request.getHeaders().getFirst("X-Forwarded-For");
-        String fallback = request.getRemoteAddress() != null
-                ? request.getRemoteAddress().getAddress().getHostAddress()
+        String fallback = request.getRemoteAddress() != null ? request.getRemoteAddress().getAddress().getHostAddress()
                 : "";
         return parseForwarded(forwarded, fallback);
     }

@@ -23,9 +23,7 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 /** 科室仓储实现。 */
 @Component
 public class DepartmentInfraRepository extends BaseMybatisPlusRepository<DepartmentInfraMapper, DepartmentInfraDataObj>
-        implements
-            DepartmentRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements DepartmentRepositoryDomainRepository, InfrastructureRepository {
 
     private final DepartmentInfraAssembler assembler;
 
@@ -34,12 +32,9 @@ public class DepartmentInfraRepository extends BaseMybatisPlusRepository<Departm
     /**
      * 构造科室仓储实现。
      *
-     * @param mapper
-     *        科室 Mapper
-     * @param assembler
-     *        科室装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               科室 Mapper
+     * @param assembler            科室装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public DepartmentInfraRepository(DepartmentInfraMapper mapper, DepartmentInfraAssembler assembler,
             TokenContextProvider tokenContextProvider) {
@@ -88,7 +83,7 @@ public class DepartmentInfraRepository extends BaseMybatisPlusRepository<Departm
     }
 
     private String operatorId() {
-        return tokenContextProvider.getUserId().orElse(null);
+        return tokenContextProvider.getUserId().orElseGet(() -> null);
     }
 
     @Override

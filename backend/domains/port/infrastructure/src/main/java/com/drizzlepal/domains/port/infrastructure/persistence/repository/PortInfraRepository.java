@@ -26,9 +26,7 @@ import com.drizzlepal.domains.port.infrastructure.persistence.mapper.PortInfraMa
 /** 端口仓储实现。 */
 @Repository
 public class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapper, PortInfraDataObj>
-        implements
-            PortRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements PortRepositoryDomainRepository, InfrastructureRepository {
 
     private final PortInfraAssembler assembler;
 
@@ -37,12 +35,9 @@ public class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapp
     /**
      * 构造端口仓储实现。
      *
-     * @param mapper
-     *        端口 Mapper
-     * @param assembler
-     *        端口装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               端口 Mapper
+     * @param assembler            端口装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public PortInfraRepository(PortInfraMapper mapper, PortInfraAssembler assembler,
             TokenContextProvider tokenContextProvider) {
@@ -117,7 +112,7 @@ public class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapp
 
     @Override
     protected void beforeCreate(PortInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -125,7 +120,7 @@ public class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapp
     @Override
     protected void beforeUpdate(PortInfraDataObj existed, PortInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

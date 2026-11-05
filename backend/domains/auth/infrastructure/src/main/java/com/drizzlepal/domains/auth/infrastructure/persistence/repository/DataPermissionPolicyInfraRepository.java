@@ -28,11 +28,8 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class DataPermissionPolicyInfraRepository
-        extends
-            BaseMybatisPlusRepository<DataPermissionPolicyInfraMapper, DataPermissionPolicyInfraDataObj>
-        implements
-            DataPermissionPolicyRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<DataPermissionPolicyInfraMapper, DataPermissionPolicyInfraDataObj>
+        implements DataPermissionPolicyRepositoryDomainRepository, InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -41,12 +38,9 @@ public class DataPermissionPolicyInfraRepository
     /**
      * 构造数据权限策略仓储实现。
      *
-     * @param mapper
-     *        数据权限策略 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param scopeValueMapper
-     *        数据权限策略范围值 Mapper
+     * @param mapper               数据权限策略 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param scopeValueMapper     数据权限策略范围值 Mapper
      */
     public DataPermissionPolicyInfraRepository(DataPermissionPolicyInfraMapper mapper,
             TokenContextProvider tokenContextProvider, DataPermissionPolicyScopeValueInfraMapper scopeValueMapper) {
@@ -128,7 +122,7 @@ public class DataPermissionPolicyInfraRepository
     @Transactional
     public void deleteById(DataPermissionPolicyIdDomainValueObj policyId) {
         findById(policyId).ifPresent(policy -> {
-            policy.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            policy.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             DataPermissionPolicyInfraDataObj dataObject = new DataPermissionPolicyInfraDataObj();
             dataObject.setId(policy.getId().getValue());
             dataObject.setDeletedBy(policy.getDeletedBy());
@@ -139,7 +133,7 @@ public class DataPermissionPolicyInfraRepository
 
     @Override
     protected void beforeCreate(DataPermissionPolicyInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -148,7 +142,7 @@ public class DataPermissionPolicyInfraRepository
     protected void beforeUpdate(DataPermissionPolicyInfraDataObj existed, DataPermissionPolicyInfraDataObj current,
             LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

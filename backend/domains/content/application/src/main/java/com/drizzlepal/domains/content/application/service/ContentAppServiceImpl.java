@@ -139,7 +139,8 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
             ensureAnonymousReadGranted(ownerId);
             return detailWithAuthor(requirePublicContent(id));
         }
-        ContentDomainAggregate content = contentRepository.findById(new ContentIdDomainValueObj(id)).orElse(null);
+        ContentDomainAggregate content = contentRepository.findById(new ContentIdDomainValueObj(id))
+                .orElseGet(() -> null);
         if (content != null && content.getStatus() == ContentStatusDomainEnum.PUBLISHED
                 && content.getVisibility() == VisibilityDomainEnum.PUBLIC) {
             // 公开内容（PUBLISHED + PUBLIC）对登录用户开放只读，属主之外也可访问

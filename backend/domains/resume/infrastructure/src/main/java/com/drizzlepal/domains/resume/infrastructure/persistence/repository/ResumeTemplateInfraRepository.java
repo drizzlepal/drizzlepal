@@ -21,11 +21,8 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeTem
 /** 简历模板仓储实现：模板 CRUD 与「内置 + 自定义」查询。 */
 @Repository
 public class ResumeTemplateInfraRepository
-        extends
-            BaseMybatisPlusRepository<ResumeTemplateInfraMapper, ResumeTemplateInfraDataObj>
-        implements
-            ResumeTemplateRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<ResumeTemplateInfraMapper, ResumeTemplateInfraDataObj>
+        implements ResumeTemplateRepositoryDomainRepository, InfrastructureRepository {
 
     private final ResumeTemplateInfraAssembler templateAssembler;
 
@@ -34,12 +31,9 @@ public class ResumeTemplateInfraRepository
     /**
      * 构造简历模板仓储实现。
      *
-     * @param resumeTemplateMapper
-     *        模板 Mapper
-     * @param templateAssembler
-     *        模板装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param resumeTemplateMapper 模板 Mapper
+     * @param templateAssembler    模板装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ResumeTemplateInfraRepository(ResumeTemplateInfraMapper resumeTemplateMapper,
             ResumeTemplateInfraAssembler templateAssembler, TokenContextProvider tokenContextProvider) {
@@ -92,7 +86,7 @@ public class ResumeTemplateInfraRepository
     @Override
     public void deleteById(ResumeTemplateIdDomainValueObj id) {
         findById(id).ifPresent(template -> {
-            template.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            template.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ResumeTemplateInfraDataObj dataObject = new ResumeTemplateInfraDataObj();
             dataObject.setId(template.getId().getValue());
             dataObject.setDeletedBy(template.getDeletedBy());
@@ -103,7 +97,7 @@ public class ResumeTemplateInfraRepository
 
     @Override
     protected void beforeCreate(ResumeTemplateInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -112,7 +106,7 @@ public class ResumeTemplateInfraRepository
     protected void beforeUpdate(ResumeTemplateInfraDataObj existed, ResumeTemplateInfraDataObj current,
             LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

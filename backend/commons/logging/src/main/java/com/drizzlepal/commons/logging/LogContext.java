@@ -1,0 +1,155 @@
+package com.drizzlepal.commons.logging;
+
+import java.util.Map;
+import java.util.Optional;
+
+import org.slf4j.MDC;
+
+import com.alibaba.fastjson2.JSON;
+
+public class LogContext {
+
+    public static final String TRACE_ID = LogContext.class.getName() + ".traceId";
+
+    public static void setTraceId(String traceId) {
+        MDC.put(TRACE_ID, traceId);
+    }
+
+    public static Optional<String> getTraceId() {
+        return Optional.ofNullable(MDC.get(TRACE_ID));
+    }
+
+    public static final String REMOTE_CLIENT_IP = LogContext.class.getName() + ".remoteClientIp";
+
+    public static void setRemoteClientIp(String ip) {
+        MDC.put(REMOTE_CLIENT_IP, ip);
+    }
+
+    public static Optional<String> getRemoteClientIp() {
+        return Optional.ofNullable(MDC.get(REMOTE_CLIENT_IP));
+    }
+
+    public static final String DEVICE_ID = LogContext.class.getName() + ".deviceId";
+
+    public static void setDeviceId(String deviceId) {
+        MDC.put(DEVICE_ID, deviceId);
+    }
+
+    public static Optional<String> getDeviceId() {
+        return Optional.ofNullable(MDC.get(DEVICE_ID));
+    }
+
+    public static final String DOMAIN_TRACE_DESC = LogContext.class.getName() + ".domainTraceDesc";
+
+    public static void setDomainTraceDesc(String desc) {
+        MDC.put(DOMAIN_TRACE_DESC, desc);
+    }
+
+    public static Optional<String> getDomainTraceDesc() {
+        return Optional.ofNullable(MDC.get(DOMAIN_TRACE_DESC));
+    }
+
+    public static final String DOMAIN_TRACE_PARAMS = LogContext.class.getName() + ".domainTraceParams";
+
+    public static void setDomainTraceParams(Map<String, Object> params) {
+        MDC.put(DOMAIN_TRACE_PARAMS, JSON.toJSONString(params));
+    }
+
+    public static Optional<Map<String, Object>> getDomainTraceParams() {
+        return Optional.ofNullable(MDC.get(DOMAIN_TRACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
+    }
+
+    public static final String DOMAIN_TRACE_COST_MS = LogContext.class.getName() + ".domainTraceCostMs";
+
+    public static void setDomainTraceCostMs(long costMs) {
+        MDC.put(DOMAIN_TRACE_COST_MS, String.valueOf(costMs));
+    }
+
+    public static Optional<Long> getDomainTraceCostMs() {
+        return Optional.ofNullable(MDC.get(DOMAIN_TRACE_COST_MS)).map(Long::parseLong);
+    }
+
+    public static final String HTTP_STATUS = LogContext.class.getName() + ".httpStatus";
+
+    public static void setHttpStatus(int status) {
+        MDC.put(HTTP_STATUS, String.valueOf(status));
+    }
+
+    public static Optional<Integer> getHttpStatus() {
+        return Optional.ofNullable(MDC.get(HTTP_STATUS)).map(Integer::valueOf);
+    }
+
+    public static final String HTTP_PATH = LogContext.class.getName() + ".httpPath";
+
+    public static void setHttpPath(String path) {
+        MDC.put(HTTP_PATH, path);
+    }
+
+    public static Optional<String> getHttpPath() {
+        return Optional.ofNullable(MDC.get(HTTP_PATH));
+    }
+
+    public static final String HTTP_METHOD = LogContext.class.getName() + ".httpMethod";
+
+    public static void setHttpMethod(String method) {
+        MDC.put(HTTP_METHOD, method);
+    }
+
+    public static Optional<String> getHttpMethod() {
+        return Optional.ofNullable(MDC.get(HTTP_METHOD));
+    }
+
+    public static final String INTERFACE_CODE = LogContext.class.getName() + ".interfaceCode";
+
+    public static void setInterfaceCode(String longString) {
+        MDC.put(INTERFACE_CODE, longString);
+    }
+
+    public static Optional<String> getInterfaceCode() {
+        return Optional.ofNullable(MDC.get(INTERFACE_CODE));
+    }
+
+    public static final String INTERFACE_DESC = LogContext.class.getName() + ".interfaceDesc";
+
+    public static void setInterfaceDesc(String summary) {
+        MDC.put(INTERFACE_DESC, summary);
+    }
+
+    public static Optional<String> getInterfaceDesc() {
+        return Optional.ofNullable(MDC.get(INTERFACE_DESC));
+    }
+
+    public static final String INTERFACE_PARAMS = LogContext.class.getName() + ".interfaceParams";
+
+    public static void setInterfaceParams(Map<String, Object> params) {
+        MDC.put(INTERFACE_PARAMS, JSON.toJSONString(params));
+    }
+
+    public static Optional<Map<String, Object>> getInterfaceParams() {
+        return Optional.ofNullable(MDC.get(INTERFACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
+    }
+
+    public static void setRpcUri(String uri) {
+        MDC.put(LogContext.class.getName() + ".rpcUri", uri);
+    }
+
+    public static void setHeaders(Map<String, Object> headers) {
+        MDC.put(LogContext.class.getName() + ".headers", JSON.toJSONString(headers));
+    }
+
+    public static Map<String, String> getAll() {
+        return MDC.getCopyOfContextMap();
+    }
+
+    public static void threadExtends(Map<String, String> parentLogContext) {
+        if (parentLogContext == null) {
+            return;
+        }
+        MDC.setContextMap(parentLogContext);
+    }
+
+    public static void clear() {
+        MDC.clear();
+    }
+
+}

@@ -25,11 +25,8 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class OrganizationInfraRepository
-        extends
-            BaseMybatisPlusRepository<OrganizationInfraMapper, OrganizationInfraDataObj>
-        implements
-            OrganizationRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<OrganizationInfraMapper, OrganizationInfraDataObj>
+        implements OrganizationRepositoryDomainRepository, InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -38,12 +35,9 @@ public class OrganizationInfraRepository
     /**
      * 构造 组织仓储实现。
      *
-     * @param organizationMapper
-     *        组织 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
-     * @param organizationTagMapper
-     *        组织标签关系 Mapper
+     * @param organizationMapper    组织 Mapper
+     * @param tokenContextProvider  令牌上下文提供者
+     * @param organizationTagMapper 组织标签关系 Mapper
      */
     public OrganizationInfraRepository(OrganizationInfraMapper organizationMapper,
             TokenContextProvider tokenContextProvider, OrganizationTagInfraMapper organizationTagMapper) {
@@ -107,7 +101,7 @@ public class OrganizationInfraRepository
     @Override
     public void deleteById(OrganizationIdDomainValueObj organizationId) {
         findById(organizationId).ifPresent(organization -> {
-            organization.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            organization.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             OrganizationInfraDataObj organizationDO = new OrganizationInfraDataObj();
             organizationDO.setId(organization.getId().getValue());
             organizationDO.setDeletedBy(organization.getDeletedBy());
@@ -118,7 +112,7 @@ public class OrganizationInfraRepository
 
     @Override
     protected void beforeCreate(OrganizationInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -126,7 +120,7 @@ public class OrganizationInfraRepository
     @Override
     protected void beforeUpdate(OrganizationInfraDataObj existed, OrganizationInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

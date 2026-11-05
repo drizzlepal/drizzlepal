@@ -7,9 +7,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
-import jakarta.servlet.http.HttpServletRequest;
 
-import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.util.GatewayLogUtils;
 
 /**
@@ -18,7 +16,7 @@ import com.drizzlepal.commons.gateway.util.GatewayLogUtils;
  * {@link GatewayRequestContext}（由最外层 RequestContextFilter 提供），
  * 无上下文时回退到直接从请求对象解析。
  */
-public class AccessLogFilter implements Filter {
+public class AccessLogFilterOrder02 implements Filter {
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -27,14 +25,7 @@ public class AccessLogFilter implements Filter {
         try {
             chain.doFilter(request, response);
         } finally {
-            if (request instanceof HttpServletRequest httpRequest) {
-                GatewayRequestContext context = GatewayRequestContext.current();
-                if (context != null) {
-                    GatewayLogUtils.trace(response, context);
-                } else {
-                    GatewayLogUtils.trace(httpRequest, response, start);
-                }
-            }
+            GatewayLogUtils.trace(start);
         }
     }
 

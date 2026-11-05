@@ -29,11 +29,8 @@ import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.mapper.Doct
 /** 号源排班仓储实现。 */
 @Component
 public class DoctorShiftInfraRepository
-        extends
-            BaseMybatisPlusRepository<DoctorShiftInfraMapper, DoctorShiftInfraDataObj>
-        implements
-            DoctorShiftRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<DoctorShiftInfraMapper, DoctorShiftInfraDataObj>
+        implements DoctorShiftRepositoryDomainRepository, InfrastructureRepository {
 
     private final DoctorShiftInfraAssembler assembler;
 
@@ -117,7 +114,7 @@ public class DoctorShiftInfraRepository
     }
 
     private String operatorId() {
-        return tokenContextProvider.getUserId().orElse(null);
+        return tokenContextProvider.getUserId().orElseGet(() -> null);
     }
 
     @Override

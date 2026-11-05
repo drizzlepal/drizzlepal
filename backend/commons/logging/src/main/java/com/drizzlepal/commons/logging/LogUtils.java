@@ -29,9 +29,9 @@ public final class LogUtils {
     private LogUtils() {}
 
     /** 记录一条追踪日志（INFO 级别，带 TRACE Marker）。 */
-    public static void trace(long costMs, Consumer<TraceContext> contextConsumer) {
-        TraceContext.doWith(contextConsumer);
-        log(LogMarkers.TRACE, Level.INFO, "链路追踪日志: 此层级耗时 {}ms; 层级上下文{}", costMs, JSON.toJSONString(contextConsumer));
+    public static void trace(long costMs) {
+        log(LogMarkers.TRACE, Level.INFO, "链路追踪日志: 此层级耗时 {}ms; 层级上下文{}", costMs,
+                JSON.toJSONString(LogContext.getAll()));
     }
 
     /** 记录一条审计日志（INFO 级别，带 AUDIT Marker）。 */
@@ -94,7 +94,7 @@ public final class LogUtils {
     private static Class<?> findCaller(Stream<StackWalker.StackFrame> stream) {
         Optional<StackWalker.StackFrame> first = stream
                 .filter(frame -> !SELF_FRAMES.contains(frame.getDeclaringClass())).findFirst();
-        return first.map(StackWalker.StackFrame::getDeclaringClass).orElse(null);
+        return first.map(StackWalker.StackFrame::getDeclaringClass).orElseGet(() -> null);
     }
 
 }

@@ -19,6 +19,6 @@ public final class DubboRecordReader {
         }
         String uri = "/" + url.getServiceInterface() + "/" + pjp.getSignature().getName();
         Map<String, Object> attachments = new LinkedHashMap<>(RpcContext.getServerAttachment().getObjectAttachments());
-        return new TraceLogRequestRecord(uri, "DUBBO", attachments);
+        return new TraceLogRequestRecord(uri, attachments, true);
     }
 }

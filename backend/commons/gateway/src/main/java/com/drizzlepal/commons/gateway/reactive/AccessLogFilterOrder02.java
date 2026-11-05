@@ -5,7 +5,6 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 
-import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.util.GatewayLogUtils;
 
 import reactor.core.publisher.Mono;
@@ -15,11 +14,11 @@ import reactor.core.publisher.Mono;
  * {@code interface.log}（带 INTERFACE Marker）。
  *
  * <p>
- * 请求信息优先取用 {@link GatewayRequestContext}（由 {@link RequestContextWebFilter} 提供），
- * 无上下文时回退到从 exchange 请求对象解析。
+ * 请求信息优先取用 {@link GatewayRequestContext}（由
+ * {@link RequestContextWebFilterOrder01} 提供）， 无上下文时回退到从 exchange 请求对象解析。
  * </p>
  */
-public class AccessLogFilter implements WebFilter, Ordered {
+public class AccessLogFilterOrder02 implements WebFilter, Ordered {
 
     @Override
     public int getOrder() {
@@ -30,8 +29,7 @@ public class AccessLogFilter implements WebFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         long start = System.currentTimeMillis();
         return chain.filter(exchange).then(Mono.fromRunnable(() -> {
-            GatewayExchangeContext.from(exchange).ifPresentOrElse(context -> GatewayLogUtils.trace(exchange, context),
-                    () -> GatewayLogUtils.trace(exchange, start));
+            GatewayLogUtils.trace(start);
         }));
     }
 

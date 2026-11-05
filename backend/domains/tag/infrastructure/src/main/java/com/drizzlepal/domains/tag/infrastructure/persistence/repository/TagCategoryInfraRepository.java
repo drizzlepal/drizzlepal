@@ -26,11 +26,8 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class TagCategoryInfraRepository
-        extends
-            BaseMybatisPlusRepository<TagCategoryInfraMapper, TagCategoryInfraDataObj>
-        implements
-            TagCategoryRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<TagCategoryInfraMapper, TagCategoryInfraDataObj>
+        implements TagCategoryRepositoryDomainRepository, InfrastructureRepository {
 
     private final TagCategoryInfraAssembler tagCategoryAssembler;
     private final TokenContextProvider tokenContextProvider;
@@ -38,12 +35,9 @@ public class TagCategoryInfraRepository
     /**
      * 构造标签类别仓储实现。
      *
-     * @param tagCategoryMapper
-     *        标签类别 Mapper
-     * @param tagCategoryAssembler
-     *        标签类别装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param tagCategoryMapper    标签类别 Mapper
+     * @param tagCategoryAssembler 标签类别装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public TagCategoryInfraRepository(TagCategoryInfraMapper tagCategoryMapper,
             TagCategoryInfraAssembler tagCategoryAssembler, TokenContextProvider tokenContextProvider) {
@@ -89,7 +83,7 @@ public class TagCategoryInfraRepository
     @Override
     public void deleteById(TagCategoryIdDomainValueObj id) {
         findById(id).ifPresent(category -> {
-            category.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            category.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             TagCategoryInfraDataObj dataObject = new TagCategoryInfraDataObj();
             dataObject.setId(category.getId().getValue());
             dataObject.setDeletedBy(category.getDeletedBy());
@@ -100,7 +94,7 @@ public class TagCategoryInfraRepository
 
     @Override
     protected void beforeCreate(TagCategoryInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -108,7 +102,7 @@ public class TagCategoryInfraRepository
     @Override
     protected void beforeUpdate(TagCategoryInfraDataObj existed, TagCategoryInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());

@@ -9,7 +9,6 @@ import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.dubbo.common.utils.ClassUtils;
 import org.springframework.core.io.InputStreamSource;
@@ -21,8 +20,8 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogUtils;
-import com.drizzlepal.commons.logging.TraceLogRecord;
 import com.drizzlepal.commons.logging.TraceLogRequestRecord;
 import com.drizzlepal.commons.logging.annotation.AuditLog;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
@@ -47,38 +46,37 @@ public class LogAspect {
 
     @Around("traceLog(traceLog)")
     public Object around(ProceedingJoinPoint pjp, TraceLog traceLog) throws Throwable {
-        Signature signature = pjp.getSignature();
-        String traceCode = signature.toLongString();
-        MethodSignature methodSignature = (MethodSignature) signature;
-        AtomicReference<String> traceDesc = new AtomicReference<>("");
-        Annotation[] annotations = methodSignature.getMethod().getAnnotations();
-        for (Annotation annotation : annotations) {
-            if (annotation.annotationType().getName().equals(Operation.class.getName())) {
-                Operation operation = (Operation) annotation;
-                traceDesc.set(operation.summary());
-                break;
-            }
-        }
-        String[] names = methodSignature.getParameterNames(); // 需要编译时带 -parameters,否则可能为 null
-        Object[] values = pjp.getArgs();
-        Map<String, Object> params = new LinkedHashMap<>();
-        for (int i = 0; i < values.length; i++) {
-            Object value = sanitizeParam(values[i]);
-            params.put(names != null ? names[i] : "arg" + i, value);
-        }
-        TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp);
         long start = System.currentTimeMillis();
         try {
             return pjp.proceed();
         } catch (Throwable e) {
             throw e;
         } finally {
+            Signature signature = pjp.getSignature();
             if (recordPolicyChecker.shouldRecord(traceLog, signature)) {
+                MethodSignature methodSignature = (MethodSignature) signature;
                 try {
-                    LogUtils.trace(System.currentTimeMillis() - start, context -> {
-                        context.setTraceLogRecord(
-                                new TraceLogRecord(traceCode, traceDesc.get(), params, requestRecord));
-                    });
+                    String[] names = methodSignature.getParameterNames(); // 需要编译时带 -parameters,否则可能为 null
+                    Object[] values = pjp.getArgs();
+                    Map<String, Object> params = new LinkedHashMap<>();
+                    for (int i = 0; i < values.length; i++) {
+                        Object value = sanitizeParam(values[i]);
+                        params.put(names != null ? names[i] : "arg" + i, value);
+                    }
+                    LogContext.setInterfaceParams(params);
+                    LogContext.setInterfaceCode(signature.toLongString());
+                    Annotation[] annotations = methodSignature.getMethod().getAnnotations();
+                    for (Annotation annotation : annotations) {
+                        if (annotation.annotationType().getName().equals(Operation.class.getName())) {
+                            Operation operation = (Operation) annotation;
+                            LogContext.setInterfaceDesc(operation.summary());
+                            break;
+                        }
+                    }
+                    TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp);
+                    LogContext.setRpcUri(requestRecord.uri());
+                    LogContext.setHeaders(requestRecord.headers());
+                    LogUtils.trace(System.currentTimeMillis() - start);
                 } catch (Throwable ignored) {
                     // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)
                 }
@@ -143,11 +141,11 @@ public class LogAspect {
     private TraceLogRequestRecord tryGetTraceLogRequestRecord(ProceedingJoinPoint pjp) {
         try {
             TraceLogRequestRecord record = null;
-            if (SERVLET_PRESENT) {
-                record = HttpRecordReader.read(); // 无请求上下文返回 null
-            }
-            if (record == null && DUBBO_PRESENT) {
+            if (DUBBO_PRESENT) {
                 record = DubboRecordReader.read(pjp); // 非 Dubbo 调用返回 null
+            }
+            if (record == null && SERVLET_PRESENT) {
+                record = HttpRecordReader.read(); // 无请求上下文返回 null
             }
             if (record != null) {
                 return record;
@@ -161,7 +159,7 @@ public class LogAspect {
     /** 兜底:既不是 HTTP 也不是 Dubbo,用方法签名描述 */
     private TraceLogRequestRecord fallbackRecord(ProceedingJoinPoint pjp) {
         String uri = pjp.getSignature().getDeclaringTypeName() + "#" + pjp.getSignature().getName();
-        return new TraceLogRequestRecord(uri, "LOCAL-FAKE", Collections.emptyMap());
+        return new TraceLogRequestRecord(uri, Collections.emptyMap(), false);
     }
 
     @Around("auditLog(auditLog)")

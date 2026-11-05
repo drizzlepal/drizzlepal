@@ -96,7 +96,7 @@ public class SettingValueInfraController implements InfrastructureController {
     @TraceLog
     @GetMapping("/settings/{key}/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSetting(@PathVariable String key) {
-        String userId = tokenContextProvider.getUserId().orElse(null);
+        String userId = tokenContextProvider.getUserId().orElseGet(() -> null);
 
         EffectiveSettingAppDto result = settingValueService.getEffectiveSetting(key, userId);
         Map<String, Object> body = new LinkedHashMap<>();
@@ -114,7 +114,7 @@ public class SettingValueInfraController implements InfrastructureController {
     @TraceLog
     @GetMapping("/settings/effective")
     public ResponseEntity<Map<String, Object>> getEffectiveSettings() {
-        String userId = tokenContextProvider.getUserId().orElse(null);
+        String userId = tokenContextProvider.getUserId().orElseGet(() -> null);
 
         EffectiveSettingsAppDto result = settingValueService.getEffectiveSettings(userId);
         Map<String, Object> values = new LinkedHashMap<>();

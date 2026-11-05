@@ -16,9 +16,9 @@ import org.springframework.http.MediaType;
 
 import com.drizzlepal.commons.gateway.config.GatewayProperties.KeyStrategy;
 import com.drizzlepal.commons.gateway.config.GatewayProperties.RateLimit;
-import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.service.RateLimitService;
 import com.drizzlepal.commons.gateway.util.RemoteAddressResolver;
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,7 +28,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * {@link ErrorResponse}（code=RATE_LIMITED）。客户端 IP 与 路径优先取用
  * {@link GatewayRequestContext}，无上下文时回退到请求对象。
  */
-public class RateLimitFilter implements Filter {
+public class RateLimitFilterOrder04 implements Filter {
 
     private final RateLimitService rateLimitService;
     private final RateLimit config;
@@ -37,7 +37,7 @@ public class RateLimitFilter implements Filter {
     /**
      * 构造 Servlet 限流过滤器。
      */
-    public RateLimitFilter(RateLimitService rateLimitService, RateLimit config, ObjectMapper objectMapper) {
+    public RateLimitFilterOrder04(RateLimitService rateLimitService, RateLimit config, ObjectMapper objectMapper) {
         this.rateLimitService = rateLimitService;
         this.config = config;
         this.objectMapper = objectMapper;
@@ -51,28 +51,29 @@ public class RateLimitFilter implements Filter {
             chain.doFilter(request, response);
             return;
         }
-        GatewayRequestContext context = GatewayRequestContext.current();
-        String uri = context != null ? context.getPath() : httpRequest.getRequestURI();
-        if (isExcluded(uri) || rateLimitService.tryAcquire(resolveKey(httpRequest, context), config.getLimit(),
-                config.getWindowSeconds())) {
+        if (isExcluded()
+                || rateLimitService.tryAcquire(resolveKey(httpRequest), config.getLimit(), config.getWindowSeconds())) {
             chain.doFilter(request, response);
             return;
         }
         writeTooManyRequests(httpResponse);
     }
 
-    private String resolveKey(HttpServletRequest request, GatewayRequestContext context) {
-        String ip = context != null ? context.getClientIp() : RemoteAddressResolver.resolve(request);
+    private String resolveKey(HttpServletRequest request) {
+        String ip = LogContext.getRemoteClientIp().orElseGet(() -> RemoteAddressResolver.resolve(request));
         if (config.getKeyStrategy() == KeyStrategy.IP) {
             return rateLimitService.buildKey("ip:" + ip);
         }
-        String path = context != null ? context.getPath() : request.getRequestURI();
+        String path = LogContext.getHttpPath().orElseGet(() -> request.getRequestURI());
         return rateLimitService.buildKey("ip:" + ip + ":path:" + path);
     }
 
-    private boolean isExcluded(String uri) {
+    private boolean isExcluded() {
+        if (LogContext.getHttpPath().isEmpty()) {
+            return false;
+        }
         for (String prefix : config.getExcludePaths()) {
-            if (uri.startsWith(prefix)) {
+            if (LogContext.getHttpPath().get().startsWith(prefix)) {
                 return true;
             }
         }

@@ -16,11 +16,8 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class ContentRevisionInfraRepository
-        extends
-            BaseMybatisPlusRepository<ContentRevisionInfraMapper, ContentRevisionInfraDataObj>
-        implements
-            ContentRevisionRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<ContentRevisionInfraMapper, ContentRevisionInfraDataObj>
+        implements ContentRevisionRepositoryDomainRepository, InfrastructureRepository {
 
     private final ContentRevisionInfraMapper contentRevisionMapper;
 
@@ -29,10 +26,8 @@ public class ContentRevisionInfraRepository
     /**
      * 构造 ContentRevisionInfraRepository。
      *
-     * @param contentRevisionMapper
-     *        内容修订 Mapper
-     * @param contentRevisionAssembler
-     *        内容修订装配器
+     * @param contentRevisionMapper    内容修订 Mapper
+     * @param contentRevisionAssembler 内容修订装配器
      */
     public ContentRevisionInfraRepository(ContentRevisionInfraMapper contentRevisionMapper,
             ContentRevisionInfraAssembler contentRevisionAssembler) {
@@ -47,7 +42,7 @@ public class ContentRevisionInfraRepository
         QueryWrapper<ContentRevisionInfraDataObj> wrapper = new QueryWrapper<>();
         wrapper.eq("content_id", contentId);
         Integer maxRevNo = contentRevisionMapper.selectList(wrapper).stream().map(ContentRevisionInfraDataObj::getRevNo)
-                .max(Integer::compareTo).orElse(0);
+                .max(Integer::compareTo).orElseGet(() -> 0);
         return maxRevNo + 1;
     }
 

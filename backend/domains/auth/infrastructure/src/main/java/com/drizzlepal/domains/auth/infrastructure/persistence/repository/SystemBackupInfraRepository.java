@@ -20,21 +20,16 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 系统备份仓储实现（审计操作人统一取令牌上下文中的 userId）。 */
 @Repository
 public class SystemBackupInfraRepository
-        extends
-            BaseMybatisPlusRepository<SystemBackupInfraMapper, SystemBackupInfraDataObj>
-        implements
-            SystemBackupRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<SystemBackupInfraMapper, SystemBackupInfraDataObj>
+        implements SystemBackupRepositoryDomainRepository, InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
     /**
      * 构造系统备份仓储。
      *
-     * @param mapper
-     *        系统备份 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               系统备份 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public SystemBackupInfraRepository(SystemBackupInfraMapper mapper, TokenContextProvider tokenContextProvider) {
         super(mapper);
@@ -80,7 +75,7 @@ public class SystemBackupInfraRepository
 
     @Override
     protected void beforeCreate(SystemBackupInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -88,7 +83,7 @@ public class SystemBackupInfraRepository
     @Override
     protected void beforeUpdate(SystemBackupInfraDataObj existed, SystemBackupInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

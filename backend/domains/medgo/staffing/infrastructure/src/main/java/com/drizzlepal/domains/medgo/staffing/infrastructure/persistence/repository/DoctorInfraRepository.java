@@ -18,9 +18,7 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 /** 医生仓储实现。 */
 @Component
 public class DoctorInfraRepository extends BaseMybatisPlusRepository<DoctorInfraMapper, DoctorInfraDataObj>
-        implements
-            DoctorRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements DoctorRepositoryDomainRepository, InfrastructureRepository {
 
     private final DoctorInfraAssembler assembler;
 
@@ -29,12 +27,9 @@ public class DoctorInfraRepository extends BaseMybatisPlusRepository<DoctorInfra
     /**
      * 构造医生仓储实现。
      *
-     * @param mapper
-     *        医生 Mapper
-     * @param assembler
-     *        医生装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param mapper               医生 Mapper
+     * @param assembler            医生装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public DoctorInfraRepository(DoctorInfraMapper mapper, DoctorInfraAssembler assembler,
             TokenContextProvider tokenContextProvider) {
@@ -71,7 +66,7 @@ public class DoctorInfraRepository extends BaseMybatisPlusRepository<DoctorInfra
     }
 
     private String operatorId() {
-        return tokenContextProvider.getUserId().orElse(null);
+        return tokenContextProvider.getUserId().orElseGet(() -> null);
     }
 
 }

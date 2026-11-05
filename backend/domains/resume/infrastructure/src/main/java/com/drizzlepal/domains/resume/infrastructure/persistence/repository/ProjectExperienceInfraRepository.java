@@ -21,11 +21,8 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ProjectEx
 /** 项目经历仓储实现：项目经历 CRUD 与属主查询。 */
 @Repository
 public class ProjectExperienceInfraRepository
-        extends
-            BaseMybatisPlusRepository<ProjectExperienceInfraMapper, ProjectExperienceInfraDataObj>
-        implements
-            ProjectExperienceRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<ProjectExperienceInfraMapper, ProjectExperienceInfraDataObj>
+        implements ProjectExperienceRepositoryDomainRepository, InfrastructureRepository {
 
     private final ProjectExperienceInfraAssembler projectAssembler;
 
@@ -34,12 +31,9 @@ public class ProjectExperienceInfraRepository
     /**
      * 构造项目经历仓储实现。
      *
-     * @param projectExperienceMapper
-     *        项目经历 Mapper
-     * @param projectAssembler
-     *        项目经历装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param projectExperienceMapper 项目经历 Mapper
+     * @param projectAssembler        项目经历装配器
+     * @param tokenContextProvider    令牌上下文提供者
      */
     public ProjectExperienceInfraRepository(ProjectExperienceInfraMapper projectExperienceMapper,
             ProjectExperienceInfraAssembler projectAssembler, TokenContextProvider tokenContextProvider) {
@@ -88,7 +82,7 @@ public class ProjectExperienceInfraRepository
     @Override
     public void deleteById(ProjectExperienceIdDomainValueObj id) {
         findById(id).ifPresent(project -> {
-            project.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            project.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ProjectExperienceInfraDataObj dataObject = new ProjectExperienceInfraDataObj();
             dataObject.setId(project.getId().getValue());
             dataObject.setDeletedBy(project.getDeletedBy());
@@ -99,7 +93,7 @@ public class ProjectExperienceInfraRepository
 
     @Override
     protected void beforeCreate(ProjectExperienceInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -108,7 +102,7 @@ public class ProjectExperienceInfraRepository
     protected void beforeUpdate(ProjectExperienceInfraDataObj existed, ProjectExperienceInfraDataObj current,
             LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

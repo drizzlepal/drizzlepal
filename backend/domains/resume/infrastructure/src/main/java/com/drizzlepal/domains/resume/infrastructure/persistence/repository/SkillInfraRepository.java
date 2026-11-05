@@ -27,9 +27,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillInfr
 /** 技能仓储实现：技能 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
 public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMapper, SkillInfraDataObj>
-        implements
-            SkillRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements SkillRepositoryDomainRepository, InfrastructureRepository {
 
     private final SkillInfraAssembler skillAssembler;
 
@@ -42,16 +40,11 @@ public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMa
     /**
      * 构造技能仓储实现。
      *
-     * @param skillMapper
-     *        技能 Mapper
-     * @param skillAssembler
-     *        技能装配器
-     * @param knowledgeRelMapper
-     *        技能-知识条目关联 Mapper
-     * @param resumeSkillRelMapper
-     *        简历-技能关联 Mapper（技能删除时清理引用）
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param skillMapper          技能 Mapper
+     * @param skillAssembler       技能装配器
+     * @param knowledgeRelMapper   技能-知识条目关联 Mapper
+     * @param resumeSkillRelMapper 简历-技能关联 Mapper（技能删除时清理引用）
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public SkillInfraRepository(SkillInfraMapper skillMapper, SkillInfraAssembler skillAssembler,
             SkillKnowledgeRelInfraMapper knowledgeRelMapper, ResumeSkillRelInfraMapper resumeSkillRelMapper,
@@ -124,7 +117,7 @@ public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMa
     @Override
     public void deleteById(SkillIdDomainValueObj id) {
         findById(id).ifPresent(skill -> {
-            skill.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            skill.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             SkillInfraDataObj dataObject = new SkillInfraDataObj();
             dataObject.setId(skill.getId().getValue());
             dataObject.setDeletedBy(skill.getDeletedBy());
@@ -171,7 +164,7 @@ public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMa
 
     @Override
     protected void beforeCreate(SkillInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -179,7 +172,7 @@ public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMa
     @Override
     protected void beforeUpdate(SkillInfraDataObj existed, SkillInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

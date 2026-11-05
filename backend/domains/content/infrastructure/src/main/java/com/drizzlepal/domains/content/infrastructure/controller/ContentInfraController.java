@@ -293,7 +293,8 @@ public class ContentInfraController implements InfrastructureController {
     @TraceLog
     @GetMapping(value = "/{id}/attachments/{attachmentId}/raw", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public ResponseEntity<byte[]> readAttachment(@PathVariable String id, @PathVariable String attachmentId) {
-        AttachmentViewStreamAppDto stream = contentService.getAttachmentViewStreamAppDto(id, attachmentId, currentReaderId());
+        AttachmentViewStreamAppDto stream = contentService.getAttachmentViewStreamAppDto(id, attachmentId,
+                currentReaderId());
         try (InputStream inputStream = stream.inputStream()) {
             byte[] data = inputStream.readAllBytes();
             return ResponseEntity.ok().contentType(MediaType.parseMediaType(stream.mimeType()))
@@ -456,7 +457,7 @@ public class ContentInfraController implements InfrastructureController {
      * @return 当前用户 ID 或匿名用户 ID
      */
     private String currentReaderId() {
-        return tokenContextProvider.getUserId().orElse(AuthConstantsDomainValueObj.ANONYMOUS_USER_ID);
+        return tokenContextProvider.getUserId().orElseGet(() -> AuthConstantsDomainValueObj.ANONYMOUS_USER_ID);
     }
 
     private CreateContentAppDto toCreateCommand(ContentCreateInfraRequest request) {

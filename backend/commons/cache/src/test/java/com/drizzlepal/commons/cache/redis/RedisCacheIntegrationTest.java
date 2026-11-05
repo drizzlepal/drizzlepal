@@ -23,7 +23,7 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
                 cacheRedisTemplate);
         cache.put("k", "v");
         TestIo.output("getBeforeEvict", cache.get("k", String.class));
-        assertEquals("v", cache.get("k", String.class).orElse(null));
+        assertEquals("v", cache.get("k", String.class).orElseGet(() -> null));
         cache.evict("k");
         TestIo.output("getAfterEvict", cache.get("k", String.class));
         assertFalse(cache.get("k", String.class).isPresent());
@@ -49,7 +49,7 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
     void shouldAutoRefreshOnMissAndLoadComplexValue() {
         RedisCache cache = new RedisCache(RedisCacheConfig.ofDefault("refresh"), cacheRedisTemplate);
         AtomicInteger loaderCalls = new AtomicInteger();
-        record Point(int x, int y) { }
+        record Point(int x, int y) {}
         Optional<Point> first = cache.get("point", Point.class, () -> {
             loaderCalls.incrementAndGet();
             return new Point(3, 4);
@@ -72,8 +72,8 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         cache.put("k", "old");
         Optional<String> refreshed = cache.refresh("k", String.class, () -> "new");
         TestIo.output("refreshed", refreshed);
-        assertEquals("new", refreshed.orElse(null));
-        assertEquals("new", cache.get("k", String.class).orElse(null));
+        assertEquals("new", refreshed.orElseGet(() -> null));
+        assertEquals("new", cache.get("k", String.class).orElseGet(() -> null));
     }
 
     @Test
@@ -94,7 +94,7 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         assertFalse(mismatched.isPresent());
         // 脏数据已被自动清理，可重新写入与读取
         cache.put("k", "recovered");
-        assertEquals("recovered", cache.get("k", String.class).orElse(null));
+        assertEquals("recovered", cache.get("k", String.class).orElseGet(() -> null));
     }
 
     @Test

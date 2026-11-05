@@ -47,23 +47,23 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
 
         // A 写入：L2 + A 的 L1，广播使 B 的 L1 失效（本就为空）
         cacheA.put("k", "v1");
-        assertEquals("v1", cacheA.get("k", String.class).orElse(null));
+        assertEquals("v1", cacheA.get("k", String.class).orElseGet(() -> null));
 
         // B 读取：B 的 L1 miss → 命中 L2 → 回填 B 的 L1
-        assertEquals("v1", cacheB.get("k", String.class).orElse(null));
+        assertEquals("v1", cacheB.get("k", String.class).orElseGet(() -> null));
 
         // A 更新：广播失效 B 的 L1；B 再次读取拿到 L2 新值
         cacheA.put("k", "v2");
         Thread.sleep(200);
         TestIo.output("bAfterInvalidation", cacheB.get("k", String.class));
-        assertEquals("v2", cacheB.get("k", String.class).orElse(null));
+        assertEquals("v2", cacheB.get("k", String.class).orElseGet(() -> null));
 
         // A evict：L2 删除 + 广播；B 读取为空
         cacheA.evict("k");
         Thread.sleep(200);
         TestIo.output("bAfterEvict", cacheB.get("k", String.class));
         assertFalse(cacheB.get("k", String.class).isPresent());
-        assertFalse(Optional.ofNullable(cacheB.level2().get("k", String.class).orElse(null)).isPresent());
+        assertFalse(Optional.ofNullable(cacheB.level2().get("k", String.class).orElseGet(() -> null)).isPresent());
     }
 
     @Test
@@ -75,10 +75,10 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         TwoLevelCache cache = (TwoLevelCache) manager.getCache("loader");
         Optional<String> value = cache.get("k", String.class, () -> "loaded");
         TestIo.output("loaded", value);
-        assertEquals("loaded", value.orElse(null));
+        assertEquals("loaded", value.orElseGet(() -> null));
         // 回填后 L1 与 L2 均可命中
-        assertEquals("loaded", cache.level1().get("k", String.class).orElse(null));
-        assertEquals("loaded", cache.level2().get("k", String.class).orElse(null));
+        assertEquals("loaded", cache.level1().get("k", String.class).orElseGet(() -> null));
+        assertEquals("loaded", cache.level2().get("k", String.class).orElseGet(() -> null));
     }
 
     @Test
@@ -91,9 +91,9 @@ class TwoLevelCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         cache.put("k", "old");
         Optional<String> refreshed = cache.refresh("k", String.class, () -> "new");
         TestIo.output("refreshed", refreshed);
-        assertEquals("new", refreshed.orElse(null));
-        assertEquals("new", cache.level1().get("k", String.class).orElse(null));
-        assertEquals("new", cache.level2().get("k", String.class).orElse(null));
+        assertEquals("new", refreshed.orElseGet(() -> null));
+        assertEquals("new", cache.level1().get("k", String.class).orElseGet(() -> null));
+        assertEquals("new", cache.level2().get("k", String.class).orElseGet(() -> null));
     }
 
     @Test

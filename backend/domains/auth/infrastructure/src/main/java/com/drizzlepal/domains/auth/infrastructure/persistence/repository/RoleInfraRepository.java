@@ -29,9 +29,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapper, RoleInfraDataObj>
-        implements
-            RoleRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements RoleRepositoryDomainRepository, InfrastructureRepository {
 
     private final RolePermissionInfraMapper rolePermissionMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -39,12 +37,9 @@ public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapp
     /**
      * 构造 角色仓储实现。
      *
-     * @param roleMapper
-     *        角色 Mapper
-     * @param rolePermissionMapper
-     *        角色权限关系 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param roleMapper           角色 Mapper
+     * @param rolePermissionMapper 角色权限关系 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public RoleInfraRepository(RoleInfraMapper roleMapper, RolePermissionInfraMapper rolePermissionMapper,
             TokenContextProvider tokenContextProvider) {
@@ -59,8 +54,7 @@ public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapp
         saveOrUpdate(roleDO);
         rolePermissionMapper.deleteByRoleId(roleDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<PermissionIdDomainValueObj> permissionIds = role.getPermissionIds() == null
-                ? new LinkedHashSet<>()
+        Set<PermissionIdDomainValueObj> permissionIds = role.getPermissionIds() == null ? new LinkedHashSet<>()
                 : role.getPermissionIds();
         for (PermissionIdDomainValueObj permissionId : permissionIds) {
             RolePermissionRelationInfraDataObj relationDO = new RolePermissionRelationInfraDataObj();
@@ -107,7 +101,7 @@ public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapp
     @Override
     public void deleteById(RoleIdDomainValueObj roleId) {
         findById(roleId).ifPresent(role -> {
-            role.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            role.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             RoleInfraDataObj roleDO = new RoleInfraDataObj();
             roleDO.setId(role.getId().getValue());
             roleDO.setDeletedBy(role.getDeletedBy());
@@ -118,7 +112,7 @@ public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapp
 
     @Override
     protected void beforeCreate(RoleInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -126,7 +120,7 @@ public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapp
     @Override
     protected void beforeUpdate(RoleInfraDataObj existed, RoleInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());

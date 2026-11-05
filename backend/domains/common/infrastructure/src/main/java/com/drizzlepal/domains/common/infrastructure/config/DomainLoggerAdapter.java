@@ -2,6 +2,7 @@ package com.drizzlepal.domains.common.infrastructure.config;
 
 import java.util.Map;
 
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
@@ -14,10 +15,10 @@ public class DomainLoggerAdapter implements DomainLogger {
 
     @Override
     public void trace(long costMs, String desc, Map<String, Object> params) {
-        LogUtils.trace(costMs, context -> {
-            context.setDomainTraceDesc(desc);
-            context.setDomainTraceParams(params);
-        });
+        LogContext.setDomainTraceCostMs(costMs);
+        LogContext.setDomainTraceDesc(desc);
+        LogContext.setDomainTraceParams(params);
+        LogUtils.trace(costMs);
     }
 
     @Override

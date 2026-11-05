@@ -106,8 +106,9 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
     }
 
     private ShiftAppDto toResult(DoctorShiftDomainAggregate shift) {
-        String doctorName = staffingQueryPort.findDoctor(shift.getDoctorId()).map(info -> info.getName()).orElse(null);
-        String deptName = staffingQueryPort.findDepartmentName(shift.getDeptId()).orElse(null);
+        String doctorName = staffingQueryPort.findDoctor(shift.getDoctorId()).map(info -> info.getName())
+                .orElseGet(() -> null);
+        String deptName = staffingQueryPort.findDepartmentName(shift.getDeptId()).orElseGet(() -> null);
         return new ShiftAppDto(shift.getId().getValue(), shift.getDoctorId(), doctorName, shift.getDeptId(), deptName,
                 shift.getDate(), shift.getPeriod(), shift.getTimeRange(), shift.getFee(), shift.getTotalQuota(),
                 shift.getBookedQuota(), shift.getAvailableQuota(), shift.getStatus().name());

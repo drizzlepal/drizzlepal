@@ -65,7 +65,8 @@ public class LfuEvictionStrategy implements EvictionStrategy {
             if (bucket.isEmpty()) {
                 buckets.remove(current);
                 if (minFrequency == current) {
-                    minFrequency = buckets.isEmpty() ? 0L : buckets.keySet().stream().min(Long::compare).orElse(0L);
+                    minFrequency = buckets.isEmpty() ? 0L
+                            : buckets.keySet().stream().min(Long::compare).orElseGet(() -> 0L);
                 }
             }
         }

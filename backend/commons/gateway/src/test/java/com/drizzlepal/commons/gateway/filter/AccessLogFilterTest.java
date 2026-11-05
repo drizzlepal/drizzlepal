@@ -21,7 +21,7 @@ import com.drizzlepal.commons.test.TestIo;
 
 class AccessLogFilterTest {
 
-    private static final Logger ACCESS_LOGGER = (Logger) LoggerFactory.getLogger(AccessLogFilter.class);
+    private static final Logger ACCESS_LOGGER = (Logger) LoggerFactory.getLogger(AccessLogFilterOrder02.class);
 
     private ListAppender<ILoggingEvent> appender;
 
@@ -41,7 +41,7 @@ class AccessLogFilterTest {
 
     @Test
     void logsRequestWithMethodUriStatusAndIp() throws Exception {
-        AccessLogFilter filter = new AccessLogFilter();
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/test");
         request.addHeader("X-Forwarded-For", "1.2.3.4");
         MockHttpServletResponse response = new MockHttpServletResponse();

@@ -20,9 +20,7 @@ import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRe
  * {@link PermissionCacheInfraPort} 在写路径触发。
  */
 public class CachingAuthQueryRepositoryInfraRepository
-        implements
-            AuthQueryRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements AuthQueryRepositoryDomainRepository, InfrastructureRepository {
 
     private final AuthQueryRepositoryDomainRepository delegate;
 
@@ -35,10 +33,8 @@ public class CachingAuthQueryRepositoryInfraRepository
     /**
      * 构造权限查询缓存装饰器。
      *
-     * @param delegate
-     *        真实权限查询仓储
-     * @param cacheManager
-     *        缓存管理器
+     * @param delegate     真实权限查询仓储
+     * @param cacheManager 缓存管理器
      */
     public CachingAuthQueryRepositoryInfraRepository(AuthQueryRepositoryDomainRepository delegate,
             CacheManager cacheManager) {
@@ -50,7 +46,8 @@ public class CachingAuthQueryRepositoryInfraRepository
 
     @Override
     public Set<PermissionIdDomainValueObj> findPermissionIdsByUserId(UserIdDomainValueObj userId) {
-        Set<String> cached = permissionIdsCache.get(userId.getValue(), String.class).map(this::toIdSet).orElse(null);
+        Set<String> cached = permissionIdsCache.get(userId.getValue(), String.class).map(this::toIdSet)
+                .orElseGet(() -> null);
         if (cached != null) {
             return toPermissionIds(cached);
         }
@@ -61,7 +58,7 @@ public class CachingAuthQueryRepositoryInfraRepository
 
     @Override
     public Set<RoleIdDomainValueObj> findRoleIdsByUserId(UserIdDomainValueObj userId) {
-        Set<String> cached = roleIdsCache.get(userId.getValue(), String.class).map(this::toIdSet).orElse(null);
+        Set<String> cached = roleIdsCache.get(userId.getValue(), String.class).map(this::toIdSet).orElseGet(() -> null);
         if (cached != null) {
             return toRoleIds(cached);
         }
@@ -72,7 +69,8 @@ public class CachingAuthQueryRepositoryInfraRepository
 
     @Override
     public Set<ResourceIdDomainValueObj> findResourceIdsByUserId(UserIdDomainValueObj userId) {
-        Set<String> cached = resourceIdsCache.get(userId.getValue(), String.class).map(this::toIdSet).orElse(null);
+        Set<String> cached = resourceIdsCache.get(userId.getValue(), String.class).map(this::toIdSet)
+                .orElseGet(() -> null);
         if (cached != null) {
             return toResourceIds(cached);
         }

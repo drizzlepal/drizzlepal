@@ -78,7 +78,7 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     @Override
     public void deleteById(ContentIdDomainValueObj id) {
         findById(id).ifPresent(content -> {
-            content.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            content.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ContentInfraDataObj dataObject = new ContentInfraDataObj();
             dataObject.setId(content.getId().getValue());
             dataObject.setDeletedBy(content.getDeletedBy());
@@ -110,16 +110,13 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
         contentTagMapper.deleteByContentIdAndTagIdsNotIn(contentId, tagIds);
         LocalDateTime now = LocalDateTime.now();
         List<ContentTagRelationInfraDataObj> relations = tagIds.stream()
-                .filter(tagId -> tagId != null && !tagId.isBlank())
-                .distinct()
-                .map(tagId -> {
+                .filter(tagId -> tagId != null && !tagId.isBlank()).distinct().map(tagId -> {
                     ContentTagRelationInfraDataObj relation = new ContentTagRelationInfraDataObj();
                     relation.setContentId(contentId);
                     relation.setTagId(tagId);
                     relation.setCreatedAt(now);
                     return relation;
-                })
-                .toList();
+                }).toList();
         if (!relations.isEmpty()) {
             contentTagMapper.insertBatch(relations);
         }
@@ -127,7 +124,7 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
 
     @Override
     protected void beforeCreate(ContentInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -135,7 +132,7 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     @Override
     protected void beforeUpdate(ContentInfraDataObj existed, ContentInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

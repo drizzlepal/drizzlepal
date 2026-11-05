@@ -41,14 +41,13 @@ public class PortAppServiceImpl implements PortAppService, ApplicationService {
 
     @Override
     public PortDomainAggregate getPortById(String id) {
-        return portRepository.findById(PortIdDomainValueObj.of(id)).orElse(null);
+        return portRepository.findById(PortIdDomainValueObj.of(id)).orElseGet(() -> null);
     }
 
     @Override
     public PageResult<PortDomainAggregate> pagePorts(Pageable pageable, String keyword, String type, String category,
             Boolean enabled) {
-        PortTypeDomainEnum portType = (type != null && !type.isBlank())
-                ? PortTypeDomainEnum.valueOf(type.toUpperCase())
+        PortTypeDomainEnum portType = (type != null && !type.isBlank()) ? PortTypeDomainEnum.valueOf(type.toUpperCase())
                 : null;
         PortCategoryDomainEnum portCategory = (category != null && !category.isBlank())
                 ? PortCategoryDomainEnum.valueOf(category.toUpperCase())

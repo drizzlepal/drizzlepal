@@ -60,7 +60,7 @@ public class StaffingQueryAppServiceImpl implements StaffingQueryAppService, App
     public DoctorAppDto getDoctor(String id) {
         DoctorDomainAggregate doctor = staffingRepository.getDoctor(id);
         return doctorAssember.toResult(staffingRepository.getDoctor(id),
-                staffingRepository.getDepartmentName(doctor.getDeptId()).orElse(null));
+                staffingRepository.getDepartmentName(doctor.getDeptId()).orElseGet(() -> null));
     }
 
     @Override

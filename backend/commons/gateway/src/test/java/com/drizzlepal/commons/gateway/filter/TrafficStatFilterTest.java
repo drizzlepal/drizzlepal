@@ -25,7 +25,7 @@ class TrafficStatFilterTest {
 
         @Override
         public void record(String method, String path, int status) {
-            records.add(new String[]{ method, path, String.valueOf(status) });
+            records.add(new String[] { method, path, String.valueOf(status) });
         }
 
     }
@@ -33,7 +33,7 @@ class TrafficStatFilterTest {
     @Test
     void recordsMethodPathAndStatusAfterChain() throws Exception {
         RecordingStatisticsService statisticsService = new RecordingStatisticsService();
-        TrafficStatFilter filter = new TrafficStatFilter(statisticsService);
+        TrafficStatFilterOrder03 filter = new TrafficStatFilterOrder03(statisticsService);
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/tags");
         MockHttpServletResponse response = new MockHttpServletResponse();
         response.setStatus(404);

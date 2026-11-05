@@ -553,7 +553,7 @@ class TagAdminServiceImplTest {
 
         public Set<TagCategoryIdDomainValueObj> findCategoryIdsByTagId(TagIdDomainValueObj id) {
             return store.stream().filter(it -> it.getId().equals(id)).findFirst()
-                    .map(TagDomainAggregate::getCategoryIds).orElse(Set.of());
+                    .map(TagDomainAggregate::getCategoryIds).orElseGet(() -> Set.of());
         }
 
         public boolean existsByAliasAndIdNot(String alias, TagIdDomainValueObj id) {
@@ -567,7 +567,7 @@ class TagAdminServiceImplTest {
 
         public Set<String> findAliasesByTagId(TagIdDomainValueObj id) {
             return store.stream().filter(it -> it.getId().equals(id)).findFirst().map(TagDomainAggregate::getAliases)
-                    .orElse(Set.of());
+                    .orElseGet(() -> Set.of());
         }
 
         public void updateUsageCount(TagIdDomainValueObj id, int usageCount) {

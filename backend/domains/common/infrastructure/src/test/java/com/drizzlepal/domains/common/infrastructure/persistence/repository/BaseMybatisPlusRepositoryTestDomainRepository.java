@@ -35,8 +35,7 @@ class BaseMybatisPlusRepositoryTestDomainRepository {
     }
 
     private static class TestEntityRepository
-            extends
-                BaseMybatisPlusRepository<BaseMapper<TestEntityDO>, TestEntityDO> {
+            extends BaseMybatisPlusRepository<BaseMapper<TestEntityDO>, TestEntityDO> {
 
         private final List<String> hooks = new ArrayList<>();
 
@@ -165,7 +164,8 @@ class BaseMybatisPlusRepositoryTestDomainRepository {
 
         Optional<TestEntityDO> result = repository.findActiveById("id-active");
 
-        TestIo.output("active", "present=" + result.isPresent() + ",id=" + result.map(BaseDO::getId).orElse("none"));
+        TestIo.output("active",
+                "present=" + result.isPresent() + ",id=" + result.map(BaseDO::getId).orElseGet(() -> "none"));
         org.junit.jupiter.api.Assertions.assertTrue(result.isPresent());
         org.junit.jupiter.api.Assertions.assertEquals("id-active", result.get().getId());
     }

@@ -440,7 +440,7 @@ utils → {jdbc,test,logging,security,cache} → domains/common/domain（commons
 实测踩过的坑：**TokenContext 是线程级缓存，Tomcat 复用工作线程**——若请求结束不清理，下一个未认证请求命中同线程残留载荷，权限校验直接放行。修复与规范：
 
 1. commons/web 的 TraceIdFilter finally 内一并 TokenContext.clear()（清点：新增任何请求级 ThreadLocal 都必须在同点清理，单测覆盖同线程二次请求场景）；
-2. 领域层审计钩子必须 `orElse(null)`，禁止用 empty 请求冒充主体。
+2. 领域层审计钩子必须 .orElseGet(()->null)`，禁止用 empty 请求冒充主体。
 
 ## 4. Refresh Token：反向的「有状态设计」
 
@@ -566,7 +566,7 @@ GlobalExceptionHandler（@RestControllerAdvice 自动装配）统一收口：三
 ## 2. 审计操作人规范（MUST）
 
 - 域内所有继承 BaseAuditDO 的实体仓储必须实现 beforeCreate（双写 createdBy / updatedBy）、beforeUpdate（只写 updatedBy，保留 existed 的 createdBy / deletedBy / deletedAt）、deleteById（先 setDeletedBy + setDeletedAt）；
-- 操作人统一 `tokenContextProvider.getUserId().orElse(null)`（**token 中的 userId**，非 username）；
+- 操作人统一 `tokenContextProvider.getUserId().orElseGet(()->null)`（**token 中的 userId**，非 username）；
 - **禁止 mapper.xml 直接 SQL 绕过仓储钩子**——有审计列的表必须全有写入路径。
 
 ## 3. 软删除与部分唯一索引
@@ -1287,7 +1287,7 @@ utils → {jdbc, test, logging, security, cache} → domains/common/domain（com
 
 ## 二、为什么必须：幽灵越权（事故复盘）
 
-事故这样发生：TokenContext 是线程级缓存，而 Tomcat 复用工作线程。某个请求结束没有清理上下文，下一个匿名请求恰被分到同一线程，白捡了残留的身份——权限校验从 403 变成 200。一场幽灵越权，无攻击者、无异常、无声无息；**它可怕在是静默的：日志里什么都没有，因为它根本不算事件**。修复随之成为结构：TraceIdFilter 的 finally 负责清理（新增任何请求级 ThreadLocal 必须在同点清理，并由单测覆盖「同线程二次请求」）；领域层审计钩子统一 orElse(null)，不许空令牌冒名主体。
+事故这样发生：TokenContext 是线程级缓存，而 Tomcat 复用工作线程。某个请求结束没有清理上下文，下一个匿名请求恰被分到同一线程，白捡了残留的身份——权限校验从 403 变成 200。一场幽灵越权，无攻击者、无异常、无声无息；**它可怕在是静默的：日志里什么都没有，因为它根本不算事件**。修复随之成为结构：TraceIdFilter 的 finally 负责清理（新增任何请求级 ThreadLocal 必须在同点清理，并由单测覆盖「同线程二次请求」）；领域层审计钩子统一.orElseGet(()->null)，不许空令牌冒名主体。
 
 refresh token 是同一矛盾的另一面：access 令牌无状态不可撤销，于是撤销与轮换走有状态——随机生成、只存 SHA-256 哈希于 Redis，refresh 拒绝事件进认证审计。
 
@@ -1409,7 +1409,7 @@ Redis 在本体系里是 optional 依赖：classpath 没有时自动回退本地
 
 ## 三、机理：基类钩子链、部分唯一索引与乐观锁
 
-仓储规约围绕 BaseDO / BaseAuditDO / BaseMybatisPlusRepository 三个类展开：saveOrUpdate 走主键 selectById 判定，beforeCreate / beforeUpdate / deleteById 三个钩子收敛审计字段；操作人统一 tokenContextProvider.getUserId().orElse(null)（令牌中的 userId，非 username），禁止 mapper.xml 直接 SQL 绕过——**有审计列的表必须全有写入路径**。
+仓储规约围绕 BaseDO / BaseAuditDO / BaseMybatisPlusRepository 三个类展开：saveOrUpdate 走主键 selectById 判定，beforeCreate / beforeUpdate / deleteById 三个钩子收敛审计字段；操作人统一 tokenContextProvider.getUserId().orElseGet(()->null)（令牌中的 userId，非 username），禁止 mapper.xml 直接 SQL 绕过——**有审计列的表必须全有写入路径**。
 
 软删除与唯一性之间有个经典冲突：删除后的名字要不要允许复用？PG 的部分唯一索引给出优雅解——WHERE deleted = false，历史名可复用而活跃行仍唯一；Liquibase 4.23 的 createIndex 不支持 where 条件，一律内联 SQL 落地。乐观锁的经典陷阱是「update 条件带当前 version」却把内存里未加一的 version 原样写回：**刀在鞘里，却当它已经出鞘**——必须 setVersion(当前 + 1) 让列真实递增。
 

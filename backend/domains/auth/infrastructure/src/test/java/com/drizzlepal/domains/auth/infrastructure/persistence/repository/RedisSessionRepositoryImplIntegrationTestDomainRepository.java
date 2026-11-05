@@ -45,7 +45,7 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository {
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE,
                     classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryInfraPort.class) })
-    static class TestConfig { }
+    static class TestConfig {}
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
@@ -89,10 +89,10 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository {
 
         TestIo.input("sessionId", sessionId.getValue());
         TestIo.output("isPresent", found.isPresent());
-        TestIo.output("userId", found.map(s -> s.getUserId().getValue()).orElse(null));
-        TestIo.output("status", found.map(SessionDomainAggregate::getStatus).orElse(null));
-        TestIo.output("deviceType", found.map(SessionDomainAggregate::getDeviceType).orElse(null));
-        TestIo.output("clientIp", found.map(SessionDomainAggregate::getClientIp).orElse(null));
+        TestIo.output("userId", found.map(s -> s.getUserId().getValue()).orElseGet(() -> null));
+        TestIo.output("status", found.map(SessionDomainAggregate::getStatus).orElseGet(() -> null));
+        TestIo.output("deviceType", found.map(SessionDomainAggregate::getDeviceType).orElseGet(() -> null));
+        TestIo.output("clientIp", found.map(SessionDomainAggregate::getClientIp).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertEquals(sessionId.getValue(), found.get().getId().getValue());
         assertEquals(userId.getValue(), found.get().getUserId().getValue());
@@ -118,7 +118,7 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository {
 
         TestIo.input("sessionId", sessionId.getValue());
         TestIo.output("isPresent", active.isPresent());
-        TestIo.output("sessionId", active.map(s -> s.getId().getValue()).orElse(null));
+        TestIo.output("sessionId", active.map(s -> s.getId().getValue()).orElseGet(() -> null));
         assertTrue(active.isPresent());
         assertEquals(sessionId.getValue(), active.get().getId().getValue());
     }
@@ -157,7 +157,7 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository {
         Optional<SessionDomainAggregate> found = repository.findById(sessionId);
 
         TestIo.input("sessionId", sessionId.getValue());
-        TestIo.output("revokedAt", found.map(SessionDomainAggregate::getRevokedAt).orElse(null));
+        TestIo.output("revokedAt", found.map(SessionDomainAggregate::getRevokedAt).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertNotNull(found.get().getRevokedAt());
     }
@@ -217,8 +217,8 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository {
         Optional<SessionDomainAggregate> found = repository.findById(sessionId);
 
         TestIo.input("sessionId", sessionId.getValue());
-        TestIo.output("deviceType", found.map(SessionDomainAggregate::getDeviceType).orElse(null));
-        TestIo.output("clientIp", found.map(SessionDomainAggregate::getClientIp).orElse(null));
+        TestIo.output("deviceType", found.map(SessionDomainAggregate::getDeviceType).orElseGet(() -> null));
+        TestIo.output("clientIp", found.map(SessionDomainAggregate::getClientIp).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertEquals("UPDATED_DEVICE", found.get().getDeviceType());
         assertEquals("192.168.1.1", found.get().getClientIp());

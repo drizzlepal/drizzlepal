@@ -45,7 +45,7 @@ public class StaffingQueryInfraApi implements StaffingRpcApi, InfrastructureApi 
     @TraceLog
     public String findDepartmentName(String deptId) {
 
-        return staffingQueryService.getDepartmentName(deptId).orElse(null);
+        return staffingQueryService.getDepartmentName(deptId).orElseGet(() -> null);
     }
 
     private StaffingDoctorInfoRpcApiResult toResult(DoctorAppDto result) {

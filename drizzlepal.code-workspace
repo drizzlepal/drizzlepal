@@ -19,30 +19,37 @@
 				"path": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11"
 			}
 		],
-		"java.autobuild.enabled": true,
-		"java.completion.enabled": true,
-		"java.jdt.ls.java.home": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11",
 		"maven.terminal.customEnv": [
 			{
 				"environmentVariable": "JAVA_HOME",
 				"value": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11"
 			},
 		],
-		"eslint.enable": false,
+		"maven.terminal.useJavaHome": false,
+		"maven.executable.options": " -s /home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
+		"maven.executable.path": "/home/songyu/data/mise/installs/maven/3.9.11/apache-maven-3.9.11/bin/mvn",
+		"maven.view": "hierarchical",
+		"maven.pomfile.autoUpdateEffectivePOM": true,
+		"java.autobuild.enabled": true,
+		"java.completion.enabled": true,
+		"java.jdt.ls.java.home": "/home/songyu/data/mise/installs/java/liberica-21.0.9+11",
+		"java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable",
 		"java.debug.settings.onBuildFailureProceed": true,
 		"java.debug.settings.debugSupportOnDecompiledSource": "on",
 		"java.debug.settings.forceBuildBeforeLaunch": true,
-		"maven.view": "hierarchical",
-		"commentTranslate.hover.enabled": true,
+		"java.debug.settings.hotCodeReplace": "auto",
 		"java.import.maven.offline.enabled": true,
+		"java.import.maven.enabled": true,
 		"java.configuration.maven.globalSettings": "/home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
 		"java.configuration.maven.userSettings": "/home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
-		"java.compile.nullAnalysis.mode": "automatic",
 		"java.configuration.updateBuildConfiguration": "automatic",
-		"editor.formatOnSave": true,
-		"files.autoSave": "onFocusChange",
+		"java.compile.nullAnalysis.mode": "automatic",
 		"java.format.settings.profile": "MyFormatter",
 		"java.format.settings.url": "${workspaceFolder}/backend/settings/java-formatter.xml",
+		"commentTranslate.hover.enabled": true,
+		"editor.formatOnSave": true,
+		"eslint.enable": false,
+		"files.autoSave": "onFocusChange",
 		"[java]": {
 			"editor.defaultFormatter": "redhat.java",
 			"editor.detectIndentation": false,
@@ -52,15 +59,10 @@
 			"editor.defaultFormatter": "mkhl.shfmt"
 		},
 		"shellformat.useEditorConfig": true,
-		"maven.terminal.useJavaHome": false,
-		"maven.executable.options": " -s /home/songyu/data/organization/drizzlepal/backend/settings/settings.xml",
-		"java.debug.settings.hotCodeReplace": "auto",
 		"git.ignoreLimitWarning": true,
 		"shfmt.executablePath": "/home/songyu/data/organization/drizzlepal/infrastructure/vscode-plugin/shfmt_v3.13.0_linux_amd64",
-		"maven.executable.path": "/home/songyu/data/mise/installs/maven/3.9.11/apache-maven-3.9.11/bin/mvn",
 		"liveServer.settings.multiRootWorkspaceName": "backend",
 		"commentTranslate.targetLanguage": "zh-CN",
-		"java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable"
 	},
 	"extensions": {
 		"recommendations": [

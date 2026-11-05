@@ -4,7 +4,7 @@ import java.util.Map;
 
 public interface DomainLogger extends DomainPort {
 
-    void trace(long costMs,String desc, Map<String, Object> params);
+    void trace(long costMs, String desc, Map<String, Object> params);
 
     void audit(String format, Object... args);
 

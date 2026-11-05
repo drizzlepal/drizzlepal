@@ -54,7 +54,7 @@ public class RiskListInfraController implements InfrastructureController {
         if (blacklistRepository.exists(type, value)) {
             throw new IllegalArgumentException("黑名单已存在: " + type + ":" + value);
         }
-        String operatorId = tokenContextProvider.getUserId().orElse("system");
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> "system");
         com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistDomainValueObj blacklist = new com.drizzlepal.domains.risk.domain.model.valueobject.RiskBlacklistDomainValueObj(
                 java.util.UUID.randomUUID().toString().replace("-", ""), type, value, reason, expiredAt,
                 LocalDateTime.now(), operatorId, false);
@@ -81,7 +81,7 @@ public class RiskListInfraController implements InfrastructureController {
         if (whitelistRepository.exists(type, value)) {
             throw new IllegalArgumentException("白名单已存在: " + type + ":" + value);
         }
-        String operatorId = tokenContextProvider.getUserId().orElse("system");
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> "system");
         com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistDomainValueObj whitelist = new com.drizzlepal.domains.risk.domain.model.valueobject.RiskWhitelistDomainValueObj(
                 java.util.UUID.randomUUID().toString().replace("-", ""), type, value, reason, expiredAt,
                 LocalDateTime.now(), operatorId, false);

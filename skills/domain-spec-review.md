@@ -181,7 +181,7 @@
 - 继承 `com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository<M, D>`
 - 构造注入 Mapper
 - 写操作走 `saveOrUpdate`、`softDeleteById` 等基类钩子
-- `beforeCreate`/`beforeUpdate` 钩子补充操作人（`tokenContextProvider.getUserId().orElse(null)`）
+- `beforeCreate`/`beforeUpdate` 钩子补充操作人（`tokenContextProvider.getUserId().orElseGet(()->null)`）
 
 ### 5.3 记录装配（`infrastructure/persistence/assembler/`）
 

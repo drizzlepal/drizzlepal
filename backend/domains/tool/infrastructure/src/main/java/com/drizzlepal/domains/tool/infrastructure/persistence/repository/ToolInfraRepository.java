@@ -24,9 +24,7 @@ import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolTagInfr
 
 @Repository
 public class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapper, ToolInfraDataObj>
-        implements
-            ToolRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements ToolRepositoryDomainRepository, InfrastructureRepository {
 
     private final ToolInfraAssembler toolAssembler;
 
@@ -37,14 +35,10 @@ public class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapp
     /**
      * 构造工具仓储实现。
      *
-     * @param toolMapper
-     *        工具 Mapper
-     * @param toolAssembler
-     *        工具装配器
-     * @param toolTagMapper
-     *        工具标签关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param toolMapper           工具 Mapper
+     * @param toolAssembler        工具装配器
+     * @param toolTagMapper        工具标签关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ToolInfraRepository(ToolInfraMapper toolMapper, ToolInfraAssembler toolAssembler,
             ToolTagInfraMapper toolTagMapper, TokenContextProvider tokenContextProvider) {
@@ -80,7 +74,7 @@ public class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapp
     @Override
     public void deleteById(ToolIdDomainValueObj id) {
         findById(id).ifPresent(tool -> {
-            tool.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            tool.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ToolInfraDataObj dataObject = new ToolInfraDataObj();
             dataObject.setId(tool.getId().getValue());
             dataObject.setDeletedBy(tool.getDeletedBy());
@@ -132,7 +126,7 @@ public class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapp
 
     @Override
     protected void beforeCreate(ToolInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -140,7 +134,7 @@ public class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapp
     @Override
     protected void beforeUpdate(ToolInfraDataObj existed, ToolInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());

@@ -55,7 +55,7 @@ class RateLimitFilterTest {
     @Test
     void rejectsWhenLimitExceeded() throws Exception {
         RecordingRateLimitService service = new RecordingRateLimitService(false);
-        RateLimitFilter filter = new RateLimitFilter(service, buildConfig(), new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, buildConfig(), new ObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("127.0.0.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -77,7 +77,7 @@ class RateLimitFilterTest {
     @Test
     void passesWhenAllowed() throws Exception {
         RecordingRateLimitService service = new RecordingRateLimitService(true);
-        RateLimitFilter filter = new RateLimitFilter(service, buildConfig(), new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, buildConfig(), new ObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("127.0.0.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -95,9 +95,9 @@ class RateLimitFilterTest {
     @Test
     void skipsRateLimitForExcludedPath() throws Exception {
         RateLimit config = buildConfig();
-        config.setExcludePaths(new String[]{ "/swagger-ui" });
+        config.setExcludePaths(new String[] { "/swagger-ui" });
         RecordingRateLimitService service = new RecordingRateLimitService(false);
-        RateLimitFilter filter = new RateLimitFilter(service, config, new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, new ObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/swagger-ui/index.html");
         request.setRemoteAddr("127.0.0.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -117,7 +117,7 @@ class RateLimitFilterTest {
         RateLimit config = buildConfig();
         config.setKeyStrategy(KeyStrategy.IP_PATH);
         RecordingRateLimitService service = new RecordingRateLimitService(true);
-        RateLimitFilter filter = new RateLimitFilter(service, config, new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, new ObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("10.1.1.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -136,7 +136,7 @@ class RateLimitFilterTest {
         RateLimit config = buildConfig();
         config.setKeyStrategy(KeyStrategy.IP);
         RecordingRateLimitService service = new RecordingRateLimitService(true);
-        RateLimitFilter filter = new RateLimitFilter(service, config, new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, new ObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("10.1.1.1");
         MockHttpServletResponse response = new MockHttpServletResponse();

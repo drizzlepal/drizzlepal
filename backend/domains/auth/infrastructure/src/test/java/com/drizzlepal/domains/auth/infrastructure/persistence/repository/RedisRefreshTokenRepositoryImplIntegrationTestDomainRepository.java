@@ -43,7 +43,7 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository {
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE,
                     classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryInfraPort.class) })
-    static class TestConfig { }
+    static class TestConfig {}
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
@@ -89,8 +89,8 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository {
 
         TestIo.input("refreshTokenId", refreshTokenId.getValue());
         TestIo.output("isPresent", found.isPresent());
-        TestIo.output("tokenHash", found.map(RefreshTokenDomainAggregate::getTokenHash).orElse(null));
-        TestIo.output("sessionId", found.map(t -> t.getSessionId().getValue()).orElse(null));
+        TestIo.output("tokenHash", found.map(RefreshTokenDomainAggregate::getTokenHash).orElseGet(() -> null));
+        TestIo.output("sessionId", found.map(t -> t.getSessionId().getValue()).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertEquals(refreshTokenId.getValue(), found.get().getId().getValue());
         assertEquals(sessionId.getValue(), found.get().getSessionId().getValue());
@@ -115,7 +115,7 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository {
 
         TestIo.input("tokenHash", tokenHash);
         TestIo.output("isPresent", found.isPresent());
-        TestIo.output("refreshTokenId", found.map(t -> t.getId().getValue()).orElse(null));
+        TestIo.output("refreshTokenId", found.map(t -> t.getId().getValue()).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertEquals(refreshTokenId.getValue(), found.get().getId().getValue());
     }
@@ -137,7 +137,7 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository {
         Optional<RefreshTokenDomainAggregate> found = repository.findById(refreshTokenId);
 
         TestIo.input("refreshTokenId", refreshTokenId.getValue());
-        TestIo.output("revokedAt", found.map(RefreshTokenDomainAggregate::getRevokedAt).orElse(null));
+        TestIo.output("revokedAt", found.map(RefreshTokenDomainAggregate::getRevokedAt).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertNotNull(found.get().getRevokedAt());
     }
@@ -175,7 +175,7 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository {
 
         TestIo.input("sessionId", sessionId.getValue());
         TestIo.output("isPresent", found.isPresent());
-        TestIo.output("refreshTokenId", found.map(t -> t.getId().getValue()).orElse(null));
+        TestIo.output("refreshTokenId", found.map(t -> t.getId().getValue()).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertEquals(refreshTokenId.getValue(), found.get().getId().getValue());
     }
@@ -216,7 +216,7 @@ class RedisRefreshTokenRepositoryImplIntegrationTestDomainRepository {
         Optional<RefreshTokenDomainAggregate> found = repository.findById(refreshTokenId);
 
         TestIo.input("refreshTokenId", refreshTokenId.getValue());
-        TestIo.output("tokenHash", found.map(RefreshTokenDomainAggregate::getTokenHash).orElse(null));
+        TestIo.output("tokenHash", found.map(RefreshTokenDomainAggregate::getTokenHash).orElseGet(() -> null));
         assertTrue(found.isPresent());
         assertEquals("updated-hash", found.get().getTokenHash());
     }

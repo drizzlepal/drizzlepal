@@ -21,9 +21,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 站内消息仓储实现。 */
 @Repository
 public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInfraMapper, MessageInfraDataObj>
-        implements
-            MessageRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements MessageRepositoryDomainRepository, InfrastructureRepository {
 
     private final MessageInfraAssembler messageDOAssembler;
 
@@ -32,12 +30,9 @@ public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInf
     /**
      * 构造站内消息仓储实现。
      *
-     * @param messageMapper
-     *        消息 Mapper
-     * @param messageDOAssembler
-     *        消息 DO 装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param messageMapper        消息 Mapper
+     * @param messageDOAssembler   消息 DO 装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public MessageInfraRepository(MessageInfraMapper messageMapper, MessageInfraAssembler messageDOAssembler,
             TokenContextProvider tokenContextProvider) {
@@ -113,7 +108,7 @@ public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInf
         current.setDeleted(existed.getDeleted());
         current.setCreatedBy(existed.getCreatedBy());
         current.setCreatedAt(existed.getCreatedAt());
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setUpdatedBy(operatorId);
         current.setUpdatedAt(LocalDateTime.now());
         current.setDeletedBy(existed.getDeletedBy());
@@ -134,7 +129,7 @@ public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInf
         if (list.isEmpty()) {
             return 0;
         }
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         LocalDateTime now = LocalDateTime.now();
         int count = 0;
         for (MessageInfraDataObj existed : list) {
@@ -166,7 +161,7 @@ public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInf
     @Transactional
     public void deleteById(String id) {
         findById(id).ifPresent(message -> {
-            message.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            message.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             MessageInfraDataObj dataObject = new MessageInfraDataObj();
             dataObject.setId(message.getId());
             dataObject.setDeletedBy(message.getDeletedBy());
@@ -178,7 +173,7 @@ public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInf
 
     @Override
     protected void beforeCreate(MessageInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -186,7 +181,7 @@ public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInf
     @Override
     protected void beforeUpdate(MessageInfraDataObj existed, MessageInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

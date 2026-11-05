@@ -347,7 +347,7 @@ permissions:
 ### 7. 红线审查要点（必须逐条核对）
 
 1. **写操作必须走仓储钩子**：Repository 实现覆写 `beforeCreate`/`beforeUpdate`/`deleteById`，禁止 mapper.xml 直接 SQL 绕过审计钩子。
-2. **DO 必须有审计字段**：继承 `BaseAuditDO` 的实体均需在 `beforeCreate`/`beforeUpdate`/`deleteById` 中写入 `createdBy`/`updatedBy`/`deletedBy`/`deletedAt`；操作人统一取 `tokenContextProvider.getUserId().orElse(null)`。
+2. **DO 必须有审计字段**：继承 `BaseAuditDO` 的实体均需在 `beforeCreate`/`beforeUpdate`/`deleteById` 中写入 `createdBy`/`updatedBy`/`deletedBy`/`deletedAt`；操作人统一取 `tokenContextProvider.getUserId().orElseGet(()->null)`。
 3. **聚合根必须继承 `AbstractAuditableAggregate`**。
 4. **Repository 实现必须继承 `BaseMybatisPlusRepository<Mapper, DO>`**（DB 仓储），构造注入 Mapper 并 `super(mapper)`。
 5. **Controller 必须继承 `AbstractInfrastructureController`**，不含业务逻辑，仅做 DTO↔Command 转换与调用应用服务。

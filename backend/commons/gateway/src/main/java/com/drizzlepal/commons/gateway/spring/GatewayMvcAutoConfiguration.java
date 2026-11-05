@@ -12,10 +12,10 @@ import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import com.drizzlepal.commons.gateway.config.GatewayProperties;
-import com.drizzlepal.commons.gateway.filter.AccessLogFilter;
-import com.drizzlepal.commons.gateway.filter.RateLimitFilter;
-import com.drizzlepal.commons.gateway.filter.RequestContextFilter;
-import com.drizzlepal.commons.gateway.filter.TrafficStatFilter;
+import com.drizzlepal.commons.gateway.filter.AccessLogFilterOrder02;
+import com.drizzlepal.commons.gateway.filter.RateLimitFilterOrder04;
+import com.drizzlepal.commons.gateway.filter.RequestContextFilterOrder01;
+import com.drizzlepal.commons.gateway.filter.TrafficStatFilterOrder03;
 import com.drizzlepal.commons.gateway.service.RateLimitService;
 import com.drizzlepal.commons.gateway.service.TrafficStatisticsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,16 +38,16 @@ public class GatewayMvcAutoConfiguration {
 
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE + 1)
-    public RequestContextFilter requestContextFilter() {
-        return new RequestContextFilter();
+    public RequestContextFilterOrder01 requestContextFilter() {
+        return new RequestContextFilterOrder01();
     }
 
     @Bean
     @ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "access-log", havingValue = "true",
             matchIfMissing = true)
     @Order(Ordered.HIGHEST_PRECEDENCE + 10)
-    public AccessLogFilter accessLogFilter() {
-        return new AccessLogFilter();
+    public AccessLogFilterOrder02 accessLogFilter() {
+        return new AccessLogFilterOrder02();
     }
 
     @Bean
@@ -61,8 +61,8 @@ public class GatewayMvcAutoConfiguration {
     @ConditionalOnBean(TrafficStatisticsService.class)
     @ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "statistics", havingValue = "true")
     @Order(Ordered.HIGHEST_PRECEDENCE + 20)
-    public TrafficStatFilter trafficStatFilter(TrafficStatisticsService statisticsService) {
-        return new TrafficStatFilter(statisticsService);
+    public TrafficStatFilterOrder03 trafficStatFilter(TrafficStatisticsService statisticsService) {
+        return new TrafficStatFilterOrder03(statisticsService);
     }
 
     @Bean
@@ -76,9 +76,9 @@ public class GatewayMvcAutoConfiguration {
     @ConditionalOnBean(RateLimitService.class)
     @ConditionalOnProperty(prefix = "drizzlepal.gateway.rate-limit", name = "enabled", havingValue = "true")
     @Order(Ordered.HIGHEST_PRECEDENCE + 30)
-    public RateLimitFilter rateLimitFilter(RateLimitService rateLimitService, GatewayProperties properties,
+    public RateLimitFilterOrder04 rateLimitFilter(RateLimitService rateLimitService, GatewayProperties properties,
             ObjectMapper objectMapper) {
-        return new RateLimitFilter(rateLimitService, properties.getRateLimit(), objectMapper);
+        return new RateLimitFilterOrder04(rateLimitService, properties.getRateLimit(), objectMapper);
     }
 
 }

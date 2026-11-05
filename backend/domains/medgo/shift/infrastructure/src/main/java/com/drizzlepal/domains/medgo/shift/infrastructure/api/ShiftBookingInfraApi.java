@@ -76,10 +76,11 @@ public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
     }
 
     private ShiftBookingInfoDomainValueObj toInfo(DoctorShiftDomainAggregate shift) {
-        StaffingDoctorInfoDomainValueObj doctorInfo = staffingQueryPort.findDoctor(shift.getDoctorId()).orElse(null);
+        StaffingDoctorInfoDomainValueObj doctorInfo = staffingQueryPort.findDoctor(shift.getDoctorId())
+                .orElseGet(() -> null);
         String doctorName = doctorInfo == null ? null : doctorInfo.getName();
         String doctorTitle = doctorInfo == null ? null : doctorInfo.getTitle();
-        String deptName = staffingQueryPort.findDepartmentName(shift.getDeptId()).orElse(null);
+        String deptName = staffingQueryPort.findDepartmentName(shift.getDeptId()).orElseGet(() -> null);
         return new ShiftBookingInfoDomainValueObj(shift.getId().getValue(), shift.getDoctorId(), doctorName,
                 doctorTitle, shift.getDeptId(), deptName, shift.getDate(), shift.getPeriod(), shift.getTimeRange(),
                 shift.getFee(), shift.getTotalQuota(), shift.getBookedQuota(), shift.getStatus().name());

@@ -55,7 +55,7 @@ class LocalCacheTest {
         cache.get("k1", Integer.class);
         cache.put("k4", 4);
         TestIo.output("keys", List.of("k1", "k2", "k3", "k4").stream()
-                .map(key -> key + "=" + cache.get(key, Integer.class).orElse(null)).toList());
+                .map(key -> key + "=" + cache.get(key, Integer.class).orElseGet(() -> null)).toList());
         assertTrue(cache.get("k1", Integer.class).isPresent());
         assertFalse(cache.get("k2", Integer.class).isPresent());
         CacheStats stats = cache.stats();
@@ -79,7 +79,7 @@ class LocalCacheTest {
         TestIo.output("first", first);
         TestIo.output("second", second);
         assertTrue(first.isPresent());
-        assertEquals("loaded", second.orElse(null));
+        assertEquals("loaded", second.orElseGet(() -> null));
         assertEquals(1, loaderCalls.get());
         assertEquals(1, cache.stats().loadSuccessCount());
     }
@@ -99,8 +99,8 @@ class LocalCacheTest {
         cache.put("k", "old");
         Optional<String> refreshed = cache.refresh("k", String.class, () -> "new");
         TestIo.output("refreshed", refreshed);
-        assertEquals("new", refreshed.orElse(null));
-        assertEquals("new", cache.get("k", String.class).orElse(null));
+        assertEquals("new", refreshed.orElseGet(() -> null));
+        assertEquals("new", cache.get("k", String.class).orElseGet(() -> null));
     }
 
     @Test

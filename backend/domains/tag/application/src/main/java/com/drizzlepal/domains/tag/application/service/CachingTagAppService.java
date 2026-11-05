@@ -27,10 +27,8 @@ public class CachingTagAppService implements TagAppService, ApplicationService {
     /**
      * 构造标签管理服务缓存装饰器。
      *
-     * @param delegate
-     *        真实标签管理服务
-     * @param cacheManager
-     *        缓存管理器
+     * @param delegate     真实标签管理服务
+     * @param cacheManager 缓存管理器
      */
     public CachingTagAppService(TagAppService delegate, TagCacheAppPort tagItemCachePort) {
         this.delegate = delegate;
@@ -49,7 +47,7 @@ public class CachingTagAppService implements TagAppService, ApplicationService {
 
     @Override
     public TagAppDto findById(String id, String operatorId) {
-        TagAppDto cached = tagItemCachePort.get(itemKey(operatorId, id), TagAppDto.class).orElse(null);
+        TagAppDto cached = tagItemCachePort.get(itemKey(operatorId, id), TagAppDto.class).orElseGet(() -> null);
         if (cached != null) {
             return cached;
         }
@@ -70,7 +68,7 @@ public class CachingTagAppService implements TagAppService, ApplicationService {
         Map<String, TagAppDto> resolved = new LinkedHashMap<>();
         List<String> misses = new ArrayList<>();
         for (String id : ids) {
-            TagAppDto cached = tagItemCachePort.get(itemKey(operatorId, id), TagAppDto.class).orElse(null);
+            TagAppDto cached = tagItemCachePort.get(itemKey(operatorId, id), TagAppDto.class).orElseGet(() -> null);
             if (cached != null) {
                 resolved.put(id, cached);
             } else {

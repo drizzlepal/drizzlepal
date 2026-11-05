@@ -102,7 +102,7 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
     }
 
     private CachedAccessAppModel cachedAccess(String userId, String resourceId) {
-        return cacheablePort.get(accessKey(userId, resourceId), CachedAccessAppModel.class).orElse(null);
+        return cacheablePort.get(accessKey(userId, resourceId), CachedAccessAppModel.class).orElseGet(() -> null);
     }
 
     private String accessKey(String userId, String resourceId) {

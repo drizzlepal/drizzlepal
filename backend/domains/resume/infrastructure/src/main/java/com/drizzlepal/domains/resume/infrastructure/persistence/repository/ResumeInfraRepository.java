@@ -31,9 +31,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeSki
 /** 简历仓储实现：主档 CRUD、属主分页与技能/项目关联表读写。 */
 @Repository
 public class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfraMapper, ResumeInfraDataObj>
-        implements
-            ResumeRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements ResumeRepositoryDomainRepository, InfrastructureRepository {
 
     private final ResumeInfraAssembler resumeAssembler;
 
@@ -46,16 +44,11 @@ public class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfra
     /**
      * 构造简历仓储实现。
      *
-     * @param resumeMapper
-     *        简历 Mapper
-     * @param resumeAssembler
-     *        简历装配器
-     * @param skillRelMapper
-     *        简历-技能关联 Mapper
-     * @param projectRelMapper
-     *        简历-项目经历关联 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param resumeMapper         简历 Mapper
+     * @param resumeAssembler      简历装配器
+     * @param skillRelMapper       简历-技能关联 Mapper
+     * @param projectRelMapper     简历-项目经历关联 Mapper
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public ResumeInfraRepository(ResumeInfraMapper resumeMapper, ResumeInfraAssembler resumeAssembler,
             ResumeSkillRelInfraMapper skillRelMapper, ResumeProjectRelInfraMapper projectRelMapper,
@@ -88,7 +81,7 @@ public class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfra
     @Override
     public void deleteById(ResumeIdDomainValueObj id) {
         findById(id).ifPresent(resume -> {
-            resume.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            resume.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ResumeInfraDataObj dataObject = new ResumeInfraDataObj();
             dataObject.setId(resume.getId().getValue());
             dataObject.setDeletedBy(resume.getDeletedBy());
@@ -189,7 +182,7 @@ public class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfra
 
     @Override
     protected void beforeCreate(ResumeInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -197,7 +190,7 @@ public class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfra
     @Override
     protected void beforeUpdate(ResumeInfraDataObj existed, ResumeInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

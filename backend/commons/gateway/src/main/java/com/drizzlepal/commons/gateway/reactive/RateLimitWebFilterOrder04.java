@@ -12,8 +12,8 @@ import org.springframework.web.server.WebFilterChain;
 
 import com.drizzlepal.commons.gateway.config.GatewayProperties.KeyStrategy;
 import com.drizzlepal.commons.gateway.config.GatewayProperties.RateLimit;
-import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
 import com.drizzlepal.commons.gateway.service.ReactiveRateLimitService;
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +25,7 @@ import reactor.core.publisher.Mono;
  * {@link ErrorResponse}（code=RATE_LIMITED）。客户端 IP 与路径优先取用
  * {@link GatewayRequestContext}，无上下文时回退到 exchange 请求对象。
  */
-public class RateLimitWebFilter implements WebFilter, Ordered {
+public class RateLimitWebFilterOrder04 implements WebFilter, Ordered {
 
     private final ReactiveRateLimitService rateLimitService;
     private final RateLimit config;
@@ -34,7 +34,8 @@ public class RateLimitWebFilter implements WebFilter, Ordered {
     /**
      * 构造 Reactive 限流过滤器。
      */
-    public RateLimitWebFilter(ReactiveRateLimitService rateLimitService, RateLimit config, ObjectMapper objectMapper) {
+    public RateLimitWebFilterOrder04(ReactiveRateLimitService rateLimitService, RateLimit config,
+            ObjectMapper objectMapper) {
         this.rateLimitService = rateLimitService;
         this.config = config;
         this.objectMapper = objectMapper;
@@ -47,12 +48,11 @@ public class RateLimitWebFilter implements WebFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
-        GatewayRequestContext context = GatewayExchangeContext.from(exchange).orElse(null);
-        String uri = context != null ? context.getPath() : exchange.getRequest().getPath().value();
+        String uri = LogContext.getHttpPath().orElseGet(() -> exchange.getRequest().getPath().value());
         if (isExcluded(uri)) {
             return chain.filter(exchange);
         }
-        String key = resolveKey(exchange, context);
+        String key = resolveKey(exchange);
         return rateLimitService.tryAcquire(key, config.getLimit(), config.getWindowSeconds()).flatMap(allowed -> {
             if (allowed) {
                 return chain.filter(exchange);
@@ -61,12 +61,13 @@ public class RateLimitWebFilter implements WebFilter, Ordered {
         });
     }
 
-    private String resolveKey(ServerWebExchange exchange, GatewayRequestContext context) {
-        String ip = context != null ? context.getClientIp() : ReactiveAddressResolver.resolve(exchange.getRequest());
+    private String resolveKey(ServerWebExchange exchange) {
+        String ip = LogContext.getRemoteClientIp()
+                .orElseGet(() -> ReactiveAddressResolver.resolve(exchange.getRequest()));
         if (config.getKeyStrategy() == KeyStrategy.IP) {
             return rateLimitService.buildKey("ip:" + ip);
         }
-        String path = context != null ? context.getPath() : exchange.getRequest().getPath().value();
+        String path = LogContext.getHttpPath().orElseGet(() -> exchange.getRequest().getPath().value());
         return rateLimitService.buildKey("ip:" + ip + ":path:" + path);
     }
 

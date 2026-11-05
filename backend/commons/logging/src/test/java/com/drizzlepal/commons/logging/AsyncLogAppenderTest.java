@@ -153,9 +153,7 @@ class AsyncLogAppenderTest {
             logger.addAppender(appender);
             logger.setLevel(Level.INFO);
 
-            LogUtils.trace(10L, c -> {
-
-            });
+            LogUtils.trace(10L);
             logger.info("plain message");
             appender.stop();
             logger.detachAppender(appender);

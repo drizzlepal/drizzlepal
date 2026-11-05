@@ -14,8 +14,7 @@ public class SpringCacheManagerAdapter implements org.springframework.cache.Cach
     /**
      * 构造 Spring Cache 适配器。
      *
-     * @param delegate
-     *        项目缓存管理器
+     * @param delegate 项目缓存管理器
      */
     public SpringCacheManagerAdapter(CacheManager delegate) {
         this.delegate = delegate;
@@ -54,12 +53,13 @@ public class SpringCacheManagerAdapter implements org.springframework.cache.Cach
 
         @Override
         public ValueWrapper get(Object key) {
-            return delegate.get(String.valueOf(key), null).map(value -> (ValueWrapper) () -> value).orElse(null);
+            return delegate.get(String.valueOf(key), null).map(value -> (ValueWrapper) () -> value)
+                    .orElseGet(() -> null);
         }
 
         @Override
         public <T> T get(Object key, Class<T> type) {
-            return delegate.get(String.valueOf(key), type).orElse(null);
+            return delegate.get(String.valueOf(key), type).orElseGet(() -> null);
         }
 
         @Override
@@ -71,7 +71,7 @@ public class SpringCacheManagerAdapter implements org.springframework.cache.Cach
                 } catch (Exception ex) {
                     throw new org.springframework.cache.Cache.ValueRetrievalException(key, valueLoader, ex);
                 }
-            }).orElse(null);
+            }).orElseGet(() -> null);
         }
 
         @Override

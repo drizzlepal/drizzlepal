@@ -111,7 +111,8 @@ public class ContentIndexInfraPort implements ContentIndexPortDomainPort, Infras
     }
 
     private String firstFragment(Map<String, List<String>> highlight, String field) {
-        return highlight.getOrDefault(field, List.of()).stream().filter(Objects::nonNull).findFirst().orElse(null);
+        return highlight.getOrDefault(field, List.of()).stream().filter(Objects::nonNull).findFirst()
+                .orElseGet(() -> null);
     }
 
 }

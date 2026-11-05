@@ -21,9 +21,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 评论仓储实现。 */
 @Repository
 public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInfraMapper, CommentInfraDataObj>
-        implements
-            CommentRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements CommentRepositoryDomainRepository, InfrastructureRepository {
 
     private final CommentInfraAssembler commentDOAssembler;
 
@@ -32,12 +30,9 @@ public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInf
     /**
      * 构造评论仓储实现。
      *
-     * @param commentMapper
-     *        评论 Mapper
-     * @param commentDOAssembler
-     *        评论 DO 装配器
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param commentMapper        评论 Mapper
+     * @param commentDOAssembler   评论 DO 装配器
+     * @param tokenContextProvider 令牌上下文提供者
      */
     public CommentInfraRepository(CommentInfraMapper commentMapper, CommentInfraAssembler commentDOAssembler,
             TokenContextProvider tokenContextProvider) {
@@ -120,7 +115,7 @@ public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInf
     @Transactional
     public void deleteById(String id) {
         findById(id).ifPresent(comment -> {
-            comment.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            comment.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             CommentInfraDataObj dataObject = new CommentInfraDataObj();
             dataObject.setId(comment.getId());
             dataObject.setDeletedBy(comment.getDeletedBy());
@@ -132,7 +127,7 @@ public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInf
 
     @Override
     protected void beforeCreate(CommentInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -140,7 +135,7 @@ public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInf
     @Override
     protected void beforeUpdate(CommentInfraDataObj existed, CommentInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
     }

@@ -29,9 +29,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class PermissionInfraRepository extends BaseMybatisPlusRepository<PermissionInfraMapper, PermissionInfraDataObj>
-        implements
-            PermissionRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements PermissionRepositoryDomainRepository, InfrastructureRepository {
 
     private final PermissionResourceInfraMapper permissionResourceMapper;
     private final TokenContextProvider tokenContextProvider;
@@ -39,12 +37,9 @@ public class PermissionInfraRepository extends BaseMybatisPlusRepository<Permiss
     /**
      * 构造 权限仓储实现。
      *
-     * @param permissionMapper
-     *        权限 Mapper
-     * @param permissionResourceMapper
-     *        权限资源关系 Mapper
-     * @param tokenContextProvider
-     *        令牌上下文提供者
+     * @param permissionMapper         权限 Mapper
+     * @param permissionResourceMapper 权限资源关系 Mapper
+     * @param tokenContextProvider     令牌上下文提供者
      */
     public PermissionInfraRepository(PermissionInfraMapper permissionMapper,
             PermissionResourceInfraMapper permissionResourceMapper, TokenContextProvider tokenContextProvider) {
@@ -59,8 +54,7 @@ public class PermissionInfraRepository extends BaseMybatisPlusRepository<Permiss
         saveOrUpdate(permissionDO);
         permissionResourceMapper.deleteByPermissionId(permissionDO.getId());
         LocalDateTime now = LocalDateTime.now();
-        Set<ResourceIdDomainValueObj> resourceIds = permission.getResourceIds() == null
-                ? new LinkedHashSet<>()
+        Set<ResourceIdDomainValueObj> resourceIds = permission.getResourceIds() == null ? new LinkedHashSet<>()
                 : permission.getResourceIds();
         for (ResourceIdDomainValueObj resourceId : resourceIds) {
             PermissionResourceRelationInfraDataObj relationDO = new PermissionResourceRelationInfraDataObj();
@@ -108,7 +102,7 @@ public class PermissionInfraRepository extends BaseMybatisPlusRepository<Permiss
     @Override
     public void deleteById(PermissionIdDomainValueObj permissionId) {
         findById(permissionId).ifPresent(permission -> {
-            permission.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            permission.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             PermissionInfraDataObj permissionDO = new PermissionInfraDataObj();
             permissionDO.setId(permission.getId().getValue());
             permissionDO.setDeletedBy(permission.getDeletedBy());
@@ -119,7 +113,7 @@ public class PermissionInfraRepository extends BaseMybatisPlusRepository<Permiss
 
     @Override
     protected void beforeCreate(PermissionInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -127,7 +121,7 @@ public class PermissionInfraRepository extends BaseMybatisPlusRepository<Permiss
     @Override
     protected void beforeUpdate(PermissionInfraDataObj existed, PermissionInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());

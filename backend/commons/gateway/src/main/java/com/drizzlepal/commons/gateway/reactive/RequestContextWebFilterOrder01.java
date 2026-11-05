@@ -1,11 +1,13 @@
 package com.drizzlepal.commons.gateway.reactive;
 
+import java.util.Map;
+
 import org.springframework.core.Ordered;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 
-import com.drizzlepal.commons.gateway.context.GatewayRequestContext;
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.TraceId;
 
 import reactor.core.publisher.Mono;
@@ -18,7 +20,7 @@ import reactor.core.publisher.Mono;
  * 本过滤器在所有请求日志/统计/限流 WebFilter 之前执行，确保后续 Reactive 过滤器均能读取上下文。
  * </p>
  */
-public class RequestContextWebFilter implements WebFilter, Ordered {
+public class RequestContextWebFilterOrder01 implements WebFilter, Ordered {
 
     @Override
     public int getOrder() {
@@ -27,15 +29,15 @@ public class RequestContextWebFilter implements WebFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
-        String forwarded = exchange.getRequest().getHeaders().getFirst("X-Trace-Id");
+        String forwarded = exchange.getRequest().getHeaders().getFirst(TraceId.HTTP_HEADER);
         String traceId = (forwarded != null && !forwarded.isBlank()) ? forwarded : TraceId.getOrCreate();
-        GatewayRequestContext context = new GatewayRequestContext(exchange.getRequest().getMethod().name(),
-                exchange.getRequest().getPath().value(), ReactiveAddressResolver.resolve(exchange.getRequest()),
-                traceId, null);
-        GatewayExchangeContext.put(exchange, context);
-        ServerWebExchange mutated = exchange.mutate().request(r -> r.headers(h -> h.set("X-Trace-Id", traceId)))
+        Map<String, String> mdcMap = Map.of(LogContext.HTTP_METHOD, exchange.getRequest().getMethod().name(),
+                LogContext.HTTP_PATH, exchange.getRequest().getPath().value(), LogContext.TRACE_ID, traceId,
+                LogContext.REMOTE_CLIENT_IP, ReactiveAddressResolver.resolve(exchange.getRequest()));
+        Map<String, String> mdcMapAll = Map.copyOf(mdcMap);
+        ServerWebExchange mutated = exchange.mutate().request(r -> r.headers(h -> h.set(TraceId.HTTP_HEADER, traceId)))
                 .build();
-        return chain.filter(mutated);
+        return chain.filter(mutated).contextWrite(ctx -> ctx.put(MdcMapAccessor.KEY, mdcMapAll));
     }
 
 }

@@ -22,9 +22,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceInfraMapper, ResourceInfraDataObj>
-        implements
-            ResourceRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements ResourceRepositoryDomainRepository, InfrastructureRepository {
 
     private final TokenContextProvider tokenContextProvider;
 
@@ -58,7 +56,7 @@ public class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceI
     @Override
     public void deleteById(ResourceIdDomainValueObj resourceId) {
         findById(resourceId).ifPresent(resource -> {
-            resource.markDeleted(tokenContextProvider.getUserId().orElse(null));
+            resource.markDeleted(tokenContextProvider.getUserId().orElseGet(() -> null));
             ResourceInfraDataObj resourceDO = new ResourceInfraDataObj();
             resourceDO.setId(resource.getId().getValue());
             resourceDO.setDeletedBy(resource.getDeletedBy());
@@ -69,7 +67,7 @@ public class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceI
 
     @Override
     protected void beforeCreate(ResourceInfraDataObj current, LocalDateTime now) {
-        String operatorId = tokenContextProvider.getUserId().orElse(null);
+        String operatorId = tokenContextProvider.getUserId().orElseGet(() -> null);
         current.setCreatedBy(operatorId);
         current.setUpdatedBy(operatorId);
     }
@@ -77,7 +75,7 @@ public class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceI
     @Override
     protected void beforeUpdate(ResourceInfraDataObj existed, ResourceInfraDataObj current, LocalDateTime now) {
         current.setCreatedBy(existed.getCreatedBy());
-        current.setUpdatedBy(tokenContextProvider.getUserId().orElse(null));
+        current.setUpdatedBy(tokenContextProvider.getUserId().orElseGet(() -> null));
         current.setDeletedBy(existed.getDeletedBy());
         current.setDeletedAt(existed.getDeletedAt());
         current.setBuiltIn(existed.getBuiltIn());

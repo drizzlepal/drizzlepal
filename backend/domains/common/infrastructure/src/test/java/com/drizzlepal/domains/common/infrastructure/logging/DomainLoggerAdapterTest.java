@@ -24,7 +24,7 @@ class DomainLoggerAdapterTest {
         Throwable throwable = new IllegalStateException("boom");
         try (MockedStatic<LogUtils> logUtils = Mockito.mockStatic(LogUtils.class)) {
             adapter.trace(100L, "op-%s", Map.of("key", "value"));
-            logUtils.verify(() -> LogUtils.trace(100L, c -> {}));
+            logUtils.verify(() -> LogUtils.trace(100L));
 
             adapter.error(throwable, "op-th-%s", 2);
             logUtils.verify(() -> LogUtils.error(throwable, "op-th-%s", 2));

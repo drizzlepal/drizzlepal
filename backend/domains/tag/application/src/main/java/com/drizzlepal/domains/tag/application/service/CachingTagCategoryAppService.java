@@ -25,10 +25,8 @@ public class CachingTagCategoryAppService implements TagCategoryAppService, Appl
     /**
      * 构造标签类别管理服务缓存装饰器。
      *
-     * @param delegate
-     *        真实标签类别管理服务
-     * @param cacheManager
-     *        缓存管理器
+     * @param delegate     真实标签类别管理服务
+     * @param cacheManager 缓存管理器
      */
     public CachingTagCategoryAppService(TagCategoryAppService delegate, TagCacheAppPort tagApplicationCachePort) {
         this.delegate = delegate;
@@ -38,7 +36,7 @@ public class CachingTagCategoryAppService implements TagCategoryAppService, Appl
     @Override
     @SuppressWarnings("unchecked")
     public List<TagCategoryNodeAppDto> findTree(String operatorId) {
-        Object cached = tagApplicationCachePort.getCategoryTreeCache(operatorId, Object.class).orElse(null);
+        Object cached = tagApplicationCachePort.getCategoryTreeCache(operatorId, Object.class).orElseGet(() -> null);
         if (cached != null) {
             return (List<TagCategoryNodeAppDto>) cached;
         }
@@ -50,7 +48,7 @@ public class CachingTagCategoryAppService implements TagCategoryAppService, Appl
     @Override
     @SuppressWarnings("unchecked")
     public List<TagCategoryTagNodeAppDto> findTagTree(String operatorId) {
-        Object cached = tagApplicationCachePort.getTagTreeCache(operatorId, Object.class).orElse(null);
+        Object cached = tagApplicationCachePort.getTagTreeCache(operatorId, Object.class).orElseGet(() -> null);
         if (cached != null) {
             return (List<TagCategoryTagNodeAppDto>) cached;
         }
@@ -63,7 +61,7 @@ public class CachingTagCategoryAppService implements TagCategoryAppService, Appl
     @SuppressWarnings("unchecked")
     public List<TagCategoryTagNodeAppDto> findTagTree(String operatorId, List<String> categoryIds) {
         String cacheKey = tagTreeCacheKey(operatorId, categoryIds);
-        Object cached = tagApplicationCachePort.getTagTreeCache(cacheKey, Object.class).orElse(null);
+        Object cached = tagApplicationCachePort.getTagTreeCache(cacheKey, Object.class).orElseGet(() -> null);
         if (cached != null) {
             return (List<TagCategoryTagNodeAppDto>) cached;
         }
