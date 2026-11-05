@@ -68,6 +68,18 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: branding.icons.iconApple,
     },
     manifest: "/site.webmanifest",
+    description: branding.description || "DrizzlePal — 内容分享与工具分享平台，提供内容发布、实用工具导航与站点运营大屏能力。",
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
   };
 }
 
@@ -115,7 +127,7 @@ export default async function RootLayout({
       >
         <Script
           id="theme-init"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function () {
   try {

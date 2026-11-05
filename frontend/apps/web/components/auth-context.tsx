@@ -58,8 +58,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  /** 首次挂载时延迟恢复会话，避免 /api/session.info 的 401 请求阻塞首屏渲染 */
   React.useEffect(() => {
-    void refreshUser().finally(() => setHydrated(true));
+    const timer = setTimeout(() => {
+      void refreshUser().finally(() => setHydrated(true));
+    }, 100);
+    return () => clearTimeout(timer);
   }, [refreshUser]);
 
   /**

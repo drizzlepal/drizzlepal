@@ -6,9 +6,17 @@
 
 import type { SessionAuthInfo } from "@workspace/domains-auth/domain";
 
+const SESSION_INFO_TIMEOUT_MS = 5000;
+
 export async function fetchSessionAuthInfo(): Promise<SessionAuthInfo | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SESSION_INFO_TIMEOUT_MS);
   try {
-    const res = await fetch("/api/session/info");
+    const res = await fetch("/api/session/info", {
+      signal: controller.signal,
+      // 会话探测不需要缓存，始终取最新登录态
+      cache: "no-store",
+    });
     if (!res.ok) return null;
     const json = (await res.json()) as {
       success?: boolean;
@@ -18,5 +26,7 @@ export async function fetchSessionAuthInfo(): Promise<SessionAuthInfo | null> {
     return json.success ? (json.data ?? null) : null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }

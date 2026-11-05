@@ -172,6 +172,7 @@ export function toAppearanceSetting(value: unknown): AppearanceSetting | null {
 /** 站点品牌（网页标题 + 各尺寸图标 URL），存于 ui.appearance 的 branding 字段。 */
 export interface Branding {
   title: string;
+  description?: string;
   icons: {
     svg: string;
     ico: string;
@@ -185,6 +186,7 @@ export interface Branding {
 
 export const BRANDING_DEFAULTS: Branding = {
   title: "Drizzlepal",
+  description: "DrizzlePal — 内容分享与工具分享平台，提供内容发布、实用工具导航与站点运营大屏能力。",
   icons: {
     svg: "/favicon.svg",
     ico: "/favicon.ico",
@@ -200,13 +202,14 @@ export const BRANDING_DEFAULTS: Branding = {
 export function resolveBranding(setting: AppearanceSetting | null): Branding {
   const node = isRecord(setting) && isRecord(setting.branding) ? setting.branding : {};
   const icons = isRecord(node.icons) ? node.icons : {};
-  const str = (value: unknown, fallback: string): string => {
-    if (typeof value !== "string") return fallback;
+  const str = (value: unknown, fallback: string | undefined): string => {
+    if (typeof value !== "string") return fallback ?? "";
     const trimmed = value.trim();
-    return trimmed === "" ? fallback : trimmed;
+    return trimmed === "" ? (fallback ?? "") : trimmed;
   };
   return {
     title: str(node.title, BRANDING_DEFAULTS.title),
+    description: str(node.description, BRANDING_DEFAULTS.description),
     icons: {
       svg: str(icons.svg, BRANDING_DEFAULTS.icons.svg),
       ico: str(icons.ico, BRANDING_DEFAULTS.icons.ico),
