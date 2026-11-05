@@ -56,7 +56,6 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>context-propagation</artifactId>
-            <optional>true</optional>
         </dependency>
         <!-- jakarta.servlet-api（provided）：MVC Filter 类型，仅编译期 -->
         <dependency>

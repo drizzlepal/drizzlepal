@@ -7,6 +7,8 @@ import org.slf4j.MDC;
 
 import com.alibaba.fastjson2.JSON;
 
+import cn.hutool.core.date.DateUtil;
+
 public class LogContext {
 
     public static final String TRACE_ID = LogContext.class.getSimpleName() + ".traceId";
@@ -149,20 +151,10 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HEADER)).map(s -> JSON.parseObject(s, Map.class));
     }
 
-    public static final String TRACE_STEP = LogContext.class.getSimpleName() + ".step";
-
-    public static String getOrInitStep() {
-        String step = MDC.get(TRACE_STEP);
-        if (step == null) {
-            MDC.put(TRACE_STEP, "0");
-        }
-        step = MDC.get(TRACE_STEP);
-        return step;
-    }
+    private static final String TIMESTAMP = LogContext.class.getSimpleName() + ".timestamp";
 
     public static Map<String, String> getAll() {
-        String orInitStep = getOrInitStep();
-        MDC.put(TRACE_STEP, String.valueOf(Integer.parseInt(orInitStep) + 1));
+        MDC.put(TIMESTAMP, String.valueOf(DateUtil.date().toMsStr()));
         return MDC.getCopyOfContextMap();
     }
 

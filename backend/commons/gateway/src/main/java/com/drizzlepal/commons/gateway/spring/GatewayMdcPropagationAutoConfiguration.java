@@ -4,7 +4,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
@@ -17,9 +16,7 @@ import reactor.core.publisher.Hooks;
 
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
-@ConditionalOnClass({ ContextRegistry.class, Hooks.class })
-@ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "mdc-propagation", havingValue = "true",
-        matchIfMissing = true)
+@ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class GatewayMdcPropagationAutoConfiguration {
 
     private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
@@ -30,7 +27,7 @@ public class GatewayMdcPropagationAutoConfiguration {
             if (INITIALIZED.compareAndSet(false, true)) {
                 ContextRegistry.getInstance().registerThreadLocalAccessor(new MdcMapAccessor());
                 Hooks.enableAutomaticContextPropagation();
-                LogUtils.info("MDC propagation enabled");
+                LogUtils.info("==========================MDC propagation enabled==========================");
             }
         };
     }
