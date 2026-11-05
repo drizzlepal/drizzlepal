@@ -9,7 +9,7 @@ import com.alibaba.fastjson2.JSON;
 
 public class LogContext {
 
-    public static final String TRACE_ID = LogContext.class.getName() + ".traceId";
+    public static final String TRACE_ID = LogContext.class.getSimpleName() + ".traceId";
 
     public static void setTraceId(String traceId) {
         MDC.put(TRACE_ID, traceId);
@@ -19,7 +19,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(TRACE_ID));
     }
 
-    public static final String REMOTE_CLIENT_IP = LogContext.class.getName() + ".remoteClientIp";
+    public static final String REMOTE_CLIENT_IP = LogContext.class.getSimpleName() + ".remoteClientIp";
 
     public static void setRemoteClientIp(String ip) {
         MDC.put(REMOTE_CLIENT_IP, ip);
@@ -29,7 +29,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(REMOTE_CLIENT_IP));
     }
 
-    public static final String DEVICE_ID = LogContext.class.getName() + ".deviceId";
+    public static final String DEVICE_ID = LogContext.class.getSimpleName() + ".deviceId";
 
     public static void setDeviceId(String deviceId) {
         MDC.put(DEVICE_ID, deviceId);
@@ -39,7 +39,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DEVICE_ID));
     }
 
-    public static final String DOMAIN_TRACE_DESC = LogContext.class.getName() + ".domainTraceDesc";
+    public static final String DOMAIN_TRACE_DESC = LogContext.class.getSimpleName() + ".domainTraceDesc";
 
     public static void setDomainTraceDesc(String desc) {
         MDC.put(DOMAIN_TRACE_DESC, desc);
@@ -49,7 +49,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DOMAIN_TRACE_DESC));
     }
 
-    public static final String DOMAIN_TRACE_PARAMS = LogContext.class.getName() + ".domainTraceParams";
+    public static final String DOMAIN_TRACE_PARAMS = LogContext.class.getSimpleName() + ".domainTraceParams";
 
     public static void setDomainTraceParams(Map<String, Object> params) {
         MDC.put(DOMAIN_TRACE_PARAMS, JSON.toJSONString(params));
@@ -59,7 +59,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DOMAIN_TRACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
     }
 
-    public static final String DOMAIN_TRACE_COST_MS = LogContext.class.getName() + ".domainTraceCostMs";
+    public static final String DOMAIN_TRACE_COST_MS = LogContext.class.getSimpleName() + ".domainTraceCostMs";
 
     public static void setDomainTraceCostMs(long costMs) {
         MDC.put(DOMAIN_TRACE_COST_MS, String.valueOf(costMs));
@@ -69,7 +69,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DOMAIN_TRACE_COST_MS)).map(Long::parseLong);
     }
 
-    public static final String HTTP_STATUS = LogContext.class.getName() + ".httpStatus";
+    public static final String HTTP_STATUS = LogContext.class.getSimpleName() + ".httpStatus";
 
     public static void setHttpStatus(int status) {
         MDC.put(HTTP_STATUS, String.valueOf(status));
@@ -79,7 +79,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HTTP_STATUS)).map(Integer::valueOf);
     }
 
-    public static final String HTTP_PATH = LogContext.class.getName() + ".httpPath";
+    public static final String HTTP_PATH = LogContext.class.getSimpleName() + ".httpPath";
 
     public static void setHttpPath(String path) {
         MDC.put(HTTP_PATH, path);
@@ -89,7 +89,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HTTP_PATH));
     }
 
-    public static final String HTTP_METHOD = LogContext.class.getName() + ".httpMethod";
+    public static final String HTTP_METHOD = LogContext.class.getSimpleName() + ".httpMethod";
 
     public static void setHttpMethod(String method) {
         MDC.put(HTTP_METHOD, method);
@@ -99,7 +99,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HTTP_METHOD));
     }
 
-    public static final String INTERFACE_CODE = LogContext.class.getName() + ".interfaceCode";
+    public static final String INTERFACE_CODE = LogContext.class.getSimpleName() + ".interfaceCode";
 
     public static void setInterfaceCode(String longString) {
         MDC.put(INTERFACE_CODE, longString);
@@ -109,7 +109,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(INTERFACE_CODE));
     }
 
-    public static final String INTERFACE_DESC = LogContext.class.getName() + ".interfaceDesc";
+    public static final String INTERFACE_DESC = LogContext.class.getSimpleName() + ".interfaceDesc";
 
     public static void setInterfaceDesc(String summary) {
         MDC.put(INTERFACE_DESC, summary);
@@ -119,7 +119,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(INTERFACE_DESC));
     }
 
-    public static final String INTERFACE_PARAMS = LogContext.class.getName() + ".interfaceParams";
+    public static final String INTERFACE_PARAMS = LogContext.class.getSimpleName() + ".interfaceParams";
 
     public static void setInterfaceParams(Map<String, Object> params) {
         MDC.put(INTERFACE_PARAMS, JSON.toJSONString(params));
@@ -129,15 +129,35 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(INTERFACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
     }
 
+    public static final String RPC_URI = LogContext.class.getSimpleName() + ".rpcUri";
+
     public static void setRpcUri(String uri) {
-        MDC.put(LogContext.class.getName() + ".rpcUri", uri);
+        MDC.put(RPC_URI, uri);
     }
+
+    public static Optional<String> getRpcUri() {
+        return Optional.ofNullable(MDC.get(RPC_URI));
+    }
+
+    public static final String HEADER = LogContext.class.getSimpleName() + ".header";
 
     public static void setHeaders(Map<String, Object> headers) {
-        MDC.put(LogContext.class.getName() + ".headers", JSON.toJSONString(headers));
+        MDC.put(HEADER, JSON.toJSONString(headers));
     }
 
+    public static Optional<Map<String, Object>> getHeaders() {
+        return Optional.ofNullable(MDC.get(HEADER)).map(s -> JSON.parseObject(s, Map.class));
+    }
+
+    public static final String TRACE_STEP = LogContext.class.getSimpleName() + ".step";
+
     public static Map<String, String> getAll() {
+        String step = MDC.get(TRACE_STEP);
+        if (step == null) {
+            MDC.put(TRACE_STEP, "1");
+        } else {
+            MDC.put(TRACE_STEP, String.valueOf(Integer.parseInt(step) + 1));
+        }
         return MDC.getCopyOfContextMap();
     }
 

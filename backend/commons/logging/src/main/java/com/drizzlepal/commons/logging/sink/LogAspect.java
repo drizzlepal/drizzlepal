@@ -10,7 +10,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.apache.dubbo.common.utils.ClassUtils;
 import org.springframework.core.io.InputStreamSource;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
@@ -19,6 +18,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ClassUtils;
 
 import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogUtils;
@@ -64,7 +64,7 @@ public class LogAspect {
                         params.put(names != null ? names[i] : "arg" + i, value);
                     }
                     LogContext.setInterfaceParams(params);
-                    LogContext.setInterfaceCode(signature.toLongString());
+                    LogContext.setInterfaceCode(signature.toShortString());
                     Annotation[] annotations = methodSignature.getMethod().getAnnotations();
                     for (Annotation annotation : annotations) {
                         if (annotation.annotationType().getName().equals(Operation.class.getName())) {

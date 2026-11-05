@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.Marker;
 
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONWriter;
 import com.drizzlepal.commons.logging.sink.AsyncLogAppender;
 
 import ch.qos.logback.classic.Level;
@@ -31,7 +32,7 @@ public final class LogUtils {
     /** 记录一条追踪日志（INFO 级别，带 TRACE Marker）。 */
     public static void trace(long costMs) {
         log(LogMarkers.TRACE, Level.INFO, "链路追踪日志: 此层级耗时 {}ms; 层级上下文{}", costMs,
-                JSON.toJSONString(LogContext.getAll()));
+                JSON.toJSONString(LogContext.getAll(), JSONWriter.Feature.PrettyFormat));
     }
 
     /** 记录一条审计日志（INFO 级别，带 AUDIT Marker）。 */

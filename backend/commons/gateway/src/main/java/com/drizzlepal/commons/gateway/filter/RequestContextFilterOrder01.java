@@ -1,6 +1,7 @@
 package com.drizzlepal.commons.gateway.filter;
 
 import java.io.IOException;
+import java.util.Optional;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -23,16 +24,15 @@ public class RequestContextFilterOrder01 implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         if (request instanceof HttpServletRequest httpRequest) {
+            String requestURI = httpRequest.getRequestURI();
             // 优先从请求头 X-Trace-Id 读取链路 ID（由前端或上游网关透传），缺省再从 MDC 获取或自动生成
-            String traceId = httpRequest.getHeader(TraceId.HTTP_HEADER);
-            if (traceId == null) {
-                throw new IllegalArgumentException("非法请求，缺少请求头 X-Trace-Id。");
-            }
+            String traceId = Optional.ofNullable(httpRequest.getHeader(TraceId.HTTP_HEADER))
+                    .orElseGet(() -> TraceId.getOrCreate());
             LogContext.setTraceId(traceId);
             LogContext.setTraceId(traceId);
             LogContext.setDeviceId(httpRequest.getHeader("X-Device-Id"));
             LogContext.setRemoteClientIp(RemoteAddressResolver.resolve(httpRequest));
-            LogContext.setHttpPath(httpRequest.getRequestURI());
+            LogContext.setHttpPath(requestURI);
             LogContext.setHttpMethod(httpRequest.getMethod());
             try {
                 chain.doFilter(request, response);

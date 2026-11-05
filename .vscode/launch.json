@@ -21,7 +21,7 @@
             "name": "DrizzlepalDomainsAuthBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.domains.auth.bootstrap.DrizzlepalDomainsAuthBootstrap",
-            "projectName": "com.drizzlepal.domains.auth-bootstrap",
+            "projectName": "drizzlepal-domains-auth-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env"
         },
         {
@@ -29,7 +29,7 @@
             "name": "DrizzlepalDomainsTagBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.domains.tag.bootstrap.DrizzlepalDomainsTagBootstrap",
-            "projectName": "com.drizzlepal.domains.tag-bootstrap",
+            "projectName": "drizzlepal-domains-tag-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env"
         },
         {
@@ -37,7 +37,7 @@
             "name": "DrizzlepalDomainsScheduleBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.domains.schedule.bootstrap.DrizzlepalDomainsScheduleBootstrap",
-            "projectName": "com.drizzlepal.domains.schedule-bootstrap",
+            "projectName": "drizzlepal-domains-schedule-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env"
         },
         {
@@ -45,7 +45,7 @@
             "name": "DrizzlepalDomainsContentBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.domains.content.bootstrap.DrizzlepalDomainsContentBootstrap",
-            "projectName": "com.drizzlepal.domains.content-bootstrap",
+            "projectName": "drizzlepal-domains-content-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env"
         },
         {
@@ -53,7 +53,7 @@
             "name": "DrizzlepalDomainsResumeBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.domains.resume.bootstrap.DrizzlepalDomainsResumeBootstrap",
-            "projectName": "com.drizzlepal.domains.resume-bootstrap",
+            "projectName": "drizzlepal-domains-resume-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env"
         },
         {
@@ -61,7 +61,7 @@
             "name": "GatewayBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",
-            "projectName": "com.drizzlepal.gateway-gateway",
+            "projectName": "drizzlepal-gateway",
             "envFile": "${workspaceFolder}/backend/.env"
         },
         {
