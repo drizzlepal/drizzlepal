@@ -151,13 +151,18 @@ public class LogContext {
 
     public static final String TRACE_STEP = LogContext.class.getSimpleName() + ".step";
 
-    public static Map<String, String> getAll() {
+    public static String getOrInitStep() {
         String step = MDC.get(TRACE_STEP);
         if (step == null) {
-            MDC.put(TRACE_STEP, "1");
-        } else {
-            MDC.put(TRACE_STEP, String.valueOf(Integer.parseInt(step) + 1));
+            MDC.put(TRACE_STEP, "0");
         }
+        step = MDC.get(TRACE_STEP);
+        return step;
+    }
+
+    public static Map<String, String> getAll() {
+        String orInitStep = getOrInitStep();
+        MDC.put(TRACE_STEP, String.valueOf(Integer.parseInt(orInitStep) + 1));
         return MDC.getCopyOfContextMap();
     }
 

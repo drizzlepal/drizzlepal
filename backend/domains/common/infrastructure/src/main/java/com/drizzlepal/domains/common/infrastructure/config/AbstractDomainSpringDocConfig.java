@@ -78,10 +78,8 @@ public abstract class AbstractDomainSpringDocConfig implements InfrastructureCon
     /**
      * 构造 Springdoc OpenAPI 分组配置。
      *
-     * @param domainGroup
-     *        本域 OpenAPI 分组名
-     * @param basePackage
-     *        本域扫描的包前缀
+     * @param domainGroup 本域 OpenAPI 分组名
+     * @param basePackage 本域扫描的包前缀
      */
     protected AbstractDomainSpringDocConfig(String domainGroup, String basePackage) {
         this.domainGroup = domainGroup;
@@ -150,8 +148,7 @@ public abstract class AbstractDomainSpringDocConfig implements InfrastructureCon
      * {@code springdoc.api-docs.enabled} / {@code springdoc.swagger-ui.enabled}
      * 门控： 对应能力关闭时不打印其地址；两者都关闭时不打印任何文档日志。
      *
-     * @param event
-     *        应用就绪事件
+     * @param event 应用就绪事件
      */
     @EventListener
     public void printOpenApiUrls(ApplicationReadyEvent event) {
@@ -175,10 +172,6 @@ public abstract class AbstractDomainSpringDocConfig implements InfrastructureCon
                 String prefix = groupDocsPrefix.startsWith("/") ? groupDocsPrefix : "/" + groupDocsPrefix;
                 log.info("[{}] Swagger UI（本分组直达）：{}{}/{}/swagger", domainGroup, baseUrl, prefix, domainGroup);
             }
-            log.info("[{}] Swagger UI（全部分组切换）：{}{}", domainGroup, baseUrl, swaggerUiPath);
-        }
-        if (apiDocsEnabled) {
-            log.info("[{}] OpenAPI JSON（机器可读接口定义）：{}{}", domainGroup, baseUrl, jsonPath);
         }
         if (gatewayPort != serverPort) {
             String gatewayBaseUrl = "http://localhost:" + gatewayPort;

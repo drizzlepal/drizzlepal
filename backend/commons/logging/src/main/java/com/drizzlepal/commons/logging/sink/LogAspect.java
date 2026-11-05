@@ -36,6 +36,7 @@ public class LogAspect {
 
     public LogAspect(RecordPolicyChecker recordPolicyChecker) {
         this.recordPolicyChecker = recordPolicyChecker;
+        LogUtils.info("=====================日志切面已启动=====================");
     }
 
     @Pointcut("@annotation(traceLog)")

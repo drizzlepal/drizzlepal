@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.logging.sink.LogAspect;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
 import com.drizzlepal.commons.logging.sink.RecordPolicy;
 import com.drizzlepal.commons.logging.sink.RecordPolicyChecker;
@@ -65,5 +66,11 @@ public class LogOutputStrategyAutoConfiguration {
             Environment environment) {
         return new RuntimeLogCollectorMountInfraConfig(buffer,
                 environment.getProperty("spring.application.name", "drizzlepal"));
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public LogAspect logAspect(RecordPolicyChecker recordPolicyChecker) {
+        return new LogAspect(recordPolicyChecker);
     }
 }
