@@ -262,4 +262,37 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                 }
             }).because("所有 api 接口必须标注 @TraceLog 以便操作审计日志记录").allowEmptyShould(true);
 
+    /** Dubbo 消费端降级 Mock 必须实现 {@link ArchUnitRuleAbstract#INFRASTRUCTURE_MOCK} 标记接口。 */
+    @ArchTest
+    static final ArchRule dubbo_mock_must_implement_mock_interface = classes().that()
+            .resideInAPackage("com.drizzlepal.domains..infrastructure.dubbo.mock..")
+            .should(new ArchCondition<>("Dubbo 消费端降级 Mock 必须实现 " + INFRASTRUCTURE_MOCK) {
+                @Override
+                public void check(JavaClass clazz, ConditionEvents events) {
+                    boolean implemented = clazz.getInterfaces().stream()
+                            .anyMatch(i -> INFRASTRUCTURE_MOCK.equals(i.getName()))
+                            || clazz.getAllRawSuperclasses().stream()
+                                    .anyMatch(s -> INFRASTRUCTURE_MOCK.equals(s.getName()));
+                    if (!implemented) {
+                        events.add(SimpleConditionEvent.violated(clazz,
+                                "未实现 " + INFRASTRUCTURE_MOCK + ": " + clazz.getFullName()));
+                    }
+                }
+            }).because("Dubbo 消费端降级 Mock 必须标记 RpcApiMock，才能被 Dubbo 反射实例化并走降级路径")
+            .allowEmptyShould(true);
+
+    /** Dubbo 消费端降级 Mock 类名必须以 Mock 结尾。 */
+    @ArchTest
+    static final ArchRule dubbo_mock_class_name_must_end_with_mock = classes().that()
+            .resideInAPackage("com.drizzlepal.domains..infrastructure.dubbo.mock..")
+            .should(new ArchCondition<>("Dubbo 消费端降级 Mock 类名以 Mock 结尾") {
+                @Override
+                public void check(JavaClass clazz, ConditionEvents events) {
+                    if (!clazz.getSimpleName().endsWith("Mock")) {
+                        events.add(SimpleConditionEvent.violated(clazz,
+                                "类名不以 Mock 结尾: " + clazz.getFullName()));
+                    }
+                }
+            }).allowEmptyShould(true);
+
 }

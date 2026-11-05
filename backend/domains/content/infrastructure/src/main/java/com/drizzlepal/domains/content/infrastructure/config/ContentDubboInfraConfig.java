@@ -2,15 +2,20 @@ package com.drizzlepal.domains.content.infrastructure.config;
 
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
-import org.apache.dubbo.config.spring.reference.ReferenceBeanBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
+import com.drizzlepal.domains.common.infrastructure.config.DubboReferenceBeanBuilders;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
+import com.drizzlepal.domains.content.infrastructure.dubbo.mock.TagRpcApiMock;
 import com.drizzlepal.domains.tag.api.TagRpcApi;
 
+/**
+ * content 域 Dubbo 消费者配置：授权接口 fail-closed（不配 Mock，失败即拒绝），
+ * 标签展示接口在 tag 域不可用时降级为空数据（TagRpcApiMock 兜底）。
+ */
 @Configuration
 @Profile("microservice")
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.content")
@@ -18,18 +23,15 @@ public class ContentDubboInfraConfig implements InfrastructureConfig {
 
     @Bean("authApiService")
     public ReferenceBean<AuthRpcApi> authApiService() {
-        ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(AuthRpcApi.class);
-        builder.setCheck(false);
-        return builder.build();
+        // 授权读必得数据:失败抛异常走统一错误响应,禁止空值降级误判为无权限/放行
+        return DubboReferenceBeanBuilders.ref(AuthRpcApi.class, 1500, 1, "failover");
     }
 
     @Bean("tagApiService")
     public ReferenceBean<TagRpcApi> tagApiService() {
-        ReferenceBeanBuilder builder = new ReferenceBeanBuilder();
-        builder.setInterface(TagRpcApi.class);
-        builder.setCheck(false);
-        return builder.build();
+        // 标签展示读可降级:tag 域不可用时返回空集合,不阻塞内容展示主流程
+        return DubboReferenceBeanBuilders.ref(TagRpcApi.class, 1500, 2, "failover",
+                TagRpcApiMock.class.getName());
     }
 
 }

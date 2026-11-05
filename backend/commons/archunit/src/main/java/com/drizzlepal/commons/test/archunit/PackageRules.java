@@ -141,6 +141,10 @@ public class PackageRules extends ArchUnitRuleAbstract {
         // infrastructure.config
         add(m, "infrastructure.config", "技术配置", "Bean 装配、序列化、缓存、数据源等配置", "业务逻辑", "XxxConfig、XxxProperties");
 
+        add(m, "infrastructure.dubbo.mock", "Dubbo 消费端降级 Mock：实现跨域 RpcApi 返回兜底值",
+                "实现其他域 RpcApi 的 Mock 类（非 Spring Bean，由 Dubbo 反射创建，全类名方式在 DubboInfraConfig 引用）",
+                "业务逻辑；Spring 注入", "XxxApiMock");
+
         // ---------- api ----------
         add(m, "api.command", "对外请求：调用方传入的命令和查询参数，与 result 成对出现", "不可变请求对象（优先 record），可带校验注解", "引用领域对象；业务逻辑；依赖 domain",
                 "XxxCommand、XxxQuery");

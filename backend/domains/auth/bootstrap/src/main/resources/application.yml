@@ -50,6 +50,9 @@ dubbo:
     name: ${spring.application.name}
     qos-port: ${AUTH_DUBBO_QOS_PORT:9013}
     metadata-service-port: ${AUTH_DUBBO_METADATA_PORT:9012}
+  consumer:
+    timeout: 3000
+    retries: 0
   protocol:
     name: dubbo
     port: ${AUTH_DUBBO_PORT:9011}

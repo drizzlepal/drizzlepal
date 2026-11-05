@@ -11,12 +11,13 @@ import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
 import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
+import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Context;
 
 @Component
-public class AuditLogOutputStrategyInfraConfig implements LogOutputStrategy {
+public class AuditLogOutputStrategyInfraConfig implements InfrastructureConfig, LogOutputStrategy {
 
     private final AuditIngestAppService auditIngestService;
 

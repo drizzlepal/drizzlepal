@@ -87,6 +87,7 @@ public class ArchUnitRuleAbstract {
     static final String INFRASTRUCTURE_CONTROLLER = "com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController";
     static final String INFRASTRUCTURE_CONTROLLER_REQUEST = "com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest";
     static final String INFRASTRUCTURE_CONTROLLER_RESPONSE = "com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse";
+    static final String INFRASTRUCTURE_MOCK = "com.drizzlepal.domains.common.infrastructure.dubbo.RpcApiMock";
     static final String INFRASTRUCTURE_EXCEPTION_CLASS = "com.drizzlepal.domains.common.domain.exception.InfrastructureException";
     static final String INFRASTRUCTURE_PERSISTENCE_DATAOBJECT = "com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject";
     static final String INFRASTRUCTURE_PERSISTENCE_MAPPER = "com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper";
