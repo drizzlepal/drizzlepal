@@ -1,11 +1,49 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.request;
 
+import com.drizzlepal.domains.auth.domain.model.enums.SettingTypeDomainEnum;
 import com.drizzlepal.domains.common.infrastructure.controller.request.InfrastructureRequest;
 
-import com.drizzlepal.domains.auth.domain.model.enums.SettingTypeDomainEnum;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 /** 更新设置项请求。 */
-public record UpdateSettingInfraRequest(String name, String description, SettingTypeDomainEnum settingType,
-        String options, String placeholder, boolean required, int sort) implements InfrastructureRequest {
-    // 纯数据载体，无额外行为
+@Data
+@AllArgsConstructor
+public class UpdateSettingInfraRequest implements InfrastructureRequest {
+
+    /**
+     * 设置项名称。
+     */
+    String name;
+
+    /**
+     * 设置项描述。
+     */
+    String description;
+
+    /**
+     * 设置项类型。
+     */
+    SettingTypeDomainEnum settingType;
+
+    /**
+     * 设置项选项值。
+     */
+    String options;
+
+    /**
+     * 设置项占位符。
+     */
+    String placeholder;
+
+    /**
+     * 是否必填。
+     */
+    boolean required;
+
+    /**
+     * 排序序号。
+     */
+    int sort;
+
 }

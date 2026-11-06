@@ -7,5 +7,135 @@ import java.time.LocalDateTime;
 /**
  * 黑名单：IP/用户/设备/设备指纹四类，命中即直接拒绝，优先于白名单。
  */
-public record RiskBlacklistDomainValueObj(String id, String type, String value, String reason, LocalDateTime expiredAt,
-        LocalDateTime createdAt, String createdBy, boolean deleted) implements DomainValueObject {}
+public class RiskBlacklistDomainValueObj implements DomainValueObject {
+
+    private String id;
+
+    private String type;
+
+    private String value;
+
+    private String reason;
+
+    private LocalDateTime expiredAt;
+
+    private LocalDateTime createdAt;
+
+    private String createdBy;
+
+    private boolean deleted;
+
+    public RiskBlacklistDomainValueObj(String id, String type, String value, String reason,
+            LocalDateTime expiredAt, LocalDateTime createdAt, String createdBy, boolean deleted) {
+        this.id = id;
+        this.type = type;
+        this.value = value;
+        this.reason = reason;
+        this.expiredAt = expiredAt;
+        this.createdAt = createdAt;
+        this.createdBy = createdBy;
+        this.deleted = deleted;
+    }
+
+
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String value) {
+        this.value = value;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    public LocalDateTime getExpiredAt() {
+        return expiredAt;
+    }
+
+    public void setExpiredAt(LocalDateTime expiredAt) {
+        this.expiredAt = expiredAt;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        RiskBlacklistDomainValueObj that = (RiskBlacklistDomainValueObj) o;
+        return deleted == that.deleted && id.equals(that.id) && type.equals(that.type)
+                && value.equals(that.value) && reason.equals(that.reason)
+                && expiredAt.equals(that.expiredAt) && createdAt.equals(that.createdAt)
+                && createdBy.equals(that.createdBy);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = id.hashCode();
+        result = 31 * result + type.hashCode();
+        result = 31 * result + value.hashCode();
+        result = 31 * result + reason.hashCode();
+        result = 31 * result + expiredAt.hashCode();
+        result = 31 * result + createdAt.hashCode();
+        result = 31 * result + createdBy.hashCode();
+        result = 31 * result + Boolean.hashCode(deleted);
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "RiskBlacklistDomainValueObj{id='" + id + "', type='" + type + "', value='" + value
+                + "', reason='" + reason + "', expiredAt=" + expiredAt + ", createdAt=" + createdAt
+                + ", createdBy='" + createdBy + "', deleted=" + deleted + "}";
+    }
+
+}

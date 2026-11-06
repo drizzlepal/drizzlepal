@@ -172,10 +172,10 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
             @RequestParam String scopeValue) {
         DataPermissionPolicyImpactAppDto result = dataPermissionPolicyAdminService.previewImpact(scopeType, scopeValue,
                 currentUserId());
-        List<DataPermissionPolicyInfraResult> policies = result.policies().stream()
+        List<DataPermissionPolicyInfraResult> policies = result.getPolicies().stream()
                 .map(DataPermissionPolicyAdminInfraController::toResponse).toList();
         return ResponseEntity
-                .ok(new DataPermissionPolicyImpactInfraResult(result.scopeType(), result.scopeValue(), policies));
+                .ok(new DataPermissionPolicyImpactInfraResult(result.getScopeType(), result.getScopeValue(), policies));
     }
 
     private String currentUserId() {

@@ -295,11 +295,11 @@ public class ContentInfraController implements InfrastructureController {
     public ResponseEntity<byte[]> readAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         AttachmentViewStreamAppDto stream = contentService.getAttachmentViewStreamAppDto(id, attachmentId,
                 currentReaderId());
-        try (InputStream inputStream = stream.inputStream()) {
+        try (InputStream inputStream = stream.getInputStream()) {
             byte[] data = inputStream.readAllBytes();
-            return ResponseEntity.ok().contentType(MediaType.parseMediaType(stream.mimeType()))
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + stream.fileName() + "\"")
-                    .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(stream.sizeBytes())).body(data);
+            return ResponseEntity.ok().contentType(MediaType.parseMediaType(stream.getMimeType()))
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + stream.getFileName() + "\"")
+                    .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(stream.getSizeBytes())).body(data);
         } catch (IOException e) {
             throw new RuntimeException("读取附件失败 attachmentId=" + attachmentId, e);
         }

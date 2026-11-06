@@ -75,9 +75,9 @@ public class OperationAuditRecordInfraRepository
         }
         IpLocationResultInfraPort location = locationMemo.computeIfAbsent(dataObject.getClientIp(),
                 this::resolveLocation);
-        dataObject.setCountry(location.country());
-        dataObject.setProvince(location.province());
-        dataObject.setCity(location.city());
+        dataObject.setCountry(location.getCountry());
+        dataObject.setProvince(location.getProvince());
+        dataObject.setCity(location.getCity());
         return dataObject;
     }
 
@@ -92,10 +92,10 @@ public class OperationAuditRecordInfraRepository
 
     @Override
     public PageResult<OperationAuditRecordDomainValueObj> page(OperationLogQueryDomainValueObj query) {
-        Page<OperationLogInfraDataObj> page = new Page<>(query.page(), query.size());
+        Page<OperationLogInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
         mapper.selectPage(page, toWrapper(query));
         return new PageResult<>(AuditRecordInfraAssembler.toOperationRecords(page.getRecords()), page.getTotal(),
-                query.page(), query.size());
+                query.getPage(), query.getSize());
     }
 
     @Override
@@ -141,15 +141,15 @@ public class OperationAuditRecordInfraRepository
 
     private LambdaQueryWrapper<OperationLogInfraDataObj> toWrapper(OperationLogQueryDomainValueObj query) {
         LambdaQueryWrapper<OperationLogInfraDataObj> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(query.timeFrom() != null, OperationLogInfraDataObj::getOccurredAt, query.timeFrom());
-        wrapper.le(query.timeTo() != null, OperationLogInfraDataObj::getOccurredAt, query.timeTo());
-        wrapper.eq(hasText(query.userId()), OperationLogInfraDataObj::getUserId, query.userId());
-        wrapper.eq(hasText(query.module()), OperationLogInfraDataObj::getModule, query.module());
-        wrapper.eq(hasText(query.action()), OperationLogInfraDataObj::getAction, query.action());
-        wrapper.eq(hasText(query.result()), OperationLogInfraDataObj::getResult, query.result());
-        wrapper.eq(hasText(query.traceId()), OperationLogInfraDataObj::getTraceId, query.traceId());
-        if (hasText(query.keyword())) {
-            String keyword = query.keyword();
+        wrapper.ge(query.getTimeFrom() != null, OperationLogInfraDataObj::getOccurredAt, query.getTimeFrom());
+        wrapper.le(query.getTimeTo() != null, OperationLogInfraDataObj::getOccurredAt, query.getTimeTo());
+        wrapper.eq(hasText(query.getUserId()), OperationLogInfraDataObj::getUserId, query.getUserId());
+        wrapper.eq(hasText(query.getModule()), OperationLogInfraDataObj::getModule, query.getModule());
+        wrapper.eq(hasText(query.getAction()), OperationLogInfraDataObj::getAction, query.getAction());
+        wrapper.eq(hasText(query.getResult()), OperationLogInfraDataObj::getResult, query.getResult());
+        wrapper.eq(hasText(query.getTraceId()), OperationLogInfraDataObj::getTraceId, query.getTraceId());
+        if (hasText(query.getKeyword())) {
+            String keyword = query.getKeyword();
             wrapper.and(likeAny(keyword));
         }
         wrapper.orderByDesc(OperationLogInfraDataObj::getOccurredAt);

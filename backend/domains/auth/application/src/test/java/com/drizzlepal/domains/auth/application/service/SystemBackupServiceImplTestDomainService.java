@@ -17,6 +17,8 @@ import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidApp
 import com.drizzlepal.domains.auth.application.exception.BackupExportFailedAppException;
 import com.drizzlepal.domains.auth.application.model.BackupArchiveAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
+import com.drizzlepal.domains.auth.application.model.ObjectEntryAppModel;
+import com.drizzlepal.domains.auth.application.model.TableEntryAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
 import com.drizzlepal.domains.auth.application.model.TableSqlFileAppModel;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
@@ -172,8 +174,8 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
     void shouldImportStoredBackupAndReplayObjects() throws Exception {
         BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
                 "2026-01-01T00:00:00",
-                List.of(new BackupManifestAppModel.TableEntryAppModel("auth", "parent_item", 1L)), 1, 1L,
-                List.of(new BackupManifestAppModel.ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png",
+                List.of(new TableEntryAppModel("auth", "parent_item", 1L)), 1, 1L,
+                List.of(new ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png",
                         "image/png", 4L)),
                 1, 4L);
         List<TableSqlFileAppModel> sqlFiles = List.of(new TableSqlFileAppModel("auth", "parent_item", 1L,

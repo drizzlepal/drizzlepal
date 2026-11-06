@@ -64,7 +64,7 @@ public class SettingValueInfraController implements InfrastructureController {
         String userId = currentUserId();
 
         SettingAppDto result = settingValueService.getUserSetting(key, userId);
-        return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
+        return ResponseEntity.ok(SettingValueDto.from(result, parse(result.getValueJson())));
     }
 
     /**
@@ -81,7 +81,7 @@ public class SettingValueInfraController implements InfrastructureController {
             @RequestBody SettingValueInfraRequest request) {
         String userId = currentUserId();
 
-        String valueJson = request.value() == null ? "{}" : request.value().toString();
+        String valueJson = request.getValue() == null ? "{}" : request.getValue().toString();
         SettingAppDto result = settingValueService.updateUserSetting(key, valueJson, userId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
     }
@@ -100,8 +100,8 @@ public class SettingValueInfraController implements InfrastructureController {
 
         EffectiveSettingAppDto result = settingValueService.getEffectiveSetting(key, userId);
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("key", result.key());
-        body.put("value", parse(result.valueJson()));
+        body.put("key", result.getKey());
+        body.put("value", parse(result.getValueJson()));
         return ResponseEntity.ok(body);
     }
 
@@ -118,7 +118,7 @@ public class SettingValueInfraController implements InfrastructureController {
 
         EffectiveSettingsAppDto result = settingValueService.getEffectiveSettings(userId);
         Map<String, Object> values = new LinkedHashMap<>();
-        for (Map.Entry<String, String> entry : result.settings().entrySet()) {
+        for (Map.Entry<String, String> entry : result.getSettings().entrySet()) {
             values.put(entry.getKey(), parse(entry.getValue()));
         }
         return ResponseEntity.ok(values);

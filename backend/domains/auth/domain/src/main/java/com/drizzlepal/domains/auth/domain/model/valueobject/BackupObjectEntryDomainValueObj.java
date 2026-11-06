@@ -5,31 +5,19 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 /**
  * 备份范围内的对象存储对象条目（桶 + 对象键 + 内容类型 + 字节数）。
  *
- * @param bucket
- *        对象所在桶名
- * @param objectKey
- *        对象键
- * @param contentType
- *        对象内容类型（可能为 null 或空）
- * @param size
- *        对象字节数
  */
-public record BackupObjectEntryDomainValueObj(String bucket, String objectKey, String contentType,
-        long size) implements DomainValueObject {
+public class BackupObjectEntryDomainValueObj implements DomainValueObject {
 
-    /**
-     * 构造对象条目并校验必填字段。
-     *
-     * @param bucket
-     *        桶名
-     * @param objectKey
-     *        对象键
-     * @param contentType
-     *        内容类型
-     * @param size
-     *        字节数
-     */
-    public BackupObjectEntryDomainValueObj {
+    private final String bucket;
+
+    private final String objectKey;
+
+    private final String contentType;
+
+    private final long size;
+
+    public BackupObjectEntryDomainValueObj(String bucket, String objectKey, String contentType,
+            long size) {
         if (bucket == null || bucket.isBlank()) {
             throw new IllegalArgumentException("备份对象桶名不能为空");
         }
@@ -39,6 +27,54 @@ public record BackupObjectEntryDomainValueObj(String bucket, String objectKey, S
         if (size < 0) {
             throw new IllegalArgumentException("备份对象大小不能为负数");
         }
+        this.bucket = bucket;
+        this.objectKey = objectKey;
+        this.contentType = contentType;
+        this.size = size;
+    }
+
+    public String getBucket() {
+        return bucket;
+    }
+
+    public String getObjectKey() {
+        return objectKey;
+    }
+
+    public String getContentType() {
+        return contentType;
+    }
+
+    public long getSize() {
+        return size;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        BackupObjectEntryDomainValueObj that = (BackupObjectEntryDomainValueObj) o;
+        return size == that.size && bucket.equals(that.bucket) && objectKey.equals(that.objectKey)
+                && contentType.equals(that.contentType);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = bucket.hashCode();
+        result = 31 * result + objectKey.hashCode();
+        result = 31 * result + contentType.hashCode();
+        result = 31 * result + Long.hashCode(size);
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "BackupObjectEntryDomainValueObj{bucket='" + bucket + "', objectKey='" + objectKey
+                + "', contentType='" + contentType + "', size=" + size + "}";
     }
 
 }

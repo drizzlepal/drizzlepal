@@ -75,9 +75,9 @@ public class LoginAuditRecordInfraRepository
         }
         IpLocationResultInfraPort location = locationMemo.computeIfAbsent(dataObject.getClientIp(),
                 this::resolveLocation);
-        dataObject.setCountry(location.country());
-        dataObject.setProvince(location.province());
-        dataObject.setCity(location.city());
+        dataObject.setCountry(location.getCountry());
+        dataObject.setProvince(location.getProvince());
+        dataObject.setCity(location.getCity());
         return dataObject;
     }
 
@@ -92,10 +92,10 @@ public class LoginAuditRecordInfraRepository
 
     @Override
     public PageResult<LoginAuditRecordDomainValueObj> page(LoginLogQueryDomainValueObj query) {
-        Page<LoginLogInfraDataObj> page = new Page<>(query.page(), query.size());
+        Page<LoginLogInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
         mapper.selectPage(page, toWrapper(query));
         return new PageResult<>(AuditRecordInfraAssembler.toLoginRecords(page.getRecords()), page.getTotal(),
-                query.page(), query.size());
+                query.getPage(), query.getSize());
     }
 
     @Override
@@ -138,16 +138,16 @@ public class LoginAuditRecordInfraRepository
 
     private LambdaQueryWrapper<LoginLogInfraDataObj> toWrapper(LoginLogQueryDomainValueObj query) {
         LambdaQueryWrapper<LoginLogInfraDataObj> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(query.timeFrom() != null, LoginLogInfraDataObj::getOccurredAt, query.timeFrom());
-        wrapper.le(query.timeTo() != null, LoginLogInfraDataObj::getOccurredAt, query.timeTo());
-        wrapper.eq(hasText(query.eventType()), LoginLogInfraDataObj::getEvent, query.eventType());
-        wrapper.eq(hasText(query.terminal()), LoginLogInfraDataObj::getTerminal, query.terminal());
-        wrapper.eq(hasText(query.traceId()), LoginLogInfraDataObj::getTraceId, query.traceId());
-        if (hasText(query.identifier())) {
-            wrapper.like(LoginLogInfraDataObj::getIdentifier, query.identifier());
+        wrapper.ge(query.getTimeFrom() != null, LoginLogInfraDataObj::getOccurredAt, query.getTimeFrom());
+        wrapper.le(query.getTimeTo() != null, LoginLogInfraDataObj::getOccurredAt, query.getTimeTo());
+        wrapper.eq(hasText(query.getEventType()), LoginLogInfraDataObj::getEvent, query.getEventType());
+        wrapper.eq(hasText(query.getTerminal()), LoginLogInfraDataObj::getTerminal, query.getTerminal());
+        wrapper.eq(hasText(query.getTraceId()), LoginLogInfraDataObj::getTraceId, query.getTraceId());
+        if (hasText(query.getIdentifier())) {
+            wrapper.like(LoginLogInfraDataObj::getIdentifier, query.getIdentifier());
         }
-        if (hasText(query.keyword())) {
-            String keyword = query.keyword();
+        if (hasText(query.getKeyword())) {
+            String keyword = query.getKeyword();
             Consumer<LambdaQueryWrapper<LoginLogInfraDataObj>> likeAny = likeAnyKeyword(keyword);
             wrapper.and(likeAny);
         }

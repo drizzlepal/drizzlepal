@@ -58,10 +58,10 @@ public class RuntimeLogRecordInfraRepository
 
     @Override
     public PageResult<RuntimeLogRecordDomainValueObj> page(RuntimeLogQueryDomainValueObj query) {
-        Page<RuntimeLogInfraDataObj> page = new Page<>(query.page(), query.size());
+        Page<RuntimeLogInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
         mapper.selectPage(page, toWrapper(query));
         return new PageResult<>(AuditRecordInfraAssembler.toRuntimeRecords(page.getRecords()), page.getTotal(),
-                query.page(), query.size());
+                query.getPage(), query.getSize());
     }
 
     @Override
@@ -88,16 +88,16 @@ public class RuntimeLogRecordInfraRepository
 
     private LambdaQueryWrapper<RuntimeLogInfraDataObj> toWrapper(RuntimeLogQueryDomainValueObj query) {
         LambdaQueryWrapper<RuntimeLogInfraDataObj> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(query.timeFrom() != null, RuntimeLogInfraDataObj::getOccurredAt, query.timeFrom());
-        wrapper.le(query.timeTo() != null, RuntimeLogInfraDataObj::getOccurredAt, query.timeTo());
-        wrapper.eq(hasText(query.level()), RuntimeLogInfraDataObj::getLevel, query.level());
-        wrapper.eq(hasText(query.service()), RuntimeLogInfraDataObj::getService, query.service());
-        wrapper.eq(hasText(query.traceId()), RuntimeLogInfraDataObj::getTraceId, query.traceId());
-        if (hasText(query.loggerKeyword())) {
-            wrapper.like(RuntimeLogInfraDataObj::getLogger, query.loggerKeyword());
+        wrapper.ge(query.getTimeFrom() != null, RuntimeLogInfraDataObj::getOccurredAt, query.getTimeFrom());
+        wrapper.le(query.getTimeTo() != null, RuntimeLogInfraDataObj::getOccurredAt, query.getTimeTo());
+        wrapper.eq(hasText(query.getLevel()), RuntimeLogInfraDataObj::getLevel, query.getLevel());
+        wrapper.eq(hasText(query.getService()), RuntimeLogInfraDataObj::getService, query.getService());
+        wrapper.eq(hasText(query.getTraceId()), RuntimeLogInfraDataObj::getTraceId, query.getTraceId());
+        if (hasText(query.getLoggerKeyword())) {
+            wrapper.like(RuntimeLogInfraDataObj::getLogger, query.getLoggerKeyword());
         }
-        if (hasText(query.messageKeyword())) {
-            String keyword = query.messageKeyword();
+        if (hasText(query.getMessageKeyword())) {
+            String keyword = query.getMessageKeyword();
             Consumer<LambdaQueryWrapper<RuntimeLogInfraDataObj>> likeAny = likeAnyKeyword(keyword);
             wrapper.and(likeAny);
         }

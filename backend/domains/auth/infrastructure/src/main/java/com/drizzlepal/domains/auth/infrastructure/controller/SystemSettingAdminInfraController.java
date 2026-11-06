@@ -66,7 +66,7 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
         authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.detail");
 
         SettingAppDto result = settingValueService.getSystemSetting(key);
-        return ResponseEntity.ok(SettingValueDto.from(result, parse(result.valueJson())));
+        return ResponseEntity.ok(SettingValueDto.from(result, parse(result.getValueJson())));
     }
 
     /**
@@ -84,7 +84,7 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
         String operatorId = currentOperatorId();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.update");
 
-        String valueJson = request.value() == null ? "{}" : request.value().toString();
+        String valueJson = request.getValue() == null ? "{}" : request.getValue().toString();
         SettingAppDto result = settingValueService.updateSystemSetting(key, valueJson, operatorId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
     }

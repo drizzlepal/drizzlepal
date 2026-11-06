@@ -63,4 +63,11 @@
     <subpackage name="commons.agent">
         <allow pkg="org.slf4j" />
     </subpackage>
+
+    <!-- gateway 域 MDC 传播使用 Reactor Context 与 Micrometer ThreadLocalAccessor -->
+    <subpackage name="commons.gateway">
+        <allow pkg="reactor.util.context" />
+        <allow pkg="io.micrometer.context" />
+        <allow pkg="org.slf4j" />
+    </subpackage>
 </import-control>

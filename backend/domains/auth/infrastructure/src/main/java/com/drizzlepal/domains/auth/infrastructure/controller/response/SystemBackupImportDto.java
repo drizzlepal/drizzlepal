@@ -2,17 +2,34 @@ package com.drizzlepal.domains.auth.infrastructure.controller.response;
 
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 /**
  * 系统数据备份导入结果响应。
- *
- * @param tableCount
- *        涉及表数量
- * @param statementCount
- *        执行语句数量
- * @param objectCount
- *        回放对象存储对象数量
- * @param durationMs
- *        执行耗时毫秒
  */
-public record SystemBackupImportDto(int tableCount, long statementCount, int objectCount,
-        long durationMs) implements InfrastructureResponse {}
+@Data
+@AllArgsConstructor
+public class SystemBackupImportDto implements InfrastructureResponse {
+
+    /**
+     * 导入表数量。
+     */
+    int tableCount;
+
+    /**
+     * 导入语句数量。
+     */
+    long statementCount;
+
+    /**
+     * 导入对象数量。
+     */
+    int objectCount;
+
+    /**
+     * 导入耗时（毫秒）。
+     */
+    long durationMs;
+
+}

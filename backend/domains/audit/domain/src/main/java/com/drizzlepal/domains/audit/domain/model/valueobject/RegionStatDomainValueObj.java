@@ -7,5 +7,84 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
  *
  * <p>loginCount 仅登录仓储填充、operationCount 及其余仅操作仓储填充，由应用层合并。</p>
  */
-public record RegionStatDomainValueObj(String province, String city, long operationCount, long loginCount,
-        long uniqueIpCount, long errorCount) implements DomainValueObject {}
+public class RegionStatDomainValueObj implements DomainValueObject {
+
+    private final String province;
+
+    private final String city;
+
+    private final long operationCount;
+
+    private final long loginCount;
+
+    private final long uniqueIpCount;
+
+    private final long errorCount;
+
+    public RegionStatDomainValueObj(String province, String city, long operationCount, long loginCount,
+            long uniqueIpCount, long errorCount) {
+        this.province = province;
+        this.city = city;
+        this.operationCount = operationCount;
+        this.loginCount = loginCount;
+        this.uniqueIpCount = uniqueIpCount;
+        this.errorCount = errorCount;
+    }
+
+    public String getProvince() {
+        return province;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public long getOperationCount() {
+        return operationCount;
+    }
+
+    public long getLoginCount() {
+        return loginCount;
+    }
+
+    public long getUniqueIpCount() {
+        return uniqueIpCount;
+    }
+
+    public long getErrorCount() {
+        return errorCount;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        RegionStatDomainValueObj that = (RegionStatDomainValueObj) o;
+        return operationCount == that.operationCount && loginCount == that.loginCount
+                && uniqueIpCount == that.uniqueIpCount && errorCount == that.errorCount
+                && province.equals(that.province) && city.equals(that.city);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = province.hashCode();
+        result = 31 * result + city.hashCode();
+        result = 31 * result + Long.hashCode(operationCount);
+        result = 31 * result + Long.hashCode(loginCount);
+        result = 31 * result + Long.hashCode(uniqueIpCount);
+        result = 31 * result + Long.hashCode(errorCount);
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "RegionStatDomainValueObj{province='" + province + "', city='" + city
+                + "', operationCount=" + operationCount + ", loginCount=" + loginCount + ", uniqueIpCount="
+                + uniqueIpCount + ", errorCount=" + errorCount + "}";
+    }
+
+}

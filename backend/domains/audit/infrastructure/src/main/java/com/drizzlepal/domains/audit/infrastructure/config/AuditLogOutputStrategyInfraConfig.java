@@ -5,10 +5,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogMarkers;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
-import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
@@ -16,7 +16,6 @@ import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Context;
 
-@Component
 public class AuditLogOutputStrategyInfraConfig implements InfrastructureConfig, LogOutputStrategy {
 
     private final AuditIngestAppService auditIngestService;
@@ -42,8 +41,11 @@ public class AuditLogOutputStrategyInfraConfig implements InfrastructureConfig, 
             if (LogMarkers.AUDIT.equals(marker)) {
                 //TODO auditIngestService.enqueueLogin(new LoginAuditAppDto());
             } else if (LogMarkers.TRACE.equals(marker)) {
-
-                //TODO auditIngestService.enqueueOperation(new OperationAuditAppDto());
+                //         new OperationAuditAppDto("String id", LogContext.getTraceId().get(), LocalDateTime occurredAt, String userId, String username,
+                // String module, String action, String method, String path, String targetType, String targetId,
+                // String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
+                // int costMs)
+                // TODO: 从日志事件构建 OperationAuditAppDto 并入队
             }
         });
     }

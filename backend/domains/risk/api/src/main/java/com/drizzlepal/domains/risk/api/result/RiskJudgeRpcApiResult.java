@@ -5,8 +5,85 @@ import com.drizzlepal.domains.common.api.result.RpcApiResult;
 /**
  * 风险判定应用结果：判定决策、风险等级、风险分、命中规则码与拒绝原因。
  */
-public record RiskJudgeRpcApiResult(String decision, String level, int score, String hitRuleCodesJson, String message,
-        String traceId) implements RpcApiResult {
+public class RiskJudgeRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
+
+    private final String decision;
+
+    private final String level;
+
+    private final int score;
+
+    private final String hitRuleCodesJson;
+
+    private final String message;
+
+    private final String traceId;
+
+    public RiskJudgeRpcApiResult(String decision, String level, int score, String hitRuleCodesJson, String message,
+            String traceId) {
+        this.decision = decision;
+        this.level = level;
+        this.score = score;
+        this.hitRuleCodesJson = hitRuleCodesJson;
+        this.message = message;
+        this.traceId = traceId;
+    }
+
+    public String getDecision() {
+        return decision;
+    }
+
+    public String getLevel() {
+        return level;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public String getHitRuleCodesJson() {
+        return hitRuleCodesJson;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public String getTraceId() {
+        return traceId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        RiskJudgeRpcApiResult that = (RiskJudgeRpcApiResult) o;
+        return score == that.score && decision.equals(that.decision) && level.equals(that.level)
+                && hitRuleCodesJson.equals(that.hitRuleCodesJson) && message.equals(that.message)
+                && traceId.equals(that.traceId);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = decision.hashCode();
+        result = 31 * result + level.hashCode();
+        result = 31 * result + score;
+        result = 31 * result + hitRuleCodesJson.hashCode();
+        result = 31 * result + message.hashCode();
+        result = 31 * result + traceId.hashCode();
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "RiskJudgeRpcApiResult{decision='" + decision + "', level='" + level + "', score=" + score
+                + ", hitRuleCodesJson='" + hitRuleCodesJson + "', message='" + message + "', traceId='" + traceId + "'}";
+    }
+
 }

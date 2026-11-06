@@ -1,29 +1,56 @@
 package com.drizzlepal.domains.auth.application.model;
 
 import java.util.Set;
+
 import com.drizzlepal.domains.common.application.model.ApplicationModel;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 /**
  * 资源访问缓存值（JSON 可序列化快照；按缓存场景填充其中一组字段）。
- *
- * @param granted
- *        功能权限判定（null 表示未缓存该判定）
- * @param dataScopeType
- *        数据权限范围枚举名，"DENIED" 表示未配置策略；仅数据范围解析缓存时使用
- * @param selfOnly
- *        数据范围 selfOnly 快照（"true"/"false"）；仅资源访问解析缓存时使用
- * @param categoryWhitelist
- *        类别白名单
- * @param categoryBlacklist
- *        类别黑名单
- * @param tagWhitelist
- *        标签白名单
- * @param tagBlacklist
- *        标签黑名单
  */
+@Data
+@AllArgsConstructor
+public class CachedAccessAppModel implements ApplicationModel {
 
-public record CachedAccessAppModel(Boolean granted, String dataScopeType, String selfOnly,
-        Set<String> categoryWhitelist, Set<String> categoryBlacklist, Set<String> tagWhitelist,
-        Set<String> tagBlacklist, Set<String> organizationWhitelist, Set<String> organizationBlacklist,
-        Set<String> ownerWhitelist, Set<String> ownerBlacklist, Set<String> resourceTypeWhitelist,
-        Set<String> resourceTypeBlacklist) implements ApplicationModel {}
+    /** 是否授权。 */
+    Boolean granted;
+
+    /** 数据权限范围类型。 */
+    String dataScopeType;
+
+    /** 是否仅自身数据。 */
+    String selfOnly;
+
+    /** 类别白名单。 */
+    Set<String> categoryWhitelist;
+
+    /** 类别黑名单。 */
+    Set<String> categoryBlacklist;
+
+    /** 标签白名单。 */
+    Set<String> tagWhitelist;
+
+    /** 标签黑名单。 */
+    Set<String> tagBlacklist;
+
+    /** 组织白名单。 */
+    Set<String> organizationWhitelist;
+
+    /** 组织黑名单。 */
+    Set<String> organizationBlacklist;
+
+    /** 所有者白名单。 */
+    Set<String> ownerWhitelist;
+
+    /** 所有者黑名单。 */
+    Set<String> ownerBlacklist;
+
+    /** 资源类型白名单。 */
+    Set<String> resourceTypeWhitelist;
+
+    /** 资源类型黑名单。 */
+    Set<String> resourceTypeBlacklist;
+
+}

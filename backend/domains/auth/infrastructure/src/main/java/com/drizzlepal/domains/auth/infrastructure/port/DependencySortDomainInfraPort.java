@@ -41,7 +41,7 @@ final class DependencySortDomainInfraPort implements InfrastructurePort {
         this.parentsByTable = parentsByTable;
         this.tableKeys = new LinkedHashSet<>();
         for (TableIdentityDomainValueObj table : tables) {
-            this.tableKeys.add(table.key());
+            this.tableKeys.add(table.getKey());
         }
     }
 
@@ -58,13 +58,13 @@ final class DependencySortDomainInfraPort implements InfrastructurePort {
     }
 
     private void visit(TableIdentityDomainValueObj table) {
-        String key = table.key();
+        String key = table.getKey();
         if (settled.contains(key) || visiting.contains(key)) {
             return;
         }
         visiting.add(key);
         for (TableIdentityDomainValueObj parent : parentsByTable.getOrDefault(key, List.of())) {
-            if (tableKeys.contains(parent.key())) {
+            if (tableKeys.contains(parent.getKey())) {
                 visit(parent);
             }
         }

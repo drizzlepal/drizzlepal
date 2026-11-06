@@ -192,7 +192,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     public ResponseEntity<AuditTraceInfraResult> trace(@RequestParam String traceId) {
 
         AuditTraceViewAppDto view = traceLogAdminService.trace(traceId, currentUserId());
-        return ResponseEntity.ok(new AuditTraceInfraResult(view.traceId(), view.entries()));
+        return ResponseEntity.ok(new AuditTraceInfraResult(view.getTraceId(), view.getEntries()));
     }
 
     /**
@@ -234,22 +234,22 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     }
 
     private OperationLogInfraResult toResponse(OperationAuditRecordDomainValueObj record) {
-        return new OperationLogInfraResult(record.id(), record.traceId(), record.occurredAt(), record.userId(),
-                record.username(), record.module(), record.action(), record.method(), record.path(),
-                record.targetType(), record.targetId(), record.paramsDigest(), record.result(), record.errorCode(),
-                record.clientIp(), record.userAgent(), record.deviceId(), record.costMs());
+        return new OperationLogInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(), record.getUserId(),
+                record.getUsername(), record.getModule(), record.getAction(), record.getMethod(), record.getPath(),
+                record.getTargetType(), record.getTargetId(), record.getParamsDigest(), record.getResult(), record.getErrorCode(),
+                record.getClientIp(), record.getUserAgent(), record.getDeviceId(), record.getCostMs());
     }
 
     private LoginLogInfraResult toResponse(LoginAuditRecordDomainValueObj record) {
-        return new LoginLogInfraResult(record.id(), record.traceId(), record.occurredAt(), record.eventType(),
-                record.identifier(), record.userId(), record.username(), record.sessionId(), record.terminal(),
-                record.deviceId(), record.clientIp(), record.userAgent(), record.failReason());
+        return new LoginLogInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(), record.getEventType(),
+                record.getIdentifier(), record.getUserId(), record.getUsername(), record.getSessionId(), record.getTerminal(),
+                record.getDeviceId(), record.getClientIp(), record.getUserAgent(), record.getFailReason());
     }
 
     private RuntimeLogInfraResult toResponse(RuntimeLogRecordDomainValueObj record) {
-        return new RuntimeLogInfraResult(record.id(), record.occurredAt(), record.level(), record.traceId(),
-                record.service(), record.logger(), record.thread(), record.message(), record.exception(),
-                record.deviceId());
+        return new RuntimeLogInfraResult(record.getId(), record.getOccurredAt(), record.getLevel(), record.getTraceId(),
+                record.getService(), record.getLogger(), record.getThread(), record.getMessage(), record.getException(),
+                record.getDeviceId());
     }
 
 }

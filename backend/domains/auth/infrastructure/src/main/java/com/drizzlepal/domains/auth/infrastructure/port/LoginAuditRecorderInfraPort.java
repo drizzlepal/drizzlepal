@@ -40,11 +40,11 @@ public class LoginAuditRecorderInfraPort implements LoginAuditRecorderAppPort, I
                 return;
             }
             traceLogApiService.recordLoginAudit(
-                    new LoginAuditRpcApiCommand(TraceId.get(), LocalDateTime.now().toString(), event.eventType(),
-                            event.identifier(), event.userId(), event.username(), event.sessionId(), event.terminal(),
-                            event.deviceId(), event.clientIp(), event.userAgent(), event.failReason()));
+                    new LoginAuditRpcApiCommand(TraceId.get(), LocalDateTime.now().toString(), event.getEventType(),
+                            event.getIdentifier(), event.getUserId(), event.getUsername(), event.getSessionId(), event.getTerminal(),
+                            event.getDeviceId(), event.getClientIp(), event.getUserAgent(), event.getFailReason()));
         } catch (RuntimeException exception) {
-            LogUtils.warn("认证审计事件上报失败 eventType={} reason={}", event.eventType(), exception.getMessage());
+            LogUtils.warn("认证审计事件上报失败 eventType={} reason={}", event.getEventType(), exception.getMessage());
         }
     }
 

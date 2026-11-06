@@ -1,18 +1,89 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.response;
 
+import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
+import com.drizzlepal.domains.auth.domain.model.enums.SettingTypeDomainEnum;
 import com.drizzlepal.domains.common.infrastructure.controller.response.InfrastructureResponse;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
-import com.drizzlepal.domains.auth.domain.model.enums.SettingTypeDomainEnum;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 /** 设置项管理响应。 */
-public record SettingResponse(String id, String code, String name, String description,
-        SettingTypeDomainEnum settingType, String options, String placeholder, boolean required, int sort,
-        List<String> tagIds, String createdBy, String updatedBy, LocalDateTime createdAt,
-        LocalDateTime updatedAt) implements InfrastructureResponse {
+@Data
+@AllArgsConstructor
+public class SettingResponse implements InfrastructureResponse {
+
+    /**
+     * 设置项 ID。
+     */
+    String id;
+
+    /**
+     * 设置项编码。
+     */
+    String code;
+
+    /**
+     * 设置项名称。
+     */
+    String name;
+
+    /**
+     * 设置项描述。
+     */
+    String description;
+
+    /**
+     * 设置项类型。
+     */
+    SettingTypeDomainEnum settingType;
+
+    /**
+     * 设置项选项值。
+     */
+    String options;
+
+    /**
+     * 设置项占位符。
+     */
+    String placeholder;
+
+    /**
+     * 是否必填。
+     */
+    boolean required;
+
+    /**
+     * 排序序号。
+     */
+    int sort;
+
+    /**
+     * 设置项标签 ID 列表。
+     */
+    List<String> tagIds;
+
+    /**
+     * 创建人。
+     */
+    String createdBy;
+
+    /**
+     * 更新人。
+     */
+    String updatedBy;
+
+    /**
+     * 创建时间。
+     */
+    LocalDateTime createdAt;
+
+    /**
+     * 更新时间。
+     */
+    LocalDateTime updatedAt;
 
     /**
      * 由应用结果构造响应。
@@ -22,9 +93,10 @@ public record SettingResponse(String id, String code, String name, String descri
      * @return 设置项响应
      */
     public static SettingResponse from(SettingAppDto result) {
-        return new SettingResponse(result.id(), result.code(), result.name(), result.description(),
-                result.settingType(), result.options(), result.placeholder(), result.required(), result.sort(),
-                result.tagIds(), result.createdBy(), result.updatedBy(), result.createdAt(), result.updatedAt());
+        return new SettingResponse(result.getId(), result.getCode(), result.getName(), result.getDescription(),
+                result.getSettingType(), result.getOptions(), result.getPlaceholder(), result.isRequired(),
+                result.getSort(), result.getTagIds(), result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(),
+                result.getUpdatedAt());
     }
 
 }

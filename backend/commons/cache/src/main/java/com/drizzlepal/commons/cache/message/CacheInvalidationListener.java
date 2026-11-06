@@ -44,7 +44,7 @@ public class CacheInvalidationListener implements MessageListener {
         try {
             CacheInvalidationMessage invalidation = objectMapper.readValue(message.getBody(),
                     CacheInvalidationMessage.class);
-            if (selfId.equals(invalidation.senderId())) {
+            if (selfId.equals(invalidation.getSenderId())) {
                 return;
             }
             handler.accept(invalidation);

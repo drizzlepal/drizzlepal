@@ -1,5 +1,7 @@
 package com.drizzlepal.commons.logging;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Optional;
 
@@ -7,10 +9,9 @@ import org.slf4j.MDC;
 
 import com.alibaba.fastjson2.JSON;
 
-import cn.hutool.core.date.DateUtil;
-
 public class LogContext {
 
+    /** 链路追踪 ID 上下文键 */
     public static final String TRACE_ID = LogContext.class.getSimpleName() + ".traceId";
 
     public static void setTraceId(String traceId) {
@@ -21,6 +22,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(TRACE_ID));
     }
 
+    /** 远程客户端 IP 上下文键 */
     public static final String REMOTE_CLIENT_IP = LogContext.class.getSimpleName() + ".remoteClientIp";
 
     public static void setRemoteClientIp(String ip) {
@@ -31,6 +33,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(REMOTE_CLIENT_IP));
     }
 
+    /** 设备 ID 上下文键 */
     public static final String DEVICE_ID = LogContext.class.getSimpleName() + ".deviceId";
 
     public static void setDeviceId(String deviceId) {
@@ -41,6 +44,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DEVICE_ID));
     }
 
+    /** 域追踪描述上下文键 */
     public static final String DOMAIN_TRACE_DESC = LogContext.class.getSimpleName() + ".domainTraceDesc";
 
     public static void setDomainTraceDesc(String desc) {
@@ -51,6 +55,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DOMAIN_TRACE_DESC));
     }
 
+    /** 域追踪参数上下文键 */
     public static final String DOMAIN_TRACE_PARAMS = LogContext.class.getSimpleName() + ".domainTraceParams";
 
     public static void setDomainTraceParams(Map<String, Object> params) {
@@ -61,6 +66,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DOMAIN_TRACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
     }
 
+    /** 域追踪耗时(ms) 上下文键 */
     public static final String DOMAIN_TRACE_COST_MS = LogContext.class.getSimpleName() + ".domainTraceCostMs";
 
     public static void setDomainTraceCostMs(long costMs) {
@@ -71,6 +77,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DOMAIN_TRACE_COST_MS)).map(Long::parseLong);
     }
 
+    /** HTTP 状态码上下文键 */
     public static final String HTTP_STATUS = LogContext.class.getSimpleName() + ".httpStatus";
 
     public static void setHttpStatus(int status) {
@@ -81,6 +88,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HTTP_STATUS)).map(Integer::valueOf);
     }
 
+    /** HTTP 路径上下文键 */
     public static final String HTTP_PATH = LogContext.class.getSimpleName() + ".httpPath";
 
     public static void setHttpPath(String path) {
@@ -91,6 +99,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HTTP_PATH));
     }
 
+    /** HTTP 方法上下文键 */
     public static final String HTTP_METHOD = LogContext.class.getSimpleName() + ".httpMethod";
 
     public static void setHttpMethod(String method) {
@@ -101,6 +110,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HTTP_METHOD));
     }
 
+    /** 接口编码上下文键 */
     public static final String INTERFACE_CODE = LogContext.class.getSimpleName() + ".interfaceCode";
 
     public static void setInterfaceCode(String longString) {
@@ -111,6 +121,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(INTERFACE_CODE));
     }
 
+    /** 接口描述上下文键 */
     public static final String INTERFACE_DESC = LogContext.class.getSimpleName() + ".interfaceDesc";
 
     public static void setInterfaceDesc(String summary) {
@@ -121,6 +132,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(INTERFACE_DESC));
     }
 
+    /** 接口参数上下文键 */
     public static final String INTERFACE_PARAMS = LogContext.class.getSimpleName() + ".interfaceParams";
 
     public static void setInterfaceParams(Map<String, Object> params) {
@@ -131,6 +143,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(INTERFACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
     }
 
+    /** RPC URI 上下文键 */
     public static final String RPC_URI = LogContext.class.getSimpleName() + ".rpcUri";
 
     public static void setRpcUri(String uri) {
@@ -141,6 +154,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(RPC_URI));
     }
 
+    /** 请求头上下文键 */
     public static final String HEADER = LogContext.class.getSimpleName() + ".header";
 
     public static void setHeaders(Map<String, Object> headers) {
@@ -154,7 +168,7 @@ public class LogContext {
     private static final String TIMESTAMP = LogContext.class.getSimpleName() + ".timestamp";
 
     public static Map<String, String> getAll() {
-        MDC.put(TIMESTAMP, String.valueOf(DateUtil.date().toMsStr()));
+        MDC.put(TIMESTAMP, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")));
         return MDC.getCopyOfContextMap();
     }
 

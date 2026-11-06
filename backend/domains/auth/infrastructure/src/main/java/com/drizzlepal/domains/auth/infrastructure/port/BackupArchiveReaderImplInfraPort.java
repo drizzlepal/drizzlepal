@@ -16,6 +16,8 @@ import java.util.zip.ZipInputStream;
 import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidAppException;
 import com.drizzlepal.domains.auth.application.model.BackupArchiveAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
+import com.drizzlepal.domains.auth.application.model.ObjectEntryAppModel;
+import com.drizzlepal.domains.auth.application.model.TableEntryAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValueObj;
@@ -214,22 +216,22 @@ public final class BackupArchiveReaderImplInfraPort implements BackupArchiveRead
      */
     private static List<BackupObjectFileAppModel> pairObjects(BackupManifestAppModel manifest,
             List<ObjectEntryBytesInfraPort> rawObjects) {
-        boolean legacy = manifest.version() == BackupManifestAppModel.LEGACY_VERSION;
+        boolean legacy = manifest.getVersion() == BackupManifestAppModel.LEGACY_VERSION;
         if (legacy && !rawObjects.isEmpty()) {
             throw new BackupArchiveInvalidAppException("旧版本备份包不允许携带对象条目");
         }
-        if (manifest.objects().size() != rawObjects.size()) {
+        if (manifest.getObjects().size() != rawObjects.size()) {
             throw new BackupArchiveInvalidAppException(
-                    "备份压缩包对象条目数与清单不一致: 清单 " + manifest.objects().size() + " / 压缩包 " + rawObjects.size());
+                    "备份压缩包对象条目数与清单不一致: 清单 " + manifest.getObjects().size() + " / 压缩包 " + rawObjects.size());
         }
         List<BackupObjectFileAppModel> objects = new ArrayList<>(rawObjects.size());
         for (int i = 0; i < rawObjects.size(); i++) {
-            BackupManifestAppModel.ObjectEntryAppModel entry = manifest.objects().get(i);
+            ObjectEntryAppModel entry = manifest.getObjects().get(i);
             ObjectEntryBytesInfraPort raw = rawObjects.get(i);
-            if (raw.content().length != entry.size()) {
-                throw new BackupArchiveInvalidAppException("备份对象大小与清单不一致: " + entry.objectKey());
+            if (raw.content().length != entry.getSize()) {
+                throw new BackupArchiveInvalidAppException("备份对象大小与清单不一致: " + entry.getObjectKey());
             }
-            objects.add(new BackupObjectFileAppModel(entry.bucket(), entry.objectKey(), entry.contentType(),
+            objects.add(new BackupObjectFileAppModel(entry.getBucket(), entry.getObjectKey(), entry.getContentType(),
                     raw.content()));
         }
         return objects;

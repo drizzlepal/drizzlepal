@@ -13,37 +13,43 @@ import java.util.List;
 /**
  * 备份表元数据：表标识 + 列名列表（按物理列顺序） + 主键列列表 + 外键引用的父表列表。
  *
- * @param table
- *        表标识
- * @param columns
- *        列名列表（按 ordinal_position 排序）
- * @param primaryKeyColumns
- *        主键列列表（按主键内顺序；无主键时为空列表）
- * @param referencedTables
- *        外键引用的父表列表（用于导出拓扑排序）
  */
-public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, List<String> columns,
-        List<String> primaryKeyColumns,
-        List<TableIdentityDomainValueObj> referencedTables) implements DomainValueObject {
-    /**
-     * 构造表元数据并做空值归一化（空列表归一，防止调用方传入可变列表）。
-     *
-     * @param table
-     *        表标识
-     * @param columns
-     *        列名列表
-     * @param primaryKeyColumns
-     *        主键列列表
-     * @param referencedTables
-     *        外键引用的父表列表
-     */
-    public TableMetadataDomainValueObj {
+public class TableMetadataDomainValueObj implements DomainValueObject {
+
+    private final TableIdentityDomainValueObj table;
+
+    private final List<String> columns;
+
+    private final List<String> primaryKeyColumns;
+
+    private final List<TableIdentityDomainValueObj> referencedTables;
+
+    public TableMetadataDomainValueObj(TableIdentityDomainValueObj table, List<String> columns,
+            List<String> primaryKeyColumns,
+            List<TableIdentityDomainValueObj> referencedTables) {
         if (table == null) {
             throw new IllegalArgumentException("表标识不能为空");
         }
-        columns = columns == null ? List.of() : List.copyOf(columns);
-        primaryKeyColumns = primaryKeyColumns == null ? List.of() : List.copyOf(primaryKeyColumns);
-        referencedTables = referencedTables == null ? List.of() : List.copyOf(referencedTables);
+        this.table = table;
+        this.columns = columns == null ? List.of() : List.copyOf(columns);
+        this.primaryKeyColumns = primaryKeyColumns == null ? List.of() : List.copyOf(primaryKeyColumns);
+        this.referencedTables = referencedTables == null ? List.of() : List.copyOf(referencedTables);
+    }
+
+    public TableIdentityDomainValueObj getTable() {
+        return table;
+    }
+
+    public List<String> getColumns() {
+        return columns;
+    }
+
+    public List<String> getPrimaryKeyColumns() {
+        return primaryKeyColumns;
+    }
+
+    public List<TableIdentityDomainValueObj> getReferencedTables() {
+        return referencedTables;
     }
 
     /**
@@ -86,7 +92,7 @@ public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, Lis
     }
 
     public String generateInsert(List<Object[]> batch) {
-        if (this == null || this.columns().isEmpty()) {
+        if (this == null || this.getColumns().isEmpty()) {
             throw new IllegalArgumentException("表元数据或列信息不能为空");
         }
         if (batch == null || batch.isEmpty()) {
@@ -157,22 +163,22 @@ public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, Lis
     }
 
     private String insertHeader() {
-        TableIdentityDomainValueObj table = this.table();
-        StringBuilder header = new StringBuilder("INSERT INTO ").append(quoteIdentifier(table.schema())).append('.')
-                .append(quoteIdentifier(table.table())).append(" (");
-        appendQuotedList(header, this.columns());
+        TableIdentityDomainValueObj table = this.getTable();
+        StringBuilder header = new StringBuilder("INSERT INTO ").append(quoteIdentifier(table.getSchema())).append('.')
+                .append(quoteIdentifier(table.getTable())).append(" (");
+        appendQuotedList(header, this.getColumns());
         return header.append(") VALUES ").toString();
     }
 
     private String conflictClause() {
-        List<String> primaryKeyColumns = this.primaryKeyColumns();
+        List<String> primaryKeyColumns = this.getPrimaryKeyColumns();
         if (primaryKeyColumns.isEmpty()) {
             return " ON CONFLICT DO NOTHING;";
         }
         StringBuilder clause = new StringBuilder(" ON CONFLICT (");
         appendQuotedList(clause, primaryKeyColumns);
         clause.append(") DO UPDATE SET ");
-        List<String> updateColumns = new ArrayList<>(this.columns());
+        List<String> updateColumns = new ArrayList<>(this.getColumns());
         updateColumns.removeAll(primaryKeyColumns);
         if (updateColumns.isEmpty()) {
             updateColumns = List.of(primaryKeyColumns.get(0));
@@ -188,9 +194,9 @@ public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, Lis
     }
 
     private String valueTuple(Object[] row) {
-        if (row == null || row.length != this.columns().size()) {
+        if (row == null || row.length != this.getColumns().size()) {
             int actual = row == null ? 0 : row.length;
-            throw new IllegalArgumentException("行数据列数(" + actual + ")与表列数(" + this.columns().size() + ")不一致");
+            throw new IllegalArgumentException("行数据列数(" + actual + ")与表列数(" + this.getColumns().size() + ")不一致");
         }
         StringBuilder tuple = new StringBuilder("(");
         for (int i = 0; i < row.length; i++) {
@@ -221,6 +227,35 @@ public record TableMetadataDomainValueObj(TableIdentityDomainValueObj table, Lis
 
     private String byteLiteral(byte[] bytes) {
         return "'\\x" + HexFormat.of().formatHex(bytes) + "'";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        TableMetadataDomainValueObj that = (TableMetadataDomainValueObj) o;
+        return table.equals(that.table) && columns.equals(that.columns)
+                && primaryKeyColumns.equals(that.primaryKeyColumns)
+                && referencedTables.equals(that.referencedTables);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = table.hashCode();
+        result = 31 * result + columns.hashCode();
+        result = 31 * result + primaryKeyColumns.hashCode();
+        result = 31 * result + referencedTables.hashCode();
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "TableMetadataDomainValueObj{table=" + table + ", columns=" + columns + ", primaryKeyColumns="
+                + primaryKeyColumns + ", referencedTables=" + referencedTables + "}";
     }
 
 }

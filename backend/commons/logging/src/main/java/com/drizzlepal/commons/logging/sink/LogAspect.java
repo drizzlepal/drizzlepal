@@ -75,8 +75,8 @@ public class LogAspect {
                         }
                     }
                     TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp);
-                    LogContext.setRpcUri(requestRecord.uri());
-                    LogContext.setHeaders(requestRecord.headers());
+                    LogContext.setRpcUri(requestRecord.getUri());
+                    LogContext.setHeaders(requestRecord.getHeaders());
                     LogUtils.trace(System.currentTimeMillis() - start);
                 } catch (Throwable ignored) {
                     // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)

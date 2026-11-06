@@ -24,7 +24,7 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                 return false;
             }
             for (String p : paths) {
-                if (loc.path().equals(p) || loc.path().startsWith(p + ".")) {
+                if (loc.getPath().equals(p) || loc.getPath().startsWith(p + ".")) {
                     return true;
                 }
             }
@@ -32,17 +32,20 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
         });
     }
 
+    /** 基础设施层不得依赖 bootstrap 层。 */
     @ArchTest
     static final ArchRule infrastructure_must_not_depend_on_bootstrap = noClasses().that(inLayer("infrastructure"))
             .should().dependOnClassesThat(inLayer("bootstrap")).because("bootstrap 只负责装配，不被任何层依赖")
             .allowEmptyShould(true);
 
+    /** 仓储与端口接口的实现类须放在 infrastructure 层。 */
     @ArchTest
     static final ArchRule ports_and_repositories_implemented_in_infrastructure = classes().that().areNotInterfaces()
             .and().implement(inRelativePath("domain.repository", "domain.port", "application.port"))
             .should(ArchCondition.from(inLayer("infrastructure"))).because("接口在内层，实现在 infrastructure（依赖反转）")
             .allowEmptyShould(true);
 
+    /** infrastructure 层代码只能按照已有规范限制编写。 */
     @ArchTest
     static final ArchRule infrastructure_should_implement_base = classes().that()
             .resideInAPackage("com.drizzlepal.domains..infrastructure..").and()
@@ -213,6 +216,7 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
 
             }).because("infrastructure 层代码只能按照已有规范限制编写").allowEmptyShould(true);
 
+    /** 所有 controller 接口方法必须有 @TraceLog 注解。 */
     @ArchTest
     static final ArchRule controller_must_have_auditlog = classes().that().haveNameMatching(".*Controller")
             .should(new ArchCondition<>("所有 controller 接口方法必须有 @TraceLog 注解") {
@@ -235,6 +239,7 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                 }
             }).because("所有 controller 接口必须标注 @TraceLog 以便操作审计日志记录").allowEmptyShould(true);
 
+    /** 所有 api 接口实现方法必须有 @TraceLog 注解。 */
     @ArchTest
     static final ArchRule api_must_have_auditlog = classes().that().haveNameMatching(".*Api")
             .should(new ArchCondition<>("所有 api 接口实现方法必须有 @TraceLog 注解") {
@@ -294,5 +299,20 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                     }
                 }
             }).allowEmptyShould(true);
+
+    /** 禁止使用 record，所有数据承载类应使用 class 替代。 */
+    @ArchTest
+    static final ArchRule no_record_allowed = classes().that()
+            .resideInAPackage("com.drizzlepal.domains..")
+            .should(new ArchCondition<>("禁止使用 record，请改用 class") {
+                @Override
+                public void check(JavaClass clazz, ConditionEvents events) {
+                    if (clazz.isRecord()) {
+                        events.add(SimpleConditionEvent.violated(clazz,
+                                "禁止使用 record，请改用 class: " + clazz.getFullName()));
+                    }
+                }
+            }).because("record 是不可变数据载体，不符合本项目可变领域模型与基础设施实现规范，请使用 class 替代")
+            .allowEmptyShould(true);
 
 }

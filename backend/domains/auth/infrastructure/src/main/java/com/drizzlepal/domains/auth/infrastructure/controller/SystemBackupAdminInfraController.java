@@ -112,7 +112,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
         authorizationService.ensureResourceGranted(operatorId, API_LIST);
 
         var result = systemBackupService.resolveDownload(id, operatorId);
-        return new SystemBackupDownloadDto(result.url(), result.fileName());
+        return new SystemBackupDownloadDto(result.getUrl(), result.getFileName());
     }
 
     /**
@@ -131,8 +131,8 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
         String fileName = file.getOriginalFilename() == null ? DEFAULT_FILE_NAME : file.getOriginalFilename();
         var result = systemBackupService.importFromUpload(file.getInputStream(), fileName, operatorId);
-        return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
-                result.durationMs());
+        return new SystemBackupImportDto(result.getTableCount(), result.getStatementCount(), result.getObjectCount(),
+                result.getDurationMs());
     }
 
     /**
@@ -150,8 +150,8 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
         authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
 
         var result = systemBackupService.importFromStored(id, operatorId);
-        return new SystemBackupImportDto(result.tableCount(), result.statementCount(), result.objectCount(),
-                result.durationMs());
+        return new SystemBackupImportDto(result.getTableCount(), result.getStatementCount(), result.getObjectCount(),
+                result.getDurationMs());
     }
 
     /**
@@ -177,7 +177,7 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
     }
 
     private static SystemBackupDto toDto(SystemBackupAppDto result) {
-        return new SystemBackupDto(result.id(), result.fileName(), result.fileSize(), result.tableCount(),
-                result.rowCount(), result.objectCount(), result.objectBytes(), result.createdAt());
+        return new SystemBackupDto(result.getId(), result.getFileName(), result.getFileSize(), result.getTableCount(),
+                result.getRowCount(), result.getObjectCount(), result.getObjectBytes(), result.getCreatedAt());
     }
 }

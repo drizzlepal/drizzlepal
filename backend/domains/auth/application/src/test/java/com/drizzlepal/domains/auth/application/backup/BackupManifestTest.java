@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidAppException;
 import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
+import com.drizzlepal.domains.auth.application.model.ObjectEntryAppModel;
+import com.drizzlepal.domains.auth.application.model.TableEntryAppModel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,9 +20,9 @@ class BackupManifestTest {
 
     private static BackupManifestAppModel manifest() {
         return new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-02T03:04:05",
-                List.of(new BackupManifestAppModel.TableEntryAppModel("auth", "users", 2L),
-                        new BackupManifestAppModel.TableEntryAppModel("auth", "roles", 1L)),
-                2, 3L, List.of(new BackupManifestAppModel.ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png",
+                List.of(new TableEntryAppModel("auth", "users", 2L),
+                        new TableEntryAppModel("auth", "roles", 1L)),
+                2, 3L, List.of(new ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png",
                         "image/png", 5L)),
                 1, 5L);
     }
@@ -54,9 +56,9 @@ class BackupManifestTest {
                 + "\"totalTables\":1,\"totalRows\":1}";
         BackupManifestAppModel restored = BackupManifestAppModel.fromJson(json);
         TestIo.input("json", json);
-        TestIo.output("objects", restored.objects().size());
-        assertEquals(BackupManifestAppModel.LEGACY_VERSION, restored.version());
-        assertEquals(0, restored.objects().size());
+        TestIo.output("objects", restored.getObjects().size());
+        assertEquals(BackupManifestAppModel.LEGACY_VERSION, restored.getVersion());
+        assertEquals(0, restored.getObjects().size());
         assertEquals(0, restored.totalObjects());
         assertEquals(0L, restored.objectBytes());
     }
@@ -91,7 +93,7 @@ class BackupManifestTest {
         TestIo.input("objectKey", " ");
         TestIo.output("exception", IllegalArgumentException.class.getSimpleName());
         assertThrows(IllegalArgumentException.class,
-                () -> new BackupManifestAppModel.ObjectEntryAppModel("bucket", " ", null, 1L));
+                () -> new ObjectEntryAppModel("bucket", " ", null, 1L));
     }
 
 }

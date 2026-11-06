@@ -36,8 +36,8 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
     @Override
     public boolean isResourceGranted(String userId, String resourceId) {
         CachedAccessAppModel cached = cachedAccess(userId, resourceId);
-        if (cached != null && cached.granted() != null) {
-            return cached.granted();
+        if (cached != null && cached.getGranted() != null) {
+            return cached.getGranted();
         }
         boolean granted = delegate.isResourceGranted(userId, resourceId);
         cacheablePort.put(accessKey(userId, resourceId), new CachedAccessAppModel(granted, null, null, null, null, null,
@@ -48,11 +48,11 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
     @Override
     public DataScopeTypeDomainEnum resolveDataScope(String userId, String resourceId) {
         CachedAccessAppModel cached = cachedAccess(userId, resourceId);
-        if (cached != null && cached.dataScopeType() != null) {
-            if ("DENIED".equals(cached.dataScopeType())) {
+        if (cached != null && cached.getDataScopeType() != null) {
+            if ("DENIED".equals(cached.getDataScopeType())) {
                 throw new AccessDeniedException("未配置数据权限策略: " + resourceId);
             }
-            return DataScopeTypeDomainEnum.valueOf(cached.dataScopeType());
+            return DataScopeTypeDomainEnum.valueOf(cached.getDataScopeType());
         }
         try {
             DataScopeTypeDomainEnum resolved = delegate.resolveDataScope(userId, resourceId);
@@ -93,7 +93,7 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
     @Override
     public ResourceAccessAppDto resolveResourceAccess(String userId, String resourceId) {
         CachedAccessAppModel cached = cachedAccess(userId, resourceId);
-        if (cached != null && cached.granted() != null) {
+        if (cached != null && cached.getGranted() != null) {
             return toResult(cached);
         }
         ResourceAccessAppDto result = delegate.resolveResourceAccess(userId, resourceId);
@@ -110,20 +110,20 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
     }
 
     private ResourceAccessAppDto toResult(CachedAccessAppModel cached) {
-        if (!Boolean.TRUE.equals(cached.granted())) {
+        if (!Boolean.TRUE.equals(cached.getGranted())) {
             return new ResourceAccessAppDto(false, null);
         }
-        if (cached.selfOnly() == null) {
+        if (cached.getSelfOnly() == null) {
             return new ResourceAccessAppDto(true, null);
         }
         return new ResourceAccessAppDto(true,
                 new com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj(
-                        Boolean.parseBoolean(cached.selfOnly()), orEmpty(cached.categoryWhitelist()),
-                        orEmpty(cached.categoryBlacklist()), orEmpty(cached.tagWhitelist()),
-                        orEmpty(cached.tagBlacklist()), orEmpty(cached.organizationWhitelist()),
-                        orEmpty(cached.organizationBlacklist()), orEmpty(cached.ownerWhitelist()),
-                        orEmpty(cached.ownerBlacklist()), orEmpty(cached.resourceTypeWhitelist()),
-                        orEmpty(cached.resourceTypeBlacklist())));
+                        Boolean.parseBoolean(cached.getSelfOnly()), orEmpty(cached.getCategoryWhitelist()),
+                        orEmpty(cached.getCategoryBlacklist()), orEmpty(cached.getTagWhitelist()),
+                        orEmpty(cached.getTagBlacklist()), orEmpty(cached.getOrganizationWhitelist()),
+                        orEmpty(cached.getOrganizationBlacklist()), orEmpty(cached.getOwnerWhitelist()),
+                        orEmpty(cached.getOwnerBlacklist()), orEmpty(cached.getResourceTypeWhitelist()),
+                        orEmpty(cached.getResourceTypeBlacklist())));
     }
 
     private CachedAccessAppModel fromResult(ResourceAccessAppDto result) {

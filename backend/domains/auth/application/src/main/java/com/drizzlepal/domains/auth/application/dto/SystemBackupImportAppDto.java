@@ -2,17 +2,26 @@ package com.drizzlepal.domains.auth.application.dto;
 
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 /**
  * 系统备份导入摘要。
- *
- * @param tableCount
- *        执行的脚本文件（表）数
- * @param statementCount
- *        执行的 SQL 语句数
- * @param objectCount
- *        回放写入的对象存储对象数
- * @param durationMs
- *        导入耗时（毫秒）
  */
-public record SystemBackupImportAppDto(int tableCount, long statementCount, int objectCount,
-        long durationMs) implements ApplicationDto {}
+@AllArgsConstructor
+@Data
+public class SystemBackupImportAppDto implements ApplicationDto {
+
+    /** 导入表数量。 */
+    int tableCount;
+
+    /** SQL 语句数量。 */
+    long statementCount;
+
+    /** 对象数量。 */
+    int objectCount;
+
+    /** 导入耗时，单位毫秒。 */
+    long durationMs;
+
+}

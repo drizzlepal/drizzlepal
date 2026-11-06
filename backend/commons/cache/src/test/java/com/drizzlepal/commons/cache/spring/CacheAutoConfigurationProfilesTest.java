@@ -61,8 +61,8 @@ class CacheAutoConfigurationProfilesTest {
                 "drizzlepal.cache.specs.small.capacity=2", "drizzlepal.cache.specs.small.evictionPolicy=LFU")
                 .run(context -> {
                     CacheProperties properties = context.getBean(CacheProperties.class);
-                    assertThat(properties.normalized().specs()).containsKey("small");
-                    assertEquals(2, properties.normalized().specs().get("small").capacity());
+                    assertThat(properties.normalized().getSpecs()).containsKey("small");
+                    assertEquals(2, properties.normalized().getSpecs().get("small").getCapacity());
 
                     LocalCacheManager manager = context.getBean(LocalCacheManager.class);
                     LocalCache small = (LocalCache) manager.getCache("small");

@@ -33,14 +33,15 @@
         <module name="MissingJavadocMethod">
             <property name="scope" value="package" />
             <property name="minLineCount" value="2" />
-            <property name="allowedAnnotations" value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
+            <property name="allowedAnnotations"
+                value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
             <property name="severity" value="warning" />
         </module>
 
         <!-- 公开/受保护字段必须有 Javadoc（package 级别） -->
         <module name="JavadocVariable">
             <property name="scope" value="package" />
-            <property name="severity" value="warning" />
+            <property name="severity" value="error" />
         </module>
 
         <!-- Javadoc 段落必须用 <p> 分隔；allowNewlineParagraph=false 允许 <p> 独占一行（兼容 Eclipse formatter 输出） -->
@@ -53,7 +54,8 @@
 
         <!-- @param/@return/@throws 顺序必须正确 -->
         <module name="AtclauseOrder">
-            <property name="tagOrder" value="@param, @return, @throws, @deprecated, @see, @since, @version" />
+            <property name="tagOrder"
+                value="@param, @return, @throws, @deprecated, @see, @since, @version" />
         </module>
 
         <!-- Javadoc 结束句格式检查 -->
@@ -68,7 +70,8 @@
         <!-- Javadoc 方法签名一致性 -->
         <module name="JavadocMethod">
             <property name="accessModifiers" value="package" />
-            <property name="allowedAnnotations" value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
+            <property name="allowedAnnotations"
+                value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
             <property name="tokens" value="METHOD_DEF,ANNOTATION_FIELD_DEF" />
         </module>
 
@@ -129,7 +132,7 @@
 
         <!-- 导入限制 -->
         <module name="ImportControl">
-            <property name="file" value="settings/import-control.xml" />
+            <property name="file" value="backend/settings/import-control.xml" />
         </module>
     </module>
 </module>

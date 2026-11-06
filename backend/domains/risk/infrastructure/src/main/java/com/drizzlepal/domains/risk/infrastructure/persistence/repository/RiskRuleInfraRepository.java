@@ -51,25 +51,25 @@ public class RiskRuleInfraRepository implements RiskRuleRepositoryDomainReposito
 
     @Override
     public PageResult<RiskRuleDomainValueObj> page(RiskRuleQueryDomainValueObj query) {
-        Page<RiskRuleInfraDataObj> page = new Page<>(query.page(), query.size());
+        Page<RiskRuleInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
         LambdaQueryWrapper<RiskRuleInfraDataObj> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskRuleInfraDataObj::getDeleted, false);
-        if (query.code() != null && !query.code().isBlank()) {
-            wrapper.eq(RiskRuleInfraDataObj::getCode, query.code());
+        if (query.getCode() != null && !query.getCode().isBlank()) {
+            wrapper.eq(RiskRuleInfraDataObj::getCode, query.getCode());
         }
-        if (query.name() != null && !query.name().isBlank()) {
-            wrapper.like(RiskRuleInfraDataObj::getName, query.name());
+        if (query.getName() != null && !query.getName().isBlank()) {
+            wrapper.like(RiskRuleInfraDataObj::getName, query.getName());
         }
-        if (query.scene() != null && !query.scene().isBlank()) {
-            wrapper.eq(RiskRuleInfraDataObj::getScene, query.scene());
+        if (query.getScene() != null && !query.getScene().isBlank()) {
+            wrapper.eq(RiskRuleInfraDataObj::getScene, query.getScene());
         }
-        if (query.status() != null && !query.status().isBlank()) {
-            wrapper.eq(RiskRuleInfraDataObj::getStatus, query.status());
+        if (query.getStatus() != null && !query.getStatus().isBlank()) {
+            wrapper.eq(RiskRuleInfraDataObj::getStatus, query.getStatus());
         }
-        if (query.keyword() != null && !query.keyword().isBlank()) {
+        if (query.getKeyword() != null && !query.getKeyword().isBlank()) {
             wrapper.and(w -> {
-                w.like(RiskRuleInfraDataObj::getCode, query.keyword()).or().like(RiskRuleInfraDataObj::getName,
-                        query.keyword());
+                w.like(RiskRuleInfraDataObj::getCode, query.getKeyword()).or().like(RiskRuleInfraDataObj::getName,
+                        query.getKeyword());
             });
         }
         wrapper.orderByAsc(RiskRuleInfraDataObj::getPriority);

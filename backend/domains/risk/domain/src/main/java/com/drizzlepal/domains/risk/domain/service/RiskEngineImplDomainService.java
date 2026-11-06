@@ -54,15 +54,15 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
         int maxScore = 0;
         String matchedMessage = null;
         for (RiskRuleDomainValueObj rule : rules) {
-            if (!scene.equals(rule.scene()) || !"ACTIVE".equals(rule.status())) {
+            if (!scene.equals(rule.getScene()) || !"ACTIVE".equals(rule.getStatus())) {
                 continue;
             }
-            if (matchConditions(rule.conditionsJson(), userId, identifier, ip, deviceId, extraParams)) {
-                hitRuleCodes.add(rule.code());
-                int ruleScore = scoreOf(rule.action());
+            if (matchConditions(rule.getConditionsJson(), userId, identifier, ip, deviceId, extraParams)) {
+                hitRuleCodes.add(rule.getCode());
+                int ruleScore = scoreOf(rule.getAction());
                 if (ruleScore > maxScore) {
                     maxScore = ruleScore;
-                    matchedMessage = rule.message();
+                    matchedMessage = rule.getMessage();
                 }
             }
         }
@@ -95,7 +95,7 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
 
     private boolean matchWhitelist(String type, String userId, String identifier, String ip, String deviceId) {
         for (RiskWhitelistDomainValueObj wl : whitelists) {
-            if (matchTarget(wl.type(), type, userId, identifier, ip, deviceId, wl.value())) {
+            if (matchTarget(wl.getType(), type, userId, identifier, ip, deviceId, wl.getValue())) {
                 return true;
             }
         }
@@ -104,7 +104,7 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
 
     private boolean matchBlacklist(String type, String userId, String identifier, String ip, String deviceId) {
         for (RiskBlacklistDomainValueObj bl : blacklists) {
-            if (matchTarget(bl.type(), type, userId, identifier, ip, deviceId, bl.value())) {
+            if (matchTarget(bl.getType(), type, userId, identifier, ip, deviceId, bl.getValue())) {
                 return true;
             }
         }
@@ -162,37 +162,37 @@ public class RiskEngineImplDomainService implements RiskEngineDomainService {
 
     private boolean matchCondition(RuleConditionDomainValueObj condition, String userId, String identifier, String ip,
             String deviceId, String extraParams) {
-        String fieldValue = resolveField(condition.field(), userId, identifier, ip, deviceId, extraParams);
+        String fieldValue = resolveField(condition.getField(), userId, identifier, ip, deviceId, extraParams);
         if (fieldValue == null) {
-            return "is_null".equals(condition.op());
+            return "is_null".equals(condition.getOp());
         }
-        if ("is_null".equals(condition.op()) || "is_not_null".equals(condition.op())) {
-            return "is_not_null".equals(condition.op());
+        if ("is_null".equals(condition.getOp()) || "is_not_null".equals(condition.getOp())) {
+            return "is_not_null".equals(condition.getOp());
         }
-        switch (condition.op()) {
+        switch (condition.getOp()) {
             case "equals" :
-                return condition.value().equals(fieldValue);
+                return condition.getValue().equals(fieldValue);
             case "not_equals" :
-                return !condition.value().equals(fieldValue);
+                return !condition.getValue().equals(fieldValue);
             case "contains" :
-                return fieldValue.contains(condition.value());
+                return fieldValue.contains(condition.getValue());
             case "in" :
-                for (String v : condition.value().split(",")) {
+                for (String v : condition.getValue().split(",")) {
                     if (v.trim().equals(fieldValue)) {
                         return true;
                     }
                 }
                 return false;
             case "gt" :
-                return compareNumber(fieldValue, condition.value()) > 0;
+                return compareNumber(fieldValue, condition.getValue()) > 0;
             case "lt" :
-                return compareNumber(fieldValue, condition.value()) < 0;
+                return compareNumber(fieldValue, condition.getValue()) < 0;
             case "gte" :
-                return compareNumber(fieldValue, condition.value()) >= 0;
+                return compareNumber(fieldValue, condition.getValue()) >= 0;
             case "lte" :
-                return compareNumber(fieldValue, condition.value()) <= 0;
+                return compareNumber(fieldValue, condition.getValue()) <= 0;
             case "regex" :
-                return fieldValue.matches(condition.value());
+                return fieldValue.matches(condition.getValue());
             default :
                 return false;
         }

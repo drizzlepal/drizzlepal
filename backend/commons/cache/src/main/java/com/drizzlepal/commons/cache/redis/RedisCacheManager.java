@@ -44,7 +44,7 @@ public class RedisCacheManager implements CacheManager {
         return caches
                 .computeIfAbsent(name,
                         cacheName -> new RedisCache(specs.getOrDefault(cacheName,
-                                new RedisCacheConfig(cacheName, defaultConfig.keyPrefix(), defaultConfig.defaultTtl())),
+                                new RedisCacheConfig(cacheName, defaultConfig.getKeyPrefix(), defaultConfig.getDefaultTtl())),
                                 redisTemplate));
     }
 

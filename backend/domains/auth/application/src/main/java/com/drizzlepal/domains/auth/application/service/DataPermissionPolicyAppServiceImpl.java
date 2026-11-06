@@ -112,12 +112,12 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
             String operatorId) {
         long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.create");
-        if (command == null || command.policies() == null || command.policies().isEmpty()) {
+        if (command == null || command.getPolicies() == null || command.getPolicies().isEmpty()) {
             return List.of();
         }
         List<DataPermissionPolicyDomainAggregate> policies = new java.util.ArrayList<>();
         Set<String> seenIds = new java.util.HashSet<>();
-        for (CreateDataPermissionPolicyAppDto createCommand : command.policies()) {
+        for (CreateDataPermissionPolicyAppDto createCommand : command.getPolicies()) {
             if (createCommand.getId() != null && !seenIds.add(createCommand.getId())) {
                 throw new InvalidDataScopeExceptionDomainException("导入清单中存在重复策略 ID: " + createCommand.getId());
             }

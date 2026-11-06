@@ -47,9 +47,9 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
         RiskRuleDomainValueObj rule = ruleRepository.findById(id)
                 .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), name, scene, priority,
-                conditionsJson, action, message, rule.status(), rule.createdAt(), now, rule.createdBy(), operatorId,
-                rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), name, scene, priority,
+                conditionsJson, action, message, rule.getStatus(), rule.getCreatedAt(), now, rule.getCreatedBy(), operatorId,
+                rule.isDeleted());
         ruleRepository.update(updated);
         return updated;
     }
@@ -59,9 +59,9 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
         RiskRuleDomainValueObj rule = ruleRepository.findById(id)
                 .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(),
-                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(), "ACTIVE", rule.createdAt(), now,
-                rule.createdBy(), operatorId, rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), rule.getName(), rule.getScene(),
+                rule.getPriority(), rule.getConditionsJson(), rule.getAction(), rule.getMessage(), "ACTIVE", rule.getCreatedAt(), now,
+                rule.getCreatedBy(), operatorId, rule.isDeleted());
         ruleRepository.update(updated);
     }
 
@@ -70,9 +70,9 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
         RiskRuleDomainValueObj rule = ruleRepository.findById(id)
                 .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(),
-                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(), "INACTIVE", rule.createdAt(),
-                now, rule.createdBy(), operatorId, rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), rule.getName(), rule.getScene(),
+                rule.getPriority(), rule.getConditionsJson(), rule.getAction(), rule.getMessage(), "INACTIVE", rule.getCreatedAt(),
+                now, rule.getCreatedBy(), operatorId, rule.isDeleted());
         ruleRepository.update(updated);
     }
 
@@ -100,7 +100,7 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
     @Override
     public List<RiskRuleDomainValueObj> listEnabledByScene(String scene) {
         return ruleRepository.page(new RiskRuleQueryDomainValueObj(1, 1000, null, null, scene, "ACTIVE", null))
-                .getRecords().stream().sorted(Comparator.comparingInt(RiskRuleDomainValueObj::priority))
+                .getRecords().stream().sorted(Comparator.comparingInt(RiskRuleDomainValueObj::getPriority))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -114,7 +114,7 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
         List<RiskRuleDomainValueObj> records = page.getRecords();
         total = records.size();
         for (RiskRuleDomainValueObj rule : records) {
-            if ("ACTIVE".equals(rule.status())) {
+            if ("ACTIVE".equals(rule.getStatus())) {
                 enabled++;
             } else {
                 disabled++;

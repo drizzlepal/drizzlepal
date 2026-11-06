@@ -9,8 +9,94 @@ import com.drizzlepal.domains.common.api.command.RpcApiCommand;
  * 所有字段均可空，为空即不过滤；scene 为必填，用于匹配对应场景的风控规则。
  * </p>
  */
-public record RiskJudgeRpcApiCommand(String scene, String userId, String identifier, String ip, String deviceId,
-        String traceId, String extraParams) implements RpcApiCommand {
+public class RiskJudgeRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
+
+    private final String scene;
+
+    private final String userId;
+
+    private final String identifier;
+
+    private final String ip;
+
+    private final String deviceId;
+
+    private final String traceId;
+
+    private final String extraParams;
+
+    public RiskJudgeRpcApiCommand(String scene, String userId, String identifier, String ip, String deviceId,
+            String traceId, String extraParams) {
+        this.scene = scene;
+        this.userId = userId;
+        this.identifier = identifier;
+        this.ip = ip;
+        this.deviceId = deviceId;
+        this.traceId = traceId;
+        this.extraParams = extraParams;
+    }
+
+    public String getScene() {
+        return scene;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public String getIdentifier() {
+        return identifier;
+    }
+
+    public String getIp() {
+        return ip;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public String getTraceId() {
+        return traceId;
+    }
+
+    public String getExtraParams() {
+        return extraParams;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        RiskJudgeRpcApiCommand that = (RiskJudgeRpcApiCommand) o;
+        return scene.equals(that.scene) && userId.equals(that.userId) && identifier.equals(that.identifier)
+                && ip.equals(that.ip) && deviceId.equals(that.deviceId) && traceId.equals(that.traceId)
+                && extraParams.equals(that.extraParams);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = scene.hashCode();
+        result = 31 * result + userId.hashCode();
+        result = 31 * result + identifier.hashCode();
+        result = 31 * result + ip.hashCode();
+        result = 31 * result + deviceId.hashCode();
+        result = 31 * result + traceId.hashCode();
+        result = 31 * result + extraParams.hashCode();
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "RiskJudgeRpcApiCommand{scene='" + scene + "', userId='" + userId + "', identifier='" + identifier
+                + "', ip='" + ip + "', deviceId='" + deviceId + "', traceId='" + traceId + "', extraParams='"
+                + extraParams + "'}";
+    }
+
 }

@@ -24,20 +24,20 @@ public final class RiskRecordInfraAssembler implements InfrastructureAssembler {
     /** 领域记录转 DO（入库用）。 */
     public static RiskRuleInfraDataObj toDo(RiskRuleDomainValueObj record) {
         RiskRuleInfraDataObj dataObject = new RiskRuleInfraDataObj();
-        dataObject.setId(record.id());
-        dataObject.setCode(record.code());
-        dataObject.setName(record.name());
-        dataObject.setScene(record.scene());
-        dataObject.setPriority(record.priority());
-        dataObject.setConditionsJson(record.conditionsJson());
-        dataObject.setAction(record.action());
-        dataObject.setMessage(record.message());
-        dataObject.setStatus(record.status());
-        dataObject.setCreatedAt(record.createdAt());
-        dataObject.setUpdatedAt(record.updatedAt());
-        dataObject.setCreatedBy(record.createdBy());
-        dataObject.setUpdatedBy(record.updatedBy());
-        dataObject.setDeleted(record.deleted());
+        dataObject.setId(record.getId());
+        dataObject.setCode(record.getCode());
+        dataObject.setName(record.getName());
+        dataObject.setScene(record.getScene());
+        dataObject.setPriority(record.getPriority());
+        dataObject.setConditionsJson(record.getConditionsJson());
+        dataObject.setAction(record.getAction());
+        dataObject.setMessage(record.getMessage());
+        dataObject.setStatus(record.getStatus());
+        dataObject.setCreatedAt(record.getCreatedAt());
+        dataObject.setUpdatedAt(record.getUpdatedAt());
+        dataObject.setCreatedBy(record.getCreatedBy());
+        dataObject.setUpdatedBy(record.getUpdatedBy());
+        dataObject.setDeleted(record.isDeleted());
         return dataObject;
     }
 
@@ -53,21 +53,21 @@ public final class RiskRecordInfraAssembler implements InfrastructureAssembler {
     /** 领域记录转 DO（入库用）。 */
     public static RiskEventInfraDataObj toDo(RiskEventDomainValueObj record) {
         RiskEventInfraDataObj dataObject = new RiskEventInfraDataObj();
-        dataObject.setId(record.id());
-        dataObject.setScene(record.scene());
-        dataObject.setTraceId(record.traceId());
-        dataObject.setUserId(record.userId());
-        dataObject.setIdentifier(record.identifier());
-        dataObject.setIp(record.ip());
-        dataObject.setDeviceId(record.deviceId());
-        dataObject.setRiskScore(record.riskScore());
-        dataObject.setRiskLevel(record.riskLevel());
-        dataObject.setDecision(record.decision());
-        dataObject.setHitRuleCodesJson(record.hitRuleCodesJson());
-        dataObject.setMessage(record.message());
-        dataObject.setOccurredAt(record.occurredAt());
-        dataObject.setCreatedAt(record.createdAt());
-        dataObject.setCreatedBy(record.createdBy());
+        dataObject.setId(record.getId());
+        dataObject.setScene(record.getScene());
+        dataObject.setTraceId(record.getTraceId());
+        dataObject.setUserId(record.getUserId());
+        dataObject.setIdentifier(record.getIdentifier());
+        dataObject.setIp(record.getIp());
+        dataObject.setDeviceId(record.getDeviceId());
+        dataObject.setRiskScore(record.getRiskScore());
+        dataObject.setRiskLevel(record.getRiskLevel());
+        dataObject.setDecision(record.getDecision());
+        dataObject.setHitRuleCodesJson(record.getHitRuleCodesJson());
+        dataObject.setMessage(record.getMessage());
+        dataObject.setOccurredAt(record.getOccurredAt());
+        dataObject.setCreatedAt(record.getCreatedAt());
+        dataObject.setCreatedBy(record.getCreatedBy());
         return dataObject;
     }
 
@@ -83,14 +83,14 @@ public final class RiskRecordInfraAssembler implements InfrastructureAssembler {
     /** 领域记录转 DO（入库用）。 */
     public static RiskBlacklistInfraDataObj toDo(RiskBlacklistDomainValueObj record) {
         RiskBlacklistInfraDataObj dataObject = new RiskBlacklistInfraDataObj();
-        dataObject.setId(record.id());
-        dataObject.setType(record.type());
-        dataObject.setValue(record.value());
-        dataObject.setReason(record.reason());
-        dataObject.setExpiredAt(record.expiredAt());
-        dataObject.setCreatedAt(record.createdAt());
-        dataObject.setCreatedBy(record.createdBy());
-        dataObject.setDeleted(record.deleted());
+        dataObject.setId(record.getId());
+        dataObject.setType(record.getType());
+        dataObject.setValue(record.getValue());
+        dataObject.setReason(record.getReason());
+        dataObject.setExpiredAt(record.getExpiredAt());
+        dataObject.setCreatedAt(record.getCreatedAt());
+        dataObject.setCreatedBy(record.getCreatedBy());
+        dataObject.setDeleted(record.isDeleted());
         return dataObject;
     }
 
@@ -104,14 +104,14 @@ public final class RiskRecordInfraAssembler implements InfrastructureAssembler {
     /** 领域记录转 DO（入库用）。 */
     public static RiskWhitelistInfraDataObj toDo(RiskWhitelistDomainValueObj record) {
         RiskWhitelistInfraDataObj dataObject = new RiskWhitelistInfraDataObj();
-        dataObject.setId(record.id());
-        dataObject.setType(record.type());
-        dataObject.setValue(record.value());
-        dataObject.setReason(record.reason());
-        dataObject.setExpiredAt(record.expiredAt());
-        dataObject.setCreatedAt(record.createdAt());
-        dataObject.setCreatedBy(record.createdBy());
-        dataObject.setDeleted(record.deleted());
+        dataObject.setId(record.getId());
+        dataObject.setType(record.getType());
+        dataObject.setValue(record.getValue());
+        dataObject.setReason(record.getReason());
+        dataObject.setExpiredAt(record.getExpiredAt());
+        dataObject.setCreatedAt(record.getCreatedAt());
+        dataObject.setCreatedBy(record.getCreatedBy());
+        dataObject.setDeleted(record.isDeleted());
         return dataObject;
     }
 

@@ -4,25 +4,54 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 
 import java.time.LocalDateTime;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 /**
  * 系统数据备份记录响应。
- *
- * @param id
- *        备份记录标识
- * @param fileName
- *        备份文件名称
- * @param fileSize
- *        文件字节数
- * @param tableCount
- *        表数量
- * @param rowCount
- *        总行数
- * @param objectCount
- *        对象存储对象数量
- * @param objectBytes
- *        对象存储字节总量
- * @param createdAt
- *        创建时间
  */
-public record SystemBackupDto(String id, String fileName, Long fileSize, Integer tableCount, Long rowCount,
-        Integer objectCount, Long objectBytes, LocalDateTime createdAt) implements InfrastructureResponse {}
+@Data
+@AllArgsConstructor
+public class SystemBackupDto implements InfrastructureResponse {
+
+    /**
+     * 备份记录 ID。
+     */
+    String id;
+
+    /**
+     * 备份文件名。
+     */
+    String fileName;
+
+    /**
+     * 备份文件大小（字节）。
+     */
+    Long fileSize;
+
+    /**
+     * 备份表数量。
+     */
+    Integer tableCount;
+
+    /**
+     * 备份行数。
+     */
+    Long rowCount;
+
+    /**
+     * 备份对象数量。
+     */
+    Integer objectCount;
+
+    /**
+     * 备份对象字节数。
+     */
+    Long objectBytes;
+
+    /**
+     * 创建时间。
+     */
+    LocalDateTime createdAt;
+
+}

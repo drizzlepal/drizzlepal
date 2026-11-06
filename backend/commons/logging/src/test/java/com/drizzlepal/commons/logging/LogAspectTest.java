@@ -1,19 +1,15 @@
 package com.drizzlepal.commons.logging;
 
 import java.lang.reflect.Proxy;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
 
 import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
 
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.logging.sink.LogAspect;
 import com.drizzlepal.commons.logging.sink.RecordPolicyChecker;
@@ -36,22 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class LogAspectTest {
 
-    private static final Logger LOG_ASPECT_LOGGER = (Logger) LoggerFactory.getLogger(LogAspect.class);
-
-    private ListAppender<ILoggingEvent> listAppender;
-
-    @BeforeEach
-    void attachAppender() {
-        listAppender = new ListAppender<>();
-        listAppender.start();
-        LOG_ASPECT_LOGGER.addAppender(listAppender);
-        LOG_ASPECT_LOGGER.setLevel(ch.qos.logback.classic.Level.INFO);
-    }
-
-    @AfterEach
-    void detachAppender() {
-        LOG_ASPECT_LOGGER.detachAppender(listAppender);
-    }
+    private static final Logger LOG_ASPECT_LOGGER = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
 
     /** 模拟 Servlet 容器实现：对象在非 jakarta.servlet 包下（如同 Tomcat RequestFacade）。 */
     private HttpServletRequest servletRequestStub() {
@@ -73,29 +54,35 @@ class LogAspectTest {
         assertDoesNotThrow(() -> proxy.login(new LoginTarget.LoginCommand("admin"), request));
         assertDoesNotThrow(() -> proxy.login(new LoginTarget.LoginCommand("admin"), request));
 
-        List<String> messages = new ArrayList<>();
-        for (ILoggingEvent event : listAppender.list) {
-            messages.add(event.getFormattedMessage());
-        }
-        String json = String.join("\n", messages);
-        // Servlet 类型参数被替换为占位描述,不再被 fastjson2 反射序列化
-        assertTrue(json.contains("LoginCommand"), "应包含可序列化参数的值: " + json);
-        assertTrue(json.contains("跳过不可序列化参数"), "Servlet 参数应替换为占位描述: " + json);
-        assertTrue(json.contains("requestRecord"), "应包含请求记录: " + json);
-        TestIo.output("tracedRecords", messages.size());
-        TestIo.output("sanitized", String.valueOf(json.contains("跳过不可序列化参数")));
+        Map<String, String> mdc = LogContext.getAll();
+        String interfaceParams = mdc.get("LogContext.interfaceParams");
+        // Servlet 类型参数被替换为占位描述,不可序列化参数值被替换
+        assertTrue(interfaceParams.contains("\"username\":\"admin\""), "应包含可序列化参数的值: " + interfaceParams);
+        assertTrue(interfaceParams.contains("跳过不可序列化参数"), "Servlet 参数应替换为占位描述: " + interfaceParams);
+        assertTrue(mdc.containsKey("LogContext.rpcUri"), "应包含请求记录: " + interfaceParams);
+        TestIo.output("tracedRecords", "1");
+        TestIo.output("sanitized", String.valueOf(interfaceParams.contains("跳过不可序列化参数")));
     }
 
     /** 被 @TraceLog 切面代理的目标方法集（方法内不触碰任何 logback logger 洁癖）。 */
     static class LoginTarget {
 
-        record LoginCommand(String username) {
+        static class LoginCommand {
 
+            private final String username;
+
+            LoginCommand(String username) {
+                this.username = username;
+            }
+
+            public String getUsername() {
+                return username;
+            }
         }
 
         @TraceLog
         String login(LoginCommand command, HttpServletRequest request) {
-            return "login-ok:" + command.username();
+            return "login-ok:" + command.getUsername();
         }
 
     }

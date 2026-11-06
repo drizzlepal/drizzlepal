@@ -57,8 +57,8 @@ public class RiskEventInfraController implements InfrastructureController {
 
     private RiskEventInfraResult toResponse(
             com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj event) {
-        return new RiskEventInfraResult(event.id(), event.scene(), event.traceId(), event.userId(), event.identifier(),
-                event.ip(), event.deviceId(), event.riskScore(), event.riskLevel(), event.decision(),
-                event.hitRuleCodesJson(), event.message(), event.occurredAt(), event.createdAt());
+        return new RiskEventInfraResult(event.getId(), event.getScene(), event.getTraceId(), event.getUserId(), event.getIdentifier(),
+                event.getIp(), event.getDeviceId(), event.getRiskScore(), event.getRiskLevel(), event.getDecision(),
+                event.getHitRuleCodesJson(), event.getMessage(), event.getOccurredAt(), event.getCreatedAt());
     }
 }

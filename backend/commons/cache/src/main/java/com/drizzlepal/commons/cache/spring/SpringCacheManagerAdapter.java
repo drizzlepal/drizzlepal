@@ -102,7 +102,7 @@ public class SpringCacheManagerAdapter implements org.springframework.cache.Cach
 
         @Override
         public boolean invalidate() {
-            long sizeBefore = delegate.stats().hitCount() + delegate.stats().missCount();
+            long sizeBefore = delegate.stats().getHitCount() + delegate.stats().getMissCount();
             delegate.clear();
             return sizeBefore > 0;
         }

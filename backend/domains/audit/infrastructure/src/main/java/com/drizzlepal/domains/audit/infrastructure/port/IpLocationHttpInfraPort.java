@@ -57,8 +57,8 @@ public class IpLocationHttpInfraPort implements IpLocationInfraPort {
         }
         String ip = clientIp.trim();
         IpLocationCacheEntryInfraPort entry = cache.get(ip);
-        if (entry != null && entry.expiresAt() > System.currentTimeMillis()) {
-            return entry.location();
+        if (entry != null && entry.getExpiresAt() > System.currentTimeMillis()) {
+            return entry.getLocation();
         }
         IpLocationResultInfraPort location = enabled && isPublicAddress(ip) ? requestLocation(ip)
                 : IpLocationResultInfraPort.unknown();
@@ -92,7 +92,7 @@ public class IpLocationHttpInfraPort implements IpLocationInfraPort {
         if (cache.size() >= MAX_CACHE_SIZE) {
             cache.clear();
         }
-        long ttl = location.known() ? POSITIVE_TTL_MS : NEGATIVE_TTL_MS;
+        long ttl = location.getCountry() != null ? POSITIVE_TTL_MS : NEGATIVE_TTL_MS;
         cache.put(ip, new IpLocationCacheEntryInfraPort(location, System.currentTimeMillis() + ttl));
     }
 

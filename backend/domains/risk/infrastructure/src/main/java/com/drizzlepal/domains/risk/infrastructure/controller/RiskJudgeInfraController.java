@@ -44,12 +44,12 @@ public class RiskJudgeInfraController implements InfrastructureController {
                 traceId, extraParams);
         String hitRuleCodesJson;
         try {
-            hitRuleCodesJson = new ObjectMapper().writeValueAsString(result.hitRuleCodes());
+            hitRuleCodesJson = new ObjectMapper().writeValueAsString(result.getHitRuleCodes());
         } catch (Exception e) {
             hitRuleCodesJson = "[]";
         }
-        RiskJudgeInfraResult response = new RiskJudgeInfraResult(result.decision().name(), result.level().name(),
-                result.score(), hitRuleCodesJson, result.message(), traceId, null);
+        RiskJudgeInfraResult response = new RiskJudgeInfraResult(result.getDecision().name(), result.getLevel().name(),
+                result.getScore(), hitRuleCodesJson, result.getMessage(), traceId, null);
         return ResponseEntity.ok(response);
     }
 }

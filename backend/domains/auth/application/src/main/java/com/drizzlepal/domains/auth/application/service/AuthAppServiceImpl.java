@@ -367,10 +367,10 @@ public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
         }
         try {
             SettingAppDto result = settingValueService.getSystemSetting(code);
-            if (result == null || result.valueJson() == null || result.valueJson().isBlank()) {
+            if (result == null || result.getValueJson() == null || result.getValueJson().isBlank()) {
                 return fallback;
             }
-            String raw = result.valueJson().trim();
+            String raw = result.getValueJson().trim();
             if ((raw.startsWith("\"") && raw.endsWith("\"")) || (raw.startsWith("'") && raw.endsWith("'"))) {
                 raw = raw.substring(1, raw.length() - 1).trim();
             }

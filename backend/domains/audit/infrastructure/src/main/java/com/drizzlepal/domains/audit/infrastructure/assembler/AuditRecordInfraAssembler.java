@@ -22,24 +22,24 @@ public final class AuditRecordInfraAssembler implements InfrastructureAssembler 
     /** 领域记录转 DO（入库用）。 */
     public static OperationLogInfraDataObj toDo(OperationAuditRecordDomainValueObj record) {
         OperationLogInfraDataObj dataObject = new OperationLogInfraDataObj();
-        dataObject.setId(record.id());
-        dataObject.setTraceId(record.traceId());
-        dataObject.setOccurredAt(record.occurredAt());
-        dataObject.setUserId(record.userId());
-        dataObject.setUsername(record.username());
-        dataObject.setModule(record.module());
-        dataObject.setAction(record.action());
-        dataObject.setMethod(record.method());
-        dataObject.setPath(record.path());
-        dataObject.setTargetType(record.targetType());
-        dataObject.setTargetId(record.targetId());
-        dataObject.setParamsDigest(record.paramsDigest());
-        dataObject.setResult(record.result());
-        dataObject.setErrorCode(record.errorCode());
-        dataObject.setClientIp(record.clientIp());
-        dataObject.setUserAgent(record.userAgent());
-        dataObject.setDeviceId(record.deviceId());
-        dataObject.setCostMs(record.costMs());
+        dataObject.setId(record.getId());
+        dataObject.setTraceId(record.getTraceId());
+        dataObject.setOccurredAt(record.getOccurredAt());
+        dataObject.setUserId(record.getUserId());
+        dataObject.setUsername(record.getUsername());
+        dataObject.setModule(record.getModule());
+        dataObject.setAction(record.getAction());
+        dataObject.setMethod(record.getMethod());
+        dataObject.setPath(record.getPath());
+        dataObject.setTargetType(record.getTargetType());
+        dataObject.setTargetId(record.getTargetId());
+        dataObject.setParamsDigest(record.getParamsDigest());
+        dataObject.setResult(record.getResult());
+        dataObject.setErrorCode(record.getErrorCode());
+        dataObject.setClientIp(record.getClientIp());
+        dataObject.setUserAgent(record.getUserAgent());
+        dataObject.setDeviceId(record.getDeviceId());
+        dataObject.setCostMs(record.getCostMs());
         dataObject.setCreatedAt(LocalDateTime.now());
         return dataObject;
     }
@@ -63,19 +63,19 @@ public final class AuditRecordInfraAssembler implements InfrastructureAssembler 
     /** 领域记录转 DO（入库用）。 */
     public static LoginLogInfraDataObj toDo(LoginAuditRecordDomainValueObj record) {
         LoginLogInfraDataObj dataObject = new LoginLogInfraDataObj();
-        dataObject.setId(record.id());
-        dataObject.setTraceId(record.traceId());
-        dataObject.setOccurredAt(record.occurredAt());
-        dataObject.setEvent(record.eventType());
-        dataObject.setIdentifier(record.identifier());
-        dataObject.setUserId(record.userId());
-        dataObject.setUsername(record.username());
-        dataObject.setSessionId(record.sessionId());
-        dataObject.setTerminal(record.terminal());
-        dataObject.setDeviceId(record.deviceId());
-        dataObject.setClientIp(record.clientIp());
-        dataObject.setUserAgent(record.userAgent());
-        dataObject.setFailReason(record.failReason());
+        dataObject.setId(record.getId());
+        dataObject.setTraceId(record.getTraceId());
+        dataObject.setOccurredAt(record.getOccurredAt());
+        dataObject.setEvent(record.getEventType());
+        dataObject.setIdentifier(record.getIdentifier());
+        dataObject.setUserId(record.getUserId());
+        dataObject.setUsername(record.getUsername());
+        dataObject.setSessionId(record.getSessionId());
+        dataObject.setTerminal(record.getTerminal());
+        dataObject.setDeviceId(record.getDeviceId());
+        dataObject.setClientIp(record.getClientIp());
+        dataObject.setUserAgent(record.getUserAgent());
+        dataObject.setFailReason(record.getFailReason());
         dataObject.setCreatedAt(LocalDateTime.now());
         return dataObject;
     }
@@ -96,16 +96,16 @@ public final class AuditRecordInfraAssembler implements InfrastructureAssembler 
     /** 领域记录转 DO（入库用）。 */
     public static RuntimeLogInfraDataObj toDo(RuntimeLogRecordDomainValueObj record) {
         RuntimeLogInfraDataObj dataObject = new RuntimeLogInfraDataObj();
-        dataObject.setId(record.id());
-        dataObject.setOccurredAt(record.occurredAt());
-        dataObject.setLevel(record.level());
-        dataObject.setTraceId(record.traceId());
-        dataObject.setService(record.service());
-        dataObject.setLogger(record.logger());
-        dataObject.setThread(record.thread());
-        dataObject.setMessage(record.message());
-        dataObject.setException(record.exception());
-        dataObject.setDeviceId(record.deviceId());
+        dataObject.setId(record.getId());
+        dataObject.setOccurredAt(record.getOccurredAt());
+        dataObject.setLevel(record.getLevel());
+        dataObject.setTraceId(record.getTraceId());
+        dataObject.setService(record.getService());
+        dataObject.setLogger(record.getLogger());
+        dataObject.setThread(record.getThread());
+        dataObject.setMessage(record.getMessage());
+        dataObject.setException(record.getException());
+        dataObject.setDeviceId(record.getDeviceId());
         dataObject.setCreatedAt(LocalDateTime.now());
         return dataObject;
     }

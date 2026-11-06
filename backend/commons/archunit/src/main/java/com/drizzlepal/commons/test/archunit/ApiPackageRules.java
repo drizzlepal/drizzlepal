@@ -14,11 +14,13 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 public class ApiPackageRules extends ArchUnitRuleAbstract {
 
+    /** API 层不得依赖内层（domain/application/infrastructure/bootstrap）。 */
     @ArchTest
     static final ArchRule api_must_not_depend_on_inner_layers = noClasses().that(inLayer("api")).should()
             .dependOnClassesThat(inLayer("domain", "application", "infrastructure", "bootstrap"))
             .because("api 是对外契约，不能暴露领域对象或实现细节").allowEmptyShould(true);
 
+    /** API 层类须实现基层约束（arch interfaces / 契约）。 */
     @ArchTest
     static final ArchRule api_should_implement_base = classes().that().resideInAPackage("com.drizzlepal.domains..api..")
             .and().resideOutsideOfPackage("com.drizzlepal.domains.common..").and()

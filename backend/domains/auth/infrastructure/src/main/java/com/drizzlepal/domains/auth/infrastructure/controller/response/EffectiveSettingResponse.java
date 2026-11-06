@@ -4,8 +4,32 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 
 import java.time.LocalDateTime;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 /** 生效设置响应。 */
-public record EffectiveSettingResponse(String key, String valueJson, LocalDateTime createdAt,
-        LocalDateTime updatedAt) implements InfrastructureResponse {
-    // 纯数据载体，无额外行为
+@Data
+@AllArgsConstructor
+public class EffectiveSettingResponse implements InfrastructureResponse {
+
+    /**
+     * 设置项键名。
+     */
+    String key;
+
+    /**
+     * 设置项值 JSON 字符串。
+     */
+    String valueJson;
+
+    /**
+     * 创建时间。
+     */
+    LocalDateTime createdAt;
+
+    /**
+     * 更新时间。
+     */
+    LocalDateTime updatedAt;
+
 }

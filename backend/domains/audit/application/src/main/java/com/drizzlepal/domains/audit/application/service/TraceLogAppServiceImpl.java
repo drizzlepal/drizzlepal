@@ -106,18 +106,18 @@ public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationSe
         LocalDateTime from = to.minusHours(24);
         List<AuditTraceEntryAppDto> entries = new ArrayList<>();
         for (OperationAuditRecordDomainValueObj record : operationRepository.findByTraceId(traceId, from, to)) {
-            entries.add(new AuditTraceEntryAppDto("OPERATION", record.occurredAt(), record.result(),
-                    moduleAction(record.module(), record.action()), describeOperation(record)));
+            entries.add(new AuditTraceEntryAppDto("OPERATION", record.getOccurredAt(), record.getResult(),
+                    moduleAction(record.getModule(), record.getAction()), describeOperation(record)));
         }
         for (LoginAuditRecordDomainValueObj record : loginRepository.findByTraceId(traceId, from, to)) {
-            entries.add(new AuditTraceEntryAppDto("LOGIN", record.occurredAt(), record.eventType(),
-                    describeEvent(record.eventType()), describeLogin(record)));
+            entries.add(new AuditTraceEntryAppDto("LOGIN", record.getOccurredAt(), record.getEventType(),
+                    describeEvent(record.getEventType()), describeLogin(record)));
         }
         for (RuntimeLogRecordDomainValueObj record : runtimeRepository.findByTraceId(traceId, from, to)) {
-            entries.add(new AuditTraceEntryAppDto("RUNTIME", record.occurredAt(), record.level(), record.logger(),
-                    record.message()));
+            entries.add(new AuditTraceEntryAppDto("RUNTIME", record.getOccurredAt(), record.getLevel(), record.getLogger(),
+                    record.getMessage()));
         }
-        entries.sort(Comparator.comparing(AuditTraceEntryAppDto::occurredAt));
+        entries.sort(Comparator.comparing(AuditTraceEntryAppDto::getOccurredAt));
         return new AuditTraceViewAppDto(traceId, List.copyOf(entries));
     }
 
@@ -152,21 +152,21 @@ public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationSe
 
     private void mergeOperationRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
         for (RegionStatDomainValueObj row : operationRepository.regionStatsSince(since)) {
-            merged.put(regionKey(row), new RegionStatAppDto(row.province(), row.city(), row.operationCount(), 0L,
-                    row.uniqueIpCount(), row.errorCount()));
+            merged.put(regionKey(row), new RegionStatAppDto(row.getProvince(), row.getCity(), row.getOperationCount(), 0L,
+                    row.getUniqueIpCount(), row.getErrorCount()));
         }
     }
 
     private void mergeLoginRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
         for (RegionStatDomainValueObj row : loginRepository.regionStatsSince(since)) {
             merged.computeIfAbsent(regionKey(row),
-                    key -> new RegionStatAppDto(row.province(), row.city(), 0L, 0L, 0L, 0L))
-                    .addLoginCount(row.loginCount());
+                    key -> new RegionStatAppDto(row.getProvince(), row.getCity(), 0L, 0L, 0L, 0L))
+                    .addLoginCount(row.getLoginCount());
         }
     }
 
     private String regionKey(RegionStatDomainValueObj row) {
-        return row.province() + "|" + (row.city() == null ? "" : row.city());
+        return row.getProvince() + "|" + (row.getCity() == null ? "" : row.getCity());
     }
 
     private String moduleAction(String module, String action) {
@@ -174,7 +174,7 @@ public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationSe
     }
 
     private String describeOperation(OperationAuditRecordDomainValueObj record) {
-        return record.method() + " " + record.path() + (record.userId() != null ? " user=" + record.userId() : "");
+        return record.getMethod() + " " + record.getPath() + (record.getUserId() != null ? " user=" + record.getUserId() : "");
     }
 
     private String describeEvent(String eventType) {
@@ -191,14 +191,14 @@ public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationSe
 
     private String describeLogin(LoginAuditRecordDomainValueObj record) {
         StringBuilder summary = new StringBuilder();
-        if (record.identifier() != null) {
-            summary.append("identifier=").append(record.identifier()).append(' ');
+        if (record.getIdentifier() != null) {
+            summary.append("identifier=").append(record.getIdentifier()).append(' ');
         }
-        if (record.userId() != null) {
-            summary.append("user=").append(record.userId()).append(' ');
+        if (record.getUserId() != null) {
+            summary.append("user=").append(record.getUserId()).append(' ');
         }
-        if (record.clientIp() != null) {
-            summary.append("ip=").append(record.clientIp());
+        if (record.getClientIp() != null) {
+            summary.append("ip=").append(record.getClientIp());
         }
         return summary.toString();
     }

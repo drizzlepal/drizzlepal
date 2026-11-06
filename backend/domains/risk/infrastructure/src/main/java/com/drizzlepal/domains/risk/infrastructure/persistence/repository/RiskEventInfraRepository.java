@@ -46,36 +46,36 @@ public class RiskEventInfraRepository implements RiskEventRepositoryDomainReposi
 
     @Override
     public PageResult<RiskEventDomainValueObj> page(RiskEventQueryDomainValueObj query) {
-        Page<RiskEventInfraDataObj> page = new Page<>(query.page(), query.size());
+        Page<RiskEventInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
         LambdaQueryWrapper<RiskEventInfraDataObj> wrapper = new LambdaQueryWrapper<>();
-        if (query.timeFrom() != null) {
-            wrapper.ge(RiskEventInfraDataObj::getOccurredAt, query.timeFrom());
+        if (query.getTimeFrom() != null) {
+            wrapper.ge(RiskEventInfraDataObj::getOccurredAt, query.getTimeFrom());
         }
-        if (query.timeTo() != null) {
-            wrapper.le(RiskEventInfraDataObj::getOccurredAt, query.timeTo());
+        if (query.getTimeTo() != null) {
+            wrapper.le(RiskEventInfraDataObj::getOccurredAt, query.getTimeTo());
         }
-        if (query.scene() != null && !query.scene().isBlank()) {
-            wrapper.eq(RiskEventInfraDataObj::getScene, query.scene());
+        if (query.getScene() != null && !query.getScene().isBlank()) {
+            wrapper.eq(RiskEventInfraDataObj::getScene, query.getScene());
         }
-        if (query.riskLevel() != null && !query.riskLevel().isBlank()) {
-            wrapper.eq(RiskEventInfraDataObj::getRiskLevel, query.riskLevel());
+        if (query.getRiskLevel() != null && !query.getRiskLevel().isBlank()) {
+            wrapper.eq(RiskEventInfraDataObj::getRiskLevel, query.getRiskLevel());
         }
-        if (query.decision() != null && !query.decision().isBlank()) {
-            wrapper.eq(RiskEventInfraDataObj::getDecision, query.decision());
+        if (query.getDecision() != null && !query.getDecision().isBlank()) {
+            wrapper.eq(RiskEventInfraDataObj::getDecision, query.getDecision());
         }
-        if (query.userId() != null && !query.userId().isBlank()) {
-            wrapper.eq(RiskEventInfraDataObj::getUserId, query.userId());
+        if (query.getUserId() != null && !query.getUserId().isBlank()) {
+            wrapper.eq(RiskEventInfraDataObj::getUserId, query.getUserId());
         }
-        if (query.identifier() != null && !query.identifier().isBlank()) {
-            wrapper.like(RiskEventInfraDataObj::getIdentifier, query.identifier());
+        if (query.getIdentifier() != null && !query.getIdentifier().isBlank()) {
+            wrapper.like(RiskEventInfraDataObj::getIdentifier, query.getIdentifier());
         }
-        if (query.traceId() != null && !query.traceId().isBlank()) {
-            wrapper.eq(RiskEventInfraDataObj::getTraceId, query.traceId());
+        if (query.getTraceId() != null && !query.getTraceId().isBlank()) {
+            wrapper.eq(RiskEventInfraDataObj::getTraceId, query.getTraceId());
         }
-        if (query.keyword() != null && !query.keyword().isBlank()) {
+        if (query.getKeyword() != null && !query.getKeyword().isBlank()) {
             wrapper.and(w -> {
-                w.like(RiskEventInfraDataObj::getIdentifier, query.keyword()).or()
-                        .like(RiskEventInfraDataObj::getMessage, query.keyword());
+                w.like(RiskEventInfraDataObj::getIdentifier, query.getKeyword()).or()
+                        .like(RiskEventInfraDataObj::getMessage, query.getKeyword());
             });
         }
         wrapper.orderByDesc(RiskEventInfraDataObj::getOccurredAt);

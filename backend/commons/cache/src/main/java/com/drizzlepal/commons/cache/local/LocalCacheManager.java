@@ -38,9 +38,9 @@ public class LocalCacheManager implements CacheManager {
                 cacheName -> new LocalCache(specs.getOrDefault(cacheName,
                         defaultConfig == null
                                 ? LocalCacheConfig.ofDefault(cacheName)
-                                : new LocalCacheConfig(cacheName, defaultConfig.capacity(),
-                                        defaultConfig.expireAfterWrite(), defaultConfig.expireAfterAccess(),
-                                        defaultConfig.policy()))));
+                                : new LocalCacheConfig(cacheName, defaultConfig.getCapacity(),
+                                        defaultConfig.getExpireAfterWrite(), defaultConfig.getExpireAfterAccess(),
+                                        defaultConfig.getPolicy()))));
     }
 
     @Override

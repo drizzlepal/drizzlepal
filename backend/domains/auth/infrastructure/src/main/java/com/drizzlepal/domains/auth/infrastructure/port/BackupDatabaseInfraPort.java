@@ -81,7 +81,7 @@ public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, In
     public long readTableRows(TableIdentityDomainValueObj table, TableMetadataDomainValueObj metadata,
             RowConsumerDomainPort consumer) {
         String sql = "SELECT * FROM " + table.quoteIdentifier(true) + "." + table.quoteIdentifier(false);
-        int columnCount = metadata.columns().size();
+        int columnCount = metadata.getColumns().size();
         long rowCount = 0;
         try (Connection connection = dataSource.getConnection()) {
             boolean originalAutoCommit = connection.getAutoCommit();
@@ -104,7 +104,7 @@ public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, In
                 connection.setAutoCommit(originalAutoCommit);
             }
         } catch (SQLException e) {
-            throw new BackupDatabaseInfraException("读取备份表数据失败 " + table.key() + ": " + e.getMessage(), e);
+            throw new BackupDatabaseInfraException("读取备份表数据失败 " + table.getKey() + ": " + e.getMessage(), e);
         }
         return rowCount;
     }
@@ -136,15 +136,15 @@ public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, In
         List<String> columns = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, table.schema());
-            statement.setString(2, table.table());
+            statement.setString(1, table.getSchema());
+            statement.setString(2, table.getTable());
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     columns.add(resultSet.getString(1));
                 }
             }
         } catch (SQLException e) {
-            throw new BackupDatabaseInfraException("读取表列信息失败 " + table.key() + ": " + e.getMessage(), e);
+            throw new BackupDatabaseInfraException("读取表列信息失败 " + table.getKey() + ": " + e.getMessage(), e);
         }
         return columns;
     }
@@ -200,7 +200,7 @@ public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, In
                         resultSet.getString(2));
                 TableIdentityDomainValueObj parent = new TableIdentityDomainValueObj(resultSet.getString(3),
                         resultSet.getString(4));
-                parentsByTable.computeIfAbsent(child.key(), key -> new ArrayList<>()).add(parent);
+                parentsByTable.computeIfAbsent(child.getKey(), key -> new ArrayList<>()).add(parent);
             }
         } catch (SQLException e) {
             throw new BackupDatabaseInfraException("读取外键依赖失败: " + e.getMessage(), e);
@@ -231,12 +231,12 @@ public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, In
 
     private void executeStatements(Connection connection, List<ScriptFileDomainValueObj> files) {
         for (ScriptFileDomainValueObj file : files) {
-            for (int i = 0; i < file.statements().size(); i++) {
+            for (int i = 0; i < file.getStatements().size(); i++) {
                 try (Statement statement = connection.createStatement()) {
-                    statement.execute(file.statements().get(i));
+                    statement.execute(file.getStatements().get(i));
                 } catch (SQLException e) {
                     rollbackQuietly(connection);
-                    throw new BackupImportFailedAppException("导入脚本执行失败 file=" + file.name() + " statementIndex="
+                    throw new BackupImportFailedAppException("导入脚本执行失败 file=" + file.getName() + " statementIndex="
                             + (i + 1) + " message=" + e.getMessage(), e);
                 }
             }

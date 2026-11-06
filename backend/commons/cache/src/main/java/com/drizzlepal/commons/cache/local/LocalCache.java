@@ -48,12 +48,12 @@ public class LocalCache implements Cache {
      */
     public LocalCache(LocalCacheConfig config) {
         this.config = config;
-        this.strategy = EvictionStrategyFactory.create(config.policy());
+        this.strategy = EvictionStrategyFactory.create(config.getPolicy());
     }
 
     @Override
     public String name() {
-        return config.name();
+        return config.getName();
     }
 
     @Override
@@ -170,7 +170,7 @@ public class LocalCache implements Cache {
 
     private long resolveExpireAt(java.time.Duration ttl) {
         long expireAt = 0L;
-        java.time.Duration write = ttl != null ? ttl : config.expireAfterWrite();
+        java.time.Duration write = ttl != null ? ttl : config.getExpireAfterWrite();
         if (write != null) {
             expireAt = System.currentTimeMillis() + write.toMillis();
         }
@@ -178,7 +178,7 @@ public class LocalCache implements Cache {
     }
 
     private void touch(String key, Entry entry) {
-        java.time.Duration access = config.expireAfterAccess();
+        java.time.Duration access = config.getExpireAfterAccess();
         if (access != null) {
             long accessExpireAt = System.currentTimeMillis() + access.toMillis();
             if (accessExpireAt > entry.expireAtMillis) {
@@ -189,12 +189,12 @@ public class LocalCache implements Cache {
     }
 
     private void evictForCapacity() {
-        if (strategy.size() <= config.capacity()) {
+        if (strategy.size() <= config.getCapacity()) {
             return;
         }
         evictionLock.lock();
         try {
-            while (strategy.size() > config.capacity()) {
+            while (strategy.size() > config.getCapacity()) {
                 String candidate = strategy.evictCandidate();
                 if (candidate == null) {
                     break;

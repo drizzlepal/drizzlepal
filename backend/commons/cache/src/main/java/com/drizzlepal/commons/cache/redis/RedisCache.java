@@ -58,7 +58,7 @@ public class RedisCache implements Cache {
 
     @Override
     public String name() {
-        return config.name();
+        return config.getName();
     }
 
     @Override
@@ -134,7 +134,7 @@ public class RedisCache implements Cache {
         }
         try {
             byte[] payload = objectMapper.writeValueAsBytes(envelope(value));
-            Duration effective = ttl != null ? ttl : config.defaultTtl();
+            Duration effective = ttl != null ? ttl : config.getDefaultTtl();
             if (effective != null && !effective.isNegative() && !effective.isZero()) {
                 redisTemplate.opsForValue().set(config.fullKey(key), payload, effective);
             } else {
@@ -152,7 +152,7 @@ public class RedisCache implements Cache {
 
     @Override
     public void clear() {
-        Set<String> keys = redisTemplate.keys(config.keyPrefix() + config.name() + ":*");
+        Set<String> keys = redisTemplate.keys(config.getKeyPrefix() + config.getName() + ":*");
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
         }

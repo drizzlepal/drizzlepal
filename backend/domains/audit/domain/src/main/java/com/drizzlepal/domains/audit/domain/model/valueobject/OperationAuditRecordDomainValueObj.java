@@ -11,7 +11,189 @@ import java.time.LocalDateTime;
  * 不可变事件，只追加不修改；失败事件缺失 error_code 表示被拒绝时的原始异常类型未知。
  * </p>
  */
-public record OperationAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String userId,
-        String username, String module, String action, String method, String path, String targetType, String targetId,
-        String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
-        int costMs) implements DomainValueObject {}
+public class OperationAuditRecordDomainValueObj implements DomainValueObject {
+
+    private final String id;
+
+    private final String traceId;
+
+    private final LocalDateTime occurredAt;
+
+    private final String userId;
+
+    private final String username;
+
+    private final String module;
+
+    private final String action;
+
+    private final String method;
+
+    private final String path;
+
+    private final String targetType;
+
+    private final String targetId;
+
+    private final String paramsDigest;
+
+    private final String result;
+
+    private final String errorCode;
+
+    private final String clientIp;
+
+    private final String userAgent;
+
+    private final String deviceId;
+
+    private final int costMs;
+
+    public OperationAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String userId,
+            String username, String module, String action, String method, String path, String targetType, String targetId,
+            String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
+            int costMs) {
+        this.id = id;
+        this.traceId = traceId;
+        this.occurredAt = occurredAt;
+        this.userId = userId;
+        this.username = username;
+        this.module = module;
+        this.action = action;
+        this.method = method;
+        this.path = path;
+        this.targetType = targetType;
+        this.targetId = targetId;
+        this.paramsDigest = paramsDigest;
+        this.result = result;
+        this.errorCode = errorCode;
+        this.clientIp = clientIp;
+        this.userAgent = userAgent;
+        this.deviceId = deviceId;
+        this.costMs = costMs;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getTraceId() {
+        return traceId;
+    }
+
+    public LocalDateTime getOccurredAt() {
+        return occurredAt;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getModule() {
+        return module;
+    }
+
+    public String getAction() {
+        return action;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public String getTargetType() {
+        return targetType;
+    }
+
+    public String getTargetId() {
+        return targetId;
+    }
+
+    public String getParamsDigest() {
+        return paramsDigest;
+    }
+
+    public String getResult() {
+        return result;
+    }
+
+    public String getErrorCode() {
+        return errorCode;
+    }
+
+    public String getClientIp() {
+        return clientIp;
+    }
+
+    public String getUserAgent() {
+        return userAgent;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public int getCostMs() {
+        return costMs;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        OperationAuditRecordDomainValueObj that = (OperationAuditRecordDomainValueObj) o;
+        return costMs == that.costMs && id.equals(that.id) && traceId.equals(that.traceId)
+                && occurredAt.equals(that.occurredAt) && userId.equals(that.userId)
+                && username.equals(that.username) && module.equals(that.module) && action.equals(that.action)
+                && method.equals(that.method) && path.equals(that.path) && targetType.equals(that.targetType)
+                && targetId.equals(that.targetId) && paramsDigest.equals(that.paramsDigest)
+                && result.equals(that.result) && errorCode.equals(that.errorCode) && clientIp.equals(that.clientIp)
+                && userAgent.equals(that.userAgent) && deviceId.equals(that.deviceId);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = id.hashCode();
+        result = 31 * result + traceId.hashCode();
+        result = 31 * result + occurredAt.hashCode();
+        result = 31 * result + userId.hashCode();
+        result = 31 * result + username.hashCode();
+        result = 31 * result + module.hashCode();
+        result = 31 * result + action.hashCode();
+        result = 31 * result + method.hashCode();
+        result = 31 * result + path.hashCode();
+        result = 31 * result + targetType.hashCode();
+        result = 31 * result + targetId.hashCode();
+        result = 31 * result + paramsDigest.hashCode();
+        result = 31 * result + Integer.hashCode(result);
+        result = 31 * result + errorCode.hashCode();
+        result = 31 * result + clientIp.hashCode();
+        result = 31 * result + userAgent.hashCode();
+        result = 31 * result + deviceId.hashCode();
+        result = 31 * result + Integer.hashCode(costMs);
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "OperationAuditRecordDomainValueObj{id='" + id + "', traceId='" + traceId + "', occurredAt="
+                + occurredAt + ", userId='" + userId + "', username='" + username + "', module='" + module
+                + "', action='" + action + "', method='" + method + "', path='" + path + "', targetType='"
+                + targetType + "', targetId='" + targetId + "', paramsDigest='" + paramsDigest + "', result='"
+                + result + "', errorCode='" + errorCode + "', clientIp='" + clientIp + "', userAgent='" + userAgent
+                + "', deviceId='" + deviceId + "', costMs=" + costMs + "}";
+    }
+
+}

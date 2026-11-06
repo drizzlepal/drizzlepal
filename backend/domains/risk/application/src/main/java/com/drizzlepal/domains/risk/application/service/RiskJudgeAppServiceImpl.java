@@ -36,13 +36,13 @@ public class RiskJudgeAppServiceImpl implements RiskJudgeAppService, Application
         LocalDateTime now = LocalDateTime.now();
         String hitRuleCodesJson;
         try {
-            hitRuleCodesJson = objectMapper.writeValueAsString(result.hitRuleCodes());
+            hitRuleCodesJson = objectMapper.writeValueAsString(result.getHitRuleCodes());
         } catch (Exception e) {
             hitRuleCodesJson = "[]";
         }
         RiskEventDomainValueObj event = new RiskEventDomainValueObj(id, scene, traceId, userId, identifier, ip,
-                deviceId, result.score(), result.level().name(), result.decision().name(), hitRuleCodesJson,
-                result.message(), now, now, userId);
+                deviceId, result.getScore(), result.getLevel().name(), result.getDecision().name(), hitRuleCodesJson,
+                result.getMessage(), now, now, userId);
         eventRepository.save(event);
 
         return result;

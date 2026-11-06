@@ -22,7 +22,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <maven.compiler.parameters>true</maven.compiler.parameters>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <revision>1.5.49</revision>
+        <revision>1.5.51</revision>
         <!-- CVE-2026-75595: netty-handler CRITICAL，覆盖 Spring Boot 管理的 4.1.135.Final -->
         <netty.version>4.1.137.Final</netty.version>
     </properties>
@@ -595,6 +595,34 @@
                     </argLine>
                 </configuration>
             </plugin>
+            <!-- 默认构建即开启 Checkstyle（compile 阶段），无需 -Pchecks -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>10.17.0</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <configLocation>settings/checkstyle.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <failsOnError>true</failsOnError>
+                    <linkXRef>false</linkXRef>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>compile</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 
@@ -620,39 +648,12 @@
                 </plugins>
             </build>
         </profile>
-        <!-- 质量门禁：Checkstyle（compile）+ PMD / SpotBugs（verify）。
-             CI 的 Compile & Checkstyle 与 Static Analysis 阶段激活；本地按需 -Pchecks 验证 -->
+        <!-- 质量门禁：PMD / SpotBugs（verify）。Checkstyle 已移至默认构建；
+             CI 的 Static Analysis 阶段激活；本地按需 -Pchecks 验证 PMD/SpotBugs -->
         <profile>
             <id>checks</id>
             <build>
                 <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-checkstyle-plugin</artifactId>
-                        <version>3.6.0</version>
-                        <dependencies>
-                            <dependency>
-                                <groupId>com.puppycrawl.tools</groupId>
-                                <artifactId>checkstyle</artifactId>
-                                <version>10.17.0</version>
-                            </dependency>
-                        </dependencies>
-                        <configuration>
-                            <configLocation>settings/checkstyle.xml</configLocation>
-                            <consoleOutput>true</consoleOutput>
-                            <failsOnError>true</failsOnError>
-                            <linkXRef>false</linkXRef>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <id>compile</id>
-                                <phase>compile</phase>
-                                <goals>
-                                    <goal>check</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
                     <!-- 静态分析：PMD（代码规范/潜在缺陷）。先产出报告、不阻断构建，后续可收紧 failOnViolation -->
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>

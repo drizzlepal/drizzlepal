@@ -58,11 +58,11 @@ public class AuditIngestAppDto implements ApplicationDto {
         List<OperationAuditRecordDomainValueObj> drained = new ArrayList<>();
         OperationAuditAppDto event;
         while ((event = operations.poll()) != null) {
-            String id = event.id() == null ? generateId() : event.id();
-            drained.add(new OperationAuditRecordDomainValueObj(id, event.traceId(), event.occurredAt(), event.userId(),
-                    event.username(), event.module(), event.action(), event.method(), event.path(), event.targetType(),
-                    event.targetId(), event.paramsDigest(), event.result(), event.errorCode(), event.clientIp(),
-                    event.userAgent(), event.deviceId(), event.costMs()));
+            String id = event.getId() == null ? generateId() : event.getId();
+            drained.add(new OperationAuditRecordDomainValueObj(id, event.getTraceId(), event.getOccurredAt(), event.getUserId(),
+                    event.getUsername(), event.getModule(), event.getAction(), event.getMethod(), event.getPath(), event.getTargetType(),
+                    event.getTargetId(), event.getParamsDigest(), event.getResult(), event.getErrorCode(), event.getClientIp(),
+                    event.getUserAgent(), event.getDeviceId(), event.getCostMs()));
         }
         return drained;
     }
@@ -72,9 +72,9 @@ public class AuditIngestAppDto implements ApplicationDto {
         List<LoginAuditRecordDomainValueObj> drained = new ArrayList<>();
         LoginAuditAppDto event;
         while ((event = logins.poll()) != null) {
-            drained.add(new LoginAuditRecordDomainValueObj(generateId(), event.traceId(), event.occurredAt(),
-                    event.eventType(), event.identifier(), event.userId(), event.username(), event.sessionId(),
-                    event.terminal(), event.deviceId(), event.clientIp(), event.userAgent(), event.failReason()));
+            drained.add(new LoginAuditRecordDomainValueObj(generateId(), event.getTraceId(), event.getOccurredAt(),
+                    event.getEventType(), event.getIdentifier(), event.getUserId(), event.getUsername(), event.getSessionId(),
+                    event.getTerminal(), event.getDeviceId(), event.getClientIp(), event.getUserAgent(), event.getFailReason()));
         }
         return drained;
     }
@@ -84,9 +84,9 @@ public class AuditIngestAppDto implements ApplicationDto {
         List<RuntimeLogRecordDomainValueObj> drained = new ArrayList<>();
         RuntimeLogAppDto event;
         while ((event = runtimes.poll()) != null) {
-            drained.add(new RuntimeLogRecordDomainValueObj(null, event.occurredAt(), event.level(), event.traceId(),
-                    event.service(), event.logger(), event.thread(), event.message(), event.exception(),
-                    event.deviceId()));
+            drained.add(new RuntimeLogRecordDomainValueObj(null, event.getOccurredAt(), event.getLevel(), event.getTraceId(),
+                    event.getService(), event.getLogger(), event.getThread(), event.getMessage(), event.getException(),
+                    event.getDeviceId()));
         }
         return drained;
     }

@@ -15,8 +15,9 @@ public class MdcContextUtils {
         Map<String, String> old = ctx.getOrDefault(MdcMapAccessor.KEY, Map.of());
         Map<String, String> merged = new HashMap<>(old);
         extra.forEach((k, v) -> {
-            if (v != null && !v.isBlank())
+            if (v != null && !v.isBlank()) {
                 merged.put(k, v);
+            }
         });
         return Context.of(ctx).put(MdcMapAccessor.KEY, Map.copyOf(merged));
     }
@@ -24,8 +25,9 @@ public class MdcContextUtils {
     /** 删除字段 */
     public static Context remove(ContextView ctx, String... keys) {
         Map<String, String> merged = new HashMap<>(ctx.getOrDefault(MdcMapAccessor.KEY, Map.of()));
-        for (String k : keys)
+        for (String k : keys) {
             merged.remove(k);
+        }
         return Context.of(ctx).put(MdcMapAccessor.KEY, Map.copyOf(merged));
     }
 

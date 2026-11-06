@@ -18,6 +18,8 @@ import com.drizzlepal.domains.auth.application.exception.BackupExportFailedAppEx
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.auth.application.model.BackupArchiveAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
+import com.drizzlepal.domains.auth.application.model.ObjectEntryAppModel;
+import com.drizzlepal.domains.auth.application.model.TableEntryAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
 import com.drizzlepal.domains.auth.application.model.TableSqlFileAppModel;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
@@ -76,7 +78,7 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
     public SystemBackupAppDto exportBackup(String operatorId) {
         long start = System.currentTimeMillis();
         List<TableIdentityDomainValueObj> tables = backupDatabasePort.listTables();
-        List<BackupManifestAppModel.TableEntryAppModel> manifestTables = new ArrayList<>(tables.size());
+        List<TableEntryAppModel> manifestTables = new ArrayList<>(tables.size());
         List<TableSqlFileAppModel> sqlFiles = new ArrayList<>(tables.size());
         long totalRows = 0;
         for (TableIdentityDomainValueObj table : tables) {
@@ -84,24 +86,24 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
             List<Object[]> rows = new ArrayList<>();
             long readRows = backupDatabasePort.readTableRows(table, metadata, rows::add);
             String content = String.join("\n", metadata.generateInserts(rows));
-            sqlFiles.add(new TableSqlFileAppModel(table.schema(), table.table(), readRows, content));
-            manifestTables.add(new BackupManifestAppModel.TableEntryAppModel(table.schema(), table.table(), readRows));
+            sqlFiles.add(new TableSqlFileAppModel(table.getSchema(), table.getTable(), readRows, content));
+            manifestTables.add(new TableEntryAppModel(table.getSchema(), table.getTable(), readRows));
             totalRows += readRows;
         }
         List<BackupObjectEntryDomainValueObj> objectEntries = backupObjectStoragePort.listObjects();
-        List<BackupManifestAppModel.ObjectEntryAppModel> manifestObjects = new ArrayList<>(objectEntries.size());
+        List<ObjectEntryAppModel> manifestObjects = new ArrayList<>(objectEntries.size());
         List<BackupObjectFileAppModel> objectFiles = new ArrayList<>(objectEntries.size());
         long objectBytes = 0;
         for (BackupObjectEntryDomainValueObj entry : objectEntries) {
-            byte[] content = backupObjectStoragePort.getObject(entry.bucket(), entry.objectKey());
-            if (content.length != entry.size()) {
-                throw new BackupExportFailedAppException("备份对象实际大小与枚举不一致 objectKey=" + entry.objectKey());
+            byte[] content = backupObjectStoragePort.getObject(entry.getBucket(), entry.getObjectKey());
+            if (content.length != entry.getSize()) {
+                throw new BackupExportFailedAppException("备份对象实际大小与枚举不一致 objectKey=" + entry.getObjectKey());
             }
-            manifestObjects.add(new BackupManifestAppModel.ObjectEntryAppModel(entry.bucket(), entry.objectKey(),
-                    entry.contentType(), entry.size()));
+            manifestObjects.add(new ObjectEntryAppModel(entry.getBucket(), entry.getObjectKey(),
+                    entry.getContentType(), entry.getSize()));
             objectFiles
-                    .add(new BackupObjectFileAppModel(entry.bucket(), entry.objectKey(), entry.contentType(), content));
-            objectBytes += entry.size();
+                    .add(new BackupObjectFileAppModel(entry.getBucket(), entry.getObjectKey(), entry.getContentType(), content));
+            objectBytes += entry.getSize();
         }
         BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
                 LocalDateTime.now().toString(), manifestTables, manifestTables.size(), totalRows, manifestObjects,
@@ -170,19 +172,19 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
     private SystemBackupImportAppDto doImport(byte[] zipBytes, String operatorId) {
         long startedAt = System.currentTimeMillis();
         BackupArchiveAppModel archive = backupArchiveReader.read(zipBytes);
-        backupDatabasePort.executeScript(archive.scripts());
+        backupDatabasePort.executeScript(archive.getScripts());
         long objectCount = 0;
-        for (BackupObjectFileAppModel objectFile : archive.objects()) {
-            backupObjectStoragePort.putObject(objectFile.bucket(), objectFile.objectKey(), objectFile.content(),
-                    objectFile.contentType());
+        for (BackupObjectFileAppModel objectFile : archive.getObjects()) {
+            backupObjectStoragePort.putObject(objectFile.getBucket(), objectFile.getObjectKey(), objectFile.getContent(),
+                    objectFile.getContentType());
             objectCount++;
         }
-        long statementCount = archive.scripts().stream().mapToLong(file -> file.statements().size()).sum();
+        long statementCount = archive.getScripts().stream().mapToLong(file -> file.getStatements().size()).sum();
         long durationMs = System.currentTimeMillis() - startedAt;
         domainLogger.trace(durationMs, "导入系统备份完成",
-                Map.of("operatorId", operatorId, "tableCount", archive.scripts().size(), "statementCount",
+                Map.of("operatorId", operatorId, "tableCount", archive.getScripts().size(), "statementCount",
                         statementCount, "objectCount", objectCount, "durationMs", durationMs));
-        return new SystemBackupImportAppDto(archive.scripts().size(), statementCount, (int) objectCount, durationMs);
+        return new SystemBackupImportAppDto(archive.getScripts().size(), statementCount, (int) objectCount, durationMs);
     }
 
     private SystemBackupDomainAggregate requireActive(String id) {

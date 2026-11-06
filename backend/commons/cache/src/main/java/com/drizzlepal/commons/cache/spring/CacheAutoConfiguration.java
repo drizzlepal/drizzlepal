@@ -93,12 +93,12 @@ public class CacheAutoConfiguration {
             @Override
             public CacheManager create(CacheProperties properties) {
                 CacheProperties normalized = properties.normalized();
-                CacheProperties.Spec defaultSpec = normalized.defaultSpec();
+                CacheSpec defaultSpec = normalized.getDefaultSpec();
                 LocalCacheConfig defaultConfig = new LocalCacheConfig("default", capacity(defaultSpec),
-                        defaultSpec.expireAfterWrite(), defaultSpec.expireAfterAccess(), policy(defaultSpec));
+                        defaultSpec.getExpireAfterWrite(), defaultSpec.getExpireAfterAccess(), policy(defaultSpec));
                 Map<String, LocalCacheConfig> specs = new LinkedHashMap<>();
-                normalized.specs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name, capacity(spec),
-                        spec.expireAfterWrite(), spec.expireAfterAccess(), policy(spec))));
+                normalized.getSpecs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name, capacity(spec),
+                        spec.getExpireAfterWrite(), spec.getExpireAfterAccess(), policy(spec))));
                 return new LocalCacheManager(defaultConfig, specs);
             }
 
@@ -128,29 +128,29 @@ public class CacheAutoConfiguration {
             @Override
             public CacheManager create(CacheProperties properties) {
                 CacheProperties normalized = properties.normalized();
-                CacheProperties.Spec defaultSpec = normalized.defaultSpec();
+                CacheSpec defaultSpec = normalized.getDefaultSpec();
                 LocalCacheConfig defaultConfig = new LocalCacheConfig("default", capacity(defaultSpec),
-                        defaultSpec.expireAfterWrite(), defaultSpec.expireAfterAccess(), policy(defaultSpec));
+                        defaultSpec.getExpireAfterWrite(), defaultSpec.getExpireAfterAccess(), policy(defaultSpec));
                 Map<String, LocalCacheConfig> specs = new LinkedHashMap<>();
-                normalized.specs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name, capacity(spec),
-                        spec.expireAfterWrite(), spec.expireAfterAccess(), policy(spec))));
+                normalized.getSpecs().forEach((name, spec) -> specs.put(name, new LocalCacheConfig(name, capacity(spec),
+                        spec.getExpireAfterWrite(), spec.getExpireAfterAccess(), policy(spec))));
                 return new LocalCacheManager(defaultConfig, specs);
             }
 
         };
     }
 
-    static int capacity(CacheProperties.Spec spec) {
-        return spec.capacity() == null ? 1024 : spec.capacity();
+    static int capacity(CacheSpec spec) {
+        return spec.getCapacity() == null ? 1024 : spec.getCapacity();
     }
 
-    static EvictionPolicy policy(CacheProperties.Spec spec) {
-        return spec.evictionPolicy() == null ? EvictionPolicy.LRU : spec.evictionPolicy();
+    static EvictionPolicy policy(CacheSpec spec) {
+        return spec.getEvictionPolicy() == null ? EvictionPolicy.LRU : spec.getEvictionPolicy();
     }
 
     static RedisCacheConfig redisDefaultConfig(CacheProperties properties) {
         return new RedisCacheConfig("default", RedisCacheConfig.DEFAULT_KEY_PREFIX,
-                properties.defaultSpec().expireAfterWrite());
+                properties.getDefaultSpec().getExpireAfterWrite());
     }
 
     /**
@@ -162,8 +162,8 @@ public class CacheAutoConfiguration {
      */
     static Map<String, RedisCacheConfig> redisSpecs(CacheProperties properties) {
         Map<String, RedisCacheConfig> specs = new LinkedHashMap<>();
-        properties.specs().forEach((name, spec) -> specs.put(name,
-                new RedisCacheConfig(name, RedisCacheConfig.DEFAULT_KEY_PREFIX, spec.expireAfterWrite())));
+        properties.getSpecs().forEach((name, spec) -> specs.put(name,
+                new RedisCacheConfig(name, RedisCacheConfig.DEFAULT_KEY_PREFIX, spec.getExpireAfterWrite())));
         return specs;
     }
 

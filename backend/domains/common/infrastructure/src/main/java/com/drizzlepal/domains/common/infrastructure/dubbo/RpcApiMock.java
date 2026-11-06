@@ -12,8 +12,4 @@ package com.drizzlepal.domains.common.infrastructure.dubbo;
  */
 public interface RpcApiMock {
 
-    /**
-     * 标记接口，不声明任何方法。Mock 类直接实现 {@code RpcApi} 接口并在此标记即可。
-     */
-
 }

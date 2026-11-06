@@ -64,7 +64,7 @@ public class TwoLevelCacheManager implements CacheManager {
         this.level1Specs = level1Specs == null ? Map.of() : level1Specs;
         this.publisher = new CacheInvalidationPublisher(redisTemplate, channel);
         CacheInvalidationListener listener = new CacheInvalidationListener(redisTemplate, selfId, message -> {
-            Cache cache = caches.get(message.cacheName());
+            Cache cache = caches.get(message.getCacheName());
             if (cache instanceof TwoLevelCache twoLevelCache) {
                 twoLevelCache.onInvalidation(message);
             }
@@ -77,8 +77,8 @@ public class TwoLevelCacheManager implements CacheManager {
     public Cache getCache(String name) {
         return caches.computeIfAbsent(name, cacheName -> {
             LocalCacheConfig localConfig = level1Specs.getOrDefault(cacheName, level1DefaultConfig);
-            LocalCache level1 = new LocalCache(new LocalCacheConfig(cacheName, localConfig.capacity(),
-                    localConfig.expireAfterWrite(), localConfig.expireAfterAccess(), localConfig.policy()));
+            LocalCache level1 = new LocalCache(new LocalCacheConfig(cacheName, localConfig.getCapacity(),
+                    localConfig.getExpireAfterWrite(), localConfig.getExpireAfterAccess(), localConfig.getPolicy()));
             RedisCache level2 = (RedisCache) level2Manager.getCache(cacheName);
             return new TwoLevelCache(cacheName, level1, level2, publisher, selfId);
         });

@@ -122,21 +122,21 @@ public class RedisSupportConfiguration {
             @Override
             public com.drizzlepal.commons.cache.api.CacheManager create(CacheProperties properties) {
                 CacheProperties normalized = properties.normalized();
-                CacheProperties.Spec defaultSpec = normalized.defaultSpec();
+                CacheSpec defaultSpec = normalized.getDefaultSpec();
                 com.drizzlepal.commons.cache.local.LocalCacheConfig level1Default = new com.drizzlepal.commons.cache.local.LocalCacheConfig(
-                        "l1", CacheAutoConfiguration.capacity(defaultSpec), normalized.l1ExpireAfterWrite(),
-                        defaultSpec.expireAfterAccess(), CacheAutoConfiguration.policy(defaultSpec));
+                        "l1", CacheAutoConfiguration.capacity(defaultSpec), normalized.getL1ExpireAfterWrite(),
+                        defaultSpec.getExpireAfterAccess(), CacheAutoConfiguration.policy(defaultSpec));
                 java.util.Map<String, com.drizzlepal.commons.cache.local.LocalCacheConfig> level1Specs = new java.util.LinkedHashMap<>();
-                normalized.specs()
+                normalized.getSpecs()
                         .forEach((name, spec) -> level1Specs.put(name,
                                 new com.drizzlepal.commons.cache.local.LocalCacheConfig(name,
-                                        CacheAutoConfiguration.capacity(spec), spec.expireAfterWrite(),
-                                        spec.expireAfterAccess(), CacheAutoConfiguration.policy(spec))));
+                                        CacheAutoConfiguration.capacity(spec), spec.getExpireAfterWrite(),
+                                        spec.getExpireAfterAccess(), CacheAutoConfiguration.policy(spec))));
                 RedisCacheManager level2Manager = new RedisCacheManager(cacheRedisTemplate,
                         CacheAutoConfiguration.redisDefaultConfig(normalized),
                         CacheAutoConfiguration.redisSpecs(normalized));
                 return new TwoLevelCacheManager(level2Manager, cacheRedisTemplate, cacheMessageListenerContainer,
-                        level1Default, level1Specs, normalized.invalidationChannel());
+                        level1Default, level1Specs, normalized.getInvalidationChannel());
             }
 
         };

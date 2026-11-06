@@ -42,12 +42,12 @@ public final class BackupArchiveWriterImplInfraPort implements BackupArchiveWrit
         try (ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
             putEntry(zip, MANIFEST_ENTRY, manifest.toJson().getBytes(StandardCharsets.UTF_8));
             for (TableSqlFileAppModel file : files) {
-                String entryName = "sql/" + sanitize(file.schema()) + "/" + sanitize(file.table()) + ".sql";
-                String header = "-- " + file.schema() + "." + file.table() + " rows=" + file.rows() + "\n";
-                putEntry(zip, entryName, (header + file.content()).getBytes(StandardCharsets.UTF_8));
+                String entryName = "sql/" + sanitize(file.getSchema()) + "/" + sanitize(file.getTable()) + ".sql";
+                String header = "-- " + file.getSchema() + "." + file.getTable() + " rows=" + file.getRows() + "\n";
+                putEntry(zip, entryName, (header + file.getContent()).getBytes(StandardCharsets.UTF_8));
             }
             for (BackupObjectFileAppModel objectFile : objects) {
-                putEntry(zip, OBJECT_ENTRY_PREFIX + objectEntryName(objectFile), objectFile.content());
+                putEntry(zip, OBJECT_ENTRY_PREFIX + objectEntryName(objectFile), objectFile.getContent());
             }
         } catch (IOException e) {
             throw new BackupExportFailedAppException("生成备份压缩包失败: " + e.getMessage(), e);
@@ -63,8 +63,8 @@ public final class BackupArchiveWriterImplInfraPort implements BackupArchiveWrit
      * @return 相对条目名
      */
     static String objectEntryName(BackupObjectFileAppModel objectFile) {
-        String bucket = sanitize(objectFile.bucket());
-        String key = objectFile.objectKey();
+        String bucket = sanitize(objectFile.getBucket());
+        String key = objectFile.getObjectKey();
         if (key.startsWith("/") || key.contains("\\")) {
             throw new BackupExportFailedAppException("备份对象键非法: " + key);
         }

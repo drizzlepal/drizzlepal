@@ -104,8 +104,8 @@ public class RiskRuleInfraController implements InfrastructureController {
 
     private RiskRuleInfraResult toResponse(
             com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj rule) {
-        return new RiskRuleInfraResult(rule.id(), rule.code(), rule.name(), rule.scene(), rule.priority(),
-                rule.conditionsJson(), rule.action(), rule.message(), rule.status(), rule.createdAt(), rule.updatedAt(),
-                rule.createdBy(), rule.updatedBy());
+        return new RiskRuleInfraResult(rule.getId(), rule.getCode(), rule.getName(), rule.getScene(), rule.getPriority(),
+                rule.getConditionsJson(), rule.getAction(), rule.getMessage(), rule.getStatus(), rule.getCreatedAt(), rule.getUpdatedAt(),
+                rule.getCreatedBy(), rule.getUpdatedBy());
     }
 }

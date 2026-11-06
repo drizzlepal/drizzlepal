@@ -61,14 +61,14 @@ public class TwoLevelCache implements Cache {
      *        失效消息
      */
     public void onInvalidation(CacheInvalidationMessage message) {
-        if (selfId.equals(message.senderId()) || !name().equals(message.cacheName())) {
+        if (selfId.equals(message.getSenderId()) || !name().equals(message.getCacheName())) {
             return;
         }
-        if (message.clearAll()) {
+        if (message.getClearAll()) {
             level1.clear();
             return;
         }
-        level1.evict(message.key());
+        level1.evict(message.getKey());
     }
 
     @Override
@@ -151,9 +151,9 @@ public class TwoLevelCache implements Cache {
     public CacheStats stats() {
         CacheStats l1 = level1.stats();
         CacheStats l2 = level2.stats();
-        return new CacheStats(l1.hitCount() + l2.hitCount(), l1.missCount() + l2.missCount(),
-                l1.evictionCount() + l2.evictionCount(), l1.loadSuccessCount() + l2.loadSuccessCount(),
-                l1.loadFailureCount() + l2.loadFailureCount());
+        return new CacheStats(l1.getHitCount() + l2.getHitCount(), l1.getMissCount() + l2.getMissCount(),
+                l1.getEvictionCount() + l2.getEvictionCount(), l1.getLoadSuccessCount() + l2.getLoadSuccessCount(),
+                l1.getLoadFailureCount() + l2.getLoadFailureCount());
     }
 
     /**

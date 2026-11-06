@@ -10,5 +10,10 @@ package com.drizzlepal.commons.logging.sink;
  * </ul>
  */
 public enum RecordPolicy {
-    ALWAYS, NEVER, RATE_LIMIT
+    /** 总是记录（默认，保持既有行为）。 */
+    ALWAYS,
+    /** 从不记录，适用于站长大屏等高频轮询取数接口。 */
+    NEVER,
+    /** 限流记录，在 {@link TraceLog#rateLimitIntervalMs()} 声明的间隔内只记录一次，既留痕又不刷屏。 */
+    RATE_LIMIT
 }

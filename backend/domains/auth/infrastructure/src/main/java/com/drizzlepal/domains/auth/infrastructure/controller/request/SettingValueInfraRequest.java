@@ -4,5 +4,17 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 /** 设置值请求。 */
-public record SettingValueInfraRequest(JsonNode value) implements InfrastructureRequest { }
+@Data
+@AllArgsConstructor
+public class SettingValueInfraRequest implements InfrastructureRequest {
+
+    /**
+     * 设置项值（JSON 结构）。
+     */
+    JsonNode value;
+
+}

@@ -16,6 +16,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 public class DomainPackageRules extends ArchUnitRuleAbstract {
 
+    /** 领域层不得依赖外层（api/application/infrastructure/bootstrap）。 */
     @ArchTest
     static final ArchRule domain_must_not_depend_on_outer_layers = noClasses().that(inLayer("domain")).should()
             .dependOnClassesThat(inLayer("api", "application", "infrastructure", "bootstrap"))
@@ -28,11 +29,13 @@ public class DomainPackageRules extends ArchUnitRuleAbstract {
     static final List<String> FORBIDDEN_DOMAIN_PACKAGES = List.of("org.apache.ibatis..", "com.baomidou..",
             "org.hibernate..", "jakarta.persistence..", "javax.persistence..");
 
+    /** 领域模型不依赖技术框架，需要外部能力时定义 port/repository 接口。 */
     @ArchTest
     static final ArchRule domain_must_not_use_forbidden_technology = noClasses().that(inLayer("domain")).should()
             .dependOnClassesThat().resideInAnyPackage(FORBIDDEN_DOMAIN_PACKAGES.toArray(String[]::new))
             .because("领域模型不依赖技术框架，需要外部能力时定义 port/repository 接口").allowEmptyShould(true);
 
+    /** domain 层类约束。 */
     @ArchTest
     static final ArchRule domain_should_implement_base = classes().that()
             .resideInAPackage("com.drizzlepal.domains..domain..").and()

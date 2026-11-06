@@ -59,8 +59,8 @@ class LocalCacheTest {
         assertTrue(cache.get("k1", Integer.class).isPresent());
         assertFalse(cache.get("k2", Integer.class).isPresent());
         CacheStats stats = cache.stats();
-        TestIo.output("evictionCount", stats.evictionCount());
-        assertTrue(stats.evictionCount() >= 1);
+        TestIo.output("evictionCount", stats.getEvictionCount());
+        assertTrue(stats.getEvictionCount() >= 1);
     }
 
     @Test
@@ -81,7 +81,7 @@ class LocalCacheTest {
         assertTrue(first.isPresent());
         assertEquals("loaded", second.orElseGet(() -> null));
         assertEquals(1, loaderCalls.get());
-        assertEquals(1, cache.stats().loadSuccessCount());
+        assertEquals(1, cache.stats().getLoadSuccessCount());
     }
 
     @Test
@@ -108,7 +108,7 @@ class LocalCacheTest {
         LocalCache cache = new LocalCache(LocalCacheConfig.ofDefault("plain"));
         TestIo.output("plainGet", cache.get("missing", String.class));
         assertFalse(cache.get("missing", String.class).isPresent());
-        assertEquals(0, cache.stats().loadSuccessCount());
+        assertEquals(0, cache.stats().getLoadSuccessCount());
     }
 
     @Test

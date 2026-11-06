@@ -5,28 +5,30 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 /**
  * 备份表标识（schema + 表名），用于跨层传递被导出/导入的表身份。
  *
- * @param schema
- *        schema 名
- * @param table
- *        表名
  */
-public record TableIdentityDomainValueObj(String schema, String table) implements DomainValueObject {
+public class TableIdentityDomainValueObj implements DomainValueObject {
 
-    /**
-     * 构造表标识并校验必填。
-     *
-     * @param schema
-     *        schema 名
-     * @param table
-     *        表名
-     */
-    public TableIdentityDomainValueObj {
+    private final String schema;
+
+    private final String table;
+
+    public TableIdentityDomainValueObj(String schema, String table) {
         if (schema == null || schema.isBlank()) {
             throw new IllegalArgumentException("schema 名不能为空");
         }
         if (table == null || table.isBlank()) {
             throw new IllegalArgumentException("表名不能为空");
         }
+        this.schema = schema;
+        this.table = table;
+    }
+
+    public String getSchema() {
+        return schema;
+    }
+
+    public String getTable() {
+        return table;
     }
 
     /**
@@ -34,7 +36,7 @@ public record TableIdentityDomainValueObj(String schema, String table) implement
      *
      * @return 限定名
      */
-    public String key() {
+    public String getKey() {
         return schema + "." + table;
     }
 
@@ -51,6 +53,30 @@ public record TableIdentityDomainValueObj(String schema, String table) implement
             throw new IllegalArgumentException("标识符不能为空");
         }
         return "\"" + identifier.replace("\"", "\"\"") + "\"";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        TableIdentityDomainValueObj that = (TableIdentityDomainValueObj) o;
+        return schema.equals(that.schema) && table.equals(that.table);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = schema.hashCode();
+        result = 31 * result + table.hashCode();
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "TableIdentityDomainValueObj{schema='" + schema + "', table='" + table + "'}";
     }
 
 }

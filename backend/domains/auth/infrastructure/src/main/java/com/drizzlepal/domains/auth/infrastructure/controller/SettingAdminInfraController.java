@@ -89,8 +89,8 @@ public class SettingAdminInfraController implements InfrastructureController {
     public ResponseEntity<SettingResponse> create(@RequestBody CreateSettingInfraRequest request) {
         String userId = currentUserId();
 
-        CreateSettingAppDto command = new CreateSettingAppDto(request.code(), request.name(), request.description(),
-                request.settingType(), request.options(), request.placeholder(), request.required(), request.sort());
+        CreateSettingAppDto command = new CreateSettingAppDto(request.getCode(), request.getName(), request.getDescription(),
+                request.getSettingType(), request.getOptions(), request.getPlaceholder(), request.isRequired(), request.getSort());
         SettingAppDto result = settingAdminService.create(command, userId);
         return ResponseEntity.ok(SettingResponse.from(result));
     }
@@ -109,8 +109,8 @@ public class SettingAdminInfraController implements InfrastructureController {
             @RequestBody UpdateSettingInfraRequest request) {
         String userId = currentUserId();
 
-        UpdateSettingAppDto command = new UpdateSettingAppDto(id, request.name(), request.description(),
-                request.settingType(), request.options(), request.placeholder(), request.required(), request.sort());
+        UpdateSettingAppDto command = new UpdateSettingAppDto(id, request.getName(), request.getDescription(),
+                request.getSettingType(), request.getOptions(), request.getPlaceholder(), request.isRequired(), request.getSort());
         SettingAppDto result = settingAdminService.update(command, userId);
         return ResponseEntity.ok(SettingResponse.from(result));
     }
@@ -161,7 +161,7 @@ public class SettingAdminInfraController implements InfrastructureController {
             @RequestBody UpdateSettingTagsInfraRequest request) {
         String userId = currentUserId();
 
-        UpdateSettingTagsAppDto command = new UpdateSettingTagsAppDto(id, request.tagIds());
+        UpdateSettingTagsAppDto command = new UpdateSettingTagsAppDto(id, request.getTagIds());
         settingAdminService.updateTags(command, userId);
         return ResponseEntity.noContent().build();
     }

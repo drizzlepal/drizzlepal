@@ -53,7 +53,7 @@ class LocalCacheConcurrencyTest {
         TestIo.output("distinctValues", loadedValues.size());
         assertEquals(1, loaderCalls.get());
         assertEquals(1, loadedValues.size());
-        assertEquals(1, cache.stats().loadSuccessCount());
+        assertEquals(1, cache.stats().getLoadSuccessCount());
     }
 
     @Test
@@ -81,7 +81,7 @@ class LocalCacheConcurrencyTest {
         assertTrue(pool.awaitTermination(60, TimeUnit.SECONDS));
         TestIo.output("sizeAfterConcurrentWrite", cache.size());
         assertTrue(cache.size() <= 256 + 300);
-        assertEquals(0, cache.stats().loadFailureCount());
+        assertEquals(0, cache.stats().getLoadFailureCount());
     }
 
 }

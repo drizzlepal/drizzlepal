@@ -1,13 +1,20 @@
 package com.drizzlepal.domains.auth.application.dto;
 
 import java.util.List;
+
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 /**
  * 批量导入数据权限策略命令。
- *
- * @param policies
- *        待导入的策略创建命令列表
  */
-public record ImportDataPermissionPoliciesAppDto(
-        List<CreateDataPermissionPolicyAppDto> policies) implements ApplicationDto {}
+@AllArgsConstructor
+@Data
+public class ImportDataPermissionPoliciesAppDto implements ApplicationDto {
+
+    /** 待导入的数据权限策略列表。 */
+    List<CreateDataPermissionPolicyAppDto> policies;
+
+}

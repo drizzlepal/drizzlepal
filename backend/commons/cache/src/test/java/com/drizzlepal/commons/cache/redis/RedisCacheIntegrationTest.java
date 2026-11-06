@@ -81,7 +81,7 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
         RedisCache cache = new RedisCache(RedisCacheConfig.ofDefault("plain"), cacheRedisTemplate);
         TestIo.output("plainGet", cache.get("missing", String.class));
         assertFalse(cache.get("missing", String.class).isPresent());
-        assertEquals(0, cache.stats().loadSuccessCount());
+        assertEquals(0, cache.stats().getLoadSuccessCount());
     }
 
     @Test

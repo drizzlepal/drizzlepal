@@ -22,7 +22,8 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
  * <p>支持两种查询方式：</p>
  * <ul>
  *   <li>查询指定 IP：传入 {@code ip} 参数，返回该 IP 的地理位置与运营商信息。</li>
- *   <li>查询当前客户端 IP：前端不传 {@code ip} 参数（或传 {@code self}/{}current{}），由调用方（Controller）在请求头 {@code X-Forwarded-For}/{@code X-Real-IP} 中解析客户端 IP 后传入。</li>
+ *   <li>查询当前客户端 IP：前端不传 {@code ip} 参数（或传 {@code self}/{}current{}），由调用方（Controller）
+     *   在请求头 {@code X-Forwarded-For}/{@code X-Real-IP} 中解析客户端 IP 后传入。</li>
  * </ul>
  *
  * <p>底层调用公共免费 IP API {@code http://ip-api.com/json/} 获取地理位置信息，不依赖本地 IP 数据库。</p>
@@ -38,7 +39,9 @@ public class IpLocationToolExecutorAppInfraPort implements ToolExecutorAppPort, 
             "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$");
 
     private static final Pattern IPV6_PATTERN = Pattern.compile(
-            "^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$|^(?:[0-9a-fA-F]{1,4}:){1,7}:$|^(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}$|^(?:[0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}$|^(?:[0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}$|^(?:[0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}$|^(?:[0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}$|^[0-9a-fA-F]{1,4}:(?:(:[0-9a-fA-F]{1,4}){1,6})$|^:(?:(:[0-9a-fA-F]{1,4}){1,7}|:)$");
+            "^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$|^(?:[0-9a-fA-F]{1,4}:){1,7}:$|^(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}$"
+            + "^(?:[0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}$|^(?:[0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}$|^(?:[0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}$"
+            + "^(?:[0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}$|^[0-9a-fA-F]{1,4}:(?:(:[0-9a-fA-F]{1,4}){1,6})$|^:(?:(:[0-9a-fA-F]{1,4}){1,7}|:)$");
 
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
@@ -137,7 +140,9 @@ public class IpLocationToolExecutorAppInfraPort implements ToolExecutorAppPort, 
         }
         int start = idx + pattern.length();
         int end = start;
-        while (end < json.length() && (Character.isDigit(json.charAt(end)) || json.charAt(end) == '.' || json.charAt(end) == '-' || json.charAt(end) == 'e' || json.charAt(end) == 'E' || json.charAt(end) == '+')) {
+        while (end < json.length()
+                && (Character.isDigit(json.charAt(end)) || json.charAt(end) == '.' || json.charAt(end) == '-'
+                    || json.charAt(end) == 'e' || json.charAt(end) == 'E' || json.charAt(end) == '+')) {
             end++;
         }
         String numStr = json.substring(start, end);

@@ -14,11 +14,13 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 public class ApplicationPackageRules extends ArchUnitRuleAbstract {
+    /** 应用层不得依赖 infrastructure/bootstrap 层。 */
     @ArchTest
     static final ArchRule application_must_not_depend_on_infrastructure = noClasses().that(inLayer("application"))
             .should().dependOnClassesThat(inLayer("infrastructure", "bootstrap"))
             .because("application 只依赖接口，实现由 infrastructure 提供").allowEmptyShould(true);
 
+    /** 应用层类须实现基层约束。 */
     @ArchTest
     static final ArchRule api_should_implement_base = classes().that()
             .resideInAPackage("com.drizzlepal.domains..application..").and()

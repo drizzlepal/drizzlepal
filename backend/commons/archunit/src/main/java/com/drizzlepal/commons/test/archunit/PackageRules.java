@@ -17,6 +17,9 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -24,6 +27,7 @@ public class PackageRules extends ArchUnitRuleAbstract {
 
     // ==================== 层规范：职责与依赖方向 ====================
 
+    /** 各分层包的职责与依赖方向约定。 */
     static final Map<String, String> LAYER_RULES = Map.of("domain",
             "领域内核，业务规则的唯一归属。不依赖 api/application/infrastructure/bootstrap 和其他领域的内部实现，"
                     + "不依赖 FORBIDDEN_DOMAIN_PACKAGES 中的技术包（Spring、MyBatis、JPA、Jackson 等）；需要外部能力时只定义接口（port/repository），由外层实现；其余第三方库暂不做自动限制，由评审把关",
@@ -56,6 +60,7 @@ public class PackageRules extends ArchUnitRuleAbstract {
 
     // ==================== 各包规范 ====================
 
+    /** 各包的详细规范规则集。 */
     static final Map<String, PackageRule> RULES = buildRules();
 
     private static Map<String, PackageRule> buildRules() {
@@ -157,24 +162,28 @@ public class PackageRules extends ArchUnitRuleAbstract {
         return m;
     }
 
-    /**
-     * 单个包的规范。
-     *
-     * @param path
-     *        相对路径，如 domain.service
-     * @param purpose
-     *        这个包的作用
-     * @param contains
-     *        应该放什么
-     * @param forbidden
-     *        禁止出现什么（依赖、写法、内容）
-     * @param naming
-     *        类命名约定
-     *
-     *        注意：contains / forbidden / naming 是给开发者看的规范说明，本类不会逐项校验。
-     *        其中依赖方向类的禁止项由 本类的依赖方向规则自动检查，类命名、公开 setter、 PO 外泄等其余条目目前属于人工评审项。
-     */
-    record PackageRule(String path, String purpose, String contains, String forbidden, String naming) { }
+
+    /** 包规则条目：路径、用途、包含内容、禁止项、命名约定。 */
+    @Data
+    @AllArgsConstructor
+    public static class PackageRule {
+
+        /** 包路径。 */
+        private String path;
+
+        /** 规则用途说明。 */
+        private String purpose;
+
+        /** 包含内容说明。 */
+        private String contains;
+
+        /** 禁止项说明。 */
+        private String forbidden;
+
+        /** 类命名约定。 */
+        private String naming;
+
+    }
 
     private static void add(Map<String, PackageRule> m, String path, String purpose, String contains, String forbidden,
             String naming) {
@@ -182,7 +191,25 @@ public class PackageRules extends ArchUnitRuleAbstract {
     }
 
     /** 校验结果：通过时 message 为命中的规则，未通过时为违反的规范原因。 */
-    record PackageCheck(boolean passed, String message) {
+    @Data
+    @AllArgsConstructor
+    public static class PackageCheck {
+
+        /** 是否通过。 */
+        private boolean passed;
+
+        /** 校验消息。 */
+        private String message;
+
+        /**
+         * 是否通过。
+         *
+         * @return 是否通过
+         */
+        public boolean getPassed() {
+            return passed;
+        }
+
         static PackageCheck pass(String message) {
             return new PackageCheck(true, message);
         }
@@ -202,11 +229,11 @@ public class PackageRules extends ArchUnitRuleAbstract {
             public void check(JavaClass clazz, ConditionEvents events) {
                 String pkg = clazz.getPackageName();
                 PackageCheck result = checkPackage(pkg);
-                if (result.passed()) {
-                    log.debug("包结构通过 >> {} ({})", pkg, result.message());
+                if (result.getPassed()) {
+                    log.debug("包结构通过 >> {} ({})", pkg, result.getMessage());
                 } else if (reported.add(pkg)) {
                     events.add(
-                            SimpleConditionEvent.violated(clazz, "包结构不通过：" + result.message() + "\n    包名 >> " + pkg));
+                            SimpleConditionEvent.violated(clazz, "包结构不通过：" + result.getMessage() + "\n    包名 >> " + pkg));
                 }
             }
         };
@@ -243,12 +270,12 @@ public class PackageRules extends ArchUnitRuleAbstract {
         sb.append("\n【").append(layer).append(" 层规范】").append(LAYER_RULES.get(layer));
         sb.append("\n【").append(parent).append(" 下支持的包及规范】");
         for (PackageRule r : RULES.values()) {
-            if (r.path().startsWith(parent + ".")) {
-                sb.append("\n  ▸ ").append(r.path());
-                sb.append("\n      作用：").append(r.purpose());
-                sb.append("\n      放什么：").append(r.contains());
-                sb.append("\n      禁止：").append(r.forbidden());
-                sb.append("\n      命名：").append(r.naming());
+            if (r.getPath().startsWith(parent + ".")) {
+                sb.append("\n  ▸ ").append(r.getPath());
+                sb.append("\n      作用：").append(r.getPurpose());
+                sb.append("\n      放什么：").append(r.getContains());
+                sb.append("\n      禁止：").append(r.getForbidden());
+                sb.append("\n      命名：").append(r.getNaming());
             }
         }
         sb.append("\n【说明】上面“禁止”中的依赖方向类条目由 本类的依赖方向规则自动检查；" + "类命名、公开 setter、PO 外泄等其余条目为人工评审项，不由程序强制。");
@@ -329,14 +356,14 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 }
                 for (Dependency dep : origin.getDirectDependenciesFromSelf()) {
                     Location to = locate(dep.getTargetClass().getPackageName());
-                    if (to == null || to.domain().equals(from.domain())) {
+                    if (to == null || to.getDomain().equals(from.getDomain())) {
                         continue;
                     }
-                    boolean viaApi = to.layer().equals("api");
-                    boolean sharedKernel = isSharedKernel(from.domain(), to.domain());
+                    boolean viaApi = to.getLayer().equals("api");
+                    boolean sharedKernel = isSharedKernel(from.getDomain(), to.getDomain());
                     if (!viaApi && !sharedKernel) {
-                        events.add(SimpleConditionEvent.violated(origin, "领域 " + from.domain() + " 依赖了领域 " + to.domain()
-                                + " 的 " + to.layer() + " 层，只能依赖对方的 api >> " + dep.getDescription()));
+                        events.add(SimpleConditionEvent.violated(origin, "领域 " + from.getDomain() + " 依赖了领域 " + to.getDomain()
+                                + " 的 " + to.getLayer() + " 层，只能依赖对方的 api >> " + dep.getDescription()));
                     }
                 }
             }
@@ -372,9 +399,9 @@ public class PackageRules extends ArchUnitRuleAbstract {
                 }
                 for (Dependency dep : origin.getDirectDependenciesFromSelf()) {
                     Location to = locate(dep.getTargetClass().getPackageName());
-                    if (to != null && !to.layer().equals("api")) {
-                        events.add(SimpleConditionEvent.violated(origin, "domains 之外的代码依赖了领域 " + to.domain() + " 的 "
-                                + to.layer() + " 层，只能依赖 api >> " + dep.getDescription()));
+                    if (to != null && !to.getLayer().equals("api")) {
+                        events.add(SimpleConditionEvent.violated(origin, "domains 之外的代码依赖了领域 " + to.getDomain() + " 的 "
+                                + to.getLayer() + " 层，只能依赖 api >> " + dep.getDescription()));
                     }
                 }
             }
@@ -386,14 +413,14 @@ public class PackageRules extends ArchUnitRuleAbstract {
             @Override
             public void check(JavaClass origin, ConditionEvents events) {
                 Location from = locate(origin.getPackageName());
-                if (from == null || !SHARED_KERNEL.contains(from.domain())) {
+                if (from == null || !SHARED_KERNEL.contains(from.getDomain())) {
                     return;
                 }
                 for (Dependency dep : origin.getDirectDependenciesFromSelf()) {
                     Location to = locate(dep.getTargetClass().getPackageName());
-                    if (to != null && !SHARED_KERNEL.contains(to.domain())) {
+                    if (to != null && !SHARED_KERNEL.contains(to.getDomain())) {
                         events.add(SimpleConditionEvent.violated(origin,
-                                "共享内核 " + from.domain() + " 依赖了业务领域 " + to.domain() + " >> " + dep.getDescription()));
+                                "共享内核 " + from.getDomain() + " 依赖了业务领域 " + to.getDomain() + " >> " + dep.getDescription()));
                     }
                 }
             }
@@ -411,7 +438,7 @@ public class PackageRules extends ArchUnitRuleAbstract {
                     return;
                 }
                 Location loc = locate(clazz.getPackageName());
-                if (loc == null || NON_LEAF_PATHS_ALLOWING_CLASSES.contains(loc.path())) {
+                if (loc == null || NON_LEAF_PATHS_ALLOWING_CLASSES.contains(loc.getPath())) {
                     return; // 无法解析的包由 domain_package_structure 报告
                 }
                 JavaPackage pkg = clazz.getPackage();
@@ -428,22 +455,27 @@ public class PackageRules extends ArchUnitRuleAbstract {
         };
     }
 
+    /** 域模块的包结构须符合分层包约定。 */
     @ArchTest
     static final ArchRule domain_package_structure = classes().that().resideInAPackage("com.drizzlepal.domains..")
             .should(packageStructure()).allowEmptyShould(true);
 
+    /** 领域之间仅通过公开契约（api）相互依赖。 */
     @ArchTest
     static final ArchRule cross_domain_only_through_api = classes().should(onlyDependOnOtherDomainsThroughApi())
             .because("领域之间以公开契约为边界").allowEmptyShould(true);
 
+    /** domains 之外的代码只能通过领域 api 使用领域。 */
     @ArchTest
     static final ArchRule external_code_only_depends_on_domain_api = classes().should(externalCodeOnlyUsesDomainApi())
             .because("domains 之外的代码只能通过领域的 api 使用领域").allowEmptyShould(true);
 
+    /** 共享内核只放稳定的通用抽象，不能反向依赖业务领域。 */
     @ArchTest
     static final ArchRule shared_kernel_must_not_depend_on_business_domains = classes()
             .should(sharedKernelStaysIndependent()).because("共享内核只放稳定的通用抽象，不能反向依赖业务领域").allowEmptyShould(true);
 
+    /** 有子包的包只用来组织目录，类只能放在叶子包里。 */
     @ArchTest
     static final ArchRule only_leaf_packages_may_contain_classes = classes().that()
             .resideInAPackage("com.drizzlepal.domains..").should(beInLeafPackage()).because("有子包的包只用来组织目录，类只能放在叶子包里")

@@ -52,20 +52,20 @@ public class RiskBlacklistInfraRepository implements RiskBlacklistRepositoryDoma
 
     @Override
     public PageResult<RiskBlacklistDomainValueObj> page(RiskBlacklistQueryDomainValueObj query) {
-        Page<RiskBlacklistInfraDataObj> page = new Page<>(query.page(), query.size());
+        Page<RiskBlacklistInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
         LambdaQueryWrapper<RiskBlacklistInfraDataObj> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskBlacklistInfraDataObj::getDeleted, false);
-        if (query.type() != null && !query.type().isBlank()) {
-            wrapper.eq(RiskBlacklistInfraDataObj::getType, query.type());
+        if (query.getType() != null && !query.getType().isBlank()) {
+            wrapper.eq(RiskBlacklistInfraDataObj::getType, query.getType());
         }
-        if (query.value() != null && !query.value().isBlank()) {
-            wrapper.like(RiskBlacklistInfraDataObj::getValue, query.value());
+        if (query.getValue() != null && !query.getValue().isBlank()) {
+            wrapper.like(RiskBlacklistInfraDataObj::getValue, query.getValue());
         }
-        if (query.keyword() != null && !query.keyword().isBlank()) {
+        if (query.getKeyword() != null && !query.getKeyword().isBlank()) {
             wrapper.and(w -> {
-                w.like(RiskBlacklistInfraDataObj::getType, query.keyword()).or()
-                        .like(RiskBlacklistInfraDataObj::getValue, query.keyword()).or()
-                        .like(RiskBlacklistInfraDataObj::getReason, query.keyword());
+                w.like(RiskBlacklistInfraDataObj::getType, query.getKeyword()).or()
+                        .like(RiskBlacklistInfraDataObj::getValue, query.getKeyword()).or()
+                        .like(RiskBlacklistInfraDataObj::getReason, query.getKeyword());
             });
         }
         wrapper.orderByDesc(RiskBlacklistInfraDataObj::getCreatedAt);

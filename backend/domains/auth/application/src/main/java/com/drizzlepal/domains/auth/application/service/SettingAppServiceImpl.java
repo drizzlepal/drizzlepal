@@ -45,20 +45,20 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.create");
 
-        if (settingRepository.existsByCodeExcludeId(command.code(), null)) {
-            throw new SettingCodeDuplicateExceptionDomainException(command.code());
+        if (settingRepository.existsByCodeExcludeId(command.getCode(), null)) {
+            throw new SettingCodeDuplicateExceptionDomainException(command.getCode());
         }
 
         SettingDomainAggregate setting = new SettingDomainAggregate(
                 new SettingIdDomainValueObj(java.util.UUID.randomUUID().toString()),
-                new SettingCodeDomainValueObj(command.code()), command.name(), command.description(),
-                command.settingType(), command.options(), command.placeholder(), command.required(), command.sort());
+                new SettingCodeDomainValueObj(command.getCode()), command.getName(), command.getDescription(),
+                command.getSettingType(), command.getOptions(), command.getPlaceholder(), command.isRequired(), command.getSort());
         setting.markCreated(operatorId);
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
         domainLogger.trace(System.currentTimeMillis() - start, "创建设置项",
-                Map.of("operatorId", operatorId, "code", command.code()));
+                Map.of("operatorId", operatorId, "code", command.getCode()));
         return toResult(saved);
     }
 
@@ -66,31 +66,31 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     public SettingAppDto update(UpdateSettingAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.update");
-        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.id()))
-                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.id()));
+        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.getId()))
+                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.getId()));
 
-        if (command.name() != null) {
-            setting.setName(command.name());
+        if (command.getName() != null) {
+            setting.setName(command.getName());
         }
-        if (command.description() != null) {
-            setting.setDescription(command.description());
+        if (command.getDescription() != null) {
+            setting.setDescription(command.getDescription());
         }
-        if (command.settingType() != null) {
+        if (command.getSettingType() != null) {
             // settingType 不允许修改
         }
-        if (command.options() != null) {
-            setting.setOptions(command.options());
+        if (command.getOptions() != null) {
+            setting.setOptions(command.getOptions());
         }
-        if (command.placeholder() != null) {
-            setting.setPlaceholder(command.placeholder());
+        if (command.getPlaceholder() != null) {
+            setting.setPlaceholder(command.getPlaceholder());
         }
-        setting.setRequired(command.required());
-        setting.setSort(command.sort());
+        setting.setRequired(command.isRequired());
+        setting.setSort(command.getSort());
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
         domainLogger.trace(System.currentTimeMillis() - start, "更新设置项",
-                Map.of("operatorId", operatorId, "id", command.id()));
+                Map.of("operatorId", operatorId, "id", command.getId()));
         return toResult(saved);
     }
 
@@ -134,12 +134,12 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
     public void updateTags(UpdateSettingTagsAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.tags");
-        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.settingId()))
-                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.settingId()));
-        setting.setTagIds(command.tagIds());
+        SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.getSettingId()))
+                .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.getSettingId()));
+        setting.setTagIds(command.getTagIds());
         settingRepository.save(setting);
         domainLogger.trace(System.currentTimeMillis() - start, "更新设置项标签",
-                Map.of("operatorId", operatorId, "settingId", command.settingId()));
+                Map.of("operatorId", operatorId, "settingId", command.getSettingId()));
     }
 
     @Override
