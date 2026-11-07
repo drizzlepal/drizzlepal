@@ -42,6 +42,13 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
      */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 构造 auth 基础设施 API 实现。
+     *
+     * @param authApplicationService 认证应用服务
+     * @param authorizationService   授权应用服务
+     * @param userRepository         用户领域仓库
+     */
     public AuthInfraApi(AuthAppService authApplicationService, AuthorizationAppService authorizationService,
             UserRepositoryDomainRepository userRepository) {
         this.authApplicationService = authApplicationService;
