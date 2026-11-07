@@ -33,6 +33,18 @@ public class RiskBlacklistDomainValueObj implements DomainValueObject {
     /** 是否已逻辑删除。 */
     private boolean deleted;
 
+    /**
+     * 构造黑名单值对象。
+     *
+     * @param id         黑名单记录 ID
+     * @param type       黑名单类型：IP/USER/DEVICE/FINGERPRINT
+     * @param value      黑名单条目值
+     * @param reason     拉黑原因
+     * @param expiredAt  过期时间
+     * @param createdAt  创建时间
+     * @param createdBy  创建人
+     * @param deleted    是否已逻辑删除
+     */
     public RiskBlacklistDomainValueObj(String id, String type, String value, String reason,
             LocalDateTime expiredAt, LocalDateTime createdAt, String createdBy, boolean deleted) {
         this.id = id;

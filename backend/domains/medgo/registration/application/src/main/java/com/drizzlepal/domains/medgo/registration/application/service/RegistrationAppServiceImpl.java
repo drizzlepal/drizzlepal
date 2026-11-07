@@ -40,6 +40,13 @@ public class RegistrationAppServiceImpl implements RegistrationAppService, Appli
      */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造挂号服务实现。
+     *
+     * @param registrationOrderRepository 挂号单仓储
+     * @param shiftBookingPort            号源预约端口
+     * @param domainLogger                  领域日志器
+     */
     public RegistrationAppServiceImpl(RegistrationOrderRepositoryDomainRepository registrationOrderRepository,
             ShiftBookingPortDomainPort shiftBookingPort, DomainLogger domainLogger) {
         this.registrationOrderRepository = registrationOrderRepository;

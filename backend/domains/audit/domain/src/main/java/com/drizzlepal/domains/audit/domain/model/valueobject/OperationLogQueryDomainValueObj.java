@@ -39,6 +39,20 @@ public class OperationLogQueryDomainValueObj implements DomainValueObject {
     /** 关键字过滤条件。 */
     private final String keyword;
 
+    /**
+     * 构造操作日志分页查询条件。
+     *
+     * @param page    分页页码，从 1 开始
+     * @param size    分页大小
+     * @param timeFrom 开始时间（含），为空则不过滤
+     * @param timeTo   结束时间（含），为空则不过滤
+     * @param userId   用户 ID 过滤条件
+     * @param module   模块名过滤条件
+     * @param action   操作动作过滤条件
+     * @param result   操作结果过滤条件
+     * @param traceId  链路 ID 过滤条件
+     * @param keyword  关键字过滤条件
+     */
     public OperationLogQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,
             String userId, String module, String action, String result, String traceId,
             String keyword) {

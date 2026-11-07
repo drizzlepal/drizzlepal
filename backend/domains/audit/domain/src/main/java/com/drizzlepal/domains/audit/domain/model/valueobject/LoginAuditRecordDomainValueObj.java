@@ -53,6 +53,23 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
     /** 失败原因，成功时为空。 */
     private final String failReason;
 
+    /**
+     * 构造认证审计记录值对象。
+     *
+     * @param id        认证审计记录 ID
+     * @param traceId   链路 ID
+     * @param occurredAt 认证事件发生时间
+     * @param eventType 认证事件类型
+     * @param identifier 认证标识（账号/手机号等）
+     * @param userId    用户 ID，未注册账号时可为空
+     * @param username  用户名，未注册账号时可为空
+     * @param sessionId 会话 ID
+     * @param terminal  终端类型
+     * @param deviceId  设备 ID
+     * @param clientIp  客户端 IP
+     * @param userAgent 用户代理字符串
+     * @param failReason 失败原因，成功时为空
+     */
     public LoginAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String eventType,
             String identifier, String userId, String username, String sessionId, String terminal, String deviceId,
             String clientIp, String userAgent, String failReason) {

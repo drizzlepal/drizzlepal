@@ -27,6 +27,16 @@ public class RegionStatDomainValueObj implements DomainValueObject {
     /** 错误日志条数。 */
     private final long errorCount;
 
+    /**
+     * 构造地域维度统计行值对象。
+     *
+     * @param province       省份名称
+     * @param city           城市名称
+     * @param operationCount 操作日志条数
+     * @param loginCount     登录日志条数
+     * @param uniqueIpCount  独立 IP 数
+     * @param errorCount     错误日志条数
+     */
     public RegionStatDomainValueObj(String province, String city, long operationCount, long loginCount,
             long uniqueIpCount, long errorCount) {
         this.province = province;

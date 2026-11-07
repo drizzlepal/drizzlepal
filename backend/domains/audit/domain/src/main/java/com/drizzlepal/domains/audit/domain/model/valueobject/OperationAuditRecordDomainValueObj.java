@@ -67,6 +67,28 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
     /** 耗时（毫秒）。 */
     private final int costMs;
 
+    /**
+     * 构造操作审计记录值对象。
+     *
+     * @param id          操作审计记录 ID
+     * @param traceId     链路 ID
+     * @param occurredAt  操作发生时间
+     * @param userId      操作用户 ID
+     * @param username    操作用户名
+     * @param module      操作所属模块
+     * @param action      操作动作
+     * @param method      请求 HTTP 方法
+     * @param path        请求路径
+     * @param targetType  目标资源类型
+     * @param targetId    目标资源 ID
+     * @param paramsDigest 请求参数脱敏摘要
+     * @param result      操作结果
+     * @param errorCode   错误码，失败时填充
+     * @param clientIp    客户端 IP
+     * @param userAgent   用户代理字符串
+     * @param deviceId    设备 ID
+     * @param costMs      耗时（毫秒）
+     */
     public OperationAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String userId,
             String username, String module, String action, String method, String path, String targetType, String targetId,
             String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,

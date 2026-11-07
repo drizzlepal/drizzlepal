@@ -37,6 +37,13 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, Applicati
      */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造号源排班管理服务实现。
+     *
+     * @param doctorShiftRepository 号源排班仓储
+     * @param staffingQueryPort     科室查询端口
+     * @param domainLogger          领域日志器
+     */
     public ShiftAdminAppServiceImpl(DoctorShiftRepositoryDomainRepository doctorShiftRepository,
             StaffingQueryPortDomainPort staffingQueryPort, DomainLogger domainLogger) {
         this.doctorShiftRepository = doctorShiftRepository;

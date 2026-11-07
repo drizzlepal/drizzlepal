@@ -47,6 +47,14 @@ public class DoctorShiftInfraRepository
      */
     private final StaffingQueryPortDomainPort staffingQueryPort;
 
+    /**
+     * 构造号源排班仓储实现。
+     *
+     * @param mapper             号源排班映射器
+     * @param assembler          号源排班装配器
+     * @param tokenContextProvider 令牌上下文提供者
+     * @param staffingQueryPort  科室医生查询端口
+     */
     public DoctorShiftInfraRepository(DoctorShiftInfraMapper mapper, DoctorShiftInfraAssembler assembler,
             TokenContextProvider tokenContextProvider, StaffingQueryPortDomainPort staffingQueryPort) {
         super(mapper);

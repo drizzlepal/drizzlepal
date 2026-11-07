@@ -61,6 +61,16 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, App
      */
     private final DoctorAppAssembler doctorAssembler;
 
+    /**
+     * 构造科室与医生管理服务实现。
+     *
+     * @param departmentRepository 科室仓储
+     * @param doctorRepository       医生仓储
+     * @param staffingQueryService   挂号查询服务
+     * @param departmentAssembler    科室 DTO 装配器
+     * @param doctorAssembler        医生 DTO 装配器
+     * @param domainLogger           领域日志器
+     */
     public StaffingAdminAppServiceImpl(DepartmentRepositoryDomainRepository departmentRepository,
             DoctorRepositoryDomainRepository doctorRepository, StaffingRepositoryDomainRepository staffingQueryService,
             DepartmentAppAssembler departmentAssembler, DoctorAppAssembler doctorAssembler, DomainLogger domainLogger) {

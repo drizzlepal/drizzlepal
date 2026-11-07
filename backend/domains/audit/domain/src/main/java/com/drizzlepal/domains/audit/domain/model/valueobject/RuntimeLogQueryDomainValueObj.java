@@ -36,6 +36,19 @@ public class RuntimeLogQueryDomainValueObj implements DomainValueObject {
     /** 消息关键字过滤条件。 */
     private final String messageKeyword;
 
+    /**
+     * 构造运行日志分页查询条件。
+     *
+     * @param page          分页页码，从 1 开始
+     * @param size          分页大小
+     * @param timeFrom      开始时间（含），为空则不过滤
+     * @param timeTo        结束时间（含），为空则不过滤
+     * @param level         日志级别过滤条件
+     * @param service       服务名过滤条件
+     * @param traceId       链路 ID 过滤条件
+     * @param loggerKeyword 日志器关键字过滤条件
+     * @param messageKeyword 消息关键字过滤条件
+     */
     public RuntimeLogQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,
             String level, String service, String traceId, String loggerKeyword,
             String messageKeyword) {

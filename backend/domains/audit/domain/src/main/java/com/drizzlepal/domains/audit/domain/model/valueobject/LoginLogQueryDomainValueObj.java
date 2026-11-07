@@ -36,6 +36,19 @@ public class LoginLogQueryDomainValueObj implements DomainValueObject {
     /** 关键字过滤条件。 */
     private final String keyword;
 
+    /**
+     * 构造登录日志分页查询条件。
+     *
+     * @param page       分页页码，从 1 开始
+     * @param size       分页大小
+     * @param timeFrom   开始时间（含），为空则不过滤
+     * @param timeTo     结束时间（含），为空则不过滤
+     * @param eventType  登录事件类型过滤条件
+     * @param identifier 登录标识过滤条件
+     * @param terminal   终端类型过滤条件
+     * @param traceId    链路 ID 过滤条件
+     * @param keyword    关键字过滤条件
+     */
     public LoginLogQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,
             String eventType, String identifier, String terminal, String traceId,
             String keyword) {

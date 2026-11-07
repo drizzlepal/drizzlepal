@@ -39,6 +39,20 @@ public class RuntimeLogRecordDomainValueObj implements DomainValueObject {
     /** 设备 ID。 */
     private final String deviceId;
 
+    /**
+     * 构造运行日志记录值对象。
+     *
+     * @param id        运行日志记录 ID
+     * @param occurredAt 日志发生时间
+     * @param level     日志级别，如 WARN/ERROR
+     * @param traceId   链路 ID
+     * @param service   产生日志的服务名
+     * @param logger    日志器名称
+     * @param thread    产生日志的线程名
+     * @param message   日志消息正文
+     * @param exception 异常堆栈信息
+     * @param deviceId  设备 ID
+     */
     public RuntimeLogRecordDomainValueObj(Long id, LocalDateTime occurredAt, String level, String traceId,
             String service, String logger, String thread, String message, String exception,
             String deviceId) {

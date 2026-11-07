@@ -79,6 +79,14 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
      */
     private final ToolAuthorizationAppPort toolAuthorizationPort;
 
+    /**
+     * 构造工具管理应用服务实现。
+     *
+     * @param toolRepository   工具仓储
+     * @param domainLogger     领域日志器
+     * @param tagQueryPort     标签查询端口
+     * @param toolAuthorizationPort 工具授权应用端口
+     */
     public ToolAdminAppServiceImpl(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
         this.toolRepository = toolRepository;

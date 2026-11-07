@@ -34,6 +34,13 @@ public class PortAppServiceImpl implements PortAppService, ApplicationService {
      */
     private final TransactionPort transactionPort;
 
+    /**
+     * 构造端口应用服务实现。
+     *
+     * @param portRepository     端口仓储
+     * @param portTypeRegistry   端口类型注册应用端口
+     * @param transactionPort    事务端口
+     */
     public PortAppServiceImpl(PortRepositoryDomainRepository portRepository, PortTypeRegistryAppPort portTypeRegistry,
             TransactionPort transactionPort) {
         this.portRepository = portRepository;

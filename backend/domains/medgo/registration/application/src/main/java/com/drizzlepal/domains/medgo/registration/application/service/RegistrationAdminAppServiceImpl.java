@@ -35,6 +35,13 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
      */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造挂号管理服务实现。
+     *
+     * @param registrationOrderRepository 挂号单仓储
+     * @param shiftBookingPort            号源预约端口
+     * @param domainLogger                  领域日志器
+     */
     public RegistrationAdminAppServiceImpl(RegistrationOrderRepositoryDomainRepository registrationOrderRepository,
             ShiftBookingPortDomainPort shiftBookingPort, DomainLogger domainLogger) {
         this.registrationOrderRepository = registrationOrderRepository;

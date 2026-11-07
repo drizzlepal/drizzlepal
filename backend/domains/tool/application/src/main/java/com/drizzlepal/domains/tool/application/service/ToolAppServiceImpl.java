@@ -52,6 +52,14 @@ public class ToolAppServiceImpl implements ToolAppService, ApplicationService {
      */
     private final ToolAuthorizationAppPort toolAuthorizationPort;
 
+    /**
+     * 构造工具用户侧应用服务实现。
+     *
+     * @param toolRepository     工具仓储
+     * @param toolExecutionPort   工具执行端口
+     * @param tagQueryPort       标签查询端口
+     * @param toolAuthorizationPort 工具授权应用端口
+     */
     public ToolAppServiceImpl(ToolRepositoryDomainRepository toolRepository, ToolExecutionAppPort toolExecutionPort,
             TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
         this.toolRepository = toolRepository;
